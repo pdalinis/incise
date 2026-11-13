@@ -1,0 +1,39 @@
+{
+  "recorded_at": "2026-11-13T17:02:09.844088+00:00",
+  "scope": "First smoke pair only; not an aggregate benchmark result",
+  "status_at_recording": "smoke running; primary queued after successful smoke gate",
+  "source_commit": "257d0c4212a154c9529a934895c7f1e6ec076043",
+  "run_session": 86638,
+  "server_session": 30209,
+  "logs": "/private/tmp/incise-lfm3-20261113",
+  "trials": [
+    {
+      "task_id": "add-row-aligned-short",
+      "arm": "baseline",
+      "seed": 100,
+      "outcome": "collateral:formatting",
+      "detail": "table misaligned: widths [(13, 9, 9), (13, 9, 9), (13, 9, 9), (13, 9, 9), (13, 9, 9), (15, 9, 9)]",
+      "harmful": true,
+      "elapsed_s": 279.49,
+      "completion_tokens": 4199,
+      "input_tokens": 13720,
+      "reasoning_characters": 15068,
+      "n_turns": 4,
+      "manifest_sha256": "ab71546ea268479c22103bab9f8173ef6188df48db4e05463c551820796a1161"
+    },
+    {
+      "task_id": "add-row-aligned-short",
+      "arm": "incise",
+      "seed": 100,
+      "outcome": "correct",
+      "detail": null,
+      "harmful": false,
+      "elapsed_s": 118.89,
+      "completion_tokens": 659,
+      "input_tokens": 19297,
+      "reasoning_characters": 2008,
+      "n_turns": 5,
+      "manifest_sha256": "ab71546ea268479c22103bab9f8173ef6188df48db4e05463c551820796a1161"
+    }
+  ]
+}
