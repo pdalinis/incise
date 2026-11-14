@@ -118,6 +118,10 @@ def command_preflight(args):
     parser = json.loads(parser_path.read_text())
     if not parser["typed_pass"]:
         raise RuntimeError("typed parser round-trip failure; no scored inference is authorized by this protocol")
+    ordering_path = artifact(args, "_parser_required_first.json")
+    ordering = json.loads(ordering_path.read_text())
+    if any(v["pass"] != v["n"] for v in ordering["counts"].values()):
+        raise RuntimeError("required-first parser diagnostic failed; investigate before sampling")
     old, props = diagnostic.verify_runtime(args)
     if props["default_generation_settings"]["params"]["repeat_last_n"] != 64:
         raise RuntimeError("unexpected server repetition window")
@@ -160,7 +164,8 @@ def command_preflight(args):
         revision = json.load(response)["sha"]
     url = f"https://huggingface.co/LiquidAI/LFM3-1.7B/raw/{revision}/README.md"
     readme = urllib.request.urlopen(url, timeout=30).read()
-    excerpt = next(line for line in readme.decode().splitlines() if "General (chat" in line and "temperature" in line)
+    excerpt = next(line for line in readme.decode().splitlines()
+                   if "General" in line and "tool use" in line and "temperature" in line)
     if not all(token in excerpt for token in ("temperature=0.1", "top_k=50", "repetition_penalty=1.1")):
         raise RuntimeError("current model-card sampling values changed; preregister again")
     manifest = {
@@ -172,6 +177,8 @@ def command_preflight(args):
         "model_sha256": old["model_sha256"], "binary_sha256": old["binary_sha256"],
         "runtime_sha256": old["runtime_sha256"], "server_props": props,
         "parser_sha256": diagnostic.original.composition.sha256_file(parser_path),
+        "parser_ordering_sha256": diagnostic.original.composition.sha256_file(ordering_path),
+        "parser_limitation": "Standard optional-before-required ordering is not recognized; all tested scalar round trips pass in required-first order. Runtime unchanged in both arms; no attribution of earlier failures to this issue.",
         "vendor_source": {"url": url, "revision": revision, "readme_sha256": hashlib.sha256(readme).hexdigest(),
                           "sampling_excerpt": excerpt},
         "probe": probe, "ceilings": ceilings,

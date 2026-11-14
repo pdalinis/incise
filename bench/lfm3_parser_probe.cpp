@@ -32,6 +32,17 @@ int main(int argc, char ** argv) {
                     args = {{"path", "probe.md"}, {"key", "title"}, {"value", test.at("value")}};
                     if (std::string(mode) == "standard") args["action"] = "set";
                 }
+                if (config.value("required_first", false)) {
+                    auto reordered = nlohmann::ordered_json::object();
+                    for (const auto & key : schema.at("parameters").at("required")) {
+                        const auto name = key.get<std::string>();
+                        if (args.contains(name)) reordered[name] = args.at(name);
+                    }
+                    for (const auto & item : args.items()) {
+                        if (!reordered.contains(item.key())) reordered[item.key()] = item.value();
+                    }
+                    args = std::move(reordered);
+                }
                 const std::string name = schema.at("name");
                 common_chat_templates_inputs inputs;
                 common_chat_msg user;
