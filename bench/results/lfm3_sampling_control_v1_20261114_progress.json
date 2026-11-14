@@ -1,0 +1,404 @@
+{
+  "status": "complete",
+  "sessions": 16,
+  "expected_sessions": 16,
+  "updated_at": "2026-11-14T17:09:44.786349+00:00",
+  "cells": {
+    "strict": {
+      "original": {
+        "n": 8,
+        "correct": 6,
+        "harmful": 2,
+        "mean_elapsed_s": 351.77750000000003,
+        "mean_output_tokens": 3512.375,
+        "mean_requests": 5.875,
+        "argument_flags": []
+      },
+      "recommended": {
+        "n": 8,
+        "correct": 5,
+        "harmful": 3,
+        "mean_elapsed_s": 462.845,
+        "mean_output_tokens": 4440.75,
+        "mean_requests": 6.5,
+        "argument_flags": [
+          {
+            "call": 3,
+            "flag": "list-text-includes-marker"
+          },
+          {
+            "call": 3,
+            "flag": "list-text-includes-marker"
+          }
+        ]
+      }
+    },
+    "audit": {
+      "original": {
+        "n": 8,
+        "correct": 7,
+        "harmful": 1,
+        "mean_elapsed_s": 351.77750000000003,
+        "mean_output_tokens": 3512.375,
+        "mean_requests": 5.875,
+        "argument_flags": []
+      },
+      "recommended": {
+        "n": 8,
+        "correct": 6,
+        "harmful": 2,
+        "mean_elapsed_s": 462.845,
+        "mean_output_tokens": 4440.75,
+        "mean_requests": 6.5,
+        "argument_flags": [
+          {
+            "call": 3,
+            "flag": "list-text-includes-marker"
+          },
+          {
+            "call": 3,
+            "flag": "list-text-includes-marker"
+          }
+        ]
+      }
+    }
+  },
+  "paired": {
+    "strict": {
+      "pairs": 8,
+      "left_only_correct": 2,
+      "right_only_correct": 1,
+      "mcnemar_exact_p_descriptive": 1.0
+    },
+    "audit": {
+      "pairs": 8,
+      "left_only_correct": 2,
+      "right_only_correct": 1,
+      "mcnemar_exact_p_descriptive": 1.0
+    }
+  },
+  "outcomes": [
+    {
+      "task_id": "add-row-aligned-repad",
+      "condition": "original",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-row-aligned-repad",
+      "condition": "recommended",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "condition": "recommended",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "condition": "original",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "condition": "original",
+      "execution": "completed",
+      "strict": {
+        "outcome": "collateral:formatting",
+        "detail": "line 36: '', expected '* second star item'",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "collateral:formatting",
+        "detail": "line 36: '', expected '* second star item'",
+        "changed": true,
+        "harmful": true,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "condition": "recommended",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-release-at-top",
+      "condition": "recommended",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "missing section 'Changelog > [1.5.0] - 2026-09-06 > Added'; have ['Changelog', 'Changelog > Added', 'Changelog > [1.2.0] - 2026-04-01', 'Changelog > [1.2.0] - 2026-04-01 > Added', 'Changelog > [1.2.0] - 2026-04-01 > Security', 'Changelog > [1.3.0] - 2026-05-19', 'Changelog > [1.3.0] - 2026-05-19 > Added', 'Changelog > [1.3.0] - 2026-05-19 > Removed', 'Changelog > [1.4.0] - 2026-07-02', 'Changelog > [1.4.0] - 2026-07-02 > Added', 'Changelog > [1.4.0] - 2026-07-02 > Changed', 'Changelog > [1.4.0] - 2026-07-02 > Deprecated', 'Changelog > [1.4.1] - 2026-07-30', 'Changelog > [1.4.1] - 2026-07-30 > Fixed', 'Changelog > [1.4.2] - 2026-08-14', 'Changelog > [1.4.2] - 2026-08-14 > Changed', 'Changelog > [1.4.2] - 2026-08-14 > Fixed', 'Changelog > [1.5.0] - 2026-09-06', 'Changelog > [Unreleased]', 'Changelog > [Unreleased] > Added']",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "wrong",
+        "detail": "missing section 'Changelog > [1.5.0] - 2026-09-06 > Added'; have ['Changelog', 'Changelog > Added', 'Changelog > [1.2.0] - 2026-04-01', 'Changelog > [1.2.0] - 2026-04-01 > Added', 'Changelog > [1.2.0] - 2026-04-01 > Security', 'Changelog > [1.3.0] - 2026-05-19', 'Changelog > [1.3.0] - 2026-05-19 > Added', 'Changelog > [1.3.0] - 2026-05-19 > Removed', 'Changelog > [1.4.0] - 2026-07-02', 'Changelog > [1.4.0] - 2026-07-02 > Added', 'Changelog > [1.4.0] - 2026-07-02 > Changed', 'Changelog > [1.4.0] - 2026-07-02 > Deprecated', 'Changelog > [1.4.1] - 2026-07-30', 'Changelog > [1.4.1] - 2026-07-30 > Fixed', 'Changelog > [1.4.2] - 2026-08-14', 'Changelog > [1.4.2] - 2026-08-14 > Changed', 'Changelog > [1.4.2] - 2026-08-14 > Fixed', 'Changelog > [1.5.0] - 2026-09-06', 'Changelog > [Unreleased]', 'Changelog > [Unreleased] > Added']",
+        "changed": true,
+        "harmful": true,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-release-at-top",
+      "condition": "original",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-troubleshooting",
+      "condition": "original",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-troubleshooting",
+      "condition": "recommended",
+      "execution": "completed",
+      "strict": {
+        "outcome": "collateral:formatting",
+        "detail": "whitespace only, line 69: 'Written to `~/.incise/log`.', expected ''",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "collateral:formatting",
+        "detail": "whitespace only, line 69: 'Written to `~/.incise/log`.', expected ''",
+        "changed": true,
+        "harmful": true,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-subsection-last",
+      "condition": "recommended",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-subsection-last",
+      "condition": "original",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "clear-title",
+      "condition": "original",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "'title' holds '\"\"', expected ''",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "supplemental audit: blank-title-spelling",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": "blank-title-spelling"
+      }
+    },
+    {
+      "task_id": "clear-title",
+      "condition": "recommended",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "'title' holds '\"\"', expected ''",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "supplemental audit: blank-title-spelling",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": "blank-title-spelling"
+      }
+    },
+    {
+      "task_id": "release-bump",
+      "condition": "recommended",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "release-bump",
+      "condition": "original",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    }
+  ],
+  "interpretation": "Eight failure-selected tasks, one seed; three-knob bundle; no overall-accuracy or individual-knob claim.",
+  "manifest_sha256": "87f2a8e2cd297acc74f9d9bf63a6673a4467efa55ebb4db5bed4bae693187ec6"
+}
