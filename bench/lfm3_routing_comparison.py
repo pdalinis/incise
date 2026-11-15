@@ -138,7 +138,10 @@ def collector(manifest=None):
     d.invoke = invoke
     # Both sessions start with the same tools; the treatment's before-agent
     # handler compiles and exposes its route dynamically.
-    d.tools_for = lambda _profile: d.original.BASE_TOOLS + d.original.INCISE_TOOLS
+    # Pi's tools option is also a registration allowlist. Permit future
+    # routed names in BOTH arms so dynamically registered tools survive it;
+    # they remain absent/inactive until the treatment compiles its route.
+    d.tools_for = lambda _profile: d.original.BASE_TOOLS + d.original.INCISE_TOOLS + sorted(set(TARGETS.values()))
     d.verify_requests = lambda requests, task, profile, seed: verify_requests(requests, task, profile, seed, manifest)
     try:
         yield
@@ -230,7 +233,7 @@ def preflight(args):
     capsules, ceilings = {}, []
     local = copy.copy(args)
     local.simulate = True
-    local.prefix = Path(str(args.prefix) + '_preflight')
+    local.prefix = Path(str(args.prefix) + '_preflight_v2')
     with collector():
         for task in d.load_tasks():
             for condition in CONDITIONS:

@@ -22,6 +22,8 @@ Before scored inference, commit this plan and collector. Deterministically simul
 
 Verify model/runtime/binary hashes, live template, empty adapter inventory and one exclusive slot. Freeze source, tools, task, fixture, prompt, raw-probe binary and server-command provenance in a new manifest before scoring. Each live first request must match its capsule exactly after applying its seed. Every request must retain original user bytes, original decoding, output cap and expected tool definitions. Treatment tools may disappear only following a recorded successful route. Check every successful routed operation against its frozen host arguments and require at most one success per session.
 
+Deterministic setup correction before live inference: Pi treats the initial tools option as a registration allowlist. Both arms therefore allow the same future routed tool names in addition to the same initially active standard tools. The treatment registers its resolved tool during before_agent_start; the control never registers those names. Initial failed preflight traces are retained, and the corrected deterministic capsules use the separately named preflight_v2 directory. This does not change live task population, model inputs beyond the intended route treatment, or scoring.
+
 ## Capture and stopping
 
 Preserve exact outgoing requests, wire responses, rendered prompts, pre-parser raw generations, tool arguments/results, per-turn documents and four/eight-turn checkpoints. Use the fixed concurrent response-clone capture: return fetch headers immediately, capture the body in parallel and wait at the next-request/final-result barrier before another inference overwrites the exclusive slot. Do not introduce the earlier whole-body-before-headers timeout bug.

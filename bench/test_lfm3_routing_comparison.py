@@ -62,7 +62,8 @@ class RoutingTests(unittest.TestCase):
             with control.collector():
                 request = control.d.worker_request(SimpleNamespace(endpoint='http://localhost/v1'),
                     Path('/tmp/probe'), control.d.load_tasks()[0], 'lfm3-routed', 606)
-                self.assertEqual(len(request['tools']), 11)
+                self.assertEqual(set(request['tools']), set(control.d.original.BASE_TOOLS +
+                    control.d.original.INCISE_TOOLS + list(control.TARGETS.values())))
                 self.assertEqual(request['maxTurns'], 8)
                 self.assertEqual(request['model']['samplingParams']['repeat_last_n'], 64)
                 raise RuntimeError('intentional')
