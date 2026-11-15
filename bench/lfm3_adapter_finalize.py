@@ -37,6 +37,22 @@ def raw_cases(rows):
     return cases
 
 
+def corrected_analysis(analysis, rows):
+    # The frozen collector reused a summary whose pair lookup hardcodes the
+    # earlier experiment's original/recommended names. Preserve that output;
+    # recompute only this reporting field from the unchanged session grades.
+    result = json.loads(json.dumps(analysis))
+    result['paired'] = {}
+    for scoring in ('strict', 'audit'):
+        scores = {condition: {r['task_id']: r['checkpoints']['8'][scoring]['outcome'] == 'correct'
+                  for r in rows if r['condition'] == condition} for condition in control.CONDITIONS}
+        result['paired'][scoring] = control.d.comparison(scores['base'], scores['hermes'])
+    result['collector_pair_summary_limitation'] = (
+        'Collector paired lookup used original/recommended labels and reported zero pairs. '
+        'Cells and session grades were unaffected. This named final analysis recomputes pairs from base/hermes records.')
+    return result
+
+
 def finalize(args):
     prefix = args.prefix
     manifest = json.loads(Path(str(prefix) + '_manifest.json').read_text())
@@ -50,6 +66,9 @@ def finalize(args):
     for row in rows:
         if row['manifest_sha256'] != mh or row['configuration_errors'] or control.validate_traces(row):
             raise RuntimeError('invalid recorded session')
+    analysis = corrected_analysis(analysis, rows)
+    final_analysis_path = Path(str(prefix) + '_final_analysis.json')
+    write_new(final_analysis_path, analysis)
     cases = raw_cases(rows)
     config = {k: manifest['server_props'][k] for k in ('chat_template', 'bos_token', 'eos_token')}
     config['cases'] = cases
@@ -97,7 +116,10 @@ def finalize(args):
          f"{len(evidence['marker_without_parsed_call'])} raw generations contained a tool-call marker but no parsed call. "
          'Marker presence alone does not establish that a valid call was dropped. Inspect raw replay records and source traces before attributing any task failure to parsing. '
          'This prospective observation does not reconstruct unavailable raw output from older runs.'),
-        ('Conditions and limits', 'Benchmark impact: targeted live remeasurement required; this is the new named measurement. '
+        ('Conditions and limits', 'The frozen collector reused original/recommended labels for its paired-summary lookup and reported zero pairs. '
+         'Individual session grades, condition cells and actual paired-request checks were unaffected. The separately named final_analysis JSON '
+         'recomputes the paired statistics from base/hermes session records; the original collector analysis remains preserved. No model calls were repeated.\n\n'
+         'Benchmark impact: targeted live remeasurement required; this is the new named measurement. '
          'Eight failure-selected tasks, fresh seed 404, standard Pi/Incise tools, original decoding and eight-turn cap. '
          'The only paired provider-input difference is LoRA scale 0 versus 1. Both use identical resident adapter, Q8 base and pinned runtime. '
          'The manifest pins source hashes, model/runtime/binary/adapter hashes, tool definitions, prompts and server settings. '
@@ -116,7 +138,7 @@ def finalize(args):
         if subprocess.check_output(['git', 'diff', '--cached', '--name-only'], cwd=control.ROOT).strip():
             print('Results finalized; existing staged work prevents automatic commit.', flush=True)
             return
-        paths = [report, raw_artifact] + [Path(str(prefix) + suffix) for suffix in
+        paths = [report, raw_artifact, final_analysis_path] + [Path(str(prefix) + suffix) for suffix in
                     ('_sessions.jsonl', '_graded.jsonl', '_analysis.json', '_progress.json')]
         for condition in control.CONDITIONS:
             paths += sorted(Path(str(prefix) + '_' + condition + '_traces').rglob('*.json'))
