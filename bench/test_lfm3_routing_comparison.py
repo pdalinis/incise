@@ -69,6 +69,14 @@ class RoutingTests(unittest.TestCase):
                 raise RuntimeError('intentional')
         self.assertEqual((control.d.original.SAMPLING, control.d.invoke, control.d.tools_for, control.d.verify_requests), saved)
 
+    def test_ideal_section_calls_use_published_object_addresses(self):
+        for task in control.d.load_tasks():
+            for call in control.standard_ideal_calls(task):
+                if call['name'] == 'section_edit':
+                    self.assertIsInstance(call['arguments']['section'], dict)
+                    self.assertIn('heading', call['arguments']['section'])
+                    self.assertNotIn('body', call['arguments'])
+
 
 if __name__ == '__main__':
     unittest.main()

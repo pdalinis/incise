@@ -24,6 +24,8 @@ Verify model/runtime/binary hashes, live template, empty adapter inventory and o
 
 Deterministic setup correction before live inference: Pi treats the initial tools option as a registration allowlist. Both arms therefore allow the same future routed tool names in addition to the same initially active standard tools. The treatment registers its resolved tool during before_agent_start; the control never registers those names. Initial failed preflight traces are retained, and the corrected deterministic capsules use the separately named preflight_v2 directory. This does not change live task population, model inputs beyond the intended route treatment, or scoring.
 
+A second deterministic-only setup correction maps legacy ideal section addresses to the published section object with a heading field, and the legacy body alias to text, before exercising them through Pi schema validation. Earlier direct executor ceiling checks did not validate those legacy aliases through the model-facing schema. Preserve the partial preflight_v2 traces; the completed capsules use preflight_v3. This changes only deterministic simulation inputs, not live prompts, schemas, outcomes or grading.
+
 ## Capture and stopping
 
 Preserve exact outgoing requests, wire responses, rendered prompts, pre-parser raw generations, tool arguments/results, per-turn documents and four/eight-turn checkpoints. Use the fixed concurrent response-clone capture: return fetch headers immediately, capture the body in parallel and wait at the next-request/final-result barrier before another inference overwrites the exclusive slot. Do not introduce the earlier whole-body-before-headers timeout bug.

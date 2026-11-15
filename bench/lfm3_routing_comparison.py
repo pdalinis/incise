@@ -62,11 +62,26 @@ def runtime(args):
     return old, props
 
 
+def standard_ideal_calls(task):
+    calls = copy.deepcopy(d.original.composition.ideal_calls(task))
+    for call in calls:
+        if call['name'] != 'section_edit':
+            continue
+        args = call['arguments']
+        if isinstance(args.get('section'), str):
+            args['section'] = {'heading': args['section']}
+        elif isinstance(args.get('section'), dict) and 'path' in args['section']:
+            args['section']['heading'] = args['section'].pop('path')
+        if 'body' in args:
+            args['text'] = args.pop('body')
+    return calls
+
+
 def invoke(args, sandbox, task, profile, request, diagnostic=False):
     if not diagnostic:
         return ORIGINAL_INVOKE(args, sandbox, task, profile, request)
     if getattr(args, 'simulate', False):
-        request = {**request, 'mockCalls': (d.original.composition.ideal_calls(task) if profile == 'standard'
+        request = {**request, 'mockCalls': (standard_ideal_calls(task) if profile == 'standard'
                    else [{'name': TARGETS[task['id']], 'arguments': {}}])}
     started = time.monotonic()
     process = subprocess.Popen([args.node, str(ROOT / 'bench/lfm3_profile_trial.mjs')],
@@ -233,7 +248,7 @@ def preflight(args):
     capsules, ceilings = {}, []
     local = copy.copy(args)
     local.simulate = True
-    local.prefix = Path(str(args.prefix) + '_preflight_v2')
+    local.prefix = Path(str(args.prefix) + '_preflight_v3')
     with collector():
         for task in d.load_tasks():
             for condition in CONDITIONS:
