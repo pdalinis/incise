@@ -1,6 +1,7 @@
 export type RequestedProfile =
 	| "standard"
 	| "safe-routed"
+	| "lfm3-routed"
 	| "auto"
 	| "safe-small"
 	| "minicpm-list";
@@ -24,12 +25,12 @@ export interface ProfileDecision {
 
 export function requestedProfile(value: string | undefined): RequestedProfile {
 	if (value === undefined || value === "" || value === "measured") return "standard";
-	if (["standard", "safe-routed", "auto", "safe-small", "minicpm-list"].includes(value)) {
+	if (["standard", "safe-routed", "lfm3-routed", "auto", "safe-small", "minicpm-list"].includes(value)) {
 		return value as RequestedProfile;
 	}
 	throw new Error(
 		`Unknown INCISE_PROFILE ${JSON.stringify(value)}. ` +
-		"Use standard, safe-routed, auto, safe-small, or minicpm-list.",
+		"Use standard, safe-routed, lfm3-routed, auto, safe-small, or minicpm-list.",
 	);
 }
 

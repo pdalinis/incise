@@ -43,6 +43,12 @@ Set `INCISE_PROFILE=minicpm-list` only to reproduce the earlier MiniCPM-specific
 
 The version-matched native binary also contains the confirmed `incise table-delete` CLI operation for automation and direct shell use. It is not an action in the Pi `table_edit` schema: three preregistered model-facing candidates missed the required confirmation-recovery gate, so the measured standard and fallback surfaces remain unchanged.
 
+### Experimental base LFM3 routing
+
+For local evaluation of this checkout, set `INCISE_PROFILE=lfm3-routed`. This experimental profile uses the existing guarded routes and additionally recognizes a single-line task in the exact file/task/preservation envelope used by the LFM3 harness. It resolves addresses and literal content in the host, including complete section insertion trees, while retaining the original user message for the model. Unsupported envelopes and conditional or negative framed requests use the standard tool surface. Unframed requests use the existing routing grammar.
+
+This is a deterministic integration prototype. Live base-LFM3 accuracy, latency, and safety gains have not been measured for it. `auto` continues to select `standard` for LFM3. The profile does not change decoding settings; use the recorded original settings when comparing it with `standard`.
+
 ## Structural check skill
 
 The package includes the explicit-only `/skill:incise-check` skill. When that skill starts, the extension registers a read-only `md_check` tool backed by the same version-matched binary, then enables only the semantic repair tool named by the report. Ordinary runs never register or activate `md_check`, and the previous active tool surface is restored when the skill run ends. The skill handles `automatic`, `explicit`, and `manual` findings without reconstructing the file; `disable-model-invocation: true` keeps it out of automatic selection.

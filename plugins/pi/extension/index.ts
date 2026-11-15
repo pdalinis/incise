@@ -4,6 +4,7 @@ import type { TSchema } from "typebox";
 import { packageVersion, resolveBinary, type ResolvedBinary } from "./binary.ts";
 import { installCheckSkillTool } from "./check-skill.ts";
 import { installMiniCpmListProfile, MINICPM_LIST_TOOL_NAMES } from "./minicpm-list.ts";
+import { lfm3RoutingPrompt } from "./lfm3-routing.ts";
 import { prepareInvocation, READ_SUBCOMMAND, type ToolArguments } from "./normalize.ts";
 import {
 	requestedProfile,
@@ -190,7 +191,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 	}
 
 	if (profile !== "auto") diagnostics.profileDecision = selectProfile(profile, undefined);
-	if (profile === "auto" || profile === "safe-routed") {
+	if (profile === "auto" || profile === "safe-routed" || profile === "lfm3-routed") {
 		let decision = diagnostics.profileDecision;
 		const familyOverride = profile === "auto" ? process.env.INCISE_MODEL_FAMILY : undefined;
 		if (profile === "auto" && familyOverride) {
@@ -207,12 +208,13 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
+			...(profile === "lfm3-routed" ? { routingPrompt: lfm3RoutingPrompt } : {}),
 			isEnabled(ctx) {
 				if (!decision && ctx.model) {
 					decision = selectProfile(profile, ctx.model, familyOverride);
 					diagnostics.profileDecision = decision;
 				}
-				return decision?.effective === "safe-routed";
+				return decision?.effective === "safe-routed" || decision?.effective === "lfm3-routed";
 			},
 			onRoute(route) { diagnostics.activeRoute = route; },
 		});

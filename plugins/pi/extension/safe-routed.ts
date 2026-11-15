@@ -1491,6 +1491,8 @@ function toolResult(text: string, details: Record<string, unknown>) {
 export interface SafeRoutedOptions {
 	standardTools: string[];
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	/** Opt-in host envelope parsing; undefined keeps the standard surface. */
+	routingPrompt?(prompt: string): string | undefined;
 	onRoute?(kind: SafeRouteKind | "standard"): void;
 }
 
@@ -1583,7 +1585,8 @@ export function installSafeRoutedProfile(
 			activate(options.standardTools);
 			return;
 		}
-		const spec = await routeForPrompt(pi, binary, event.prompt, ctx.cwd);
+		const prompt = options.routingPrompt ? options.routingPrompt(event.prompt) : event.prompt;
+		const spec = prompt === undefined ? undefined : await routeForPrompt(pi, binary, prompt, ctx.cwd);
 		if (!spec) {
 			options.onRoute?.("standard");
 			activate(options.standardTools);
