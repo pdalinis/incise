@@ -1,0 +1,195 @@
+{
+  "status": "provisional",
+  "sessions": 6,
+  "expected_sessions": 16,
+  "updated_at": "2026-11-15T15:06:18.804450+00:00",
+  "cells": {
+    "strict": {
+      "base": {
+        "n": 3,
+        "correct": 3,
+        "harmful": 0,
+        "mean_elapsed_s": 224.92999999999998,
+        "mean_output_tokens": 2283.6666666666665,
+        "mean_requests": 5.333333333333333,
+        "argument_flags": [
+          {
+            "call": 2,
+            "flag": "list-text-includes-marker"
+          }
+        ]
+      },
+      "hermes": {
+        "n": 3,
+        "correct": 2,
+        "harmful": 0,
+        "mean_elapsed_s": 233.5,
+        "mean_output_tokens": 630.0,
+        "mean_requests": 3.6666666666666665,
+        "argument_flags": []
+      }
+    },
+    "audit": {
+      "base": {
+        "n": 3,
+        "correct": 3,
+        "harmful": 0,
+        "mean_elapsed_s": 224.92999999999998,
+        "mean_output_tokens": 2283.6666666666665,
+        "mean_requests": 5.333333333333333,
+        "argument_flags": [
+          {
+            "call": 2,
+            "flag": "list-text-includes-marker"
+          }
+        ]
+      },
+      "hermes": {
+        "n": 3,
+        "correct": 2,
+        "harmful": 0,
+        "mean_elapsed_s": 233.5,
+        "mean_output_tokens": 630.0,
+        "mean_requests": 3.6666666666666665,
+        "argument_flags": []
+      }
+    }
+  },
+  "paired": {
+    "strict": {
+      "pairs": 0,
+      "left_only_correct": 0,
+      "right_only_correct": 0,
+      "mcnemar_exact_p_descriptive": 1.0
+    },
+    "audit": {
+      "pairs": 0,
+      "left_only_correct": 0,
+      "right_only_correct": 0,
+      "mcnemar_exact_p_descriptive": 1.0
+    }
+  },
+  "outcomes": [
+    {
+      "task_id": "add-row-aligned-repad",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-row-aligned-repad",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "document unchanged",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "wrong",
+        "detail": "document unchanged",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    }
+  ],
+  "interpretation": "Eight failure-selected tasks, fresh seed 404; Hermes LoRA transfer into Pi/Incise. Not an overall accuracy estimate or reproduction of the Hermes author evaluation."
+}
