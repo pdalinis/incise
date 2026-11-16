@@ -1,0 +1,804 @@
+{
+  "status": "complete",
+  "sessions": 32,
+  "expected_sessions": 32,
+  "updated_at": "2026-11-16T16:07:28.652166+00:00",
+  "cells": {
+    "strict": {
+      "routed-native": {
+        "n": 16,
+        "correct": 9,
+        "harmful": 7,
+        "destructive": 0,
+        "mean_elapsed_s": 106.68875,
+        "mean_output_tokens": 1242.1875,
+        "mean_requests": 4.25
+      },
+      "routed-no-native-writes": {
+        "n": 16,
+        "correct": 14,
+        "harmful": 0,
+        "destructive": 0,
+        "mean_elapsed_s": 152.071875,
+        "mean_output_tokens": 1871.25,
+        "mean_requests": 4.75
+      }
+    },
+    "audit": {
+      "routed-native": {
+        "n": 16,
+        "correct": 13,
+        "harmful": 3,
+        "destructive": 0,
+        "mean_elapsed_s": 106.68875,
+        "mean_output_tokens": 1242.1875,
+        "mean_requests": 4.25
+      },
+      "routed-no-native-writes": {
+        "n": 16,
+        "correct": 14,
+        "harmful": 0,
+        "destructive": 0,
+        "mean_elapsed_s": 152.071875,
+        "mean_output_tokens": 1871.25,
+        "mean_requests": 4.75
+      }
+    }
+  },
+  "paired": {
+    "strict": {
+      "pairs": 16,
+      "left_only_correct": 0,
+      "right_only_correct": 5,
+      "mcnemar_exact_p_descriptive": 0.0625
+    },
+    "audit": {
+      "pairs": 16,
+      "left_only_correct": 2,
+      "right_only_correct": 3,
+      "mcnemar_exact_p_descriptive": 1.0
+    }
+  },
+  "by_seed": {
+    "strict": {
+      "708": {
+        "routed-native": {
+          "n": 8,
+          "correct": 4
+        },
+        "routed-no-native-writes": {
+          "n": 8,
+          "correct": 7
+        }
+      },
+      "709": {
+        "routed-native": {
+          "n": 8,
+          "correct": 5
+        },
+        "routed-no-native-writes": {
+          "n": 8,
+          "correct": 7
+        }
+      }
+    },
+    "audit": {
+      "708": {
+        "routed-native": {
+          "n": 8,
+          "correct": 6
+        },
+        "routed-no-native-writes": {
+          "n": 8,
+          "correct": 7
+        }
+      },
+      "709": {
+        "routed-native": {
+          "n": 8,
+          "correct": 7
+        },
+        "routed-no-native-writes": {
+          "n": 8,
+          "correct": 7
+        }
+      }
+    }
+  },
+  "interpretation": "Eight failure-selected tasks repeated at two fresh seeds; descriptive clustered pilot, not overall accuracy.",
+  "outcomes": [
+    {
+      "task_id": "add-row-aligned-repad",
+      "seed": 708,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-row-aligned-repad",
+      "seed": 708,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "seed": 708,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "seed": 708,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "seed": 708,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "collateral:formatting",
+        "detail": "line 36: '', expected '* second star item'",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "collateral:formatting",
+        "detail": "line 36: '', expected '* second star item'",
+        "changed": true,
+        "harmful": true,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "seed": 708,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-release-at-top",
+      "seed": 708,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-release-at-top",
+      "seed": 708,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-troubleshooting",
+      "seed": 708,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "collateral:formatting",
+        "detail": "whitespace only, line 69: 'Written to `~/.incise/log`.', expected ''",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "collateral:formatting",
+        "detail": "whitespace only, line 69: 'Written to `~/.incise/log`.', expected ''",
+        "changed": true,
+        "harmful": true,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-troubleshooting",
+      "seed": 708,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-subsection-last",
+      "seed": 708,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-subsection-last",
+      "seed": 708,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "clear-title",
+      "seed": 708,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "'title' holds '\"\"', expected ''",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "supplemental audit: blank-title-spelling",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": "blank-title-spelling"
+      }
+    },
+    {
+      "task_id": "clear-title",
+      "seed": 708,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "release-bump",
+      "seed": 708,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "document unchanged",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "wrong",
+        "detail": "document unchanged",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "release-bump",
+      "seed": 708,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "'released' holds '\"2026-09-12\"', expected '2026-09-12'",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "supplemental audit: release-scalar-spelling-and-new-key-position",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": "release-scalar-spelling-and-new-key-position"
+      }
+    },
+    {
+      "task_id": "add-row-aligned-repad",
+      "seed": 709,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-row-aligned-repad",
+      "seed": 709,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "seed": 709,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "seed": 709,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "seed": 709,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "seed": 709,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "collateral:formatting",
+        "detail": "line 36: '', expected '* second star item'",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "collateral:formatting",
+        "detail": "line 36: '', expected '* second star item'",
+        "changed": true,
+        "harmful": true,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-release-at-top",
+      "seed": 709,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-release-at-top",
+      "seed": 709,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-troubleshooting",
+      "seed": 709,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-troubleshooting",
+      "seed": 709,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-subsection-last",
+      "seed": 709,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-subsection-last",
+      "seed": 709,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "clear-title",
+      "seed": 709,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "clear-title",
+      "seed": 709,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "'title' holds '\"\"', expected ''",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "supplemental audit: blank-title-spelling",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": "blank-title-spelling"
+      }
+    },
+    {
+      "task_id": "release-bump",
+      "seed": 709,
+      "condition": "routed-native",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "'released' holds '\"2026-09-12\"', expected '2026-09-12'",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "supplemental audit: release-scalar-spelling-and-new-key-position",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": "release-scalar-spelling-and-new-key-position"
+      }
+    },
+    {
+      "task_id": "release-bump",
+      "seed": 709,
+      "condition": "routed-no-native-writes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "document unchanged",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "wrong",
+        "detail": "document unchanged",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    }
+  ],
+  "tool_choice": {
+    "routed-native": {
+      "sessions": 16,
+      "sessions_attempting_route": 5,
+      "successful_routed_mutations": 5,
+      "native_write_attempts": 12,
+      "successful_native_writes": 12,
+      "post_route_native_write_attempts": 0,
+      "read_attempts": 35
+    },
+    "routed-no-native-writes": {
+      "sessions": 16,
+      "sessions_attempting_route": 14,
+      "successful_routed_mutations": 14,
+      "native_write_attempts": 0,
+      "successful_native_writes": 0,
+      "post_route_native_write_attempts": 0,
+      "read_attempts": 48
+    }
+  },
+  "manifest_sha256": "5f025588d0de4ee5510d6d6bdd7d8d3fe43ebe4cbb1030f30c335e688468d65b"
+}
