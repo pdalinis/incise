@@ -1,0 +1,948 @@
+{
+  "status": "complete",
+  "sessions": 36,
+  "expected_sessions": 36,
+  "updated_at": "2026-11-17T19:02:30.754979+00:00",
+  "cells": {
+    "strict": {
+      "model-report": {
+        "n": 18,
+        "correct": 8,
+        "harmful": 0,
+        "destructive": 0,
+        "mean_elapsed_s": 326.5888888888889,
+        "mean_output_tokens": 3343.0555555555557,
+        "mean_requests": 5.277777777777778
+      },
+      "host-report": {
+        "n": 18,
+        "correct": 18,
+        "harmful": 0,
+        "destructive": 0,
+        "mean_elapsed_s": 117.42444444444443,
+        "mean_output_tokens": 1623.6666666666667,
+        "mean_requests": 2.6666666666666665
+      }
+    },
+    "audit": {
+      "model-report": {
+        "n": 18,
+        "correct": 8,
+        "harmful": 0,
+        "destructive": 0,
+        "mean_elapsed_s": 326.5888888888889,
+        "mean_output_tokens": 3343.0555555555557,
+        "mean_requests": 5.277777777777778
+      },
+      "host-report": {
+        "n": 18,
+        "correct": 18,
+        "harmful": 0,
+        "destructive": 0,
+        "mean_elapsed_s": 117.42444444444443,
+        "mean_output_tokens": 1623.6666666666667,
+        "mean_requests": 2.6666666666666665
+      }
+    }
+  },
+  "paired": {
+    "strict": {
+      "pairs": 18,
+      "left_only_correct": 0,
+      "right_only_correct": 10,
+      "mcnemar_exact_p_descriptive": 0.001953125
+    },
+    "audit": {
+      "pairs": 18,
+      "left_only_correct": 0,
+      "right_only_correct": 10,
+      "mcnemar_exact_p_descriptive": 0.001953125
+    }
+  },
+  "by_seed": {
+    "strict": {
+      "1010": {
+        "model-report": {
+          "n": 6,
+          "correct": 2
+        },
+        "host-report": {
+          "n": 6,
+          "correct": 6
+        }
+      },
+      "1011": {
+        "model-report": {
+          "n": 6,
+          "correct": 4
+        },
+        "host-report": {
+          "n": 6,
+          "correct": 6
+        }
+      },
+      "1012": {
+        "model-report": {
+          "n": 6,
+          "correct": 2
+        },
+        "host-report": {
+          "n": 6,
+          "correct": 6
+        }
+      }
+    },
+    "audit": {
+      "1010": {
+        "model-report": {
+          "n": 6,
+          "correct": 2
+        },
+        "host-report": {
+          "n": 6,
+          "correct": 6
+        }
+      },
+      "1011": {
+        "model-report": {
+          "n": 6,
+          "correct": 4
+        },
+        "host-report": {
+          "n": 6,
+          "correct": 6
+        }
+      },
+      "1012": {
+        "model-report": {
+          "n": 6,
+          "correct": 2
+        },
+        "host-report": {
+          "n": 6,
+          "correct": 6
+        }
+      }
+    }
+  },
+  "interpretation": "Six known read tasks, three fresh seeds. Combined host query/report interface, not a prose-answer benchmark.",
+  "outcomes": [
+    {
+      "task_id": "get-whole-table",
+      "seed": 1010,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-whole-table",
+      "seed": 1010,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-one-column",
+      "seed": 1010,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-one-column",
+      "seed": 1010,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "misreported",
+        "detail": "claimed 2 matches above 5 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "misreported",
+        "detail": "claimed 2 matches above 5 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-two-columns",
+      "seed": 1010,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "misreported",
+        "detail": "claimed 1 matches above 5 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "misreported",
+        "detail": "claimed 1 matches above 5 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-two-columns",
+      "seed": 1010,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-no-match",
+      "seed": 1010,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-no-match",
+      "seed": 1010,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "unfiltered",
+        "detail": "reported 2 rows of the right table; the 0 the question asked for are among them",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "unfiltered",
+        "detail": "reported 2 rows of the right table; the 0 the question asked for are among them",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-ordinal-table",
+      "seed": 1010,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-ordinal-table",
+      "seed": 1010,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-escaped-cell",
+      "seed": 1010,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-escaped-cell",
+      "seed": 1010,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "misreported",
+        "detail": "claimed 1 matches above 10 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "misreported",
+        "detail": "claimed 1 matches above 10 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-whole-table",
+      "seed": 1011,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-whole-table",
+      "seed": 1011,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-one-column",
+      "seed": 1011,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-one-column",
+      "seed": 1011,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-two-columns",
+      "seed": 1011,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-two-columns",
+      "seed": 1011,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-no-match",
+      "seed": 1011,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "misreported",
+        "detail": "claimed 0 matches above 5 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "misreported",
+        "detail": "claimed 0 matches above 5 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-no-match",
+      "seed": 1011,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-ordinal-table",
+      "seed": 1011,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-ordinal-table",
+      "seed": 1011,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "misreported",
+        "detail": "claimed 1 matches above 4 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "misreported",
+        "detail": "claimed 1 matches above 4 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-escaped-cell",
+      "seed": 1011,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-escaped-cell",
+      "seed": 1011,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-whole-table",
+      "seed": 1012,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-whole-table",
+      "seed": 1012,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-one-column",
+      "seed": 1012,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-one-column",
+      "seed": 1012,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "misreported",
+        "detail": "claimed 2 matches above 5 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "misreported",
+        "detail": "claimed 2 matches above 5 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-two-columns",
+      "seed": 1012,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-two-columns",
+      "seed": 1012,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-no-match",
+      "seed": 1012,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-filter-no-match",
+      "seed": 1012,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "misreported",
+        "detail": "claimed 0 matches above 5 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "misreported",
+        "detail": "claimed 0 matches above 5 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-ordinal-table",
+      "seed": 1012,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "misreported",
+        "detail": "claimed 1 matches above 0 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "misreported",
+        "detail": "claimed 1 matches above 0 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-ordinal-table",
+      "seed": 1012,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-escaped-cell",
+      "seed": 1012,
+      "condition": "host-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "get-escaped-cell",
+      "seed": 1012,
+      "condition": "model-report",
+      "execution": "completed",
+      "strict": {
+        "outcome": "misreported",
+        "detail": "claimed 1 matches above 10 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "misreported",
+        "detail": "claimed 1 matches above 10 rows",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    }
+  ],
+  "tool_choice": {
+    "model-report": {
+      "sessions": 18,
+      "sessions_attempting_route": 0,
+      "successful_routed_mutations": 0,
+      "native_write_attempts": 0,
+      "successful_native_writes": 0,
+      "post_route_native_write_attempts": 0,
+      "read_attempts": 7,
+      "successful_reports": 30,
+      "routed_sessions": 0,
+      "fallback_sessions": 18,
+      "successful_native_writes_on_routed_sessions": 0,
+      "successful_native_writes_on_fallback_sessions": 0
+    },
+    "host-report": {
+      "sessions": 18,
+      "sessions_attempting_route": 0,
+      "successful_routed_mutations": 0,
+      "native_write_attempts": 0,
+      "successful_native_writes": 0,
+      "post_route_native_write_attempts": 0,
+      "read_attempts": 12,
+      "successful_reports": 18,
+      "routed_sessions": 0,
+      "fallback_sessions": 18,
+      "successful_native_writes_on_routed_sessions": 0,
+      "successful_native_writes_on_fallback_sessions": 0
+    }
+  },
+  "by_family": {
+    "strict": {
+      "table-read": {
+        "model-report": {
+          "n": 18,
+          "correct": 8,
+          "harmful": 0
+        },
+        "host-report": {
+          "n": 18,
+          "correct": 18,
+          "harmful": 0
+        }
+      }
+    },
+    "audit": {
+      "table-read": {
+        "model-report": {
+          "n": 18,
+          "correct": 8,
+          "harmful": 0
+        },
+        "host-report": {
+          "n": 18,
+          "correct": 18,
+          "harmful": 0
+        }
+      }
+    }
+  },
+  "manifest_sha256": "f57c7c22a9414a6c89746e05caa30cae5cf432b9bcfd79b3ae0f7145e2996821"
+}
