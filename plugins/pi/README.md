@@ -45,9 +45,21 @@ The version-matched native binary also contains the confirmed `incise table-dele
 
 ### Experimental base LFM3 routing
 
-For local evaluation of this checkout, set `INCISE_PROFILE=lfm3-routed`. This experimental profile uses the existing guarded routes and additionally recognizes a single-line task in the exact file/task/preservation envelope used by the LFM3 harness. It resolves addresses and literal content in the host, including complete section insertion trees, while retaining the original user message for the model. Unsupported envelopes and conditional or negative framed requests use the standard tool surface. Unframed requests use the existing routing grammar.
+For local evaluation of this checkout, set `INCISE_PROFILE=lfm3-routed`. The profile binds supported requests to current Markdown structure and literal values in the host. During a validated route, it exposes one small action tool and hides native `edit` and `write`; they stay hidden after success and return for the next unsupported request if they were active beforehand. Other host tools are preserved. Original user messages stay intact.
 
-This is a deterministic integration prototype. Live base-LFM3 accuracy, latency, and safety gains have not been measured for it. `auto` continues to select `standard` for LFM3. The profile does not change decoding settings; use the recorded original settings when comparing it with `standard`.
+For supported reads, `table_query` takes no arguments and returns exact source cells, columns, matched count and total count as JSON. The host must interpret the complete query: OR expressions, contradictory predicates, unrecognized restrictions, and ambiguous table or column names fall back to the standard tools. A quoted value containing AND or OR is treated literally. Source changes before or during a query are refused, and a query can succeed once per request.
+
+Ordinary requests may use the following form:
+
+```text
+In `wiki.md`, Which packages in the Packages table are priority high?
+In `wiki.md`, List every component in the Components table with its status and owner.
+In `wiki.md`, Remove the retired-api row from the Components table.
+```
+
+The existing single-line file/task/preservation envelope is also supported for evaluation. Editing requests use the established routing grammar; unsupported envelopes and conditional or negative framed edits retain standard fallback. The read parser deliberately supports a narrow language rather than arbitrary paraphrases. A successful tool result does not prove that the model will repeat every cell correctly in its final prose.
+
+Benchmark prototypes scored 45/48 on the frozen composition and 24/24 on a separate synthetic wiki panel, with zero harmful changes in those runs. Those measurements apply to their recorded benchmark interfaces; the packaged `table_query` integration and ordinary prompt framing require their own named live measurement. See the repository reports for exact scopes and controls. `auto` continues to select `standard` for LFM3. This profile does not change decoding settings.
 
 ## Structural check skill
 

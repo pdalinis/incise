@@ -133,10 +133,13 @@ export interface FrontmatterReleaseIntent {
 	released: string;
 }
 
-interface RouteSpec {
+export interface RouteSpec {
 	kind: SafeRouteKind;
 	path: string;
 	hash?: string;
+	/** Optional read snapshot and exact result format, used only by the LFM3 profile. */
+	source?: Buffer;
+	formatResult?(result: InciseResult): { text: string; details: Record<string, unknown> };
 	schema: ToolSchema;
 	operation: string;
 	write: boolean;
@@ -152,6 +155,7 @@ interface RouteSpec {
 interface RoutedState {
 	spec: RouteSpec;
 	completed: boolean;
+	inFlight?: boolean;
 }
 
 export function sectionIntent(prompt: string): { kind: "section-rename"; target: string; heading: string } |
@@ -981,6 +985,7 @@ async function routeForPrompt(
 	binary: ResolvedBinary,
 	prompt: string,
 	cwd: string,
+	tableQueries = true,
 ): Promise<RouteSpec | undefined> {
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
@@ -1438,6 +1443,7 @@ async function routeForPrompt(
 			systemPrompt: `Incise inspected the tables, resolved the exact target and requested row, and activated ${schema.name}. Use ${schema.name} once with no arguments; the host supplies the file, table, values, and read hash.`,
 		};
 	}
+	if (!tableQueries) return undefined;
 	const ordinalRead = ordinalTableReadIntent(prompt);
 	if (ordinalRead) {
 		const result = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);
@@ -1493,6 +1499,11 @@ export interface SafeRoutedOptions {
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	/** Opt-in host envelope parsing; undefined keeps the standard surface. */
 	routingPrompt?(prompt: string): string | undefined;
+	/** Explicit profile hooks; defaults preserve the measured standard routing. */
+	hideNativeWrites?: boolean;
+	guardConcurrency?: boolean;
+	tableQueries?: boolean;
+	resolveRead?(prompt: string, cwd: string): Promise<RouteSpec | null | undefined>;
 	onRoute?(kind: SafeRouteKind | "standard"): void;
 }
 
@@ -1514,9 +1525,21 @@ export function installSafeRoutedProfile(
 	const ownedNames = new Set([...options.standardTools, ...routedNames]);
 	let state: RoutedState | undefined;
 
+	const hiddenNativeWrites = new Set<string>();
 	const activate = (names: string[]): void => {
 		const foreign = pi.getActiveTools().filter((name) => !ownedNames.has(name));
-		pi.setActiveTools([...foreign, ...names]);
+		if (!options.hideNativeWrites) {
+			pi.setActiveTools([...foreign, ...names]);
+			return;
+		}
+		const restored = [...new Set([...foreign, ...hiddenNativeWrites])];
+		hiddenNativeWrites.clear();
+		if (state) {
+			for (const name of restored) {
+				if (name === "edit" || name === "write") hiddenNativeWrites.add(name);
+			}
+		}
+		pi.setActiveTools([...restored.filter(name => !hiddenNativeWrites.has(name)), ...names]);
 	};
 
 	const registerRoute = (spec: RouteSpec): void => {
@@ -1528,52 +1551,63 @@ export function installSafeRoutedProfile(
 			async execute(_toolCallId, params, signal) {
 				if (!state || state.spec !== spec) throw new Error("No matching routed Incise request is active.");
 				if (state.completed) throw new Error("The requested Incise operation already succeeded.");
-				const args = spec.arguments(params as Record<string, unknown>);
-				const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
-				const operations = [{ operation: spec.operation, arguments: args }, ...followups];
-				const invoke = async () => {
-					const original = followups.length > 0 ? await readFile(spec.path) : undefined;
-					let expectedHash = spec.hash;
-					let result: InciseResult | undefined;
-					for (let index = 0; index < operations.length; index += 1) {
-						const operation = operations[index];
-						const argv = [
-							operation.operation, spec.path,
-							"--args", JSON.stringify(operation.arguments),
-						];
-						if (expectedHash) argv.push("--if-match", expectedHash);
-						result = await runIncise(pi.exec.bind(pi), binary.path, argv, signal);
-						if (result.code !== 0 || result.payload.ok === false) {
-							if (original && index > 0) await writeFile(spec.path, original);
-							return result;
+				const current = state;
+				if (options.guardConcurrency && current.inFlight) throw new Error("The requested Incise operation is already running.");
+				if (options.guardConcurrency) current.inFlight = true;
+				try {
+					if (spec.source && !(await readFile(spec.path)).equals(spec.source)) throw new Error("Source changed after query resolution.");
+					const args = spec.arguments(params as Record<string, unknown>);
+					const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
+					const operations = [{ operation: spec.operation, arguments: args }, ...followups];
+					const invoke = async () => {
+						const original = followups.length > 0 ? await readFile(spec.path) : undefined;
+						let expectedHash = spec.hash;
+						let result: InciseResult | undefined;
+						for (let index = 0; index < operations.length; index += 1) {
+							const operation = operations[index];
+							const argv = [
+								operation.operation, spec.path,
+								"--args", JSON.stringify(operation.arguments),
+							];
+							if (expectedHash) argv.push("--if-match", expectedHash);
+							result = await runIncise(pi.exec.bind(pi), binary.path, argv, signal);
+							if (result.code !== 0 || result.payload.ok === false) {
+								if (original && index > 0) await writeFile(spec.path, original);
+								return result;
+							}
+							expectedHash = typeof result.payload.hash === "string"
+								? result.payload.hash : undefined;
 						}
-						expectedHash = typeof result.payload.hash === "string"
-							? result.payload.hash : undefined;
-					}
-					if (!result) throw new Error("Routed Incise request had no operations.");
-					return result;
-				};
-				const result = spec.write
-					? await withFileMutationQueue(spec.path, invoke)
-					: await invoke();
-				if (result.code !== 0 || result.payload.ok === false) throw processError(result);
-				state.completed = true;
-				activate([]);
-				return toolResult(
-					spec.write ? String(result.payload.description ?? "") : String(result.payload.text ?? ""),
-					{
-						exitCode: result.code,
-						hash: result.payload.hash,
-						path: result.payload.path ?? spec.path,
-						changed: Boolean(result.payload.changed),
-						rows: result.payload.rows,
-						route: spec.kind,
-						resolvedArguments: spec.resolvedArguments?.(
-							params as Record<string, unknown>,
-						) ?? args,
-						validated: true,
-					},
-				);
+						if (!result) throw new Error("Routed Incise request had no operations.");
+						return result;
+					};
+					const result = spec.write
+						? await withFileMutationQueue(spec.path, invoke)
+						: await invoke();
+					if (result.code !== 0 || result.payload.ok === false) throw processError(result);
+					if (spec.source && !(await readFile(spec.path)).equals(spec.source)) throw new Error("Read-only query changed the source.");
+					const formatted = spec.formatResult?.(result);
+					current.completed = true;
+					if (!options.guardConcurrency || state === current) activate([]);
+					return toolResult(
+						formatted?.text ?? (spec.write ? String(result.payload.description ?? "") : String(result.payload.text ?? "")),
+						{
+							exitCode: result.code,
+							hash: result.payload.hash,
+							path: result.payload.path ?? spec.path,
+							changed: Boolean(result.payload.changed),
+							rows: result.payload.rows,
+							route: spec.kind,
+							resolvedArguments: spec.resolvedArguments?.(
+								params as Record<string, unknown>,
+							) ?? args,
+							validated: true,
+							...formatted?.details,
+						},
+					);
+				} finally {
+					if (options.guardConcurrency) current.inFlight = false;
+				}
 			},
 		});
 	};
@@ -1586,7 +1620,9 @@ export function installSafeRoutedProfile(
 			return;
 		}
 		const prompt = options.routingPrompt ? options.routingPrompt(event.prompt) : event.prompt;
-		const spec = prompt === undefined ? undefined : await routeForPrompt(pi, binary, prompt, ctx.cwd);
+		const read = await options.resolveRead?.(event.prompt, ctx.cwd);
+		const spec = read === null ? undefined : read ??
+			(prompt === undefined ? undefined : await routeForPrompt(pi, binary, prompt, ctx.cwd, options.tableQueries));
 		if (!spec) {
 			options.onRoute?.("standard");
 			activate(options.standardTools);

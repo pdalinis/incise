@@ -5,6 +5,7 @@ import { packageVersion, resolveBinary, type ResolvedBinary } from "./binary.ts"
 import { installCheckSkillTool } from "./check-skill.ts";
 import { installMiniCpmListProfile, MINICPM_LIST_TOOL_NAMES } from "./minicpm-list.ts";
 import { lfm3RoutingPrompt } from "./lfm3-routing.ts";
+import { lfm3ReadRoute } from "./lfm3-read.ts";
 import { prepareInvocation, READ_SUBCOMMAND, type ToolArguments } from "./normalize.ts";
 import {
 	requestedProfile,
@@ -208,7 +209,11 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
-			...(profile === "lfm3-routed" ? { routingPrompt: lfm3RoutingPrompt } : {}),
+			...(profile === "lfm3-routed" ? {
+				hideNativeWrites: true, guardConcurrency: true, tableQueries: false,
+				routingPrompt: lfm3RoutingPrompt,
+				resolveRead: (prompt: string, cwd: string) => lfm3ReadRoute(pi, binary, prompt, cwd),
+			} : {}),
 			isEnabled(ctx) {
 				if (!decision && ctx.model) {
 					decision = selectProfile(profile, ctx.model, familyOverride);
