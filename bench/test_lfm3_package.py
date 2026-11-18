@@ -14,6 +14,9 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(sum(bool(t.get('fallback')) for t in self.tasks),4)
         self.assertEqual(c.SEEDS,(1401,))
         self.assertTrue(all(c.prompt_for(t).startswith('In `') and 'Use report_table' not in c.prompt_for(t) for t in self.tasks))
+    def test_preflight_trace_prefix_does_not_change_package_provenance(self):
+        from types import SimpleNamespace
+        self.assertEqual(c.packages(SimpleNamespace(prefix='unused_preflight')), c.packages())
     def test_grader_reads_actual_query_result_without_submission_tool(self):
         t=next(t for t in self.tasks if t['id']=='fresh-read-high-priority')
         before=(c.ROOT/t['fixture']).read_text()

@@ -64,8 +64,8 @@ def prompt_for(task):
 
 
 def packages(args=None):
-    prefix = args.prefix if args is not None else PREFIX
-    return json.loads(Path(str(prefix) + '_packages.json').read_text())['packages']
+    # Trace prefixes vary by phase; both packages have one frozen provenance file.
+    return json.loads(Path(str(PREFIX) + '_packages.json').read_text())['packages']
 
 
 def target_for(task_id, condition):
