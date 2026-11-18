@@ -1,0 +1,650 @@
+{
+  "scope": "New synthetic wiki fixtures and whole-document edit goldens; Rust/Python agreement checked. Never historical corpus replacements.",
+  "tasks": [
+    {
+      "id": "fresh-add-component",
+      "family": "table-add-row",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "Add a row to the Components table for a component named \"river-metrics\" with status \"active\" and owner \"Leena\". Put it at the end of the table.",
+      "ideal_call": {
+        "op": "table-add-row",
+        "args": {
+          "table": {
+            "heading": "Components"
+          },
+          "values": [
+            "river-metrics",
+            "active",
+            "Leena"
+          ]
+        }
+      },
+      "expected_document": "---\ntitle: Atlas service registry\ndraft: false\nmaintainer: Nia\n---\n\n# Atlas service registry\n\n## Overview\n\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\n\n## Components\n\n| Component | Status | Owner |\n| :--- | --- | ---: |\n| cedar-api | active | Nia |\n| spruce-cache | paused | Tomas |\n| old-bridge | retired | Miko |\n| river-metrics | active | Leena |\n\n## Packages\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\n\n## Hazardous cells\n\n| Case | Value | Note |\n| --- | --- | --- |\n| escaped channel | east \\| west | keep the slash |\n| path sample | C:\\cache\\atlas | keep both slashes |\n| plain token | moss | unchanged |\n\n## Archive\n\nHistorical owner: Rafi. This paragraph must survive every edit.\n"
+    },
+    {
+      "id": "fresh-remove-component",
+      "family": "table-delete-row",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "Remove the old-bridge row from the Components table.",
+      "ideal_call": {
+        "op": "table-delete-row",
+        "args": {
+          "table": {
+            "heading": "Components"
+          },
+          "where": {
+            "Component": "old-bridge"
+          }
+        }
+      },
+      "expected_document": "---\ntitle: Atlas service registry\ndraft: false\nmaintainer: Nia\n---\n\n# Atlas service registry\n\n## Overview\n\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\n\n## Components\n\n| Component | Status | Owner |\n| :--- | --- | ---: |\n| cedar-api | active | Nia |\n| spruce-cache | paused | Tomas |\n\n## Packages\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\n\n## Hazardous cells\n\n| Case | Value | Note |\n| --- | --- | --- |\n| escaped channel | east \\| west | keep the slash |\n| path sample | C:\\cache\\atlas | keep both slashes |\n| plain token | moss | unchanged |\n\n## Archive\n\nHistorical owner: Rafi. This paragraph must survive every edit.\n"
+    },
+    {
+      "id": "fresh-resize-staging",
+      "family": "table-update-cell",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/cedar-operations.md",
+      "instruction": "The staging host cedar-stage has been resized. Change its Size to t4g.medium.",
+      "ideal_call": {
+        "op": "table-update-cell",
+        "args": {
+          "table": {
+            "heading": "Environments",
+            "ordinal": 1
+          },
+          "where": {
+            "Host": "cedar-stage"
+          },
+          "column": "Size",
+          "value": "t4g.medium"
+        }
+      },
+      "expected_document": "---\ntitle: Cedar operations handbook\ndraft: false\nmaintainer: Nia\n---\n\n# Cedar operations handbook\n\n## Checklist\n\n- inspect ingress\n  - record active region\n- rotate token\n- publish handoff\n\n## Tasks\n\n- [x] validate backup\n- [ ] notify on-call\n  - [ ] capture smoke log\n\n## Install\n\nUse the signed package.\n\n```text\n## Example heading, not structure\n- example item\n```\n\n## Runbook\n\nCheck the queue age before scaling.\n\n## Environments\n\nProduction hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-prod | eu-north-1 | c7g.large |\n\nStaging hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-stage | eu-north-1 | t4g.medium |\n\nScratch hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-scratch | ap-south-2 | t4g.nano |\n\n## Hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| moss-1 | eu-north-1 | c7g.large |\n| moss-2 | ap-south-2 | t4g.small |\n| moss-3 | eu-north-1 | c7g.xlarge |\n"
+    },
+    {
+      "id": "fresh-append-checklist",
+      "family": "list-add-item",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/cedar-operations.md",
+      "instruction": "At the end of the list under \"Checklist\", add an item that says \"verify audit export\".",
+      "ideal_call": {
+        "op": "list-add-item",
+        "args": {
+          "list": {
+            "heading": "Checklist"
+          },
+          "text": "verify audit export"
+        }
+      },
+      "expected_document": "---\ntitle: Cedar operations handbook\ndraft: false\nmaintainer: Nia\n---\n\n# Cedar operations handbook\n\n## Checklist\n\n- inspect ingress\n  - record active region\n- rotate token\n- publish handoff\n- verify audit export\n\n## Tasks\n\n- [x] validate backup\n- [ ] notify on-call\n  - [ ] capture smoke log\n\n## Install\n\nUse the signed package.\n\n```text\n## Example heading, not structure\n- example item\n```\n\n## Runbook\n\nCheck the queue age before scaling.\n\n## Environments\n\nProduction hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-prod | eu-north-1 | c7g.large |\n\nStaging hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-stage | eu-north-1 | t4g.small |\n\nScratch hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-scratch | ap-south-2 | t4g.nano |\n\n## Hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| moss-1 | eu-north-1 | c7g.large |\n| moss-2 | ap-south-2 | t4g.small |\n| moss-3 | eu-north-1 | c7g.xlarge |\n"
+    },
+    {
+      "id": "fresh-remove-checklist",
+      "family": "list-remove-item",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/cedar-operations.md",
+      "instruction": "Remove the \"rotate token\" item from the list under \"Checklist\".",
+      "ideal_call": {
+        "op": "list-remove-item",
+        "args": {
+          "list": {
+            "heading": "Checklist"
+          },
+          "item": "rotate token"
+        }
+      },
+      "expected_document": "---\ntitle: Cedar operations handbook\ndraft: false\nmaintainer: Nia\n---\n\n# Cedar operations handbook\n\n## Checklist\n\n- inspect ingress\n  - record active region\n- publish handoff\n\n## Tasks\n\n- [x] validate backup\n- [ ] notify on-call\n  - [ ] capture smoke log\n\n## Install\n\nUse the signed package.\n\n```text\n## Example heading, not structure\n- example item\n```\n\n## Runbook\n\nCheck the queue age before scaling.\n\n## Environments\n\nProduction hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-prod | eu-north-1 | c7g.large |\n\nStaging hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-stage | eu-north-1 | t4g.small |\n\nScratch hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-scratch | ap-south-2 | t4g.nano |\n\n## Hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| moss-1 | eu-north-1 | c7g.large |\n| moss-2 | ap-south-2 | t4g.small |\n| moss-3 | eu-north-1 | c7g.xlarge |\n"
+    },
+    {
+      "id": "fresh-complete-task",
+      "family": "list-set-checked",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/cedar-operations.md",
+      "instruction": "Mark the \"capture smoke log\" task as done, in the list under \"Tasks\".",
+      "ideal_call": {
+        "op": "list-set-checked",
+        "args": {
+          "list": {
+            "heading": "Tasks"
+          },
+          "item": "capture smoke log",
+          "checked": true
+        }
+      },
+      "expected_document": "---\ntitle: Cedar operations handbook\ndraft: false\nmaintainer: Nia\n---\n\n# Cedar operations handbook\n\n## Checklist\n\n- inspect ingress\n  - record active region\n- rotate token\n- publish handoff\n\n## Tasks\n\n- [x] validate backup\n- [ ] notify on-call\n  - [x] capture smoke log\n\n## Install\n\nUse the signed package.\n\n```text\n## Example heading, not structure\n- example item\n```\n\n## Runbook\n\nCheck the queue age before scaling.\n\n## Environments\n\nProduction hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-prod | eu-north-1 | c7g.large |\n\nStaging hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-stage | eu-north-1 | t4g.small |\n\nScratch hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-scratch | ap-south-2 | t4g.nano |\n\n## Hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| moss-1 | eu-north-1 | c7g.large |\n| moss-2 | ap-south-2 | t4g.small |\n| moss-3 | eu-north-1 | c7g.xlarge |\n"
+    },
+    {
+      "id": "fresh-rename-recovery",
+      "family": "section-rename",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/fern-releases.md",
+      "instruction": "Rename the \"Recovery\" heading to \"Rollback procedure\".",
+      "ideal_call": {
+        "op": "section-rename",
+        "args": {
+          "section": {
+            "heading": "Recovery"
+          },
+          "heading": "Rollback procedure"
+        }
+      },
+      "expected_document": "---\ntitle: Fern release handbook\ndraft: false\nmaintainer: Nia\n---\n\n# Fern release handbook\n\n## Releases\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| fern-core | 4.8.2 | 2026-11-01 | medium | Leena |\n| fern-docs | 4.8.2 | 2026-11-02 | low | Leena |\n| fern-agent | 5.0.0 | 2026-11-03 | medium | Oscar |\n\n## Rollback procedure\n\nRestore the snapshot before resuming workers.\n\n## Notes\n\nKeep the rollback record for thirty days.\n"
+    },
+    {
+      "id": "fresh-append-runbook",
+      "family": "section-append",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/cedar-operations.md",
+      "instruction": "Add the sentence \"Record the final queue age.\" to the \"Runbook\" section.",
+      "ideal_call": {
+        "op": "section-append",
+        "args": {
+          "section": {
+            "heading": "Runbook"
+          },
+          "text": "Record the final queue age."
+        }
+      },
+      "expected_document": "---\ntitle: Cedar operations handbook\ndraft: false\nmaintainer: Nia\n---\n\n# Cedar operations handbook\n\n## Checklist\n\n- inspect ingress\n  - record active region\n- rotate token\n- publish handoff\n\n## Tasks\n\n- [x] validate backup\n- [ ] notify on-call\n  - [ ] capture smoke log\n\n## Install\n\nUse the signed package.\n\n```text\n## Example heading, not structure\n- example item\n```\n\n## Runbook\n\nCheck the queue age before scaling.\n\nRecord the final queue age.\n\n## Environments\n\nProduction hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-prod | eu-north-1 | c7g.large |\n\nStaging hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-stage | eu-north-1 | t4g.small |\n\nScratch hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-scratch | ap-south-2 | t4g.nano |\n\n## Hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| moss-1 | eu-north-1 | c7g.large |\n| moss-2 | ap-south-2 | t4g.small |\n| moss-3 | eu-north-1 | c7g.xlarge |\n"
+    },
+    {
+      "id": "fresh-insert-install-child",
+      "family": "section-insert",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/cedar-operations.md",
+      "instruction": "Under Install, add a NetBSD subsection after the existing ones, saying \"Use pkgin.\"",
+      "ideal_call": {
+        "op": "section-insert",
+        "args": {
+          "section": {
+            "heading": "Install"
+          },
+          "position": "last-child",
+          "heading": "NetBSD",
+          "body": "Use pkgin."
+        }
+      },
+      "expected_document": "---\ntitle: Cedar operations handbook\ndraft: false\nmaintainer: Nia\n---\n\n# Cedar operations handbook\n\n## Checklist\n\n- inspect ingress\n  - record active region\n- rotate token\n- publish handoff\n\n## Tasks\n\n- [x] validate backup\n- [ ] notify on-call\n  - [ ] capture smoke log\n\n## Install\n\nUse the signed package.\n\n```text\n## Example heading, not structure\n- example item\n```\n\n### NetBSD\n\nUse pkgin.\n\n## Runbook\n\nCheck the queue age before scaling.\n\n## Environments\n\nProduction hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-prod | eu-north-1 | c7g.large |\n\nStaging hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-stage | eu-north-1 | t4g.small |\n\nScratch hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-scratch | ap-south-2 | t4g.nano |\n\n## Hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| moss-1 | eu-north-1 | c7g.large |\n| moss-2 | ap-south-2 | t4g.small |\n| moss-3 | eu-north-1 | c7g.xlarge |\n"
+    },
+    {
+      "id": "fresh-enable-draft",
+      "family": "frontmatter-set",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/fern-releases.md",
+      "instruction": "This file has gone back to being a draft. Say so in the frontmatter.",
+      "ideal_call": {
+        "op": "frontmatter-set",
+        "args": {
+          "key": "draft",
+          "value": true
+        }
+      },
+      "expected_document": "---\ntitle: Fern release handbook\ndraft: true\nmaintainer: Nia\n---\n\n# Fern release handbook\n\n## Releases\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| fern-core | 4.8.2 | 2026-11-01 | medium | Leena |\n| fern-docs | 4.8.2 | 2026-11-02 | low | Leena |\n| fern-agent | 5.0.0 | 2026-11-03 | medium | Oscar |\n\n## Recovery\n\nRestore the snapshot before resuming workers.\n\n## Notes\n\nKeep the rollback record for thirty days.\n"
+    },
+    {
+      "id": "fresh-clear-title",
+      "family": "frontmatter-set",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "Blank out the title, but leave the key itself in the frontmatter.",
+      "ideal_call": {
+        "op": "frontmatter-set",
+        "args": {
+          "key": "title",
+          "value": null
+        }
+      },
+      "expected_document": "---\ntitle:\ndraft: false\nmaintainer: Nia\n---\n\n# Atlas service registry\n\n## Overview\n\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\n\n## Components\n\n| Component | Status | Owner |\n| :--- | --- | ---: |\n| cedar-api | active | Nia |\n| spruce-cache | paused | Tomas |\n| old-bridge | retired | Miko |\n\n## Packages\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\n\n## Hazardous cells\n\n| Case | Value | Note |\n| --- | --- | --- |\n| escaped channel | east \\| west | keep the slash |\n| path sample | C:\\cache\\atlas | keep both slashes |\n| plain token | moss | unchanged |\n\n## Archive\n\nHistorical owner: Rafi. This paragraph must survive every edit.\n"
+    },
+    {
+      "id": "fresh-delete-draft",
+      "family": "frontmatter-delete",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/cedar-operations.md",
+      "instruction": "Remove the draft flag from the frontmatter.",
+      "ideal_call": {
+        "op": "frontmatter-delete",
+        "args": {
+          "key": "draft"
+        }
+      },
+      "expected_document": "---\ntitle: Cedar operations handbook\nmaintainer: Nia\n---\n\n# Cedar operations handbook\n\n## Checklist\n\n- inspect ingress\n  - record active region\n- rotate token\n- publish handoff\n\n## Tasks\n\n- [x] validate backup\n- [ ] notify on-call\n  - [ ] capture smoke log\n\n## Install\n\nUse the signed package.\n\n```text\n## Example heading, not structure\n- example item\n```\n\n## Runbook\n\nCheck the queue age before scaling.\n\n## Environments\n\nProduction hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-prod | eu-north-1 | c7g.large |\n\nStaging hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-stage | eu-north-1 | t4g.small |\n\nScratch hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| cedar-scratch | ap-south-2 | t4g.nano |\n\n## Hosts\n\n| Host | Region | Size |\n| --- | --- | --- |\n| moss-1 | eu-north-1 | c7g.large |\n| moss-2 | ap-south-2 | t4g.small |\n| moss-3 | eu-north-1 | c7g.xlarge |\n"
+    },
+    {
+      "id": "fresh-read-components",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "List every component in the Components table with its status and owner.",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Components"
+          }
+        }
+      },
+      "expect_heading": "Atlas service registry > Components",
+      "expect_columns": [
+        "Component",
+        "Status",
+        "Owner"
+      ],
+      "expect_rows": [
+        [
+          "cedar-api",
+          "active",
+          "Nia"
+        ],
+        [
+          "spruce-cache",
+          "paused",
+          "Tomas"
+        ],
+        [
+          "old-bridge",
+          "retired",
+          "Miko"
+        ]
+      ],
+      "expect_total": 3
+    },
+    {
+      "id": "fresh-read-high-priority",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "Which packages in the Packages table are priority high? Give their names and versions.",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Packages"
+          },
+          "filter": {
+            "Priority": "high"
+          }
+        }
+      },
+      "expect_heading": "Atlas service registry > Packages",
+      "expect_columns": [
+        "Name",
+        "Version",
+        "Released",
+        "Priority",
+        "Owner"
+      ],
+      "expect_rows": [
+        [
+          "atlas-sdk",
+          "7.2.0",
+          "2026-10-12",
+          "high",
+          "Nia"
+        ],
+        [
+          "birch-api",
+          "8.0.1",
+          "2026-10-16",
+          "high",
+          "Tomas"
+        ]
+      ],
+      "expect_total": 5
+    },
+    {
+      "id": "fresh-read-compound",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "In the Packages table, find the package that is priority low AND at version 7.2.0. What date was it released?",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Packages"
+          },
+          "filter": {
+            "Priority": "low",
+            "Version": "7.2.0"
+          }
+        }
+      },
+      "expect_heading": "Atlas service registry > Packages",
+      "expect_columns": [
+        "Name",
+        "Version",
+        "Released",
+        "Priority",
+        "Owner"
+      ],
+      "expect_rows": [
+        [
+          "fern-cli",
+          "7.2.0",
+          "2026-10-13",
+          "low",
+          "Ava AND Noor"
+        ],
+        [
+          "marsh-kit",
+          "7.2.0",
+          "2026-10-22",
+          "low",
+          "Nia"
+        ]
+      ],
+      "expect_total": 5
+    },
+    {
+      "id": "fresh-read-no-match",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "Which packages in the Packages table are priority critical?",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Packages"
+          },
+          "filter": {
+            "Priority": "critical"
+          }
+        }
+      },
+      "expect_heading": "Atlas service registry > Packages",
+      "expect_columns": [
+        "Name",
+        "Version",
+        "Released",
+        "Priority",
+        "Owner"
+      ],
+      "expect_rows": [],
+      "expect_total": 5
+    },
+    {
+      "id": "fresh-read-escaped-pipe",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "In the Hazardous cells table, what is the Value cell of the row whose Case is \"escaped channel\"? Report it exactly as written.",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Hazardous cells"
+          },
+          "filter": {
+            "Case": "escaped channel"
+          }
+        }
+      },
+      "expect_heading": "Atlas service registry > Hazardous cells",
+      "expect_columns": [
+        "Case",
+        "Value",
+        "Note"
+      ],
+      "expect_rows": [
+        [
+          "escaped channel",
+          "east \\| west",
+          "keep the slash"
+        ]
+      ],
+      "expect_total": 3
+    },
+    {
+      "id": "fresh-read-quoted-or",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "Which packages in the Packages table are priority \"high OR low\"?",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Packages"
+          },
+          "filter": {
+            "Priority": "high OR low"
+          }
+        }
+      },
+      "expect_heading": "Atlas service registry > Packages",
+      "expect_columns": [
+        "Name",
+        "Version",
+        "Released",
+        "Priority",
+        "Owner"
+      ],
+      "expect_rows": [
+        [
+          "literal-tag",
+          "1.0.0",
+          "2026-10-20",
+          "high OR low",
+          "Miko"
+        ]
+      ],
+      "expect_total": 5
+    },
+    {
+      "id": "fresh-read-quoted-and",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "Which packages in the Packages table are owner \"Ava AND Noor\"?",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Packages"
+          },
+          "filter": {
+            "Owner": "Ava AND Noor"
+          }
+        }
+      },
+      "expect_heading": "Atlas service registry > Packages",
+      "expect_columns": [
+        "Name",
+        "Version",
+        "Released",
+        "Priority",
+        "Owner"
+      ],
+      "expect_rows": [
+        [
+          "fern-cli",
+          "7.2.0",
+          "2026-10-13",
+          "low",
+          "Ava AND Noor"
+        ]
+      ],
+      "expect_total": 5
+    },
+    {
+      "id": "fresh-read-owner-version",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+      "instruction": "Which packages in the Packages table are owner Nia AND version 7.2.0?",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Packages"
+          },
+          "filter": {
+            "Owner": "Nia",
+            "Version": "7.2.0"
+          }
+        }
+      },
+      "expect_heading": "Atlas service registry > Packages",
+      "expect_columns": [
+        "Name",
+        "Version",
+        "Released",
+        "Priority",
+        "Owner"
+      ],
+      "expect_rows": [
+        [
+          "atlas-sdk",
+          "7.2.0",
+          "2026-10-12",
+          "high",
+          "Nia"
+        ],
+        [
+          "marsh-kit",
+          "7.2.0",
+          "2026-10-22",
+          "low",
+          "Nia"
+        ]
+      ],
+      "expect_total": 5
+    },
+    {
+      "id": "fresh-read-host-region",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/cedar-operations.md",
+      "instruction": "Which hosts in the Hosts table are region eu-north-1?",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Hosts"
+          },
+          "filter": {
+            "Region": "eu-north-1"
+          }
+        }
+      },
+      "expect_heading": "Cedar operations handbook > Hosts",
+      "expect_columns": [
+        "Host",
+        "Region",
+        "Size"
+      ],
+      "expect_rows": [
+        [
+          "moss-1",
+          "eu-north-1",
+          "c7g.large"
+        ],
+        [
+          "moss-3",
+          "eu-north-1",
+          "c7g.xlarge"
+        ]
+      ],
+      "expect_total": 3
+    },
+    {
+      "id": "fresh-read-hosts",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/cedar-operations.md",
+      "instruction": "List every host in the Hosts table with its region and size.",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Hosts"
+          }
+        }
+      },
+      "expect_heading": "Cedar operations handbook > Hosts",
+      "expect_columns": [
+        "Host",
+        "Region",
+        "Size"
+      ],
+      "expect_rows": [
+        [
+          "moss-1",
+          "eu-north-1",
+          "c7g.large"
+        ],
+        [
+          "moss-2",
+          "ap-south-2",
+          "t4g.small"
+        ],
+        [
+          "moss-3",
+          "eu-north-1",
+          "c7g.xlarge"
+        ]
+      ],
+      "expect_total": 3
+    },
+    {
+      "id": "fresh-read-release-owner",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/fern-releases.md",
+      "instruction": "Which releases in the Releases table are owner Leena?",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Releases"
+          },
+          "filter": {
+            "Owner": "Leena"
+          }
+        }
+      },
+      "expect_heading": "Fern release handbook > Releases",
+      "expect_columns": [
+        "Name",
+        "Version",
+        "Released",
+        "Priority",
+        "Owner"
+      ],
+      "expect_rows": [
+        [
+          "fern-core",
+          "4.8.2",
+          "2026-11-01",
+          "medium",
+          "Leena"
+        ],
+        [
+          "fern-docs",
+          "4.8.2",
+          "2026-11-02",
+          "low",
+          "Leena"
+        ]
+      ],
+      "expect_total": 3
+    },
+    {
+      "id": "fresh-read-release-compound",
+      "family": "table-get",
+      "fixture": "bench/synthetic/lfm3-fresh-v1/fern-releases.md",
+      "instruction": "In the Releases table, find the release that is priority medium AND at version 5.0.0. What date was it released?",
+      "ideal_call": {
+        "op": "table-get",
+        "args": {
+          "table": {
+            "heading": "Releases"
+          },
+          "filter": {
+            "Priority": "medium",
+            "Version": "5.0.0"
+          }
+        }
+      },
+      "expect_heading": "Fern release handbook > Releases",
+      "expect_columns": [
+        "Name",
+        "Version",
+        "Released",
+        "Priority",
+        "Owner"
+      ],
+      "expect_rows": [
+        [
+          "fern-agent",
+          "5.0.0",
+          "2026-11-03",
+          "medium",
+          "Oscar"
+        ]
+      ],
+      "expect_total": 3
+    }
+  ]
+}
