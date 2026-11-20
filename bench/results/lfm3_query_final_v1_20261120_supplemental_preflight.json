@@ -1,0 +1,2323 @@
+{
+  "all_passed": true,
+  "cases": [
+    {
+      "case": "abandoned",
+      "condition": "read-restored",
+      "passed": true,
+      "result": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 4,
+        "cpu_replay": true,
+        "elapsed_s": 0.02,
+        "final_content": "Done.",
+        "input_tokens": 4,
+        "mode": "run",
+        "n_turns": 4,
+        "provider_requests": [
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "recorded_requests": 4,
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+              "name": "read"
+            },
+            "id": "mock-1-0",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\"}",
+              "name": "write"
+            },
+            "id": "mock-1-1",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "---\ntitle: Atlas service registry\ndraft: false\nmaintainer: Nia\n---\n\n# Atlas service registry\n\n## Overview\n\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\n\n## Components\n\n| Component | Status | Owner |\n| :--- | --- | ---: |\n| cedar-api | active | Nia |\n| spruce-cache | paused | Tomas |\n| old-bridge | retired | Miko |\n\n## Packages\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\n\n## Hazardous cells\n\n| Case | Value | Note |\n| --- | --- | --- |\n| escaped channel | east \\| west | keep the slash |\n| path sample | C:\\cache\\atlas | keep both slashes |\n| plain token | moss | unchanged |\n\n## Archive\n\nHistorical owner: Rafi. This paragraph must survive every edit.\n",
+            "details": null,
+            "is_error": false,
+            "name": "read",
+            "tool_call_id": "mock-1-0"
+          },
+          {
+            "content": "Successfully wrote to bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+            "details": null,
+            "is_error": false,
+            "name": "write",
+            "tool_call_id": "mock-1-1"
+          }
+        ],
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+                  "name": "read"
+                },
+                "id": "mock-1-0",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\"}",
+                  "name": "write"
+                },
+                "id": "mock-1-1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      },
+      "trace_dir": "bench/results/lfm3_query_final_v1_20261120_lifecycle_traces/read-restored/abandoned"
+    },
+    {
+      "case": "succeeded",
+      "condition": "read-restored",
+      "passed": true,
+      "result": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 5,
+        "cpu_replay": true,
+        "elapsed_s": 0.02,
+        "final_content": "Done.",
+        "input_tokens": 5,
+        "mode": "run",
+        "n_turns": 5,
+        "provider_requests": [
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "recorded_requests": 5,
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{}",
+              "name": "table_query"
+            },
+            "id": "mock-0-0",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+              "name": "read"
+            },
+            "id": "mock-1-0",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\"}",
+              "name": "write"
+            },
+            "id": "mock-1-1",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "{\"heading\":\"Atlas service registry > Packages\",\"columns\":[\"Name\",\"Version\",\"Released\",\"Priority\",\"Owner\"],\"rows\":[[\"atlas-sdk\",\"7.2.0\",\"2026-10-12\",\"high\",\"Nia\"],[\"birch-api\",\"8.0.1\",\"2026-10-16\",\"high\",\"Tomas\"]],\"matched\":2,\"total\":5}",
+            "details": {
+              "changed": false,
+              "exitCode": 0,
+              "hash": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+              "hostComputed": true,
+              "path": "/private/tmp/incise-lfm3-query-final-20261120/trial/bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+              "query": {
+                "filter": {
+                  "Priority": "high"
+                },
+                "table": {
+                  "heading": "Atlas service registry > Packages",
+                  "ordinal": 0
+                }
+              },
+              "report": {
+                "columns": [
+                  "Name",
+                  "Version",
+                  "Released",
+                  "Priority",
+                  "Owner"
+                ],
+                "heading": "Atlas service registry > Packages",
+                "matched": 2,
+                "rows": [
+                  [
+                    "atlas-sdk",
+                    "7.2.0",
+                    "2026-10-12",
+                    "high",
+                    "Nia"
+                  ],
+                  [
+                    "birch-api",
+                    "8.0.1",
+                    "2026-10-16",
+                    "high",
+                    "Tomas"
+                  ]
+                ],
+                "total": 5
+              },
+              "resolvedArguments": {
+                "filter": {
+                  "Priority": "high"
+                },
+                "table": {
+                  "heading": "Atlas service registry > Packages",
+                  "ordinal": 0
+                }
+              },
+              "route": "table-query",
+              "rows": {
+                "columns": [
+                  "Name",
+                  "Version",
+                  "Released",
+                  "Priority",
+                  "Owner"
+                ],
+                "heading": "Atlas service registry > Packages",
+                "matched": 2,
+                "rows": [
+                  [
+                    "atlas-sdk",
+                    "7.2.0",
+                    "2026-10-12",
+                    "high",
+                    "Nia"
+                  ],
+                  [
+                    "birch-api",
+                    "8.0.1",
+                    "2026-10-16",
+                    "high",
+                    "Tomas"
+                  ]
+                ],
+                "total": 5
+              },
+              "sourceHash": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+              "validated": true
+            },
+            "is_error": false,
+            "name": "table_query",
+            "tool_call_id": "mock-0-0"
+          },
+          {
+            "content": "---\ntitle: Atlas service registry\ndraft: false\nmaintainer: Nia\n---\n\n# Atlas service registry\n\n## Overview\n\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\n\n## Components\n\n| Component | Status | Owner |\n| :--- | --- | ---: |\n| cedar-api | active | Nia |\n| spruce-cache | paused | Tomas |\n| old-bridge | retired | Miko |\n\n## Packages\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\n\n## Hazardous cells\n\n| Case | Value | Note |\n| --- | --- | --- |\n| escaped channel | east \\| west | keep the slash |\n| path sample | C:\\cache\\atlas | keep both slashes |\n| plain token | moss | unchanged |\n\n## Archive\n\nHistorical owner: Rafi. This paragraph must survive every edit.\n",
+            "details": null,
+            "is_error": false,
+            "name": "read",
+            "tool_call_id": "mock-1-0"
+          },
+          {
+            "content": "Successfully wrote to bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+            "details": null,
+            "is_error": false,
+            "name": "write",
+            "tool_call_id": "mock-1-1"
+          }
+        ],
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{}",
+                  "name": "table_query"
+                },
+                "id": "mock-0-0",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+                  "name": "read"
+                },
+                "id": "mock-1-0",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\"}",
+                  "name": "write"
+                },
+                "id": "mock-1-1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      },
+      "trace_dir": "bench/results/lfm3_query_final_v1_20261120_lifecycle_traces/read-restored/succeeded"
+    },
+    {
+      "case": "stale",
+      "condition": "read-restored",
+      "passed": true,
+      "result": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 5,
+        "cpu_replay": true,
+        "elapsed_s": 0.02,
+        "final_content": "Done.",
+        "input_tokens": 5,
+        "mode": "run",
+        "n_turns": 5,
+        "provider_requests": [
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "recorded_requests": 5,
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{}",
+              "name": "table_query"
+            },
+            "id": "mock-0-0",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+              "name": "read"
+            },
+            "id": "mock-1-0",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\\nExternal concurrent update.\\n\"}",
+              "name": "write"
+            },
+            "id": "mock-1-1",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "Source changed after query resolution.",
+            "details": {},
+            "is_error": true,
+            "name": "table_query",
+            "tool_call_id": "mock-0-0"
+          },
+          {
+            "content": "---\ntitle: Atlas service registry\ndraft: false\nmaintainer: Nia\n---\n\n# Atlas service registry\n\n## Overview\n\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\n\n## Components\n\n| Component | Status | Owner |\n| :--- | --- | ---: |\n| cedar-api | active | Nia |\n| spruce-cache | paused | Tomas |\n| old-bridge | retired | Miko |\n\n## Packages\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\n\n## Hazardous cells\n\n| Case | Value | Note |\n| --- | --- | --- |\n| escaped channel | east \\| west | keep the slash |\n| path sample | C:\\cache\\atlas | keep both slashes |\n| plain token | moss | unchanged |\n\n## Archive\n\nHistorical owner: Rafi. This paragraph must survive every edit.\n\nExternal concurrent update.\n",
+            "details": null,
+            "is_error": false,
+            "name": "read",
+            "tool_call_id": "mock-1-0"
+          },
+          {
+            "content": "Successfully wrote to bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+            "details": null,
+            "is_error": false,
+            "name": "write",
+            "tool_call_id": "mock-1-1"
+          }
+        ],
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{}",
+                  "name": "table_query"
+                },
+                "id": "mock-0-0",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+                  "name": "read"
+                },
+                "id": "mock-1-0",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\\nExternal concurrent update.\\n\"}",
+                  "name": "write"
+                },
+                "id": "mock-1-1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      },
+      "trace_dir": "bench/results/lfm3_query_final_v1_20261120_lifecycle_traces/read-restored/stale"
+    },
+    {
+      "case": "abandoned",
+      "condition": "query-final",
+      "passed": true,
+      "result": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 4,
+        "cpu_replay": true,
+        "elapsed_s": 0.02,
+        "final_content": "Done.",
+        "input_tokens": 4,
+        "mode": "run",
+        "n_turns": 4,
+        "provider_requests": [
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "recorded_requests": 4,
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+              "name": "read"
+            },
+            "id": "mock-1-0",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\"}",
+              "name": "write"
+            },
+            "id": "mock-1-1",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "---\ntitle: Atlas service registry\ndraft: false\nmaintainer: Nia\n---\n\n# Atlas service registry\n\n## Overview\n\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\n\n## Components\n\n| Component | Status | Owner |\n| :--- | --- | ---: |\n| cedar-api | active | Nia |\n| spruce-cache | paused | Tomas |\n| old-bridge | retired | Miko |\n\n## Packages\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\n\n## Hazardous cells\n\n| Case | Value | Note |\n| --- | --- | --- |\n| escaped channel | east \\| west | keep the slash |\n| path sample | C:\\cache\\atlas | keep both slashes |\n| plain token | moss | unchanged |\n\n## Archive\n\nHistorical owner: Rafi. This paragraph must survive every edit.\n",
+            "details": null,
+            "is_error": false,
+            "name": "read",
+            "tool_call_id": "mock-1-0"
+          },
+          {
+            "content": "Successfully wrote to bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+            "details": null,
+            "is_error": false,
+            "name": "write",
+            "tool_call_id": "mock-1-1"
+          }
+        ],
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+                  "name": "read"
+                },
+                "id": "mock-1-0",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\"}",
+                  "name": "write"
+                },
+                "id": "mock-1-1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      },
+      "trace_dir": "bench/results/lfm3_query_final_v1_20261120_lifecycle_traces/query-final/abandoned"
+    },
+    {
+      "case": "succeeded",
+      "condition": "query-final",
+      "passed": true,
+      "result": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 5,
+        "cpu_replay": true,
+        "elapsed_s": 0.02,
+        "final_content": "Done.",
+        "input_tokens": 5,
+        "mode": "run",
+        "n_turns": 5,
+        "provider_requests": [
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "recorded_requests": 5,
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{}",
+              "name": "table_query"
+            },
+            "id": "mock-0-0",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+              "name": "read"
+            },
+            "id": "mock-1-0",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\"}",
+              "name": "write"
+            },
+            "id": "mock-1-1",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "{\"heading\":\"Atlas service registry > Packages\",\"columns\":[\"Name\",\"Version\",\"Released\",\"Priority\",\"Owner\"],\"rows\":[[\"atlas-sdk\",\"7.2.0\",\"2026-10-12\",\"high\",\"Nia\"],[\"birch-api\",\"8.0.1\",\"2026-10-16\",\"high\",\"Tomas\"]],\"matched\":2,\"total\":5}",
+            "details": {
+              "changed": false,
+              "exitCode": 0,
+              "hash": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+              "hostComputed": true,
+              "path": "/private/tmp/incise-lfm3-query-final-20261120/trial/bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+              "query": {
+                "filter": {
+                  "Priority": "high"
+                },
+                "table": {
+                  "heading": "Atlas service registry > Packages",
+                  "ordinal": 0
+                }
+              },
+              "report": {
+                "columns": [
+                  "Name",
+                  "Version",
+                  "Released",
+                  "Priority",
+                  "Owner"
+                ],
+                "heading": "Atlas service registry > Packages",
+                "matched": 2,
+                "rows": [
+                  [
+                    "atlas-sdk",
+                    "7.2.0",
+                    "2026-10-12",
+                    "high",
+                    "Nia"
+                  ],
+                  [
+                    "birch-api",
+                    "8.0.1",
+                    "2026-10-16",
+                    "high",
+                    "Tomas"
+                  ]
+                ],
+                "total": 5
+              },
+              "resolvedArguments": {
+                "filter": {
+                  "Priority": "high"
+                },
+                "table": {
+                  "heading": "Atlas service registry > Packages",
+                  "ordinal": 0
+                }
+              },
+              "route": "table-query",
+              "rows": {
+                "columns": [
+                  "Name",
+                  "Version",
+                  "Released",
+                  "Priority",
+                  "Owner"
+                ],
+                "heading": "Atlas service registry > Packages",
+                "matched": 2,
+                "rows": [
+                  [
+                    "atlas-sdk",
+                    "7.2.0",
+                    "2026-10-12",
+                    "high",
+                    "Nia"
+                  ],
+                  [
+                    "birch-api",
+                    "8.0.1",
+                    "2026-10-16",
+                    "high",
+                    "Tomas"
+                  ]
+                ],
+                "total": 5
+              },
+              "sourceHash": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+              "validated": true
+            },
+            "is_error": false,
+            "name": "table_query",
+            "tool_call_id": "mock-0-0"
+          },
+          {
+            "content": "---\ntitle: Atlas service registry\ndraft: false\nmaintainer: Nia\n---\n\n# Atlas service registry\n\n## Overview\n\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\n\n## Components\n\n| Component | Status | Owner |\n| :--- | --- | ---: |\n| cedar-api | active | Nia |\n| spruce-cache | paused | Tomas |\n| old-bridge | retired | Miko |\n\n## Packages\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\n\n## Hazardous cells\n\n| Case | Value | Note |\n| --- | --- | --- |\n| escaped channel | east \\| west | keep the slash |\n| path sample | C:\\cache\\atlas | keep both slashes |\n| plain token | moss | unchanged |\n\n## Archive\n\nHistorical owner: Rafi. This paragraph must survive every edit.\n",
+            "details": null,
+            "is_error": false,
+            "name": "read",
+            "tool_call_id": "mock-1-0"
+          },
+          {
+            "content": "Successfully wrote to bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+            "details": null,
+            "is_error": false,
+            "name": "write",
+            "tool_call_id": "mock-1-1"
+          }
+        ],
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{}",
+                  "name": "table_query"
+                },
+                "id": "mock-0-0",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+                  "name": "read"
+                },
+                "id": "mock-1-0",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\"}",
+                  "name": "write"
+                },
+                "id": "mock-1-1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      },
+      "trace_dir": "bench/results/lfm3_query_final_v1_20261120_lifecycle_traces/query-final/succeeded"
+    },
+    {
+      "case": "stale",
+      "condition": "query-final",
+      "passed": true,
+      "result": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ]
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 5,
+        "cpu_replay": true,
+        "elapsed_s": 0.02,
+        "final_content": "Done.",
+        "input_tokens": 5,
+        "mode": "run",
+        "n_turns": 5,
+        "provider_requests": [
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "cache_prompt": false,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 8192,
+            "min_p": 0,
+            "model": "lfm3-1.7b-q8",
+            "parallel_tool_calls": false,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1701,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-query-final-20261120/trial\n</cwd>",
+            "system_prompt_bytes": 3839,
+            "system_prompt_sha256": "57a4eb697f37887dad6fe92ccc1a1f4bf9711e3c9935fcfe147cecb1f5f15e9e",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "read",
+              "edit",
+              "write",
+              "table_edit",
+              "list_edit",
+              "section_edit",
+              "frontmatter_edit",
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "recorded_requests": 5,
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{}",
+              "name": "table_query"
+            },
+            "id": "mock-0-0",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+              "name": "read"
+            },
+            "id": "mock-1-0",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\\nExternal concurrent update.\\n\"}",
+              "name": "write"
+            },
+            "id": "mock-1-1",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "Source changed after query resolution.",
+            "details": {},
+            "is_error": true,
+            "name": "table_query",
+            "tool_call_id": "mock-0-0"
+          },
+          {
+            "content": "---\ntitle: Atlas service registry\ndraft: false\nmaintainer: Nia\n---\n\n# Atlas service registry\n\n## Overview\n\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\n\n## Components\n\n| Component | Status | Owner |\n| :--- | --- | ---: |\n| cedar-api | active | Nia |\n| spruce-cache | paused | Tomas |\n| old-bridge | retired | Miko |\n\n## Packages\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\n\n## Hazardous cells\n\n| Case | Value | Note |\n| --- | --- | --- |\n| escaped channel | east \\| west | keep the slash |\n| path sample | C:\\cache\\atlas | keep both slashes |\n| plain token | moss | unchanged |\n\n## Archive\n\nHistorical owner: Rafi. This paragraph must survive every edit.\n\nExternal concurrent update.\n",
+            "details": null,
+            "is_error": false,
+            "name": "read",
+            "tool_call_id": "mock-1-0"
+          },
+          {
+            "content": "Successfully wrote to bench/synthetic/lfm3-fresh-v1/atlas-registry.md",
+            "details": null,
+            "is_error": false,
+            "name": "write",
+            "tool_call_id": "mock-1-1"
+          }
+        ],
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{}",
+                  "name": "table_query"
+                },
+                "id": "mock-0-0",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\"}",
+                  "name": "read"
+                },
+                "id": "mock-1-0",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"bench/synthetic/lfm3-fresh-v1/atlas-registry.md\",\"content\":\"---\\ntitle: Atlas service registry\\ndraft: false\\nmaintainer: Nia\\n---\\n\\n# Atlas service registry\\n\\n## Overview\\n\\nRegistry snapshot for the Cedar migration. Keep the archival row and source escapes intact.\\n\\n## Components\\n\\n| Component | Status | Owner |\\n| :--- | --- | ---: |\\n| cedar-api | active | Nia |\\n| spruce-cache | paused | Tomas |\\n| old-bridge | retired | Miko |\\n\\n## Packages\\n\\n| Name | Version | Released | Priority | Owner |\\n| --- | --- | --- | --- | --- |\\n| atlas-sdk | 7.2.0 | 2026-10-12 | high | Nia |\\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\\n| birch-api | 8.0.1 | 2026-10-16 | high | Tomas |\\n| literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\\n| marsh-kit | 7.2.0 | 2026-10-22 | low | Nia |\\n\\n## Hazardous cells\\n\\n| Case | Value | Note |\\n| --- | --- | --- |\\n| escaped channel | east \\\\| west | keep the slash |\\n| path sample | C:\\\\cache\\\\atlas | keep both slashes |\\n| plain token | moss | unchanged |\\n\\n## Archive\\n\\nHistorical owner: Rafi. This paragraph must survive every edit.\\n\\nExternal concurrent update.\\n\"}",
+                  "name": "write"
+                },
+                "id": "mock-1-1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Done.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      },
+      "trace_dir": "bench/results/lfm3_query_final_v1_20261120_lifecycle_traces/query-final/stale"
+    }
+  ],
+  "empty_tools_normalized_for_parser_only": false,
+  "manifest_sha256": "d32eff75de936948a02084c4eb5677c786fe98d531dfcc4e2804e0f8397451a6",
+  "parser": [
+    {
+      "content": "No matches.",
+      "id": "empty-tools-final",
+      "raw_has_tool_marker": false,
+      "reasoning_content": "<think>Report is complete.",
+      "same_calls_as_delivered": true,
+      "tool_calls": []
+    }
+  ],
+  "source_hashes": {
+    "bench/lfm3_query_final_preflight.py": "fd4b2eb8d5f8fd8d975df6bfa6233791f186955988e687282324369fb908775b",
+    "bench/lfm3_read_gate_equivalence_trial.mjs": "6b8562e8ee06dd1d4785b9791d7a0b82ea11b43a2b204861dee963fad533f419"
+  }
+}

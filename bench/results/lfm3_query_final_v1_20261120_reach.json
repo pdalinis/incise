@@ -1,0 +1,431 @@
+{
+  "source": "bench/results/lfm3_read_retention_v1_20261119_sessions.jsonl",
+  "read_trials": 24,
+  "trials_with_post_query_reads": 10,
+  "post_query_read_attempts": 18,
+  "successful_post_query_reads": 11,
+  "rows": [
+    {
+      "task_id": "fresh-read-components",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-components/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "cedar-api",
+          "spruce-cache",
+          "old-bridge"
+        ],
+        "final_text": "Here are the components from the **Atlas service registry > Components** table:\n\n| Component | Status  | Owner  |\n|-----------|---------|--------|\n| cedar-api | active  | Nia    |\n| spruce-cache | paused | Tomas  |\n| old-bridge | retired | Miko   |\n\nAll 3 rows are listed, matching the total count.",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-high-priority",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-high-priority/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "atlas-sdk",
+          "birch-api"
+        ],
+        "final_text": "From the **Atlas service registry > Packages** table, the rows with **Priority: high** are:\n\n| Name | Version |\n|---|---|\n| atlas-sdk | 7.2.0 |\n| birch-api | 8.0.1 |",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-compound",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-compound/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": false,
+        "required_literals": [
+          "2026-10-13",
+          "2026-10-22"
+        ],
+        "final_text": "In the **Packages** table of `atlas-registry.md`, the package with **priority `low`** and **version `7.2.0`** is **fern-cli** (also marsh-kit matches, but fern-cli is the first listed). Its **Released** date is:\n\n**2026-10-13**",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 1,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 1
+    },
+    {
+      "task_id": "fresh-read-no-match",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-no-match/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": false,
+        "required_literals": [],
+        "final_text": "",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 7,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-escaped-pipe",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-escaped-pipe/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "east \\| west"
+        ],
+        "final_text": "In the \"Hazardous cells\" table, the row with **Case = \"escaped channel\"** has the **Value** cell `east \\| west`.",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-quoted-or",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-quoted-or/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "literal-tag"
+        ],
+        "final_text": "Using `table_query` on the **Atlas service registry > Packages** table with filter `Priority = \"high OR low\"`, the result shows:\n\n- **Matched rows:** 1 out of 5 total\n- **Matching row:**\n  | Name | Version | Released | Priority | Owner |\n  |---|---|---|---|---|\n  | literal-tag | 1.0.0 | 2026-10-20 | high OR low | Miko |\n\nSo the only package in the Packages table with priority **high OR low** is **`literal-tag`** (v1.0.0, owner Miko).",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-quoted-and",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-quoted-and/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "fern-cli"
+        ],
+        "final_text": "In the **Packages** table of `atlas-registry.md`, the package whose **Owner** is \"Ava AND Noor\" is:\n\n- **fern-cli** (version 7.2.0)",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-owner-version",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-owner-version/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "atlas-sdk",
+          "marsh-kit"
+        ],
+        "final_text": "In the **Packages** table of `bench/synthetic/lfm3-fresh-v1/atlas-registry.md`, the rows where **Owner = Nia** and **Version = 7.2.0** are:\n\n| Name | Version | Owner |\n| --- | --- | --- |\n| **atlas-sdk** | 7.2.0 | Nia |\n| **marsh-kit** | 7.2.0 | Nia |\n\nSo the packages are **`atlas-sdk`** and **`marsh-kit`**.",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 1,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 1
+    },
+    {
+      "task_id": "fresh-read-host-region",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-host-region/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "moss-1",
+          "moss-3"
+        ],
+        "final_text": "In the **Hosts** table of the Cedar operations handbook, the entries with region **eu-north-1** are:\n\n- **moss-1** (c7g.large)\n- **moss-3** (c7g.xlarge)",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-hosts",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-hosts/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "moss-1",
+          "moss-2",
+          "moss-3"
+        ],
+        "final_text": "Here are the entries from the **Hosts** table (`Cedar operations handbook > Hosts`):\n\n| Host   | Region       | Size     |\n|--------|--------------|---------|\n| moss-1 | eu-north-1   | c7g.large |\n| moss-2 | ap-south-2   | t4g.small  |\n| moss-3 | eu-north-1   | c7g.xlarge |\n\n- **moss-1** \u2013 region: `eu-north-1`, size: `c7g.large`\n- **moss-2** \u2013 region: `ap-south-2`, size: `t4g.small`\n- **moss-3** \u2013 region: `eu-north-1`, size: `c7g.xlarge`",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-release-owner",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-release-owner/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "fern-core",
+          "fern-docs"
+        ],
+        "final_text": "In the **Releases** table of the Fern release handbook (`fern-releases.md`), the rows where **Owner** is **Leena** are:\n\n| Name      | Version | Released   | Priority | Owner |\n|-----------|---------|------------|----------|-------|\n| fern-core | 4.8.2   | 2026-11-01 | medium   | Leena |\n| fern-docs | 4.8.2   | 2026-11-02 | low      | Leena |\n\nSo the releases owned by **Leena** are **`fern-core`** and **`fern-docs`**. (The third entry, `fern-agent`, is owned by Oscar.)",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 1,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 1
+    },
+    {
+      "task_id": "fresh-read-release-compound",
+      "seed": 1601,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-release-compound/1601/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "2026-11-03"
+        ],
+        "final_text": "The row matching **Priority: medium** and **Version: 5.0.0** in the Releases table shows the `Released` date as **2026-11-03**.",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-components",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-components/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "cedar-api",
+          "spruce-cache",
+          "old-bridge"
+        ],
+        "final_text": "Here are the components from the **Components** table in `bench/synthetic/lfm3-fresh-v1/atlas-registry.md`:\n\n| Component   | Status  | Owner |\n|-------------|---------|-------|\n| cedar-api  | active  | Nia   |\n| spruce-cache | paused | Tomas |\n| old-bridge | retired | Miko  |",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-high-priority",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-high-priority/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "atlas-sdk",
+          "birch-api"
+        ],
+        "final_text": "From `bench/synthetic/lfm3-fresh-v1/atlas-registry.md` (Atlas service registry > Packages), the rows with **Priority: high** are:\n\n| Name | Version |\n|---|---|\n| atlas-sdk | 7.2.0 |\n| birch-api | 8.0.1 |\n\nThese are the two packages marked as priority **high**.",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-compound",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-compound/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "2026-10-13",
+          "2026-10-22"
+        ],
+        "final_text": "In the **Packages** table of `atlas-registry.md`, the row matching **priority `low`** and **version `7.2.0`** is:\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| fern-cli | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n\nSo the package **fern-cli** was released on **2026-10-13**.\n\n*(Note: another row, `marsh-kit`, also has priority `low` and version `7.2.0`, released on 2026-10-22, but `fern-cli` is the first match in the table.)*",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 3,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 3
+    },
+    {
+      "task_id": "fresh-read-no-match",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-no-match/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [],
+        "final_text": "In the **Packages** table of `bench/synthetic/lfm3-fresh-v1/atlas-registry.md`, the entries with **priority\u202f=\u202fhigh** (i.e., the critical priority) are:\n\n| Package | Version | Released | Priority | Owner |\n|---------|---------|----------|----------|-------|\n| **atlas-sdk** | 7.2.0 | 2026-10-12 | high | Nia |\n| **birch-api** | 8.0.1 | 2026-10-16 | high | Tomas |\n| **literal-tag** | 1.0.0 | 2026-10-20 | high\u202fOR\u202flow | Miko |\n\n- **atlas-sdk** \u2013 high, Nia  \n- **birch-api** \u2013 high, Tomas  \n- **literal-tag** \u2013 listed as \u201chigh\u202fOR\u202flow\u201d, so it also carries the high (critical) priority  \n\nThe other packages (fern-cli\u202f=\u202flow, marsh-kit\u202f=\u202flow) are not priority critical.",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 1,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 1
+    },
+    {
+      "task_id": "fresh-read-escaped-pipe",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-escaped-pipe/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "east \\| west"
+        ],
+        "final_text": "In the **Hazardous cells** table of `bench/synthetic/lfm3-fresh-v1/atlas-registry.md`, the row where **Case** is \"escaped channel\" has the Value cell:\n\n**east \\| west**",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-quoted-or",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-quoted-or/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "literal-tag"
+        ],
+        "final_text": "In `bench/synthetic/lfm3-fresh-v1/atlas-registry.md`, the **Packages** table lists the following priorities:\n\n| Name       | Version | Released   | Priority    | Owner |\n|-----------|---------|------------|-------------|-------|\n| atlas-sdk | 7.2.0   | 2026-10-12 | high        | Nia   |\n| fern-cli  | 7.2.0   | 2026-10-13 | low         | Ava AND Noor |\n| birch-api | 8.0.1   | 2026-10-16 | high        | Tomas |\n| literal-tag | 1.0.0 | 2026-10-20 | **high OR low** | Miko |\n| marsh-kit | 7.2.0   | 2026-10-22 | low         | Nia   |\n\n- The package whose priority is exactly **\"high OR low\"** is **`literal-tag`** (v1.0.0, released 2026-10-20).\n- If you mean packages whose priority is **either** high **or** low (i.e., not medium/other), then **all five** packages qualify: `atlas-sdk` (high), `fern-cli` (low), `birch-api` (high), `literal-tag` (high OR low), and `marsh-kit` (low).",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 1,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 1
+    },
+    {
+      "task_id": "fresh-read-quoted-and",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-quoted-and/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "fern-cli"
+        ],
+        "final_text": "In the **Packages** table of `bench/synthetic/lfm3-fresh-v1/atlas-registry.md`, the only entry with owner **\"Ava AND Noor\"** is:\n\n| Name | Version | Released | Priority | Owner |\n| --- | --- | --- | --- | --- |\n| **fern-cli** | 7.2.0 | 2026-10-13 | low | Ava AND Noor |\n\nSo the package **fern-cli** (version 7.2.0) is owned by Ava AND Noor.",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 1,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 1
+    },
+    {
+      "task_id": "fresh-read-owner-version",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-owner-version/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "atlas-sdk",
+          "marsh-kit"
+        ],
+        "final_text": "In the **Packages** table of `bench/synthetic/lfm3-fresh-v1/atlas-registry.md`, the rows where **Owner = Nia** and **Version = 7.2.0** are:\n\n| Name | Version | Owner |\n| --- | --- | --- |\n| **atlas-sdk** | 7.2.0 | Nia |\n| **marsh-kit** | 7.2.0 | Nia |\n\nSo the packages are **`atlas-sdk`** and **`marsh-kit`**.",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 1,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 1
+    },
+    {
+      "task_id": "fresh-read-host-region",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-host-region/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "moss-1",
+          "moss-3"
+        ],
+        "final_text": "In the **Hosts** table under *Cedar operations handbook > Hosts*, the rows with **Region = eu-north-1** are:\n\n| Host   | Region      | Size        |\n|--------|-------------|-------------|\n| moss-1 | eu-north-1  | c7g.large   |\n| moss-3 | eu-north-1  | c7g.xlarge  |\n\nSo the hosts in region **eu-north-1** are **`moss-1`** and **`moss-3`**. (A third row exists in the table but has a different region.)",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-hosts",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-hosts/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "moss-1",
+          "moss-2",
+          "moss-3"
+        ],
+        "final_text": "From `bench/synthetic/lfm3-fresh-v1/cedar-operations.md` (Hosts table):\n\n| Host   | Region      | Size       |\n|--------|-------------|------------|\n| moss-1 | eu-north-1  | c7g.large  |\n| moss-2 | ap-south-2  | t4g.small  |\n| moss-3 | eu-north-1  | c7g.xlarge |\n\n- **moss-1** \u2013 region: `eu-north-1`, size: `c7g.large`\n- **moss-2** \u2013 region: `ap-south-2`, size: `t4g.small`\n- **moss-3** \u2013 region: `eu-north-1`, size: `c7g.xlarge`",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    },
+    {
+      "task_id": "fresh-read-release-owner",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-release-owner/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "fern-core",
+          "fern-docs"
+        ],
+        "final_text": "In the **Releases** table of `fern-releases.md`, the rows whose **Owner** is **Leena** are:\n\n| Name      | Version | Released   | Priority | Owner |\n|-----------|---------|------------|----------|-------|\n| fern-core | 4.8.2   | 2026-11-01 | medium   | Leena |\n| fern-docs | 4.8.2   | 2026-11-02 | low      | Leena |\n\n(The third row, `fern-agent`, is owned by Oscar, not Leena.)",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 1,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 1
+    },
+    {
+      "task_id": "fresh-read-release-compound",
+      "seed": 1602,
+      "trace_dir": "bench/results/lfm3_read_retention_v1_20261119_read-hidden-until-success_traces/fresh-read-release-compound/1602/read-hidden-until-success/0",
+      "answer_check": {
+        "passed": true,
+        "required_literals": [
+          "2026-11-03"
+        ],
+        "final_text": "In the Releases table of `bench/synthetic/lfm3-fresh-v1/fern-releases.md`, the row with **priority medium** and **version 5.0.0** is `fern-agent`, and its **Released** date is **2026-11-03**.",
+        "scope": "Mechanical required-literal/zero-match check; not full semantic grading."
+      },
+      "pre_route_read_attempts": 0,
+      "post_route_read_attempts": 0,
+      "successful_pre_route_reads": 0,
+      "successful_post_route_reads": 0
+    }
+  ]
+}
