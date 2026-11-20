@@ -14,13 +14,13 @@ const exec = promisify(execFile);
 const root = resolve(process.cwd(), "../..");
 const binary = resolve(root, "target/debug/incise");
 
-async function host(profile = "lfm3-routed", native = true) {
+async function host(profile = "lfm3-routed", native = true, rawRead = true) {
 	const cwd = await mkdtemp(join(tmpdir(), "pi-lfm3-profile-"));
 	const path = join(cwd, "wiki.md");
 	await copyFile(join(root, "bench/synthetic/lfm3-fresh-v1/atlas-registry.md"), path);
 	const tools = new Map<string, any>();
 	const handlers: any[] = [];
-	let active = [...(native ? ["read", "edit", "write"] : ["read"]), "foreign"];
+	let active = [...(rawRead ? ["read"] : []), ...(native ? ["edit", "write"] : []), "foreign"];
 	let mutateDuringRead = false;
 	const pi = {
 		async exec(command: string, args: string[]) {
@@ -76,10 +76,10 @@ test("LFM3 parses complete queries and keeps quoted AND/OR values", () => {
 	assert.throws(() => exactTableReport({ heading: 'H', columns: ['A'], rows: [['x']], matched: 0, total: 1 }), /Invalid/);
 });
 
-test("LFM3 exact read hides native writes until the next request and preserves source cells", async () => {
+test("LFM3 withholds read until query success, keeps writers hidden and preserves source cells", async () => {
 	const h = await host(); const before = await readFile(h.path, 'utf8');
 	await h.prompt('In the Hazardous cells table, what is the Value cell of the row whose Case is "escaped channel"? Report it exactly as written.');
-	assert.deepEqual(h.active(), ['read', 'foreign', 'table_query']);
+	assert.deepEqual(h.active(), ['foreign', 'table_query']);
 	const tool = h.tools.get('table_query');
 	const calls = await Promise.allSettled([tool.execute('first', {}, undefined), tool.execute('parallel', {}, undefined)]);
 	assert.equal(calls.filter(r => r.status === 'fulfilled').length, 1);
@@ -87,7 +87,7 @@ test("LFM3 exact read hides native writes until the next request and preserves s
 	assert.deepEqual(JSON.parse(result.content[0].text), result.details.report);
 	assert.equal(result.details.report.rows[0][1], 'east \\| west');
 	assert.equal(result.details.report.matched, 1);
-	assert.deepEqual(h.active(), ['read', 'foreign']);
+	assert.deepEqual(h.active(), ['foreign', 'read']);
 	await assert.rejects(() => tool.execute('again', {}, undefined), /already succeeded/);
 	assert.equal(await readFile(h.path, 'utf8'), before);
 	await h.prompt('Which packages in the Packages table are priority high OR priority low?');
@@ -100,7 +100,7 @@ test("LFM3 gates editing routes, retains foreign tools and only restores previou
 	for (const native of [true, false]) {
 		const h = await host('lfm3-routed', native);
 		await h.prompt('Remove the old-bridge row from the Components table.');
-		assert.deepEqual(h.active(), ['read', 'foreign', 'table_delete_row_target']);
+		assert.deepEqual(h.active(), ['foreign', 'table_delete_row_target']);
 		await h.tools.get('table_delete_row_target').execute('delete', {}, undefined);
 		await exec(binary, ['check', h.path, '--json']);
 		assert(!h.active().includes('edit')); assert(!h.active().includes('write'));
@@ -130,4 +130,19 @@ test("safe-routed and auto LFM3 keep their existing native-tool behavior", async
 	const auto = await host('auto');
 	await auto.prompt('Which packages in the Packages table are priority high?');
 	assert(auto.active().includes('table_get')); assert(auto.active().includes('edit')); assert(!auto.active().includes('table_query'));
+});
+
+
+test("LFM3 restores read when a pending route is abandoned, without enabling an absent read", async () => {
+	const h = await host();
+	await h.prompt('Which packages in the Packages table are priority high?');
+	assert(!h.active().includes('read'));
+	await h.prompt('Which packages in the Packages table are priority high OR priority low?');
+	assert(h.active().includes('read')); assert(h.active().includes('edit')); assert(h.active().includes('table_get'));
+	const missing = await host('lfm3-routed', false, false);
+	await missing.prompt('Which packages in the Packages table are priority high?');
+	await missing.tools.get('table_query').execute('query', {}, undefined);
+	assert.deepEqual(missing.active(), ['foreign']);
+	await missing.prompt('Which packages in the Packages table are priority high OR priority low?');
+	assert(!missing.active().includes('read')); assert(!missing.active().includes('edit')); assert(!missing.active().includes('write'));
 });

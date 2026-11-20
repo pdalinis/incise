@@ -1494,6 +1494,17 @@ function toolResult(text: string, details: Record<string, unknown>) {
 	return { content: [{ type: "text" as const, text }], details };
 }
 
+export const ROUTED_TOOL_NAMES = [
+	"section_rename_target", "section_replace_target", "section_insert_target",
+	"section_append_target", "section_delete_target", "section_set_level_target",
+	"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
+	"frontmatter_set_boolean", "frontmatter_create_target", "frontmatter_delete_target",
+	"frontmatter_release_target", "list_remove_target",
+	"list_append_target", "list_set_checked_target",
+	"table_add_row_target", "table_delete_row_target", "table_update_cell_target",
+	"table_query",
+] as const;
+
 export interface SafeRoutedOptions {
 	standardTools: string[];
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
@@ -1512,16 +1523,7 @@ export function installSafeRoutedProfile(
 	binary: ResolvedBinary,
 	options: SafeRoutedOptions,
 ): void {
-	const routedNames = new Set([
-		"section_rename_target", "section_replace_target", "section_insert_target",
-		"section_append_target", "section_delete_target", "section_set_level_target",
-		"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
-		"frontmatter_set_boolean", "frontmatter_create_target", "frontmatter_delete_target",
-		"frontmatter_release_target", "list_remove_target",
-		"list_append_target", "list_set_checked_target",
-		"table_add_row_target", "table_delete_row_target", "table_update_cell_target",
-		"table_query",
-	]);
+	const routedNames = new Set<string>(ROUTED_TOOL_NAMES);
 	const ownedNames = new Set([...options.standardTools, ...routedNames]);
 	let state: RoutedState | undefined;
 

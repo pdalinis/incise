@@ -6,6 +6,7 @@ import { installCheckSkillTool } from "./check-skill.ts";
 import { installMiniCpmListProfile, MINICPM_LIST_TOOL_NAMES } from "./minicpm-list.ts";
 import { lfm3RoutingPrompt } from "./lfm3-routing.ts";
 import { lfm3ReadRoute } from "./lfm3-read.ts";
+import { withPendingReadGate } from "./lfm3-pending-read.ts";
 import { prepareInvocation, READ_SUBCOMMAND, type ToolArguments } from "./normalize.ts";
 import {
 	requestedProfile,
@@ -149,6 +150,8 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		registerDoctor(pi, diagnostics);
 		return;
 	}
+
+	if (profile === "lfm3-routed") pi = withPendingReadGate(pi);
 
 	if (!binary) {
 		diagnostics.error = "No Incise binary is available for this platform. Set INCISE_BIN or install incise on PATH.";
