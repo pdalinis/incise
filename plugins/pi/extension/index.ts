@@ -193,7 +193,7 @@ async function registerBaseExtension(pi: ExtensionAPI, selectedBinary?: Resolved
 
 	const structural = profile === "safe-small" ? [] : STRUCTURAL_READ_SCHEMAS;
 	const schemas = [...diagnostics.schemas, ...structural];
-	diagnostics.registeredTools = [...schemas.map((schema) => schema.name), ...(focusLayer ? ["md_focus", "incise_standard"] : [])];
+	diagnostics.registeredTools = [...schemas.map((schema) => schema.name), ...(focusLayer ? ["md_focus", "focus_select", "incise_standard"] : [])];
 	for (const schema of schemas) {
 		registerTool(pi, binary, schema);
 	}

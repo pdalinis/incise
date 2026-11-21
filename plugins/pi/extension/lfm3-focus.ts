@@ -25,6 +25,16 @@ interface Selection {
 	address?: { heading: string; ordinal: number };
 	columns?: string[];
 }
+interface PendingSelection {
+	selection: Selection;
+	first: IncisePayload;
+	generation: number;
+	candidates: Array<{ id: string; heading: string; ordinal: number }>;
+}
+class TargetChoice extends Error {
+	readonly entries: Array<{ heading: string; ordinal: number }>;
+	constructor(entries: Array<{ heading: string; ordinal: number }>) { super("Choose one target."); this.entries = entries; }
+}
 const string: Property = { type: "string" };
 const boolean: Property = { type: "boolean" };
 const hash = (data: Buffer) => createHash("sha256").update(data).digest("hex");
@@ -78,8 +88,16 @@ function choose(entries: Array<{ heading: string; ordinal: number }>, input: Too
 		const parts = entry.heading.split(" > ");
 		return !wanted || (parts.length >= wanted.length && wanted.every((part, i) => part === parts[parts.length - wanted.length + i]));
 	});
-	if (matches.length !== 1) throw new Error(`Focus does not identify one target. Supply an exact heading and ordinal from these candidates: ${JSON.stringify(entries)}\n${summary}`);
+	if (matches.length > 1) throw new TargetChoice(matches);
+	if (!matches.length) throw new Error(`Focus does not identify one target. Supply an exact heading and ordinal from these candidates: ${JSON.stringify(entries)}\n${summary}`);
 	return { heading: matches[0].heading, ordinal: matches[0].ordinal };
+}
+
+/** Item payloads are content, never another Markdown list wrapper. No normalization. */
+export function validateLfm3ListText(text: unknown): void {
+	if (typeof text === "string" && /^\s*(?:[-+*](?:\s|$)|[0-9]+[.)](?:\s|$)|\[[ xX]\](?:\s|$))/.test(text)) {
+		throw new Error("List text starts with a Markdown list or checkbox marker. Supply item content only; use checked for checkbox state. If the marker is intentional literal content, escape its punctuation with a backslash. No edit was applied.");
+	}
 }
 
 function selectors(a: ToolArguments, prefix: string): Record<string, string> {
@@ -97,24 +115,27 @@ function selectors(a: ToolArguments, prefix: string): Record<string, string> {
 
 export class Lfm3Focus {
 	private selected?: Selection;
+	private pending?: PendingSelection;
 	private busy = false;
 	private generation = 0;
 	private exec: Exec;
 	private binary: string;
 	constructor(exec: Exec, binary: string) { this.exec = exec; this.binary = binary; }
-	reset(): void { this.selected = undefined; this.generation++; }
+	reset(): void { this.selected = undefined; this.pending = undefined; this.generation++; }
 	/** Discard an idle binding before a host can reject a new focus attempt. */
 	resetIfIdle(): boolean { if (this.busy) return false; this.reset(); return true; }
 	get focused(): boolean { return this.selected !== undefined; }
+	get awaitingSelection(): boolean { return this.pending !== undefined; }
 
 	focusTool(cwd: string): FocusTool {
 		const schema = parameters({ path: { ...string, description: "Discovered Markdown file path, relative to this project." },
 			kind: { type: "string", enum: ["list", "table", "section", "frontmatter"] },
 			heading: { ...string, description: "Exact target heading; omit only when the file has one target of this kind." },
 			ordinal: { type: "integer", minimum: 0 } }, ["path", "kind"]);
-		return { name: "md_focus", description: "Inspect and select one Markdown list, table, section or frontmatter block. Discover the file through the wiki index first. The host binds the path, exact target and source hash, then offers short flat tools. Ambiguous targets return candidates without editing. Focus again for each additional edit or different file.",
+		return { name: "md_focus", description: "Inspect and select one Markdown list, table, section or frontmatter block. Discover the file through the wiki index first. The host binds the path, exact target and source hash, then offers short flat tools. If several targets match, choose one with focus_select; do not repeat md_focus. Focus again for each additional edit or different file.",
 			parameters: schema, execute: async (input, signal) => {
 				return this.exclusive(async () => {
+					if (this.pending) throw new Error("Target choice is pending. Call focus_select with one returned candidate; no target is selected yet. Use incise_standard to abandon this focus for an unsupported operation.");
 					this.reset(); const generation = this.generation;
 					const args = validate(schema, input);
 					const location = await projectPath(cwd, args.path as string);
@@ -124,32 +145,44 @@ export class Lfm3Focus {
 						const first = await this.invoke({ ...location, hash: "", kind }, { list: "lists", table: "tables", section: "outline", frontmatter: "keys" }[kind], {}, false, signal);
 						if (typeof first.hash !== "string" || !/^[a-f0-9]{64}$/.test(first.hash)) throw new Error("Inspection returned no valid source hash; focus refused.");
 						const selected: Selection = { ...location, kind, hash: first.hash };
-						let detail = first;
 						if (kind !== "frontmatter") {
 							const text = String(first.text ?? "");
 							const entries = kind === "list" ? parseListSummary(text) : kind === "table" ? parseTableSummary(text) : parseOutline(text).map(e => ({ heading: e.path, ordinal: 0 }));
-							selected.address = choose(entries, args, text);
-							if (kind !== "section") detail = await this.invoke(selected, kind === "list" ? "items" : "rows", { [kind]: selected.address }, false, signal);
-							if (kind === "table") {
-								const report = detail.rows as { columns?: unknown; total?: number };
-								const columns = report?.columns;
-								if (!Array.isArray(columns) || !columns.length || !columns.every(c => typeof c === "string") || new Set(columns).size !== columns.length) throw new Error("Table columns are not uniquely addressable; focus refused.");
-								selected.columns = columns;
-								// Inspection needs exact columns, not a second copy of all rows.
-								// The model must request its slice through the bounded rows tool.
-								detail = { ...detail, rows: undefined, text: `Selected table ${JSON.stringify(selected.address)} with columns ${JSON.stringify(columns)} and ${report.total} source rows. Use focus_table_rows for exact rows and counts, or the requested semantic edit tool.` };
+							try { selected.address = choose(entries, args, text); }
+							catch (error) {
+								if (!(error instanceof TargetChoice)) throw error;
+								if (hash(await readFile(selected.path)) !== selected.hash || generation !== this.generation) throw new Error("Source or request changed during inspection. Focus again.");
+								const candidates = error.entries.map((entry, i) => ({ id: `target_${generation}_${i + 1}`, heading: entry.heading, ordinal: entry.ordinal }));
+								this.pending = { selection: selected, first, generation, candidates };
+								return { ...first, candidates, text: `No target selected. Call focus_select once with the candidate matching the original request. Candidates: ${JSON.stringify(candidates)}\n${text}` };
 							}
 						}
-						if (detail.hash !== first.hash || hash(await readFile(selected.path)) !== first.hash) throw new Error("Source changed during inspection. Focus again before editing.");
-						if (generation !== this.generation) throw new Error("This focus belongs to an earlier request; focus again.");
-						this.selected = selected;
-						return { ...detail, focus: { kind, target: selected.address, path: selected.path }, text: detail.text };
+						return this.inspectTarget(selected, first, generation, signal);
 					});
 				});
 			} };
 	}
 
+	selectionTool(cwd: string): FocusTool {
+		const pending = this.pending;
+		const schema = parameters({ candidate: { ...string, ...(pending ? { enum: pending.candidates.map(c => c.id) } : {}), description: "Copy one candidate ID returned by md_focus, matching every constraint in the original request." } });
+		return { name: "focus_select", description: "Choose one inspected Markdown target. This only selects and reads; it does not edit. Copy a candidate ID from md_focus. Ask the user if the original request cannot distinguish the candidates.", parameters: schema,
+			execute: (input, signal) => this.exclusive(async () => {
+				if (!pending || pending !== this.pending) throw new Error("No current target choice. Call md_focus first.");
+				const args = validate(schema, input);
+				const candidate = pending.candidates.find(c => c.id === args.candidate)!;
+				try {
+					if (await realpath(cwd) !== pending.selection.root) throw new Error("Project changed since inspection. Focus again in the current project.");
+					return await withFileMutationQueue(pending.selection.path, async () => {
+						if (pending !== this.pending) throw new Error("This target choice belongs to an earlier request; focus again.");
+						return this.inspectTarget({ ...pending.selection, address: { heading: candidate.heading, ordinal: candidate.ordinal } }, pending.first, pending.generation, signal);
+					});
+				} catch (error) { if (pending === this.pending) this.reset(); throw error; }
+			}) };
+	}
+
 	tools(): FocusTool[] {
+		if (this.pending) return [this.selectionTool(this.pending.selection.root)];
 		const s = this.selected;
 		if (!s) return [];
 		const tools: FocusTool[] = [];
@@ -177,7 +210,7 @@ export class Lfm3Focus {
 		};
 		const address = { [s.kind]: s.kind === "section" ? { path: s.address!.heading, ordinal: s.address!.ordinal } : s.address };
 		if (s.kind === "list") {
-			add("list_append", "Append exactly one requested list item, preserving list style and nesting.", { text: string, checked: boolean, after: string }, ["text"], "list-add-item", a => ({ ...address, ...a }));
+			add("list_append", "Append exactly one requested list item, preserving list style and nesting. Supply content only, without a list or checkbox marker; use checked for its state.", { text: string, checked: boolean, after: string }, ["text"], "list-add-item", a => { validateLfm3ListText(a.text); return { ...address, ...a }; });
 			add("list_remove", "Remove exactly one item matching the full existing text. Ambiguous matches refuse.", { match: string }, ["match"], "list-remove-item", a => ({ ...address, ...a }));
 			add("list_check", "Set one existing checkbox to the requested state. Copy its complete item text.", { match: string, checked: boolean }, ["match", "checked"], "list-set-checked", a => ({ ...address, ...a }));
 		}
@@ -211,6 +244,26 @@ export class Lfm3Focus {
 			add("section_level", "Move the selected heading and its complete subtree to the requested level.", { level: { type: "integer", minimum: 1, maximum: 6 } }, ["level"], "section-set-level", a => ({ ...address, ...a, subtree: true }));
 		}
 		return tools;
+	}
+
+	private async inspectTarget(selected: Selection, first: IncisePayload, generation: number, signal?: AbortSignal): Promise<IncisePayload> {
+		await projectPath(selected.root, selected.path);
+		const { kind } = selected;
+		let detail = first;
+		if (kind === "list" || kind === "table") detail = await this.invoke(selected, kind === "list" ? "items" : "rows", { [kind]: selected.address }, false, signal);
+		if (kind === "table") {
+			const report = detail.rows as { columns?: unknown; total?: number };
+			const columns = report?.columns;
+			if (!Array.isArray(columns) || !columns.length || !columns.every(c => typeof c === "string") || new Set(columns).size !== columns.length) throw new Error("Table columns are not uniquely addressable; focus refused.");
+			selected.columns = columns;
+			detail = { ...detail, rows: undefined, text: `Selected table ${JSON.stringify(selected.address)} with columns ${JSON.stringify(columns)} and ${report.total} source rows. Use focus_table_rows for exact rows and counts, or the requested semantic edit tool.` };
+		}
+		if (detail.hash !== first.hash || hash(await readFile(selected.path)) !== first.hash) throw new Error("Source changed during inspection. Focus again before editing.");
+		if (generation !== this.generation) throw new Error("This focus belongs to an earlier request; focus again.");
+		this.pending = undefined;
+		this.selected = selected;
+		const text = kind === "list" ? `Selected list ${JSON.stringify(selected.address)}. Use focus_list_check to change a checkbox, focus_list_append to add one item, or focus_list_remove to remove one item. Copy item content without Markdown markers.\n${JSON.stringify(detail.list)}` : detail.text;
+		return { ...detail, focus: { kind, target: selected.address, path: selected.path }, text };
 	}
 
 	private async exclusive<T>(fn: () => Promise<T>): Promise<T> {

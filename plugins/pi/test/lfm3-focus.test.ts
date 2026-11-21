@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
-import { Lfm3Focus, type FocusTool } from "../extension/lfm3-focus.ts";
+import { Lfm3Focus, validateLfm3ListText, type FocusTool } from "../extension/lfm3-focus.ts";
 import type { Exec } from "../extension/runner.ts";
 
 const execFileAsync = promisify(execFile);
@@ -33,17 +33,86 @@ async function host(customExec: Exec = exec) {
 	};
 }
 
-test("focus is explicit, refuses ambiguous lists and returns source item text", async () => {
+test("ambiguous focus requires one inspected candidate before offering edits", async () => {
 	const h = await host(); const before = await h.bytes("handbook.md");
 	assert.deepEqual(h.engine.tools(), []);
-	await assert.rejects(() => h.focus("handbook.md", "list"), error => error instanceof Error && /one target.*candidates/.test(error.message) && /task checkboxes/.test(error.message));
+	const choices = await h.focus("handbook.md", "list");
+	assert.match(String(choices.text), /No target selected.*focus_select/);
+	assert.match(String(choices.text), /task checkboxes/);
 	assert(!h.engine.focused);
-	const result = await h.focus("handbook.md", "list", "Tasks");
+	assert.deepEqual(h.engine.tools().map(t => t.name), ["focus_select"]);
+	const candidates = choices.candidates as Array<{ id: string; heading: string }>;
+	const select = h.tool("select");
+	assert.deepEqual(select.parameters.required, ["candidate"]);
+	assert.deepEqual(select.parameters.properties.candidate.enum, candidates.map(c => c.id));
+	await assert.rejects(() => h.focus("handbook.md", "list"), /choice is pending/);
+	await assert.rejects(() => select.execute({}), /Missing/);
+	await assert.rejects(() => select.execute({ candidate: "invented" }), /Invalid/);
+	assert.deepEqual(await h.bytes("handbook.md"), before);
+	const result = await select.execute({ candidate: candidates.find(c => c.heading.endsWith(" > Tasks"))!.id });
+	assert.match(String(result.text), /Selected list.*focus_list_check/);
 	assert.match(String(result.text), /notify on-call/);
+	assert(!h.engine.awaitingSelection);
 	assert(h.tool("list_check").parameters.additionalProperties === false);
 	assert.equal(h.tool("list_check").parameters.properties.path, undefined);
 	assert.equal(h.tool("list_check").parameters.properties.list, undefined);
 	assert.deepEqual(await h.bytes("handbook.md"), before);
+});
+
+test("pending choices bind source bytes, project and request rather than ordinal alone", async () => {
+	const h = await host();
+	const choices = await h.focus("handbook.md", "list");
+	const candidate = (choices.candidates as Array<{ id: string }>)[0].id;
+	const old = h.tool("select");
+	await h.cli("section-append", "handbook.md", { section: "Runbook", text: "External change." });
+	const external = await h.bytes("handbook.md");
+	await assert.rejects(() => old.execute({ candidate }), /Source changed/);
+	assert(!h.engine.focused); assert(!h.engine.awaitingSelection);
+	assert.deepEqual(await h.bytes("handbook.md"), external);
+	const next = await h.focus("handbook.md", "list");
+	await assert.rejects(() => old.execute({ candidate }), /No current target choice/);
+	await assert.rejects(() => h.tool("select").execute({ candidate }), /Invalid/);
+	const nextCandidate = (next.candidates as Array<{ id: string }>)[0].id;
+	await assert.rejects(() => h.engine.selectionTool(root).execute({ candidate: nextCandidate }), /Project changed/);
+	assert(!h.engine.awaitingSelection);
+	await h.focus("handbook.md", "list");
+	const requestTool = h.tool("select"); h.engine.reset();
+	await assert.rejects(() => requestTool.execute({ candidate: nextCandidate }), /No current target choice/);
+	assert.deepEqual(h.engine.tools(), []);
+});
+
+test("candidate selection distinguishes repeated tables and never guesses a missing heading", async () => {
+	const h = await host(); const before = await h.bytes("handbook.md");
+	await assert.rejects(() => h.focus("handbook.md", "list", "Invented"), /does not identify/);
+	assert(!h.engine.awaitingSelection);
+	const choices = await h.focus("handbook.md", "table", "Environments");
+	const candidates = choices.candidates as Array<{ id: string; heading: string; ordinal: number }>;
+	assert.equal(candidates.length, 3);
+	assert(candidates.every(c => c.heading.endsWith(" > Environments")));
+	await h.tool("select").execute({ candidate: candidates.find(c => c.ordinal === 1)!.id });
+	const rows = await h.tool("table_rows").execute({});
+	assert.match(JSON.stringify(rows.rows), /cedar-stage/);
+	assert(!JSON.stringify(rows.rows).includes("cedar-prod"));
+	assert.deepEqual(await h.bytes("handbook.md"), before);
+});
+
+test("list payload marker refusals preserve bytes and allow a corrected retry", async () => {
+	const h = await host(); await h.focus("handbook.md", "list", "Tasks");
+	const before = await h.bytes("handbook.md");
+	for (const text of ["- [ ] Bring cable", "* Bring cable", "+ Bring cable", "1. Bring cable", "2) Bring cable", "[ ] Bring cable", "[X] Bring cable", "  - Bring cable", "-", "\n\t[x] Bring cable"]) {
+		await assert.rejects(() => h.tool("list_append").execute({ text }), /content only.*No edit/);
+		assert.deepEqual(await h.bytes("handbook.md"), before);
+		assert(h.engine.focused);
+	}
+	await h.tool("list_append").execute({ text: "Bring cable", checked: false });
+	assert.equal((await h.bytes("handbook.md")).toString(), before.toString().replace("\n## Install", "- [ ] Bring cable\n\n## Install"));
+});
+
+test("literal list-like content needs no silent stripping and remains expressible", async () => {
+	for (const text of ["\\- literal", "\\[x] literal", "1\\. literal", "*emphasis*", "-5 degrees", "[x](link)", "2026 release", "ordinary text"]) assert.doesNotThrow(() => validateLfm3ListText(text));
+	const h = await host(); await h.focus("handbook.md", "list", "Checklist");
+	await h.tool("list_append").execute({ text: "\\- literal" });
+	assert.match((await h.bytes("handbook.md")).toString(), /- \\- literal/);
 });
 
 test("one checkbox edit changes only its marker and consumes the selection", async () => {
