@@ -33,9 +33,9 @@ Preparation freezes the trusted local date unless `--stamp-date` is supplied. Sc
 
 ## Benchmark impact and release boundary
 
-Benchmark impact classification: no model-facing effect on existing recorded pools or the frozen private wiki campaign. This independent builder adds no production tool and changes no active campaign source. A live comparison using this new shared setup requires a committed composition-wide measurement plan, runtime and request identities, fixed seeds, grading rules, and a stopping rule before inference.
+Benchmark impact classification for the original builder: no model-facing effect on existing recorded pools or the then-frozen private wiki campaign. The builder adds no production tool. A live comparison using this setup requires a committed composition-wide measurement plan, runtime and request identities, fixed seeds, grading rules, and a stopping rule before inference.
 
-The generic focus adapter remains experimental and outside the production entry point. Existing narrow-route results remain scoped to their recorded prompts, tool schemas, hosts, and runtimes. Neither a deterministic ceiling nor this public panel supports a general LFM3 release claim, a Hermes support claim, or a private-wiki result. The private campaign retains its own preregistered decision gate.
+At the original setup freeze, generic focus lived outside the production entry point. It now has a separately tested package preview requiring two explicit opt-ins; see plugins/pi/LFM3_FOCUS_INTEGRATION_DRAFT.md and LFM3_FOCUS_SDK_STATE_V1_REPORT.md. Those later integration changes do not refresh this panel’s historical results. Existing narrow-route results remain scoped to their recorded prompts, tool schemas, hosts and runtimes. Neither a deterministic ceiling nor this public panel establishes a general LFM3 release claim, Hermes support or a private-wiki model result. The new full navigation campaign retains its own preregistered decision gate.
 
 ## Recorded deterministic preflight
 
