@@ -9,6 +9,8 @@ import { runIncise } from "./runner.ts";
 const PRESERVE = "Make only the requested change. Preserve all other file content and formatting.";
 const READ_FOOTER = "This is a read-only question. Use report_table to submit the full heading path (ancestors separated by ' > '), all source column names, complete matching rows in source order, matched count, and total source data-row count. Preserve raw cell text including backslashes. Do not change the file.";
 
+export const QUERY_COMPLETION_GUIDANCE = "Query complete. The JSON above contains every matching row for the host-resolved query in the tool description, in source order. matched counts these returned rows; total counts all source data rows before filtering. Zero or multiple matches are valid complete results. Answer the user's question from these rows now: if matched is zero, say there are no matches; otherwise include all matches. Preserve raw cell text and counts. No further file read or query is needed for this request.";
+
 export function lfm3ReadRequest(prompt: string): { path: string; instruction: string } | undefined {
 	const framed = prompt.match(/^File: `([^`\r\n]+\.md)`\r?\n\r?\n([^\r\n]+)\r?\n\r?\n([\s\S]+)$/);
 	if (framed) {
@@ -61,7 +63,7 @@ export async function lfm3ReadRoute(
 		formatResult(result) {
 			if (result.payload.hash !== inspected.payload.hash) throw new Error("Source changed after query resolution.");
 			const report = exactTableReport(result.payload.rows);
-			return { text: JSON.stringify(report), details: { report, query, hostComputed: true, sourceHash: result.payload.hash } };
+			return { text: `${JSON.stringify(report)}\n\n${QUERY_COMPLETION_GUIDANCE}`, details: { report, query, hostComputed: true, sourceHash: result.payload.hash } };
 		},
 		systemPrompt: "Incise resolved this read-only table query. Call table_query once with {}; the tool returns exact rows and counts. Answer from that result without changing cell text or recalculating counts.",
 	};

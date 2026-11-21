@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import extension from "../extension/index.ts";
 import { exactPredicates, resolveLfm3Query } from "../extension/lfm3-query.ts";
-import { exactTableReport, lfm3ReadRequest } from "../extension/lfm3-read.ts";
+import { exactTableReport, lfm3ReadRequest, QUERY_COMPLETION_GUIDANCE } from "../extension/lfm3-read.ts";
 
 const exec = promisify(execFile);
 const root = resolve(process.cwd(), "../..");
@@ -84,7 +84,7 @@ test("LFM3 withholds read until query success, keeps writers hidden and preserve
 	const calls = await Promise.allSettled([tool.execute('first', {}, undefined), tool.execute('parallel', {}, undefined)]);
 	assert.equal(calls.filter(r => r.status === 'fulfilled').length, 1);
 	const result = (calls.find(r => r.status === 'fulfilled') as PromiseFulfilledResult<any>).value;
-	assert.deepEqual(JSON.parse(result.content[0].text), result.details.report);
+	assert.equal(result.content[0].text, `${JSON.stringify(result.details.report)}\n\n${QUERY_COMPLETION_GUIDANCE}`);
 	assert.equal(result.details.report.rows[0][1], 'east \\| west');
 	assert.equal(result.details.report.matched, 1);
 	assert.deepEqual(h.active(), ['foreign', 'read']);
@@ -94,6 +94,27 @@ test("LFM3 withholds read until query success, keeps writers hidden and preserve
 	assert(h.active().includes('edit')); assert(h.active().includes('write')); assert(h.active().includes('table_get'));
 	assert(!h.active().includes('table_query'));
 	await assert.rejects(() => tool.execute('stale tool', {}, undefined), /No matching/);
+});
+
+test("LFM3 complete zero/multiple-match results keep the measured note and exact data", async () => {
+	const measured = await readFile(join(root, "bench/lfm3_query_guidance.ts"), "utf8");
+	const literal = measured.match(/^export const QUERY_COMPLETION_GUIDANCE = (".*");$/m);
+	assert(literal);
+	assert.equal(QUERY_COMPLETION_GUIDANCE, JSON.parse(literal[1]));
+	for (const [instruction, count] of [
+		['Which packages in the Packages table are priority critical?', 0],
+		['In the Packages table, find the package that is priority low AND at version 7.2.0. What date was it released?', 2],
+	] as const) {
+		const h = await host(); const before = await readFile(h.path, 'utf8');
+		await h.prompt(instruction);
+		const result = await h.tools.get('table_query').execute('query', {}, undefined);
+		assert.equal(result.details.report.matched, count);
+		assert.equal(result.details.report.rows.length, count);
+		assert.equal(result.details.report.total, 5);
+		assert.equal(result.content[0].text, `${JSON.stringify(result.details.report)}\n\n${QUERY_COMPLETION_GUIDANCE}`);
+		assert.deepEqual(h.active(), ['foreign', 'read']);
+		assert.equal(await readFile(h.path, 'utf8'), before);
+	}
 });
 
 test("LFM3 gates editing routes, retains foreign tools and only restores previously active writers", async () => {
