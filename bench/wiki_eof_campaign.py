@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
@@ -20,9 +21,37 @@ SEEDS = (2305, 2306)
 PLAN = ROOT / 'bench/LFM3_WIKI_EOF_V1_PLAN.md'
 
 
-def sources():
-    return {**shared.sources(), **{name: shared.sha(ROOT / name) for name in (
-        'bench/wiki_eof_campaign.py', 'bench/wiki_read_status.ts')}}
+@dataclass(frozen=True)
+class Study:
+    conditions: dict
+    seeds: tuple[int, int]
+    plan: Path
+    additional_sources: tuple[str, ...] = ()
+    first_request_suffix: str = ''
+
+
+EOF_STUDY = Study(CONDITIONS, SEEDS, PLAN)
+
+
+def sources(study=EOF_STUDY):
+    paths = ('bench/wiki_eof_campaign.py', 'bench/wiki_read_status.ts', *study.additional_sources)
+    return {**shared.sources(), **{name: shared.sha(ROOT / name) for name in paths}}
+
+
+def compare_first_requests(a, b, study):
+    if not study.first_request_suffix:
+        if a != b:
+            raise RuntimeError('The read-result intervention changed a first provider request')
+        return
+    control, treatment = json.loads(a), json.loads(b)
+    suffix = '\n\n' + study.first_request_suffix
+    hits = 0
+    for message in treatment['messages']:
+        if message['role'] == 'system' and isinstance(message['content'], str) and message['content'].endswith(suffix):
+            message['content'] = message['content'][:-len(suffix)]
+            hits += 1
+    if hits != 1 or control != treatment:
+        raise RuntimeError('First requests differ beyond the exact preregistered navigation guidance')
 
 
 def prepare(args):
@@ -42,19 +71,19 @@ def prepare(args):
     print(json.dumps({'prepared': True, 'tasks': len(pack['tasks']), 'conditions': list(CONDITIONS), 'model_inference': False}))
 
 
-def cpu(args):
+def cpu(args, study=EOF_STUDY):
     _, pack = intake.load_prepared(args.work)
     scripts = shared.load(args.work / 'ideal-calls.json')
     directory = args.work / args.name
     directory.mkdir(mode=0o700)
-    frozen_sources = sources()
+    frozen_sources = sources(study)
     rows = []
     baseline = {n: e['sha256'] for n, e in shared.load(args.work / 'snapshot-manifest.json')['files'].items()}
     with shared.lock(args.work):
         for task in pack['tasks']:
-            for condition in CONDITIONS:
+            for condition in study.conditions:
                 trace = directory / 'traces' / task['id'] / condition
-                row, result = shared.invoke(args, task, condition, trace, SEEDS[0], True, scripts[task['id']][condition])
+                row, result = shared.invoke(args, task, condition, trace, study.seeds[0], True, scripts[task['id']][condition])
                 expected = {**baseline, **task['expected_files']}
                 if (result.get('error') or result['timed_out'] or result['capped'] or
                         any(t.get('error') for t in result['turns']) or any(t['is_error'] for t in result['tool_results']) or row['files'] != expected):
@@ -64,24 +93,23 @@ def cpu(args):
                 shared.progress(args.work, phase='cpu', completed=len(rows), total=40)
                 print(json.dumps({'scripted_sessions': len(rows), 'total': 40}), flush=True)
         for task in pack['tasks']:
-            a, b = [directory / 'traces' / task['id'] / c / 'request-0001.json' for c in CONDITIONS]
-            if a.read_bytes() != b.read_bytes():
-                raise RuntimeError('The read-result intervention changed a first provider request')
-        if sources() != frozen_sources:
+            a, b = [directory / 'traces' / task['id'] / c / 'request-0001.json' for c in study.conditions]
+            compare_first_requests(a.read_bytes(), b.read_bytes(), study)
+        if sources(study) != frozen_sources:
             raise RuntimeError('Sources changed during the CPU ceiling')
         shared.new_json(directory / 'manifest.json', {'schema_version': 1, 'completed_at': shared.now(),
             'source_hashes': frozen_sources, 'rows': rows, 'sessions': 40, 'all_exact_documents': True,
             'binary_sha256': shared.sha(args.binary), 'package_files': shared.package_files(args.package),
             'sdk_sha256': shared.sha(args.sdk), 'ideal_calls_sha256': shared.sha(args.work / 'ideal-calls.json'),
-            'conditions': CONDITIONS, 'cache_policy': args.cache_policy})
+            'conditions': study.conditions, 'cache_policy': args.cache_policy})
 
 
-def freeze(args):
+def freeze(args, study=EOF_STUDY):
     _, pack = intake.load_prepared(args.work)
     intake.verify_source(args.work)
     directory = args.work / args.name
     cpu_result = shared.load(directory / 'manifest.json')
-    if cpu_result['source_hashes'] != sources() or cpu_result['sessions'] != 40 or not cpu_result['all_exact_documents']:
+    if cpu_result['source_hashes'] != sources(study) or cpu_result['sessions'] != 40 or not cpu_result['all_exact_documents']:
         raise RuntimeError('The complete successful CPU candidate must match current sources')
     if (cpu_result['binary_sha256'] != shared.sha(args.binary) or cpu_result['sdk_sha256'] != shared.sha(args.sdk) or
             cpu_result['package_files'] != shared.package_files(args.package) or cpu_result['ideal_calls_sha256'] != shared.sha(args.work / 'ideal-calls.json')):
@@ -98,7 +126,7 @@ def freeze(args):
     shared.new_json(args.work / 'parser-preflight.json', parsed)
     if len(parsed) != len(config['cases']) or any('error' in r or not r.get('same_calls_as_delivered') for r in parsed):
         raise RuntimeError('Native parser preflight failed; preserve the full attempt')
-    manifest = {'schema_version': 1, 'frozen_at': shared.now(), 'source_hashes': sources(), 'plan_sha256': shared.sha(PLAN),
+    manifest = {'schema_version': 1, 'frozen_at': shared.now(), 'source_hashes': sources(study), 'plan_sha256': shared.sha(study.plan),
         'intake_commitment': intake.commitment(args.work), 'predecessor_sha256': shared.sha(args.work / 'predecessor.json'),
         'cpu_directory': str(directory), 'cpu_sha256': shared.sha(directory / 'manifest.json'),
         'parser_input_sha256': shared.sha(args.work / 'parser-preflight-input.json'),
@@ -108,20 +136,20 @@ def freeze(args):
         'parser_sha256': shared.sha(args.probe), 'model_sha256': shared.sha(args.model),
         'model_stat': {'bytes': args.model.stat().st_size, 'mtime_ns': args.model.stat().st_mtime_ns},
         'package_files': shared.package_files(args.package), 'ideal_calls_sha256': shared.sha(args.work / 'ideal-calls.json'),
-        'conditions': CONDITIONS, 'cache_policy': args.cache_policy, 'sampling': shared.SAMPLING,
-        'seeds': SEEDS, 'sessions_per_stage': 40, 'max_turns': 24, 'deadline_seconds': 600,
+        'conditions': study.conditions, 'cache_policy': args.cache_policy, 'sampling': shared.SAMPLING,
+        'seeds': study.seeds, 'sessions_per_stage': 40, 'max_turns': 24, 'deadline_seconds': 600,
         'slot_cleanup_seconds': 10, 'date': pack['stamp_date'], 'node_version': subprocess.check_output(['node', '--version'], text=True).strip()}
     shared.new_json(args.work / 'campaign-manifest.json', manifest)
     print(json.dumps({'frozen': True, 'cpu_sessions': 40, 'parser_cases': len(parsed),
                       'manifest_commitment': shared.sha(args.work / 'campaign-manifest.json'), 'model_inference': False}))
 
 
-def verify(args, manifest):
+def verify(args, manifest, study=EOF_STUDY):
     intake.load_prepared(args.work)
     intake.verify_source(args.work)
     if manifest['intake_commitment'] != intake.commitment(args.work):
         raise RuntimeError('The frozen intake commitment changed')
-    if manifest['source_hashes'] != sources() or manifest['plan_sha256'] != shared.sha(PLAN):
+    if manifest['source_hashes'] != sources(study) or manifest['plan_sha256'] != shared.sha(study.plan):
         raise RuntimeError('Frozen code or plan changed')
     if manifest['conditions'] != args.conditions or manifest['cache_policy'] != args.cache_policy:
         raise RuntimeError('Study conditions or cache policy changed')
@@ -142,7 +170,7 @@ def verify(args, manifest):
     for row in shared.load(Path(manifest['cpu_directory']) / 'manifest.json')['rows']:
         if shared.sha(Path(row['trace_dir']) / 'request-0001.json') != row['first_request_sha256']:
             raise RuntimeError('A first-request capsule changed')
-    paths = [*manifest['source_hashes'], str(PLAN.relative_to(ROOT))]
+    paths = [*manifest['source_hashes'], str(study.plan.relative_to(ROOT))]
     subprocess.run(['git', 'ls-files', '--error-unmatch', *paths], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     if subprocess.check_output(['git', 'status', '--porcelain', '--', *paths], cwd=ROOT, text=True):
         raise RuntimeError('Commit the measured code and plan before inference')
@@ -161,10 +189,10 @@ def wait_idle(seconds=10):
         time.sleep(.1)
 
 
-def collect(args):
+def collect(args, study=EOF_STUDY):
     manifest = shared.load(args.work / 'campaign-manifest.json')
-    verify(args, manifest)
-    if args.seed != SEEDS[0]:
+    verify(args, manifest, study)
+    if args.seed != study.seeds[0]:
         raise RuntimeError('Only the first stage is collectable; second-seed review gate is required before implementing advancement')
     _, pack = intake.load_prepared(args.work)
     destination = args.work / 'live' / str(args.seed)
@@ -176,9 +204,9 @@ def collect(args):
         try:
             wait_idle(0)
             for index, task in enumerate(pack['tasks']):
-                order = tuple(CONDITIONS) if index % 2 == 0 else tuple(reversed(CONDITIONS))
+                order = tuple(study.conditions) if index % 2 == 0 else tuple(reversed(study.conditions))
                 for condition in order:
-                    verify(args, manifest)
+                    verify(args, manifest, study)
                     wait_idle(0)
                     shared.progress(args.work, phase='live', seed=args.seed, completed=len(rows), total=40, task_id=task['id'])
                     trace = destination / 'traces' / task['id'] / condition

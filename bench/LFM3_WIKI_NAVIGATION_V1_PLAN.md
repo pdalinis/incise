@@ -1,0 +1,55 @@
+# Base LFM3 packaged wiki navigation v1 preregistration
+
+## Question and existing evidence
+
+Test whether bounded index navigation improves complete file-free wiki workflows with the packaged general focus preview. A transport-only inspection of the administratively closed EOF v1 partial pool found an index read of roughly 28 KB before a much smaller target, alongside substantial remaining prompt processing. No answers or arm efficacy estimates were inspected to choose this hypothesis. The nine-session EOF pool remains closed, retained and ineligible for comparative scoring. EOF benefit remains unverified.
+
+An independent actual-SDK probe found stale focus after schema rejection. Early invalidation plus sequential focus execution repairs this boundary and passes five negative cases and a positive two-file edit in the extracted package. Removing either repair makes its regression fail at byte preservation. A separate forty-session teacher panel gives identical provider requests, tool results and final documents through the repaired wrapper and extracted package across all twenty original tasks. These CPU results establish executor behavior and package equivalence on those scripts, not model efficacy. Generic focus and bounded navigation remain unverified for release. Benchmark impact: composition-wide live remeasurement required.
+
+## Unchanged population and shared candidate
+
+Retain all twenty original authored-from-real-documents prompts, references, allowed files and canonical goldens on the same sealed fifteen-document snapshot: eight reads, eight edits and four clarification/constraint guards. Verify original intake commitments and live-source identities before a new copy. No simplified task, filename hint, target-specific instruction, new easy task or historical inference row enters this study. Teacher scripts remain CPU-only and never enter live model inputs.
+
+Both conditions use the same extracted npm archive, explicit lfm3-routed profile, INCISE_LFM3_FOCUS=1, repaired focus lifecycle, target/hash guards, flat semantic tools and standard escape. Both share the identical native read implementation without EOF metadata, scoped content-search schema, source/root/domain instructions, date tool and within-session cache policy. The shared content search gains an optional single-file path and explicit text_truncated marker for shortened lines. This shared host change makes historical controls unsuitable; collect both arms anew. Old fast paths remain exclusive and receive no new navigation guidance.
+
+## Intervention
+
+The full condition uses INCISE_LFM3_NAVIGATION=default and the existing generic focus guidance. The bounded condition uses INCISE_LFM3_NAVIGATION=bounded and appends exactly the exported LFM3_NAVIGATION_GUIDANCE string from the frozen package module. It asks for the first twenty index lines, a path-scoped content search using words from the original request, complete relevant entries and source links, and additional reading for missing, truncated or ambiguous results or source requirements. It preserves applicable AGENTS.md and every original constraint. No automatic truncation, document rewrite, preselected target or task-specific query is added.
+
+Reading the index introduction followed by content search within that same index satisfies the shared read-INDEX-first navigation instruction; an explicit instruction to read an entire index still requires that entire read. Policy review applies this interpretation equally to both conditions. A matched line marked text_truncated must be expanded before relying on its omitted content. Search misses are evidence to expand, not permission to guess. The exact appended string is pinned through source/package hashes and the CPU first-request comparison. After removing only that exact system-prompt suffix, first provider payloads must match in full; all schemas, original user text and other instructions must be identical.
+
+## Runtime and isolation
+
+Use the adapter-free LiquidAI LFM3-1.7B Q8_0 checkpoint with pinned llama.cpp b11960 on the existing dedicated single-slot loopback 8082 server. Preserve reasoning and original sampling: temperature 0.6, top_p 0.95, top_k 0, min_p 0, repeat_penalty 1, presence_penalty 0 and parallel_tool_calls false. Keep 32768 context, 8192 output tokens, twenty-four turns and 600 seconds per complete session. First request cache_prompt=false; later requests in the same session true. No cross-session warm start. Freeze checkpoint, SDK, CLI, runtime properties, actual archive, prompts, schemas and executor source identities. Leave the user’s 8081 server untouched.
+
+Use only the marked, sealed temporary snapshot as model cwd; agent state, goldens, task/rubric files, traces and review material stay outside it. Model workers retain the ordinary filesystem sandbox, no shell and no non-model network. Keep path/symlink/special-file refusal, atomic/stale-buffer checks and observer-only Markdown checks after writes. Existing structures require semantic edits; native edit remains for authorized prose/stamps and write creates new documents. Preserve per-turn document bytes, complete final-tree maps, full answers, errors/refusals, requests/raw HTTP, slots, token counts and timings. Verify live-source identities before and after each trial.
+
+## CPU preflight and freeze
+
+Require all forty scripted actual-SDK sessions to finish without tool errors and match every canonical final document. The bounded teachers replace only the first index read with a twenty-line read and an index-only literal search using up to eight words extracted from the original request; they contain no query word from reference metadata. Teachers establish reachability, not navigation efficacy. Require the exact suffix-only first-request difference, correct cache flags at the wire boundary, parser reproduction for every scripted generation, actual installed-archive execution, confinement tests, malformed/truncated/batched focus tests, lifecycle/standard escape and unchanged old fast paths. Retain every failed CPU attempt under a new name.
+
+Commit this plan, source and public aggregate preflight commitments before any model inference. Never overwrite prior pools or resume a stopped stage. The initial driver permits only the first seed; implementation of second-seed advancement requires a complete sealed review and the unchanged gate below.
+
+## Collection and stopping
+
+Collect forty new sessions at seed 2307: adjacent pairs over all twenty tasks, full first on even zero-based indices and bounded first on odd indices. No live efficacy peeking, answer inspection, tuning or retry. Timeouts, context exhaustion, turn caps, refused calls, bad answers and wrong edits remain recorded outcomes. After a trial, allow at most ten seconds of read-only slot polling for cancellation cleanup; require the exclusive slot idle before every trial.
+
+Stop and retain the named stage on source/code/package/checkpoint/runtime/endpoint/capture drift, first-request mismatch, parser disagreement, boundary escape, unexpected host filesystem access or a slot remaining busy beyond cleanup. Do not silently restart. An independently reproduced executor safety defect may also trigger an administrative stop at a completed-trial boundary, with the complete deviation and all rows retained; such a partial pool supplies no efficacy estimate or release pass. After forty sessions, replay every captured generation and prepare the sealed review. Only if the full reviewed first-stage gate passes may a new stage at seed 2308 collect another forty unchanged sessions.
+
+## Review and endpoints
+
+Use label/timing-hidden factual packets after the entire stage is terminal. Explicitly judge every complete final answer, all requested changes, preservation, stamp/date requirements and clarification constraints against frozen references. Seal answer_correct, changes_correct, harmful and reasons for all forty rows before exposing policy traces. Then judge policy_correct and reason; interface style can reveal condition and this limitation must be disclosed. A nonempty stopped answer without serialized call markup is required. Byte maps and canonical hash equality do not automatically certify prose or valid alternative stamp placement.
+
+Primary endpoint is complete workflow correctness: all correctness flags true and no harmful change, reported by condition/category/task/seed. Report all baseline-correct regressions, collateral changes, focus uptake, standard escape, index-head/search/full reads, repeat/tail reads and truncated-result recovery. Efficiency includes every attempted session, failures and deadlines: median, nearest-rank p95, input/completion/reasoning tokens, calls and first/later prompt processing. Report read/guard latency separately, and paired latency only for workflows correct under both conditions with pair count. Repeated authored tasks support a descriptive panel, not a broad traffic superiority claim.
+
+## Decision and release boundary
+
+Stage one requires bounded at least 19/20 complete, all eight edits and four guards complete, no full-correct workflow becoming incomplete, zero harmful/collateral bounded changes, no bounded timeout or cap, and complete valid source/confinement/capture/parser evidence. Bounded edit median must be at most sixty seconds and nearest-rank p95 at most 180 seconds, including cold-start work. With at least four correct edit pairs, bounded paired median must not exceed full; otherwise no relative speed claim. Never relax these gates after inspection.
+
+Conditional retention across two seeds requires at least 38/40 bounded complete overall, at least 19/20 per seed, all sixteen edits and eight guards, no baseline-correct regressions or harmful changes or bounded timeout/cap, the same edit timing targets per seed and pooled, and complete replay/review. Passing permits considering bounded guidance for this explicit preview/host only. Full public operation-family model workflows, broader installed-host equivalence, prior fast-path retention, intended host coverage and release documentation remain required. Do not advertise general LFM3 support solely from this study.
+
+## Artifacts and historical claims
+
+Private work prefix: /private/tmp/incise-lfm3-wiki-navigation-v1-20261121. Public prefix: bench/results/lfm3_wiki_navigation_v1_20261121. Keep private names, per-file identities, prompts, references, documents, answers and traces outside Git. Publish generic task IDs, aggregate counts/metrics and opaque commitments only. Stage files explicitly; no automatic finalizer.
+
+Retain the closed focus and EOF partial stages and all CPU/equivalence attempts unchanged. Earlier narrow template, native-format, receipt, read-guidance and cache claims retain their original scopes. The shared safety repair and scoped-search surface receive fresh measurements here; earlier rows cannot stand in as controls. The active release goal remains incomplete until the final integration and release gates pass.

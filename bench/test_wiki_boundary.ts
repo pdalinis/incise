@@ -106,6 +106,24 @@ test("whole-tree checkpoints include unexpected hidden/non-Markdown files and re
 	await assert.rejects(() => b.hashes(), /symlink/); await assert.rejects(() => b.inventory(), /symlink/);
 });
 
+test("content search scopes to one safe file and marks shortened matching text", async () => {
+	const h = await setup(), b = h.boundary!, before = await b.read("note.md");
+	await b.create("other.md", "# Other\n\nnotify on-call " + "x".repeat(450) + "\n");
+	const scoped = await b.search({ target: "content", path: "note.md", pattern: "notify on-call" });
+	assert.equal(scoped.path, "note.md"); assert.equal(scoped.total_matches, 1);
+	assert(scoped.matches.every((match: any) => match.path === "note.md"));
+	assert.equal((await b.search({ target: "content", pattern: "notify on-call" })).total_matches, 2);
+	const long = await b.search({ target: "content", path: "other.md", pattern: "notify" });
+	assert.equal((long.matches[0] as any).text_truncated, true);
+	assert.equal((long.matches[0] as any).text.length, 400);
+	assert.equal(long.truncated, false); // No omitted matches; the individual line is shortened.
+	await symlink(join(h.work, "outside.md"), join(h.cwd, "link.md"));
+	for (const path of ["../outside.md", "link.md", "missing.md", ".hidden.md", "no.json"])
+		await assert.rejects(() => b.search({ target: "content", path, pattern: "notify" }));
+	await assert.rejects(() => b.search({ target: "files", path: "note.md", pattern: "note" }));
+	assert.deepEqual(await b.read("note.md"), before);
+});
+
 test("date uses a fixed local command and returns a concrete calendar date", async () => {
 	assert.match(await wikiDate(), /^\d{4}-\d{2}-\d{2} \S+$/);
 });

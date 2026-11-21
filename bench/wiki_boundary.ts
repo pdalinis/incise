@@ -180,10 +180,12 @@ export class WikiBoundary {
 		await visit(this.root); return Object.fromEntries(Object.entries(hashes).sort(([a], [b]) => a.localeCompare(b)));
 	}
 
-	async search(input: { target: "files" | "content"; pattern: string; limit?: number }) {
+	async search(input: { target: "files" | "content"; pattern: string; limit?: number; path?: string }) {
 		if (!input || !["files", "content"].includes(input.target) || typeof input.pattern !== "string" || !input.pattern.trim() || input.pattern.length > 200 ||
 			(input.limit !== undefined && (!Number.isInteger(input.limit) || input.limit < 1 || input.limit > 50))) throw new Error("Choose files/content, a short literal pattern or filename glob, and limit 1..50.");
-		const limit = input.limit ?? 20, names = await this.inventory(), matches: unknown[] = [];
+		if (input.path !== undefined && (input.target !== "content" || typeof input.path !== "string")) throw new Error("path scopes content search to one copied Markdown file.");
+		const scopedPath = input.path === undefined ? undefined : relative(this.root, await this.path(input.path)).split(sep).join("/");
+		const limit = input.limit ?? 20, names = scopedPath === undefined ? await this.inventory() : [scopedPath], matches: unknown[] = [];
 		if (input.target === "files") {
 			const pattern = fileGlob(input.pattern);
 			for (const name of names) if (pattern.test(input.pattern.includes("/") ? name : basename(name))) matches.push(name);
@@ -192,7 +194,7 @@ export class WikiBoundary {
 			if (terms.length > 8 || terms.some(t => !t)) throw new Error("Content search accepts one to eight literal alternatives separated by |.");
 			for (const name of names) {
 				const lines = (await this.read(name)).toString("utf8").split(/\r?\n/);
-				for (let i = 0; i < lines.length; i++) if (terms.some(t => lines[i].toLocaleLowerCase("en-US").includes(t))) matches.push({ path: name, line: i + 1, text: lines[i].slice(0, 400) });
+				for (let i = 0; i < lines.length; i++) if (terms.some(t => lines[i].toLocaleLowerCase("en-US").includes(t))) matches.push({ path: name, line: i + 1, text: lines[i].slice(0, 400), ...(lines[i].length > 400 ? { text_truncated: true } : {}) });
 			}
 		}
 		const selected: unknown[] = []; let bytes = 0;
@@ -201,7 +203,7 @@ export class WikiBoundary {
 			if (bytes > 8000) break;
 			selected.push(match);
 		}
-		return { target: input.target, matches: selected, total_matches: matches.length, truncated: selected.length < matches.length };
+		return { target: input.target, ...(scopedPath === undefined ? {} : { path: scopedPath }), matches: selected, total_matches: matches.length, truncated: selected.length < matches.length };
 	}
 }
 

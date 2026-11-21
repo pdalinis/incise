@@ -7,6 +7,7 @@ import test from "node:test";
 import { promisify } from "node:util";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import inciseExtension from "../extension/index.ts";
+import { LFM3_NAVIGATION_GUIDANCE } from "../extension/lfm3-focus-profile.ts";
 
 const execFileAsync = promisify(execFile);
 const root = resolve(process.cwd(), "../..");
@@ -38,9 +39,10 @@ function api() {
 		} };
 }
 
-async function configured(profile: string, preview: string | undefined, run: (host: ReturnType<typeof api>) => Promise<void>) {
-	const saved = { INCISE_BIN: process.env.INCISE_BIN, INCISE_PROFILE: process.env.INCISE_PROFILE, INCISE_LFM3_FOCUS: process.env.INCISE_LFM3_FOCUS };
+async function configured(profile: string, preview: string | undefined, run: (host: ReturnType<typeof api>) => Promise<void>, navigation = "default") {
+	const saved = { INCISE_BIN: process.env.INCISE_BIN, INCISE_PROFILE: process.env.INCISE_PROFILE, INCISE_LFM3_FOCUS: process.env.INCISE_LFM3_FOCUS, INCISE_LFM3_NAVIGATION: process.env.INCISE_LFM3_NAVIGATION };
 	process.env.INCISE_BIN = binary; process.env.INCISE_PROFILE = profile;
+	process.env.INCISE_LFM3_NAVIGATION = navigation;
 	if (preview === undefined) delete process.env.INCISE_LFM3_FOCUS; else process.env.INCISE_LFM3_FOCUS = preview;
 	try { const host = api(); await inciseExtension(host.pi); await run(host); }
 	finally { for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } }
@@ -56,6 +58,22 @@ test("focus preview requires both explicit LFM3 profile and explicit opt-in", as
 			assert.equal(diagnostic.includes("focus layer: experimental preview enabled"), expected);
 		});
 	}
+});
+
+test("bounded navigation changes only the unresolved focus guidance", async () => {
+	const states: any[] = [];
+	for (const navigation of ["default", "bounded"]) {
+		await configured("lfm3-routed", "1", async host => {
+			const event = await host.emit("before_agent_start", { prompt: "Find the requested handbook checklist.", systemPrompt: "Base instructions." }, { cwd: root });
+			states.push({ prompt: event.systemPrompt, tools: host.active() });
+		}, navigation);
+	}
+	assert.equal(states[1].prompt, `${states[0].prompt}\n\n${LFM3_NAVIGATION_GUIDANCE}`);
+	assert.deepEqual(states[0].tools, states[1].tools);
+});
+
+test("unknown navigation selection refuses instead of silently choosing a treatment", async () => {
+	await assert.rejects(() => configured("lfm3-routed", "1", async () => {}, "unknown"), /default or bounded/);
 });
 
 test("packaged preview completes a file-free checkbox edit and consumes its binding", async () => {

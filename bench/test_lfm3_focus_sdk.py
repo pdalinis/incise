@@ -23,7 +23,9 @@ class FocusSDKTests(unittest.TestCase):
     def tearDown(self):self.tmp.cleanup()
     def exchange(self,name,prompt,calls,enabled=True,rounds=None):
         trace=self.work/name;trace.mkdir()
-        request={'piSdk':str(SDK),'extension':str(ROOT/'bench/lfm3_focus_extension.ts'),
+        packaged=os.environ.get('INCISE_FOCUS_TEST_INTEGRATION')=='package'
+        package=os.environ.get('INCISE_FOCUS_TEST_PACKAGE_EXTENSION',str(ROOT/'plugins/pi/extension/index.ts'))
+        request={'piSdk':str(SDK),'extension':package if packaged else str(ROOT/'bench/lfm3_focus_extension.ts'),
             'cwd':str(self.cwd),'agentDir':str(self.agent),'traceDir':str(trace),'fixture':str(self.cwd/'handbook.md'),
             'endpoint':'http://127.0.0.1:1/v1','model':{'id':'lfm3-1.7b-q8','reasoning':True,'contextWindow':32768,'maxTokens':8192},
             'tools':['read','edit','write',*STANDARD,'md_focus','incise_standard','focus_*','*_target','table_query','frontmatter_set_*','frontmatter_clear','md_check'],
@@ -32,7 +34,7 @@ class FocusSDKTests(unittest.TestCase):
         if rounds is not None:request['rounds']=rounds
         result=subprocess.run(['node',str(ROOT/'bench/lfm3_read_gate_equivalence_trial.mjs')],input=json.dumps(request),text=True,capture_output=True,timeout=60,
             env={**os.environ,'INCISE_BIN':str(BINARY),'INCISE_PROFILE':'lfm3-routed','INCISE_FOCUS_ENABLED':'1' if enabled else '0',
-                 'INCISE_LFM3_PACKAGE_EXTENSION':os.environ.get('INCISE_FOCUS_TEST_PACKAGE_EXTENSION',str(ROOT/'plugins/pi/extension/index.ts'))})
+                 'INCISE_LFM3_FOCUS':'1' if packaged and enabled else '0','INCISE_LFM3_PACKAGE_EXTENSION':package})
         (trace/'stdout.txt').write_text(result.stdout);(trace/'stderr.txt').write_text(result.stderr)
         self.assertEqual(result.returncode,0,result.stderr)
         data=json.loads(result.stdout.split('PI_BENCH_RESULT=',1)[1]);self.assertFalse(data.get('error'));self.assertFalse(data.get('capped'))

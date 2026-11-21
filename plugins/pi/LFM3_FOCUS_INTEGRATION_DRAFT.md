@@ -2,9 +2,9 @@
 
 ## Status and activation
 
-This isolated draft extracts the evaluated focus adapter into the Pi package and repairs SDK-level focus invalidation. It is preparation for package validation. The earlier wiki comparison was administratively closed at nine completed trials after an independent public-fixture SDK probe exposed the state bug; all trial records remain retained without a comparative efficacy estimate.
+The package now contains an explicitly enabled focus preview with repaired SDK-level invalidation. It was first prepared on an isolated local branch and then brought onto the working branch with automatic selection disabled. The earlier wiki comparison was administratively closed at nine completed trials after an independent public-fixture SDK probe exposed the state bug; all trial records remain retained without a comparative efficacy estimate.
 
-The draft requires both INCISE_PROFILE=lfm3-routed and INCISE_LFM3_FOCUS=1. Without the second opt-in, the existing profile setup path remains in use. Other profiles do not register the focus layer. The provisional opt-in is for integration testing; it does not enable automatic LFM3 selection, change provider sampling/cache settings, or add EOF metadata. A missing or rejected binary follows the existing initialization/doctor path.
+The preview requires both INCISE_PROFILE=lfm3-routed and INCISE_LFM3_FOCUS=1. Without the second opt-in, the existing profile setup path remains in use. Other profiles do not register the focus layer. Optional INCISE_LFM3_NAVIGATION=bounded adds the separately measured index-head/search guidance; its default is default. These opt-ins are for integration testing. They do not enable automatic LFM3 selection, change provider sampling/cache settings, or add EOF metadata. A missing or rejected binary follows the existing initialization/doctor path.
 
 ## Package behavior
 
@@ -14,9 +14,11 @@ The engine retains stale-read checks, same-file serialization, confirmation requ
 
 ## Validation completed
 
-All ninety-two Pi tests pass, including three focused package integration cases: explicit profile/opt-in activation, a file-free checkbox edit with binding consumption, and preservation of a recognized previous table-query route. TypeScript compilation and the twenty-file npm content check pass. The extracted npm archive passes six actual-SDK scripted cases: five negative regressions preserve source bytes after invalid kind, missing path, SDK-coerced invalid path, batched invalid refocus and truncated refocus; a positive case performs the intended edits across two files. These probes execute through the real SDK with network responses mocked and perform no model inference.
+The original package draft passed ninety-two Pi tests, type checking, the twenty-file package-content check and six actual-SDK cases in its extracted archive: five negative refocus cases and one successful two-file edit. Two copied-archive mutations independently remove early invalidation or sequencing; each fails at the source-preservation assertion. See bench/results/lfm3_focus_sdk_state_v2_20261121.json for that immutable archive evidence.
 
-The initial late-hook implementation failed an independent invalid-kind probe. Adding only the earlier hook still failed the batched probe; sequential execution closes that race. Two deliberate copied-archive mutations remove early invalidation or sequencing; each fails at the source-preservation assertion. The post-fix focus body matches the repaired evaluation adapter after parameterizing the binary/base-installer call. See bench/results/lfm3_focus_sdk_state_v2_20261121.json for archive identities and deterministic evidence. Full actual-provider equivalence and complete model workflows remain separate requirements.
+A subsequent full forty-session teacher panel compared the repaired wrapper and that archive across all twenty original wiki workflows. Every provider request byte, tool result and final file map matched; see bench/results/lfm3_focus_package_equivalence_v1_20261121.json. This is scripted equivalence on the frozen teacher population, not inference accuracy or proof of every host/lifecycle branch.
+
+The new bounded-navigation candidate passes ninety-four Pi tests and a new forty-session installed-archive teacher ceiling. Both variants retain identical prompts and schemas except the exact final navigation-guidance suffix. The native parser preflight, actual-SDK safety and lifecycle checks are recorded separately for this new named candidate. No completed whole-wiki model comparison or release pass follows from these CPU checks.
 
 ## Required before promotion
 

@@ -9,7 +9,12 @@ const ROUTES = new Set<string>(ROUTED_TOOL_NAMES);
 const NATIVE_WRITES = new Set(["edit", "write"]);
 const GUIDANCE = "For Markdown work, discover the file through the wiki index and required instructions first. Use md_focus with that file and structure kind; copy the exact heading when needed. It inspects the source and offers short flat semantic tools for that target. Emit all required tool fields before any optional fields. Each successful edit closes its focus. Stop when the original request is complete; focus again only for another requested edit or required follow-up. Preserve every user constraint and ask when the file, item or intended change is ambiguous. Read-only questions require no edits. Use incise_standard only for a requested operation the focus tools cannot represent, such as a prose correction or creating a new document; continue following the wiki's structured-editing instructions.";
 
+export const LFM3_NAVIGATION_GUIDANCE = "When a wiki index is required, begin by reading its first 20 lines for navigation instructions. Search within that index for terms from the original request using the host's path-scoped content search; inspect complete matching entries and follow their source links. Read more of the index when results are missing, truncated or ambiguous, or source instructions require it. Read every applicable AGENTS.md before editing. Never infer missing entries or relax the original request.";
+
 export async function installLfm3FocusProfile(pi: ExtensionAPI, binary: string, installBase: (api: ExtensionAPI) => Promise<void>): Promise<void> {
+	const navigation = process.env.INCISE_LFM3_NAVIGATION ?? "default";
+	if (navigation !== "default" && navigation !== "bounded") throw new Error("Choose default or bounded LFM3 navigation explicitly.");
+	const navigationGuidance = navigation === "bounded" ? `\n\n${LFM3_NAVIGATION_GUIDANCE}` : "";
 	const engine = new Lfm3Focus(pi.exec.bind(pi), binary);
 	const own = new Set(["md_focus", "incise_standard"]);
 	let base: string[] = [];
@@ -86,6 +91,6 @@ export async function installLfm3FocusProfile(pi: ExtensionAPI, binary: string, 
 			return;
 		}
 		base = [...active]; enabled = true; activate();
-		return { systemPrompt: `${event.systemPrompt}\n\n${GUIDANCE}` };
+		return { systemPrompt: `${event.systemPrompt}\n\n${GUIDANCE}${navigationGuidance}` };
 	});
 }

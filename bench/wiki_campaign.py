@@ -100,6 +100,7 @@ def invoke(args,task,condition,trace,seed,scripted,calls=None,capsule=None):
          'INCISE_WIKI_READ_STATUS':configuration['read_status']}
     env['INCISE_FOCUS_INTEGRATION']=configuration.get('integration','wrapper')
     env['INCISE_LFM3_FOCUS']='1' if configuration.get('integration')=='package' else '0'
+    env['INCISE_LFM3_NAVIGATION']=configuration.get('navigation','default')
     env.pop('INCISE_MODEL_FAMILY',None)
     started=time.monotonic()
     try:process=subprocess.run(['node',str(ROOT/'bench/wiki_trial.mjs')],input=json.dumps(request),text=True,capture_output=True,env=env,timeout=request['deadlineSeconds']+90)
