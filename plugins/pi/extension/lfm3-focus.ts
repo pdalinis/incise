@@ -1,7 +1,7 @@
 /** Evaluation candidate: explicit structural focus, not installed by index.ts. */
 import { createHash } from "node:crypto";
 import { lstat, readFile, realpath } from "node:fs/promises";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { withFileMutationQueue } from "@earendil-works/pi-coding-agent";
 import { stripPiPathPrefix, type ToolArguments } from "./normalize.ts";
 import { parseListSummary } from "./minicpm-list.ts";
@@ -24,7 +24,11 @@ interface Selection {
 	kind: Kind;
 	address?: { heading: string; ordinal: number };
 	columns?: string[];
+	instructions?: InstructionFile[];
 }
+interface InstructionFile { path: string; hash: string | null; text?: string }
+class InstructionsChanged extends Error {}
+const MAX_INSTRUCTION_BYTES = 32_768;
 interface PendingSelection {
 	selection: Selection;
 	first: IncisePayload;
@@ -77,6 +81,48 @@ async function projectPath(cwd: string, raw: string): Promise<{ path: string; ro
 	}
 	if (!(await lstat(path)).isFile() || await realpath(path) !== path) throw new Error("Focus requires a regular Markdown file.");
 	return { path, root };
+}
+
+/** Full local scope only: the host remains responsible for instructions above cwd. */
+async function projectInstructions(root: string, target: string): Promise<InstructionFile[]> {
+	const parents = relative(root, dirname(target)).split(sep).filter(Boolean);
+	const paths = ["AGENTS.md", ...parents.map((_, i) => [...parents.slice(0, i + 1), "AGENTS.md"].join("/"))];
+	const instructions: InstructionFile[] = [];
+	let total = 0;
+	for (const path of paths) {
+		const absolute = resolve(root, path);
+		const info = await lstat(absolute).catch((error: NodeJS.ErrnoException) => {
+			if (error.code === "ENOENT") return undefined;
+			throw error;
+		});
+		if (!info) { instructions.push({ path, hash: null }); continue; }
+		if (!info.isFile() || info.isSymbolicLink()) throw new Error(`Project instructions ${JSON.stringify(path)} must be a regular file without symlink traversal. Focus refused.`);
+		await projectPath(root, path);
+		if (info.size > MAX_INSTRUCTION_BYTES - total) throw new Error(`Project instructions exceed ${MAX_INSTRUCTION_BYTES} bytes. Focus refuses instead of truncating instructions; use a host workflow that can load them completely.`);
+		const bytes = await readFile(absolute);
+		total += bytes.length;
+		if (total > MAX_INSTRUCTION_BYTES) throw new Error(`Project instructions exceed ${MAX_INSTRUCTION_BYTES} bytes. Focus refuses instead of truncating instructions; use a host workflow that can load them completely.`);
+		let text: string;
+		try { text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes); }
+		catch { throw new Error(`Project instructions ${JSON.stringify(path)} are not valid UTF-8. Focus refused; load the instructions through a compatible host workflow.`); }
+		await projectPath(root, path);
+		instructions.push({ path, hash: hash(bytes), text });
+	}
+	return instructions;
+}
+
+async function verifyInstructions(selection: Selection): Promise<void> {
+	if (!selection.instructions) return;
+	try {
+		const current = await projectInstructions(selection.root, selection.path);
+		if (current.length === selection.instructions.length && current.every((entry, i) => entry.path === selection.instructions![i].path && entry.hash === selection.instructions![i].hash)) return;
+	} catch { /* Changed readability, size, encoding and links also invalidate the scope. */ }
+	throw new InstructionsChanged("Project instructions changed since focus. Call md_focus to load the current instructions before continuing; no edit was applied.");
+}
+
+function withInstructions(payload: IncisePayload, selection: Selection): IncisePayload {
+	const instructions = selection.instructions ?? [];
+	return { ...payload, instructions: instructions.filter(entry => entry.hash !== null), instruction_scope: instructions.map(({ path, hash }) => ({ path, hash })) };
 }
 
 function choose(entries: Array<{ heading: string; ordinal: number }>, input: ToolArguments, summary: string) {
@@ -142,9 +188,10 @@ export class Lfm3Focus {
 					return withFileMutationQueue(location.path, async () => {
 						const kind = args.kind as Kind;
 						if (kind === "frontmatter" && (args.heading !== undefined || args.ordinal !== undefined)) throw new Error("Frontmatter has no heading or ordinal; omit both fields.");
-						const first = await this.invoke({ ...location, hash: "", kind }, { list: "lists", table: "tables", section: "outline", frontmatter: "keys" }[kind], {}, false, signal);
+						const instructions = await projectInstructions(location.root, location.path);
+						const first = await this.invoke({ ...location, hash: "", kind, instructions }, { list: "lists", table: "tables", section: "outline", frontmatter: "keys" }[kind], {}, false, signal);
 						if (typeof first.hash !== "string" || !/^[a-f0-9]{64}$/.test(first.hash)) throw new Error("Inspection returned no valid source hash; focus refused.");
-						const selected: Selection = { ...location, kind, hash: first.hash };
+						const selected: Selection = { ...location, kind, hash: first.hash, instructions };
 						if (kind !== "frontmatter") {
 							const text = String(first.text ?? "");
 							const entries = kind === "list" ? parseListSummary(text) : kind === "table" ? parseTableSummary(text) : parseOutline(text).map(e => ({ heading: e.path, ordinal: 0 }));
@@ -154,7 +201,7 @@ export class Lfm3Focus {
 								if (hash(await readFile(selected.path)) !== selected.hash || generation !== this.generation) throw new Error("Source or request changed during inspection. Focus again.");
 								const candidates = error.entries.map((entry, i) => ({ id: `target_${generation}_${i + 1}`, heading: entry.heading, ordinal: entry.ordinal }));
 								this.pending = { selection: selected, first, generation, candidates };
-								return { ...first, candidates, text: `No target selected. Call focus_select once with the candidate matching the original request. Candidates: ${JSON.stringify(candidates)}\n${text}` };
+								return withInstructions({ ...first, candidates, text: `No target selected. Call focus_select once with the candidate matching the original request. Candidates: ${JSON.stringify(candidates)}\n${text}` }, selected);
 							}
 						}
 						return this.inspectTarget(selected, first, generation, signal);
@@ -200,9 +247,10 @@ export class Lfm3Focus {
 						try {
 							const result = await this.invoke(s, operation, args, write, signal);
 							if (write && s === this.selected) this.reset();
-							return result;
+							const paths = s.instructions?.filter(entry => entry.hash !== null).map(entry => entry.path);
+							return write && paths?.length ? { ...result, description: `${result.description ?? ""} Complete any remaining requested steps and required project follow-ups from ${JSON.stringify(paths)} before replying.` } : result;
 						} catch (error) {
-							if (s === this.selected && hash(await readFile(s.path).catch(() => Buffer.alloc(0))) !== s.hash) this.reset();
+							if (s === this.selected && (error instanceof InstructionsChanged || hash(await readFile(s.path).catch(() => Buffer.alloc(0))) !== s.hash)) this.reset();
 							throw error;
 						}
 					});
@@ -259,11 +307,12 @@ export class Lfm3Focus {
 			detail = { ...detail, rows: undefined, text: `Selected table ${JSON.stringify(selected.address)} with columns ${JSON.stringify(columns)} and ${report.total} source rows. Use focus_table_rows for exact rows and counts, or the requested semantic edit tool.` };
 		}
 		if (detail.hash !== first.hash || hash(await readFile(selected.path)) !== first.hash) throw new Error("Source changed during inspection. Focus again before editing.");
+		await verifyInstructions(selected);
 		if (generation !== this.generation) throw new Error("This focus belongs to an earlier request; focus again.");
 		this.pending = undefined;
 		this.selected = selected;
 		const text = kind === "list" ? `Selected list ${JSON.stringify(selected.address)}. Use focus_list_check to change a checkbox, focus_list_append to add one item, or focus_list_remove to remove one item. Copy item content without Markdown markers.\n${JSON.stringify(detail.list)}` : detail.text;
-		return { ...detail, focus: { kind, target: selected.address, path: selected.path }, text };
+		return withInstructions({ ...detail, focus: { kind, target: selected.address, path: selected.path }, text }, selected);
 	}
 
 	private async exclusive<T>(fn: () => Promise<T>): Promise<T> {
@@ -274,6 +323,7 @@ export class Lfm3Focus {
 
 	private async invoke(s: Selection, operation: string, args: ToolArguments, write: boolean, signal?: AbortSignal): Promise<IncisePayload> {
 		await projectPath(s.root, s.path);
+		await verifyInstructions(s);
 		if (s.hash && hash(await readFile(s.path)) !== s.hash) throw new Error("Source changed since focus. Call md_focus to inspect the current file; no edit was applied.");
 		const argv = [operation, s.path];
 		if (Object.keys(args).length) argv.push("--args", JSON.stringify(args));
@@ -282,6 +332,7 @@ export class Lfm3Focus {
 		const result = await runIncise(this.exec, this.binary, argv, signal);
 		if (result.code !== 0 || result.payload.ok === false) throw processError(result);
 		if (!write && s.hash && (result.payload.hash !== s.hash || hash(await readFile(s.path)) !== s.hash)) throw new Error("Source changed during the read. Focus again; this result was not accepted.");
+		if (!write) await verifyInstructions(s);
 		return result.payload;
 	}
 }

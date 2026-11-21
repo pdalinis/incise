@@ -44,7 +44,9 @@ export async function installLfm3FocusProfile(pi: ExtensionAPI, binary: string, 
 	};
 	const formatted = (payload: any) => {
 		const data = payload.rows ?? payload.list ?? payload.frontmatter;
-		return { content: [{ type: "text" as const, text: payload.focus?.kind === "list" ? String(payload.text) : data ? JSON.stringify(data) : String(payload.description ?? payload.text ?? "") }], details: payload };
+		const text = payload.focus?.kind === "list" ? String(payload.text) : data ? JSON.stringify(data) : String(payload.description ?? payload.text ?? "");
+		const context = Array.isArray(payload.instructions) ? `Applicable project instructions for this target (root to target directory; [] means none inside this project; host-loaded ancestor instructions still apply):\n${JSON.stringify(payload.instructions.map(({ path, text }: { path: string; text: string }) => ({ path, text })))}\n\n` : "";
+		return { content: [{ type: "text" as const, text: context + text }], details: payload };
 	};
 	function register(tool: FocusTool) {
 		own.add(tool.name);
