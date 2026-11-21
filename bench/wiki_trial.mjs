@@ -7,6 +7,7 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createSession, run } from './pi_trial.mjs';
 import { responseCapture } from './lfm3_profile_capture.mjs';
+import { responseAudit } from './wiki_capture_audit.mjs';
 
 process.umask(0o077);
 const request=JSON.parse(readFileSync(0,'utf8'));
@@ -40,7 +41,9 @@ const allowedFetch=async(input,init)=>{
  }
  return originalFetch(input,{...init,redirect:'error'});
 };
-const capture=responseCapture(request,allowedFetch);
+if(request.captureAudit!==undefined&&request.captureAudit!=='terminal-v1')throw new Error('Unknown byte-capture audit policy.');
+const audit=request.captureAudit==='terminal-v1'?responseAudit(request,allowedFetch):undefined;
+const capture=responseCapture(request,audit?.fetch??allowedFetch);
 const providerFetch=scripted?async(_input,init)=>{
  if(typeof init?.body!=='string'||!Array.isArray(JSON.parse(init.body).messages))throw new Error('Unexpected network call in scripted wiki trial.');
  const index=count++;if(index>request.mockCalls.length)throw new Error('Scripted responses exhausted; no live fallback exists.');
@@ -94,6 +97,7 @@ try{
  if(providerGuardError)throw providerGuardError;
  let captureError;
  if(!scripted){try{await capture.drain();}catch(error){if(!timedOut&&!result.capped)throw error;captureError=String(error);}}
+ if(audit)await audit.drain();
  if(checkpointError)throw checkpointError;
  writeFileSync(join(request.traceDir,'host-audit.json'),JSON.stringify({audit:boundary.audit,checks:boundary.checks})+'\n',{flag:'wx'});
  const final=snapshot();

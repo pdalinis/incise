@@ -83,6 +83,7 @@ def request_for(args,cwd,agent,trace,task,seed,scripted,calls=None,capsule=None)
         'recordActiveTools':True}
     if scripted:request['mockCalls']=calls
     if capsule:request['firstRequestCapsule']=str(capsule)
+    if getattr(args,'capture_audit',None):request['captureAudit']=args.capture_audit
     return request
 
 def invoke(args,task,condition,trace,seed,scripted,calls=None,capsule=None):
@@ -96,7 +97,7 @@ def invoke(args,task,condition,trace,seed,scripted,calls=None,capsule=None):
     if configuration['read_status']!='plain':request['readStatus']=configuration['read_status']
     new_json(trace/'input.json',request)
     env={**os.environ,'INCISE_BIN':str(args.binary.resolve()),'INCISE_PROFILE':'lfm3-routed','INCISE_WIKI_CWD':str(cwd),
-         'INCISE_LFM3_PACKAGE_EXTENSION':str(args.package.resolve()),'INCISE_FOCUS_ENABLED':'1' if configuration['focus'] else '0',
+         'INCISE_LFM3_PACKAGE_EXTENSION':str(Path(configuration.get('package',args.package)).resolve()),'INCISE_FOCUS_ENABLED':'1' if configuration['focus'] else '0',
          'INCISE_WIKI_READ_STATUS':configuration['read_status']}
     env['INCISE_FOCUS_INTEGRATION']=configuration.get('integration','wrapper')
     env['INCISE_LFM3_FOCUS']='1' if configuration.get('integration')=='package' else '0'

@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import time
+from typing import Callable
 
 import wiki_campaign as shared
 import wiki_pilot as intake
@@ -28,6 +29,9 @@ class Study:
     plan: Path
     additional_sources: tuple[str, ...] = ()
     first_request_suffix: str = ''
+    compare_requests: Callable | None = None
+    extend_parser: Callable | None = None
+    replay: Callable | None = None
 
 
 EOF_STUDY = Study(CONDITIONS, SEEDS, PLAN)
@@ -39,6 +43,9 @@ def sources(study=EOF_STUDY):
 
 
 def compare_first_requests(a, b, study):
+    if study.compare_requests:
+        study.compare_requests(a, b)
+        return
     if not study.first_request_suffix:
         if a != b:
             raise RuntimeError('The read-result intervention changed a first provider request')
@@ -52,6 +59,10 @@ def compare_first_requests(a, b, study):
             hits += 1
     if hits != 1 or control != treatment:
         raise RuntimeError('First requests differ beyond the exact preregistered navigation guidance')
+
+
+def condition_packages(args):
+    return {name: shared.package_files(Path(config['package'])) for name, config in args.conditions.items() if 'package' in config}
 
 
 def prepare(args):
@@ -101,7 +112,8 @@ def cpu(args, study=EOF_STUDY):
             'source_hashes': frozen_sources, 'rows': rows, 'sessions': 40, 'all_exact_documents': True,
             'binary_sha256': shared.sha(args.binary), 'package_files': shared.package_files(args.package),
             'sdk_sha256': shared.sha(args.sdk), 'ideal_calls_sha256': shared.sha(args.work / 'ideal-calls.json'),
-            'conditions': study.conditions, 'cache_policy': args.cache_policy})
+            'conditions': study.conditions, 'cache_policy': args.cache_policy,
+            'condition_packages': condition_packages(args), 'capture_audit': getattr(args, 'capture_audit', None)})
 
 
 def freeze(args, study=EOF_STUDY):
@@ -114,9 +126,13 @@ def freeze(args, study=EOF_STUDY):
     if (cpu_result['binary_sha256'] != shared.sha(args.binary) or cpu_result['sdk_sha256'] != shared.sha(args.sdk) or
             cpu_result['package_files'] != shared.package_files(args.package) or cpu_result['ideal_calls_sha256'] != shared.sha(args.work / 'ideal-calls.json')):
         raise RuntimeError('CPU executable, package or teacher identities changed')
+    if cpu_result.get('condition_packages', {}) != condition_packages(args) or cpu_result.get('capture_audit') != getattr(args, 'capture_audit', None):
+        raise RuntimeError('CPU condition package or capture audit policy changed')
     props = shared.get_json('/props')
     shared.new_json(args.work / 'server-props.json', props)
     config = shared.parser_config(directory, props)
+    if study.extend_parser:
+        config = study.extend_parser(args, config)
     for row in cpu_result['rows']:
         for index, path in enumerate(sorted(Path(row['trace_dir']).glob('request-*.json'))):
             if shared.load(path).get('cache_prompt') is not (index > 0):
@@ -136,6 +152,7 @@ def freeze(args, study=EOF_STUDY):
         'parser_sha256': shared.sha(args.probe), 'model_sha256': shared.sha(args.model),
         'model_stat': {'bytes': args.model.stat().st_size, 'mtime_ns': args.model.stat().st_mtime_ns},
         'package_files': shared.package_files(args.package), 'ideal_calls_sha256': shared.sha(args.work / 'ideal-calls.json'),
+        'condition_packages': condition_packages(args), 'capture_audit': getattr(args, 'capture_audit', None),
         'conditions': study.conditions, 'cache_policy': args.cache_policy, 'sampling': shared.SAMPLING,
         'seeds': study.seeds, 'sessions_per_stage': 40, 'max_turns': 24, 'deadline_seconds': 600,
         'slot_cleanup_seconds': 10, 'date': pack['stamp_date'], 'node_version': subprocess.check_output(['node', '--version'], text=True).strip()}
@@ -153,6 +170,8 @@ def verify(args, manifest, study=EOF_STUDY):
         raise RuntimeError('Frozen code or plan changed')
     if manifest['conditions'] != args.conditions or manifest['cache_policy'] != args.cache_policy:
         raise RuntimeError('Study conditions or cache policy changed')
+    if manifest.get('condition_packages', {}) != condition_packages(args) or manifest.get('capture_audit') != getattr(args, 'capture_audit', None):
+        raise RuntimeError('Condition package or capture audit policy changed')
     if shared.get_json('/props') != shared.load(args.work / 'server-props.json'):
         raise RuntimeError('The local runtime changed')
     if manifest['package_files'] != shared.package_files(args.package):
@@ -219,7 +238,7 @@ def collect(args, study=EOF_STUDY):
                     # cancellation tail; no request or inference is retried.
                     wait_idle(manifest['slot_cleanup_seconds'])
                     print(json.dumps({'completed': len(rows), 'total': 40, 'seed': args.seed}), flush=True)
-            shared.replay_stage(args, destination, rows)
+            (study.replay or shared.replay_stage)(args, destination, rows)
             shared.progress(args.work, phase='awaiting_blinded_review', seed=args.seed, completed=40, total=40)
         except BaseException as error:
             shared.progress(args.work, phase='stopped', seed=args.seed, completed=len(rows), total=40, reason=str(error))
