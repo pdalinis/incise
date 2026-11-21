@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "model_inference": false,
+  "benchmark_impact": "no model-facing effect",
+  "tested_commit": "3c455bdeabc9b2fd11797175822843bc8f5e5bcb",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "toolchain": {
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8",
+    "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+    "python": "Python 3.14.7",
+    "node": "v26.7.0",
+    "npm": "11.19.0"
+  },
+  "all_checks_passed": true,
+  "checks": [
+    {
+      "check": "rust-format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 0.702545375097543,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "rust-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 0.7781913750804961,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "a8dd5b4f852b782842253d071162bc7c3c44c3a9a07131cd1159e45bbb802a10"
+    },
+    {
+      "check": "rust-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 72.51058866712265,
+      "stdout_sha256": "35c0fdc7ddad23bac2542a1c72b17756d24907423b4105bd27c805ba8295658e",
+      "stderr_sha256": "2e22b9154c26e8b6642485529c80cfcd38233fa19b0f661bc636feff023eed11"
+    },
+    {
+      "check": "integration-cli-build",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "incise-cli",
+        "--locked"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 0.14770600013434887,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "ee1d3fffa2022e962e63e0dbe4d35c9c198450a20c29fc09030f635dbb38bfcd"
+    },
+    {
+      "check": "python-oracle-tests",
+      "command": [
+        "python3",
+        "bench/test_incise_ops.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 116.25773137505166,
+      "stdout_sha256": "d41131964c12af4d74ea3f4f9637741b65d82661a1d469d563a4037c62dbf9ab",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "differential",
+      "command": [
+        "python3",
+        "bench/difftest.py",
+        "--jobs",
+        "2"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 536.6045784999151,
+      "stdout_sha256": "d67245d3239b9eb27e24c564733a3e2cc76fd6c05f0ae8a6daf87ce2346a4976",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "schemas",
+      "command": [
+        "python3",
+        "bench/schematest.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 0.5591558332089335,
+      "stdout_sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "replay",
+      "command": [
+        "python3",
+        "bench/replaycheck.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 3.1682936251163483,
+      "stdout_sha256": "f5d9c4ae4080e4812967f7d1c394e527c8f183809b84f8d2ad1a8a7b7b834168",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "hermes-published",
+      "command": [
+        "python3",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 1.9391373328398913,
+      "stdout_sha256": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "pi-tests",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=2",
+        "--experimental-strip-types",
+        "test/binary.test.ts",
+        "test/integration.test.ts",
+        "test/lfm3-focus-profile.test.ts",
+        "test/lfm3-focus.test.ts",
+        "test/lfm3-pending-read.test.ts",
+        "test/lfm3-profile.test.ts",
+        "test/lfm3-routing.test.ts",
+        "test/minicpm-list.test.ts",
+        "test/native-packages.test.ts",
+        "test/normalize.test.ts",
+        "test/profiles.test.ts",
+        "test/runner.test.ts",
+        "test/safe-routed.test.ts",
+        "test/schemas.test.ts",
+        "test/skills.test.ts"
+      ],
+      "cwd": "plugins/pi",
+      "exit_code": 0,
+      "elapsed_s": 11.331365582998842,
+      "stdout_sha256": "0c4a02584cc4d8f5fcfa0c844ae7b21f83e22c4c6be669da464d342895d6521d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "pi-typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "plugins/pi",
+      "exit_code": 0,
+      "elapsed_s": 9.280406957957894,
+      "stdout_sha256": "f7be34247796e832c5bf36ce621f3ec4a9c3df3ccee1f04ada2833fd0957fd6a",
+      "stderr_sha256": "734b34b361abd5eecb4b139dde6fa082991428b87f74864ef8bdc4068071a681"
+    },
+    {
+      "check": "pi-package",
+      "command": [
+        "npm",
+        "run",
+        "pack:check"
+      ],
+      "cwd": "plugins/pi",
+      "exit_code": 0,
+      "elapsed_s": 1.5182643341831863,
+      "stdout_sha256": "edb85d2ed2921fc45729dfef57f0d74326e8da62ab8011643a1674762fc2bd06",
+      "stderr_sha256": "734b34b361abd5eecb4b139dde6fa082991428b87f74864ef8bdc4068071a681"
+    }
+  ],
+  "differential_cases": 125427,
+  "pi_tests_passed": 94,
+  "pi_tests_failed": 0,
+  "package_regular_files": 20,
+  "source_fingerprint_sha256": "ba23005feb9e0b9d40e1ed79d1396aeb5a074802194fdf0bfb6ebfc85c4313db",
+  "raw_result_sha256": "5fcab3b581c7d0ee1210eac0b15d5620df945ac282472f80817dbd143b42da4e",
+  "pinned_study_cli_sha256": "9a3fee467bf6b4007d49a01026f6ce62dc524c64c878736e9c2d58f403326384",
+  "pinned_study_cli_unchanged": true,
+  "git_clean_before_and_after": true,
+  "rust_build_jobs": 2,
+  "differential_jobs": 2,
+  "node_test_concurrency": 2,
+  "scope": "Local macOS validation of the tested main tree, including the Pi preview and published Hermes baseline. This does not certify remote supported-platform CI, the unmerged Hermes prototype, model quality or release eligibility. CPU checks overlapped the end of the separate study; no model inference was started by validation."
+}

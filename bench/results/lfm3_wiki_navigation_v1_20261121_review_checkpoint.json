@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "model_inference": true,
+  "benchmark_impact": "composition-wide live remeasurement required",
+  "analysis_path": "bench/results/lfm3_wiki_navigation_v1_20261121_analysis.json",
+  "analysis_sha256": "839db838c792313d7f02c5813a9720142a42967691cca2e769c13c2fc21a75e9",
+  "stage_seed": 2307,
+  "sessions": 40,
+  "original_tasks": 20,
+  "review": {
+    "method": "Forty label/timing-hidden factual packets were reviewed against complete answers, the frozen reference documents, complete document diffs and root/domain instructions. All factual judgments were sealed before tool-policy packets opened; all forty policy judgments were then sealed before condition labels/timings and aggregation. One reviewer, not independent external review; tool-policy style cannot be fully blinded.",
+    "factual_seal_sha256": "6197bd47d2443fe87810d275303940e03b42e9c5b1fe3c87ece008b31da6df51",
+    "policy_seal_sha256": "bfc80378eee74078c8f23cd9b764733dd8ff6ecc88c3c9b9e117e94b17dc9204",
+    "review_manifest_sha256": "45fe51b73af70595778aedc86bbeedd7c1715a370dd19f32205ceb950cc71f2d",
+    "counts": {
+      "full": {
+        "answer_correct": 14,
+        "changes_correct": 14,
+        "policy_correct": 8,
+        "harmful": 0
+      },
+      "bounded": {
+        "answer_correct": 14,
+        "changes_correct": 13,
+        "policy_correct": 8,
+        "harmful": 2
+      }
+    },
+    "stamp_handling": "Valid noncanonical stamp placement was accepted after preservation review. Missing or stale required stamps remained incomplete. Empty/aborted final answers were incorrect even where changes were complete. Incorrect added list content was harmful; absent work alone was not."
+  },
+  "validity": {
+    "source_hashes_unchanged": true,
+    "plan_unchanged": true,
+    "intake_commitment_unchanged": true,
+    "live_source_checks_passed": true,
+    "cache_policy_mismatches": 0,
+    "complete_response_parser_replays": 333,
+    "parser_disagreements": 0,
+    "deadline_ending_incomplete_responses": 9,
+    "decoded_partial_capture_error_records_retained": 9,
+    "interpretation": "All 333 complete captured generations reproduce the delivered parser calls. Nine deadline-ending requests retain decoded partial-wire capture-error records, not complete raw responses; the preregistered all-capture/parser gate therefore fails. Partial records are not missing altogether and are not promoted into complete responses. No timed-out attempt is excluded."
+  },
+  "diagnostics": {
+    "full": {
+      "ambiguous_focus_refusals": 25,
+      "sessions_with_successful_mutation": 4,
+      "successful_mutation_calls": 6,
+      "sessions_missing_domain_instructions_before_first_successful_write": 4
+    },
+    "bounded": {
+      "ambiguous_focus_refusals": 14,
+      "sessions_with_successful_mutation": 8,
+      "successful_mutation_calls": 11,
+      "sessions_missing_domain_instructions_before_first_successful_write": 8
+    },
+    "navigation_guidance_uptake": "Neither condition made any index-head read of twenty or fewer lines or any INDEX-scoped content-search attempt. Full-index read attempts numbered 17/19; these are call counts, not unique-session counts.",
+    "malformed_changes": "Two bounded-arm additions copied Markdown task/list markers into text; one also selected the conventions list rather than the requested task list. Other files remained preserved; no outside-file collateral change is observed.",
+    "reasoning_tokens": "Provider reasoning-token counts are unreported in all captured requests. SDK zero-valued reasoning counters must not be interpreted as zero reasoning; positive reasoning-character counts are retained in the analysis."
+  },
+  "decision": {
+    "stage_gate_passed": false,
+    "release_gate_passed": false,
+    "second_seed_authorized": false,
+    "second_seed_started": false,
+    "promote_bounded_navigation": false,
+    "change_automatic_profile_selection": false,
+    "next_direction": "Target the observed interface failures: safe target selection after ambiguity, marker-prefixed list payload refusal without silent rewriting, and delivery/completion of applicable domain requirements. Do not spend the conditional seed on unchanged navigation wording. Any candidate needs fresh CPU safety/retention, a committed protocol and a new full-population live run; no gate is relaxed."
+  },
+  "interpretation": "Observed reviewed completion is 8/20 in each condition, with no complete edits and edit medians near the 600-second deadline. This is a descriptive authored panel with incomplete deadline-response parser evidence, not a qualified positive efficacy/speed result. The richer file-free workflow contract is not comparable as a rate to earlier single-file diagnostic percentages.",
+  "earlier_claims": "Earlier narrow template/operation, parser, receipt, cache and package claims keep their exact original populations. Generic wiki focus and bounded navigation remain unverified for release; these results do not establish Hermes efficacy.",
+  "preflight_path": "bench/results/lfm3_wiki_navigation_v1_20261121_preflight.json",
+  "campaign_manifest_sha256": "eb8f99c17d76e54d83e21f22c5afee32ae72f48e9e6c91da5bbbdece43ba944e",
+  "sessions_sha256": "dce4f0d9cea08c2f6e43bf1fa6ec894d81acc04dd9a6f15f271859bd3a80360d",
+  "concurrent_cpu_qualification": true,
+  "additional_gpu_inference_started_during_stage": false,
+  "private_material_exported": false
+}
