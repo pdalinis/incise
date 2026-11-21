@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "scope": "Actual extracted-package SDK tests and two copied-archive mutations on public fixtures; no inference.",
+  "source_sha256": "c6df63aac1b853d43089a9f71bbaff2c7834c72e2caa0934fd3723c7675b821c",
+  "test_sha256": "036d946e565c206cdd8a59a419e98537ef3aa5243963b68968e7663ba786bf1e",
+  "archive_sha256": "0bc9739431eb757574eab7a6071e9944ff766dac0068f7e49cbbb9ddc03695c3",
+  "package_files": {
+    "LICENSE": "13a1f222ecc53b3aea39ec9c826c8a24dd645deace4cd62f5260b4305ed345b6",
+    "README.md": "30e036776ecd7e1879721e1be97ba9e754657806f3de1c13e61049193fffdb38",
+    "extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5",
+    "extension/check-skill.ts": "f0f964024738974b1377bd7e6d82d254f86f76e789059309942886de5357c4c6",
+    "extension/index.ts": "2f5ca7dbc2f8dfb68241df8ad7ead197ed047396a5581b55693f2940a68d6633",
+    "extension/lfm3-focus-profile.ts": "c6df63aac1b853d43089a9f71bbaff2c7834c72e2caa0934fd3723c7675b821c",
+    "extension/lfm3-focus.ts": "8f96e478c733be1da7c6eff66964fcd188a77c86d8827c081e6b1b4f534458bf",
+    "extension/lfm3-pending-read.ts": "d7c5dc3bfa23b4dc12a0c3dd8a147466f75e7c500bc29b3be12da13eb27b833f",
+    "extension/lfm3-query.ts": "30292fde26a6339dff3596f0231195b7482c72e2524d1064d139e455e3d1b79d",
+    "extension/lfm3-read.ts": "412d6f00a9f3e35216867438f376d7a95b2664e83a486949dd03d857ba98e44b",
+    "extension/lfm3-routing.ts": "7bc1094712d8de8371d6fcd03dec26d06d0e4aa60bea137b481ad06f1467d923",
+    "extension/minicpm-list.ts": "47d02281f13220fca317ab61b87821e15b52edcaca01a895e7058325510b2e3c",
+    "extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "extension/profiles.ts": "3cf62fa752533e27f4f4d0530618bb4d938c7a0d7679f5c4122fd631a691c935",
+    "extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+    "extension/safe-routed.ts": "0bb0fe9f7e647f0c49d0f90cec412549ae09c13d49d6b85515b1cfb16b93cd12",
+    "extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+    "package.json": "fcf6694c227521880f367f8a19123daa5d265b2ff7b0e0c07014980cf07a6758",
+    "skills/incise-check/SKILL.md": "dab066ccfd36ef01d1cc8cd918c3eb914da842f266e4818a877db8b559d95bce",
+    "skills/incise-check/scripts/check.mjs": "0b57fd1b1c07e4a93f782ab06f125889681776583a962824ab2f459e995e1a67"
+  },
+  "sdk_tests": 6,
+  "negative_safety_cases": 5,
+  "positive_two_file_case": 1,
+  "all_sdk_tests_passed": true,
+  "source_sdk_log_sha256": "043178280141a4fb0f7eef578f2efe48de826625a083f7dcd75dba2b8cefd99b",
+  "archive_sdk_log_sha256": "3a94275ab639602da02083735744755de5d41663bd0f93caa29ce557e52ef763",
+  "pi_tests": 92,
+  "pi_log_sha256": "fcd0fc52f2f35288a43fcdfe82ed3cdac5a21d595c0cbccd0ba459ca45ce69d1",
+  "mutations": [
+    {
+      "mutation": "without-early-invalidation",
+      "regression": "test_invalid_kind_clears_binding_before_sdk_schema_rejection",
+      "caught_at_file_preservation_assertion": true,
+      "exit_code": 1,
+      "mutated_module_sha256": "e7b15ce899a7dbd196481c7f3e79319a1e6f389f1c56f609a1f8ce5ea46d8bc1",
+      "log_sha256": "7653d0d6fc92b0daa0ffa838f1d6b72bc3df8dc0357ffe64385a4f73a7c6cc9e"
+    },
+    {
+      "mutation": "without-sequencing",
+      "regression": "test_a_batched_schema_invalid_refocus_cannot_leave_an_earlier_binding_live",
+      "caught_at_file_preservation_assertion": true,
+      "exit_code": 1,
+      "mutated_module_sha256": "6cc7ebef9854b8d638c0893976eae92507663579281fea4e884bc3b6fdea35f2",
+      "log_sha256": "34b4f7ade81a796f916cc4e22e40bb7b0e7db717208d28ebae62e9085bef8434"
+    }
+  ],
+  "typecheck_passed": true,
+  "package_content_files": 20,
+  "model_inference": false,
+  "claims": "Deterministic executor/package evidence only; no workflow accuracy, EOF/navigation benefit, latency or release gate."
+}

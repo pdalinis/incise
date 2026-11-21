@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import test from "node:test";
+import { promisify } from "node:util";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import inciseExtension from "../extension/index.ts";
+
+const execFileAsync = promisify(execFile);
+const root = resolve(process.cwd(), "../..");
+const binary = process.env.INCISE_FOCUS_TEST_BIN ?? join(root, "target/debug/incise");
+
+function api() {
+	const tools = new Map<string, any>();
+	const commands = new Map<string, any>();
+	const events = new Map<string, Array<(event: any, ctx: any) => any>>();
+	let active = ["read", "edit", "write", "foreign_tool"];
+	const pi = {
+		exec: async (command: string, args: string[]) => {
+			try { return { ...await execFileAsync(command, args), code: 0, killed: false }; }
+			catch (error: any) { return { stdout: error.stdout ?? "", stderr: error.stderr ?? "", code: error.code ?? 1, killed: false }; }
+		},
+		registerTool(tool: any) { tools.set(tool.name, tool); active = [...new Set([...active, tool.name])]; },
+		registerCommand(name: string, command: any) { commands.set(name, command); },
+		on(name: string, handler: (event: any, ctx: any) => any) { events.set(name, [...events.get(name) ?? [], handler]); },
+		getActiveTools: () => active,
+		setActiveTools: (names: string[]) => { active = [...names]; },
+	} as unknown as ExtensionAPI;
+	return { pi, tools, commands, active: () => active,
+		emit: async (name: string, event: any, ctx: any) => {
+			for (const handler of events.get(name) ?? []) {
+				const result = await handler(event, ctx);
+				if (result?.systemPrompt !== undefined) event = { ...event, systemPrompt: result.systemPrompt };
+			}
+			return event;
+		} };
+}
+
+async function configured(profile: string, preview: string | undefined, run: (host: ReturnType<typeof api>) => Promise<void>) {
+	const saved = { INCISE_BIN: process.env.INCISE_BIN, INCISE_PROFILE: process.env.INCISE_PROFILE, INCISE_LFM3_FOCUS: process.env.INCISE_LFM3_FOCUS };
+	process.env.INCISE_BIN = binary; process.env.INCISE_PROFILE = profile;
+	if (preview === undefined) delete process.env.INCISE_LFM3_FOCUS; else process.env.INCISE_LFM3_FOCUS = preview;
+	try { const host = api(); await inciseExtension(host.pi); await run(host); }
+	finally { for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } }
+}
+
+test("focus preview requires both explicit LFM3 profile and explicit opt-in", async () => {
+	for (const [profile, preview, expected] of [["standard", "1", false], ["auto", "1", false], ["lfm3-routed", undefined, false], ["lfm3-routed", "1", true]] as const) {
+		await configured(profile, preview, async host => {
+			assert.equal(host.tools.has("md_focus"), expected);
+			assert.equal(host.tools.has("incise_standard"), expected);
+			let diagnostic = "";
+			await host.commands.get("incise-doctor").handler("", { ui: { notify: (text: string) => { diagnostic = text; } } });
+			assert.equal(diagnostic.includes("focus layer: experimental preview enabled"), expected);
+		});
+	}
+});
+
+test("packaged preview completes a file-free checkbox edit and consumes its binding", async () => {
+	const cwd = await mkdtemp(join(tmpdir(), "incise-package-focus-"));
+	try {
+		await copyFile(join(root, "bench/synthetic/lfm3-fresh-v1/cedar-operations.md"), join(cwd, "handbook.md"));
+		const before = await readFile(join(cwd, "handbook.md"), "utf8");
+		await configured("lfm3-routed", "1", async host => {
+			const ctx = { cwd };
+			await host.emit("before_agent_start", { prompt: "Check off the on-call notification in the handbook.", systemPrompt: "Base instructions." }, ctx);
+			assert(host.active().includes("md_focus")); assert(host.active().includes("foreign_tool"));
+			assert(!host.active().includes("edit")); assert(!host.active().includes("write"));
+			await host.tools.get("md_focus").execute("focus", { path: "handbook.md", kind: "list", heading: "Tasks" }, undefined, undefined, ctx);
+			assert(host.active().includes("focus_list_check"));
+			await host.tools.get("focus_list_check").execute("check", { match: "notify on-call", checked: true });
+			assert(!host.active().includes("focus_list_check"));
+			assert.equal(await readFile(join(cwd, "handbook.md"), "utf8"), before.replace("- [ ] notify on-call", "- [x] notify on-call"));
+		});
+	} finally { await rm(cwd, { recursive: true, force: true }); }
+});
+
+test("packaged preview leaves a recognized old fast path exclusive", async () => {
+	const cwd = await mkdtemp(join(tmpdir(), "incise-package-focus-fast-"));
+	try {
+		await copyFile(join(root, "bench/synthetic/lfm3-fresh-v1/atlas-registry.md"), join(cwd, "registry.md"));
+		await configured("lfm3-routed", "1", async host => {
+			await host.emit("before_agent_start", { prompt: 'In `registry.md`, Which packages in the Packages table are priority high?', systemPrompt: "Base instructions." }, { cwd });
+			assert(host.active().includes("table_query"));
+			assert(!host.active().includes("md_focus"));
+			assert(!host.active().includes("read"));
+			assert(host.active().includes("foreign_tool"));
+		});
+	} finally { await rm(cwd, { recursive: true, force: true }); }
+});

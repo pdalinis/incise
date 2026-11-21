@@ -21,6 +21,8 @@ assert(files.includes("extension/index.ts"));
 assert(files.includes("extension/lfm3-query.ts"));
 assert(files.includes("extension/lfm3-read.ts"));
 assert(files.includes("extension/lfm3-pending-read.ts"));
+assert(files.includes("extension/lfm3-focus.ts"));
+assert(files.includes("extension/lfm3-focus-profile.ts"));
 assert(files.includes("skills/incise-check/SKILL.md"));
 assert(files.includes("skills/incise-check/scripts/check.mjs"));
 assert(!files.some((path) => path.startsWith("test/")));
