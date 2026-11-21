@@ -98,6 +98,8 @@ def invoke(args,task,condition,trace,seed,scripted,calls=None,capsule=None):
     env={**os.environ,'INCISE_BIN':str(args.binary.resolve()),'INCISE_PROFILE':'lfm3-routed','INCISE_WIKI_CWD':str(cwd),
          'INCISE_LFM3_PACKAGE_EXTENSION':str(args.package.resolve()),'INCISE_FOCUS_ENABLED':'1' if configuration['focus'] else '0',
          'INCISE_WIKI_READ_STATUS':configuration['read_status']}
+    env['INCISE_FOCUS_INTEGRATION']=configuration.get('integration','wrapper')
+    env['INCISE_LFM3_FOCUS']='1' if configuration.get('integration')=='package' else '0'
     env.pop('INCISE_MODEL_FAMILY',None)
     started=time.monotonic()
     try:process=subprocess.run(['node',str(ROOT/'bench/wiki_trial.mjs')],input=json.dumps(request),text=True,capture_output=True,env=env,timeout=request['deadlineSeconds']+90)

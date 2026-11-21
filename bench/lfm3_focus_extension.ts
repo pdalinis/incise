@@ -14,6 +14,10 @@ export default async function extension(pi: ExtensionAPI) {
 	const extensionPath = process.env.INCISE_LFM3_PACKAGE_EXTENSION;
 	if (!extensionPath) throw new Error("Set the frozen package extension for this evaluation.");
 	const { default: packaged } = await import(pathToFileURL(extensionPath).href);
+	if (process.env.INCISE_FOCUS_INTEGRATION === "package") {
+		if (process.env.INCISE_FOCUS_ENABLED !== "1" || process.env.INCISE_LFM3_FOCUS !== "1") throw new Error("Package focus evaluation requires both explicit opt-ins.");
+		return packaged(pi);
+	}
 	if (process.env.INCISE_FOCUS_ENABLED !== "1") return packaged(pi);
 	if (process.env.INCISE_PROFILE !== "lfm3-routed" || !process.env.INCISE_BIN) throw new Error("The focus candidate requires the explicit LFM3 profile and binary.");
 	const engine = new Lfm3Focus(pi.exec.bind(pi), process.env.INCISE_BIN);
@@ -22,9 +26,13 @@ export default async function extension(pi: ExtensionAPI) {
 	let hidden: string[] = [];
 	let enabled = false;
 	let standard = false;
-	// Runs before executor path guards, so a rejected refocus cannot leave the
-	// previous file writable. Busy operations retain their existing exclusion.
-	pi.on("tool_call", event => { if (event.toolName === "md_focus" && engine.resetIfIdle()) activate(); });
+	const invalidateRefocus = (event: { toolName: string }) => {
+		if (event.toolName === "md_focus" && engine.resetIfIdle()) activate();
+	};
+	// SDK schema rejection and truncated calls precede tool_call. Serialize
+	// focus transitions so a later rejected call cannot leave an earlier one live.
+	pi.on("tool_execution_start", invalidateRefocus);
+	pi.on("tool_call", invalidateRefocus);
 
 	const activate = () => {
 		if (!enabled) return;
@@ -46,6 +54,7 @@ export default async function extension(pi: ExtensionAPI) {
 	function register(tool: FocusTool) {
 		own.add(tool.name);
 		pi.registerTool({ name: tool.name, label: tool.name, description: tool.description, parameters: tool.parameters as TSchema,
+			executionMode: "sequential",
 			async execute(_id, input, signal) {
 				if (!enabled) throw new Error("No focus workflow is active for this request.");
 				try { return formatted(await tool.execute(input, signal)); }
@@ -54,6 +63,7 @@ export default async function extension(pi: ExtensionAPI) {
 	}
 	const focusSchema = engine.focusTool(process.cwd());
 	pi.registerTool({ name: "md_focus", label: "md_focus", description: focusSchema.description, parameters: focusSchema.parameters as TSchema,
+		executionMode: "sequential",
 		async execute(_id, input, signal, _onUpdate, ctx) {
 			if (!enabled) throw new Error("No focus workflow is active for this request.");
 			standard = false;
@@ -61,6 +71,7 @@ export default async function extension(pi: ExtensionAPI) {
 			finally { activate(); }
 		} });
 	pi.registerTool({ name: "incise_standard", label: "incise_standard", description: "Restore the standard Incise and native tools for a requested operation not represented by the focused tools, such as prose corrections or new-document creation. Give the unsupported operation. This is not permission to replace a table, list, section or frontmatter block with raw text. md_focus remains available afterward.",
+		executionMode: "sequential",
 		parameters: { type: "object", properties: { reason: { type: "string" } }, required: ["reason"], additionalProperties: false } as TSchema,
 		async execute(_id, input: any) {
 			if (!enabled || !input || Object.keys(input).some(k => k !== "reason") || typeof input.reason !== "string" || !input.reason.trim()) throw new Error("Name the requested operation that the focus tools cannot represent.");

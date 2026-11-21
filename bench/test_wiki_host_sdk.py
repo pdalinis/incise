@@ -87,6 +87,14 @@ class WikiHostSDKTests(unittest.TestCase):
         _,requests,_=self.exchange('failed-refocus','Inspect the handbook checklist, then inspect another file.',calls,errors=2)
         self.assertNotIn('focus_list_check',self.names(requests[2]))
         self.assertEqual({p.name:p.read_bytes() for p in self.cwd.iterdir()},self.before)
+    def test_sdk_schema_rejection_invalidates_old_focus_before_it_can_write(self):
+        for name,invalid in [('bad-kind',{'path':'handbook.md','kind':'invalid'}),('missing-path',{'kind':'frontmatter'})]:
+            calls=[{'name':'md_focus','arguments':{'path':'handbook.md','kind':'list','heading':'Tasks'}},
+                   {'name':'md_focus','arguments':invalid},
+                   {'name':'focus_list_check','arguments':{'match':'notify on-call','checked':True}}]
+            _,requests,_=self.exchange(name,'Inspect the handbook checklist, then inspect another target.',calls,errors=2)
+            self.assertNotIn('focus_list_check',self.names(requests[2]))
+            self.assertEqual({p.name:p.read_bytes() for p in self.cwd.iterdir()},self.before)
     def test_eof_mode_changes_only_read_results_and_cache_starts_cold(self):
         calls=[{'name':'read','arguments':{'path':'INDEX.md'}},{'name':'read','arguments':{'path':'handbook.md'}}]
         _,plain,_=self.exchange('read-plain','Inspect the handbook.',calls,cache_policy='within-session')
