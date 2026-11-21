@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "model_inference": false,
+  "benchmark_impact": "composition-wide live remeasurement required",
+  "registered_in_production": false,
+  "release_gate_passed": false,
+  "installed_hermes_commit": "e039f9eba437d2fb79531121ab2502d832ee2c3c",
+  "python": "Python 3.11.16",
+  "client_versions": {
+    "openai": "2.24.0",
+    "httpx": "0.28.1"
+  },
+  "full_conversation_test_methods_passed": 3,
+  "public_workflow_runs": 40,
+  "public_workflows_per_response_mode": 20,
+  "response_modes": [
+    "ordinary JSON",
+    "SSE with fragmented tool arguments"
+  ],
+  "http_workflow_requests": 360,
+  "changed_document_checks": 80,
+  "all_canonical_file_maps_exact": true,
+  "external_socket_calls_during_workflows": 0,
+  "default_discovery_supported": false,
+  "positive_host_configuration": {
+    "tools.tool_search.enabled": "off",
+    "location": "temporary Hermes home only"
+  },
+  "remaining_exclusions": [
+    "provider HTTP transport replaced with httpx.MockTransport; socket connections refuse",
+    "installer/recovery disabled by the reused fixture",
+    "model metadata discovery stubbed during construction",
+    "no LFM3 generation or model timing",
+    "production entry point and manifest/package startup remain unwired",
+    "default tool-search discovery has no verified flat-plugin visibility integration",
+    "process cwd equals focus root; logical-root differences, broad native retention and real wiki host confinement remain open"
+  ],
+  "population_sha256": "11d5a94473f5327c279da5d25d03e5f8fc66809ffcc295a1e5d5538a436e69b6",
+  "cli_sha256": "9a3fee467bf6b4007d49a01026f6ce62dc524c64c878736e9c2d58f403326384",
+  "current_pi_candidate_changed": false,
+  "source_branch": "codex/lfm3-hermes-focus-draft",
+  "source_commit": "83f7a35a",
+  "evidence_path": "bench/results/lfm3_hermes_focus_conversation_v1_20261121.json",
+  "evidence_sha256": "70bfcea337b87b2d486e8845918c80879001eecab206247644aeeda2a1831c56",
+  "scope": "Full actual Hermes conversation and client parsing with scripted HTTP/SSE, explicit tool-search-off configuration and process cwd equal to focus root. Actual default discovery is a separately reproduced unsupported surface. No inference efficacy, native transport latency, package startup or broad host parity claim."
+}
