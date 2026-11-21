@@ -90,9 +90,14 @@ def invoke(args,task,condition,trace,seed,scripted,calls=None,capsule=None):
     cwd,agent=runtime(args.work)
     if intake.tree_hashes(cwd)!={n:e['sha256'] for n,e in manifest['files'].items()}:raise RuntimeError('runtime differs from sealed snapshot')
     trace.mkdir(mode=0o700,parents=True)
-    request=request_for(args,cwd,agent,trace,task,seed,scripted,calls,capsule);new_json(trace/'input.json',request)
+    request=request_for(args,cwd,agent,trace,task,seed,scripted,calls,capsule)
+    configuration=getattr(args,'conditions',{}).get(condition,{'focus':condition=='focus','read_status':'plain'})
+    if getattr(args,'cache_policy','disabled')!='disabled':request['cachePolicy']=args.cache_policy
+    if configuration['read_status']!='plain':request['readStatus']=configuration['read_status']
+    new_json(trace/'input.json',request)
     env={**os.environ,'INCISE_BIN':str(args.binary.resolve()),'INCISE_PROFILE':'lfm3-routed','INCISE_WIKI_CWD':str(cwd),
-         'INCISE_LFM3_PACKAGE_EXTENSION':str(args.package.resolve()),'INCISE_FOCUS_ENABLED':'1' if condition=='focus' else '0'}
+         'INCISE_LFM3_PACKAGE_EXTENSION':str(args.package.resolve()),'INCISE_FOCUS_ENABLED':'1' if configuration['focus'] else '0',
+         'INCISE_WIKI_READ_STATUS':configuration['read_status']}
     env.pop('INCISE_MODEL_FAMILY',None)
     started=time.monotonic()
     try:process=subprocess.run(['node',str(ROOT/'bench/wiki_trial.mjs')],input=json.dumps(request),text=True,capture_output=True,env=env,timeout=request['deadlineSeconds']+90)

@@ -103,6 +103,8 @@ export class Lfm3Focus {
 	private binary: string;
 	constructor(exec: Exec, binary: string) { this.exec = exec; this.binary = binary; }
 	reset(): void { this.selected = undefined; this.generation++; }
+	/** Discard an idle binding before a host can reject a new focus attempt. */
+	resetIfIdle(): boolean { if (this.busy) return false; this.reset(); return true; }
 	get focused(): boolean { return this.selected !== undefined; }
 
 	focusTool(cwd: string): FocusTool {
@@ -112,9 +114,9 @@ export class Lfm3Focus {
 			ordinal: { type: "integer", minimum: 0 } }, ["path", "kind"]);
 		return { name: "md_focus", description: "Inspect and select one Markdown list, table, section or frontmatter block. Discover the file through the wiki index first. The host binds the path, exact target and source hash, then offers short flat tools. Ambiguous targets return candidates without editing. Focus again for each additional edit or different file.",
 			parameters: schema, execute: async (input, signal) => {
-				const args = validate(schema, input);
 				return this.exclusive(async () => {
 					this.reset(); const generation = this.generation;
+					const args = validate(schema, input);
 					const location = await projectPath(cwd, args.path as string);
 					return withFileMutationQueue(location.path, async () => {
 						const kind = args.kind as Kind;
@@ -151,10 +153,11 @@ export class Lfm3Focus {
 		const s = this.selected;
 		if (!s) return [];
 		const tools: FocusTool[] = [];
+		const binding = `Bound file: ${JSON.stringify(relative(s.root, s.path).split(sep).join("/"))}; ${s.kind === "frontmatter" ? "YAML frontmatter" : `${s.kind} target: ${JSON.stringify(s.address)}`}. A successful write consumes this focus.`;
 		const add = (name: string, description: string, properties: Properties, required: string[], operation: string,
 			build: (a: ToolArguments) => ToolArguments, write = true) => {
 			const schema = parameters(properties, required);
-			tools.push({ name: `focus_${name}`, description: `${description} The host supplies the selected file, target and read hash.`, parameters: schema,
+			tools.push({ name: `focus_${name}`, description: `${description} ${binding}`, parameters: schema,
 				execute: async (input, signal) => this.exclusive(async () => {
 					if (s !== this.selected) throw new Error("This target is no longer focused. Call md_focus for the next requested operation.");
 					const a = validate(schema, input);

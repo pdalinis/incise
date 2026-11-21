@@ -190,6 +190,44 @@ test("reset invalidates a queued target from an earlier request", async () => {
 	assert.deepEqual(await h.bytes("registry.md"), before);
 });
 
+test("invalid refocus input discards the previous file binding", async () => {
+	const h = await host(); const before = await h.bytes("handbook.md");
+	for (const input of [{ path: "registry.md", kind: "unknown" }, { path: "../outside.md", kind: "frontmatter" }]) {
+		await h.focus("handbook.md", "list", "Tasks"); const old = h.tool("list_check");
+		await assert.rejects(h.engine.focusTool(h.cwd).execute(input));
+		assert(!h.engine.focused);
+		await assert.rejects(old.execute({ match: "notify on-call", checked: true }), /no longer focused/);
+	}
+	assert.deepEqual(await h.bytes("handbook.md"), before);
+});
+
+test("focused descriptions identify the exact file and structure across file changes", async () => {
+	const h = await host(); await h.focus("handbook.md", "list", "Tasks");
+	assert.match(h.tool("list_check").description, /Bound file: "handbook.md"/);
+	assert.match(h.tool("list_check").description, /Cedar operations handbook > Tasks/);
+	await h.focus("registry.md", "frontmatter");
+	assert.match(h.tool("frontmatter_string").description, /Bound file: "registry.md"; YAML frontmatter/);
+	assert(!h.tool("frontmatter_string").description.includes("handbook.md"));
+});
+
+test("a rejected concurrent refocus does not reset an in-flight write", async () => {
+	let release!: () => void; let reached!: () => void;
+	const waiting = new Promise<void>(resolve => { release = resolve; });
+	const entered = new Promise<void>(resolve => { reached = resolve; });
+	const h = await host(async (command, args, options) => {
+		if (args[0] === "list-add-item") { reached(); await waiting; }
+		return exec(command, args, options);
+	});
+	await h.focus("handbook.md", "list", "Tasks");
+	const writing = h.tool("list_append").execute({ text: "Finish in-flight write" });
+	await entered;
+	assert.equal(h.engine.resetIfIdle(), false);
+	await assert.rejects(h.focus("registry.md", "frontmatter"), /already running/);
+	release(); await writing;
+	assert.match((await h.bytes("handbook.md")).toString(), /Finish in-flight write/);
+	assert(!h.engine.focused);
+});
+
 test("CRLF checkbox bytes and loose-list spacing survive focused edits", async () => {
 	const h = await host();
 	await copyFile(join(root, "bench/synthetic/list-crlf.md"), join(h.cwd, "crlf.md"));

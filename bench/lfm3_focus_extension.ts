@@ -22,6 +22,9 @@ export default async function extension(pi: ExtensionAPI) {
 	let hidden: string[] = [];
 	let enabled = false;
 	let standard = false;
+	// Runs before executor path guards, so a rejected refocus cannot leave the
+	// previous file writable. Busy operations retain their existing exclusion.
+	pi.on("tool_call", event => { if (event.toolName === "md_focus" && engine.resetIfIdle()) activate(); });
 
 	const activate = () => {
 		if (!enabled) return;

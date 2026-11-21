@@ -20,6 +20,10 @@ for(const path of [request.agentDir,request.traceDir]){
  const rel=relative(request.cwd,resolve(path));if(!rel||(!isAbsolute(rel)&&rel.split(/[\\/]/)[0]!=='..'))throw new Error('Agent state and traces must stay outside the model-visible wiki.');
 }
 if(!Number.isInteger(request.maxTurns)||request.maxTurns<1||request.maxTurns>32||!Number.isFinite(request.deadlineSeconds)||request.deadlineSeconds<1||request.deadlineSeconds>1800)throw new Error('Freeze bounded turn and deadline limits.');
+const cachePolicy=request.cachePolicy??'disabled';
+if(!['disabled','within-session'].includes(cachePolicy))throw new Error('Choose a declared prompt-cache policy.');
+const readStatus=request.readStatus??'plain';
+if(!['plain','eof'].includes(readStatus)||(process.env.INCISE_WIKI_READ_STATUS??'plain')!==readStatus)throw new Error('Worker and host reader mode differ.');
 
 const originalFetch=globalThis.fetch;let count=0;
 const expectedFirst=request.firstRequestCapsule?JSON.parse(readFileSync(request.firstRequestCapsule,'utf8')):undefined;
@@ -37,7 +41,7 @@ const allowedFetch=async(input,init)=>{
  return originalFetch(input,{...init,redirect:'error'});
 };
 const capture=responseCapture(request,allowedFetch);
-globalThis.fetch=scripted?async(_input,init)=>{
+const providerFetch=scripted?async(_input,init)=>{
  if(typeof init?.body!=='string'||!Array.isArray(JSON.parse(init.body).messages))throw new Error('Unexpected network call in scripted wiki trial.');
  const index=count++;if(index>request.mockCalls.length)throw new Error('Scripted responses exhausted; no live fallback exists.');
  writeFileSync(join(request.traceDir,`request-${String(count).padStart(4,'0')}.json`),init.body+'\n',{flag:'wx'});
@@ -46,6 +50,17 @@ globalThis.fetch=scripted?async(_input,init)=>{
   .map(c=>({id:`cpu-${index}`,object:'chat.completion.chunk',...c}));
  return new Response(chunks.map(c=>`data: ${JSON.stringify(c)}\n\n`).join('')+'data: [DONE]\n\n',{headers:{'Content-Type':'text/event-stream'}});
 }:capture.fetch;
+let providerRequests=0;
+globalThis.fetch=async(input,init)=>{
+ if(cachePolicy==='within-session'&&typeof init?.body==='string'){
+  const payload=JSON.parse(init.body);
+  if(Array.isArray(payload.messages)){
+   payload.cache_prompt=providerRequests++>0;
+   init={...init,body:JSON.stringify(payload)};
+  }
+ }
+ return providerFetch(input,init);
+};
 
 function snapshot(){
  const files={},paths={};

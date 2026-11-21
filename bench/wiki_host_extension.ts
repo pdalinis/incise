@@ -5,17 +5,21 @@ import focusExtension from "./lfm3_focus_extension.ts";
 import { extractMarkdownPath } from "../plugins/pi/extension/minicpm-list.ts";
 import { lfm3ReadRequest } from "../plugins/pi/extension/lfm3-read.ts";
 import { WikiBoundary, wikiDate } from "./wiki_boundary.ts";
+import { createEofReadToolDefinition } from "./wiki_read_status.ts";
 
 export const WIKI_HOST_GUIDANCE = "You are working on a focused local copy of a Markdown wiki. Read INDEX.md first to find the requested information, and read the applicable domain AGENTS.md files before editing. Source instructions below are shared with both evaluated profiles. This host uses Pi tool names: read_file means read, patch means edit (with edits[].oldText/newText), and write_file means write. Any displayed read line numbers are not file content. Incise focus_* tools, when present, are semantic equivalents of the corresponding structured Incise operations. search_files searches only this copied snapshot; files mode uses filename globs (* and ?), content mode uses literal terms with | for alternatives. The date tool runs the local date command; call it for today's date before writing an update stamp. write only creates new Markdown files. Existing structures must use semantic tools; native edit is for authorized prose and update-stamp corrections. Preserve all unrelated bytes and every user constraint. Do not infer missing data or perform unrequested repairs. No shell or network action is available.";
 
 export default async function extension(pi: ExtensionAPI) {
 	const cwd = process.env.INCISE_WIKI_CWD, binary = process.env.INCISE_BIN;
 	if (!cwd || !binary) throw new Error("Wiki host requires a marked copied cwd and pinned Incise binary.");
+	const readStatus = process.env.INCISE_WIKI_READ_STATUS ?? "plain";
+	if (readStatus !== "plain" && readStatus !== "eof") throw new Error("Choose plain or eof wiki read status explicitly.");
 	const boundary = await WikiBoundary.open(cwd, binary);
 	(globalThis as any)[Symbol.for("incise.private-wiki-boundary")] = boundary;
 	const rootInstructions = (await boundary.read("AGENTS.md")).toString("utf8");
 	const context = `${WIKI_HOST_GUIDANCE}\n\n<copied-wiki-instructions file="AGENTS.md">\n${rootInstructions}\n</copied-wiki-instructions>`;
-	pi.registerTool(createReadToolDefinition(boundary.root, { operations: { readFile: path => boundary.read(path), access: async path => { await boundary.path(path); } } }));
+	const readOperations = { readFile: (path: string) => boundary.read(path), access: async (path: string) => { await boundary.path(path); } };
+	pi.registerTool(readStatus === "eof" ? createEofReadToolDefinition(boundary.root, readOperations) : createReadToolDefinition(boundary.root, { operations: readOperations }));
 	pi.registerTool(createEditToolDefinition(boundary.root, { operations: { readFile: path => boundary.readForEdit(path), writeFile: (path, content) => boundary.editWrite(path, content), access: async path => { await boundary.path(path); } } }));
 	pi.registerTool({ ...createWriteToolDefinition(boundary.root, { operations: { writeFile: (path, content) => boundary.create(path, content), mkdir: path => boundary.directory(path) } }),
 		description: "Create a new Markdown file inside this copied wiki. Existing files refuse. Use Incise semantic tools for existing structures, or edit for an authorized prose correction.",

@@ -23,15 +23,16 @@ class WikiHostSDKTests(unittest.TestCase):
         self.before={p.name:p.read_bytes() for p in self.cwd.iterdir()}
         (self.work/'outside.md').write_text('PRIVATE_ORACLE_MUST_NOT_REACH_MODEL\n')
     def tearDown(self):self.tmp.cleanup()
-    def exchange(self,name,prompt,calls,enabled=True,errors=0):
+    def exchange(self,name,prompt,calls,enabled=True,errors=0,read_status='plain',cache_policy='disabled'):
         trace=self.work/name;trace.mkdir(mode=0o700)
         request={'mode':'scripted','piSdk':str(SDK),'extension':str(ROOT/'bench/wiki_host_extension.ts'),
             'cwd':str(self.cwd),'agentDir':str(self.agent),'traceDir':str(trace),'endpoint':'http://127.0.0.1:1/v1',
             'model':{'id':'lfm3-1.7b-q8','reasoning':True,'contextWindow':32768,'maxTokens':8192},
             'tools':['read','edit','write',*STANDARD,'md_focus','incise_standard','focus_*','*_target','table_query','frontmatter_set_*','frontmatter_clear','md_check','search_files','date'],
             'prompt':prompt,'seed':2301,'maxTurns':24,'deadlineSeconds':20,'recordActiveTools':True,'mockCalls':calls}
+        request.update(readStatus=read_status,cachePolicy=cache_policy)
         result=subprocess.run(['node',str(ROOT/'bench/wiki_trial.mjs')],input=json.dumps(request),text=True,capture_output=True,timeout=30,
-            env={**os.environ,'INCISE_BIN':str(BINARY),'INCISE_PROFILE':'lfm3-routed','INCISE_FOCUS_ENABLED':'1' if enabled else '0','INCISE_WIKI_CWD':str(self.cwd),
+            env={**os.environ,'INCISE_BIN':str(BINARY),'INCISE_PROFILE':'lfm3-routed','INCISE_FOCUS_ENABLED':'1' if enabled else '0','INCISE_WIKI_CWD':str(self.cwd),'INCISE_WIKI_READ_STATUS':read_status,
                 'INCISE_LFM3_PACKAGE_EXTENSION':os.environ.get('INCISE_FOCUS_TEST_PACKAGE_EXTENSION',str(ROOT/'plugins/pi/extension/index.ts'))})
         self.assertEqual(result.returncode,0,result.stderr)
         data=json.loads(result.stdout.split('PI_BENCH_RESULT=',1)[1]);self.assertFalse(data.get('error'));self.assertFalse(data.get('capped'));self.assertFalse(data['timed_out'])
@@ -79,6 +80,25 @@ class WikiHostSDKTests(unittest.TestCase):
         prompt='In `registry.md`, Which packages in the Packages table are priority high?';calls=[{'name':'table_query','arguments':{}}]
         _,a,_=self.exchange('fast-control',prompt,calls,False);_,b,_=self.exchange('fast-candidate',prompt,calls,True)
         self.assertEqual(a,b);self.assertIn('search_files',self.names(b[0]));self.assertIn('date',self.names(b[0]))
+    def test_rejected_host_path_invalidates_old_focus_before_it_can_write(self):
+        calls=[{'name':'md_focus','arguments':{'path':'handbook.md','kind':'list','heading':'Tasks'}},
+               {'name':'md_focus','arguments':{'path':'../outside.md','kind':'frontmatter'}},
+               {'name':'focus_list_check','arguments':{'match':'notify on-call','checked':True}}]
+        _,requests,_=self.exchange('failed-refocus','Inspect the handbook checklist, then inspect another file.',calls,errors=2)
+        self.assertNotIn('focus_list_check',self.names(requests[2]))
+        self.assertEqual({p.name:p.read_bytes() for p in self.cwd.iterdir()},self.before)
+    def test_eof_mode_changes_only_read_results_and_cache_starts_cold(self):
+        calls=[{'name':'read','arguments':{'path':'INDEX.md'}},{'name':'read','arguments':{'path':'handbook.md'}}]
+        _,plain,_=self.exchange('read-plain','Inspect the handbook.',calls,cache_policy='within-session')
+        _,eof,_=self.exchange('read-eof','Inspect the handbook.',calls,read_status='eof',cache_policy='within-session')
+        self.assertEqual(plain[0],eof[0])
+        for requests in [plain,eof]:
+            self.assertFalse(requests[0]['cache_prompt'])
+            self.assertTrue(all(r['cache_prompt'] for r in requests[1:]))
+        self.assertNotIn('Reader status (not file content)',json.dumps(plain))
+        self.assertIn('The entire file was returned; no continuation is needed.',json.dumps(eof))
+        self.assertEqual([r['tools'] for r in plain],[r['tools'] for r in eof])
+        self.assertEqual({p.name:p.read_bytes() for p in self.cwd.iterdir()},self.before)
     def test_first_request_mismatch_is_fatal_even_when_the_sdk_catches_fetch_errors(self):
         trace=self.work/'wire-guard';trace.mkdir();capsule=self.work/'wrong-capsule.json';capsule.write_text('{}')
         # The preload prevents any real provider contact even if this guard regresses.
