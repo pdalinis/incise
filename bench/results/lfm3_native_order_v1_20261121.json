@@ -1,0 +1,441 @@
+{
+  "schema_version": 1,
+  "kind": "CPU-only native parser diagnostic on purpose-built public data",
+  "model_inference": false,
+  "runtime": "llama.cpp b11960, LFM3 native format",
+  "template_reference": "bench/results/lfm3_receipt_family_v1_20261121_manifest.json",
+  "template_sha256": "48ab0f7e16b7e5bf7751c5c1f9a011ff4b36bf1bbed0790a1cea2aec89295d3b",
+  "probe_sha256": "2c62191242be0b5c4ff6088140434f2c2e2352d5936f6b49b9f44ff3c7516705",
+  "required": [
+    "match_column",
+    "match_value",
+    "column",
+    "value"
+  ],
+  "optional": [
+    "match_column2",
+    "match_value2"
+  ],
+  "arguments": {
+    "match_column": "ID",
+    "match_value": "row-7",
+    "column": "Note",
+    "value": "Checked.",
+    "match_column2": "Label",
+    "match_value2": "size \"large\""
+  },
+  "payload": {
+    "model": "lfm3-1.7b-q8",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the provided semantic editing tool."
+      },
+      {
+        "role": "user",
+        "content": "Update the selected row after checking both constraints."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "focus_table_update",
+          "description": "Update one selected table cell.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "match_column": {
+                "type": "string"
+              },
+              "match_value": {
+                "type": "string"
+              },
+              "column": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "match_column2": {
+                "type": "string"
+              },
+              "match_value2": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "match_column",
+              "match_value",
+              "column",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "parallel_tool_calls": false,
+    "chat_template_kwargs": {
+      "enable_thinking": true,
+      "preserve_thinking": true
+    }
+  },
+  "raw_cases": [
+    {
+      "id": "required-first",
+      "payload": {
+        "model": "lfm3-1.7b-q8",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Use the provided semantic editing tool."
+          },
+          {
+            "role": "user",
+            "content": "Update the selected row after checking both constraints."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "focus_table_update",
+              "description": "Update one selected table cell.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "match_column": {
+                    "type": "string"
+                  },
+                  "match_value": {
+                    "type": "string"
+                  },
+                  "column": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "match_column2": {
+                    "type": "string"
+                  },
+                  "match_value2": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "match_column",
+                  "match_value",
+                  "column",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "parallel_tool_calls": false,
+        "chat_template_kwargs": {
+          "enable_thinking": true,
+          "preserve_thinking": true
+        }
+      },
+      "raw": "<think>Ready.</think><tool_call>\n<function=focus_table_update>\n<parameter=match_column>\nID\n</parameter>\n<parameter=match_value>\nrow-7\n</parameter>\n<parameter=column>\nNote\n</parameter>\n<parameter=value>\nChecked.\n</parameter>\n<parameter=match_column2>\nLabel\n</parameter>\n<parameter=match_value2>\nsize \"large\"\n</parameter>\n</function>\n</tool_call>\n",
+      "delivered_calls": [
+        {
+          "name": "focus_table_update",
+          "arguments": {
+            "match_column": "ID",
+            "match_value": "row-7",
+            "column": "Note",
+            "value": "Checked.",
+            "match_column2": "Label",
+            "match_value2": "size \"large\""
+          }
+        }
+      ]
+    },
+    {
+      "id": "required-reversed",
+      "payload": {
+        "model": "lfm3-1.7b-q8",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Use the provided semantic editing tool."
+          },
+          {
+            "role": "user",
+            "content": "Update the selected row after checking both constraints."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "focus_table_update",
+              "description": "Update one selected table cell.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "match_column": {
+                    "type": "string"
+                  },
+                  "match_value": {
+                    "type": "string"
+                  },
+                  "column": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "match_column2": {
+                    "type": "string"
+                  },
+                  "match_value2": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "match_column",
+                  "match_value",
+                  "column",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "parallel_tool_calls": false,
+        "chat_template_kwargs": {
+          "enable_thinking": true,
+          "preserve_thinking": true
+        }
+      },
+      "raw": "<think>Ready.</think><tool_call>\n<function=focus_table_update>\n<parameter=value>\nChecked.\n</parameter>\n<parameter=column>\nNote\n</parameter>\n<parameter=match_value>\nrow-7\n</parameter>\n<parameter=match_column>\nID\n</parameter>\n<parameter=match_column2>\nLabel\n</parameter>\n<parameter=match_value2>\nsize \"large\"\n</parameter>\n</function>\n</tool_call>\n",
+      "delivered_calls": [
+        {
+          "name": "focus_table_update",
+          "arguments": {
+            "match_column": "ID",
+            "match_value": "row-7",
+            "column": "Note",
+            "value": "Checked.",
+            "match_column2": "Label",
+            "match_value2": "size \"large\""
+          }
+        }
+      ]
+    },
+    {
+      "id": "optional-before-required",
+      "payload": {
+        "model": "lfm3-1.7b-q8",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Use the provided semantic editing tool."
+          },
+          {
+            "role": "user",
+            "content": "Update the selected row after checking both constraints."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "focus_table_update",
+              "description": "Update one selected table cell.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "match_column": {
+                    "type": "string"
+                  },
+                  "match_value": {
+                    "type": "string"
+                  },
+                  "column": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "match_column2": {
+                    "type": "string"
+                  },
+                  "match_value2": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "match_column",
+                  "match_value",
+                  "column",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "parallel_tool_calls": false,
+        "chat_template_kwargs": {
+          "enable_thinking": true,
+          "preserve_thinking": true
+        }
+      },
+      "raw": "<think>Ready.</think><tool_call>\n<function=focus_table_update>\n<parameter=match_column2>\nLabel\n</parameter>\n<parameter=match_value2>\nsize \"large\"\n</parameter>\n<parameter=match_column>\nID\n</parameter>\n<parameter=match_value>\nrow-7\n</parameter>\n<parameter=column>\nNote\n</parameter>\n<parameter=value>\nChecked.\n</parameter>\n</function>\n</tool_call>\n",
+      "delivered_calls": [
+        {
+          "name": "focus_table_update",
+          "arguments": {
+            "match_column": "ID",
+            "match_value": "row-7",
+            "column": "Note",
+            "value": "Checked.",
+            "match_column2": "Label",
+            "match_value2": "size \"large\""
+          }
+        }
+      ]
+    },
+    {
+      "id": "optional-interleaved",
+      "payload": {
+        "model": "lfm3-1.7b-q8",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Use the provided semantic editing tool."
+          },
+          {
+            "role": "user",
+            "content": "Update the selected row after checking both constraints."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "focus_table_update",
+              "description": "Update one selected table cell.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "match_column": {
+                    "type": "string"
+                  },
+                  "match_value": {
+                    "type": "string"
+                  },
+                  "column": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "match_column2": {
+                    "type": "string"
+                  },
+                  "match_value2": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "match_column",
+                  "match_value",
+                  "column",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "parallel_tool_calls": false,
+        "chat_template_kwargs": {
+          "enable_thinking": true,
+          "preserve_thinking": true
+        }
+      },
+      "raw": "<think>Ready.</think><tool_call>\n<function=focus_table_update>\n<parameter=match_column>\nID\n</parameter>\n<parameter=match_value>\nrow-7\n</parameter>\n<parameter=match_column2>\nLabel\n</parameter>\n<parameter=match_value2>\nsize \"large\"\n</parameter>\n<parameter=column>\nNote\n</parameter>\n<parameter=value>\nChecked.\n</parameter>\n</function>\n</tool_call>\n",
+      "delivered_calls": [
+        {
+          "name": "focus_table_update",
+          "arguments": {
+            "match_column": "ID",
+            "match_value": "row-7",
+            "column": "Note",
+            "value": "Checked.",
+            "match_column2": "Label",
+            "match_value2": "size \"large\""
+          }
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "required-first",
+      "tool_calls": [
+        {
+          "name": "focus_table_update",
+          "arguments": {
+            "column": "Note",
+            "match_column": "ID",
+            "match_column2": "Label",
+            "match_value": "row-7",
+            "match_value2": "size \"large\"",
+            "value": "Checked."
+          }
+        }
+      ],
+      "content": "",
+      "reasoning_content": "<think>Ready.",
+      "same_calls_as_delivered": true,
+      "raw_has_tool_marker": true
+    },
+    {
+      "id": "required-reversed",
+      "tool_calls": [
+        {
+          "name": "focus_table_update",
+          "arguments": {
+            "column": "Note",
+            "match_column": "ID",
+            "match_column2": "Label",
+            "match_value": "row-7",
+            "match_value2": "size \"large\"",
+            "value": "Checked."
+          }
+        }
+      ],
+      "content": "",
+      "reasoning_content": "<think>Ready.",
+      "same_calls_as_delivered": true,
+      "raw_has_tool_marker": true
+    },
+    {
+      "id": "optional-before-required",
+      "tool_calls": [],
+      "content": "",
+      "reasoning_content": "<think>Ready.",
+      "same_calls_as_delivered": false,
+      "raw_has_tool_marker": true
+    },
+    {
+      "id": "optional-interleaved",
+      "tool_calls": [],
+      "content": "",
+      "reasoning_content": "<think>Ready.",
+      "same_calls_as_delivered": false,
+      "raw_has_tool_marker": true
+    }
+  ],
+  "conclusion": "Quoted string values parse correctly when all required parameters precede optional parameters. Required-field order within its group may vary; optional fields before remaining required fields prevent call extraction in this pinned runtime. No model-generated trajectory or broad model accuracy claim is measured."
+}

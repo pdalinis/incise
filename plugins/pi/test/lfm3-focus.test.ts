@@ -36,7 +36,7 @@ async function host(customExec: Exec = exec) {
 test("focus is explicit, refuses ambiguous lists and returns source item text", async () => {
 	const h = await host(); const before = await h.bytes("handbook.md");
 	assert.deepEqual(h.engine.tools(), []);
-	await assert.rejects(() => h.focus("handbook.md", "list"), /one target.*candidates/);
+	await assert.rejects(() => h.focus("handbook.md", "list"), error => error instanceof Error && /one target.*candidates/.test(error.message) && /task checkboxes/.test(error.message));
 	assert(!h.engine.focused);
 	const result = await h.focus("handbook.md", "list", "Tasks");
 	assert.match(String(result.text), /notify on-call/);
@@ -136,6 +136,8 @@ test("table reads retain all exact cells, counts and multiple matches", async ()
 
 test("cell updates preserve the rest of the table and source, refusing nonunique selectors", async () => {
 	const h = await host(); await h.focus("registry.md", "table", "Packages");
+	const schema = h.tool("table_update").parameters;
+	assert.deepEqual(Object.keys(schema.properties).slice(0, schema.required.length), schema.required);
 	const before = await h.bytes("registry.md");
 	await assert.rejects(() => h.tool("table_update").execute({ match_column: "Priority", match_value: "low", column: "Owner", value: "Rowan" }), /2|multiple|ambiguous/i);
 	assert.deepEqual(await h.bytes("registry.md"), before);

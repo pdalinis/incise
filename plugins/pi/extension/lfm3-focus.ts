@@ -30,7 +30,10 @@ const boolean: Property = { type: "boolean" };
 const hash = (data: Buffer) => createHash("sha256").update(data).digest("hex");
 
 function parameters(properties: Properties, required = Object.keys(properties)): FocusTool["parameters"] {
-	return { type: "object", properties, required, additionalProperties: false };
+	// The pinned LFM3 native parser accepts required fields in any order,
+	// followed by optional fields. Show the model that grouping in the schema.
+	const order = [...required, ...Object.keys(properties).filter(key => !required.includes(key))];
+	return { type: "object", properties: Object.fromEntries(order.map(key => [key, properties[key]])), required, additionalProperties: false };
 }
 
 function validate(schema: FocusTool["parameters"], value: unknown): ToolArguments {
@@ -66,7 +69,7 @@ async function projectPath(cwd: string, raw: string): Promise<{ path: string; ro
 	return { path, root };
 }
 
-function choose(entries: Array<{ heading: string; ordinal: number }>, input: ToolArguments) {
+function choose(entries: Array<{ heading: string; ordinal: number }>, input: ToolArguments, summary: string) {
 	const heading = input.heading as string | undefined;
 	const wanted = heading?.split(" > ");
 	const ordinalMatches = entries.filter(entry => input.ordinal === undefined || input.ordinal === entry.ordinal);
@@ -75,7 +78,7 @@ function choose(entries: Array<{ heading: string; ordinal: number }>, input: Too
 		const parts = entry.heading.split(" > ");
 		return !wanted || (parts.length >= wanted.length && wanted.every((part, i) => part === parts[parts.length - wanted.length + i]));
 	});
-	if (matches.length !== 1) throw new Error(`Focus does not identify one target. Supply an exact heading and ordinal from these candidates: ${JSON.stringify(entries)}`);
+	if (matches.length !== 1) throw new Error(`Focus does not identify one target. Supply an exact heading and ordinal from these candidates: ${JSON.stringify(entries)}\n${summary}`);
 	return { heading: matches[0].heading, ordinal: matches[0].ordinal };
 }
 
@@ -123,7 +126,7 @@ export class Lfm3Focus {
 						if (kind !== "frontmatter") {
 							const text = String(first.text ?? "");
 							const entries = kind === "list" ? parseListSummary(text) : kind === "table" ? parseTableSummary(text) : parseOutline(text).map(e => ({ heading: e.path, ordinal: 0 }));
-							selected.address = choose(entries, args);
+							selected.address = choose(entries, args, text);
 							if (kind !== "section") detail = await this.invoke(selected, kind === "list" ? "items" : "rows", { [kind]: selected.address }, false, signal);
 							if (kind === "table") {
 								const report = detail.rows as { columns?: unknown; total?: number };
