@@ -1,5 +1,6 @@
 """Synthetic preregistered-gate checks; no live or historical model outcomes."""
 import copy
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -98,6 +99,58 @@ class NavigationAnalysisTests(unittest.TestCase):
         altered = copy.deepcopy(review);altered['judgments'][0]['answer_correct'] = True
         with self.assertRaisesRegex(RuntimeError, 'differ from'):
             analysis.verify_sealed_judgments(altered, mapping, facts, policies)
+
+    def test_provider_accounting_distinguishes_missing_fields_from_observed_zero(self):
+        timing = {'cache_n': 0, 'prompt_n': 20, 'predicted_n': 3, 'prompt_ms': 4., 'predicted_ms': 5.}
+        raw = {'wire': 'data: ' + json.dumps({'timings': timing, 'usage': {'completion_tokens_details': None}}) + '\n\ndata: [DONE]\n'}
+        result = analysis.response_metrics(raw)
+        self.assertTrue(result['timings_observed']);self.assertEqual(result['timings']['cache_n'], 0)
+        self.assertIsNone(result['reasoning_tokens_reported'])
+        chunk = {'timings': timing, 'usage': {'completion_tokens_details': {'reasoning_tokens': 0}}}
+        self.assertEqual(analysis.response_metrics({'wire': 'data: ' + json.dumps(chunk)})['reasoning_tokens_reported'], 0)
+        for wire in ('data: [DONE]\n', 'data: {"incomplete":', 'data: null\n', 'data: {"usage": null}\n'):
+            result = analysis.response_metrics({'wire': wire})
+            self.assertFalse(result['timings_observed']);self.assertIsNone(result['timings'])
+
+    def test_repeat_windows_and_shortened_search_followups_are_reported_as_attempts(self):
+        calls = [('search_files', {'target': 'content', 'path': 'INDEX.md', 'pattern': 'launch'}),
+                 ('read', {'path': 'INDEX.md', 'offset': 40, 'limit': 2}),
+                 ('read', {'path': 'INDEX.md', 'offset': 40, 'limit': 2}),
+                 ('read', {'path': 'INDEX.md', 'limit': 20}),
+                 ('read', {'path': 'INDEX.md'}), ('md_focus', {}),
+                 ('focus_table_rows', {}), ('focus_table_update', {}), ('incise_standard', {})]
+        result = {'tool_calls': [{'id': str(i), 'function': {'name': name, 'arguments': json.dumps(args)}} for i, (name, args) in enumerate(calls)],
+                  'tool_results': [{'tool_call_id': '0', 'is_error': False, 'content': json.dumps({'truncated': True,
+                      'matches': [{'path': 'INDEX.md', 'line': 41, 'text_truncated': True}]})},
+                      {'tool_call_id': '5', 'is_error': True, 'content': 'Schema rejected.'}]}
+        counts = analysis.navigation_metrics(result)
+        self.assertEqual(counts['index_scoped_search_attempts'], 1)
+        self.assertEqual(counts['shortened_matching_lines'], 1)
+        self.assertEqual(counts['shortened_match_followup_read_attempts'], 1)
+        self.assertEqual(counts['repeated_identical_read_arguments'], 1)
+        self.assertEqual(counts['tail_read_attempts'], 2)
+        self.assertEqual(counts['index_head_read_attempts'], 1)
+        self.assertEqual(counts['index_unbounded_read_attempts'], 1)
+        self.assertEqual(counts['focused_edit_calls'], 1)
+        self.assertEqual(counts['focus_calls'], 1)
+        self.assertEqual(counts['standard_escapes'], 1)
+        self.assertEqual(counts['tool_errors'], 1)
+
+    def test_resource_denominators_keep_missing_capture_and_first_request_cost(self):
+        timing = {'cache_n': 0, 'prompt_n': 20, 'predicted_n': 3, 'prompt_ms': 4., 'predicted_ms': 5.}
+        result = {'tool_calls': [], 'tool_results': [], 'input_tokens': 20, 'completion_tokens': 3, 'reasoning_characters': 15}
+        observation = {'recorded_requests': 3, 'cache_policy_mismatches': 0, 'result': result,
+            'navigation': analysis.navigation_metrics(result), 'requests': [
+                {'phase': 'first', 'metrics': {'timings_observed': True, 'timings': timing, 'reasoning_tokens_reported': None}},
+                {'phase': 'later', 'metrics': {'timings_observed': False, 'timings': None, 'reasoning_tokens_reported': None}}]}
+        summary = analysis.resource_summary([observation])
+        self.assertEqual(summary['recorded_request_attempts'], 3)
+        self.assertEqual(summary['missing_raw_captures'], 1)
+        self.assertEqual(summary['provider_phases']['first']['timing_totals_observed_only']['prompt_ms'], 4.)
+        self.assertEqual(summary['provider_phases']['later']['requests_missing_timings'], 1)
+        self.assertEqual(summary['provider_reasoning_tokens_reported_requests'], 0)
+        self.assertEqual(summary['sdk_token_and_reasoning_totals']['reasoning_characters'], 15)
+        self.assertEqual(analysis.resource_summary([])['sessions'], 0)
 
 
 if __name__ == '__main__':

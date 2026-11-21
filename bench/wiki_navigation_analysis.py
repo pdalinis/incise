@@ -103,6 +103,110 @@ def verify_sealed_judgments(review, mapping, facts, policies):
         raise RuntimeError('Final review judgments differ from their factual/policy seals')
 
 
+TIMING_FIELDS = ('cache_n', 'prompt_n', 'predicted_n', 'prompt_ms', 'predicted_ms')
+
+
+def response_metrics(raw):
+    """Read provider accounting, never infer missing reasoning/token timings."""
+    chunks = []
+    for line in raw['wire'].splitlines():
+        if line.startswith('data: ') and line != 'data: [DONE]':
+            try:
+                chunk = json.loads(line[6:])
+                if isinstance(chunk, dict): chunks.append(chunk)
+            except ValueError:
+                # A cancelled final SSE frame is missing evidence, not zero cost.
+                continue
+    timings = [chunk['timings'] for chunk in chunks if isinstance(chunk.get('timings'), dict)]
+    usage = next((chunk['usage'] for chunk in reversed(chunks) if isinstance(chunk.get('usage'), dict)), {})
+    last = timings[-1] if timings else {}
+    observed = all(type(last.get(key)) in (int, float) and math.isfinite(last[key]) and last[key] >= 0 for key in TIMING_FIELDS)
+    details = usage.get('completion_tokens_details')
+    reasoning = details.get('reasoning_tokens') if isinstance(details, dict) else None
+    return {'timings_observed': observed, 'timings': {key: last[key] for key in TIMING_FIELDS} if observed else None,
+            'reasoning_tokens_reported': reasoning if type(reasoning) is int and reasoning >= 0 else None}
+
+
+def navigation_metrics(result):
+    """Counts describe attempts; repeat reads are not automatically redundant."""
+    counts = dict.fromkeys(('focus_calls', 'focused_edit_calls', 'standard_escapes', 'native_read_calls',
+                           'index_head_read_attempts', 'index_unbounded_read_attempts', 'index_scoped_search_attempts',
+                           'tail_read_attempts', 'repeated_identical_read_arguments', 'tool_errors',
+                           'search_results_with_omitted_matches', 'shortened_matching_lines',
+                           'shortened_match_followup_read_attempts'), 0)
+    results = {row['tool_call_id']: row for row in result['tool_results']}
+    seen, shortened = set(), set()
+    for call in result['tool_calls']:
+        function = call['function']
+        name = function['name']
+        try:
+            args = json.loads(function['arguments'])
+        except (TypeError, ValueError):
+            args = {}
+        if not isinstance(args, dict): args = {}
+        outcome = results.get(call['id'], {})
+        counts['tool_errors'] += outcome.get('is_error') is True
+        counts['focus_calls'] += name == 'md_focus'
+        counts['focused_edit_calls'] += name.startswith('focus_') and name != 'focus_table_rows'
+        counts['standard_escapes'] += name == 'incise_standard'
+        if name == 'read':
+            counts['native_read_calls'] += 1
+            signature = json.dumps(args, sort_keys=True)
+            counts['repeated_identical_read_arguments'] += signature in seen
+            seen.add(signature)
+            offset, limit = args.get('offset', 1), args.get('limit')
+            numeric = type(offset) is int and offset >= 1 and (limit is None or type(limit) is int and limit > 0)
+            if numeric:
+                counts['tail_read_attempts'] += offset > 1
+                if args.get('path') == 'INDEX.md':
+                    counts['index_head_read_attempts'] += offset == 1 and limit is not None and limit <= 20
+                    counts['index_unbounded_read_attempts'] += offset == 1 and limit is None
+                covered = {(path, line) for path, line in shortened if args.get('path') == path and
+                           offset <= line and (limit is None or line < offset + limit)}
+                counts['shortened_match_followup_read_attempts'] += bool(covered)
+                shortened -= covered
+        if name == 'search_files':
+            counts['index_scoped_search_attempts'] += args.get('target') == 'content' and args.get('path') == 'INDEX.md'
+            if not outcome.get('is_error', True):
+                try:
+                    report = json.loads(outcome['content'])
+                except (KeyError, TypeError, ValueError):
+                    report = {}
+                if not isinstance(report, dict): continue
+                counts['search_results_with_omitted_matches'] += report.get('truncated') is True
+                matches = report.get('matches', [])
+                for match in matches if isinstance(matches, list) else []:
+                    if isinstance(match, dict) and match.get('text_truncated') is True:
+                        counts['shortened_matching_lines'] += 1
+                        if isinstance(match.get('path'), str) and type(match.get('line')) is int:
+                            shortened.add((match['path'], match['line']))
+    return counts
+
+
+def resource_summary(observations):
+    """Every session/request stays in the denominator, including missing captures."""
+    phases = {}
+    for phase in ('first', 'later'):
+        records = [record for row in observations for record in row['requests'] if record['phase'] == phase]
+        timed = [record['metrics']['timings'] for record in records if record['metrics']['timings_observed']]
+        phases[phase] = {'captured_requests': len(records), 'requests_with_timings': len(timed),
+                         'requests_missing_timings': len(records) - len(timed),
+                         'timing_totals_observed_only': {key: sum(value[key] for value in timed) for key in TIMING_FIELDS}}
+    return {'sessions': len(observations),
+            'recorded_request_attempts': sum(row['recorded_requests'] for row in observations),
+            'captured_requests': sum(len(row['requests']) for row in observations),
+            'missing_raw_captures': sum(max(0, row['recorded_requests'] - len(row['requests'])) for row in observations),
+            'cache_policy_mismatches': sum(row['cache_policy_mismatches'] for row in observations),
+            'sdk_token_and_reasoning_totals': {key: sum(row['result'].get(key, 0) for row in observations) for key in
+                ('input_tokens', 'completion_tokens', 'reasoning_tokens', 'reasoning_characters')},
+            'provider_reasoning_tokens_reported_requests': sum(record['metrics']['reasoning_tokens_reported'] is not None for row in observations for record in row['requests']),
+            'provider_reasoning_tokens_observed_only': sum(record['metrics']['reasoning_tokens_reported'] or 0 for row in observations for record in row['requests']),
+            'tool_call_attempts': sum(len(row['result']['tool_calls']) for row in observations),
+            'navigation_attempt_totals': {key: sum(row['navigation'][key] for row in observations) for key in observations[0]['navigation']} if observations else {},
+            'provider_phases': phases,
+            'interpretation': 'Missing provider reasoning/timing fields are not zero measurements. Repeat windows and follow-up reads are attempts, not automatic judgments of redundancy or completed recovery.'}
+
+
 def analyze(work, seed):
     progress = shared.load(work / 'progress.json')
     if progress.get('phase') != 'awaiting_blinded_review' or progress.get('seed') != seed:
@@ -141,7 +245,7 @@ def analyze(work, seed):
     intake.verify_source(work)
     baseline = intake.tree_hashes(work / 'snapshot')
     tasks = {task['id']: task for task in pack['tasks']}
-    collateral, denied_attempts = [], 0
+    collateral, denied_attempts, observations = [], 0, []
     for row in sessions:
         trace = Path(row['trace_dir'])
         result = shared.load(trace / 'result.json')
@@ -156,9 +260,24 @@ def analyze(work, seed):
         if any(baseline.get(path) != row['files'].get(path) and path not in tasks[row['task_id']]['expected_files']
                for path in set(baseline) | set(row['files'])):
             collateral.append({'task_id': row['task_id'], 'condition': row['condition']})
+        requests, mismatches = [], 0
+        for path in sorted(trace.glob('request-*.json')):
+            index = int(path.stem.removeprefix('request-'))
+            mismatches += shared.load(path).get('cache_prompt') is not (index > 1)
+            raw_path = trace / ('raw-' + path.stem.removeprefix('request-') + '.json')
+            if raw_path.is_file():
+                requests.append({'phase': 'first' if index == 1 else 'later', 'metrics': response_metrics(shared.load(raw_path))})
+        valid = valid and mismatches == 0
+        observations.append({'condition': row['condition'], 'category': tasks[row['task_id']]['category'],
+                             'recorded_requests': result['recorded_requests'], 'requests': requests,
+                             'cache_policy_mismatches': mismatches, 'result': result, 'navigation': navigation_metrics(result)})
     summary = evaluate(pack['tasks'], sessions, review['judgments'], valid)
     summary['gates']['zero_collateral_file_changes'] = not any(row['condition'] == 'bounded' for row in collateral)
     summary['stage_gate_passed'] = all(summary['gates'].values())
+    summary['resources'] = {condition: {
+        'all_attempts': resource_summary([row for row in observations if row['condition'] == condition]),
+        'categories': {category: resource_summary([row for row in observations if row['condition'] == condition and row['category'] == category]) for category in CATEGORIES}}
+        for condition in CONDITIONS}
     summary.update(schema_version=1, seed=seed, collateral_file_change_cases=collateral, denied_host_attempts=denied_attempts,
                    sessions_sha256=shared.sha(stage / 'sessions.jsonl'), review_sha256=shared.sha(stage / 'review.json'),
                    campaign_manifest_sha256=shared.sha(work / 'campaign-manifest.json'),
