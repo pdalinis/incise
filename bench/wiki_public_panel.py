@@ -248,6 +248,13 @@ def cpu(args):
     directory = args.work / args.name
     directory.mkdir(mode=0o700)
     source_hashes = shared.sources()
+    integration = getattr(args, 'integration', 'wrapper')
+    navigation = getattr(args, 'navigation', 'default')
+    cache_policy = getattr(args, 'cache_policy', 'disabled')
+    if navigation == 'bounded' and integration != 'package':
+        raise RuntimeError('Bounded navigation requires the installed-package integration')
+    from wiki_navigation_campaign import bounded_teacher
+    helper_hashes = {'bench/wiki_navigation_campaign.py': sha(ROOT / 'bench/wiki_navigation_campaign.py')}
     rows = []
     for task in manifest['tasks']:
         for condition in shared.CONDITIONS:
@@ -255,11 +262,18 @@ def cpu(args):
             trace = directory / 'traces' / task['id'] / condition
             trace.mkdir(parents=True, mode=0o700)
             calls = calls_for(task, condition)
+            packaged = integration == 'package' and condition == 'focus'
+            if packaged and navigation == 'bounded':
+                calls = bounded_teacher(calls, task['prompt'])
             request = shared.request_for(args, cwd, agent, trace, task, 2301, True, calls)
+            request['cachePolicy'] = cache_policy
             save(trace / 'input.json', request)
             env = {**os.environ, 'INCISE_BIN': str(args.binary.resolve()), 'INCISE_PROFILE': 'lfm3-routed',
                    'INCISE_WIKI_CWD': str(cwd), 'INCISE_LFM3_PACKAGE_EXTENSION': str(args.package.resolve()),
-                   'INCISE_FOCUS_ENABLED': '1' if condition == 'focus' else '0'}
+                   'INCISE_FOCUS_ENABLED': '1' if condition == 'focus' else '0',
+                   'INCISE_FOCUS_INTEGRATION': 'package' if packaged else 'wrapper',
+                   'INCISE_LFM3_FOCUS': '1' if packaged else '0',
+                   'INCISE_LFM3_NAVIGATION': navigation if packaged else 'default', 'INCISE_WIKI_READ_STATUS': 'plain'}
             env.pop('INCISE_MODEL_FAMILY', None)
             process = subprocess.run(['node', str(ROOT / 'bench/wiki_trial.mjs')], input=json.dumps(request),
                                      text=True, capture_output=True, env=env, timeout=150)
@@ -281,9 +295,12 @@ def cpu(args):
             print(json.dumps({'scripted_sessions': len(rows), 'total': 40, 'model_inference': False}), flush=True)
     if shared.sources() != source_hashes:
         raise RuntimeError('Shared sources changed during the scripted public ceiling')
+    if any(sha(ROOT / name) != digest for name, digest in helper_hashes.items()):
+        raise RuntimeError('The navigation teacher helper changed during the public ceiling')
     save(directory / 'manifest.json', {'schema_version': 1, 'model_inference': False, 'rows': rows,
          'source_hashes': source_hashes, 'builder_sha256': sha(Path(__file__)), 'panel_sha256': sha(args.work / 'panel.json'),
-         'binary_sha256': sha(args.binary), 'package_files': shared.package_files(args.package), 'sdk_sha256': sha(args.sdk)})
+         'binary_sha256': sha(args.binary), 'package_files': shared.package_files(args.package), 'sdk_sha256': sha(args.sdk),
+         'helper_hashes': helper_hashes, 'integration': integration, 'navigation': navigation, 'cache_policy': cache_policy})
 
 
 def main():
@@ -295,6 +312,9 @@ def main():
     parser.add_argument('--name', default='cpu-v1')
     parser.add_argument('--sdk', type=Path)
     parser.add_argument('--package', type=Path)
+    parser.add_argument('--integration', choices=['wrapper', 'package'], default='wrapper')
+    parser.add_argument('--navigation', choices=['default', 'bounded'], default='default')
+    parser.add_argument('--cache-policy', choices=['disabled', 'within-session'], default='disabled')
     args = parser.parse_args()
     args.work = args.work.resolve()
     args.binary = args.binary.resolve()
