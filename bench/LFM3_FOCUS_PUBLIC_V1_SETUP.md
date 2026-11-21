@@ -1,0 +1,44 @@
+# LFM3 focus public workflow panel v1
+
+## Scope and status
+
+This panel retains the twenty natural, file-free prompts and three source-document hashes frozen in `lfm3_focus_public_tasks_v1.json`. It reuses public synthetic documents from the earlier fresh-task panel. It is a workflow and operation-coverage check, not an independent real-wiki sample. No live model score is established by the builder or scripted ceilings.
+
+`wiki_public_panel.py` adds a public wiki index, shared root instructions, and domain instructions without changing any original source fixture. Each case starts from the same six-file snapshot. The nineteen edit requests cover table, list, section, typed metadata, and multi-file changes; the twentieth request requires clarification without mutation.
+
+## Expected documents and instruction policy
+
+The builder copies the three frozen documents and uses only Incise semantic operations to construct setup and golden documents. For every operation it compares the CLI result byte-for-byte with the independent Python oracle and runs `incise check`. It records findings without repairing unrelated content. A failed comparison stops preparation.
+
+The shared domain policy requires a date-tool call and one update stamp per changed content file. Stamps belong in the main heading’s own body, above its first subsection. This keeps update metadata outside a subsection whose entire body the user asked to replace exactly. Guard cases retain all bytes. Expected full-tree hashes include the instruction and index files. Final model answers and policy compliance still require review; matching hashes alone do not certify task success.
+
+## Reproduction
+
+Build the CLI and install the Pi SDK using the repository setup. Use an explicit package entry: the current checkout for development, or a separately extracted frozen package for a package comparison. Every work directory and CPU run name must be new; preserve failed attempts.
+
+```bash
+python3 bench/test_wiki_public_panel.py
+python3 bench/wiki_public_panel.py prepare \
+  --work /private/tmp/incise-focus-public-example \
+  --binary target/debug/incise
+python3 bench/wiki_public_panel.py cpu \
+  --work /private/tmp/incise-focus-public-example \
+  --binary target/debug/incise \
+  --sdk plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js \
+  --package plugins/pi/extension/index.ts \
+  --name cpu-v1
+```
+
+Preparation freezes the trusted local date unless `--stamp-date` is supplied. Scripted collection refuses a different date, CLI, baseline, builder, or prompt population. It drives both conditions through the actual copied-wiki host and SDK, with teacher calls supplied by the harness and every fetch mocked. There is no live-provider fallback. Traces, grading data, and goldens remain outside the model-visible snapshot. The scripted result establishes an execution ceiling, not model accuracy or latency.
+
+## Benchmark impact and release boundary
+
+Benchmark impact classification: no model-facing effect on existing recorded pools or the frozen private wiki campaign. This independent builder adds no production tool and changes no active campaign source. A live comparison using this new shared setup requires a committed composition-wide measurement plan, runtime and request identities, fixed seeds, grading rules, and a stopping rule before inference.
+
+The generic focus adapter remains experimental and outside the production entry point. Existing narrow-route results remain scoped to their recorded prompts, tool schemas, hosts, and runtimes. Neither a deterministic ceiling nor this public panel supports a general LFM3 release claim, a Hermes support claim, or a private-wiki result. The private campaign retains its own preregistered decision gate.
+
+## Recorded deterministic preflight
+
+The dated public setup v2 completed all forty actual-SDK scripted sessions with exact final file maps. The pinned b11960 native parser reproduced all 360 scripted generations and their delivered calls. See `results/lfm3_focus_public_v1_20261121_preflight.json` for identities and preservation hashes. The first setup attempt is retained separately: it stopped on the final guard script because that script requested a standard outline tool hidden by focus mode. The corrected full rerun uses the shared read tool for clarification, retains every original prompt and expected document, and pools no earlier sessions. No model inference occurred in either public attempt.
+
+The independent private focus v1 stage subsequently closed after three sessions on a cancellation-tail slot check. Its deadline outcome and all completed records are retained in a separate partial disposition, `results/lfm3_wiki_focus_v1_20261121_partial.json`. This establishes no private workflow score and does not advance the release gate.

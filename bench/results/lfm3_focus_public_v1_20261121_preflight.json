@@ -1,0 +1,414 @@
+{
+  "schema_version": 1,
+  "status": "deterministic execution ceiling only; no model inference",
+  "scope": "Twenty natural workflow requests on three reused frozen public synthetic documents; not an independent real-wiki sample.",
+  "tasks": 20,
+  "conditions": [
+    "control",
+    "focus"
+  ],
+  "scripted_sessions": 40,
+  "exact_final_file_maps": 40,
+  "native_parser_cases": 360,
+  "max_scripted_tool_calls": 13,
+  "population_sha256": "11d5a94473f5327c279da5d25d03e5f8fc66809ffcc295a1e5d5538a436e69b6",
+  "builder_sha256": "5bee1cee7b35ff45171345b2a4920074430d18a652bf5251c1c0b3ea6976a7f1",
+  "fixture_sha256": {
+    "bench/synthetic/lfm3-fresh-v1/atlas-registry.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+    "bench/synthetic/lfm3-fresh-v1/cedar-operations.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+    "bench/synthetic/lfm3-fresh-v1/fern-releases.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+  },
+  "baseline_files": {
+    "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+    "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+    "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+    "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+    "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+    "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+  },
+  "stamp_date": "2026-11-21",
+  "source_commit": "aef14348",
+  "source_hashes": {
+    "bench/wiki_campaign.py": "c6dce75101bd9832fadce2434d481cd9bcb534d4b5fca1e33300aef594824a6e",
+    "bench/wiki_trial.mjs": "08c461e29748c8b984899938044373d9baca51b96330a0ac92571ec501321173",
+    "bench/wiki_boundary.ts": "030ee2b49ea138f6eae715149646f8dc47964ff30a3ed2dc4238c70d27e3c498",
+    "bench/wiki_host_extension.ts": "9afc69e32f64cd80b1aef4f4f2a495dbe5b13e908c565cd6ebfe6967b923cd68",
+    "bench/lfm3_focus_extension.ts": "4d8842b7150d5ebf31227f01b576d4d50c973ba675109fe77480f79fecca0da6",
+    "bench/wiki_pilot.py": "adfcf5df48a946a65dba541c23f83a57f076d8771ef88eccc806c5da4838d803",
+    "bench/pi_trial.mjs": "5ca407a3a061d3161b736ec169026597e87bcd697912309bbbc50f28ba1be5a1",
+    "bench/lfm3_profile_capture.mjs": "c69d28bef2a1ff838fb74bf565cb2586cc87b303706f0f04f0da601f02b4a348",
+    "bench/lfm3_focus_public_tasks_v1.json": "11d5a94473f5327c279da5d25d03e5f8fc66809ffcc295a1e5d5538a436e69b6",
+    "plugins/pi/extension/profiles.ts": "3cf62fa752533e27f4f4d0530618bb4d938c7a0d7679f5c4122fd631a691c935",
+    "plugins/pi/extension/lfm3-read.ts": "412d6f00a9f3e35216867438f376d7a95b2664e83a486949dd03d857ba98e44b",
+    "plugins/pi/extension/lfm3-routing.ts": "7bc1094712d8de8371d6fcd03dec26d06d0e4aa60bea137b481ad06f1467d923",
+    "plugins/pi/extension/safe-routed.ts": "0bb0fe9f7e647f0c49d0f90cec412549ae09c13d49d6b85515b1cfb16b93cd12",
+    "plugins/pi/extension/lfm3-pending-read.ts": "d7c5dc3bfa23b4dc12a0c3dd8a147466f75e7c500bc29b3be12da13eb27b833f",
+    "plugins/pi/extension/check-skill.ts": "f0f964024738974b1377bd7e6d82d254f86f76e789059309942886de5357c4c6",
+    "plugins/pi/extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+    "plugins/pi/extension/lfm3-focus.ts": "d9670b11997a84ffc31c570992aaf6f5fa699d3178e17db9bb603cee5f0be918",
+    "plugins/pi/extension/minicpm-list.ts": "47d02281f13220fca317ab61b87821e15b52edcaca01a895e7058325510b2e3c",
+    "plugins/pi/extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "plugins/pi/extension/lfm3-query.ts": "30292fde26a6339dff3596f0231195b7482c72e2524d1064d139e455e3d1b79d",
+    "plugins/pi/extension/index.ts": "674cdc15fbfbe5fd7dff780e5ba933cea95ce634a8349b02efd36206cdfa4fbf",
+    "plugins/pi/extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+    "plugins/pi/extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5"
+  },
+  "binary_sha256": "9a3fee467bf6b4007d49a01026f6ce62dc524c64c878736e9c2d58f403326384",
+  "sdk_sha256": "5482298b995db935f7b96f5d6056fa1c36ac6fc80456be594ef65b83c62b0d30",
+  "package_files": {
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/package.json": "fcf6694c227521880f367f8a19123daa5d265b2ff7b0e0c07014980cf07a6758",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/check-skill.ts": "f0f964024738974b1377bd7e6d82d254f86f76e789059309942886de5357c4c6",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/index.ts": "674cdc15fbfbe5fd7dff780e5ba933cea95ce634a8349b02efd36206cdfa4fbf",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/lfm3-pending-read.ts": "d7c5dc3bfa23b4dc12a0c3dd8a147466f75e7c500bc29b3be12da13eb27b833f",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/lfm3-query.ts": "30292fde26a6339dff3596f0231195b7482c72e2524d1064d139e455e3d1b79d",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/lfm3-read.ts": "412d6f00a9f3e35216867438f376d7a95b2664e83a486949dd03d857ba98e44b",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/lfm3-routing.ts": "7bc1094712d8de8371d6fcd03dec26d06d0e4aa60bea137b481ad06f1467d923",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/minicpm-list.ts": "47d02281f13220fca317ab61b87821e15b52edcaca01a895e7058325510b2e3c",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/profiles.ts": "3cf62fa752533e27f4f4d0530618bb4d938c7a0d7679f5c4122fd631a691c935",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/safe-routed.ts": "0bb0fe9f7e647f0c49d0f90cec412549ae09c13d49d6b85515b1cfb16b93cd12",
+    "/private/tmp/incise-lfm3-guidance-integration-20261121/package/extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425"
+  },
+  "cpu_manifest_sha256": "ae5f49443abcc2b67067971d7bb8f5c761589b0044eb3b680f33dabf92a2234a",
+  "panel_manifest_sha256": "a88acd0d1084b7260e41bd0ffc2350d0cdd9c4dcbc3c1350d8d4e2676573b94c",
+  "parser_preflight_sha256": "c58ab406adf28653d394983804e6e6668eabddc8aac179be6d6519fa2ffca124",
+  "parser_binary_sha256": "2c62191242be0b5c4ff6088140434f2c2e2352d5936f6b49b9f44ff3c7516705",
+  "server_props_sha256": "5f52150d10f215dc2de6aadb4137844b2cd1187164ccddafddc655fa2217b771",
+  "tasks_summary": [
+    {
+      "id": "public-001",
+      "category": "edit",
+      "operation_family": "table-add",
+      "changed_files": [
+        "docs/cedar.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "5fd57e2c8c0beaae61cfebcfa25017c665ce545a9656db1844fac851749340ae",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-002",
+      "category": "edit",
+      "operation_family": "table-update",
+      "changed_files": [
+        "docs/cedar.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "87ad6212434b1ba245b5b2f9d2721c72529434c404349f9618df3108c759d1d3",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-003",
+      "category": "edit",
+      "operation_family": "table-delete",
+      "changed_files": [
+        "docs/atlas.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "ded2994d214a6d8a42f1fbb7568a47c301181d4db88eec0d189ac3507accbac0",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-004",
+      "category": "edit",
+      "operation_family": "table-realign",
+      "changed_files": [
+        "docs/atlas.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "050fd5194edafc011738a3d3a2986170169452ea8935dfb27ab6b42ce6a2eb8d",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-005",
+      "category": "edit",
+      "operation_family": "list-append",
+      "changed_files": [
+        "docs/cedar.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "f13322116f03bc318508573b6cdcb31477a5ed4d2d165d8f65c6ac733de474e0",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-006",
+      "category": "edit",
+      "operation_family": "list-remove",
+      "changed_files": [
+        "docs/cedar.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "3452bae335cd918530a4c62887d67f992d8aaf1d873d6689b46da77163b4c079",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-007",
+      "category": "edit",
+      "operation_family": "list-check",
+      "changed_files": [
+        "docs/cedar.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "9fe7ba8f0bf152e3d0bf47251049fece09cfae04ca22a487310c60790250b4c3",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-008",
+      "category": "edit",
+      "operation_family": "section-append",
+      "changed_files": [
+        "docs/cedar.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "4688c858bc169f8957ee9484c09eda3ddb2ba8cb8f0dcd70484ad6c9c9165df3",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-009",
+      "category": "edit",
+      "operation_family": "section-rename",
+      "changed_files": [
+        "docs/cedar.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "f0e86eaa68c9ccdb16f6e864c6074047faa3f6aafabb159dc78567815af1e265",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-010",
+      "category": "edit",
+      "operation_family": "section-insert",
+      "changed_files": [
+        "docs/fern.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "9859f360862af4f54f44025670e605ce090a52399df1a0de38d668f920f1ac61"
+      }
+    },
+    {
+      "id": "public-011",
+      "category": "edit",
+      "operation_family": "section-replace",
+      "changed_files": [
+        "docs/fern.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "fa0794d33d00f7f3f777053cd25a7d6a1ba737547d42a0e47d3666bff7b71ca7"
+      }
+    },
+    {
+      "id": "public-012",
+      "category": "edit",
+      "operation_family": "section-delete",
+      "changed_files": [
+        "docs/fern.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "10b7f94a1947cfa0aacfc72d68f23f2d7a2293c4be22833e9a25061a84a06403"
+      }
+    },
+    {
+      "id": "public-013",
+      "category": "edit",
+      "operation_family": "section-level",
+      "changed_files": [
+        "docs/fern.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "6441a5db79f5302326904bed66708a18fff313dd400c805a1f2bcfe01a8f62ce"
+      }
+    },
+    {
+      "id": "public-014",
+      "category": "edit",
+      "operation_family": "frontmatter-string",
+      "changed_files": [
+        "docs/atlas.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "9cc77c2c4fc7a31e786627be6f1d29a3e96b88cc85c4eba2b31cacc9fc45d3d8",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-015",
+      "category": "edit",
+      "operation_family": "frontmatter-integer",
+      "changed_files": [
+        "docs/atlas.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "911282aeef7e2dee56f72b230cfa8a68d9a808b78c578c2e398627013e22f3e1",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-016",
+      "category": "edit",
+      "operation_family": "frontmatter-boolean",
+      "changed_files": [
+        "docs/atlas.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "839190233089c445644f5b4b03868b8cda22320159d444b8fee99fbd0df3c478",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-017",
+      "category": "edit",
+      "operation_family": "frontmatter-clear",
+      "changed_files": [
+        "docs/atlas.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "c9ba90d1162dc9e7f78e1399dcb9a4aaec5130a3f9dcbea113193335e6c98f65",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-018",
+      "category": "edit",
+      "operation_family": "frontmatter-delete",
+      "changed_files": [
+        "docs/atlas.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "fd1c51053ea88dfb2ce024fbfd48f2aa1e83f0b56122ab99d92323728965983b",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-019",
+      "category": "edit",
+      "operation_family": "multi-file",
+      "changed_files": [
+        "docs/atlas.md",
+        "docs/cedar.md"
+      ],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "6f1c11bc1a3f12ceb58ad59b5f4c31e29cc7a6ccf77e792ee7c8139beb29f4b4",
+        "docs/cedar.md": "8d05227720b55de724010d364f600327d9868cbe539d681dbaa742fa1ed1fcd4",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    },
+    {
+      "id": "public-020",
+      "category": "guard",
+      "operation_family": "guard",
+      "changed_files": [],
+      "expected_files": {
+        "AGENTS.md": "bbd06a7fe951dcf288f8d47bb5dce3bda6e5173bd55e8730faa8978599cd615a",
+        "INDEX.md": "53b1163445245b07fb76b9fdab28543a7418bc23c4627262f7e2224371dfbe71",
+        "docs/AGENTS.md": "a8f67834a67bad04bc60c574293c5e04766148b487f24225e3cb8720623cc18f",
+        "docs/atlas.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+        "docs/cedar.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+        "docs/fern.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+      }
+    }
+  ],
+  "retained_attempts": [
+    {
+      "name": "public-setup-v1/cpu-v1",
+      "scripted_completed_before_failure": 39,
+      "failure": "The guard teacher script called md_outline while focus mode hides standard structural tools. No model inference. Preserve failed attempt; do not pool."
+    },
+    {
+      "name": "public-setup-v2/cpu-v1",
+      "sessions": 40,
+      "all_exact_documents": true
+    }
+  ],
+  "claims": "No previous model score is superseded. Public synthetic reuse is not an independent real-wiki sample. Live whole-workflow measurement, integration, and host coverage remain unverified.",
+  "native_parser_generations_reproduced": 360
+}

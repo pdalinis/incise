@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "status": "closed partial stage; no efficacy estimate or advancement",
+  "planned_sessions": 40,
+  "completed_sessions": 3,
+  "inference_retries": 0,
+  "closure_sha256": "a1beb48e99b20a8376716e92cc59850c1f649bc43dd1736b941d47f32069ce95",
+  "sessions_sha256": "5f55a4ca62e75d16ebd31377c19683f67d7a24d1ed2cf6a054e8cb089ad64216",
+  "review_sha256": "25c0f7cc8998e88ebb165aacba4d89425645df57212dad683586f48cfd98a53a",
+  "campaign_manifest_sha256": "755c0c46201aeb358c414f7b23da0aad3be48495ed495d2cc15717913a9288fb",
+  "completed_generation_parser_records": 14,
+  "completed_generation_calls_reproduced": 14,
+  "partial_parser_sessions": 1,
+  "read_workflow_sessions_only": true,
+  "changed_files": 0,
+  "harmful_changes": 0,
+  "timeout_outcomes": 1,
+  "stop_reason": "After the fixed 600-second deadline, the next immediate exclusive-slot check observed the cancellation tail. A later read-only inspection found the slot idle. The stage was closed without replacing or retrying completed trials.",
+  "diagnostic_review": {
+    "correct_complete_answers": 1,
+    "incorrect_count_summary": 1,
+    "no_completed_answer": 1,
+    "focus_tool_calls": 0,
+    "native_tool_errors": 0
+  },
+  "timing_diagnostic": {
+    "scope": "Completed generations only; aborted generation omitted; cache_prompt false was preregistered. Diagnostic, not an efficacy comparison.",
+    "sessions": [
+      {
+        "session_ordinal": 1,
+        "condition": "control",
+        "timed_out": false,
+        "elapsed_s": 85.45,
+        "completed_generations_with_timing": 3,
+        "prompt_ms": 58728.143,
+        "predicted_ms": 26581.521,
+        "prompt_n": 37103,
+        "predicted_n": 1024,
+        "cache_n": 0
+      },
+      {
+        "session_ordinal": 2,
+        "condition": "focus",
+        "timed_out": false,
+        "elapsed_s": 80.24,
+        "completed_generations_with_timing": 3,
+        "prompt_ms": 47142.027,
+        "predicted_ms": 32965.853,
+        "prompt_n": 28596,
+        "predicted_n": 963,
+        "cache_n": 0
+      },
+      {
+        "session_ordinal": 3,
+        "condition": "focus",
+        "timed_out": true,
+        "elapsed_s": 600.02,
+        "completed_generations_with_timing": 8,
+        "prompt_ms": 431980.5669999999,
+        "predicted_ms": 139501.461,
+        "prompt_n": 99831,
+        "predicted_n": 2114,
+        "cache_n": 0
+      }
+    ]
+  },
+  "release_disposition": "Not ready. Treatment timeout violates the fixed no-timeout criterion; partial parser evidence and incomplete population prevent advancement. No edit-workflow observations exist. Historical synthetic and receipt claims retain their original scopes.",
+  "next_hypotheses": [
+    "Cache was disabled on every request; completed timed-out-session generations spent about 432 seconds reprocessing prompts and about 140 seconds decoding. Investigate within-session prompt-cache reuse under a separately frozen runtime control.",
+    "The model identified the correct constrained answer in reasoning but reread already returned file tails and did not finish. Test generic read completeness metadata separately from structural-tool changes.",
+    "Make cancellation cleanup distinguish a bounded server tail from an actual loss of exclusivity, without retrying inference or removing timeouts."
+  ]
+}
