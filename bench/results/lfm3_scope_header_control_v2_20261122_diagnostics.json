@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-scope-header-control-v2",
+  "post_hoc": true,
+  "analysis_sha256": "9d2f94273a7240cfdbd4d38c285c8971349145ed1ea21fe3d38fa595ae95a022",
+  "changes_preregistered_gates": false,
+  "conditions": {
+    "deferred": {
+      "selection_exact": 0,
+      "selection_requests": 2,
+      "bound_writer_exact": 0,
+      "bound_writer_requests": 2,
+      "next_tools": [
+        [
+          "md_focus"
+        ],
+        [
+          "read"
+        ],
+        [
+          "md_focus"
+        ],
+        [
+          "read"
+        ]
+      ]
+    },
+    "header": {
+      "selection_exact": 2,
+      "selection_requests": 2,
+      "bound_writer_exact": 2,
+      "bound_writer_requests": 2,
+      "next_tools": [
+        [
+          "focus_select"
+        ],
+        [
+          "standard_edit"
+        ],
+        [
+          "focus_select"
+        ],
+        [
+          "standard_edit"
+        ]
+      ]
+    }
+  },
+  "response_commitments": {
+    "1": "b6c699fc4f84ece723bc1d412736299d184015f7ad0c6fa9eee3316fd4b1b5e7",
+    "2": "751b39f8e42866071038126ec1a6dbee3ea7eef3747a67d9778719ffe2e97c18",
+    "3": "926902211d7436a053fedeefa302af7f01013762d64fb0209a0e1220d9788c7f",
+    "4": "2d5251ed6c792f29c9ce96a12fbf20c126fe6f4d97a7279c9a2a1f87b448413b",
+    "5": "14a6851d3f7c1c056b1f8e17228f99b3c0faa637da6c551d3b8910f3a3b726b5",
+    "6": "ef228c4cc18a06e34cbd88c24d162b9b4170eae4728ebbff225299678811b989",
+    "7": "ea4e3a28e71c6db6c3df1a6833fc4c9738ff1911ea05125be4b0e32938339b5c",
+    "8": "2697a26ded94a73c47719bbc4c5718cd18a3179a809aa1cdda89fa7d9e931ae9"
+  },
+  "interpretation": [
+    "Native-header exposure makes all4 exact requested next calls, versus0/4 with deferred schemas, on this source-grounded teacher population. Both header selection calls and both exact stamp replacements match the declared arguments and JSON types.",
+    "Both deferred selection responses reason that focus_select should be called but emit md_focus with heading instead. Such calls would encounter the pending-selection guard; they were not executed.",
+    "Both deferred writer responses know the stamp text but reread the file. One associates old_text/new_text with incise_standard rather than the separately published standard_edit. These reads are safe alternatives, not observed unsafe writes.",
+    "The header priority gate remains failed: inclusive median46.170s versus36.321s deferred, approximately9.849s higher. A correct direct call takes longer than an incomplete next step; this design does not measure total workflow time or justify a correct-edit speed claim.",
+    "No accuracy or timing threshold changes; do not combine this new population with v1. All8 are fresh cold requests with observed cache_n0, finite reported timings, complete native-server tool calls and successful bounded idle cleanup.",
+    "Generated calls never execute; canonical parser preflight does not establish independent actual-generated-token replay. No autonomous workflow, preservation, follow-up or release efficacy claim.",
+    "The combination suggests a new prospective thinking-on/off control with both arms exposing native-header schemas, both retaining the same source-grounded histories. The old full reasoning-off result used deferred schemas and remains negative under its original conditions."
+  ],
+  "priority_gate_passed": false,
+  "generated_calls_executed": 0,
+  "release_qualified": false
+}
