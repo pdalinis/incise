@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "kind": "Pi package platform CI and offline native installation qualification",
+  "recorded_at": "2026-11-22T13:12:21.046140+00:00",
+  "benchmark_impact": "no model-facing effect",
+  "tested_package_scope": "Main branch pi-incise 0.5.0; experimental deferred source remains isolated and is not qualified by these main-branch adapter tests.",
+  "source_sha256": {
+    ".github/workflows/ci.yml": "d76dddd44d445a59cdd6e2baacc3b51a052193b116af9798cae7cd7c3a5a136f",
+    "plugins/pi/package.json": "2b32c31d1f36bc8df09e006f3b4b12dc08ae0b9697300d460d981cdf1a6eb682",
+    "plugins/pi/test/native-install-smoke.ts": "19f70bd14e15f6bc4d4e96eb04e324014fd4b30036faceb46817e6e67b1fb1cf"
+  },
+  "local_host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "node": "26.7.0",
+    "npm": "11.19.0"
+  },
+  "ci_configuration": {
+    "platforms": [
+      "ubuntu-latest",
+      "macos-latest"
+    ],
+    "required_aggregate_name": "Pi package",
+    "aggregate_runs_after_matrix": "always()",
+    "commands": [
+      "npm ci --omit=optional",
+      "npm test",
+      "npm run typecheck",
+      "npm run pack:check",
+      "npm run native:check -- ../../target/debug/incise"
+    ],
+    "yaml_syntax_validated_with": "Ruby Psych",
+    "remote_ci_executed": false
+  },
+  "checks": {
+    "main_pi_tests_passed": 109,
+    "main_pi_tests_failed": 0,
+    "main_pi_tests_skipped": 0,
+    "typecheck_passed": true,
+    "pack_check_passed": true,
+    "packed_files": 20,
+    "local_offline_native_install_smoke_passed": true,
+    "native_package_selected": "@pdalinis/pi-incise-darwin-arm64",
+    "native_package_version": "0.5.0",
+    "no_path_or_development_fallback": true,
+    "native_binary_hash_and_version_match": true,
+    "temporary_markdown_edits_semantic_and_hash_guarded": true,
+    "checks_after_both_mutations_passed": true,
+    "exact_final_document_bytes_passed": true
+  },
+  "retained_log_sha256": {
+    "npm_test": "8142684fe9b86dd02ec4ee9d303ab247bc8794bbe85b1a43146c6ae889e710df",
+    "typecheck": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c",
+    "pack_check": "3e04f2c7892466a7e18109e725463436f3a5fdf565d91286ab742d8111ecd0ab"
+  },
+  "native_smoke_output": "native install smoke passed (@pdalinis/pi-incise-darwin-arm64, 0.5.0)",
+  "native_smoke_output_provenance": "Observed terminal tool result in this session; no synthetic raw log is presented.",
+  "initial_smoke_failures_retained": [
+    "Bare Node loading of installed TypeScript was replaced by the actual Pi SDK jiti loader.",
+    "The temporary root is canonicalized to account for the macOS /var to /private/var path."
+  ],
+  "qualification_tests_ran_only_after_model_collector_terminal": true,
+  "release_qualified": false,
+  "limitations": [
+    "Local execution is macOS arm64 with Node 26.7.0; Linux and CI Node 22.19.0 have not run remotely.",
+    "The matrix does not establish execution on all four published native architectures.",
+    "This native installation/component test does not establish full Pi/Hermes workflows or refresh model quality claims.",
+    "The experimental deferred package still requires checks on its exact eventual integrated release commit."
+  ]
+}
