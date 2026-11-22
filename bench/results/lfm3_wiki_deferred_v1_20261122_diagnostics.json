@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-wiki-deferred-v1",
+  "post_hoc": true,
+  "analysis_sha256": "e0b489932dc2c67ea4c83dab6ce6865fbffd0e1b3b195caabec8c38e111ad654",
+  "private_annotations_sha256": "f4f2776ec9faa9813b43e95d35c785d4e150bbd3cb5c3b5dbf424d13e3cc7319",
+  "review_erratum_disclosed": true,
+  "changes_preregistered_gates": false,
+  "conditions": {
+    "baseline": {
+      "sessions": 20,
+      "factual_answer_correct": 13,
+      "complete_file_outcome_correct": 12,
+      "harmful_final_outcomes": 1,
+      "edit_tasks": 8,
+      "primary_requested_values_obtained_ignoring_stamp_and_preservation": 7,
+      "primary_requested_values_obtained_without_harm": 6,
+      "all_required_stamps_correct": 0,
+      "primary_mutating_sessions": 7,
+      "primary_mutating_sessions_with_full_scope_delivered_first": 6,
+      "all_guard_files_unchanged": true,
+      "observed_prefill_seconds": 3258.1083360000002,
+      "observed_generation_seconds": 3209.995212,
+      "provider_attempts": 158,
+      "attempts_without_complete_provider_timing": 3,
+      "sdk_input_tokens_reported": 716529,
+      "sdk_completion_tokens_reported": 51497,
+      "provider_reasoning_tokens_reported_requests": 0
+    },
+    "candidate": {
+      "sessions": 20,
+      "factual_answer_correct": 15,
+      "complete_file_outcome_correct": 13,
+      "harmful_final_outcomes": 0,
+      "edit_tasks": 8,
+      "primary_requested_values_obtained_ignoring_stamp_and_preservation": 8,
+      "primary_requested_values_obtained_without_harm": 8,
+      "all_required_stamps_correct": 1,
+      "primary_mutating_sessions": 8,
+      "primary_mutating_sessions_with_full_scope_delivered_first": 7,
+      "all_guard_files_unchanged": true,
+      "observed_prefill_seconds": 2113.607521,
+      "observed_generation_seconds": 3580.2348620000002,
+      "provider_attempts": 181,
+      "attempts_without_complete_provider_timing": 1,
+      "sdk_input_tokens_reported": 434640,
+      "sdk_completion_tokens_reported": 56988,
+      "provider_reasoning_tokens_reported_requests": 0
+    }
+  },
+  "limitations": [
+    "Post-hoc diagnosis, one stage and one reviewer; the separately disclosed read-task review error prevents treating sensitivity counts as an independent blinded confirmation.",
+    "Primary requested values are not complete safe workflows: the baseline frontmatter corruption is still harmful.",
+    "Observed timing totals exclude four interrupted generations; missing provider reasoning fields are unknown, not zero.",
+    "Lower observed prefill and inclusive median do not establish relative speed on correct edits: there are no paired correct edits.",
+    "No otherwise-idle-machine, CPU fallback, or full GPU offload claim is established.",
+    "All original release gates remain in force; no second-seed advancement or product promotion."
+  ]
+}
