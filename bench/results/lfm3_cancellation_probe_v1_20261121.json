@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-cancellation-probe-v1",
+  "recorded_at": "2026-11-22T02:41:10.631195+00:00",
+  "status": "stopped_at_phase_guard",
+  "planned_cases": 2,
+  "attempted_cases": 1,
+  "remaining_cases_not_collected": 1,
+  "reason": "Runtime delivered HTTP headers before the 200 ms abort. The strict before-headers phase guard refused qualification; no case was retried.",
+  "source_runtime_identity_unchanged": true,
+  "sdk_abort_propagated": true,
+  "streamed_bytes_before_abort": 0,
+  "sdk_elapsed_s": 0.37,
+  "abort_to_cleanup_end_s": 9.371116458000001,
+  "cleanup": {
+    "idle": true,
+    "elapsed_s": 9.351959334000002,
+    "observations": 18
+  },
+  "manifest_sha256": "cda6611924dffc9a7b4bfe383dad445c26a9c57ad3d90b505bcbef6460631a11",
+  "trace_population_sha256": "db54f90615dc526124805ada7612f02f45be8d5d19f55892d6dde8f83a77881f",
+  "efficacy_measurement": false,
+  "release_qualified": false,
+  "interpretation": "A single public attempt demonstrated a nontrivial server cancellation tail but did not qualify the planned phase or establish its worst-case bound. Prepare a fresh prospective pre-delta diagnostic; preserve this attempt and the closed context-v2 population."
+}

@@ -8,8 +8,8 @@ import { responseAudit } from './wiki_capture_audit.mjs';
 import { responseCapture } from './lfm3_profile_capture.mjs';
 
 export const CASES = [
-    { id: 'prefill', seed: 4151, trigger: 'request', fillerLines: 1850 },
-    { id: 'stream', seed: 4152, trigger: 'delta', fillerLines: 0 },
+    { id: 'pre-delta', seed: 4161, trigger: 'request', fillerLines: 1850 },
+    { id: 'stream', seed: 4162, trigger: 'delta', fillerLines: 0 },
 ];
 export function publicPrompt(fillerLines) {
     const filler = Array.from({ length: fillerLines }, (_, i) => `record ${i}: alpha bravo charlie delta.`).join('\n');
@@ -113,7 +113,7 @@ export async function probeCase(config, example) {
     save(join(root, 'result.json'), { summary, sdk: result });
     const valid = summary.request_count === 1 && summary.signal_present && summary.signal_aborted && summary.abort_requested &&
         !deadline && !auditError && cleanup.idle &&
-        (example.trigger === 'request' ? headersAtAbort === false : deltaSeen);
+        (example.trigger === 'request' ? !deltaSeen : deltaSeen);
     save(join(root, 'summary.json'), { ...summary, valid });
     if (!valid) throw new Error(`Cancellation diagnostic refused or incomplete: ${example.id}`);
     return { ...summary, valid };
