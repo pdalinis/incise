@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "scope": "Versioned human review-packet context; no model generation or product behavior change.",
+  "benchmark_impact": "replay or regrade only",
+  "reason": "Avoid losing the original task category and requirements between factual and policy review.",
+  "new_helper_sha256": "cf8b8a6b18600ad2bfbba7e73311c6eb172915abeacc29e0bad6efe9ef9591df",
+  "new_tests_sha256": "165a963a1d466d2eaf12fb0b3d3781b7ef12184156c7efe880c33bd652db44f9",
+  "historical_helper_sha256": "66d4d9eabc76e1b298a005ccf5b0559a103da9d42fff30791f62e6c591a88716",
+  "historical_helper_matches_closed_study_commitment": true,
+  "historical_pools_and_seals_untouched": true,
+  "tests_passed": 15,
+  "legacy_tests": 7,
+  "new_version_tests": 8,
+  "checks": [
+    "Every new policy packet repeats the exact factual-packet prompt, category and rubric.",
+    "All factual flags remain sealed before policy packets exist; all policy flags remain required before export.",
+    "No labels, elapsed fields or extra result metadata are added to policy packets.",
+    "Exact tool calls, results, source line endings and original final file bytes are preserved.",
+    "Empty/aborted responses, unauthorized file changes, unknown IDs, inferred flags and changed seals remain refused."
+  ],
+  "limitations": [
+    "This reduces context-loss risk; it does not mechanically prove that a human policy judgment is correct.",
+    "No historical judgment is silently repaired or replaced; the deferred-v1 erratum remains separate.",
+    "The prospective full reasoning comparison still requires collector/analyzer implementation and full CPU preflight before model inference."
+  ]
+}
