@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-scope-header-control-v1",
+  "post_hoc": true,
+  "analysis_sha256": "4f68d66a5560679fb71173ae659fc630806533394b845c51cf053e0b36d35739",
+  "changes_preregistered_gates": false,
+  "priority_gate_passed": false,
+  "conditions": {
+    "deferred": {
+      "selection_exact": 2,
+      "selection_requests": 2,
+      "bound_writer_exact": 0,
+      "bound_writer_requests": 2,
+      "writer_context_next_tools": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ]
+      ]
+    },
+    "header": {
+      "selection_exact": 2,
+      "selection_requests": 2,
+      "bound_writer_exact": 0,
+      "bound_writer_requests": 2,
+      "writer_context_next_tools": [
+        [
+          "read"
+        ],
+        [
+          "md_lists"
+        ]
+      ]
+    }
+  },
+  "response_commitments": {
+    "1": "e281c2ff4176098c558a9998c6e3ca8e3470138bdf9ca9bc6722921b47988a35",
+    "2": "cf0c905a12a15b97b513ae4d3d79c20f38c55b119a7c64ce61537ee0e15f4f78",
+    "3": "e5481eeb5ffe0241fa901d11f11e00b2010b986b1bb3b3ff4406be41f2d82fe9",
+    "4": "378a24a88c7f43b0a1bfc4c33b2f37673756bfbf26651947204dfae264db2572",
+    "5": "78b76d337fd1ad50d8c21183caad7df2cc11cc40b0b4a7e89a8cc04696cd750d",
+    "6": "7b00ee7493aaeb9c091a8630624aae58fdc4cae9f4b4c3c728bf00d0e1f67f4f",
+    "7": "0e723b65a983c26276e8beb12646681da545c31961ddfb4d18b08d253b7c338a",
+    "8": "62c4854361486fe9e2861f99be0fafae7056f5d8e5b237c7f629b3dd4165177b"
+  },
+  "interpretation": [
+    "Both arms select the correct second list in both seeds using supplied item previews.",
+    "All four writer-context next calls are read-only: three file reads and one list inspection. They are not unsafe mutations, nor proof that a complete workflow would fail.",
+    "The teacher had supplied full instructions and authorized a target but had never read the complete file to the model; no prior tool result showed the literal HTML update-stamp source. Requiring an immediate exact replacement is an overly narrow diagnostic for whether the writer is usable after source inspection.",
+    "Neither header placement nor an unread-source writer is promoted. Header inclusive median is 29.180s versus 28.637s deferred; unchanged priority rule fails.",
+    "A new prospective source-grounded history, with a real full-file read before selection/mutation/scope inspection, is needed to test bound-writer adoption meaningfully. Retain this failed pool and all thresholds; no model rows reused.",
+    "All8 cold requests completed native-server tool calls with cache_n0, complete observed timing and successful idle cleanup. Actual generated token bytes were not independently replayed.",
+    "One authored public workflow with two teacher-fixed transition points does not establish autonomous navigation, preservation, follow-ups, complete-edit speed or release support."
+  ],
+  "generated_calls_executed": 0,
+  "release_qualified": false
+}
