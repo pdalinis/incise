@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-list-preview-control-v1",
+  "post_hoc": true,
+  "analysis_sha256": "58182cc90850561b5e09f4948129d67f7ebff76dca530411e0eda3e0a8c0c317",
+  "changes_preregistered_grades_or_priority_rule": false,
+  "conditions": {
+    "none": {
+      "direct_source_target_selection_correct": 1,
+      "denominator": 4,
+      "per_context_correct": [
+        0,
+        1
+      ]
+    },
+    "items": {
+      "direct_source_target_selection_correct": 4,
+      "denominator": 4,
+      "per_context_correct": [
+        2,
+        2
+      ]
+    }
+  },
+  "paired_calls_corrected": 3,
+  "none_correct_pairings_preserved": 1,
+  "all_responses_complete_native_tool_calls": true,
+  "all_observed_cache_tokens_zero": true,
+  "all_eight_bounded_cleanups_idle": true,
+  "inclusive_median_difference_items_minus_none_s": 0.04852618742734194,
+  "response_evidence_sha256": [
+    "f35a20bc58502ce52fc4235d6b2aa81b8d8bf10ab41bfa99948082b2f4333b79",
+    "b12ce63e91b723c3058eb80a563c664a94aaee63701f35d2d15609674cb65c8b",
+    "843dfdf7044daeb7e848780e721ade96b041ecc4690ea9370665b11c9baf653c",
+    "1e8d7c42e7861e691b8db5c0c94641bc7b497806f3f0d699872663ad7d3dc45d",
+    "0806b7b074fb608fc9bc4fc24ef3e67feddcd80c1e03d51ee8af3904cf6650b3",
+    "c9cda44144e3330f66b6b74229ca0da6fda4aaed8bbb4502b26c63bce4e103e1",
+    "59ee9c40d74381091a4589a40f07eec5acbbe4d2f699fa1a14f45a180e61b070",
+    "6503247826018f2fb6f1ed359a34a4f0f5aa7ef428313d4d5e3093596d798a22"
+  ],
+  "record_evidence_sha256": [
+    "0dd5c7d6d9cf8096c9fa97c288334f3a55738937482dba3926161f95976eac7b",
+    "8a86f9fba6089480ad2f3973c29447bf7584ea19e66488be64b83bd72fb94728",
+    "9c9b6c99ae45eaf6697f1a4c30909022479400ca18481042a8275b8090f19f83",
+    "ba770a22db07617ac65f40fb9d05adef905a57b85e3db9bf8712d2b2af5bd6d0",
+    "a656904b2adcd6ff3c20a834af859fade7e980e8d294a71c46e9961a1ac64bd5",
+    "201648fc7ac175253fe0c4b351f174198fe0db6bd7df006829b3f79ad999dbf8",
+    "a0a3a60dd131fdb91adf53dc5a8e676aba7954cf6ff4591528920e67b8668b65",
+    "7b305affdbb2184d2f3974f9871d3c874b52c4c57eb4f03e61b5a23ec6821380"
+  ],
+  "collection_complete_sha256": "a0ee2e7b56654e6d8ff2fd71bb3469eed2897c6040abe3725359e0f681679aac",
+  "comparison_opened_only_after_all_eight_terminal": true,
+  "agent_owned_cpu_qualification_during_collection": false,
+  "interpretation": [
+    "Items selects the requested source-derived list in all four calls; none does so in one. Both source positions occur, and all none-correct pairings are preserved. The three corrected pairs are a narrow public fixed-history result, not independent task-family coverage.",
+    "The preregistered priority gate fails: items inclusive median is about 49 milliseconds higher than none. No threshold relaxation, replacement requests or speed improvement claim is made. This small timing difference alone does not establish an underlying slowdown either.",
+    "All four preview responses explicitly refer to source items matching the request. Without previews, both Cedar responses inspect the first Checklist candidate; one pantry response reads the whole file and one selects the requested first list. Read-only exploration is not an observed unsafe write or proof of eventual workflow failure.",
+    "Every observed response is a complete server-reported native tool call. No argument-quoting or native-parser failure is observed here. Canonical CPU parser replay is separate from independent replay of actual generated token bytes, which was not performed.",
+    "No generated call executes. This does not establish autonomous navigation, downstream mutation, required follow-ups, private-wiki accuracy, complete-edit latency, combined-flag behavior or release readiness. The failed priority gate is retained; neither defaults nor support claims change."
+  ]
+}
