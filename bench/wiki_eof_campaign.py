@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import time
 from typing import Callable
+import urllib.request
 
 import wiki_campaign as shared
 import wiki_pilot as intake
@@ -32,6 +33,9 @@ class Study:
     compare_requests: Callable | None = None
     extend_parser: Callable | None = None
     replay: Callable | None = None
+    slot_cleanup_seconds: int = 10
+    record_slot_cleanup: bool = False
+    source_guard: Callable | None = None
 
 
 EOF_STUDY = Study(CONDITIONS, SEEDS, PLAN)
@@ -84,6 +88,8 @@ def prepare(args):
 
 def cpu(args, study=EOF_STUDY):
     _, pack = intake.load_prepared(args.work)
+    if study.source_guard:
+        study.source_guard(args.work)
     scripts = shared.load(args.work / 'ideal-calls.json')
     directory = args.work / args.name
     directory.mkdir(mode=0o700)
@@ -108,6 +114,8 @@ def cpu(args, study=EOF_STUDY):
             compare_first_requests(a.read_bytes(), b.read_bytes(), study)
         if sources(study) != frozen_sources:
             raise RuntimeError('Sources changed during the CPU ceiling')
+        if study.source_guard:
+            study.source_guard(args.work)
         shared.new_json(directory / 'manifest.json', {'schema_version': 1, 'completed_at': shared.now(),
             'source_hashes': frozen_sources, 'rows': rows, 'sessions': 40, 'all_exact_documents': True,
             'binary_sha256': shared.sha(args.binary), 'package_files': shared.package_files(args.package),
@@ -119,6 +127,8 @@ def cpu(args, study=EOF_STUDY):
 def freeze(args, study=EOF_STUDY):
     _, pack = intake.load_prepared(args.work)
     intake.verify_source(args.work)
+    if study.source_guard:
+        study.source_guard(args.work)
     directory = args.work / args.name
     cpu_result = shared.load(directory / 'manifest.json')
     if cpu_result['source_hashes'] != sources(study) or cpu_result['sessions'] != 40 or not cpu_result['all_exact_documents']:
@@ -155,7 +165,9 @@ def freeze(args, study=EOF_STUDY):
         'condition_packages': condition_packages(args), 'capture_audit': getattr(args, 'capture_audit', None),
         'conditions': study.conditions, 'cache_policy': args.cache_policy, 'sampling': shared.SAMPLING,
         'seeds': study.seeds, 'sessions_per_stage': 40, 'max_turns': 24, 'deadline_seconds': 600,
-        'slot_cleanup_seconds': 10, 'date': pack['stamp_date'], 'node_version': subprocess.check_output(['node', '--version'], text=True).strip()}
+        'slot_cleanup_seconds': study.slot_cleanup_seconds, 'date': pack['stamp_date'], 'node_version': subprocess.check_output(['node', '--version'], text=True).strip()}
+    if study.record_slot_cleanup:
+        manifest['slot_cleanup_accounting'] = 'separate-ledger-v1'
     shared.new_json(args.work / 'campaign-manifest.json', manifest)
     print(json.dumps({'frozen': True, 'cpu_sessions': 40, 'parser_cases': len(parsed),
                       'manifest_commitment': shared.sha(args.work / 'campaign-manifest.json'), 'model_inference': False}))
@@ -164,12 +176,17 @@ def freeze(args, study=EOF_STUDY):
 def verify(args, manifest, study=EOF_STUDY):
     intake.load_prepared(args.work)
     intake.verify_source(args.work)
+    if study.source_guard:
+        study.source_guard(args.work)
     if manifest['intake_commitment'] != intake.commitment(args.work):
         raise RuntimeError('The frozen intake commitment changed')
     if manifest['source_hashes'] != sources(study) or manifest['plan_sha256'] != shared.sha(study.plan):
         raise RuntimeError('Frozen code or plan changed')
     if manifest['conditions'] != args.conditions or manifest['cache_policy'] != args.cache_policy:
         raise RuntimeError('Study conditions or cache policy changed')
+    if (manifest.get('slot_cleanup_seconds') != study.slot_cleanup_seconds or
+            manifest.get('slot_cleanup_accounting') != ('separate-ledger-v1' if study.record_slot_cleanup else None)):
+        raise RuntimeError('Frozen slot cleanup or accounting policy changed')
     if manifest.get('condition_packages', {}) != condition_packages(args) or manifest.get('capture_audit') != getattr(args, 'capture_audit', None):
         raise RuntimeError('Condition package or capture audit policy changed')
     if shared.get_json('/props') != shared.load(args.work / 'server-props.json'):
@@ -195,17 +212,48 @@ def verify(args, manifest, study=EOF_STUDY):
         raise RuntimeError('Commit the measured code and plan before inference')
 
 
-def wait_idle(seconds=10):
+def read_slots(timeout):
+    with urllib.request.urlopen('http://127.0.0.1:8082/slots', timeout=timeout) as response:
+        return json.load(response)
+
+
+def wait_idle(seconds=10, *, request_timeout=None):
     deadline = time.monotonic() + seconds
     while True:
-        slots = shared.get_json('/slots')
+        if request_timeout is None:
+            slots = shared.get_json('/slots')
+        else:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError('Exclusive slot unavailable after bounded cleanup; stop without retry')
+            slots = read_slots(min(request_timeout, remaining))
         if len(slots) != 1:
             raise RuntimeError('Dedicated single-slot runtime changed')
         if not slots[0]['is_processing']:
             return
-        if time.monotonic() >= deadline:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
             raise RuntimeError('Exclusive slot unavailable after bounded cleanup; stop without retry')
-        time.sleep(.1)
+        time.sleep(.1 if request_timeout is None else min(.1, remaining))
+
+
+def accounted_cleanup(destination, row, attempt_started, seconds):
+    """Retain cleanup failure and wall cost without rewriting the session row."""
+    started = time.monotonic()
+    record = {key: row[key] for key in ('task_id', 'condition')}
+    record['idle'] = False
+    try:
+        wait_idle(seconds, request_timeout=5)
+        record['idle'] = True
+    except BaseException as error:
+        record['error'] = str(error)
+        raise
+    finally:
+        ended = time.monotonic()
+        record.update(slot_cleanup_elapsed_s=ended - started,
+                      attempt_elapsed_including_cleanup_s=ended - attempt_started)
+        with (destination / 'slot-cleanup.jsonl').open('a') as handle:
+            handle.write(json.dumps(record) + '\n'); handle.flush(); os.fsync(handle.fileno())
 
 
 def collect(args, study=EOF_STUDY):
@@ -230,13 +278,19 @@ def collect(args, study=EOF_STUDY):
                     shared.progress(args.work, phase='live', seed=args.seed, completed=len(rows), total=40, task_id=task['id'])
                     trace = destination / 'traces' / task['id'] / condition
                     capsule = Path(manifest['cpu_directory']) / 'traces' / task['id'] / condition / 'request-0001.json'
+                    attempt_started = time.monotonic() if study.record_slot_cleanup else None
                     row, _ = shared.invoke(args, task, condition, trace, args.seed, False, capsule=capsule)
+                    if study.source_guard:
+                        study.source_guard(args.work)
                     rows.append(row)
                     with (destination / 'sessions.jsonl').open('a') as handle:
                         handle.write(json.dumps(row) + '\n'); handle.flush(); os.fsync(handle.fileno())
                     # Deadline/cap remains an outcome. Wait only for the server
                     # cancellation tail; no request or inference is retried.
-                    wait_idle(manifest['slot_cleanup_seconds'])
+                    if study.record_slot_cleanup:
+                        accounted_cleanup(destination, row, attempt_started, manifest['slot_cleanup_seconds'])
+                    else:
+                        wait_idle(manifest['slot_cleanup_seconds'])
                     print(json.dumps({'completed': len(rows), 'total': 40, 'seed': args.seed}), flush=True)
             (study.replay or shared.replay_stage)(args, destination, rows)
             shared.progress(args.work, phase='awaiting_blinded_review', seed=args.seed, completed=40, total=40)
