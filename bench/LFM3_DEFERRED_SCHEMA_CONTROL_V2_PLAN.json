@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-deferred-schema-cache-control-v2",
+  "benchmark_impact": "targeted live runtime remeasurement; research only, product unchanged",
+  "motivation": "V1's 163-token initial prompts never reused cache, including unchanged menus. Retain that failed gate unchanged. Test a representative actual-SDK public history with an explicit positive unchanged-menu cache requirement.",
+  "hypothesis": "Append-only deferred declarations retain more reusable context than changing the system tool list at focus activation and consumption.",
+  "source": "Original requests 4, 5, 6 and 7 from public-005/focus in the completed forty-session instruction-context public CPU ceiling. Require its manifest commitment to match bench/results/lfm3_focus_instruction_context_v1_20261121.json, all forty exact document outcomes, model_inference=false and the selected row's first-request commitment. The captured public prompts/instructions/tool results remain intact. These are teacher-history contexts, not new model-completed workflows.",
+  "conditions": ["control", "deferred"],
+  "blocks": [
+    {"seed": 2319, "order": ["control", "deferred"]},
+    {"seed": 2320, "order": ["deferred", "control"]}
+  ],
+  "planned_requests": 16,
+  "contexts_per_episode": 4,
+  "cache_policy": "Cold first context in each episode (original request 4), cache_prompt=true for the remaining three. No cross-episode reuse. Context 2 has unchanged schemas; context 3 activates list tools and context 4 consumes focus.",
+  "treatment": "Use the unchanged lfm3_deferred_schema.DeferredSchemaHistory prototype. Preserve original initial tools and all original message content. Move dynamic definitions to appended tool responses with function.defer_loading=true; append a retirement notice when focus is consumed. Keep previously transformed history byte-identical.",
+  "runtime": "Original LFM3-1.7B Q8_0 SHA256 8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6, pinned b11960, real context 32768, one dedicated loopback 8082 slot. Keep the user's 8081 server untouched.",
+  "sampling": "temperature=.6, top_p=.95, top_k=0, min_p=0, repeat_penalty=1, presence_penalty=0, reasoning on and preserved, parallel_tool_calls=false; retain model and all other captured fields except seed/max_tokens/stream/stream_options/cache_prompt.",
+  "response_cap_tokens": 128,
+  "stream": false,
+  "request_timeout_seconds": 120,
+  "cleanup_timeout_seconds": 60,
+  "primary_endpoint": "Within each seed, sum observed prompt_ms for transition contexts 3 and 4. Retain all attempts and unknown/partial costs; never impute zero.",
+  "decision_rule": "Qualify only for a subsequent actual-Pi integration prototype if all sixteen responses/timings are retained and verified, all four first contexts are cold, all four unchanged-menu context-2 requests reuse positive cache, deferred contexts 3 and 4 each reuse positive cache in both seeds, and deferred transition prompt_ms sums are lower than control in each seed. A failed positive-cache check makes transition interpretation inconclusive, with the fixed overall gate still failed. No accuracy/release claim follows.",
+  "preflight": "Before inference freeze source manifest and four payload commitments, model bytes, server properties, plan, prototype and driver; pass synthetic accounting/payload/decision tests and eight native CPU template renders. Require equal initial prompts, equal control/treatment headers before transition, stable deferred header, changing control header and schema definitions retained in appended history. Commit plan, driver and public manifest commitment first.",
+  "stop": "No comparative outcomes or generated text inspection before all sixteen attempts complete. Stop without inference retry/reset on occupied slot, source/runtime/checkpoint/payload drift, HTTP/capture/timing error, request budget or failed bounded cleanup. Preserve attempted request, partial bytes and stop reason. Use a new work directory and retain all earlier pools unchanged.",
+  "limitations": [
+    "One public scripted task and short bounded model continuations; no emitted call executes and no workflow or parser pass is measured.",
+    "Cold-start history already contains teacher messages; this is context replay rather than a fresh agent session.",
+    "Actual Pi pending-choice masking, standard escape, lifecycle, compaction, source guards and stale-call behavior remain outside the prototype and must qualify before composition-wide efficacy measurement.",
+    "Rendering feasibility and prompt caching are separate endpoints. A positive result cannot refresh any existing quality/safety/latency or release gate."
+  ],
+  "work_prefix": "/private/tmp/incise-lfm3-deferred-schema-control-v2-20261121",
+  "public_artifact_prefix": "bench/results/lfm3_deferred_schema_control_v2_20261121"
+}
