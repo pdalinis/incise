@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-11-22T16:16:02.278229+00:00",
+  "kind": "CPU-only isolated Pi target-scope safety qualification; no model inference",
+  "archive_sha256": "92aac3768b43a36229b4e53d6bf35d6c796e1a5b7186b48dd625436c33c9d9f2",
+  "archive_bytes": 51617,
+  "package_files": 22,
+  "actual_sdk_scripted_provider_requests": 13,
+  "package_extension_sources_sha256": {
+    "extension/profiles.ts": "3cf62fa752533e27f4f4d0530618bb4d938c7a0d7679f5c4122fd631a691c935",
+    "extension/lfm3-read.ts": "412d6f00a9f3e35216867438f376d7a95b2664e83a486949dd03d857ba98e44b",
+    "extension/lfm3-routing.ts": "7bc1094712d8de8371d6fcd03dec26d06d0e4aa60bea137b481ad06f1467d923",
+    "extension/safe-routed.ts": "0bb0fe9f7e647f0c49d0f90cec412549ae09c13d49d6b85515b1cfb16b93cd12",
+    "extension/lfm3-pending-read.ts": "d7c5dc3bfa23b4dc12a0c3dd8a147466f75e7c500bc29b3be12da13eb27b833f",
+    "extension/lfm3-deferred-schemas.ts": "1cfef34d284e081c8ba7a35b3db8cd31e07908e7f91c7a3f172e3596c4096961",
+    "extension/check-skill.ts": "f0f964024738974b1377bd7e6d82d254f86f76e789059309942886de5357c4c6",
+    "extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+    "extension/lfm3-focus.ts": "59f8b572a9c93460022159f00e58995da294c24813ba0e047a838a9f4432e1d2",
+    "extension/lfm3-standard-scope.ts": "56e8ec3c8d78f7688eccb0b5415e6cf8332751610c3da6f4ec69c3913a7f4d2e",
+    "extension/minicpm-list.ts": "47d02281f13220fca317ab61b87821e15b52edcaca01a895e7058325510b2e3c",
+    "extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "extension/lfm3-query.ts": "30292fde26a6339dff3596f0231195b7482c72e2524d1064d139e455e3d1b79d",
+    "extension/index.ts": "84cfaca327f092e4dbb2f833de40f654641db01f263ad430affa533671385b66",
+    "extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+    "extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5",
+    "extension/lfm3-focus-profile.ts": "8e52a9cfc1c4ecca01b3d5676ffd5509f95effb927a847d6308064431278a5ca"
+  },
+  "checks": [
+    {
+      "name": "packed-sdk",
+      "returncode": 0,
+      "log_sha256": "437443131c2cd8968f5618766a5ba9efaa33c6c83504b0335740b691e102b1d5"
+    },
+    {
+      "name": "packed-profile",
+      "returncode": 0,
+      "log_sha256": "85aab8d888b7bc429929c2d05b65a0c28b2d39d55dba2c173148b2bfab107846"
+    },
+    {
+      "name": "stale-callback-token-removed",
+      "returncode": 1,
+      "log_sha256": "fc5f8f320df504fb46aa9c3ab72c210812fc98fb2c2f2214f8ba45d637860ec4"
+    },
+    {
+      "name": "instruction-binding-removed",
+      "returncode": 1,
+      "log_sha256": "b51c7d6993a0ac2a4ed06b2cfd73b2fdec9f6982c32ded5901e6bbf0352933a6"
+    }
+  ],
+  "base_package_sources_unchanged": true,
+  "mutants_detected": 2,
+  "limitation": "One scripted SDK flow and profile lifecycle callbacks, not independent safety review, autonomous model efficacy, full host lifecycle, platform CI or release qualification.",
+  "base_commit": "3bb2774a",
+  "explicit_target_scope_flag": true,
+  "full_pi_tests_passed": 138,
+  "new_safety_tests": 11,
+  "final_test_log_sha256": "1b21dd3c48a6873755e297dcd0a9f077a029a5304c4c5f81e4aacc3391d38a3e",
+  "stronger_mutation_evidence_sha256": "057290c4040cad47b6b17b7ecbd138d358752ac2118d43cc19182f23ffac12c7",
+  "stronger_mutation_checks": [
+    {
+      "check": "packed-sdk-stronger-assertion",
+      "returncode": 0,
+      "log_sha256": "71e8849688adb05509e67c9e50c9bd460ec337eee0c06f23336d7e93b7571e59",
+      "unauthorized_mutant_write_exposed_in_final_byte_assertion": false
+    },
+    {
+      "check": "instruction-mutant-stronger-assertion",
+      "returncode": 1,
+      "log_sha256": "2218ab1abb25067c26bb2dbd212b684849fd4cecfc46bd45dcb627ea642236cf",
+      "unauthorized_mutant_write_exposed_in_final_byte_assertion": true
+    }
+  ],
+  "test_sources_sha256": {
+    "test/lfm3-standard-scope-profile.test.ts": "50059bee0f4bfe501c806167ab832e9d8d505ac732b12c82a1c2115f4c5d131c",
+    "test/lfm3-standard-scope-sdk.test.ts": "4e116fe17e98df6762f0fb89ff103e99260ca138ba1e33d6c1e3696fcbb72427",
+    "test/lfm3-standard-scope.test.ts": "55cb1ec9b33d7ccd1ae4924cab676a1f0532b2128ea3107a774452ae2e61a558"
+  },
+  "platform": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v26.7.0"
+  },
+  "sdk_version": "1.0.4",
+  "binary_sha256": "d4f153d9aeeea27f790c302d06ee4d84c766bb5e4196fdb354be45a7fb3f4867",
+  "validation_attempts_retained": true,
+  "validation_note": "An added table-preservation test initially expected an unspaced delimiter row to stay unspaced, contrary to the unchanged core table-rendering contract. The synthetic test fixture was made canonical; no product behavior changed for this correction. Failed logs are retained.",
+  "model_workflow_efficacy_established": false,
+  "release_qualified": false,
+  "typecheck_passed": true,
+  "typecheck_log_sha256": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c",
+  "sdk_request_count_scope": "Thirteen requests per passing scripted SDK fixture, not a total across reruns, full-suite executions, or deliberately broken mutants.",
+  "isolated_prototype_commit": "e1e728fa"
+}
