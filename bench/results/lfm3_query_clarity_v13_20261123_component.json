@@ -1,0 +1,79 @@
+{
+  "schema_version": 13,
+  "study": "lfm3-query-clarity-v13",
+  "status": "Deterministic source qualification only. No V13 model inference, archive proof or release claim.",
+  "base": "5c8cdb50 closed V12",
+  "design": "bench/LFM3_QUERY_CLARITY_V13_DESIGN.json",
+  "selection": "INCISE_LFM3_QUERY_CLARITY=1 plus full trusted V12 required-read configuration, or RequiredReadProfileOptions.queryClarity=true. Without new selection, V12 and other default profile presentation stays unchanged.",
+  "implementation": "Hide completed mandatory-reader capability only under trusted optional-initial receipt configuration plus exact expected menus/current composite context/full delivery/history. Fresh invalidated epochs restore it. Wrap bound list/table/frontmatter query successes as query_only/read_only=true/edited=false with every original field retained under result; no confirmed edit or retarget/consumption. Core/CLI unchanged.",
+  "source_sha256": {
+    "plugins/pi/extension/index.ts": "610e9c4a6e5cdcd2068361ba750bcbffcd5ab060148a5cf2bca0934d692fe747",
+    "plugins/pi/extension/lfm3-native-receipts.ts": "b8abdd614dcdbba2ba8fcdaeab05a0cf4a90e7c686841d0cfc95e661d63db014",
+    "plugins/pi/extension/lfm3-semantic-profile.ts": "1573f7620fecf8a7dd2213f60c0722c74a2e6401abc614078a61d8e399843b29",
+    "plugins/pi/test/lfm3-native-receipts.test.ts": "0c72666dda4e63043b841bdcb04d770ee3687c5adfc8579314dcc3b7241b1177",
+    "plugins/pi/test/lfm3-query-clarity.test.ts": "9db03a266dd2d8f7a771daf1653e8b64bcc3d05ce24a007c2231148098a9e98a",
+    "plugins/pi/test/lfm3-query-clarity-sdk.test.ts": "e6250bda95a20007e0357479ff902ea2206c6c68eb9230faa8d01597dc61d076",
+    "plugins/pi/test/lfm3-query-clarity-abort-sdk.test.ts": "8e08b6b675cc805bcb2cb32c5c93ad7d5085db457628cbc3d3df6199cc183192",
+    "bench/query_clarity_faults_v13.py": "344582649d5b277fb65cb531ab4bd7385125c2111d92039d6c6442e0cff05f78",
+    "bench/verify_query_clarity_sdk_v13.py": "4dbc69cd2fd5c09d6a0b857f4c0a2e2eda98aaf5287619a6b3996fee3a493f84",
+    "bench/verify_query_clarity_http_v13.py": "288fa5567bf7127b9e50acb27ba0cb18ae9fc034f6b6c4cd666e3a5efc16e5a1",
+    "bench/verify_query_clarity_native_v13.py": "e212da9b899384e7b7d7b32512ce40305277708fbcb0c5bc6cddf52120a2c0c9",
+    "bench/LFM3_QUERY_CLARITY_V13_DESIGN.json": "c86216122f97b51c8e40edf94ea06e9c53af41c472a6452382b2b41d418b3aa4"
+  },
+  "evidence_sha256": {
+    "/private/tmp/incise-query-clarity-v13-all-v1.log": "27779e8b07614829237e084c9ec3abd665863acfb9020c553d1917973aa1c20e",
+    "/private/tmp/incise-query-clarity-v13-typecheck-v3.log": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c",
+    "/private/tmp/incise-query-clarity-v13-pack-v1.log": "1858f896ca3ccecf810b162a52016f4532aa30c8da31cf5e19d00cd2d42b3d21",
+    "/private/tmp/incise-query-clarity-v13-faults-v1/summary.json": "bb3283fbab3a14e73dffbc766402bf3a43829892c2d8fd5f60b1b943165da749",
+    "/private/tmp/incise-query-clarity-v13-sdk-independent-v1/independent-verification-v13.json": "f07ac4235f42df755a2ee1a25c19d28d172d9a8cfabb3ddb4d31a110324b9e0b",
+    "/private/tmp/incise-query-clarity-v13-http-independent-v1/independent-http-verification-v13.json": "4a34fd7381a5aa2fb73ba60d7404a698ebfb66889e943cd5f7c53c8373491203",
+    "/private/tmp/incise-query-clarity-v13-native-v1/independent-native-verification-v13.json": "4cdc23be5de75723f8134bb842bc36b255892e79ec7faa1bba3ff095d80d5dc3"
+  },
+  "tests": {
+    "Pi": 530,
+    "prior_checks_retained": 498,
+    "new_native_receipt": 2,
+    "new_profile": 6,
+    "new_actual_SDK_scenarios": 7,
+    "actual_SDK_scripted_requests": 59,
+    "independent_Python_oracle_mutations": 16,
+    "query_only_results": 5,
+    "actual_HTTP_sessions": 17,
+    "actual_HTTP_requests": 38,
+    "unissued_SDK_aborts": 16,
+    "copied_faults_caught": 22,
+    "typecheck": "pass",
+    "pack_files": 39
+  },
+  "binary_sha256": "5a37a09927a634f94974cf59b772007690aae007b65b19b042511e619a8293fa",
+  "unchanged_scope": "No crates/core/CLI/corpus/default schema or historical pool modifications. Retain exact unchanged Rust/oracle/default-schema evidence under its previous scope; not freshly sampled or release proof. All498previous Pi checks run inside current530.",
+  "retained_failures": "Initial new query fixture asserted named table row instead of original ordered row array; corrected test expectation to independent Python oracle shape. Unitv1 log retained, unitv2/all530 pass. No product data normalization or guards changed to satisfy the fixture.",
+  "native": {
+    "schema_version": 13,
+    "model_generations": 0,
+    "native_expected_cases": 4,
+    "native_executed_cases": 0,
+    "targets": 148,
+    "section_targets": 94,
+    "exact_native_prompt_tokens": 19300,
+    "response_allowance": 8192,
+    "reserve": 4096,
+    "context_window": 32768,
+    "capture_root": "/private/tmp/incise-query-clarity-v13-sdk-v1",
+    "native_probe_sha256": "2c62191242be0b5c4ff6088140434f2c2e2352d5936f6b49b9f44ff3c7516705",
+    "headers_sha256": {
+      "required-read": "7d05b83b9c96276fdb10def2797681e47952785d0b1ee8d6e360d9b690286580",
+      "checkbox": "3f969c3e3a767ec89a1ad7032123782f7944eb1bf825f8121fdeadc9994921a7",
+      "table-cell": "eb41f2e6386d54b7ff3e9bd0d8281aa7e16885cdda7ec05fd63faf53e5a50fe6",
+      "large-source-section": "b79c57894f2d24c839f98638d300514e0a761bced89367eef0f66501ed7cdc50"
+    },
+    "limitation": "Stock b11960 may reject factored target regexes and permit any string at native grammar level. Expected canonical parser successes are not ID confinement or inference evidence. Exact finite IDs remain SDK/host enforced. One exact large source/random alias set is not an arbitrary-document bound."
+  },
+  "next": [
+    "Commit source and qualify exact package through actual SDK/HTTP/native/budget and independent verifiers.",
+    "NEW original-workflow controller/host/protocol/reviewer/plan, both arms mandatory-navigation; held V12 control versus V13 new query clarity. Fix explicit date-follow-up wording prospectively, not by source/task changes.",
+    "Qualify full/bounded/ideal/recovery CPU/capsule/guards, commit fixed fresh seeds before inference. No V12 retry, batch restoration, hidden read credit, task recognizer, endpoint relaxation or support advertising."
+  ],
+  "model_generations": 0,
+  "release_qualified": false
+}
