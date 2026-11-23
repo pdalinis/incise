@@ -1,0 +1,53 @@
+{
+  "schema_version": 4,
+  "study": "lfm3-semantic-acquisition-v4-components",
+  "source_root": "/private/tmp/incise-lfm3-semantic-acquisition-v4-20261122",
+  "parent_commit": "37e34769",
+  "model_generations": 0,
+  "release_qualified": false,
+  "integrated": false,
+  "benchmark_impact": "No current model-facing effect: the pure builder is not called by the host and all23 existing unbound declarations remain JSON-identical. Wiring dynamic source-bound declarations requires composition-wide live remeasurement.",
+  "implemented": "Pure composition of per-kind actions and exact current target-ID string enums. Empty descriptors expose no actions; descriptor validation refuses duplicates/missing or wrong IDs/addresses; all23typed operations and their fields remain available when all kinds are supplied. Fresh copies isolate returned enums/properties from caller data and the original algebra.",
+  "validation": {
+    "unit_tests": 18,
+    "new_component_tests": 10,
+    "typecheck_passed": true,
+    "packaging_passed": true,
+    "packaged_files": 33,
+    "existing_declaration_parity": true
+  },
+  "files": {
+    "plugins/pi/extension/lfm3-semantic-actions.ts": "7ce83e66af77fe347a003487b6dac94d4edc73b09fede4f72194f3c9f1d54e86",
+    "plugins/pi/test/lfm3-semantic-capabilities.test.ts": "98d6a43648553004e24a8fbb1a6e13fd2eab3a648ef1ab730b7d231f71222635",
+    "bench/LFM3_SEMANTIC_ACQUISITION_V4_DESIGN.json": "450df863ca488e4b26994e9bcaabb1e19913126fe68def737950b0cb73c9aa73"
+  },
+  "artifacts": {
+    "unit_tests": {
+      "path": "/private/tmp/incise-semantic-acquisition-v4-components-v3.log",
+      "sha256": "fc08fe6eba36c46faa0261f8aac2a54ec6942b4f1309313c4fa8e3b503296522"
+    },
+    "typecheck": {
+      "path": "/private/tmp/incise-semantic-acquisition-v4-typecheck-v4.log",
+      "sha256": "f7be34247796e832c5bf36ce621f3ec4a9c3df3ccee1f04ada2833fd0957fd6a"
+    },
+    "packaging": {
+      "path": "/private/tmp/incise-semantic-acquisition-v4-pack-v2.log",
+      "sha256": "4b4330cc1db7a86b824607daa4349c05cbe304091d749ac10b92ae2a4fe427a7"
+    },
+    "declaration_parity": {
+      "path": "/private/tmp/incise-semantic-acquisition-v4-declaration-parity-v1.json",
+      "sha256": "2f4ed719181fb027b69b2f2a507ea22209dc59fbbbca7d21c198f119fa836f0c"
+    }
+  },
+  "preparation_failures_retained": [
+    "Initial TypeScript checks rejected direct access through the generic schema properties type; explicit local types added.",
+    "A test-edit replacement typo caused six test failures; corrected with a narrow edit. Failed component/typecheck logs remain beside the named passing logs. No model inference or measured source/archive was changed."
+  ],
+  "pending": [
+    "Actual SDK menu integration and private expected-metadata/enum/issued-callback protection.",
+    "Exact incomplete-scope recovery and normal-error/no-tool_result ordering without rebudgeting only the wire.",
+    "Real SDK request-hook abort proof: SDK catches thrown hook errors, so verify context abort rather than relying on throw.",
+    "Independent operation/oracle/fault/native/SDK/package/full required check and large-source budget qualification before any new model plan.",
+    "Original broader release gates remain open."
+  ]
+}
