@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "audit": "lfm3-semantic-view-v1-operation-coverage",
+  "status": "Inventory plus independently tested, unregistered snapshot/action components. The host authorization layer and model workflow behavior are unimplemented/unmeasured.",
+  "schema_capture": "/private/tmp/incise-semantic-view-measured-schema-v1.json",
+  "schema_capture_sha256": "cb3f5cd6e53931dce13a1f3aff063ce6bf8f58982338288f130f96acc69be825",
+  "binary": "/Users/peter/.local/bin/incise",
+  "binary_sha256": "9a3fee467bf6b4007d49a01026f6ce62dc524c64c878736e9c2d58f403326384",
+  "source_sha256": {
+    "plugins/pi/extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+    "plugins/pi/extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "plugins/pi/extension/lfm3-focus.ts": "2e5513211fa4721d835162f6d432a1908d3885a3a6388d93ab0b76caa1b53a4e",
+    "plugins/pi/extension/lfm3-standard-scope.ts": "d253c6002106e77183c30aa09c733463ba8836478b555f7a5858175e95e1afec",
+    "plugins/pi/extension/lfm3-prose-guard.ts": "c6af48a82417169ff26260cb66cdc951d449f1756008ad691df8cade36e6af94",
+    "REQUIREMENTS.md": "d76501074e2e37ba05f5f39735c7855c11aa2551fed4381be28a03d8c1e7afcd",
+    "CONTRIBUTING.md": "38442e8e4747767799f30e3a371dc4303c316171ea72a8a8133f0d301f925b4d",
+    "bench/FINDINGS.md": "27d57bbed5589cc1bc31be2bbc19a0d15d84006a64806d4dafe93120259297d1"
+  },
+  "published_default_operations": [
+    {
+      "published_tool": "table_edit",
+      "published_action": "add-row",
+      "CLI_operation": "table-add-row",
+      "original_target": "table",
+      "operation_fields_to_preserve": {
+        "values": {
+          "description": "The new row. Either an object keyed by column name, or an array of values in column order. The row's values in column order, one per column, all columns required. For the table Default | Left | Center | Right, the values i, j, k, l are [\"i\", \"j\", \"k\", \"l\"]. Use this when the request lists values in order rather than naming a column for each."
+        },
+        "position": {
+          "type": "string",
+          "description": "Where to insert: \"end\" (default) or \"start\".",
+          "enum": [
+            "end",
+            "start"
+          ]
+        }
+      },
+      "proposed_mapping": "view_table_add",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "table_edit",
+      "published_action": "update-cell",
+      "CLI_operation": "table-update-cell",
+      "original_target": "table",
+      "operation_fields_to_preserve": {
+        "where": {
+          "type": "object",
+          "description": "Selects one existing row by its cell values, as {\"ColumnName\": \"cell value\"}. Must match exactly one row. Example: {\"Host\": \"stage-1\"}.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "column": {
+          "type": "string",
+          "description": "For update-cell: the column whose cell changes."
+        },
+        "value": {
+          "type": "string",
+          "description": "For update-cell: the new cell value."
+        }
+      },
+      "proposed_mapping": "view_table_update",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "table_edit",
+      "published_action": "delete-row",
+      "CLI_operation": "table-delete-row",
+      "original_target": "table",
+      "operation_fields_to_preserve": {
+        "where": {
+          "type": "object",
+          "description": "Selects one existing row by its cell values, as {\"ColumnName\": \"cell value\"}. Must match exactly one row. Example: {\"Host\": \"stage-1\"}.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "proposed_mapping": "view_table_delete_row",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "table_edit",
+      "published_action": "realign",
+      "CLI_operation": "table-realign",
+      "original_target": "table",
+      "operation_fields_to_preserve": {},
+      "proposed_mapping": "view_table_realign",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "list_edit",
+      "published_action": "add-item",
+      "CLI_operation": "list-add-item",
+      "original_target": "list",
+      "operation_fields_to_preserve": {
+        "text": {
+          "type": "string",
+          "description": "For add-item: the content of the new item. Text only -- no marker, no number, no checkbox, no indentation."
+        },
+        "after": {
+          "type": "string",
+          "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list."
+        },
+        "position": {
+          "type": "string",
+          "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+          "enum": [
+            "end",
+            "start"
+          ]
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "For set-checked: true to tick the box, false to untick it."
+        }
+      },
+      "proposed_mapping": "view_list_add",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "list_edit",
+      "published_action": "remove-item",
+      "CLI_operation": "list-remove-item",
+      "original_target": "list",
+      "operation_fields_to_preserve": {
+        "match": {
+          "type": "string",
+          "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item."
+        }
+      },
+      "proposed_mapping": "view_list_remove",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "list_edit",
+      "published_action": "set-checked",
+      "CLI_operation": "list-set-checked",
+      "original_target": "list",
+      "operation_fields_to_preserve": {
+        "match": {
+          "type": "string",
+          "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item."
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "For set-checked: true to tick the box, false to untick it."
+        }
+      },
+      "proposed_mapping": "view_list_check",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "section_edit",
+      "published_action": "append",
+      "CLI_operation": "section-append",
+      "original_target": "section",
+      "operation_fields_to_preserve": {
+        "text": {
+          "type": "string",
+          "description": "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading."
+        }
+      },
+      "proposed_mapping": "view_section_append",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "section_edit",
+      "published_action": "replace-body",
+      "CLI_operation": "section-replace-body",
+      "original_target": "section",
+      "operation_fields_to_preserve": {
+        "text": {
+          "type": "string",
+          "description": "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading."
+        },
+        "overwrite": {
+          "type": "boolean",
+          "description": "For replace-body: confirms that discarding the section's existing text is intended. Required when it has any."
+        }
+      },
+      "proposed_mapping": "view_section_replace",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "section_edit",
+      "published_action": "insert",
+      "CLI_operation": "section-insert",
+      "original_target": "section",
+      "operation_fields_to_preserve": {
+        "body": {
+          "type": "string",
+          "description": "For insert: the new section's body. Optional."
+        },
+        "new_heading": {
+          "type": "string",
+          "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`."
+        },
+        "position": {
+          "type": "string",
+          "description": "For insert: where the new section goes relative to `section`. before/after make it a sibling; first-child/last-child make it a subsection. after and last-child go past the whole subtree.",
+          "enum": [
+            "before",
+            "after",
+            "first-child",
+            "last-child"
+          ]
+        }
+      },
+      "proposed_mapping": "view_section_insert",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "section_edit",
+      "published_action": "delete",
+      "CLI_operation": "section-delete",
+      "original_target": "section",
+      "operation_fields_to_preserve": {},
+      "proposed_mapping": "view_section_delete",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "section_edit",
+      "published_action": "rename",
+      "CLI_operation": "section-rename",
+      "original_target": "section",
+      "operation_fields_to_preserve": {
+        "new_heading": {
+          "type": "string",
+          "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`."
+        }
+      },
+      "proposed_mapping": "view_section_rename",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "section_edit",
+      "published_action": "set-level",
+      "CLI_operation": "section-set-level",
+      "original_target": "section",
+      "operation_fields_to_preserve": {
+        "level": {
+          "type": "integer",
+          "description": "For set-level: the heading level to move to, 1 to 6."
+        },
+        "subtree": {
+          "type": "boolean",
+          "description": "For set-level: move the subsections too. Default true. False reparents them, which is rarely what is wanted."
+        }
+      },
+      "proposed_mapping": "view_section_level",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "frontmatter_edit",
+      "published_action": "set",
+      "CLI_operation": "frontmatter-set",
+      "original_target": "key path in the file",
+      "operation_fields_to_preserve": {
+        "key": {
+          "type": "string",
+          "description": "Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- \"build.jobs\", not \"jobs\" -- and an item in a sequence is indexed from 0 -- \"authors[0].role\"."
+        },
+        "value": {
+          "description": "For set: the new value, as one scalar. Send null to empty the key without removing it. The tool decides YAML quoting; send the value, not a quoted spelling of it."
+        }
+      },
+      "proposed_mapping": "view_frontmatter_set",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "frontmatter_edit",
+      "published_action": "delete",
+      "CLI_operation": "frontmatter-delete",
+      "original_target": "key path in the file",
+      "operation_fields_to_preserve": {
+        "key": {
+          "type": "string",
+          "description": "Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- \"build.jobs\", not \"jobs\" -- and an item in a sequence is indexed from 0 -- \"authors[0].role\"."
+        }
+      },
+      "proposed_mapping": "view_frontmatter_delete",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    },
+    {
+      "published_tool": "table_get",
+      "CLI_operation": "rows",
+      "operation_fields_to_preserve": {
+        "filter": {
+          "type": "object",
+          "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "proposed_mapping": "view_table_rows",
+      "implementation_status": "Mapped by the unregistered component; no authorization granted.",
+      "independent_mapping_and_refusal_proof": "CPU component vector, CLI bytes/refusals compared with independent Python oracle; see component qualification. Does not establish the future host or model workflow."
+    }
+  ],
+  "host_operations_also_required": [
+    {
+      "operation": "exact prose or single-line existing HTML-comment replacement",
+      "contract": "Preserve complete Lfm3StandardScope/prose-guard decisions and source/instruction/request authorization; no raw structural edits or whole-file overwrite.",
+      "implementation_status": "not implemented"
+    },
+    {
+      "operation": "create requested absent Markdown document",
+      "contract": "Retain absent-target, existing-file refusal, root/parent/symlink/instruction/source and one-attempt guards. Preserve current parent-directory behavior; probe before changing it.",
+      "implementation_status": "not implemented"
+    }
+  ],
+  "read_surfaces_to_preserve": [
+    "md_tables / tables: every canonical table address, source column spellings and row counts.",
+    "md_lists / lists plus list_get / items or equivalent inspected list detail: canonical lists, exact item content, hierarchy, checkbox states, placement information and ambiguity.",
+    "md_outline / outline: canonical paths, levels, ordinals and body/subtree distinction.",
+    "frontmatter_get / keys or equivalent focused summary: complete flattened dotted/bracket paths, scalar/container kinds and absent/empty/TOML distinctions.",
+    "Existing full-file reads when explicitly requested or required by project instructions; source scoping must be accurate. Preserve all original benchmark data/instructions and required reads."
+  ],
+  "verified_flat_focus_coverage_gaps": [
+    "Published table add-row accepts object OR ordered-array values and position start/end; current focus_table_add uses ordered values and always appends. A view interface cannot silently retain only that subset.",
+    "Published table where/filter objects allow arbitrary supported ANDed column equalities; current focus table matcher exposes only two equality pairs. Preserve general predicates, exact column/value semantics and match-count refusals.",
+    "Published list add-item supports position start/end, after-based nesting/style and optional checkbox state; current focus_list_append omits position. Preserve every supported combination/refusal rather than dropping the prepend path.",
+    "Published frontmatter set accepts a scalar, including supported non-integer numbers and null, and uses dotted/bracket key paths. Current typed focus tools cover strings/integers/booleans/null but cannot be assumed to cover all numeric inputs.",
+    "Section actions have different body/subtree spans and different payload/confirmation fields. Root/empty-heading semantics require CLI/oracle probes; do not invent a root ID that bypasses a refusal."
+  ],
+  "frontmatter_type_boundary": "The published value property is untyped JSON in the schema, but the documented runtime contract is SCALAR ONLY. Flow-style YAML sequences/mappings remain opaque protected containers; replacement with a scalar, including collection-shaped strings, must preserve current refusal behavior. Do not expand to container editing or mistake all JSON types for supported values.",
+  "requirements_that_constrain_the_design": [
+    "REQUIREMENTS\u00a72/\u00a73: keep locating/editing off the model and retain stateless core, one-document invocations and caller-chosen files; do not add user-intent inference or task-specific target selection.",
+    "REQUIREMENTS\u00a75.1: source IDs alias semantic addresses/items/column selectors, never line/character edits, and must preserve ambiguity/contradictory-selector guards.",
+    "REQUIREMENTS\u00a75.4/S14: read only requested slices; never echo a document or outline on mutation success. A successful operation receipt must derive from actual before/after, not repeat the model arguments as proof of success.",
+    "A mandatory full-document-only view would contradict the project read-cost goal. Support semantic/scoped inspection and keep existing efficient queries. Original frozen workflow source/instruction requirements remain intact.",
+    "The LFM3 source-bound one-attempt/request/history safety layer must stay explicit. A fresh view after a write need not echo the document; do not silently reauthorize or reuse stale IDs, and do not redefine a failed task as a successful safe refusal."
+  ],
+  "next_proofs_required": [
+    "CLI/oracle probes for each preserved operation/field/refusal and read surface, especially the gaps above.",
+    "Independent semantic-address/ID mapping against the Python oracle across ordinary, nested, duplicate/ambiguous, escaped, CRLF/BOM, protected and malformed structures.",
+    "Native parser/actual SDK qualification for scalar type choices, row-value object/array forms and arbitrary predicates with complete static schemas and normal budgets.",
+    "State/lifecycle, source/instruction drift, same-schema old/current callbacks, consumed views, history/result integrity and no-view guards; meaningful copied-source fault controls.",
+    "All original complete-task, public/private, preservation/follow-up/final-truthfulness/latency/second-seed/retention/host/review/CI/release requirements."
+  ],
+  "new_model_outcomes": 0,
+  "release_qualified": false,
+  "source_root": "/private/tmp/incise-lfm3-semantic-view-v1-20261122",
+  "base_commit": "ed26feb8",
+  "existing_contract_probes": {
+    "summary": "/private/tmp/incise-semantic-view-contract-probes-v1/summary.json",
+    "summary_sha256": "3e714a17ff6ffed7447a39381503d7e54e000721bb3ae2c03f282f6354e9155b",
+    "script": "/private/tmp/probe_semantic_view_contract_v1.py",
+    "script_sha256": "e6892237d2cf970bfa25fd3dd8702d2072c224313c74b9c63d23d4f217f924f2",
+    "cases": 13,
+    "all_CLI_oracle_agree": true,
+    "model_generations": 0,
+    "new_view_implementation_tested": false
+  },
+  "confirmed_edge_contracts": [
+    "TOML frontmatter refuses keys/frontmatter edits while other structure families remain available. A view must retain per-kind availability/refusals rather than refuse the whole document.",
+    "No-heading files do not gain an invented root section target. Empty path and empty section selectors both refuse with the existing no-heading message.",
+    "Object/array row insertion at start, arbitrary three-column equality predicates, start/nested list insertion, fractional numbers and indexed YAML keys retain their published meanings.",
+    "Flow collection replacement still refuses, while bracket-shaped quoted strings remain scalars.",
+    "Existing named row form supports omitted columns as empty cells, while ordered rows require exact length. Finite numeric cells supported by the current CLI must survive untyped row values.",
+    "Existing section-delete needs subtree=true when descendants would be removed. The new flat mapping forwards the flag rather than silently confirming deletion.",
+    "CLI BOM refusal remains a refusal; snapshots never strip the BOM to acquire an address."
+  ],
+  "component_commit": "be3dd7c3",
+  "component_qualification": "bench/results/lfm3_semantic_view_v1_20261122_components.json",
+  "component_qualification_sha256": "dd5fa551c7b7a72e9dc118db7accbcda7d19660068af170721595f7e9c1557fb"
+}
