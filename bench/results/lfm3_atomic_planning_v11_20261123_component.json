@@ -1,0 +1,88 @@
+{
+  "schema_version": 11,
+  "study": "lfm3-atomic-planning-v11-component",
+  "status": "Pure unused composition component qualified. No model-facing transaction API, file writer or host integration. Not a fix for failed workflows or a release candidate.",
+  "source_commit": "88ffa18dd928d5c9d1db8fb4b6da1705ff63ee82",
+  "design": "bench/LFM3_ATOMIC_PLANNING_V11_DESIGN.json",
+  "basis": "bench/results/lfm3_semantic_identity_v10_20261123_diagnostics.json",
+  "benchmark_impact": "No current model-facing effect: new component is unregistered and not imported by product entrypoints. Any future transaction/menu/capability/receipt/writer integration requires composition-wide live remeasurement.",
+  "implemented": [
+    "Compose host-validated operation outputs computed independently from one immutable original source. Preserve all source bytes outside changed envelopes; keep private byte coordinates at Unicode scalar boundaries. No I/O or authority.",
+    "Reject overlapping ranges and competing insertions at the same anchor; allow adjacent replacements and unambiguous boundary insertions. Inputstrings must roundtrip UTF8 without coercion, batches contain1..16results; no-op results preserve bytes.",
+    "IndependentPythonoracle uses Unicode character indexes/slices versus NodeUTF8byte envelopes. Fullsource outputs and refusalmessages compared. Purpose-generated inputsonly; no frozen corpus fixtures changed."
+  ],
+  "counts": {
+    "component_regressions": 8,
+    "independent_generated_cases": 20009,
+    "differential_mismatches": 0,
+    "copied_faults_caught": 8,
+    "Pi_tests": 375,
+    "pack_content_files": 36,
+    "model_generations": 0
+  },
+  "preparation_history": [
+    "Initial7componenttests passed, but independent20,009case differential found2mismatches: a false conflict and an accepted competing insertion caused by finding suffixes before aligning a sharedUTF8leadbyte prefix. Initialnamedpool and exactfailedsourceSHA retained.",
+    "Added a failing regression, moved scalar prefix alignment before suffix discovery, and reran the same exactinputcommitment in newnamedv2pool:20,009/20,009pass. The missed conflict never reached a writer; this component remains unused.",
+    "Initialcopiedfaultsuitev1 correctly made the Unicode regression fail with an ordinaryError; the harness refused to count it without an assertion. The regression now explicitly asserts the required no-throw success, yielding an AssertionError for the injected defect. Newnamedv2copied suite catchesall8faults byassertions. Earlierpool/logretained; no old results overwritten.",
+    "Failedpre-fixsource reconstructed from the unique moved-alignment hunk and byte-verified against its recordedSHAabc2a5db4216b56a954490ab0ee4b692b9b8382b8d9b15dff588e0933843ef63; unchangedoracle/runnercopiedwithmatchinghashes into separate immutable failed-source artifact."
+  ],
+  "artifacts": {
+    "differential_current": {
+      "path": "/private/tmp/incise-atomic-planning-v11-differential-v2/summary.json",
+      "sha256": "f9bc280cba47fb10945691a726c1115b39799f93612883dcc70bdef933f0f1ac"
+    },
+    "differential_initial_failure": {
+      "path": "/private/tmp/incise-atomic-planning-v11-differential-v1/summary.json",
+      "sha256": "cbbb6322ef7aac86179f069435fc5c2f89eebfcfce40f1aecc6111a842916d18"
+    },
+    "initial_mismatches": {
+      "path": "/private/tmp/incise-atomic-planning-v11-differential-v1/mismatches.json",
+      "sha256": "459df6d545642de2e4a55611e51e9dced6e1ac98ec3e1d29116441338af8f51e"
+    },
+    "retained_failed_source": {
+      "path": "/private/tmp/incise-atomic-planning-v11-failed-source-v1/manifest.json",
+      "sha256": "6d84f429a303bb995c4c39e32b3fcf5f0f367367753c1aac553f01b4e55ab1d8"
+    },
+    "Unicode_regression_red": {
+      "path": "/private/tmp/incise-atomic-planning-v11-unicode-red-v1.log",
+      "sha256": "717fecab18ba1dc165157cf767ad874be5bbf385f43e03a3de99842426a4ada0"
+    },
+    "copied_faults": {
+      "path": "/private/tmp/incise-atomic-planning-v11-faults-v2/summary.json",
+      "sha256": "a1982498f59ffde245c2912a615d9e2ade057aeee1660016b690c44f716837d0"
+    },
+    "Pi_tests": {
+      "path": "/private/tmp/incise-atomic-planning-v11-all-pi-v2.log",
+      "sha256": "1023fb1fa8578bb340fe0e452cc0dd9de3f4e664e3ba3bac9ffc62c024a47bf2"
+    },
+    "typecheck": {
+      "path": "/private/tmp/incise-atomic-planning-v11-typecheck-v3.log",
+      "sha256": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c"
+    },
+    "pack_check": {
+      "path": "/private/tmp/incise-atomic-planning-v11-pack-v1.log",
+      "sha256": "e3765bb6b5be4e16955ea3049bf790b8646bd2dbace100d20bb1f86dc76b75ee"
+    }
+  },
+  "unchanged_against": "400062d4",
+  "unchanged_paths": [
+    "crates",
+    "plugins/pi/extension/index.ts",
+    "plugins/pi/extension/lfm3-semantic-profile.ts",
+    "plugins/pi/extension/lfm3-semantic-session.ts",
+    "plugins/pi/extension/lfm3-standard-scope.ts",
+    "plugins/pi/extension/schemas.ts"
+  ],
+  "limitations": [
+    "The caller must already establish that every result is a valid requested semantic/prose change from the same current inspected source. This composer cannot validate userintent, sourcehashes, instructions, IDs/callbacks, proseeligibility, pathconfinement or authority. Never pass model-authored afterdocuments.",
+    "This is pure composition, not file atomicity. No write occurs, so race/cancellation/queue/atomiccommit/rollback/SDK/native/budget/checker/guardedbatch proof is claimed. The375Pi tests include8newcomponenttests; they do not qualify an unwired future transaction.",
+    "REQUIREMENTS6.3 explicitly recommends withholding sectiondeletion/bodyreplacement for smallmodels unless the task explicitly requires them. Wrongvalidsectionwrites and INDEX/read-versus-activebinding errors remain unresolved and must be addressed before a useful model-facing transaction design is qualified.",
+    "V10closed candidate0/2andbaseline0/2strict,oneharmfulattempteach,cap/deadline andlatency failures remain. No support advertising, default promotion or narrower replacement of originalprivate20/publicfamily/secondseed/preservation/0harm/latency/retention/intendedhost/independentreview/platform/releasegates."
+  ],
+  "next": [
+    "Design trusted readonly semantic planning, exactoriginal-target validation and one guarded atomic commit without sequentialreal-file writes, nestedqueuedeadlocks, tempfilesinmodelwiki or weakenedconfinement. Preserve coredependencyfree/independentoracle contract.",
+    "Complete action-capability and navigation/state design underREQUIREMENTS6.3; atomicity alone doesnot fix wrongintent. Keep alloriginaloperationfamilies/completeworkflowgoal, with explicitfreshinspection whenoverlaprequiresseparate transactions.",
+    "After full implementation, qualify current SDK/HTTP/CLI/proseguard/identity/source/instructions/history/budget/native/oneattempt/atomiccommit/race/cancel/checker/confinement/defaultretention, exactarchive and completeoriginal-workflowCPUcapsules before a committed prospective modelmeasurement."
+  ],
+  "release_qualified": false
+}
