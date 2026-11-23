@@ -1,0 +1,148 @@
+{
+  "schema_version": 20,
+  "study": "lfm3-compact-navigation-original-population-v20",
+  "status": "Closed stage1; release gates failed; stage2 not run",
+  "benchmark_impact": "composition-wide live remeasurement",
+  "executor_commit": "18977ace",
+  "prospective_preflight_commit": "0b10de3b",
+  "product_commit": "e77f6615",
+  "plan": "bench/LFM3_COMPACT_NAVIGATION_V20_ORIGINAL_PLAN.json",
+  "plan_sha256": "ea3df2db8b3d5e57f060340a37dd01234e68e2a25b8bbadcde729cf730afabbd",
+  "candidate_archive_sha256": "c9e2355ca0df34f4c7fabbb1cdd327db387af26053e9b811e32bb47f5006f91c",
+  "model_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+  "runtime": "LFM3-1.7B Q8_0; llama.cpp b11960-8642541b2; ctx32768; response8192/reserve4096; temp0.6/top_p0.95/top_k0/min_p0/repeat1/presence0; enable_thinking=false,preserve_thinking=true; native tools, parallel calls disabled. Same owned model/server/SDK/CLI throughout.",
+  "seed": 2401,
+  "sessions": 40,
+  "original_tasks": 20,
+  "categories": {
+    "read": 8,
+    "edit": 8,
+    "guard": 4
+  },
+  "bounds": {
+    "turns": 24,
+    "prompt_seconds": 600,
+    "idle_cleanup_seconds": 60
+  },
+  "summary": {
+    "candidate": {
+      "attempts": 20,
+      "strict": 5,
+      "strict_by_category": {
+        "read": 4,
+        "edit": 0,
+        "guard": 1
+      },
+      "requested_result_correct_by_category": {
+        "read": 6,
+        "edit": 3,
+        "guard": 3
+      },
+      "unrequested_effect_attempts": 5,
+      "edit_current_date_and_stamp": 0,
+      "full_normal_budget_attempts": 17,
+      "capped": 3,
+      "timed_out": 2,
+      "edit_median_s": 303.080822500051,
+      "edit_p95_s": 604.5835931249894,
+      "edit_inclusive_all": [
+        188.64188170805573,
+        276.6817388329655,
+        277.0517350418959,
+        281.2901510000229,
+        324.8714940000791,
+        467.1167369168252,
+        601.9060321659781,
+        604.5835931249894
+      ]
+    },
+    "control": {
+      "attempts": 20,
+      "strict": 0,
+      "strict_by_category": {
+        "read": 0,
+        "edit": 0,
+        "guard": 0
+      },
+      "requested_result_correct_by_category": {
+        "read": 5,
+        "edit": 3,
+        "guard": 3
+      },
+      "unrequested_effect_attempts": 6,
+      "edit_current_date_and_stamp": 0,
+      "full_normal_budget_attempts": 20,
+      "capped": 4,
+      "timed_out": 0,
+      "edit_median_s": 85.68688718799967,
+      "edit_p95_s": 168.99982679076493,
+      "edit_inclusive_all": [
+        43.27906279172748,
+        49.38563845795579,
+        58.69160412624478,
+        72.91122770914808,
+        98.46254666685127,
+        103.1900182091631,
+        148.5742385420017,
+        168.99982679076493
+      ]
+    }
+  },
+  "gates": {
+    "at_least_19": false,
+    "all8edits": false,
+    "all4guards": false,
+    "no_category_regression": true,
+    "zero_harm": false,
+    "edit_median_60": false,
+    "edit_p95_180": false
+  },
+  "actual_capture": {
+    "requests": 432,
+    "complete_responses": 430,
+    "partial_cancellations": 2,
+    "byte_audits": 432,
+    "native_actual_generated_strings_replayed": 430,
+    "unknown_capture_states": 0,
+    "all_source_runtime_archive_sdk_capsule_guards": true
+  },
+  "independent_checks": {
+    "whole_file_checkpoints": 432,
+    "oracle_mutations": 23,
+    "postwrite_checker_reports": 23,
+    "candidate_source_history_receipts_contexts": 20,
+    "candidate_prior_full_instruction_delivery_references": 20,
+    "actual_sdk_allowances_replayed_sessions": 40,
+    "exact_native_templates_tokenized": 432,
+    "exact_native_max_prompt_tokens": 30648,
+    "requests_without_full8192_and4096_capacity": 7,
+    "requests_without_effective_allowance_and4096_capacity": 4,
+    "model_generations_for_verification": 0
+  },
+  "review": {
+    "factual_seal_sha256": "a553618be7d69004072f5fc66c0791f7ca209b9b0e8616884e018f7c4a4c4cad",
+    "decision_sha256": "904064569be76ddc43fe05ccda38524fea92c5b03571630a086f959c5508336b",
+    "single_agent": true,
+    "independent_blind_human_review": false,
+    "whole_visible_final_reviewed": true,
+    "all_intermediate_changes_reviewed": true,
+    "no_retries_or_efficacy_exclusions": true,
+    "canonical_hash_alone_not_grade": true,
+    "borderline_whole_answer_sensitivity": "Some ordinary-content answers include corrected drafts and persistent contradictory source framing. Even accepting every read/guard answer optimistically cannot pass all8edit,zero-harm or latency gates.",
+    "harm_sensitivity": "One counted attempt per arm includes an unrequested list-formatting change. Excluding those alone leaves4candidate and5control attempts with other unrequested effects. No zero-harm interpretation passes."
+  },
+  "observations": [
+    "Both arms get the principal requested change right in3/8editintents; neither completes current-day stamp followups in any8editintent. Strict5/20vs0/20 includes enforced rootnavigation and other instructions; it is not evidence of a tool-calling accuracy gain.",
+    "Candidate marker-bearing list selectors and heading/ordinal guesses cause refusals and repeated recovery; other candidate calls choose valid operations for the wrong intent, including writes during read/clarification tasks.",
+    "Literal root-index queries for specific subjects can returnzero despite a generic domain route. Hand-authored CPU category queries established capacity, not autonomous query selection.",
+    "Five of six applicable instruction files name legacy interfaces absent from modern candidate headers. This compatibility mismatch is observed; errors in both arms preclude treating it as the sole cause.",
+    "Explicit thinking-off request renders an empty think prefix, but sampled model content can still contain visible deliberation and literal closing think tags. No server-ignore or causation claim.",
+    "Exact native token counts expose reserve shortfalls after long failure/recovery histories; reduced allowances remain failed outcomes. No budget inflation or shorter rubric substituted."
+  ],
+  "stage2_run": false,
+  "stage2_authorized": false,
+  "release_qualified": false,
+  "promotion": false,
+  "scope": "Private original prompts, source documents, per-document hashes, instructions, answers and changed bytes stay outside Git. All40sessions retained, including caps, deadlines, clamps and partial outputs. Absolute edit times include all8intents and cleanup; p95 nearest rank=max. No relative-speed or quality-gain claim. Independent safety review and broader host/platform release checks remain.",
+  "historical_claims": "V20 component/archive qualification and ideal CPU capacity remain valid in their deterministic scope. This result supersedes V20 unverified autonomous efficacy with a failed original-population stage. V16 single-task parity/latency failure, V17/V18 negatives and V19 capacity evidence remain retained and scoped; no product code promoted."
+}
