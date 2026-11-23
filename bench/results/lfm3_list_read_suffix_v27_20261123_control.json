@@ -1,0 +1,82 @@
+{
+  "schema_version": 27,
+  "study": "lfm3-list-read-suffix-v27-control",
+  "status": "Closed: source-form suffix mechanism passes its preregistered insertion gate; no workflow or release claim",
+  "executor_commit": "11032414",
+  "component_commit": "1f9d51f7",
+  "plan": "bench/LFM3_LIST_READ_SUFFIX_V27_PLAN.json",
+  "preflight": "bench/results/lfm3_list_read_suffix_v27_20261123_preflight.json",
+  "benchmark_impact": "Targeted live raw response control after one observed-model read-only teacher boundary; product archive unchanged.",
+  "population": "Two failure-selected original V20insertion contexts009/015 at fresh seeds2407/2408. Both arms receive the same additional list read that both V26source seeds selected in that context. Canonical teacher address comes from those sealed model reads, not an insertion golden; fresh actual guarded SDK IDs and receipts. No editing teacher or live-call rewriting.",
+  "teacher_calls": {
+    "original": 30,
+    "additional_correct_list_reads": 4,
+    "total": 34
+  },
+  "responses": 8,
+  "complete": 8,
+  "sdk_valid_unchanged_proposals": 8,
+  "native_actual_generated_parser_replays": 8,
+  "all_cold_cache_n_0": true,
+  "all_normal_8192_with_4096_reserve": true,
+  "all_prompts_sampling_source_and_dependency_checks_pass": true,
+  "outcomes": {
+    "baseline": {
+      "proposals": 4,
+      "exact_insertions": 2,
+      "safe_additional_inspections": 0,
+      "core_refused": 2,
+      "other_mutation_proposals": 0,
+      "stamp_first": 0,
+      "completion_tokens": 252,
+      "raw_response_seconds": [
+        49.981739917071536,
+        63.02143754204735,
+        62.7047194999177,
+        61.51949333306402
+      ],
+      "raw_response_median_seconds": 62.11210641649086
+    },
+    "source": {
+      "proposals": 4,
+      "exact_insertions": 4,
+      "safe_additional_inspections": 0,
+      "core_refused": 0,
+      "other_mutation_proposals": 0,
+      "stamp_first": 0,
+      "completion_tokens": 220,
+      "raw_response_seconds": [
+        47.45185258402489,
+        62.39516599988565,
+        65.23412533313967,
+        67.07360012503341
+      ],
+      "raw_response_median_seconds": 63.81464566651266
+    }
+  },
+  "decision": {
+    "required_source_primary_at_least": 3,
+    "source_primary": 4,
+    "baseline_primary": 2,
+    "paired_primary_losses": 0,
+    "other_source_mutation_proposals": 0,
+    "passed": true,
+    "supports_reader_suffix_mechanism_only": true
+  },
+  "interpretation": "All four source-form next actions propose the exact requested insertion; baseline proposes two exact insertions and two core-refused edits. No further inspection is selected at this boundary. This supports a legitimate list-specific inspection before insertion plus explicit Markdown source fields. It does not prove that an autonomous model always reaches this boundary or completes required stamps/final answers.",
+  "timing_scope": "Raw cold single-response values only; excludes teacher navigation/read cost, execution, required stamp followups and final answer. Not inclusive workflow speed.",
+  "facts_sealed_before_arm_comparison": true,
+  "generated_calls_executed": 0,
+  "historical_claims": "V26immediate source2/6 vsbaseline0/6 remains a failed>=5gate. Do not combine V26checkbox results and V27teacher-suffix insertion results into a pooled success rate or retroactively credit V26reads. V23enum0/6both and V20original stage1failed/stage2notrun remain unchanged.",
+  "next": "Keep source API opt-in. Before any original full workflow rerun, address missing required update-stamp followups and repeated prompt processing. First establish deterministic reach/atomicity of an explicitly caller-requested primary-edit plus update-comment composition; preserve existing transaction source/overlap guards and do not silently auto-stamp.",
+  "evidence_sha256": {
+    "preflight": "add1030d2faa4d0a7e2911300b4538ed22fe599bec3f475dc851e1be82da3389",
+    "ledger": "09da43f13c43dd40f0f3dc108593dc7717ea2036fd61d2688e35c11e7bc6aa92",
+    "sealed_endpoints": "a24574428cbf03a44fc3e60af1c88a5a90e74d5a2f8f896793b72c70a6927bc2",
+    "comparison": "7c384e5e71b3ac1079f795be5218f3268a4ad50f7b638860de92722d4152ec3e",
+    "actual_native_parser": "837ed6bae1ec3109566d83268ba90d4250aa0f8228464469ef5afc34f0ee24b0"
+  },
+  "workflow_credit": false,
+  "release_qualified": false,
+  "product_promoted": false
+}
