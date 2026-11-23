@@ -1,0 +1,38 @@
+{
+  "schema_version": 28,
+  "study": "provided-text-planning-foundation-v28",
+  "status": "Read-only CLI foundation implemented; stamped-edit policy, authorization, commit path and model-facing frontend remain unimplemented.",
+  "motivation": "V26fixes2/2selectedcheckboxproposals; V27after-observed-readsourceinsertions4/4vs2/4legacy. OriginalV20still0/8completeedits due missingrequiredstamps and excessivepromptprocessing. Explicitly requested primary+stamp in one guarded callback may reduce those followups.",
+  "reach": {
+    "original_edit_intents": 8,
+    "documents": 9,
+    "independent_primary_and_stamp_plans": 18,
+    "existing_original_source_disjoint_composer_accepts": 6,
+    "correct_overlap_refusals": 3,
+    "private_proof_sha256": "33545489f9545feeef72a484b3abcc50862c244bbebab97581fe78287d7cf1e0"
+  },
+  "chosen_foundation": "Internal fileless plan-text command accepts one JSON-string source, full lowercase provided-source SHA256, existing core operation and optional inline args. Uses unchanged core apply_op; returns provided_text origin and no path. No file/args-file/stdin/write transport. Existing file-backed plan and original-source/disjoint view_apply contract remain unchanged.",
+  "contract": {
+    "authority": "Provided text and an agreeing hash are not evidence of a current file or permission to publish. Caller must own derived bytes and verify original source, instructions, lease/callback/native history and all individual intents before one atomic commit.",
+    "normalization": "No normalization: preserve exact UTF8/LF/CRLF/trailing bytes; leadingBOM refuses. No decoder/path/argument-file fallback.",
+    "scope": "One read-only semantic plan only. This is not an automatic stamp, an executing sequence, relaxed overlap composition or new model operation family.",
+    "future": "A separately specified explicit stamped-edit contract could own primary and stamp intent, validate intermediate plans, and commit once after all checks. Do not silently reinterpret existing original-source transactions or add stamps without an explicit caller request."
+  },
+  "benchmark_impact": "No model-facing effect for current integrations; hidden CLI transport only, five measured schemas unchanged. Future stamped-edit descriptions/arguments and workflow composition require new qualified preregistered live measurement.",
+  "qualification": [
+    "CLIprovided-vs-file output/refusal parity acrossfamilies,LF/CRLF,UnicodeandEOF",
+    "No filesystem sideeffects including confirmeddeletion/file arguments",
+    "Source/result/origin/hash fault controls and source restoration",
+    "Original8intent/9document18intent pure sequence reachagainstrecordedideal final bytes",
+    "Core/oracle source byteparity and retentionchecks",
+    "REQUIREMENTS6.7semanticappendandcheckwithunchangedexistingfindings"
+  ],
+  "remaining_release_gaps": [
+    "Missing actual atomic stamped-edit backend/date-witness/metadata policy and fullyguardedSDK/nativeintegration",
+    "Readonlywriterexposure,rootnavigation,wholeanswergroundingandcachedpromptlatency",
+    "Alloriginalworkflowquality/noharm/date/stamp/inclusivelatency/secondseed/platform/host/releasegates"
+  ],
+  "model_generations": 0,
+  "release_qualified": false,
+  "product_promoted": false
+}
