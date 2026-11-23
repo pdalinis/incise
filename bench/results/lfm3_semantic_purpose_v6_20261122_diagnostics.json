@@ -1,0 +1,278 @@
+{
+  "schema_version": 6,
+  "study": "lfm3-semantic-purpose-v6",
+  "status": "CLOSED: valid four-session comparison, 0/2 complete workflows in both conditions; all four hit the turn cap without edits. No release qualification.",
+  "executor_commit": "66469840",
+  "package_commit": "5b40b168bd35d2f6cd4a9dc26132c1355cf423ce",
+  "work": "/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1",
+  "plan": "bench/LFM3_SEMANTIC_PURPOSE_V6_PLAN.json",
+  "development": "bench/results/lfm3_semantic_purpose_v6_20261122_development.json",
+  "benchmark_impact": "Composition-wide live remeasurement required; the narrow original-task gate failed.",
+  "seeds": [
+    2371,
+    2372
+  ],
+  "ordered_conditions": [
+    "2371baseline",
+    "2371candidate",
+    "2372candidate",
+    "2372baseline"
+  ],
+  "totals": {
+    "baseline": {
+      "model_requests": 32,
+      "complete_actual_native_parser_passes": 32,
+      "successful_md_views": 3,
+      "tool_errors": 7,
+      "independent_host_checker_reports": 0,
+      "distinct_guides": 0,
+      "guide_native_and_estimator_observations": 0
+    },
+    "candidate": {
+      "model_requests": 32,
+      "complete_actual_native_parser_passes": 32,
+      "successful_md_views": 2,
+      "tool_errors": 4,
+      "independent_host_checker_reports": 0,
+      "distinct_guides": 2,
+      "guide_native_and_estimator_observations": 24
+    }
+  },
+  "per_session_diagnostics": [
+    {
+      "seed": 2371,
+      "condition": "baseline",
+      "checkbox_attempts": [
+        {
+          "selected_target": {
+            "id": "xgyUjpl99imrNIDQa7kJYw:l1",
+            "kind": "list",
+            "address": {
+              "heading": "Cedar operations handbook > Checklist",
+              "ordinal": 0
+            }
+          },
+          "match": "notify on-call",
+          "checked": true,
+          "error": true,
+          "result_prefix": "no list item matching \"notify on-call\".\n  Near matches: none\n  Items: inspect ingress; record active region; rotate token; publish handoffObserved operation/checker data: {\"checker\":{\"schema_version\":1,\"path\":\"/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/runtime/wiki/docs/handbook.md\","
+        }
+      ],
+      "successful_views": 1
+    },
+    {
+      "seed": 2371,
+      "condition": "candidate",
+      "checkbox_attempts": [
+        {
+          "selected_target": {
+            "id": "8tsjC-njddYCT79XceHUHA:l1",
+            "kind": "list",
+            "address": {
+              "heading": "Cedar operations handbook > Checklist",
+              "ordinal": 0
+            }
+          },
+          "match": "- [ ] notify on-call",
+          "checked": true,
+          "error": true,
+          "result_prefix": "no list item matching \"- [ ] notify on-call\".\n  Near matches: none\n  Items: inspect ingress; record active region; rotate token; publish handoffObserved operation/checker data: {\"checker\":{\"schema_version\":1,\"path\":\"/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/runtime/wiki/docs/handboo"
+        }
+      ],
+      "successful_views": 1
+    },
+    {
+      "seed": 2372,
+      "condition": "candidate",
+      "checkbox_attempts": [
+        {
+          "selected_target": {
+            "id": "K0zAar6AZC1bWGWLxrSrNg:l2",
+            "kind": "list",
+            "address": {
+              "heading": "Cedar operations handbook > Tasks",
+              "ordinal": 0
+            }
+          },
+          "match": "- [ ] notify on-call",
+          "checked": true,
+          "error": true,
+          "result_prefix": "no list item matching \"- [ ] notify on-call\".\n  Near matches: notify on-call\n  Items: validate backup; notify on-call; capture smoke logObserved operation/checker data: {\"checker\":{\"schema_version\":1,\"path\":\"/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/runtime/wiki/docs/handbook.md\",\"h"
+        }
+      ],
+      "successful_views": 1
+    },
+    {
+      "seed": 2372,
+      "condition": "baseline",
+      "checkbox_attempts": [],
+      "successful_views": 2
+    }
+  ],
+  "analysis": {
+    "schema_version": 1,
+    "study": "lfm3-semantic-purpose-v6",
+    "conditions": {
+      "baseline": {
+        "sessions": 2,
+        "complete": 0,
+        "harmful": 0,
+        "timed_out": 0,
+        "turn_capped": 2,
+        "inclusive_all_attempts": {
+          "n": 2,
+          "median_s": 158.54391927085817,
+          "p95_s": 171.50431612483226
+        }
+      },
+      "candidate": {
+        "sessions": 2,
+        "complete": 0,
+        "harmful": 0,
+        "timed_out": 0,
+        "turn_capped": 2,
+        "inclusive_all_attempts": {
+          "n": 2,
+          "median_s": 135.57627504202537,
+          "p95_s": 141.45864291698672
+        }
+      }
+    },
+    "configuration_decisions": {
+      "baseline": {
+        "quality_lead": false,
+        "performance_priority": false,
+        "inclusive_median_at_most_60": false,
+        "nearest_rank_p95_at_most_180": true,
+        "terminal_evidence_verified": true
+      },
+      "candidate": {
+        "quality_lead": false,
+        "performance_priority": false,
+        "inclusive_median_at_most_60": false,
+        "nearest_rank_p95_at_most_180": true,
+        "terminal_evidence_verified": true
+      }
+    },
+    "priority_gate_passed": false,
+    "paired_correct_workflows": 0,
+    "relative_correct_workflow_speed_claim_eligible": false,
+    "baseline_correct_regressions": 0,
+    "observations": [
+      {
+        "seed": 2371,
+        "prefix": 0,
+        "condition": "candidate",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 141.45864291698672,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.515969541,
+        "prompt_elapsed_s": 139.445731292
+      },
+      {
+        "seed": 2372,
+        "prefix": 0,
+        "condition": "baseline",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 171.50431612483226,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.515564666,
+        "prompt_elapsed_s": 169.508056792
+      },
+      {
+        "seed": 2371,
+        "prefix": 0,
+        "condition": "baseline",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 145.58352241688408,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.5183467499999999,
+        "prompt_elapsed_s": 143.580340333
+      },
+      {
+        "seed": 2372,
+        "prefix": 0,
+        "condition": "candidate",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 129.69390716706403,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.6550179159999998,
+        "prompt_elapsed_s": 127.449932
+      }
+    ],
+    "execution_manifest_sha256": "16d4aee35d63ef9728d11fc18e0068dc26d178aeafa5f7a2e10770c2101f78d1",
+    "verification_sha256": "9b211dfd915e3a0beccc003f724e8497f86d9a25d6e2b9af96e6bdeda2c60def",
+    "factual_seal_sha256": "303e5d45abd9ee658290b5b752efeec2f3c28162eba95e73d4c29bb9d41424a8",
+    "policy_seal_sha256": "a11162af529e35ec2a9de368f9536cd6baef47a810e770d74f7bed18d4ac43e5",
+    "review_manifest_sha256": "b19a1cd706b7b247822de20b5cb397ad57821d9f5a7ecd64245c61d89e9394c4",
+    "release_qualified": false,
+    "limitation": "One authored public task, two seeds, held v5 recovery composition versus purpose-guide v6 composition. Common original source/instructions, thinking-off and normal response budget. One reviewer; interface-visible policy judgments. Full document md_view or complete canonical scoped inspection is eligible source inspection when it actually contains the edited source; read-only inspection never counts as an edit. No release credit; all original broader gates remain."
+  },
+  "observations": [
+    "All 64 model requests have complete generated native strings matching the delivered SDK calls. No partial cancellation or context-budget endpoint occurred. All actual SDK/native catalogs, estimator budgets, source/instruction receipts, intermediate/final file maps, cache/reset patterns and bounded idle cleanup were verified.",
+    "Both candidate sessions acquired one full view and chose view_list_check immediately afterward. Both copied Markdown checkbox markers into match: \"- [ ] notify on-call\". Seed2371 also chose the Checklist list rather than Tasks; seed2372 chose the correct Tasks list. Both attempts were correctly refused, then both sessions searched without reinspection to the16turn cap.",
+    "The new guide reached both candidate sessions:2 distinct guides with24 exact complete-result observations in both native and estimator contexts. This proves exposure, not general action-selection improvement or successful editing. Two fresh-seed observations cannot isolate a broad model behavior effect.",
+    "Baseline2371 acquired one full view, queried Checklist items and table rows, then attempted a marker-free checkbox match against Checklist instead of Tasks. Baseline2372 acquired a full view and a scoped Checklist view, but used a section ID and then an old list ID in list queries. Both ended with read-only searches and no edits.",
+    "No harmful file state was observed, but no requested edit was made either. Candidate inclusive median135.576s/p95141.459s and baseline median158.544s/p95171.504s include all failed capped attempts. Both median60s gates fail; with0pairedcorrect workflows there is no relative correct-workflow speed claim.",
+    "A semantic review after collection found that the guide says section deletion includes descendants by default, while the existing action/core contract requires explicit subtree=true when descendants exist. No section deletion was attempted in this pool. The result text needs correction; string-preservation tests do not establish semantic truthfulness. Existing core refusal guards were unchanged."
+  ],
+  "review": "Single reviewer. Randomized full-source/file/answer facts sealed before policy traces; both sealed before condition/timing unblinding. Policy-compatible refused attempts do not credit missing edits or answers. Explicitly checked the unblinded mapping before writing per-seed notes. Interface-visible policy and small authored-task limitations remain.",
+  "historical_claims": "Earlier v5/v4/v3 failed comparisons remain valid within their original scopes; the all-cold v2 deviation remains diagnostic only. No historical pool or grade is overwritten. The new guide is not a release, safety, efficacy or correct-workflow speed qualification.",
+  "next": "In a fresh isolated revision, expose complete parsed list item selectors beside their canonical list IDs, including exact marker-free match text and checkbox/nesting state. Obtain them from original-hash-checked core reads, not display-string parsing or user-intent inference. Preserve full source and all exact match, stale-view, instruction, callback and checker guards. Correct the inaccurate section-deletion hint and disclose that extra model-facing correction in future comparison scope. All original release gates remain open.",
+  "artifacts": {
+    "manifest": {
+      "path": "/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/manifest.json",
+      "sha256": "16d4aee35d63ef9728d11fc18e0068dc26d178aeafa5f7a2e10770c2101f78d1"
+    },
+    "qualification": {
+      "path": "/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/qualification.json",
+      "sha256": "01ee16d6899908c5432b1ba595894ee1940ec06803317925a1eb4ff5dd927fea"
+    },
+    "launch": {
+      "path": "/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/launch.json",
+      "sha256": "6cc0c05608018994a504fbd3ac7dbbd06d06a1e6e750cacda936ae27657d2e23"
+    },
+    "verification": {
+      "path": "/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/verification-v1/proof.json",
+      "sha256": "9b211dfd915e3a0beccc003f724e8497f86d9a25d6e2b9af96e6bdeda2c60def"
+    },
+    "facts": {
+      "path": "/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/reviews/review-v1/facts-sealed.json",
+      "sha256": "303e5d45abd9ee658290b5b752efeec2f3c28162eba95e73d4c29bb9d41424a8"
+    },
+    "policies": {
+      "path": "/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/reviews/review-v1/policy-sealed.json",
+      "sha256": "a11162af529e35ec2a9de368f9536cd6baef47a810e770d74f7bed18d4ac43e5"
+    },
+    "analysis": {
+      "path": "/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/analysis-v1.json",
+      "sha256": "89c74cb7f6fafd5374da0ed4110ec4d2fb78aac514fd316f096727f2158389ea"
+    },
+    "complete": {
+      "path": "/private/tmp/incise-lfm3-semantic-purpose-v6-20261122-cpu1/live/complete.json",
+      "sha256": "4a01e4edcd5f04a703faa7c83027d7a4f51ec5a047fb31b3a2b57257c3625ef4"
+    }
+  },
+  "release_qualified": false,
+  "owned_runtime_idle_after_cleanup": true
+}
