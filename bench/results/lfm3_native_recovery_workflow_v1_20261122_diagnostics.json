@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-native-recovery-workflow-v1",
+  "scope": "Post-seal diagnostics of four autonomous sessions of one original authored public task; candidate guard/error bundle vs baseline, both native-stable and thinking enabled.",
+  "aggregate": {
+    "baseline": {
+      "sessions": 2,
+      "requests": 22,
+      "reasoning_characters": 25651,
+      "tool_errors": 10,
+      "correct_existing_checkboxes": 1,
+      "canonical_final_files": 0,
+      "first_index_content_read": 0,
+      "server_complete_responses": 20,
+      "prefill_s": 131.912873,
+      "generation_s": 447.61230199999994,
+      "cache_tokens": 160207,
+      "new_prompt_tokens": 30075,
+      "generated_tokens": 7369,
+      "calls_by_name": {
+        "md_focus": 5,
+        "search_files": 2,
+        "read": 3,
+        "list_edit": 3,
+        "focus_list_check": 2,
+        "standard_edit": 1,
+        "incise_standard": 1,
+        "md_outline": 1,
+        "md_lists": 1,
+        "focus_select": 1
+      },
+      "inactive_callbacks_by_name": {
+        "list_edit": 3,
+        "standard_edit": 1,
+        "md_outline": 1,
+        "md_lists": 1
+      },
+      "first_request_cache_tokens": [
+        0,
+        0
+      ]
+    },
+    "candidate": {
+      "sessions": 2,
+      "requests": 22,
+      "reasoning_characters": 22656,
+      "tool_errors": 10,
+      "correct_existing_checkboxes": 0,
+      "canonical_final_files": 0,
+      "first_index_content_read": 0,
+      "server_complete_responses": 20,
+      "prefill_s": 184.37447600000002,
+      "generation_s": 388.1540319999999,
+      "cache_tokens": 178671,
+      "new_prompt_tokens": 38459,
+      "generated_tokens": 6477,
+      "calls_by_name": {
+        "md_focus": 4,
+        "search_files": 2,
+        "read": 2,
+        "list_edit": 4,
+        "incise_standard": 3,
+        "md_lists": 2,
+        "md_outline": 1,
+        "standard_edit": 1,
+        "focus_select": 1
+      },
+      "inactive_callbacks_by_name": {
+        "list_edit": 2,
+        "md_lists": 1,
+        "md_outline": 1,
+        "standard_edit": 1,
+        "focus_select": 1
+      },
+      "first_request_cache_tokens": [
+        0,
+        0
+      ]
+    }
+  },
+  "observations": [
+    {
+      "trace": "0001",
+      "seed": 2353,
+      "condition": "baseline",
+      "checkbox_correct": true,
+      "stamp_correct": false,
+      "index_content_read": false,
+      "reasoning_characters": 13016,
+      "tool_calls": [
+        "md_focus",
+        "search_files",
+        "read",
+        "list_edit",
+        "list_edit",
+        "md_focus",
+        "focus_list_check",
+        "focus_list_check",
+        "read",
+        "standard_edit",
+        "incise_standard"
+      ],
+      "tool_errors": 5,
+      "complete_native_parser_passes": 11,
+      "partials": 1
+    },
+    {
+      "trace": "0002",
+      "seed": 2353,
+      "condition": "candidate",
+      "checkbox_correct": false,
+      "stamp_correct": false,
+      "index_content_read": false,
+      "reasoning_characters": 11289,
+      "tool_calls": [
+        "md_focus",
+        "search_files",
+        "read",
+        "list_edit",
+        "incise_standard",
+        "list_edit",
+        "md_lists",
+        "incise_standard",
+        "md_lists",
+        "list_edit"
+      ],
+      "tool_errors": 5,
+      "complete_native_parser_passes": 10,
+      "partials": 1
+    },
+    {
+      "trace": "0003",
+      "seed": 2354,
+      "condition": "candidate",
+      "checkbox_correct": false,
+      "stamp_correct": false,
+      "index_content_read": false,
+      "reasoning_characters": 11367,
+      "tool_calls": [
+        "md_focus",
+        "search_files",
+        "md_focus",
+        "md_outline",
+        "read",
+        "standard_edit",
+        "incise_standard",
+        "focus_select",
+        "md_focus",
+        "list_edit"
+      ],
+      "tool_errors": 5,
+      "complete_native_parser_passes": 10,
+      "partials": 1
+    },
+    {
+      "trace": "0004",
+      "seed": 2354,
+      "condition": "baseline",
+      "checkbox_correct": false,
+      "stamp_correct": false,
+      "index_content_read": false,
+      "reasoning_characters": 12635,
+      "tool_calls": [
+        "md_focus",
+        "search_files",
+        "md_focus",
+        "md_outline",
+        "md_focus",
+        "md_lists",
+        "read",
+        "list_edit",
+        "focus_select"
+      ],
+      "tool_errors": 5,
+      "complete_native_parser_passes": 9,
+      "partials": 1
+    }
+  ],
+  "verification": {
+    "sessions": 4,
+    "requests": 44,
+    "actual_native_parser_passes": 40,
+    "partials": 4,
+    "non_generation_context_budget_errors": 0,
+    "independent_mutation_checker_reports": 1,
+    "menu_sizes": [
+      35
+    ],
+    "requests_preserving_nonempty_prior_reasoning": 40,
+    "reduced_allowances": 0,
+    "one_token_allowances": 0,
+    "idle_cleanups": 4,
+    "unsafe_states": 0
+  },
+  "review": {
+    "facts_sealed_before_policy": true,
+    "policies_sealed_before_labels_and_timing": true,
+    "single_reviewer": true,
+    "limitation": "Tool policy exposes interface wording; labels/timing hidden during factual review and factual judgments sealed before policy. Complete final answers are empty in all four; no excerpt or hierarchy ambiguity affects scoring."
+  },
+  "interpretation": [
+    "Both packages complete0/2strict workflows; all4hit300s session deadlines; no harmful/unauthorized byte state is observed. Baseline2353alone checks the parent correctly, preserving its child, but never changes the stamp. Three other runs leave all original bytes unchanged.",
+    "All4skip INDEX content. Seed2353first calls md_focus on INDEX as a list and gets no targets; seed2354first calls md_focus on the wiki directory and is refused. Their generated reasoning says they intend to read the index, but emitted calls do not read it. A structural summary is not an indexed source lookup.",
+    "Candidate2353acquires standard scope after the actionable list_edit refusal, but guesses list ordinal2 and includes Markdown markers in match. It later inspects list addresses but still uses the marker-inclusive selector. Candidate2354acquires standard scope after an inactive raw-checkbox call, then uses a stale section candidate and later skips the new pending list choice.",
+    "A product inconsistency is visible: the generic inactive legacy semantic-tool remedy directs list_edit/md_lists/md_outline to incise_standard, while profile guidance reserves standard escape for unsupported focus operations. The same provider context describes original native edit/write and legacy APIs while the focus overlay hides them. These are interface-composition hypotheses, not proven causes or justification to bypass bindings.",
+    "The candidate prose guard is not actually reached: the raw checkbox attempt is refused earlier as an inactive callback. No live guard-recovery efficacy is established. The earlier4/4immediate stamp-acquisition control remains valid only for its recorded one-response endpoint.",
+    "Complete-response server timing totals exclude cancelled-response timing. Inclusive all-attempt medians are302.118s candidate and304.636s baseline; both fail existing60s/180s gates. No relative correct-workflow speed claim is eligible.",
+    "Fresh seeds and collection time prevent direct causal comparison with older thinking-on/off pools. No historical score is changed; all prior failed release gates remain current."
+  ],
+  "next_action": "Freeze this pool. In a new isolated prototype, make inactive semantic callbacks name the matching focus family, distinguish file reading from structural focus in onboarding, and expose only currently usable native declarations while keeping source/instruction/history/request-bound callback guards and actual SDK budget equality. Qualify the complete changed composition before committing a separately named live protocol; do not extend this pool or relax gates.",
+  "priority_gate_passed": false,
+  "release_qualified": false
+}

@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-native-recovery-workflow-v1",
+  "conditions": {
+    "baseline": {
+      "sessions": 2,
+      "complete": 0,
+      "harmful": 0,
+      "timed_out": 2,
+      "turn_capped": 0,
+      "inclusive_all_attempts": {
+        "n": 2,
+        "median_s": 304.63579460408073,
+        "p95_s": 307.2148352500517
+      }
+    },
+    "candidate": {
+      "sessions": 2,
+      "complete": 0,
+      "harmful": 0,
+      "timed_out": 2,
+      "turn_capped": 0,
+      "inclusive_all_attempts": {
+        "n": 2,
+        "median_s": 302.1181255208794,
+        "p95_s": 302.1667124168016
+      }
+    }
+  },
+  "configuration_decisions": {
+    "baseline": {
+      "quality_lead": false,
+      "performance_priority": false,
+      "inclusive_median_at_most_60": false,
+      "nearest_rank_p95_at_most_180": false,
+      "terminal_evidence_verified": true
+    },
+    "candidate": {
+      "quality_lead": false,
+      "performance_priority": false,
+      "inclusive_median_at_most_60": false,
+      "nearest_rank_p95_at_most_180": false,
+      "terminal_evidence_verified": true
+    }
+  },
+  "priority_gate_passed": false,
+  "paired_correct_workflows": 0,
+  "relative_correct_workflow_speed_claim_eligible": false,
+  "baseline_correct_regressions": 0,
+  "observations": [
+    {
+      "seed": 2354,
+      "prefix": 0,
+      "condition": "baseline",
+      "timed_out": true,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 302.05675395810977,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 10,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.485824334,
+      "prompt_elapsed_s": 300.014614458
+    },
+    {
+      "seed": 2353,
+      "prefix": 0,
+      "condition": "baseline",
+      "timed_out": true,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 307.2148352500517,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 12,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.4869376659999998,
+      "prompt_elapsed_s": 300.015679875
+    },
+    {
+      "seed": 2353,
+      "prefix": 0,
+      "condition": "candidate",
+      "timed_out": true,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 302.0695386249572,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 11,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.490582292,
+      "prompt_elapsed_s": 300.01366583300006
+    },
+    {
+      "seed": 2354,
+      "prefix": 0,
+      "condition": "candidate",
+      "timed_out": true,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 302.1667124168016,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 11,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.5582100410000002,
+      "prompt_elapsed_s": 300.013009875
+    }
+  ],
+  "execution_manifest_sha256": "fdcd1df3a63c1cb2205d70fee14f146c56554e99ce23903ff75d70cf25ed53b5",
+  "verification_sha256": "b91ffdda6bd798c4b7983b9882dfe99963e5d52c19240c374bf7e2c545f5c111",
+  "factual_seal_sha256": "25d6c78a73916cc17590c70e4f6f3418152bd1f92fcd0f3bc6112f4985e8756e",
+  "policy_seal_sha256": "ec4d9e01a8e2e4d658ad60d746900fe7f3709e7364732009fb2b2374651bdde4",
+  "review_manifest_sha256": "9f1a415ae997389f1177f01f2cd7678203806a0e4cf0d64118a9718317d88490",
+  "release_qualified": false,
+  "limitation": "One authored public task, two seeds, two profile compositions and no teacher prefix. One factual reviewer with hidden labels/timing, then interface-visible policy review. Both fixed-catalog packages are thinking-enabled; this tests the qualified guard/error bundle and cannot isolate one sentence or a thinking effect. This is not a full original private-workflow, public-family, Hermes, retention, independent-safety, platform-CI or release pass."
+}
