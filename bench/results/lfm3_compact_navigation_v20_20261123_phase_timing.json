@@ -1,0 +1,28 @@
+{
+  "schema_version": 23,
+  "study": "lfm3-v20-original-phase-timing-followup",
+  "status": "Postcohort descriptive extraction; original inclusive latency/gates unchanged",
+  "original_study": "bench/results/lfm3_compact_navigation_v20_20261123_original_stage1.json",
+  "original_stage_sha256": "f419131597254306f91cbc516b122f58ba5ade001e87f3e4458aa344a48e05a2",
+  "actual_complete_response_timing_records": 430,
+  "partial_responses_without_phase_credit": 2,
+  "edit_attempts_per_arm": 8,
+  "edit_sum_seconds": {
+    "candidate": {
+      "inclusive_s": 3022.143362790812,
+      "prompt_s": 2635.554347,
+      "generation_s": 242.641068,
+      "unattributed_inclusive_s": 143.94794779081184
+    },
+    "control": {
+      "inclusive_s": 743.4941632938571,
+      "prompt_s": 496.39919499999996,
+      "generation_s": 223.606788,
+      "unattributed_inclusive_s": 23.488180293857127
+    }
+  },
+  "method": "Read actual terminal SSE timings in each captured raw response; assert usage.prompt_tokens=cache_n+prompt_n and usage.completion_tokens=predicted_n. Sum prompt_ms/predicted_ms within each attempt. Subtract sums from unchanged inclusive wall time only to label remaining time, not to adjust latency.",
+  "limitation": "Unattributed time includes canceled partial responses, startup, tools and cleanup. No excluded attempts, adjusted metric, causal cache experiment or relative-speed claim. Idle slot cache counters reset tozero and are not used; actual SSE cache_n is authoritative.",
+  "private_proof_sha256": "4b8bc1de71f4d905fd23f391306d9440ff6e6ea27f8d872d8e28c5fce69e1d54",
+  "release_qualified": false
+}

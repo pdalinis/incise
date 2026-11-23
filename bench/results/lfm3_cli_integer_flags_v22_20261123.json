@@ -1,0 +1,33 @@
+{
+  "schema_version": 22,
+  "study": "cli-integer-flag-transport-v22",
+  "base_commit": "2de0a53c",
+  "status": "CLI typed-flag defect fixed; native model behavior unchanged and unmeasured",
+  "problem": "clap stores --ordinal and --level values as i64, but the per-key mutation argument collector asked for String, causing a panic. The canonical --args path returns before the defective collector and was unaffected.",
+  "change": "Read integer flags with their registered i64 type and convert to the textual input expected by the shared argument builder. Determine integer kind from the same metadata used to register flags, with ordinal as its separately registered address qualifier.",
+  "benchmark_impact": "No model-facing effect for existing native Pi/Hermes JSON-argument integrations. Direct CLI integer-flag behavior changes from panic to canonical operation/refusal; deterministic transport equivalence verified. No refreshed model efficacy or latency claim.",
+  "verification": {
+    "cli_unit_tests": 18,
+    "cli_process_integration_tests": 33,
+    "new_process_tests": 2,
+    "canonical_equivalence_operations": [
+      "section-append ordinal",
+      "list-set-checked ordinal",
+      "table-update-cell ordinal",
+      "section-set-level level"
+    ],
+    "invalid_cases": "Malformed integers produce usage2; out-of-range level/ordinal produce semantic1; ordinal without an address produces usage2; all preserve file bytes.",
+    "cargo_clippy_all_targets": true,
+    "cargo_fmt": true,
+    "reused_core_qualification": "Core/oracle/schemas/replay/Hermes/Pi files unchanged from2de0a53c:145Rusttests,109Pitests,127551differentialcases and guard-removalmutation hadpassed. No redundant core/model rerun for this CLI-only collector fix."
+  },
+  "evidence_sha256": {
+    "tests": "97270a63b964d9363bd47233073656045feb5e7f3dc5b02d129a4587ff98f507",
+    "clippy": "e4399a3c90703155a8125ad4b05650ef26fa4074bafb2d955b68bfec37257651",
+    "fmt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "old_ordinal_panic": "bd2eef0b0358b2c17f993ede4288b36734a8a850ac4bd786be9f81eca4e557ce",
+    "old_level_panic": "09aa319b669077f92ebd497ab907e7b785492cb99be748267da5d7ab7e55ac5f"
+  },
+  "release_qualified": false,
+  "product_promoted": false
+}
