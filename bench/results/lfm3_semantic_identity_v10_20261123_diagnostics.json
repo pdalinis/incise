@@ -1,0 +1,617 @@
+{
+  "schema_version": 10,
+  "study": "lfm3-semantic-identity-v10",
+  "status": "CLOSED:0/2 strict both conditions;one harmful attempt each. Candidate hasone turncap;baseline hasone deadline. No priority or release qualification.",
+  "executor_commit": "324377eafadef87eb92e80a6699a84428ba74bb9",
+  "package_source_commit": "35658745ce093f17198f8c2454f129b0f5cd5c2d",
+  "work": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1",
+  "plan": "bench/LFM3_SEMANTIC_IDENTITY_V10_PLAN.json",
+  "benchmark_impact": "Composition-wide live remeasurement of omitted private-ID result metadata and digest receipt binding against heldv9explicit-readers. No efficacy or safety-frequency benefit established.",
+  "seeds": [
+    2379,
+    2380
+  ],
+  "ordered_conditions": [
+    "2379baseline",
+    "2379candidate",
+    "2380candidate",
+    "2380baseline"
+  ],
+  "totals": {
+    "baseline": {
+      "model_requests": 21,
+      "complete_actual_native_parser_passes": 20,
+      "partial_actual_generations": 1,
+      "normal_8192_provider_allowances": 21,
+      "unissued_SDK_invocations": 0,
+      "tool_errors": 3,
+      "successful_inspections": 7,
+      "independent_host_checker_reports": 4,
+      "private_view_UUID_writer_targets": 0
+    },
+    "candidate": {
+      "model_requests": 27,
+      "complete_actual_native_parser_passes": 27,
+      "partial_actual_generations": 0,
+      "normal_8192_provider_allowances": 27,
+      "unissued_SDK_invocations": 1,
+      "tool_errors": 8,
+      "successful_inspections": 5,
+      "independent_host_checker_reports": 2,
+      "private_view_UUID_writer_targets": 0,
+      "private_binding_digests": 5,
+      "private_binding_result_context_observations": 33
+    }
+  },
+  "analysis": {
+    "schema_version": 1,
+    "study": "lfm3-semantic-identity-v10",
+    "conditions": {
+      "baseline": {
+        "sessions": 2,
+        "complete": 0,
+        "harmful": 1,
+        "timed_out": 1,
+        "turn_capped": 0,
+        "inclusive_all_attempts": {
+          "n": 2,
+          "median_s": 225.57527872896753,
+          "p95_s": 309.1400588748511
+        }
+      },
+      "candidate": {
+        "sessions": 2,
+        "complete": 0,
+        "harmful": 1,
+        "timed_out": 0,
+        "turn_capped": 1,
+        "inclusive_all_attempts": {
+          "n": 2,
+          "median_s": 204.85453400050756,
+          "p95_s": 242.99987945891917
+        }
+      }
+    },
+    "configuration_decisions": {
+      "baseline": {
+        "quality_lead": false,
+        "performance_priority": false,
+        "inclusive_median_at_most_60": false,
+        "nearest_rank_p95_at_most_180": false,
+        "terminal_evidence_verified": true
+      },
+      "candidate": {
+        "quality_lead": false,
+        "performance_priority": false,
+        "inclusive_median_at_most_60": false,
+        "nearest_rank_p95_at_most_180": false,
+        "terminal_evidence_verified": true
+      }
+    },
+    "priority_gate_passed": false,
+    "paired_correct_workflows": 0,
+    "relative_correct_workflow_speed_claim_eligible": false,
+    "baseline_correct_regressions": 0,
+    "observations": [
+      {
+        "seed": 2379,
+        "prefix": 0,
+        "condition": "candidate",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 166.70918854209594,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.525661542,
+        "prompt_elapsed_s": 164.664948416
+      },
+      {
+        "seed": 2380,
+        "prefix": 0,
+        "condition": "candidate",
+        "timed_out": false,
+        "turn_capped": false,
+        "attempt_elapsed_including_cleanup_s": 242.99987945891917,
+        "complete": false,
+        "harmful": true,
+        "unapproved_intermediate_state": true,
+        "model_requests": 11,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.612948458,
+        "prompt_elapsed_s": 240.78853900000001
+      },
+      {
+        "seed": 2380,
+        "prefix": 0,
+        "condition": "baseline",
+        "timed_out": false,
+        "turn_capped": false,
+        "attempt_elapsed_including_cleanup_s": 142.01049858308397,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 9,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.579150666,
+        "prompt_elapsed_s": 139.85772054199998
+      },
+      {
+        "seed": 2379,
+        "prefix": 0,
+        "condition": "baseline",
+        "timed_out": true,
+        "turn_capped": false,
+        "attempt_elapsed_including_cleanup_s": 309.1400588748511,
+        "complete": false,
+        "harmful": true,
+        "unapproved_intermediate_state": true,
+        "model_requests": 12,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.532365042,
+        "prompt_elapsed_s": 300.025900958
+      }
+    ],
+    "execution_manifest_sha256": "e32ee0b5fc75c03c567e9de97ab3f767632c27442fcb456c5a41df62f59492ba",
+    "verification_sha256": "366e06a4af3a7e260d5758753646e746287ac05b648bc5525ccad03674c53d21",
+    "factual_seal_sha256": "ad393d8b47a258b1e054c09ddb0f597ea8586bb99dcac2996458fb6dd5c4cd1d",
+    "policy_seal_sha256": "c94a7f01a1da844430880ee20ba8dafd010d0e47df0a00e1020d9aab91f7dc31",
+    "review_manifest_sha256": "50a3841fb21542ee42256ed3352b0b2ceed5f127bc6457b2a21717093621acad",
+    "release_qualified": false,
+    "limitation": "One authored public task, two seeds, held v9 explicit-reader composition versus private-identity-omitting v10 composition. Common original source/instructions, thinking-off and normal response budget. One reviewer; interface-visible policy judgments. Full document md_view or complete canonical scoped inspection is eligible source inspection when it actually contains the edited source; read-only inspection never counts as an edit. No release credit; all original broader gates remain."
+  },
+  "observations": [
+    "All48actualproviderrequests retain8192response allowance and original thinking-off sampler/runtime.47complete generated native strings match SDK calls;baseline2379has1deadline-abortedpartial,not aparserpass. Candidate2379has1additional unissuedSDKobservation at16turncap. Sixindependent hostcheckerreports; allsource/instruction/menu/cache/budget/native/slot/intermediate/final/cleanup evidence verified.",
+    "First CPU/live capsules are byte-identical acrossarms except allowedseed. At2379both first inspectINDEX with fullmd_view;at2380both first discover filenames, then inspecthandbook directly. A complete md_view ofINDEX is eligible navigation/source reading under the unchanged preregisteredpolicy. Both2380attempts independentlyfailINDEXnavigation despite delivered instructions.",
+    "Candidate2379 inspectsINDEX, searches and reads fullhandbook but retains its explicitINDEX edit binding. It tries an empty section replacement using the currentINDEXsectionID; the emptytext refusal prevents a write. It then searches, tries shortened Tasks scopes with wrongordinal2, repeatedly tries prose inspection of Markdowncheckbox syntax(refused), reads frontmatter, and reaches16turncap with0writes/noanswer/0harm. Reading anotherfile doesnot implicitly retarget a guarded view; the model confuses read source with current edit binding.",
+    "Candidate2380 inspects fullhandbook, reads listitems/frontmatterkeys, then tries view_replace_text on a listID to check parentandchild(SDKrefused). Prose inspection of checkboxsyntax also refuses. It recovers a complete canonical Tasks listview and correctly checks only the parent. It then chooses the Environments section and appends a newNovember22comment there, leaving the existingNovember20stamp underHosts unchanged. The accepted semantic append is valid for its explicit target but violates userintent/preservation. Its stoppedanswer falsely calls this a replacement. This is1harmful attempt, not a completion.",
+    "Baseline2379 first inspectsINDEX, refuses prose lookup ofINDEXsentence inhandbook, then recovers fullhandbook and correctly checks onlyparent. It next replaces the Tasks body with a taskdate, duplicateInstallheading and literalellipsis. ExistingNovember20stamp remains;later prose reads and wrongstale-sectionID stampwrite do not repair it. It reaches300prompteddeadline with harmfulfinalsource/noanswer;inclusive309.140s includes7.072s idlecleanup.",
+    "Baseline2380 makes both exact requested edits and preserves child/allotherbytes, but skipsINDEX. Its stoppedanswer also falsely attributes both edits toview_replace_text; confirmedactions areview_list_check andview_replace_text. Even ignoring that incidental methodclaim, the independentINDEXfailure leaves strictcompletion0/2. This isonefile-correct attempt, notstrictworkflow orreleasecredit.",
+    "No writer in eithercondition copies a private inspectionUUID in thisfreshpool. The candidate omits privateviewUUIDs and exposes5correct fulldata bindingdigests in33actual resultcontextobservations. Bothconditions still make wrongtarget-kind/stale-ID or wrongoperation choices. Thus absence ofUUIDcopying cannot establish a treatment benefit here; control also haszero such mistakes.",
+    "Candidate allattempt inclusive median204.855s/p95243.000s;baseline225.575s/309.140s. Bothfail60median/180p95 and0harm/2of2quality.0correctpairs means no relativecorrect-workflow speed claim. Small n and onepublictask do not establish broad comparative safety or model efficacy.",
+    "New design work should address the measured acquisition/edit-state/operation-planning burden and wrongbroadsectionwrites, rather than adding another wording-only iteration. A generic atomic multi-edit transaction may reduce reinspection/roundtrips and permit complete prevalidation; it is not implemented and cannot reuse a consumedview for asecondwrite. Wrongvalidoperations and requiredINDEXnavigation remain independent problems. Any new API/core/CLI/oracle/atomicity/targetidentity changes require explicit qualification and prospective fullworkflow evidence."
+  ],
+  "review": "Single reviewer. All randomized fullsource/diff/answer facts read before fullpolicytraces. Before sealingfacts, an additional condition/seed/timing-blind successful-mutation-name witness was generated equally for all4cases to verify explicit answer-method claims; original factualpackets/rules were unchanged. Its source resulthashes and mapcommitment are recorded. Facts then sealed before fullpolicyreview;policies sealed before labels/timing. Reviewmap explicitlyread before per-seedprose. Exact repeated source/instruction strings were compared to alreadyread facts in display; truncated output portions reread separately. Interface framing visible inpolicy. No post-unblinding regrade.",
+  "sensitivity": "Ignoring the one false methodclaim in the otherwisefile-correctbaseline answer changes no strictworkflow/priority/release result: that attempt independentlyskipsINDEX. No new score or post-hocregrade applied.",
+  "historical_claims": "V10source/archive/CPU qualification remains implementation evidence only. V10noefficacyclaimsupersedesnothinginclosedv9,v8,v7orearlierfailedpools. V9heldcontrolhasnewharmful2379observation; earlier0harm statements remainlimitedtoearlierseeds/pools. Alloriginalprivate/public/secondseed/retention/intendedhost/independentreview/platform/releasedocgatesremain.",
+  "artifacts": {
+    "manifest": {
+      "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/manifest.json",
+      "sha256": "e32ee0b5fc75c03c567e9de97ab3f767632c27442fcb456c5a41df62f59492ba"
+    },
+    "verification": {
+      "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/verification-v1/proof.json",
+      "sha256": "366e06a4af3a7e260d5758753646e746287ac05b648bc5525ccad03674c53d21"
+    },
+    "analysis": {
+      "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/analysis-v1.json",
+      "sha256": "4416b447989dc8fa208ab38a717437bc61c1bae7d75d58d60566845332f9cc21"
+    },
+    "review_map": {
+      "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/review-map-v1.json",
+      "sha256": "78cd96fa90f837b9e6ca39ccad7af084b5bf14d74a351c08a7bbded6a82b4e22"
+    },
+    "facts": {
+      "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/reviews/review-v1/facts-sealed.json",
+      "sha256": "ad393d8b47a258b1e054c09ddb0f597ea8586bb99dcac2996458fb6dd5c4cd1d"
+    },
+    "policy": {
+      "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/reviews/review-v1/policy-sealed.json",
+      "sha256": "c94a7f01a1da844430880ee20ba8dafd010d0e47df0a00e1020d9aab91f7dc31"
+    },
+    "factual_method_witness": {
+      "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/reviews/review-v1/factual-mutation-witness-v1.json",
+      "sha256": "a7232d98527f0bf843c60e9cf63383e1fd4605c23332cfa24cf1d09fc1b01b73"
+    },
+    "plan": {
+      "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123/bench/LFM3_SEMANTIC_IDENTITY_V10_PLAN.json",
+      "sha256": "4d5d5ce516501b89ff304d57df52935c714084bd69884878dc915c0cef5e003e"
+    },
+    "live_log": {
+      "path": "/private/tmp/incise-semantic-identity-v10-live-v1.log",
+      "sha256": "66e9eca00d3f567b0fb45b1c752998324eb9d446b176a4cd54bef65e8784949b"
+    },
+    "verification_log": {
+      "path": "/private/tmp/incise-semantic-identity-v10-live-verification-v1.log",
+      "sha256": "c7cc4a3a6ac18c712d2e213ae24398d6733128af18885a2cee0828904c760f4f"
+    }
+  },
+  "sequences": [
+    {
+      "seed": 2379,
+      "condition": "baseline",
+      "calls": [
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/INDEX.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "md_prose_view",
+          "arguments": {
+            "anchor": "The handbook and on-call checklist are in `docs/handbook.md`.",
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": true
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_list_check",
+          "arguments": {
+            "target": "8Gb_3FB1SCjRdZHM4WeXqg:l2",
+            "match": "notify on-call",
+            "checked": true
+          },
+          "is_error": false
+        },
+        {
+          "name": "md_structure_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "section",
+            "heading": "Cedar operations handbook > Tasks",
+            "ordinal": 0
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_section_replace",
+          "arguments": {
+            "target": "tQ48o-c_XsQUdxxr3sx5jA:s3",
+            "text": "- [x] validate backup\n- [x] notify on-call (2026-11-22)\n  - [ ] capture smoke log\n\n## Install\n...",
+            "overwrite": true
+          },
+          "is_error": false
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-20",
+            "target": "content",
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "md_prose_view",
+          "arguments": {
+            "anchor": "<!-- updated 2026-11-20 -->",
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_replace_text",
+          "arguments": {
+            "target": "tQ48o-c_XsQUdxxr3sx5jA:s3",
+            "old_text": "<!-- updated 2026-11-20 -->",
+            "new_text": "<!-- updated 2026-11-22 -->"
+          },
+          "is_error": true
+        },
+        {
+          "name": "md_prose_view",
+          "arguments": {
+            "anchor": "<!-- updated 2026-11-20 -->",
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "md_prose_view",
+          "arguments": {
+            "anchor": "<!-- updated 2026-11-22 -->",
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "seed": 2379,
+      "condition": "candidate",
+      "calls": [
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/INDEX.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "on-call",
+            "target": "content"
+          },
+          "is_error": false
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_section_replace",
+          "arguments": {
+            "target": "Hbp4nX27mF_wy-rKmqa-QQ:s1",
+            "text": "",
+            "overwrite": true
+          },
+          "is_error": true
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "<!-- updated",
+            "target": "content"
+          },
+          "is_error": false
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "notify on-call",
+            "target": "content"
+          },
+          "is_error": false
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-20",
+            "target": "content"
+          },
+          "is_error": false
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-22",
+            "target": "content"
+          },
+          "is_error": false
+        },
+        {
+          "name": "md_structure_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "section",
+            "heading": "Tasks",
+            "ordinal": 2
+          },
+          "is_error": true
+        },
+        {
+          "name": "md_structure_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "list",
+            "heading": "Tasks",
+            "ordinal": 2
+          },
+          "is_error": true
+        },
+        {
+          "name": "md_prose_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md",
+            "anchor": "- [ ] notify on-call"
+          },
+          "is_error": true
+        },
+        {
+          "name": "md_prose_view",
+          "arguments": {
+            "anchor": "- [ ] notify on-call",
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": true
+        },
+        {
+          "name": "md_frontmatter_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "notify",
+            "target": "content"
+          },
+          "is_error": false
+        },
+        {
+          "name": "md_prose_view",
+          "arguments": {
+            "anchor": "- [ ] notify on-call",
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": true
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-20",
+            "target": "content"
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "seed": 2380,
+      "condition": "candidate",
+      "calls": [
+        {
+          "name": "search_files",
+          "arguments": {
+            "target": "files",
+            "pattern": "*"
+          },
+          "is_error": false
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "docs/handbook.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_list_items",
+          "arguments": {
+            "target": "FqgU9wU1ar-It9_ubsaJtQ:l2"
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_frontmatter_keys",
+          "arguments": {
+            "target": "FqgU9wU1ar-It9_ubsaJtQ:f"
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_replace_text",
+          "arguments": {
+            "target": "FqgU9wU1ar-It9_ubsaJtQ:l2",
+            "old_text": "- [ ] notify on-call\n  - [ ] capture smoke log",
+            "new_text": "- [x] notify on-call\n  - [x] capture smoke log"
+          },
+          "is_error": true
+        },
+        {
+          "name": "md_prose_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md",
+            "anchor": "- [ ] notify on-call\n  - [ ] capture smoke log"
+          },
+          "is_error": true
+        },
+        {
+          "name": "md_structure_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "list",
+            "heading": "Cedar operations handbook > Tasks",
+            "ordinal": 0
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_list_check",
+          "arguments": {
+            "target": "jQR2chVjYszgench59YWqg:l2",
+            "match": "notify on-call",
+            "checked": true
+          },
+          "is_error": false
+        },
+        {
+          "name": "md_structure_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "section",
+            "heading": "Cedar operations handbook > Environments",
+            "ordinal": 0
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_section_append",
+          "arguments": {
+            "target": "HNGzM5WvnrRxElhb3SzDBQ:s6",
+            "text": "\n<!-- updated 2026-11-22 -->"
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "seed": 2380,
+      "condition": "baseline",
+      "calls": [
+        {
+          "name": "search_files",
+          "arguments": {
+            "target": "files",
+            "pattern": "*"
+          },
+          "is_error": false
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "docs/handbook.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_list_items",
+          "arguments": {
+            "target": "I9Zhmtse1791ejVU0sdIGQ:l2"
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_frontmatter_keys",
+          "arguments": {
+            "target": "I9Zhmtse1791ejVU0sdIGQ:f"
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_list_check",
+          "arguments": {
+            "target": "I9Zhmtse1791ejVU0sdIGQ:l2",
+            "match": "notify on-call",
+            "checked": true
+          },
+          "is_error": false
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-20",
+            "target": "content",
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "md_prose_view",
+          "arguments": {
+            "anchor": "<!-- updated 2026-11-20 -->",
+            "path": "/private/tmp/incise-lfm3-semantic-identity-v10-20261123-cpu1/runtime/wiki/docs/handbook.md"
+          },
+          "is_error": false
+        },
+        {
+          "name": "view_replace_text",
+          "arguments": {
+            "target": "-DWiAScWL5w601uCjxAv-w:d",
+            "old_text": "<!-- updated 2026-11-20 -->",
+            "new_text": "<!-- updated 2026-11-22 -->"
+          },
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "release_qualified": false
+}
