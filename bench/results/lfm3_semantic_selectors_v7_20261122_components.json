@@ -1,0 +1,65 @@
+{
+  "schema_version": 7,
+  "study": "lfm3-semantic-selectors-v7-components",
+  "status": "Integrated selector prototype passes current Pi/type/pack and independent read-only census. Full source/archive/budget/original-task qualification remains pending.",
+  "source_commit": "d828f8a7",
+  "source_root": "/private/tmp/incise-lfm3-semantic-selectors-v7-20261122",
+  "design": "bench/LFM3_SEMANTIC_SELECTORS_V7_DESIGN.json",
+  "basis": "bench/results/lfm3_semantic_purpose_v6_20261122_diagnostics.json",
+  "benchmark_impact": "Composition-wide live remeasurement required. Selector metadata plus checkbox-purpose clarification and section-delete wording correction are a combined change; do not claim isolated causality.",
+  "implemented": [
+    "Successful full/list-scoped views now expose list_selectors grouped by current canonical list ID and heading/ordinal. Items contain exact core match text, checkbox state, depth and parent. Complete original source remains unchanged.",
+    "Each item report must match the original snapshot hash, canonical target and catalog counts. Malformed state/nesting reports refuse; unrelated bounded scopes read no item data. Match strings are copied from core text, not reconstructed or normalized from Markdown display lines.",
+    "Native schemas and execution semantics are unchanged. Marked-up text still refuses, duplicate content still refuses, and every failed mutation consumes its view. Only an exact selector from a fresh issued view succeeds.",
+    "Updated checkbox guidance points to target and match in the same entry. Corrected section deletion guidance to require explicit subtree=true for descendants, confirmed by an actual core refusal test."
+  ],
+  "checks": {
+    "targeted_tests": 70,
+    "full_Pi_tests": 336,
+    "typecheck_passed": true,
+    "pack_files": 33,
+    "public_and_synthetic_files": 64,
+    "full_and_scoped_snapshots": 158,
+    "independent_item_observations": 528,
+    "all_oracle_agree": true,
+    "source_bytes_unchanged": true,
+    "real_SDK": "All six scripted semantic scenarios pass with selector/native target correspondence. Altering or removing selectors is refused before HTTP in real SDK tests.",
+    "limits": "No independent v7 estimator/native trace verification, fresh copied-fault suite, updated README check, actual native token budget, immutable archive or original-task preflight/model comparison yet. Existing v6 whole-host counts do not qualify this revision."
+  },
+  "artifacts": {
+    "targeted_tests": {
+      "path": "/private/tmp/incise-semantic-selectors-v7-targeted-v4.log",
+      "sha256": "d57152d9b8e07bd86d05b92ce6b5b62374a95f4e58b5f7d2d729276c663a1499"
+    },
+    "full_Pi_tests": {
+      "path": "/private/tmp/incise-semantic-selectors-v7-all-pi-v1.log",
+      "sha256": "54193e0d9b55bca78e6f00e12749c47c95b957d080bbbd12f3b32be8d2ed7973"
+    },
+    "typecheck": {
+      "path": "/private/tmp/incise-semantic-selectors-v7-typecheck-v4.log",
+      "sha256": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c"
+    },
+    "pack_check": {
+      "path": "/private/tmp/incise-semantic-selectors-v7-pack-v1.log",
+      "sha256": "1a2331827af3d598b8baf7678fa4160bb4439e2304e31c922833dd58edf3ebd7"
+    },
+    "independent_selector_census": {
+      "path": "/private/tmp/incise-semantic-selectors-v7-census-v1/summary.json",
+      "sha256": "609547b3a2ca07e8c1862565266af608de43f07af79808c81d1042bf98ebbb56"
+    }
+  },
+  "source_file_sha256": {
+    "plugins/pi/extension/lfm3-semantic-snapshot.ts": "20b9c707ea0dfb68a3777d2aa6bd6d19712cd7aafc319c934cdbe46ed55306ce",
+    "plugins/pi/extension/lfm3-semantic-session.ts": "73c1d6bde9e425badfcc7a7c7bdbd4bac7718728b9c523bc725904ad71d684d7",
+    "plugins/pi/extension/lfm3-semantic-profile.ts": "697ba0e4b63465ac5a0b7f0da4d4e0c7b09686631d563753a5b846d82c67e88d",
+    "bench/semantic_selector_reads_v7.py": "44c2fa5b6bfe0ae3a8f26e896ed1548f700b22fb4198555c71073b42450450c1",
+    "bench/semantic_selector_reads_v7.mjs": "ab1d24330e2b5f0671d6424c6e151b6cee6214779c14b2307ccf25ee8bcd16d5"
+  },
+  "model_generations": 0,
+  "last_live_seeds": [
+    2371,
+    2372
+  ],
+  "release_qualified": false,
+  "next": "Qualify complete selectors and corrected purpose guidance in actual SDK estimator/native traces, stale/drift/refusal and copied-fault cases, full-source token budgets and exact archive/original-task preflight. Commit a fresh fixed plan before inference. All original release gates remain open."
+}
