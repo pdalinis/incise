@@ -1,0 +1,109 @@
+{
+  "schema_version": 25,
+  "study": "lfm3-explicit-source-form-lists-v25-component",
+  "status": "Source-form component qualified in source and packed archive; no new model outcomes or release support claim",
+  "base_commit": "852a6eb3",
+  "design": "bench/LFM3_SOURCE_LISTS_V25_DESIGN.json",
+  "benchmark_impact": "Targeted live list-interface measurement required. Default off. Composition-wide original workflow remeasurement required before advertising LFM3 support.",
+  "change": "Explicit match_source/after_source selectors and single-line item_source payload. Current core-owned source metadata, exact unique per-list matching, original inline source and optional checkbox state compile to existing canonical operations. No legacy call repair or source-prefix stripping. Private source/instruction/native/history/callback/one-attempt guards and checker retained; new arguments owned before await. Unsupported payloads and source+transaction mode refuse.",
+  "verification": {
+    "pi_tests": 765,
+    "rust_tests": 160,
+    "fmt": true,
+    "clippy_all_targets": true,
+    "typecheck": true,
+    "measured_schema_pins": 5,
+    "hermes_retention": true,
+    "payload_oracle": {
+      "model_generations": 0,
+      "generated_calls_executed": 0,
+      "payload_candidates": 9005,
+      "payloads_accepted_and_exact": 1560,
+      "payloads_refused": 7445,
+      "corpus_files": 26,
+      "resolved_lists": 49,
+      "source_selector_cases": 199,
+      "exact_unique_selectors": 150,
+      "refused_source_selectors": 49,
+      "all_corpus_bytes_unchanged": true,
+      "scope": "Generated payload and frozen public corpus CPU proof; not model behavior or a complete SDK/native qualification."
+    },
+    "faults": [
+      {
+        "fault": "source-substring",
+        "caught": true,
+        "exit_code": 1
+      },
+      {
+        "fault": "duplicate-canonical",
+        "caught": true,
+        "exit_code": 1
+      },
+      {
+        "fault": "mutable-await-input",
+        "caught": true,
+        "exit_code": 1
+      },
+      {
+        "fault": "drop-explicit-checkbox",
+        "caught": true,
+        "exit_code": 1
+      }
+    ],
+    "all_fault_sources_restored": true,
+    "source_sdk": {
+      "scripted_http_requests": 13,
+      "confirmed_edits": 3,
+      "expected_errors": 3,
+      "canonical_native_parser_cases": 11,
+      "max_native_prompt_tokens": 11349,
+      "full_8192_plus_4096": true
+    },
+    "archive_sdk": {
+      "scripted_http_requests": 13,
+      "confirmed_edits": 3,
+      "expected_errors": 3,
+      "canonical_native_parser_cases": 11,
+      "max_native_prompt_tokens": 11305,
+      "full_8192_plus_4096": true
+    },
+    "native_transport_cases": 16,
+    "source_and_archive_bytes_identical": true,
+    "core_oracle_unchanged_from_v24": "Core/oracle/differential/mutation source byte-identical to8214e640; reuse clean127743cases and3caught core faults. Modern CLI structured catalog additions retained and covered by42process tests."
+  },
+  "archive": {
+    "files": 43,
+    "sha256": "2dff40630fd61fd6f22509197c339a411a1e3d3eabbb3f3a5f15a4aa1920aa02",
+    "binary_sha256": "730b285c67e219b1c0382028261427c0863946c01186a3964b49c2afd4e2923f"
+  },
+  "product_source_sha256": {
+    "plugins/pi/extension/index.ts": "f4041180472063b3ce2a1b66db1b15e8ec5e95f261f436ab64bbee346a94b88c",
+    "plugins/pi/extension/lfm3-semantic-profile.ts": "29ccc6a68736e91ad61a5b297e4bd18018681ec8a504120db07b3ed0b48ed5ca",
+    "plugins/pi/extension/lfm3-semantic-session.ts": "2371e9cc0ffc41d38c87392b3c3c7269fa169bba9d131b8fce7a3fa1e9202a35",
+    "plugins/pi/extension/lfm3-semantic-snapshot.ts": "714f0b08e95aa11206e190c5f19f3ec7a17f566f2193cf803ac46a80d3d7d597",
+    "plugins/pi/extension/lfm3-source-lists.ts": "f30f23dcc242e6f2aef5bbc59f5004f2ce0c1fab664121211467831e860a4355"
+  },
+  "evidence_sha256": {
+    "pi": "e92a204c4f01bfe8f464452f544459081c58a65a1aa655fb9887ed0278d7a211",
+    "cargo": "5b3db8a32b31646cdab15d3abf6f18b18f5802f2394964a9b605329b168fa2e3",
+    "fmt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clippy": "484f135069f98a17fe7361d41a8951b2c0deed384f31eafe675fcf6a52722147",
+    "typecheck": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c",
+    "schema": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963",
+    "hermes": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac",
+    "oracle": "b733aefdbf4a9cd9a426d4a820c65fb2e6fed34c64c5667a24498f6edcbd9fea",
+    "faults": "ae907340d6c9e4d2f54f67de209c766f14d13dbe427c1474b10f4f3ae850806e",
+    "source_sdk": "df552c1092d271242fe95434ec60e575526b355cc050e510a18613634aaa9c6b",
+    "source_native": "75474cf744764b6fe78c621cfb7cba1e6563f143f188ea573b642ed953c7b08d",
+    "archive_sdk": "4948810c9419991965a1c2a6a4d72d9631765806ebe1fd60404848322fb367da",
+    "archive_native": "9c469974c9214367b3088262b845825fd4643356ebd4cc31807ca1c0040e47f6",
+    "archive_identity": "719c9040904aa876ec2923d026ee12780e730acc8d6a3c0c34dd4fa3df27ac5d",
+    "transport_input": "313ca9781ea47eba5a07a79d3032fc7dcd74ef642e95d198ef8c2d735c2561ee",
+    "transport_output": "ef181ba945a683a35703c116d3f172378129f1d4d23f34fb34ccfb384170b277"
+  },
+  "model_generations": 0,
+  "generated_calls_executed": 0,
+  "historical_claims": "V23enum primary0/6both remains closed; V20original stage1failed,stage2notrun. Pure fixtures and CPU proofs do not change model scores. No efficacy, inclusive speed, autonomous workflow or sufficient-window Hermes-host support claim.",
+  "release_qualified": false,
+  "product_promoted": false
+}
