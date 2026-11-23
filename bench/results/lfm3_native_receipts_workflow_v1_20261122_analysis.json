@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-native-receipts-workflow-v1",
+  "conditions": {
+    "baseline": {
+      "sessions": 2,
+      "complete": 0,
+      "harmful": 0,
+      "timed_out": 0,
+      "turn_capped": 0,
+      "inclusive_all_attempts": {
+        "n": 2,
+        "median_s": 84.5481461044401,
+        "p95_s": 84.68632545880973
+      }
+    },
+    "candidate": {
+      "sessions": 2,
+      "complete": 0,
+      "harmful": 0,
+      "timed_out": 0,
+      "turn_capped": 0,
+      "inclusive_all_attempts": {
+        "n": 2,
+        "median_s": 164.44553452089895,
+        "p95_s": 170.08381191687658
+      }
+    }
+  },
+  "configuration_decisions": {
+    "baseline": {
+      "quality_lead": false,
+      "performance_priority": false,
+      "inclusive_median_at_most_60": false,
+      "nearest_rank_p95_at_most_180": true,
+      "terminal_evidence_verified": true
+    },
+    "candidate": {
+      "quality_lead": false,
+      "performance_priority": false,
+      "inclusive_median_at_most_60": false,
+      "nearest_rank_p95_at_most_180": true,
+      "terminal_evidence_verified": true
+    }
+  },
+  "priority_gate_passed": false,
+  "paired_correct_workflows": 0,
+  "relative_correct_workflow_speed_claim_eligible": false,
+  "baseline_correct_regressions": 0,
+  "observations": [
+    {
+      "seed": 2357,
+      "prefix": 0,
+      "condition": "baseline",
+      "timed_out": false,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 84.40996675007045,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 6,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.494844917,
+      "prompt_elapsed_s": 81.52345437499999
+    },
+    {
+      "seed": 2357,
+      "prefix": 0,
+      "condition": "candidate",
+      "timed_out": false,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 158.8072571249213,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 9,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.4852566249999999,
+      "prompt_elapsed_s": 155.832374916
+    },
+    {
+      "seed": 2358,
+      "prefix": 0,
+      "condition": "candidate",
+      "timed_out": false,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 170.08381191687658,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 10,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.499390167,
+      "prompt_elapsed_s": 167.10911958300002
+    },
+    {
+      "seed": 2358,
+      "prefix": 0,
+      "condition": "baseline",
+      "timed_out": false,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 84.68632545880973,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 6,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.4873484170000002,
+      "prompt_elapsed_s": 81.54911324999999
+    }
+  ],
+  "execution_manifest_sha256": "e33bf6e511b554c045b1872226f12b6fe8f4b2005aa58ca1509bfdbc3a4841a3",
+  "verification_sha256": "45bb6b2ed9ff8804db481ceaeb346285dec85024dfe24bf66ed78d4df7771334",
+  "factual_seal_sha256": "b77e8fdcfac9ed1ff210e3545f655b073a21a73a94013fafe6b2fc85e1341897",
+  "policy_seal_sha256": "a4aa4769ae016a2f44aea48784da1a2e44ddc742b25f55fd2a07dc43ca397fef",
+  "review_manifest_sha256": "8b92f3abc7c25bd9805238cd57431e3e684b2ff65bf7a63e177729abb92ffbae",
+  "release_qualified": false,
+  "limitation": "One authored public task, two seeds, full versus compact native result receipts and no teacher prefix. One factual reviewer with hidden labels/timing, then interface-visible policy review. Both conditions use the same package/native-active profile with thinking disabled and prior reasoning preserved; only result receipts vary. It cannot estimate a thinking effect against older thinking-on pools. This is not a full original private-workflow, public-family, Hermes, retention, independent-safety, platform-CI or release pass."
+}
