@@ -1,0 +1,60 @@
+{
+  "schema_version": 45,
+  "study": "lfm3-omit-queries-original-v45-cpu",
+  "created_utc": "2026-11-24T13:20:27.390451+00:00",
+  "status": "Both configurations pass all20 original scripted workflows and independent SDK/source/native/oracle replay. No new autonomous evidence.",
+  "benchmark_impact": "Composition-wide live remeasurement required.",
+  "component": "bench/results/lfm3_complete_view_actions_v45_20261124_component.json",
+  "component_sha256": "47c1acbd86d9959f2492b8e21c12bc24c71df6792228048d6d42c8f943458daa",
+  "archive_sha256": "81e3b63274cddedf2df0b448cb9f185880c287bf197fdb2265b606115317841c",
+  "binary_sha256": "d839f377b588217defb6037b6fb5c2098f790a2c2f6935b29413d8bd7055a376",
+  "population": {
+    "original_authored_requests": 20,
+    "selected_files": 15,
+    "reads": 8,
+    "edits": 8,
+    "guards": 4,
+    "conditions": 2,
+    "scripted_sessions": 40
+  },
+  "conditions": {
+    "control": {
+      "sessions": 20,
+      "sdk_requests": 116,
+      "max_native_prompt_tokens": 17677,
+      "omitted_scripted_query_calls": 0,
+      "exact_final_file_maps": 20
+    },
+    "candidate": {
+      "sessions": 20,
+      "sdk_requests": 112,
+      "max_native_prompt_tokens": 17390,
+      "omitted_scripted_query_calls": 4,
+      "exact_final_file_maps": 20
+    }
+  },
+  "checks": {
+    "independent_sdk_budget_replays": 228,
+    "independent_native_template_and_token_replays": 228,
+    "canonical_native_parser_cases": 228,
+    "oracle_whole_file_frames": 228,
+    "oracle_mutations": 18,
+    "oracle_checker_observations": 18,
+    "full_source_instruction_native_receipt_contexts": 40,
+    "finite_matching_kind_target_languages_checked": true,
+    "protocol_test_methods": 6,
+    "adversarial_menu_test_methods": 4,
+    "stage_and_pooled_gate_AST_identical_to_v43": true
+  },
+  "private_bindings": {
+    "/private/tmp/incise-omit-queries-original-v45-cpu-v1/reach.json": "ff2b1401985c7a487f13836ac034c948a76f209731f30e70f284f686ea206b84",
+    "/private/tmp/incise-omit-queries-original-v45-native-v1/proof.json": "101a3e3298f80b7025c414f59541fb68c00f529f2d5099b876dbfc0361b8f18d",
+    "/private/tmp/incise-omit-queries-original-v45-effects-v1/proof.json": "d80e990a510aa4172ff16e1b1666b3746c953b8c17d35ac0751a939831850863",
+    "/private/tmp/incise-omit-queries-original-v45-contexts-v1.json": "f02af745d7d1710a7e1f2c40cd1e7108f13e6d0ab5729a369a749762e5ed7646"
+  },
+  "scope": "Explicit ideal scripts choose correct navigation/actions/targets. Candidate scripts omit four queries using already complete source. Canned Done does not answer read/guard tasks and is never scored as model efficacy. No live/sample call is rewritten or supplied an ideal, selector, source pre-read or answer.",
+  "historical_claims": "All original requests/rubrics/source/instructions and historical pools retained. The common fixed resolver is newly included in both configurations; no V43 result inherits it. Earlier failed correctness/safety/inclusive60s/180s and remaining release gates stay current.",
+  "next": "Commit exact fresh original20 plan and current executable worker/controller/reviewer; qualify first-request capsules, source/dependency/checkpoint/package/runtime guards and reviewer contradictions before first inference.",
+  "model_generations": 0,
+  "release_qualified": false
+}
