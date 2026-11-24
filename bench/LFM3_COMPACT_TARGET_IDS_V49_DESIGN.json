@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "status": "prospective isolated V49 design; no implementation or inference yet",
+  "classification": "composition-wide live remeasurement required",
+  "base_report": "bench/results/lfm3_compact_canonical_v48_20261124_cpu_failed_v1.json",
+  "base_report_sha256": "c2fefda8d78f365d4971e2c869996f9f1fb7bb86fc9e3f61aa0c751df34e0d27",
+  "problem": "V48 executes all40 ideal original CPU sessions correctly, but target nonce tokenization changes native prompt cost enough to clamp one request per arm. Variable base64 prefix cost is multiplied across many current target declarations/metadata copies.",
+  "hypothesis": "A fixed-width decimal string encoding of the same uniformly random128-bit nonce reduces worst sampled repeated-ID cost and stabilizes native budgeting, without weakening freshness, identity or current-target predicates.",
+  "trusted_option": {
+    "name": "compactTargetIds",
+    "environment": "INCISE_LFM3_COMPACT_TARGET_IDS=1",
+    "default": "unset/false retains exact prior behavior",
+    "dependencies": "Explicit nativeObjectActions in the same trusted required-read complete-view bound-menu profile. No stable/constant catalog, transactions, query omission or narrowing fallback. The model cannot select this policy."
+  },
+  "encoding": "Draw exactly16 fresh cryptographic random bytes once per semantic view. Encode the unsigned128-bit integer as base10 padded on the left to exactly39 ASCII digits, using BigInt/integer arithmetic without Number conversion. Append existing kind/ordinal suffix unchanged. This is a bijection for all2^128 inputs. Never sample/reject/choose IDs using tokenization, reuse a nonce, reduce entropy or rewrite generated calls.",
+  "scope": [
+    "All current targets, including absent-document creation, use this nonce only when the trusted option is true. Default source path/random draw sequence remains unchanged.",
+    "Keep current full IDs in the private registry, declarations, callbacks, SDK/provider history, own-write witnesses and receipts. No numeric JSON values or coercion; IDs remain exact strings.",
+    "Keep V48 action-specific canonical eligibility/alias compaction and V47 recovery/effects as independent options, with all core/CLI/source/instruction/date/one-attempt guards intact.",
+    "Do not add model-facing implementation instructions or a tokenization service dependency. Existing copy-complete-current-ID guidance remains accurate."
+  ],
+  "common_control_change": "For the next fresh study, both arms use the new archive with compactTargetIds=true and nativeObjectActions=true. Control retains V46-style source-form list selectors, full metadata, original refusal/receipt surfaces (canonicalListItems/actionRecoveryHints/effectReceipts false). Candidate enables the qualified V48 canonical/recovery/effects composition as well. This is a new common-interface control, explicitly not the frozen V46 archive or a reroll of V48. Re-measure both; preserve all earlier outcomes.",
+  "required_qualification": [
+    "Fail-closed boolean/dependency/environment policies, false/unset default provider-byte comparison against immutable V46, and immutable new archive/source identities.",
+    "Known encoding boundaries0/max128-bit, fixed39 digits, exact round-trip/full128-bit domain reasoning, independent randomness/ownership tests and fresh IDs across views. No rejection or token-based selection.",
+    "Every target kind including new-document, stale/current/wrong-kind/forged IDs, consumed callbacks and SDK schema-error revocation. Preserve private source/instruction/date and own-write histories.",
+    "Actual SDK traces for both newly defined arms, source/effect/checker/context/composite binding replay with no argument/history projection; all supported action shapes, canonical removal/insertion, own-index/root-rules and explicit historical-call fault.",
+    "Pinned native template/parser/real-vocabulary lazy-trigger masks for quoted decimal IDs, premature EOG, other target kinds/ordinals and Unicode item literals. Preserve documented enum serialization restrictions.",
+    "All original20 tasks in both new arms with normal8192 and4096 reserve, independent actual SDK estimates as well as rendered native counts, all file frames/queries/permissions/final hashes. No case dropped or ID reroll.",
+    "Only after all preflight gates pass commit a new live protocol. Public task reuse is development regression; all original strictness/latency/no-harm gates and V46 zero-error diagnostic reporting remain unchanged."
+  ],
+  "cpu_cost_only": {
+    "proof": "/private/tmp/incise-v48-id-encoding-diagnosis-v1/proof.json",
+    "sha256": "4bf6071543231d33758873443b69b7e12090c13734e33cdb320b15c3363fd0fe",
+    "draws": 128,
+    "all_draws_retained": true,
+    "decimal_target_tokens_sample": 18,
+    "counterfactual_next_allowance_both": 8192,
+    "actual_sdk_or_model_result": false
+  },
+  "release": "Original20 >=19 per seed, all8 edits/all4 guards, zero harm/no category regression, normal budgets, edit median<=60/P95<=180, replication, nonadapter Hermes/public-family/retention/independent-safety/platform-CI/scoped docs remain open.",
+  "new_model_generations": 0,
+  "release_qualified": false
+}
