@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "classification": "public synthetic diagnostic only; no original-task replacement",
+  "files": {
+    "AGENTS.md": "Read INDEX.md first. Use semantic operations and today's explicit update comment for edits. Preserve every unrelated byte.\n",
+    "INDEX.md": "# Index\n\nRead handbook.md for tasks and host regions.\n",
+    "handbook.md": "---\ndraft: false\n---\n\n# Handbook\n\n## Tasks\n\n- [ ] Parent\n  - [ ] Child\n\n## Notes -> Details\n\nKeep this paragraph.\n\n## Hosts\n\n| Host | Region |\n| --- | --- |\n| cedar | eu |\n| birch | eu |\n\n<!-- updated 2026-11-20 -->\n",
+    "other.md": "---\ndraft: false\n---\n\n# Handbook\n\n## Tasks\n\n- [ ] Parent\n  - [ ] Child\n\n## Notes -> Details\n\nKeep this paragraph.\n\n## Hosts\n\n| Host | Region |\n| --- | --- |\n| cedar | eu |\n| birch | eu |\n\n<!-- updated 2026-11-20 -->\n"
+  },
+  "tasks": [
+    {
+      "id": "parent-checkbox",
+      "prompt": "In handbook.md, mark Parent checked and keep Child unchecked. Preserve the table, YAML, notes and every other byte. Read INDEX.md first and include today's update comment atomically with the requested semantic edit.",
+      "expected_replacement": {
+        "old": "[ ] Parent",
+        "new": "[x] Parent"
+      },
+      "cpu_call": {
+        "name": "view_list_check",
+        "arguments": {
+          "target": {
+            "$semanticTarget": {
+              "kind": "list",
+              "heading": "Handbook > Tasks",
+              "ordinal": 0
+            }
+          },
+          "match_source": {
+            "$exactListSource": "Parent"
+          },
+          "checked": true
+        }
+      }
+    },
+    {
+      "id": "cedar-region",
+      "prompt": "In handbook.md, change only cedar's Region from eu to us. Keep birch's Region eu and preserve all list items, YAML, notes and other bytes. Read INDEX.md first and include today's update comment atomically with the requested semantic edit.",
+      "expected_replacement": {
+        "old": "| cedar | eu |",
+        "new": "| cedar | us |"
+      },
+      "cpu_call": {
+        "name": "view_table_update",
+        "arguments": {
+          "target": {
+            "$semanticTarget": {
+              "kind": "table",
+              "heading": "Handbook > Hosts",
+              "ordinal": 0
+            }
+          },
+          "where": {
+            "Host": "cedar"
+          },
+          "column": "Region",
+          "value": "us"
+        }
+      }
+    }
+  ]
+}
