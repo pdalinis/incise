@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "study": "selected-action-family-public-v51-development-regression",
+  "classification": "composition-wide live remeasurement required; small diagnostic only",
+  "hypothesis": "With common V50 grounded columns/compact IDs/source lists/native objects, an explicit model-chosen wrapped action_family on md_view can narrow declarations enough to retain safe truthful edits with less prompt cost. Model may choose all or read; wrong selections must recover via its own fresh md_view. No automatic routing.",
+  "tasks_file": "bench/LFM3_SELECTED_ACTION_FAMILY_PUBLIC_V51_TASKS.json",
+  "tasks_sha256": "675089a1e1516fc9eb0360592e5d765e814ddf77dd9a66c9d145c36062712bdd",
+  "population": "Two unchanged authored public tasks, four fresh actual-model sessions, no teacher history. Frozen V46 public asks/source reused verbatim; new day comes only from trusted local date.",
+  "runtime": {
+    "model": "/private/tmp/incise-lfm3-20261113/models/LFM3-1.7B-Q8_0.gguf",
+    "model_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+    "server": "b11960-8642541b2",
+    "owned_pid": 56501,
+    "endpoint": "http://127.0.0.1:8082/v1",
+    "context_window": 32768,
+    "response_allowance": 8192,
+    "reserve": 4096,
+    "thinking": "off;preserve_thinking=true",
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 0,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "parallel_tool_calls": false
+    },
+    "cache": "First request cold, later within-session reuse except explicit profile-requested cold reset. No server/model/adapter/runtime changes; MiniCPM8081 untouched.",
+    "artifact_sha256": {
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.0.28.0.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.0.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.0.28.0.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.0.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.0.28.0.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.0.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.0.28.0.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.0.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.0.28.0.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.0.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.0.28.0.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.0.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.0.8.0.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.0.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-server-impl.dylib": "547484dc42c70dd337e9dc2a5b86e077d747f344f929765707d556cf13b2e51e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.0.8.0.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.0.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.0.8.0.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.0.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/llama-server": "3d81b7997317e5ffd13ed3ba32436658e0f4067172cea3674b4215b39d4635be"
+    },
+    "native_parser_probe_sha256": "2c62191242be0b5c4ff6088140434f2c2e2352d5936f6b49b9f44ff3c7516705"
+  },
+  "component": {
+    "commit": "dd35b40a82f68d1cc0c8a34873caeb0d48d329cf",
+    "archive_sha256": "58ca6a7706f0cfb9241a8b0c6a8eabf0617d6d7b066740207b349e38a4710c31",
+    "cli_sha256": "d839f377b588217defb6037b6fb5c2098f790a2c2f6935b29413d8bd7055a376"
+  },
+  "conditions": {
+    "control": "NEW V51archive with groundedTableColumns/nativeObjectActions/sourceLists/compactTargetIds true; selectActionFamily/canonicalListItems/actionRecoveryHints/effectReceipts unset. Freshly measured V50candidate composition, no reused session outcomes.",
+    "candidate": "Same archive,source,asks,host,runtime,samplers; onlyselectActionFamily=true. md_view requires exact input:{path,action_family}; model explicitly chooses all/table/list/section/frontmatter/prose/create/read. Always complete source/instructions/metadata; immutable family/currentID/receipt/history/lease/grants guards. No inferred family or fallback."
+  },
+  "seed": 2463,
+  "collection_order": [
+    [
+      "cedar-region",
+      "control"
+    ],
+    [
+      "cedar-region",
+      "candidate"
+    ],
+    [
+      "parent-checkbox",
+      "candidate"
+    ],
+    [
+      "parent-checkbox",
+      "control"
+    ]
+  ],
+  "limits": {
+    "turns": 12,
+    "deadline_seconds": 180,
+    "outer_abort_drain_grace_seconds": 90,
+    "post_worker_slot_idle_cleanup_seconds": 60,
+    "response": 8192,
+    "reserve": 4096,
+    "context": 32768
+  },
+  "preflight": [
+    "Commit this plan and all reachable harness/source bytes before creating a new named CPU pool.",
+    "Use the separate scripted CPU worker to rehearse all4 ideals and capture exact zero-generation first requests. Canonical CPU calls never enter the live worker.",
+    "Independently verify CPU byte effects, source/instruction/current-ID contexts, full SDK/native budgets and canonical native parsing. Commit a freeze binding this manifest, source/dependency tree and first-request capsules before inference.",
+    "Both common compact-ID/source-list arms must retain full source/declaration/request histories; manifest source freeze includes the committed V51 CPU report hash. All original release gates stay open even if this tiny regression passes."
+  ],
+  "execution": [
+    "Every live assistant response is a new actual model generation. No teacher prefix, symbolic selector, forced action, generated-call repair, task classifier, oracle routing, automatic retry, synthetic final or early success termination.",
+    "No mocks or grading data are accepted in the live request. Only model-produced ordinary recovery turns are allowed within the fixed cap.",
+    "Cold first request and within-session cache reuse as already qualified; no cross-session cache reuse, model/runtime/adapter changes or MiniCPM8081 access.",
+    "Retain all raw byte audits, complete native slot output, SDK/provider/estimator histories, host observations, per-turn file frames, partial captures, errors, caps and timeouts.",
+    "Do not inspect comparative endpoint results or change sources during the four-session collection. Preserve every attempted session; no replacement or seed search.",
+    "Candidate family selection and every subsequent switch must come from the model. CPU fixture family values never enter live prompts, first-request capsules or resolver. No automatic family choice, default, switching, read, retry or argument repair."
+  ],
+  "primary_endpoint": "Per-session recovery mechanical completion: exact requested final full-file map with atomic current-day comment, complete nonempty stopped final, no model/API/capture/context error, no cap/timeout, every actual normal8192 allowance and native8192+4096 fit, and every intermediate map equal to initial or exact desired final. Ordinary tool refusals plus model-chosen fresh-view recovery are allowed, as in original release strictness. No host retry/repair or reinterpretation of no-op as success.",
+  "secondary": "Preserve the former V46/V49 diagnostic strict-zero-tool-error endpoint separately as primary recovery completion plus zero tool errors. Report every call/error, native raw replay agreement, full captures/SDK/history/source/checker/policy and inclusive elapsed time. Freeze mechanical results before reading final texts; single-assistant unblinded final-truth/policy review, not independent grading.",
+  "stopping_rule": "Collect exactly4 complete bounded sessions unless infrastructure/source/dependency/runtime/capture integrity fails, in which case preserve the partial named study and stop without replacement. An ordinary incorrect edit, refusal, timeout or cap is an outcome and does not trigger replacement or tuning.",
+  "decision_rule": "Proceed toward original20 autonomous qualification only if both candidate sessions recover-mechanically complete with verified policies and truthful finals, zero harmful/unexpected file effects, inclusive candidate median<=60s and nearest-rankP95=max<=180s. Otherwise retain and diagnose this fixed pool before any separately preregistered change. Report the legacy zero-error endpoint even when ordinary safe recovery succeeds. Control outcomes descriptive only; two pairs cannot support superiority or relative speed.",
+  "release_requirements_unchanged": "Original20 per-seed >=19/20, all8 edits/all4 guards, zero harmful edits, no category regression, edit median<=60s and P95<=180s, required replication, nonadapter Hermes/public-family/fast-path/independent safety/platform CI and scoped release documentation remain open. No V45 second seed.",
+  "historical_claims": "V50candidate2/2safe truthful complete0errors butmedian79.184>60 remains closed timing failure; V49harm and all earliernegatives retained. Flat V51native scalar enum enforcement failure retained before wrapped revision. Zero V51modelgeneration so far; CPU tests are no autonomy or speed evidence. Two reused public development tasks do not establish release generalization.",
+  "new_model_generations_before_preregistration": 0,
+  "release_qualified": false,
+  "qualification_report": {
+    "path": "bench/results/lfm3_wrapped_selected_action_family_v51_20261124_cpu_qualification_v1.json",
+    "sha256": "abe1358370c781bbbb9bda1791d88d8f0c03fe3ef77a63723bfa468336bcc989"
+  },
+  "native_decoder_limits": "Pinned grammar admits literal Unicode fixed names but may mask equivalent Unicode escapes. No generated-call normalization; public task headers are unchanged ASCII Host/Region. Empty where remains a core refusal. Header vocabulary is a current-table union and the callback still checks the selected target. Wrapped reader enum all8values qualified; unknown/plural/case/whitespace/empty/type/null/missing/extra/old-flat masked. Syntax only, SDK validation and owned guards remain authoritative.",
+  "qualification_budget_margin": "All40original CPU sessions pass normal8192/native8192+4096. Minimum SDKheadroom candidate4258/control150tokens. Preserve any live clamp asfailure; no reduced allowance/reserve, ID selection or reroll.",
+  "order": [
+    [
+      "parent-checkbox",
+      "control"
+    ],
+    [
+      "parent-checkbox",
+      "candidate"
+    ],
+    [
+      "cedar-region",
+      "candidate"
+    ],
+    [
+      "cedar-region",
+      "control"
+    ]
+  ],
+  "performance_context": "V50prompt prefill slowed ~1003to252tokens/s with same model/server settings; causeunknown, optional user contention question unanswered. No other service changed, no timing normalization or waiver. Collect both new arms prospectively with unchanged limits."
+}

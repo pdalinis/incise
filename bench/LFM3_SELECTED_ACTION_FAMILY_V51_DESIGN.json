@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "status": "prospective isolated V51 design; no implementation or new model inference yet",
+  "classification": "composition-wide live remeasurement required",
+  "base_commit": "73ee1718",
+  "base_report": "bench/results/lfm3_grounded_table_public_v50_20261124_live_v1.json",
+  "base_report_sha256": "67586c8977365bc3194cdcee5b6017aa6c551053c54855a77168fb8d70d4f4f6",
+  "problem": "V50 candidate safely/truthfully completes both public tasks without errors but misses absolute latency: median79.184s vs60. Prompt processing consumes64.33/64.27s per candidate; generation14.10/12.33s. The complete native menu contains25functions even for one list or table action. Captured server rates also vary; cause unestablished, no speed normalization or historical waiver.",
+  "hypothesis": "An explicit model-selected action_family on md_view can remove unrelated native schemas and action-purpose lines while preserving complete source/instructions and all semantic guards. The model, rather than a task classifier or host route, chooses a family for its next requested operation. all preserves the complete catalog; read offers queries without writers.",
+  "trusted_option": {
+    "name": "selectActionFamily",
+    "environment": "INCISE_LFM3_SELECT_ACTION_FAMILY=1",
+    "default": "false/unset retains exact V50 behavior and md_view path-only contract",
+    "dependency": "Trusted nativeObjectActions complete-document bound-menu profile, retained queries, no legacy query-family/stable/constant catalogs/transactions. Not model-selectable policy."
+  },
+  "reader_contract": {
+    "name": "md_view",
+    "arguments": "Exactly path and action_family when enabled; action_family is required, no inferred or remembered default.",
+    "families": [
+      "all",
+      "table",
+      "list",
+      "section",
+      "frontmatter",
+      "prose",
+      "create",
+      "read"
+    ],
+    "source": "Always the complete original document/absent-document result and applicable full instructions. No source-scope narrowing, truncation, hidden source or oracle-supplied target. Existing target/list-selector metadata remains complete in the first V51 revision.",
+    "all": "All otherwise allowed current actions, identical action contracts to V50.",
+    "read": "All otherwise allowed read-only semantic queries, zero writers.",
+    "switch": "The model must explicitly call a fresh md_view to select another family. No automatic inspection, family fallback, action, retry, argument repair or task classifier."
+  },
+  "guard_contract": [
+    "Bind selected family immutably to the complete view and composite receipt. Fresh current IDs remain128-bit opaque exact strings, not reused short aliases. No reduced nonce entropy or token-based selection.",
+    "Publish/issue callbacks only for the selected family, intersected with existing trusted capability grants. An old/inactive/wrong-family callback cannot gain authority from a visible source target. all never broadens existing grants.",
+    "Read mode never authorizes a writer. Query success retains its existing lease; refusals and mutation attempts revoke/consume as before. Fresh family acquisition revokes older bindings even if path/source are unchanged.",
+    "Keep groundedTableColumns enabled in BOTH prospective arms, sourceLists/compactTargetIds/nativeObjectActions common; canonicalListItems/actionRecoveryHints/effectReceipts unset in BOTH. Candidate varies only selectActionFamily.",
+    "Missing/malformed/unknown family, extra fields, scoped/bounded-reader escape, invalid policy/dependency, stale source/instructions/date/history and request/menu/family tampering fail closed. Remedies must match the configured reader contract.",
+    "Core, CLI, independent oracle, source-frame/checker contracts, corpus and production defaults remain unchanged."
+  ],
+  "cost_only": {
+    "proof": "/private/tmp/incise-v50-performance-and-menu-cost-v2/proof.json",
+    "sha256": "6e3067a05184b41883630e0b8488f5e83fd085d89c33e3d5e979f675c55f4f83",
+    "list_prompt_tokens": [
+      8866,
+      5256
+    ],
+    "table_prompt_tokens": [
+      8901,
+      5411
+    ],
+    "scope": "Header-only counterfactual on retained captures. Invalid as authority/history contexts; never executed or used for inference. No model or latency result."
+  },
+  "required_qualification": [
+    "Boolean/env/dependency failclosed checks, source/package/default complete-provider byte comparison with flag unset.",
+    "Real CLI-backed sessions for every family plus all/read, absent-document creation, queries, cross-family/wrong-kind/stale/consumed callbacks and source/instruction/date/old-history drift. No source bytes lost or requests auto-rewritten.",
+    "Actual packaged SDK captures with model-authored-format family arguments from scripted CPU fixtures only; verify full source/instructions, family-bound composite receipts, exact active declarations, immutable callback bundles and every raw SDK/provider history.",
+    "Native parser/grammar/real-vocabulary trigger/EOG controls on actual family-reader and narrowed action schemas, all normal8192+4096 budgets, preserve Unicode serialization restrictions.",
+    "All original20 authored ideal CPU sessions in BOTH new arms, complete exact task/file effects/queries/checkers/receipts and actual SDK/native budgets. CPU fixture family selection is explicit authoring and never imported by a live worker. Preserve failures, all-ID draws and caps.",
+    "After qualification commit a separately named exact prospective live protocol, seed/order/limits/endpoints, first-request capsules/source/dependency/runtime freeze before inference. Model may choose all; do not force or repair a family.",
+    "Retain all V50 and earlier outcomes; both candidate tasks must still meet exact safety/completion/truth and inclusive median60/max180. All broader original20/replication/Hermes/public-family/retention/independent safety/platformCI/docs gates remain open."
+  ],
+  "runtime_performance": "A text-only optional question asks whether another GPU workload is active. No answer assumed and no other service/process changed. Continue CPU/interface work independently; do not waive V50 timing or rerun a failed session.",
+  "new_model_generations": 0,
+  "release_qualified": false
+}
