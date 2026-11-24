@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-constant-catalog-v41-closed-prefix-diagnostic-v1",
+  "amendment": "native-identity-failure-accounting-v1",
+  "created_at": "2026-11-24T08:28:56.593204+00:00",
+  "timing": "Declared after V2 mechanical replay reached its final native-identity assertion and failed; before opening factual or policy scoring packets. Human outcome judgments remain zero.",
+  "benchmark_impact": "Replay or regrade only. Preserve all model data, executor behavior, mutation-oracle rules, factual/policy criteria and original release thresholds. Failed identity checks remain failures.",
+  "prior_plan": "bench/LFM3_CONSTANT_CATALOG_V41_PARTIAL_DIAGNOSTIC_PLAN_V1.json",
+  "prior_inspection_amendment": "bench/LFM3_CONSTANT_CATALOG_V41_INSPECTION_ADDRESS_AUDIT_AMENDMENT_V1.json",
+  "observed_mechanical_status": {
+    "captured_requests": 674,
+    "complete_generations": 667,
+    "complete_generations_matching_independent_native_parser": 666,
+    "complete_generations_unverified_by_native_parser": 1,
+    "partial_generations": 6,
+    "non_generation_api_errors": 1,
+    "native_error_class": "JSON parse error: invalid string, missing closing quote. Underlying attribution remains unestablished.",
+    "v2_full_replay_passed": false,
+    "v2_boundary_and_inspection_test_methods_passed": 14,
+    "parser_input_sha256": "aacc0c7bc16dc9ae74c8680abea822ba58c3c9526348356c8cb90dee731b5536",
+    "parser_output_sha256": "f1ab10054dcbbe09027fe17f2bccc6abc63c273dba3dfe3b47d36c206d85a522",
+    "private_native_shape_proof_sha256": "347a3b867c6cfd5707243a07448bc128cd13e4f53fa4bca05fea4eecbcecc1b9",
+    "private_capture_classification_sha256": "513e24c4707a8e807471e7eb70c22c9778b7e1fc34cfcd584c38e1945690ba61",
+    "private_failed_replay_log_sha256": "da37065b76ed330e0fe0b6dd1cf3ff2cbce48f5717496e00e70c6a09409ec587"
+  },
+  "reason": "The original final assertion requires every complete generation to reproduce its delivered call identity. One does not. That failure cannot become a parser pass, but the diagnostic must retain all captures and expose failed identity explicitly rather than discard the entire prefix or invent repaired calls.",
+  "permitted_method_change": [
+    "Retain V2 and its failed outputs unchanged. Implement a separately versioned diagnostic verifier that preserves every original capture/runtime/source/instruction/reference/budget/checkpoint/checker/mutation replay check and the inspection-defect accounting already declared.",
+    "The only additional verification disposition change is to record each complete-generation canonical-parser exception or call mismatch as unverified/failed native identity. Retain actual original parser inputs, outputs and error text privately; never repair, normalize, substitute, regenerate or drop a model call.",
+    "Require native probe success as a process, exact output/input count and case-ID correspondence, well-formed result shapes and all prior structural/capture checks. Missing or altered evidence remains fatal. Preserve every canonical comparison result, including failures.",
+    "Annotate the affected attempt with failed/unverified native provenance and preserve that status in policy evidence and diagnostic output. Enforce history_and_source_bindings=false for an attempt with a failed complete-generation native identity check; it cannot be a strict workflow success.",
+    "Keep partial generations and the non-generation API error under their original evidence and termination rules. They are not complete native-parser passes. Preserve all36 attempts, the calendar-ineligible final attempt and the four unstarted attempts exactly as before.",
+    "A diagnostic proof may record completed verification with known defects/failures. It must explicitly state original_full_verifier_passed=false and native_identity_all_verified=false. Do not describe it as the unmodified original verification passing or as release eligibility.",
+    "If literal code reuse needs a new verifier function, pin the original and new source and prove that changes are limited to module aliases/provenance plus explicit failed-native-identity reporting. All mutation execution/resolution and other source/capture assertions remain unchanged.",
+    "Do not attribute the discrepancy to the model, SDK, inference server, truncation or argument repair until the evidence establishes that cause. A matching native call is not evidence that its tool choice, arguments or user-intent result was correct."
+  ],
+  "qualification_required": [
+    "Use public synthetic parser result cases to test exact matches, malformed JSON, mismatched calls, missing/duplicate/misordered identities and invalid output shapes; failed identity must never be marked verified.",
+    "Re-run all diagnostic admission, receipt, inspection-defect and unchanged-mutation controls. Verify that policy sealing refuses a true provenance flag for any failed native-identity attempt.",
+    "Replay all674 actual captured requests with fresh versioned outputs and record all per-attempt dispositions. Rehash all7611 original evidence files unchanged; commit exact method/qualification bindings before factual packets.",
+    "Retain all36 label/timing-hidden factual packets and original fact-before-policy-before-diagnosis sealing. No gate-analysis or model-collection action is authorized."
+  ],
+  "original40_primary_endpoint_eligible": false,
+  "original_stage2_authorized": false,
+  "model_generations_authorized": 0,
+  "human_outcome_judgments": 0,
+  "new_method_qualified": false,
+  "product_changed": false,
+  "release_qualified": false
+}
