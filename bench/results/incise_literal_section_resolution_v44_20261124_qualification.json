@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "study": "incise-literal-section-resolution-v44",
+  "created_utc": "2026-11-24T12:25:34.146657+00:00",
+  "qualification_base_commit": "2722e9c62e75f75966b1dfac7cb5f283e0017487",
+  "behavior": "Resolve literal greater-than heading text using independently ranked canonical rendered paths alongside legacy path matching. Refuse competing different printed paths before ordinal selection; preserve source-order duplicate ordinals for identical printed paths.",
+  "benchmark_impact": {
+    "classification": "targeted live remeasurement required",
+    "reason": "Newly accepted literal headings and collision refusals can change model continuations. Historical model results retain their original executor scope and are not refreshed. A future LFM3 profile/package integrating this core requires its own host and composition qualification.",
+    "model_generations": 0,
+    "lfm3_support_qualified": false
+  },
+  "qualified_sources": {
+    "crates/incise-core/src/ops/section.rs": "cde58225fac59680a69642ead30133499cb57fe2963eb2c1e9577f21b11799a4",
+    "bench/incise_ops.py": "a7f83643affff75f650c1248372f75dd504948e6c32cff828c5849ea78a61677",
+    "bench/difftest.py": "667f3081a271028d7f4c1d163fe0ebf62c020c5948bb648362b62530845f0eab",
+    "bench/mutate.py": "908d4ae71f51d90d2ad0b131e9212fb6f95a6484c904d5c8249b09957767add9",
+    "crates/incise-core/examples/oracle_cases.rs": "67f5d6d9323a18d3cbf1fbf684b1df9e43749f67131d862ff79d56dc0dee589a",
+    "crates/incise-core/tests/literal_section_addresses.rs": "7ba9ae4ccf7b66ef75b242e3d14ec0d3ef70afaf4716b70bcd95d1e2254b1fff",
+    "crates/incise-core/tests/fixtures/literal_section_addresses.json": "0bff2f88dd5e5a44124fee3bce048e0f22febef50336f25af1cfa4584df4d2e7",
+    "bench/test_literal_section_addresses.py": "3d86d573de8cb37752e85c85546ffb8d22339d3a1f2580e5575667861ddd415d",
+    "bench/reproduce_literal_section_collision.py": "52011dd428139a8561d63fbd6001c87f92631a52caccb41ec3f50fc138f447ca",
+    "bench/reproduce_literal_section_separator.py": "bd4efc2d46353e52be6728a1844d8ced37c2f8bdf009fbbd290a63cc782c97af",
+    "Cargo.toml": "5d97dd963afb7734d18b729fd5a5af46c2e3fc02857e363d42f9bae2e549d858",
+    "Cargo.lock": "c80508895fdf3d3bfc8fad2b3c1a7d53ccc9b3bbdbe27a7ec3babf720215faf1",
+    "crates/incise-core/Cargo.toml": "1e20a71e001cfd218368b1fc09fce42f2238dde916d791e734891f73e108638e",
+    "crates/incise-cli/Cargo.toml": "6de57e45f2cb0872663729459ca9b864eca50f74afd4b0a22829d95b29b8ab1c",
+    "bench/reproduce_literal_section_cli.py": "dbd442821867c228b26909f7d14c5170a486d30b8b6a1db456333f09f82531ef"
+  },
+  "evidence": {
+    "qualification_proof_sha256": "c046aed7aff8c867c4009fb94863d95955fe31fa9008b84dc5bad93786d4a3f2",
+    "compiled_original_targets_proof_sha256": "a1fee880e6314bb094cf1c2962627a5f2aff98e3d833ee00a6ab325d667b0d50",
+    "compiled_cli_sha256": "462291d10b5d3a99f1227451b5dc729ea07fe5c937627ea744ea9bbcc611c6ae",
+    "public_probe_source_sha256": "dbd442821867c228b26909f7d14c5170a486d30b8b6a1db456333f09f82531ef"
+  },
+  "checks": {
+    "retained_exact_source_passing_checks": [
+      {
+        "name": "format",
+        "exit_code": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "clippy",
+        "exit_code": 0,
+        "log_sha256": "72b26ad8a7a900b0efc57a85be7cce4b0ab558120918c1804ae88ecbf9d9802c"
+      },
+      {
+        "name": "rust-tests",
+        "exit_code": 0,
+        "log_sha256": "cb2fbccb790a5ceaaee14c850a671297ca09374a4dc2ed86971364a122076be5"
+      },
+      {
+        "name": "python-ops",
+        "exit_code": 0,
+        "log_sha256": "d41131964c12af4d74ea3f4f9637741b65d82661a1d469d563a4037c62dbf9ab"
+      },
+      {
+        "name": "literal-vectors",
+        "exit_code": 0,
+        "log_sha256": "65d3a21d9a25d3449538a550bbf07742cec0a72ecf37d6271c24c8db70978275"
+      },
+      {
+        "name": "differential",
+        "exit_code": 0,
+        "log_sha256": "df2ebab819d48aa388dde7c245b970b3a0227866016fcb1dd0f4c6896fb23fc1"
+      },
+      {
+        "name": "schemas",
+        "exit_code": 0,
+        "log_sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963"
+      },
+      {
+        "name": "replay",
+        "exit_code": 0,
+        "log_sha256": "f5d9c4ae4080e4812967f7d1c394e527c8f183809b84f8d2ad1a8a7b7b834168"
+      },
+      {
+        "name": "hermes-host-tests",
+        "exit_code": 0,
+        "log_sha256": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac"
+      },
+      {
+        "name": "docs",
+        "exit_code": 0,
+        "log_sha256": "3fdf8afc4b5d2d6430986f9758eb73e64b24801ee25f48b3eaaf8bfa34c328e9"
+      },
+      {
+        "name": "build-cli",
+        "exit_code": 0,
+        "log_sha256": "99f71393b9903dca098310bb446022a4bdee195ea9996f351a787195555210a6"
+      }
+    ],
+    "remaining_passing_checks": [
+      {
+        "name": "literal-mutations",
+        "exit_code": 0,
+        "log_sha256": "43c0531fac3f390534dc99aa070739307c60b0946f12e59b24ccbd9906202519"
+      },
+      {
+        "name": "restore-oracle-build",
+        "exit_code": 0,
+        "log_sha256": "59bab56c8deb7ce2693e4d4004e996d0f492b769b1df17da48619a2fec829097"
+      },
+      {
+        "name": "package-list",
+        "exit_code": 0,
+        "log_sha256": "8b85d9e1a87fe581aecde56b09216af7edeb8f9bcc5908b8a1af6c0f743102c5"
+      }
+    ],
+    "differential_cases": 125658,
+    "fixtures": 61,
+    "shared_expected_identity_vectors": 33,
+    "literal_mutations": [
+      {
+        "name": "section-literal-disabled",
+        "mismatches": 154
+      },
+      {
+        "name": "section-literal-preferred",
+        "mismatches": 77
+      },
+      {
+        "name": "section-literal-ambiguity-ignored",
+        "mismatches": 63
+      },
+      {
+        "name": "section-literal-subset-ignored",
+        "mismatches": 28
+      },
+      {
+        "name": "section-literal-suffix-ancestor",
+        "mismatches": 7
+      },
+      {
+        "name": "section-literal-suffix-fold-ancestor",
+        "mismatches": 14
+      },
+      {
+        "name": "section-literal-full-fold-omitted",
+        "mismatches": 7
+      },
+      {
+        "name": "section-literal-suffix-exact-omitted",
+        "mismatches": 7
+      },
+      {
+        "name": "section-literal-candidate-order",
+        "mismatches": 784
+      }
+    ],
+    "all_mutations_caught": true,
+    "restored_release_oracle_rebuilt_after_mutations": true,
+    "shared_json_fixture_included_in_core_package": true
+  },
+  "public_cli_probe": {
+    "scope": "Three synthetic documents only, ordinary outline --json; no experimental --structured flag. Semantic setup, hash-guarded edits, independent physical target expectations, exact oracle comparison, and checker after every mutation.",
+    "old_experimental_package": {
+      "binary_sha256": "61a5e24c73dab0dd2c6447f09515cf543574bc489f4cda3e7a83149eccd58503",
+      "oracle_sha256": "4c150a4141178a8431c434d94d3f8b1675a54bc628a61b96b6ff2d48c3dbc964",
+      "wrong_targets": 2,
+      "correct_targets": 0,
+      "refused": 1
+    },
+    "revised_main_core": {
+      "wrong_targets": 0,
+      "correct_targets": 1,
+      "refused": 2,
+      "all_refusals_byte_identical": true
+    }
+  },
+  "additional_targeting_checks": {
+    "compiled_rust_original_snapshot": {
+      "files": 15,
+      "published_addresses": 103,
+      "all_select_expected_physical_section": true,
+      "scope": "All five section boundary/level fields match the independent Python parser; no model or task quality checked."
+    },
+    "python_generated_published_addresses": {
+      "documents": 6912,
+      "addresses": 20736,
+      "correct": 17454,
+      "ambiguous_refusals": 3282,
+      "wrong_targets": 0,
+      "proof_sha256": "0950a75357a1e68770cdcb637d88445e7a4e8de133f4ff07fdd4884c2247b465"
+    },
+    "python_old_success_compatibility": {
+      "variants": 915,
+      "silent_retargetings_of_old_successes": 0,
+      "proof_sha256": "49af8bc6aed642bab21b7e801df36e85ed786552605c5e801f68474b53835b2a"
+    }
+  },
+  "retained_qualification_failure": {
+    "failed_attempt_proof_sha256": "c734ba4f95468c2d59c7fb33de101547e6d67a4f1e25c22053f71bc7144f4d9f",
+    "reason": "The older reproduction requested an experimental outline --structured flag absent from the main CLI. It stopped before the probed append. Its passing source-bound checks were retained; a separately named ordinary CLI reproduction supplies the corrected CLI evidence.",
+    "original_attempt_overwritten": false
+  },
+  "requirements_check": {
+    "semantic_section": "6.3.3 Reference contract",
+    "hash_after": "2bf879fa63ffef5c430b55afe466d91afde27884da414b6451fd8cb635907355",
+    "explicit_findings": 15,
+    "automatic_findings": 0,
+    "manual_findings": 0,
+    "findings_unchanged_except_offsets": true,
+    "repairs_applied": false
+  },
+  "limits": [
+    "Deterministic executor evidence only; no model efficacy or latency improvement established.",
+    "Main CLI does not implement the experimental structured outline interface required by the old LFM3 package. This binary is not a replacement package qualification.",
+    "No supported-platform CI, independent human safety review, LFM3 default promotion or release publication is established here."
+  ],
+  "release_qualified": false
+}

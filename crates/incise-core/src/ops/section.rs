@@ -193,6 +193,9 @@ pub fn section_address_fields(value: Option<&Value>) -> SectionAddress {
 /// The suffix pass is what makes `"macOS"` legal shorthand for
 /// `"Install > macOS"` in a file that has only one, and what makes it refuse
 /// with all three in `deep-nesting.md`, which has three.
+/// Literal `>` heading text is ranked separately against rendered paths, then
+/// combined with the legacy interpretation. Different printed paths refuse;
+/// identical printed paths retain their published duplicate ordinals.
 pub fn resolve_section(content: &str, address: &SectionAddress) -> Result<Section> {
     let secs = find_sections(content);
     let entries = section_outline(content);
@@ -274,16 +277,57 @@ pub fn resolve_section(content: &str, address: &SectionAddress) -> Result<Sectio
     };
     let preds: [&dyn Fn(&Section) -> bool; 4] = [&exact, &folded, &suffix, &suffix_folded];
 
-    for pred in preds {
-        let hits: Vec<usize> = secs
+    let first_hits = |predicates: &[&dyn Fn(&Section) -> bool]| {
+        predicates
             .iter()
-            .enumerate()
-            .filter(|(_, s)| pred(s))
-            .map(|(i, _)| i)
-            .collect();
-        if hits.is_empty() {
-            continue;
+            .map(|pred| {
+                secs.iter()
+                    .enumerate()
+                    .filter(|(_, s)| pred(s))
+                    .map(|(i, _)| i)
+                    .collect::<Vec<usize>>()
+            })
+            .find(|hits| !hits.is_empty())
+            .unwrap_or_default()
+    };
+    let legacy_hits = first_hits(&preds);
+    let literal_hits = if want_str.contains('>') {
+        // Rank literal and legacy interpretations independently. A new exact
+        // literal match must not replace an old suffix/folded legacy match.
+        let rendered = py_strip(&want_str);
+        let rendered_lower = rendered.to_lowercase();
+        let literal = |parts: &[String]| parts.iter().any(|part| part.contains('>'));
+        let literal_exact = |s: &Section| literal(&s.path) && s.slug() == rendered;
+        let literal_folded =
+            |s: &Section| literal(&s.path) && s.slug().to_lowercase() == rendered_lower;
+        let literal_suffix = |s: &Section| {
+            (0..s.path.len()).any(|i| literal(&s.path[i..]) && s.path[i..].join(" > ") == rendered)
+        };
+        let literal_suffix_folded = |s: &Section| {
+            (0..s.path.len()).any(|i| {
+                literal(&s.path[i..]) && s.path[i..].join(" > ").to_lowercase() == rendered_lower
+            })
+        };
+        let literal_preds: [&dyn Fn(&Section) -> bool; 4] = [
+            &literal_exact,
+            &literal_folded,
+            &literal_suffix,
+            &literal_suffix_folded,
+        ];
+        first_hits(&literal_preds)
+    } else {
+        Vec::new()
+    };
+    let has_literal_interpretation = !literal_hits.is_empty();
+    let mut hits = legacy_hits;
+    for index in literal_hits {
+        if !hits.contains(&index) {
+            hits.push(index);
         }
+    }
+    hits.sort_unstable();
+
+    if !hits.is_empty() {
         // If their full paths differ, the fix is a longer path and the message
         // shows exactly which ones — an ordinal would work too but teaches the
         // wrong habit. Identical paths are the only case where an ordinal is
@@ -297,6 +341,16 @@ pub fn resolve_section(content: &str, address: &SectionAddress) -> Result<Sectio
         let mut uniq = paths.clone();
         uniq.sort();
         uniq.dedup();
+        // A literal match may already be inside a broader legacy set: `>`
+        // becomes an empty legacy suffix. Its ordinal still cannot choose
+        // between different printed paths in that set.
+        if has_literal_interpretation && uniq.len() > 1 {
+            return Err(OpError::new(format!(
+                "ambiguous: \"{}\" has literal heading and legacy path interpretations naming different sections.\n  An ordinal cannot choose between different paths; no section was selected.\n  Candidates: {}",
+                want_str,
+                paths.iter().map(|p| format!("\"{p}\"")).collect::<Vec<_>>().join("; ")
+            )));
+        }
         let distinct = uniq.len() == paths.len();
         if let Some(o) = &want_int {
             for &i in &hits {

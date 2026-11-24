@@ -799,6 +799,29 @@ def generate(files):
         emit(nominal, "check_document_text", text=text)
         emit(nominal, "fix_safe_text", text=text)
 
+    # Shared JSON vectors keep ambiguous literal-path inputs out of the frozen
+    # corpus and the corpus invariants that assume every address round-trips.
+    # Like checker text cases, these carry their complete source in the case
+    # blob, so source changes invalidate the expected-answer cache.
+    with open(os.path.join(ROOT, "crates/incise-core/tests/fixtures/literal_section_addresses.json")) as stream:
+        literal_cases = json.load(stream)
+    for case in literal_cases:
+        text, address = json.dumps(case["source"]), case["address"]
+        selector = dict(sheading=address["heading"])
+        if "ordinal" in address:
+            selector["sordinal"] = str(address["ordinal"])
+        emit(nominal, "resolve_section_text", text=text, **selector)
+        for operation, extra in (
+            ("section-append", dict(text="Added.")),
+            ("section-replace-body", dict(text="Replaced.", overwrite=True)),
+            ("section-delete", dict(confirm_subtree=True)),
+            ("section-rename", dict(heading="Renamed")),
+            ("section-set-level", dict(level=2, subtree=True)),
+            ("section-insert", dict(position="after", heading="Inserted", body="New.")),
+        ):
+            emit(nominal, "apply_op_text", text=text, opname=operation,
+                 args=json.dumps(dict(section=address, **extra)))
+
     for rel in files:
         content = open(os.path.join(ROOT, rel), newline="").read()
         for op in ("find_sections", "inert_headings", "find_tables",
@@ -1488,6 +1511,8 @@ def py_repr_case(text):
 
 
 def py_run(content, rel, op, args):
+    if op in ("resolve_section_text", "apply_op_text"):
+        return py_run(json.loads(args["text"]), rel, op[:-5], args)
     addr = {}
     if "heading" in args:
         addr["heading"] = args["heading"]
