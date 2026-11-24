@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "status": "prospective isolated V50 design; no model generations",
+  "classification": "composition-wide live remeasurement required",
+  "base_commit": "cc07087e",
+  "base_report": "bench/results/lfm3_compact_target_public_v49_20261124_live_v1.json",
+  "base_report_sha256": "fcc5fd347bd1f8a03a59c7908865cc23038e2f2b2591089eb922c73c397546fa",
+  "problem": "Both V49 table arms invent predicate keys despite receiving exact headers. Candidate supplies Row/Col and prose in an open where map; control supplies heading/row_index before eventually recovering. Candidate also chooses list insertion and falsely claims a checkbox change. These are model selection failures, not parser, identity or context-budget failures.",
+  "hypothesis": "Finite source-derived table column schemas can remove invented key/column spellings from native decoding while retaining free values and original strict row-match semantics. This isolates table grounding, without claiming to solve wrong-operation selection or final hallucination.",
+  "trusted_option": {
+    "name": "groundedTableColumns",
+    "environment": "INCISE_LFM3_GROUNDED_TABLE_COLUMNS=1",
+    "default": "unset/false preserves prior provider bytes and behavior",
+    "dependency": "nativeObjectActions with existing trusted required-read complete-view bound-menu profile; never model-selected"
+  },
+  "scope": [
+    "Derive exact table headers privately from the same hash-checked structured catalog already read during inspection. No extra source read, row selection, task classifier, oracle routing, generated-call repair or automatic retry.",
+    "For view_table_update column use finite enum of current inspected table header names. For update/delete where and query filter use explicit optional string properties named by those headers and additionalProperties=false. Union across current tables only; selected-target membership remains independently validated.",
+    "Preserve complete predicate maps and string values exactly, including whitespace, Unicode, empty/special names and prototype-like property names. No cell-value enums, key coercion, trimming, dropped predicates or matching fallback. Empty where remains the core refusal; empty query filter stays valid.",
+    "Validate every supplied where/filter key and edited column against the selected target table inside the owned verified callback. A wrong-column write consumes its attempt. Preserve core ambiguity checks for duplicate headers and duplicate row matches. Do not claim schema declarations authorize a callback.",
+    "No table metadata added to the model-visible view and no reader/query shape changes. Keep list and other action surfaces byte-identical under this flag.",
+    "Next comparison uses common V49 compact-ID/native-object/source-list control; canonicalListItems/actionRecoveryHints/effectReceipts unset in BOTH arms. Candidate enables only groundedTableColumns. This is a newly defined candidate, not a V49 reroll or regrade."
+  ],
+  "required_qualification": [
+    "Boolean/environment/dependency fail-closed checks and option-unset whole-provider-byte compatibility.",
+    "Real CLI-backed session tests for current/stale/wrong-kind/cross-table/source/instruction/consumed attempts, all column-bearing actions, duplicate headers/matches and pathological exact header names; original executor effects/checker preserved.",
+    "Actual SDK source/package captures with positive edits, safe schema-error recovery, complete instructions/history/source/effect/checker replay and unchanged list behavior.",
+    "Native parser/grammar/token-membership qualification on actual declarations: valid dynamic keys and free values, rejection of invented keys/columns, no loss of valid conjunctions/empty query filters; retain Unicode serialization restrictions.",
+    "All original20 scripted SDK sessions in both arms, normal8192 and native8192+4096 budgets, exact complete files/frames and full instructions; preserve every attempt and any failure before proceeding.",
+    "Package/source/dependency/runtime qualification and exact committed prospective live protocol before inference. No model generation in this design."
+  ],
+  "limitations": [
+    "Current-header schemas do not establish task intent: the model can still choose a wrong existing header, value, row or operation, or misreport a true effect.",
+    "Union header schemas admit other-current-table names at syntax level; callback verifies the selected target exactly.",
+    "V49 negative and all earlier live/CPU negatives remain current; no support, general accuracy or speed claim."
+  ],
+  "new_model_generations": 0,
+  "release_qualified": false
+}
