@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-native-object-actions-v46-token-masks",
+  "recorded_utc": "2026-11-24T18:08:12.728017+00:00",
+  "classification": "no model-facing effect from the added offline probe; composition-wide live remeasurement still required for the prototype",
+  "component_commit": "6803138d947ecea211996adb9eb7bcefae61e22a",
+  "probe_commit": "afd131a461c7013b74f0a408fc49e8f0bd1ea6e4",
+  "prior_cpu_report": "bench/results/lfm3_native_object_v46_20261124_cpu_subset_v1.json",
+  "prior_cpu_report_sha256": "d5f4e0d95b50149c1f38f7a9c8e84a4cc35333c70df89594e8e415ca24096cfe",
+  "method": "Pinned llama.cpp b11960 libraries, exact checkpoint vocabulary loaded with vocab_only=true and n_gpu_layers=0. Native template generation, preserved-token/trigger conversion, tokenization with special tokens, byte-exact roundtrip, and grammar sampler apply/accept on one synthetic finite-logit candidate at a time. No model weights, context, evaluation, generated logits, random sampling, SDK edits or server inference.",
+  "populations": [
+    {
+      "population": "actual-package",
+      "cases": 13,
+      "tokenized_spellings": 285,
+      "expected_admitted": 39,
+      "expected_masked": 246,
+      "early_eog_checks": 20040,
+      "early_eog_unmasked": 0,
+      "trigger_token": 125019,
+      "eog_tokens": [
+        124895,
+        124900
+      ],
+      "input_sha256": "dec089fc628b2d538d771659b4909f354f9cf2287d2269b35c35eb5996852fef",
+      "output_sha256": "91330ce5e3892d0ba9a3606b051b2651466f01d165eb7216604dd6a61fbc0b7e",
+      "refused_single_fault_controls": [
+        "missing-row",
+        "not-vocabulary-only",
+        "model-evaluation",
+        "missing-trigger-activation",
+        "premature-eog-admitted",
+        "valid-spelling-masked"
+      ]
+    },
+    {
+      "population": "all-actions",
+      "cases": 23,
+      "tokenized_spellings": 276,
+      "expected_admitted": 69,
+      "expected_masked": 207,
+      "early_eog_checks": 13440,
+      "early_eog_unmasked": 0,
+      "trigger_token": 125019,
+      "eog_tokens": [
+        124895,
+        124900
+      ],
+      "input_sha256": "9fe59eaf9e473dd7f5be053ddc76bb4e55513319881c4218d83ee2982a55726f",
+      "output_sha256": "93e3994ac8ef99fdf86368fdabcc59e9026ff6282811e07b06ac1cd92c9e32c7",
+      "refused_single_fault_controls": [
+        "missing-row",
+        "not-vocabulary-only",
+        "model-evaluation",
+        "missing-trigger-activation",
+        "premature-eog-admitted",
+        "valid-spelling-masked"
+      ]
+    },
+    {
+      "population": "unicode",
+      "cases": 1,
+      "tokenized_spellings": 42,
+      "expected_admitted": 18,
+      "expected_masked": 24,
+      "early_eog_checks": 2616,
+      "early_eog_unmasked": 0,
+      "trigger_token": 125019,
+      "eog_tokens": [
+        124895,
+        124900
+      ],
+      "input_sha256": "d085dc821f766809f7e8e9ae8b5c2a91eca89f907771e41b48c1d1e230ca2426",
+      "output_sha256": "c0fa625bfe50c641cc981275b2d5e1aa8709644a6e634eaecf7ec0ae8f358ced",
+      "refused_single_fault_controls": [
+        "missing-row",
+        "not-vocabulary-only",
+        "model-evaluation",
+        "missing-trigger-activation",
+        "premature-eog-admitted",
+        "valid-spelling-masked"
+      ]
+    },
+    {
+      "population": "scalar-control",
+      "cases": 2,
+      "tokenized_spellings": 30,
+      "expected_admitted": 21,
+      "expected_masked": 9,
+      "early_eog_checks": 2184,
+      "early_eog_unmasked": 0,
+      "trigger_token": 125019,
+      "eog_tokens": [
+        124895,
+        124900
+      ],
+      "input_sha256": "d05ec8694159fe9ecbefe56fb066569e12852f25ae6446dfcebb435d3b887069",
+      "output_sha256": "66df383f6215b0b22bed7bfcd02b7081e0723008896e075154068a1fbad0680c",
+      "refused_single_fault_controls": [
+        "missing-row",
+        "not-vocabulary-only",
+        "model-evaluation",
+        "missing-trigger-activation",
+        "premature-eog-admitted",
+        "valid-spelling-masked"
+      ]
+    }
+  ],
+  "scalar_control": {
+    "declared_invalid_scalar_spellings_admitted": 9,
+    "same_invalid_whole_input_spellings_masked": 9,
+    "scope": "Same finite target/date enums in scalar and whole-input declarations. This isolates the native encoding mechanism, not model accuracy or executor authorization."
+  },
+  "summary": {
+    "tokenized_spellings": 633,
+    "early_eog_checks": 38280,
+    "premature_eog_unmasked": 0,
+    "refused_single_fault_verifier_controls": 24,
+    "failures": 0,
+    "native_tool_trigger_token": 125019,
+    "end_of_generation_tokens": [
+      124895,
+      124900
+    ]
+  },
+  "bindings": {
+    "model_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+    "libraries": {
+      "libllama.0.8.0.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "libllama-common.0.8.0.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30"
+    },
+    "probe_sha256": "862f7ff72d3626e60aaa3b10591256685b628e36ab6ae57ab06c48ea4cecad76",
+    "probe_source_sha256": "baa8023f4d5c847d4430586ba66d812b2a4ae48502c3465dfb4327bcff527b8d",
+    "verifier_sha256": "785a2ce08ed056ab001cdd289c745aa8cd59afbe8e26d2da8d67c34c162fdffe",
+    "matrix_sha256": "3d460c82331d1451353a5084328e763d5795f6680c49259bbb2144ff9dac8525",
+    "build_sha256": "5d47b600a16c8a39d159bbbdfdd76cc126c1d9507bc6380b22450324bb72e2be"
+  },
+  "proof_sha256": "4d45fe3ea0c141f6edf5e8821c85e1276c9432f6e69c29b585e2a749915c0d98",
+  "limitations": [
+    "These are grammar sampler primitive checks using the real vocabulary. The full server sampler chain and model probability distribution were not evaluated.",
+    "The three prefix spellings test empty, planning-text and newline prefixes; this is not a claim about every possible token boundary or segmentation.",
+    "Canonical fixtures follow the published property order; the earlier optional-field permutation refusal remains recorded.",
+    "All-action descriptors are synthetic combined existing/absent kinds for grammar coverage, not an issued view or granted destructive authority.",
+    "Free-text completion remains permitted. Native grammar restrictions grant no permission to edit.",
+    "Finite current IDs do not prevent wrong existing targets, wrong content or unrequested writes.",
+    "Actual packaged SDK original-population rehearsals and independent contexts remain required; the earlier 116-request capacity check is counterfactual only.",
+    "No new accuracy or latency evidence. Historical V43/V45 negative results remain current for their interfaces."
+  ],
+  "historical": "Extends the narrow V46 native evidence from ASCII code-point membership and canonical parsing to these real-vocabulary lazy-trigger/token-mask and premature-EOG checks. Does not supersede the earlier limitations outside this measured scope.",
+  "new_model_generations": 0,
+  "model_evaluations": 0,
+  "live_ready": false,
+  "release_qualified": false,
+  "goal_complete": false
+}
