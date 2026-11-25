@@ -1,0 +1,164 @@
+{
+  "schema_version": 65,
+  "study": "lfm3-grouped-post-success-retention-cost-v65-v1",
+  "created_utc": "2026-11-25T09:11:02.794749+00:00",
+  "benchmark_impact": "Replay or regrade only; prospective runtime requires composition-wide live remeasurement",
+  "status": "Optimistic post-success header cost ceiling fits the fixed context, with only388tokens spare in the largest fixture; no executable runtime implemented or qualified.",
+  "source_branch": "lfm3-grouped-retention-feasibility-v65",
+  "source_head_before_review": "10c92cd8",
+  "plan": "bench/LFM3_GROUPED_RETENTION_COST_V65_PLAN.json",
+  "model_generations": 0,
+  "sessions": 44,
+  "requests": 265,
+  "candidate_post_success_headers_projected": 11,
+  "baseline_max_native_tokens": 19596,
+  "projected_max_native_tokens": 20092,
+  "max_response_tokens": 8192,
+  "reserve_tokens": 4096,
+  "context_tokens": 32768,
+  "minimum_projected_headroom_tokens": 388,
+  "all_full_native_budgets_fit": true,
+  "baseline_counts_independently_match_frozen": 265,
+  "native_projected_headers_replayed": 11,
+  "helper_selection_controls": 7,
+  "all_original_messages_receipts_sources_and_constraints_unchanged": true,
+  "headers": [
+    {
+      "cohort": "original-scripted",
+      "task_id": "pilot-009",
+      "baseline_tokens": 11768,
+      "projected_tokens": 14035,
+      "added_tokens": 2267,
+      "potential_input_prefill_reduction_tokens": 6990
+    },
+    {
+      "cohort": "original-scripted",
+      "task_id": "pilot-010",
+      "baseline_tokens": 11769,
+      "projected_tokens": 14036,
+      "added_tokens": 2267,
+      "potential_input_prefill_reduction_tokens": 6990
+    },
+    {
+      "cohort": "original-scripted",
+      "task_id": "pilot-011",
+      "baseline_tokens": 13105,
+      "projected_tokens": 15622,
+      "added_tokens": 2517,
+      "potential_input_prefill_reduction_tokens": 8332
+    },
+    {
+      "cohort": "original-scripted",
+      "task_id": "pilot-012",
+      "baseline_tokens": 11305,
+      "projected_tokens": 13590,
+      "added_tokens": 2285,
+      "potential_input_prefill_reduction_tokens": 6538
+    },
+    {
+      "cohort": "original-scripted",
+      "task_id": "pilot-013",
+      "baseline_tokens": 12203,
+      "projected_tokens": 14788,
+      "added_tokens": 2585,
+      "potential_input_prefill_reduction_tokens": 7389
+    },
+    {
+      "cohort": "original-scripted",
+      "task_id": "pilot-014",
+      "baseline_tokens": 15931,
+      "projected_tokens": 19851,
+      "added_tokens": 3920,
+      "potential_input_prefill_reduction_tokens": 11170
+    },
+    {
+      "cohort": "original-scripted",
+      "task_id": "pilot-015",
+      "baseline_tokens": 13134,
+      "projected_tokens": 15651,
+      "added_tokens": 2517,
+      "potential_input_prefill_reduction_tokens": 8357
+    },
+    {
+      "cohort": "original-scripted",
+      "task_id": "pilot-016",
+      "baseline_tokens": 13964,
+      "projected_tokens": 16231,
+      "added_tokens": 2267,
+      "potential_input_prefill_reduction_tokens": 9179
+    },
+    {
+      "cohort": "original-scripted",
+      "task_id": "pilot-016",
+      "baseline_tokens": 17575,
+      "projected_tokens": 20092,
+      "added_tokens": 2517,
+      "potential_input_prefill_reduction_tokens": 12785
+    },
+    {
+      "cohort": "public-autonomous",
+      "task_id": "parent-checkbox",
+      "baseline_tokens": 6855,
+      "projected_tokens": 9915,
+      "added_tokens": 3060,
+      "potential_input_prefill_reduction_tokens": 4263
+    },
+    {
+      "cohort": "public-autonomous",
+      "task_id": "cedar-region",
+      "baseline_tokens": 4611,
+      "projected_tokens": 7671,
+      "added_tokens": 3060,
+      "potential_input_prefill_reduction_tokens": 2006
+    }
+  ],
+  "posthoc_observed_time_arithmetic": [
+    {
+      "task_id": "parent-checkbox",
+      "observed_inclusive_s": 147.04233758407645,
+      "observed_final_prefill_s": 23.502055,
+      "observed_final_decode_s": 5.070008,
+      "observed_time_other_than_final_prompt_and_decode_s": 118.47027458407645
+    },
+    {
+      "task_id": "cedar-region",
+      "observed_inclusive_s": 82.107075833017,
+      "observed_final_prefill_s": 14.305287,
+      "observed_final_decode_s": 14.74246,
+      "observed_time_other_than_final_prompt_and_decode_s": 53.059328833017005
+    }
+  ],
+  "decision": "Cost-feasible only. Post-edit retention alone is insufficient; even deleting all observed final-request prompt/decode cost leaves the recorded checkbox history above118seconds. Next scoped composition must also address operation selection and concise factual completion. No more V64 inference or original20 expansion.",
+  "historical_scope": "V64 live failure remains current, as do all original CPU qualification and published findings. The current originalCPUv3 maximum is19596, matching frozen nativev2 replay. Prior running checkpoint and prospective V64 plan prose19621 were stale; authoritative current qualification report already says19596.",
+  "limitations": [
+    "Header copies are deliberately NONEXECUTABLE: historical receipts remain unchanged and are not reissued or rebound. No generation endpoint was used.",
+    "Input LCP is a prospective token measure and excludes previous generated-output cache; it is not observed speed or proof of cache reuse in a new runtime.",
+    "Necessary inactive-view guidance, result fields and receipt text changes are omitted, so388headroom is optimistic. Full actual-SDK budget qualification remains required.",
+    "No executor safety, autonomous choice, final truthfulness, guard recovery, multiedit retention or release claim is established.",
+    "V55 retention study failed before retention became visible on one task and after a wrong valid edit on the other; it does not justify carrying forward an autonomous success claim for this composition."
+  ],
+  "proof_bindings": {
+    "cost": {
+      "path": "/private/tmp/incise-grouped-retention-cost-v65-v1/proof.json",
+      "sha256": "5fc282d582bc5862331f0448762a3eaa68ac1b687c7dee6ef77b2d038d8f1edc"
+    },
+    "review": {
+      "path": "/private/tmp/incise-grouped-retention-cost-v65-review-v1/proof.json",
+      "sha256": "69de41b34d32a2b8b74734a7b1b12ace10bc081992ee39f8c2ea8830343510b2"
+    },
+    "plan": {
+      "path": "bench/LFM3_GROUPED_RETENTION_COST_V65_PLAN.json",
+      "sha256": "43fa9d3050a6f9059df22cb0e53b5c7ebfab259c0493f7ec745257e8a30bd524"
+    },
+    "helper": {
+      "path": "bench/grouped_retention_cost_v65.py",
+      "sha256": "290bc9ab9d79089affe28e02b40ef7e8efa91ef99fd75bcf2ffd22a2cde3454c"
+    },
+    "reviewer": {
+      "path": "bench/verify_grouped_retention_cost_v65.py",
+      "sha256": "ddaebcc39ae6a847a9f746509f99253d06be5ba829a507081400c29373924994"
+    }
+  },
+  "release_qualified": false,
+  "product_promoted": false
+}
