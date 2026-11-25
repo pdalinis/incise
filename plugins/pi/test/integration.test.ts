@@ -273,58 +273,6 @@ test("minicpm-list profile validates two phases and permits one successful write
 	assert.equal(await readFile(path, "utf8"), externallyChanged);
 });
 
-test("experimental LFM3 profile routes framed literals and declines unsupported framing", async () => {
-	const repository = resolve(process.cwd(), "..", "..");
-	const binary = resolve(repository, "target", "debug", "incise");
-	const tools = new Map<string, any>();
-	const events = new Map<string, any>();
-	let active = ["foreign_tool"];
-	const pi = {
-		exec,
-		registerTool(tool: any) { tools.set(tool.name, tool); active.push(tool.name); },
-		registerCommand() {},
-		on(name: string, handler: any) {
-			const previous = events.get(name);
-			events.set(name, previous ? async (event: any, ctx: any) => {
-				const first = await previous(event, ctx);
-				return await handler(first?.systemPrompt ? { ...event, systemPrompt: first.systemPrompt } : event, ctx) ?? first;
-			} : handler);
-		},
-		getActiveTools() { return active; },
-		setActiveTools(names: string[]) { active = names; },
-	} as unknown as ExtensionAPI;
-	const previousBinary = process.env.INCISE_BIN;
-	const previousProfile = process.env.INCISE_PROFILE;
-	process.env.INCISE_BIN = binary;
-	process.env.INCISE_PROFILE = "lfm3-routed";
-	try { await inciseExtension(pi); } finally {
-		if (previousBinary === undefined) delete process.env.INCISE_BIN;
-		else process.env.INCISE_BIN = previousBinary;
-		if (previousProfile === undefined) delete process.env.INCISE_PROFILE;
-		else process.env.INCISE_PROFILE = previousProfile;
-	}
-	const directory = await mkdtemp(join(tmpdir(), "pi-incise-lfm3-"));
-	const path = join(directory, "lists.md");
-	await copyFile(resolve(repository, "corpus/lists/nested-mixed.md"), path);
-	const before = await readFile(path, "utf8");
-	const instruction = 'Under "Mixed markers at the same level", add an item "second star item" to the list that contains the star item.';
-	const prompt = `File: \`lists.md\`\n\n${instruction}\n\nMake only the requested change. Preserve all other file content and formatting.`;
-	const event = { prompt, systemPrompt: "System." };
-	const context = { cwd: directory, model: { id: "LiquidAI/LFM3-1.7B" } };
-	await events.get("before_agent_start")(event, context);
-	assert.equal(event.prompt, prompt);
-	assert.deepEqual(active.sort(), ["foreign_tool", "list_append_target"]);
-	const tool = tools.get("list_append_target");
-	await tool.execute("append", {}, undefined);
-	assert.equal(await readFile(path, "utf8"), before.replace("* star item\n", "* star item\n* second star item\n"));
-	assert.deepEqual(active, ["foreign_tool"]);
-	await assert.rejects(() => tool.execute("duplicate", {}, undefined), /already succeeded/);
-	await events.get("before_agent_start")({ ...event, prompt: `${prompt}\nBut make no changes.` }, context);
-	assert(active.includes("list_edit"));
-	assert(!active.includes("list_append_target"));
-	assert.equal(await readFile(path, "utf8"), before.replace("* star item\n", "* star item\n* second star item\n"));
-});
-
 test("safe-routed profile resolves section targets and preserves foreign tools", async () => {
 	const repository = resolve(process.cwd(), "..", "..");
 	const binary = resolve(repository, "target", "debug", "incise");

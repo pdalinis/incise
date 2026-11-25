@@ -29,6 +29,8 @@ The package default is `standard` for model-agnostic compatibility. `auto` enabl
 
 After Pi starts, run `/incise-doctor`. It reports the requested and effective profiles, detected model family, selected binary, schema state, registered tools, and last route.
 
+LFM3-specific support was abandoned on 25 November 2026 after the evaluation failed to demonstrate an overall editing benefit and incurred substantial latency overhead. No LFM3-specific profile or focus preview is provided. Historical evaluation records remain under `bench/`.
+
 ## Tools
 
 The default `standard` profile registers `table_edit`, `list_edit`, `section_edit`, `frontmatter_edit`, `table_get`, `md_tables`, `md_lists`, and `md_outline`. Inspect document structure with the relevant read tool before editing, and follow the remedy in any Incise refusal. The former `measured` profile name remains an alias for `standard`.
@@ -42,40 +44,6 @@ Set `INCISE_PROFILE=safe-small` only to reproduce the earlier experimental small
 Set `INCISE_PROFILE=minicpm-list` only to reproduce the earlier MiniCPM-specific list-addition pipeline. It supports list additions only; the general MiniCPM recommendation is now `auto`.
 
 The version-matched native binary also contains the confirmed `incise table-delete` CLI operation for automation and direct shell use. It is not an action in the Pi `table_edit` schema: three preregistered model-facing candidates missed the required confirmation-recovery gate, so the measured standard and fallback surfaces remain unchanged.
-
-### Experimental base LFM3 routing
-
-For local evaluation of this source checkout, set `INCISE_PROFILE=lfm3-routed` when loading its extension. The profile binds supported requests to current Markdown structure and literal values in the host. During a validated route, it exposes one small Incise action and hides native `read`, `edit` and `write`. Native `read` returns immediately after success; native `edit` and `write` stay hidden for the rest of that request. A new user request restores previously available tools before resolving its route or standard fallback. Other host tools are preserved, and the original user message stays intact.
-
-For supported reads, `table_query` takes no arguments and returns exact source cells, columns, matched count and total count as JSON, followed by a completion note. The note explains that zero or multiple matches are valid complete results and that total counts source rows before filtering. Raw read remains available after success. The host must interpret the complete query: OR expressions, contradictory predicates, unrecognized restrictions, and ambiguous table or column names fall back to the standard tools. A quoted value containing AND or OR is treated literally. Source changes before or during a query are refused, and a query can succeed once per request.
-
-Ordinary requests may use the following form:
-
-```text
-In `wiki.md`, Which packages in the Packages table are priority high?
-In `wiki.md`, List every component in the Components table with its status and owner.
-In `wiki.md`, Remove the retired-api row from the Components table.
-```
-
-The existing single-line file/task/preservation envelope is also supported for evaluation. Editing requests use the established routing grammar; unsupported envelopes and conditional or negative framed edits retain standard fallback. The read parser deliberately supports a narrow language rather than arbitrary paraphrases. A successful tool result does not prove that the model will repeat every cell correctly in its final prose.
-
-In the preregistered broader test, 24 synthetic wiki tasks repeated at two fresh seeds scored 48/48 exact structured-task successes with pending-read gating versus 38/48 with read available. Both conditions had zero harmful changes, and all eight unsupported-request trials per condition retained safe fallback. Limited final-answer checks were 22/24 with gating versus 23/24 in control; mean elapsed time rose from 94 to 161 seconds, and generated tokens roughly doubled. These results establish more reliable structured-tool use in the measured read/edit/write plus Incise host, without an improvement claim for final prose or efficiency. Post-success reading remains possible. See `bench/LFM3_READ_RETENTION_V1_REPORT.md` in the repository for exact scopes and controls.
-
-Before the completion-note change, the pending-read integration matched its measured wrapper across 90 paired CPU replay/probe cases: 344 outgoing provider-request pairs were byte-identical, with matching tool results and final documents. This reused saved model responses without new inference; see `bench/LFM3_READ_INTEGRATION_V1_REPORT.md` for the package identities and coverage.
-
-A separate preregistered table-read experiment tested the completion note with raw read retained. Across twelve supported synthetic requests at two fresh seeds, both arms returned exact query data in 24/24 trials. Limited final-answer checks improved from 22/24 to 24/24; mean elapsed time fell from 96 to 69 seconds, generated tokens fell by 29%, and extra raw-read attempts fell from 15 to 5. These results cover the measured note and task panel, not arbitrary wiki traffic or all final-prose claims; see `bench/LFM3_QUERY_GUIDANCE_V1_REPORT.md`.
-
-This remains an explicit experimental profile. `auto` continues to select `standard` for LFM3. The profile does not change decoding settings, and this checkout change does not publish a release.
-
-The subsequent packaged retention comparison completed 112 sessions. Both packages scored 48/48 exact supported tasks with no harmful changes, and all eight unsupported trials per package retained safe fallback. Limited read-answer checks were 24/24 with guidance versus 23/24 without. Average read time fell from 95 to 78 seconds (17%), which missed the preregistered 20% efficiency threshold; the overall retention gate failed. The earlier 28% prototype speed gain therefore did not fully replicate. The note remains experimental; see `bench/LFM3_GUIDANCE_RETENTION_V1_REPORT.md` for the complete results.
-
-#### Unreleased focus preview
-
-The source checkout also includes a general focus preview, enabled with both `INCISE_PROFILE=lfm3-routed` and `INCISE_LFM3_FOCUS=1`. It lets the model discover a file and select a structure with `md_focus`, then use short semantic tools bound to that file, target and source hash. Each successful edit consumes the selection; another edit requires fresh focus. Unsupported prose corrections and new documents can use the explicit standard escape.
-
-The extracted package has passed scripted SDK safety and workflow-equivalence checks with Pi SDK 1.0.4. Complete model correctness and latency gates remain pending. Optional `INCISE_LFM3_NAVIGATION=bounded` adds the index-introduction/search guidance under evaluation; its default is `default`. Neither preview option changes automatic model selection or provider sampling.
-
-The controlled copied-wiki study supplies its own scoped search, date lookup, source instructions and confinement. The Pi extension retains the host’s configured tools and does not install those study helpers. See `LFM3_FOCUS_INTEGRATION_DRAFT.md` for the integration status and remaining release requirements.
 
 ## Structural check skill
 

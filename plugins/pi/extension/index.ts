@@ -4,10 +4,6 @@ import type { TSchema } from "typebox";
 import { packageVersion, resolveBinary, type ResolvedBinary } from "./binary.ts";
 import { installCheckSkillTool } from "./check-skill.ts";
 import { installMiniCpmListProfile, MINICPM_LIST_TOOL_NAMES } from "./minicpm-list.ts";
-import { lfm3RoutingPrompt } from "./lfm3-routing.ts";
-import { lfm3ReadRoute } from "./lfm3-read.ts";
-import { withPendingReadGate } from "./lfm3-pending-read.ts";
-import { installLfm3FocusProfile } from "./lfm3-focus-profile.ts";
 import { prepareInvocation, READ_SUBCOMMAND, type ToolArguments } from "./normalize.ts";
 import {
 	requestedProfile,
@@ -31,7 +27,6 @@ interface Diagnostics {
 	requestedProfile?: RequestedProfile;
 	profileDecision?: ProfileDecision;
 	activeRoute?: SafeRouteKind | "standard";
-	focusLayer?: boolean;
 }
 
 function diagnosticText(diagnostics: Diagnostics): string {
@@ -59,7 +54,6 @@ function diagnosticText(diagnostics: Diagnostics): string {
 		lines.push(`profile reason: ${diagnostics.profileDecision.reason}`);
 	}
 	if (diagnostics.activeRoute) lines.push(`last route: ${diagnostics.activeRoute}`);
-	if (diagnostics.focusLayer) lines.push("focus layer: experimental preview enabled");
 	if (diagnostics.binaryVersion && diagnostics.binaryVersion !== diagnostics.packageVersion) {
 		lines.push(`warning: package ${diagnostics.packageVersion} is using incise ${diagnostics.binaryVersion}`);
 	}
@@ -135,15 +129,14 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 	});
 }
 
-async function registerBaseExtension(pi: ExtensionAPI, selectedBinary?: ResolvedBinary, focusLayer = false, selectedVersion?: string): Promise<void> {
+export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 	const expectedVersion = packageVersion();
-	const binary = selectedBinary ?? resolveBinary();
+	const binary = resolveBinary();
 	const diagnostics: Diagnostics = {
 		packageVersion: expectedVersion,
 		binary,
 		schemas: [],
 		fatalMismatch: false,
-		...(focusLayer ? { focusLayer: true } : {}),
 	};
 	let profile: RequestedProfile;
 	try {
@@ -155,15 +148,13 @@ async function registerBaseExtension(pi: ExtensionAPI, selectedBinary?: Resolved
 		return;
 	}
 
-	if (profile === "lfm3-routed") pi = withPendingReadGate(pi);
-
 	if (!binary) {
 		diagnostics.error = "No Incise binary is available for this platform. Set INCISE_BIN or install incise on PATH.";
 		registerDoctor(pi, diagnostics);
 		return;
 	}
 
-	diagnostics.binaryVersion = selectedBinary ? selectedVersion : await binaryVersion(pi.exec.bind(pi), binary.path);
+	diagnostics.binaryVersion = await binaryVersion(pi.exec.bind(pi), binary.path);
 	if (binary.source === "package" && diagnostics.binaryVersion !== expectedVersion) {
 		diagnostics.fatalMismatch = true;
 		diagnostics.error = "The packaged native binary version does not match pi-incise; reinstall the package.";
@@ -193,13 +184,13 @@ async function registerBaseExtension(pi: ExtensionAPI, selectedBinary?: Resolved
 
 	const structural = profile === "safe-small" ? [] : STRUCTURAL_READ_SCHEMAS;
 	const schemas = [...diagnostics.schemas, ...structural];
-	diagnostics.registeredTools = [...schemas.map((schema) => schema.name), ...(focusLayer ? ["md_focus", "focus_select", "incise_standard"] : [])];
+	diagnostics.registeredTools = schemas.map((schema) => schema.name);
 	for (const schema of schemas) {
 		registerTool(pi, binary, schema);
 	}
 
 	if (profile !== "auto") diagnostics.profileDecision = selectProfile(profile, undefined);
-	if (profile === "auto" || profile === "safe-routed" || profile === "lfm3-routed") {
+	if (profile === "auto" || profile === "safe-routed") {
 		let decision = diagnostics.profileDecision;
 		const familyOverride = profile === "auto" ? process.env.INCISE_MODEL_FAMILY : undefined;
 		if (profile === "auto" && familyOverride) {
@@ -216,33 +207,16 @@ async function registerBaseExtension(pi: ExtensionAPI, selectedBinary?: Resolved
 		}
 		installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
-			...(profile === "lfm3-routed" ? {
-				hideNativeWrites: true, guardConcurrency: true, tableQueries: false,
-				routingPrompt: lfm3RoutingPrompt,
-				resolveRead: (prompt: string, cwd: string) => lfm3ReadRoute(pi, binary, prompt, cwd),
-			} : {}),
 			isEnabled(ctx) {
 				if (!decision && ctx.model) {
 					decision = selectProfile(profile, ctx.model, familyOverride);
 					diagnostics.profileDecision = decision;
 				}
-				return decision?.effective === "safe-routed" || decision?.effective === "lfm3-routed";
+				return decision?.effective === "safe-routed";
 			},
 			onRoute(route) { diagnostics.activeRoute = route; },
 		});
 	}
 	installCheckSkillTool(pi, binary, schemas.map((schema) => schema.name));
 	registerDoctor(pi, diagnostics);
-}
-
-export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
-	// Preview wiring only: ordinary profiles keep their existing setup path.
-	if (process.env.INCISE_LFM3_FOCUS !== "1" || process.env.INCISE_PROFILE !== "lfm3-routed") {
-		return registerBaseExtension(pi);
-	}
-	const binary = resolveBinary();
-	if (!binary) return registerBaseExtension(pi);
-	const version = await binaryVersion(pi.exec.bind(pi), binary.path);
-	if (!version || (binary.source === "package" && version !== packageVersion())) return registerBaseExtension(pi, binary, false, version);
-	await installLfm3FocusProfile(pi, binary.path, api => registerBaseExtension(api, binary, true, version));
 }

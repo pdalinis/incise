@@ -1,5 +1,7 @@
 # LFM3 focus package integration draft
 
+ARCHIVED — 25 November 2026: the user abandoned LFM3-specific support after the evaluations failed to establish a usable overall benefit. This document records a historical proposal. The experimental Pi integration was removed from the active checkout; it is preserved in Git on `archive/lfm3-research-20261125`. No implementation or release work remains planned.
+
 ## Status and activation
 
 The package now contains an explicitly enabled focus preview with repaired SDK-level invalidation. It was first prepared on an isolated local branch and then brought onto the working branch with automatic selection disabled. The earlier wiki comparison was administratively closed at nine completed trials after an independent public-fixture SDK probe exposed the state bug; all trial records remain retained without a comparative efficacy estimate.
