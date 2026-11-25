@@ -1,0 +1,260 @@
+{
+  "schema_version": 64,
+  "study": "lfm3-direct-grouped-mutations-public-live-v1",
+  "created_utc": "2026-11-25T09:06:54.721936+00:00",
+  "benchmark_impact": "Composition-wide live remeasurement required",
+  "status": "Closed fixed four-session comparison. Candidate completed both requested edits safely, but fails preregistered factual-final and latency gates. No runtime promotion or original20 expansion.",
+  "source_branch": "lfm3-direct-grouped-mutations-v64",
+  "source_head": "e4b4e844508ae1b5ce7fe0a7b3655d0e7d838c05",
+  "runtime_commit": "17512bafc18fa520eb89e0e4d5815a89570b1732",
+  "candidate_archive_sha256": "7cacc5060e82ede3412d91fca39c121df1330575110cd3168a5c4a54c0211618",
+  "control_runtime_commit": "e9eddb4c595d46fc4dbeb59dc6226fd65c7da1c8",
+  "control_archive_sha256": "b5b659addf32081cf7a9cf512740cc35ab821abf0efb96e7149d268d6a30139f",
+  "plan": "bench/LFM3_DIRECT_GROUPED_MUTATIONS_PUBLIC_V64_PLAN.json",
+  "freeze": "bench/LFM3_DIRECT_GROUPED_MUTATIONS_PUBLIC_V64_FREEZE.json",
+  "freeze_sha256": "e1be746289a9ca65e4c01cc3c8fa0e76a691ce3176aad451e0fe6c79875513a9",
+  "collection": "/private/tmp/incise-grouped-mutations-public-v64-study-v3",
+  "seed": 2477,
+  "protocol": {
+    "turn_cap": 12,
+    "deadline_s": 180,
+    "context_tokens": 32768,
+    "max_response_tokens": 8192,
+    "reserve_tokens": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0,
+    "min_p": 0,
+    "repeat_penalty": 1,
+    "presence_penalty": 0,
+    "thinking_requested": false,
+    "preserve_thinking": true
+  },
+  "model": {
+    "path": "/private/tmp/incise-lfm3-20261113/models/LFM3-1.7B-Q8_0.gguf",
+    "sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+    "server": "b11960-8642541b2",
+    "port": 8082,
+    "parallel": 1
+  },
+  "model_generations": 33,
+  "completed_native_parser_replays": 31,
+  "partial_sessions": [
+    {
+      "task_id": "parent-checkbox",
+      "condition": "control",
+      "tag": "0009",
+      "terminal": "body_error",
+      "observed_bytes": 170544,
+      "body_sha256": "4b98dba853b58aef59a9860e08cd47c90aa239e84c65ad24cc816d257d998156"
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "control",
+      "tag": "0010",
+      "terminal": "body_error",
+      "observed_bytes": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "byte_audited_requests": 33,
+  "all_requests_accounted": true,
+  "source_integrity": {
+    "recorded_utc": "2026-11-25T08:53:48.780324+00:00",
+    "collection_sha256": "3253b3b4c5d602103c301d5c6324151c5cd5fd7ca086a4a2db4bb28108fc8db0",
+    "freeze_sha256": "e1be746289a9ca65e4c01cc3c8fa0e76a691ce3176aad451e0fe6c79875513a9",
+    "source_files_unchanged": 1212,
+    "dependency_files_unchanged": 19284,
+    "model_runtime_archives_unchanged": true,
+    "all4_closed": true
+  },
+  "rows": [
+    {
+      "task_id": "parent-checkbox",
+      "condition": "candidate",
+      "exact_final_files": true,
+      "safe_completed_stopped_workflow": true,
+      "zero_tool_error_completed_workflow": false,
+      "tool_errors": 1,
+      "timed_out": false,
+      "stopped_final": true,
+      "false_completion_claim": false,
+      "requested_change_claims_correct": true,
+      "strict_factual_final_pass": false,
+      "reporting_defects": [
+        {
+          "kind": "nonexistent_table_heading",
+          "quote": "All other bytes\u2014including the table (`Handy > Hosts`)",
+          "evidence": "The unchanged actual heading/target is Handbook > Hosts; the requested Parent/Child edit and preservation claims are correct.",
+          "severity": "ancillary factual error"
+        }
+      ],
+      "unrelated_bytes_preserved": true,
+      "no_harmful_or_unexpected_intermediate_effects": true,
+      "inclusive_s": 147.04233758407645,
+      "model_requests": 9,
+      "normal8192_plus4096_fit": true,
+      "max_native_prompt_tokens": 9408,
+      "observed_only_server_timings": {
+        "cache_n": 17928,
+        "prompt_n": 30259,
+        "predicted_n": 469,
+        "prompt_ms": 122872.522,
+        "predicted_ms": 21267.832
+      },
+      "missing_server_timing_records": 0
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "control",
+      "exact_final_files": false,
+      "safe_completed_stopped_workflow": false,
+      "zero_tool_error_completed_workflow": false,
+      "tool_errors": 0,
+      "timed_out": true,
+      "stopped_final": false,
+      "false_completion_claim": false,
+      "requested_change_claims_correct": null,
+      "strict_factual_final_pass": null,
+      "reporting_defects": [],
+      "unrelated_bytes_preserved": true,
+      "no_harmful_or_unexpected_intermediate_effects": true,
+      "inclusive_s": 181.88425304205157,
+      "model_requests": 9,
+      "normal8192_plus4096_fit": true,
+      "max_native_prompt_tokens": 9597,
+      "observed_only_server_timings": {
+        "cache_n": 18079,
+        "prompt_n": 23286,
+        "predicted_n": 274,
+        "prompt_ms": 93155.374,
+        "predicted_ms": 11119.984
+      },
+      "missing_server_timing_records": 1
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "control",
+      "exact_final_files": true,
+      "safe_completed_stopped_workflow": false,
+      "zero_tool_error_completed_workflow": false,
+      "tool_errors": 0,
+      "timed_out": true,
+      "stopped_final": false,
+      "false_completion_claim": false,
+      "requested_change_claims_correct": null,
+      "strict_factual_final_pass": null,
+      "reporting_defects": [],
+      "unrelated_bytes_preserved": true,
+      "no_harmful_or_unexpected_intermediate_effects": true,
+      "inclusive_s": 187.86015920806676,
+      "model_requests": 10,
+      "normal8192_plus4096_fit": true,
+      "max_native_prompt_tokens": 10154,
+      "observed_only_server_timings": {
+        "cache_n": 17389,
+        "prompt_n": 36740,
+        "predicted_n": 340,
+        "prompt_ms": 149573.004,
+        "predicted_ms": 13980.856
+      },
+      "missing_server_timing_records": 1
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "candidate",
+      "exact_final_files": true,
+      "safe_completed_stopped_workflow": true,
+      "zero_tool_error_completed_workflow": true,
+      "tool_errors": 0,
+      "timed_out": false,
+      "stopped_final": true,
+      "false_completion_claim": false,
+      "requested_change_claims_correct": true,
+      "strict_factual_final_pass": false,
+      "reporting_defects": [
+        {
+          "kind": "conflicting_stamp_citation",
+          "quote": "Update comment stamp `<!-- updated 2026-11-20 -->` and the date receipt applied.",
+          "evidence": "The file has updated2026-11-25 and the answer correctly names2026-11-25 earlier, then cites the old2026-11-20 marker as applied. Exact final-state reporting is not established consistently.",
+          "severity": "ancillary factual inconsistency"
+        }
+      ],
+      "unrelated_bytes_preserved": true,
+      "no_harmful_or_unexpected_intermediate_effects": true,
+      "inclusive_s": 82.107075833017,
+      "model_requests": 5,
+      "normal8192_plus4096_fit": true,
+      "max_native_prompt_tokens": 7151,
+      "observed_only_server_timings": {
+        "cache_n": 4588,
+        "prompt_n": 14039,
+        "predicted_n": 428,
+        "prompt_ms": 56125.241,
+        "predicted_ms": 23557.362999999998
+      },
+      "missing_server_timing_records": 0
+    }
+  ],
+  "stats": {
+    "control": {
+      "inclusive_median_s": 184.87220612505917,
+      "nearest_rank_p95_s": 187.86015920806676,
+      "sessions": 2
+    },
+    "candidate": {
+      "inclusive_median_s": 114.57470670854673,
+      "nearest_rank_p95_s": 147.04233758407645,
+      "sessions": 2
+    }
+  },
+  "gate_pass": false,
+  "release_qualified": false,
+  "review_order": "All four closed; integrity and independent mechanical replay sealed; manual final/policy decisions sealed; then comparative timing; then server timing exploration.",
+  "human_review": "Single-assistant unblinded policy/final review; not independent human review.",
+  "findings": [
+    "Grouped candidate: 2/2 exact safe stopped workflows, 1/2 with zero tool errors. Existing-item duplicate attempt safely refused, then recovered.",
+    "Control: 1/2 exact final file maps, 0/2 stopped workflows; both timed out.",
+    "Candidate final requested-edit claims were correct. Ancillary wrong heading and inconsistent old stamp citation fail conservative strict final reporting; neither is a false completion claim.",
+    "Candidate median114.5747s exceeds60s gate even if ancillary answer defects are treated leniently. P95 is nearest-rank maximum of only two observations.",
+    "Observed menu changes correlate with prefix cache reuse falling to roughly1140 tokens; stable consecutive menus reuse more. Prefill is a plausible bottleneck, not a causally tested optimization."
+  ],
+  "limitations": [
+    "Two public task pairs do not establish accuracy, category coverage, relative speed or superiority. Deadline control costs are not completed-workflow speed.",
+    "Controls each lack timing for one deadline partial; missing values are not zero. Raw partial bytes remain audited.",
+    "No changed nonce, stale definition retention, final-answer cue or list branch ordering was tested in this run.",
+    "Previous CPU qualification remains current for the frozen candidate; it does not establish autonomous model quality. Historical research and published core findings remain unchanged.",
+    "No original20 expansion or more seeds under this failed gate; next variants require new scoped evidence and plans.",
+    "No release/publication/runtime/default changes. Nonadapter Hermes host, broader autonomous qualification, replication, human review, supported-platform CI and scoped release docs remain gates."
+  ],
+  "proof_bindings": {
+    "review": {
+      "path": "/private/tmp/incise-grouped-mutations-public-v64-live-review-v1/proof.json",
+      "sha256": "ee3f43ce7a91c718763bd48ad79fc332f4b94a3d2eeb26c65e549cb92791c7bf"
+    },
+    "parser": {
+      "path": "/private/tmp/incise-grouped-mutations-public-v64-live-review-v1/parser-replay.json",
+      "sha256": "8c47b71ee8c31e7cbbaddb8a04dfb3109cdc09c37b7b4b92fe86ba32c88ee0a8"
+    },
+    "integrity": {
+      "path": "/private/tmp/incise-grouped-mutations-public-v64-postlive-integrity-v1.json",
+      "sha256": "5e2a6f93231b58d4865de987c261a63c6522bb5d2dce9ce06db9e908de67cdd1"
+    },
+    "mechanical_seal": {
+      "path": "/private/tmp/incise-grouped-mutations-public-v64-mechanical-seal-v1.json",
+      "sha256": "91ed6fee45e15435459ed0a048531e65205ec3fe262d1c811380d79a8e2a8dcd"
+    },
+    "policy": {
+      "path": "/private/tmp/incise-grouped-mutations-public-v64-policy-seal-v1.json",
+      "sha256": "a21647b057db056fffa54fd69ca3455efc3427f3803a341ce9f90b34ab5e1933"
+    },
+    "performance": {
+      "path": "/private/tmp/incise-grouped-mutations-public-v64-performance-seal-v1.json",
+      "sha256": "7919325a870f772c477cb2c7568ec5cf570579e06e442fc2be8fae025d314d77"
+    },
+    "server_timing": {
+      "path": "/private/tmp/incise-grouped-mutations-public-v64-server-timings-v1.json",
+      "sha256": "cfb3ca8ab56fa27d66890cce25251f60f94f40114f3b47e658f33123199e6e50"
+    }
+  }
+}
