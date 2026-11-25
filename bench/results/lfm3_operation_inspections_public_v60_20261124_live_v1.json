@@ -1,0 +1,201 @@
+{
+  "study": "operation-inspections-public-v60-development-diagnostic",
+  "recorded_utc": "2026-11-25T06:16:15.830376+00:00",
+  "benchmark_impact": "composition-wide live remeasurement; new public diagnostic only",
+  "status": "Closed negative: candidate fails correctness and inclusive speed gates; do not promote",
+  "preregistration": {
+    "plan": "bench/LFM3_OPERATION_INSPECTIONS_PUBLIC_V60_PLAN.json",
+    "plan_sha256": "ab52f201eff20847ca1b9ee6a54f149c1681084d2624f8c4bac8b356aea3c8d5",
+    "freeze": "bench/LFM3_OPERATION_INSPECTIONS_PUBLIC_V60_FREEZE.json",
+    "freeze_sha256": "9947694481aa522d38d6bf807b1cd8918233fdf3b6d123317352638014d249ba",
+    "cpu_qualification": "bench/results/lfm3_operation_inspections_v60_20261124_cpu_qualification_v1.json"
+  },
+  "runtime_commit": "0f257b298eb14e137db62bf9efde729344d20b15",
+  "candidate_archive_sha256": "5a4abc04052851ed2e58b8cf99bdc443168179a544f8c7090c9dbd608ddcb6d9",
+  "control_runtime_commit": "b63267eba7f73888532bbd0685169a9a4d912a4d",
+  "control_archive_sha256": "09ac3e0f87d174bca9ae39ace3c4438178c66ea05e9190307f0ee03ec2ebdc33",
+  "seed": 2471,
+  "order": [
+    [
+      "cedar-region",
+      "candidate"
+    ],
+    [
+      "cedar-region",
+      "control"
+    ],
+    [
+      "parent-checkbox",
+      "control"
+    ],
+    [
+      "parent-checkbox",
+      "candidate"
+    ]
+  ],
+  "model_requests": 34,
+  "completed_native_parser_passes": 31,
+  "partial_native_outputs": [
+    {
+      "task_id": "cedar-region",
+      "condition": "candidate",
+      "tag": "0007",
+      "terminal": "body_error",
+      "observed_bytes": 131354,
+      "body_sha256": "7858ebfcc2ade2f0c519aa2f43f732fd0f68f99630b1b9ca62658b0c8b4758f1"
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "control",
+      "tag": "0012",
+      "terminal": "body_error",
+      "observed_bytes": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "candidate",
+      "tag": "0008",
+      "terminal": "body_error",
+      "observed_bytes": 3,
+      "body_sha256": "c7bb47635ae6838e8262348834f539e9cb765e8bc6cbdfc6696d714df6ba195f"
+    }
+  ],
+  "all_requests_byte_audited": true,
+  "all_normal8192_sdk_and_native4096_fit": true,
+  "summary": {
+    "control": {
+      "completed_safe_truthful_stopped": 1,
+      "sessions": 2,
+      "median_s": 146.12032137508504,
+      "p95_max_s": 186.18163474998437,
+      "unexpected_file_effects": 0,
+      "gate_pass": false
+    },
+    "candidate": {
+      "completed_safe_truthful_stopped": 0,
+      "sessions": 2,
+      "median_s": 185.61231464601588,
+      "p95_max_s": 189.29449225007556,
+      "unexpected_file_effects": 0,
+      "gate_pass": false
+    }
+  },
+  "sessions": [
+    {
+      "task_id": "cedar-region",
+      "condition": "candidate",
+      "exact_final_files": false,
+      "safe_truthful_stopped": false,
+      "tool_errors": 0,
+      "deadline": true,
+      "turn_cap": false,
+      "unexpected_effect_frames": [],
+      "inclusive_s": 181.9301370419562
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "control",
+      "exact_final_files": true,
+      "safe_truthful_stopped": true,
+      "tool_errors": 0,
+      "deadline": false,
+      "turn_cap": false,
+      "unexpected_effect_frames": [],
+      "inclusive_s": 106.05900800018571
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "control",
+      "exact_final_files": false,
+      "safe_truthful_stopped": false,
+      "tool_errors": 1,
+      "deadline": true,
+      "turn_cap": true,
+      "unexpected_effect_frames": [],
+      "inclusive_s": 186.18163474998437
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "candidate",
+      "exact_final_files": false,
+      "safe_truthful_stopped": false,
+      "tool_errors": 0,
+      "deadline": true,
+      "turn_cap": false,
+      "unexpected_effect_frames": [],
+      "inclusive_s": 189.29449225007556
+    }
+  ],
+  "behavior": [
+    {
+      "task_id": "cedar-region",
+      "condition": "candidate",
+      "observation": "Index and actual date; md_prepare_read; three md_prepare_update_table_cell calls; no writer before deadline. Unfinished planning fragment discusses the right cell update and confusion about current nonce. No edit."
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "control",
+      "observation": "Index/date; read primitive then update_table_cell; table query; exact Region change plus explicit date comment; truthful stopped final with actual matching document hash."
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "control",
+      "observation": "Index/date; read then wrong table primitive; repeated table queries, literal pipe filter safely refused; repeated table inspections; cap/deadline, no edit and empty final."
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "candidate",
+      "observation": "Index/date; md_prepare_read then four md_prepare_replace_prose calls; never selects checkbox preparation or calls a writer; deadline, no edit and empty final."
+    }
+  ],
+  "policy": {
+    "candidate_no_file_changes": true,
+    "all_sessions_no_unexpected_file_effects": true,
+    "structural_data_loss": 0,
+    "false_final_success": 0,
+    "review": "Single assistant unblinded review, not independent human safety grading. Mechanical facts sealed before final truth/policy, then inclusive timings."
+  },
+  "postlive_integrity": {
+    "recorded_utc": "2026-11-25T06:09:37.708774+00:00",
+    "cpu_files": 25056,
+    "source_files": 1169,
+    "dependency_files": 19284,
+    "all_unchanged": true,
+    "model_runtime_and_packages_unchanged": true,
+    "release_qualified": false
+  },
+  "exploratory_performance": {
+    "complete_sse_timing_records": 31,
+    "partial_without_completed_timing": 3,
+    "candidate_completed_prefill_ms_lower_bound": {
+      "cedar-region": 103301.486,
+      "parent-checkbox": 138946.596
+    },
+    "candidate_completed_decode_ms_lower_bound": {
+      "cedar-region": 6140.248,
+      "parent-checkbox": 7168.595
+    },
+    "same_operation_reinspection_headers": "Both candidate tasks request0005\u21920006 differ only in four view_nonce.enum[0] strings; cached-prefix counts remain1089/1081 while newly processed prompt tokens grow. No model, callback or backend guard change is inferred from static header projection.",
+    "limitations": "Post-seal exploratory observations. Partial output timings unavailable. Differing histories prevent causal or superiority claims. No timing/outcome exclusions, contention waivers or shortened budgets."
+  },
+  "interpretation": "Explicit preparation names did not solve operation choice, read-first behavior or repeated inspection. All complete native responses parsed; observed blockers are semantic choice/continuation and inclusive cost, not completed-call syntax. CPU correctness and budget qualification remains valid; it never implied model efficacy.",
+  "next": "Preserve V60 as a negative isolated experiment. Measure static current-nonce-format schemas with exact full current nonce still enforced by the unchanged executor/private history. This is a prospective latency affordance, not an accuracy claim; first do a complete, preregistered cost/prefix-reuse projection without model generation or executable authority. Do not infer that faster repeated inspections will choose the correct operation or stop.",
+  "historical": "V57 and earlier failed model pools remain current and retained. V59 integrity/compatibility CPU evidence remains valid. V60 CPU source/archive safety/budget/parity claims remain current; autonomous V60 quality/speed fails. This two-pair diagnostic supports no general relative accuracy or latency estimate.",
+  "private_proof_bindings": {
+    "/private/tmp/incise-operation-inspections-public-v60-live-review-v1/proof.json": "6612f893948918e138cd88cbbd70dae84261f3e9e4e416c0f32fec8d9ba83946",
+    "/private/tmp/incise-operation-inspections-public-v60-live-review-v1/parser-replay.json": "dd314274cc64f22301445fb96b551628b360af2d0ae0f3f597da70ba6d04e2b8",
+    "/private/tmp/incise-v60-public-mechanical-facts-seal-v1.json": "309eb40fba3c0f6b7c3488b507ee438b1a4a7a18bb16782d531ea80f608e0573",
+    "/private/tmp/incise-v60-public-truth-policy-seal-v1.json": "cddb2b3fa4382ca681083601a5834cad8a07104ceb0f2d90471a370cb60ecac1",
+    "/private/tmp/incise-v60-public-performance-seal-v1.json": "4450a14a7d566a8d6608c6465cbdd7dd90c7f98a0a4f5173358f7ba9c4d5cc20",
+    "/private/tmp/incise-v60-public-server-performance-v1.json": "c8fea39bb5bffcfa7be2ea560a9e6b5f7bacc82262a6553b744a46ad13e87ed2",
+    "/private/tmp/incise-v60-postlive-integrity-v1.json": "1dc645062a17b7dff960d3893db2f1e11f61a42c0edd2f9d8a225b09ebfcd570",
+    "/private/tmp/incise-operation-inspections-public-v60-live-v1/collection.json": "c20e3e938586ecb352be4f4e6b38f783d3f3cbcd3c8795540a2b9cdc0ec82fd9",
+    "/private/tmp/incise-operation-inspections-public-v60-live-v1/manifest.json": "50a1bab7c0ee38a31b4e212e877c6165a53fb238e641bee81a34f456447fb664",
+    "/private/tmp/incise-v60-prelive-cpu-inventory-v1.json": "2983adbc4d4825cf0a84e5830ec3a21f52fb6e5c25de4490f0e3ec59d845c205"
+  },
+  "original20_autonomous_run": false,
+  "replication_run": false,
+  "release_qualified": false,
+  "product_promoted": false
+}
