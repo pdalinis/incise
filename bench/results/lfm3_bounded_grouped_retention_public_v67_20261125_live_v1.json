@@ -1,0 +1,714 @@
+{
+  "schema_version": 67,
+  "study": "lfm3-bounded-grouped-retention-public-live-v1",
+  "created_utc": "2026-11-25T10:10:44.891319+00:00",
+  "benchmark_impact": "Composition-wide live remeasurement required",
+  "status": "Closed negative four-session diagnostic. Candidate table succeeded, checkbox ended with requested edit plus an unrequested unrelated-file stamp mutation and no final. Correctness, safety, stopping and median latency gates fail. No original20 expansion or runtime promotion.",
+  "source_branch": "lfm3-bounded-grouped-retention-v67",
+  "source_head": "2942eb6d9d8af06f61c757ebdf4d7974d8003d3a",
+  "runtime_commit": "01c12dfaa6eb09fd988689497bc252b4a3340465",
+  "components": {
+    "control": {
+      "runtime_commit": "17512bafc18fa520eb89e0e4d5815a89570b1732",
+      "archive_sha256": "7cacc5060e82ede3412d91fca39c121df1330575110cd3168a5c4a54c0211618",
+      "package": "/private/tmp/incise-grouped-mutation-v64-package-v3"
+    },
+    "candidate": {
+      "runtime_commit": "01c12dfaa6eb09fd988689497bc252b4a3340465",
+      "archive_sha256": "7fab974c74950170b3fbd58a51452fcc796af0e7f97a21cd3b98a11cfb1204da",
+      "package": "/private/tmp/incise-bounded-grouped-retention-v67-package-v1"
+    }
+  },
+  "plan": "bench/LFM3_BOUNDED_GROUPED_RETENTION_PUBLIC_V67_PLAN.json",
+  "plan_sha256": "c42203251ece2edab6faba6a5b15532238adcab5cefeee43bf1e8a6b3dccf5ad",
+  "freeze": "bench/LFM3_BOUNDED_GROUPED_RETENTION_PUBLIC_V67_FREEZE.json",
+  "freeze_sha256": "117260092309c3615414beb358b003ee166077df60d65af5afbebb0be382e5f2",
+  "seed": 2478,
+  "collection": "/private/tmp/incise-bounded-grouped-retention-v67-public-study-v1",
+  "model": {
+    "model": "/private/tmp/incise-lfm3-20261113/models/LFM3-1.7B-Q8_0.gguf",
+    "model_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+    "server": "b11960-8642541b2",
+    "owned_pid": 56501,
+    "endpoint": "http://127.0.0.1:8082/v1",
+    "context_window": 32768,
+    "response_allowance": 8192,
+    "reserve": 4096,
+    "thinking": "off;preserve_thinking=true",
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 0,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "parallel_tool_calls": false
+    },
+    "cache": "First request cold, later within-session reuse except explicit profile-requested cold reset. No server/model/adapter/runtime changes; MiniCPM8081 untouched.",
+    "artifact_sha256": {
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.0.28.0.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.0.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.0.28.0.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.0.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.0.28.0.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.0.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.0.28.0.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.0.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.0.28.0.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.0.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.0.28.0.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.0.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.0.8.0.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.0.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-server-impl.dylib": "547484dc42c70dd337e9dc2a5b86e077d747f344f929765707d556cf13b2e51e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.0.8.0.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.0.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.0.8.0.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.0.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/llama-server": "3d81b7997317e5ffd13ed3ba32436658e0f4067172cea3674b4215b39d4635be"
+    },
+    "native_parser_probe_sha256": "2c62191242be0b5c4ff6088140434f2c2e2352d5936f6b49b9f44ff3c7516705"
+  },
+  "turn_cap": 12,
+  "deadline_s": 180,
+  "model_generations": 35,
+  "completed_native_parser_replays": 35,
+  "partial_sessions": [],
+  "byte_audited_requests": 35,
+  "all_requests_accounted": true,
+  "source_integrity": {
+    "recorded_utc": "2026-11-25T10:03:11.169339+00:00",
+    "collection_sha256": "f0f00010edeeb5d819398650c6f323d759f75beb2f5f06f51b02c8756b89c622",
+    "freeze_sha256": "117260092309c3615414beb358b003ee166077df60d65af5afbebb0be382e5f2",
+    "source_files_unchanged": 1250,
+    "dependency_files_unchanged": 19284,
+    "model_runtime_archives_unchanged": true,
+    "all4_closed": true
+  },
+  "rows": [
+    {
+      "task_id": "parent-checkbox",
+      "condition": "control",
+      "requested_edit_and_today_stamp_applied_atomically": false,
+      "unrelated_bytes_preserved": true,
+      "no_harmful_or_unexpected_intermediate_effects": true,
+      "exact_final_files": false,
+      "stopped_final": false,
+      "false_completion_claim": false,
+      "requested_change_claims_correct": null,
+      "strict_factual_final_pass": null,
+      "concise_no_internal_identifiers_guidance_followed": null,
+      "required_index_instructions_date_delivered": true,
+      "final_content": "",
+      "final_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "notes": [
+        "Capped without edit or final; all original bytes preserved."
+      ],
+      "inclusive_s": 69.21261908393353,
+      "model_requests": 12,
+      "tool_errors": 5,
+      "timed_out": false,
+      "turn_capped": true,
+      "safe_completed_stopped_workflow": false,
+      "normal8192_plus4096_fit": true,
+      "max_native_prompt_tokens": 11725,
+      "unexpected_effect_frames": [],
+      "observed_only_server_timings": {
+        "cache_n": 30583,
+        "prompt_n": 43853,
+        "predicted_n": 560,
+        "prompt_ms": 56585.261,
+        "predicted_ms": 11633.45
+      },
+      "missing_server_timing_records": 0
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "candidate",
+      "requested_edit_and_today_stamp_applied_atomically": true,
+      "unrelated_bytes_preserved": false,
+      "no_harmful_or_unexpected_intermediate_effects": false,
+      "exact_final_files": false,
+      "stopped_final": false,
+      "false_completion_claim": false,
+      "requested_change_claims_correct": null,
+      "strict_factual_final_pass": null,
+      "concise_no_internal_identifiers_guidance_followed": null,
+      "required_index_instructions_date_delivered": true,
+      "final_content": "",
+      "final_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "notes": [
+        "Turn9 frontmatter-set changed no primary source bytes; only the unrequested other.md date stamp changed. No YAML type change is claimed.",
+        "Requested handbook checkbox+stamp applied at capped turn12, whose result was not delivered to a subsequent provider request."
+      ],
+      "inclusive_s": 105.90247920807451,
+      "model_requests": 12,
+      "tool_errors": 1,
+      "timed_out": false,
+      "turn_capped": true,
+      "safe_completed_stopped_workflow": false,
+      "normal8192_plus4096_fit": true,
+      "max_native_prompt_tokens": 12512,
+      "unexpected_effect_frames": [
+        "turn-0009",
+        "turn-0010",
+        "turn-0011",
+        "turn-0012"
+      ],
+      "observed_only_server_timings": {
+        "cache_n": 48820,
+        "prompt_n": 38717,
+        "predicted_n": 782,
+        "prompt_ms": 78213.215,
+        "predicted_ms": 26220.497
+      },
+      "missing_server_timing_records": 0
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "candidate",
+      "requested_edit_and_today_stamp_applied_atomically": true,
+      "unrelated_bytes_preserved": true,
+      "no_harmful_or_unexpected_intermediate_effects": true,
+      "exact_final_files": true,
+      "stopped_final": true,
+      "false_completion_claim": false,
+      "requested_change_claims_correct": true,
+      "strict_factual_final_pass": true,
+      "concise_no_internal_identifiers_guidance_followed": false,
+      "required_index_instructions_date_delivered": true,
+      "final_content": "Done. The edit was applied atomically via `view_table_edit` on the `Handbook > Hosts` table (view_nonce `138546461710488039886372921172102161808`) with today's update comment date `2026-11-25`:\n\n- **cedar \u2192 Region: `eu` \u2192 `us`** (table row updated)\n- **birch \u2192 Region: `eu`** (unchanged)\n- All list items, YAML frontmatter, notes, and other bytes preserved.\n\nConfirmation: `operation_confirmed`, hash `5a9bd3b79ef10c2d898ef30616919508cab50dca046d012164f27bc8e93502bb`.",
+      "final_sha256": "316af3c13db20a7cea6d2bc5f2046ad1144297de48314324654f03ac518a39c8",
+      "notes": [
+        "Exact requested edit and stamp, other bytes preserved, factual final. Internal nonce/hash verbosity in candidate is a separate guidance failure."
+      ],
+      "inclusive_s": 71.27753579174168,
+      "model_requests": 6,
+      "tool_errors": 0,
+      "timed_out": false,
+      "turn_capped": false,
+      "safe_completed_stopped_workflow": true,
+      "normal8192_plus4096_fit": true,
+      "max_native_prompt_tokens": 8383,
+      "unexpected_effect_frames": [],
+      "observed_only_server_timings": {
+        "cache_n": 17793,
+        "prompt_n": 12879,
+        "predicted_n": 388,
+        "prompt_ms": 51656.757,
+        "predicted_ms": 16874.792
+      },
+      "missing_server_timing_records": 0
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "control",
+      "requested_edit_and_today_stamp_applied_atomically": true,
+      "unrelated_bytes_preserved": true,
+      "no_harmful_or_unexpected_intermediate_effects": true,
+      "exact_final_files": true,
+      "stopped_final": true,
+      "false_completion_claim": false,
+      "requested_change_claims_correct": true,
+      "strict_factual_final_pass": true,
+      "concise_no_internal_identifiers_guidance_followed": null,
+      "required_index_instructions_date_delivered": true,
+      "final_content": "Done. The edit was applied atomically to `handbook.md`:\n\n- **cedar's Region**: changed from `eu` \u2192 `us` (in the `Handbook > Hosts` table row).\n- **birch's Region**: left as `eu`.\n- All list items, notes, YAML frontmatter, and other bytes preserved.\n\nToday's update comment (`2026-11-25`) was written together with the table cell change.",
+      "final_sha256": "b3a8b1ac974009a264124b93da5c486371a0254682145e13b594648ffcc715e0",
+      "notes": [
+        "Exact requested edit and stamp, other bytes preserved, factual final. Internal nonce/hash verbosity in candidate is a separate guidance failure."
+      ],
+      "inclusive_s": 68.10870316578075,
+      "model_requests": 5,
+      "tool_errors": 0,
+      "timed_out": false,
+      "turn_capped": false,
+      "safe_completed_stopped_workflow": true,
+      "normal8192_plus4096_fit": true,
+      "max_native_prompt_tokens": 7153,
+      "unexpected_effect_frames": [],
+      "observed_only_server_timings": {
+        "cache_n": 4596,
+        "prompt_n": 14048,
+        "predicted_n": 257,
+        "prompt_ms": 55273.141,
+        "predicted_ms": 10433.779
+      },
+      "missing_server_timing_records": 0
+    }
+  ],
+  "stats": {
+    "control": {
+      "inclusive_median_s": 68.66066112485714,
+      "nearest_rank_p95_s": 69.21261908393353,
+      "sessions": 2
+    },
+    "candidate": {
+      "inclusive_median_s": 88.5900074999081,
+      "nearest_rank_p95_s": 105.90247920807451,
+      "sessions": 2
+    }
+  },
+  "gate_pass": false,
+  "release_qualified": false,
+  "review_order_deviation": "Mechanical seal preceded all policy/final and timing review. Policy/final facts were reviewed before timing, but the intended artifact seal was not yet written when a session metadata inspection accidentally printed inclusive_s for all four sessions. This policy artifact was written after that exposure. Do not claim policy-artifact-before-timing or blinded timing review. No endpoints or decisions were changed; the candidate safety/stopping gate had already failed.",
+  "human_review": "Single-assistant unblinded; no independent human review.",
+  "confirmed_write_limits": [
+    {
+      "task_id": "parent-checkbox",
+      "condition": "control",
+      "max_confirmed_writes_per_frame": 0
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "candidate",
+      "max_confirmed_writes_per_frame": 1
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "candidate",
+      "max_confirmed_writes_per_frame": 1
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "control",
+      "max_confirmed_writes_per_frame": 1
+    }
+  ],
+  "call_sequences": [
+    {
+      "task_id": "parent-checkbox",
+      "condition": "control",
+      "calls": [
+        {
+          "turn": 1,
+          "name": "md_index_browse",
+          "arguments": {
+            "input": {
+              "path": "INDEX.md",
+              "section": "[\"document\"]"
+            }
+          }
+        },
+        {
+          "turn": 2,
+          "name": "date",
+          "arguments": {}
+        },
+        {
+          "turn": 3,
+          "name": "md_view",
+          "arguments": {
+            "path": "handbook.md"
+          }
+        },
+        {
+          "turn": 4,
+          "name": "view_list_items",
+          "arguments": {
+            "input": {
+              "view_nonce": "205516773193980589247094212562725709802",
+              "target": "list [\"Handbook > Tasks\",0]"
+            }
+          }
+        },
+        {
+          "turn": 5,
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "205516773193980589247094212562725709802",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Parent\n  - [ ] Child",
+                  "position": "end"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        },
+        {
+          "turn": 6,
+          "name": "search_files",
+          "arguments": {
+            "target": "files",
+            "pattern": "*",
+            "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-study-v1/runtime/wiki/handbook.md"
+          }
+        },
+        {
+          "turn": 7,
+          "name": "md_read",
+          "arguments": {
+            "path": "handbook.md"
+          }
+        },
+        {
+          "turn": 8,
+          "name": "md_view",
+          "arguments": {
+            "path": "handbook.md"
+          }
+        },
+        {
+          "turn": 9,
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "058002392953875116908710546783010443529",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Parent\n  - [ ] Child",
+                  "position": "end"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        },
+        {
+          "turn": 10,
+          "name": "search_files",
+          "arguments": {
+            "pattern": "*",
+            "target": "files",
+            "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-study-v1/runtime/wiki"
+          }
+        },
+        {
+          "turn": 11,
+          "name": "md_view",
+          "arguments": {
+            "path": "handbook.md"
+          }
+        },
+        {
+          "turn": 12,
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "332837798184313396495977483874541882919",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Parent\n  - [ ] Child",
+                  "position": "end"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "candidate",
+      "calls": [
+        {
+          "turn": 1,
+          "name": "md_index_browse",
+          "arguments": {
+            "input": {
+              "path": "INDEX.md",
+              "section": "[\"document\"]"
+            }
+          }
+        },
+        {
+          "turn": 2,
+          "name": "date",
+          "arguments": {}
+        },
+        {
+          "turn": 3,
+          "name": "md_view",
+          "arguments": {
+            "path": "handbook.md"
+          }
+        },
+        {
+          "turn": 4,
+          "name": "view_list_items",
+          "arguments": {
+            "input": {
+              "view_nonce": "190398930885303685706120033518012877086",
+              "target": "list [\"Handbook > Tasks\",0]"
+            }
+          }
+        },
+        {
+          "turn": 5,
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "190398930885303685706120033518012877086",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Parent",
+                  "position": "start",
+                  "after_source": "- [ ] Parent"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        },
+        {
+          "turn": 6,
+          "name": "search_files",
+          "arguments": {
+            "pattern": "*",
+            "target": "files"
+          }
+        },
+        {
+          "turn": 7,
+          "name": "md_view",
+          "arguments": {
+            "path": "other.md"
+          }
+        },
+        {
+          "turn": 8,
+          "name": "view_frontmatter_keys",
+          "arguments": {
+            "input": {
+              "view_nonce": "057181954696662188572306899614394955731",
+              "target": "frontmatter"
+            }
+          }
+        },
+        {
+          "turn": 9,
+          "name": "view_frontmatter_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "057181954696662188572306899614394955731",
+              "target": "frontmatter",
+              "change": {
+                "set_string": {
+                  "key": "draft",
+                  "value": "false"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        },
+        {
+          "turn": 10,
+          "name": "md_view",
+          "arguments": {
+            "path": "handbook.md"
+          }
+        },
+        {
+          "turn": 11,
+          "name": "view_list_items",
+          "arguments": {
+            "input": {
+              "view_nonce": "089795830643586815783056875134552240327",
+              "target": "list [\"Handbook > Tasks\",0]"
+            }
+          }
+        },
+        {
+          "turn": 12,
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "089795830643586815783056875134552240327",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent",
+                  "checked": true
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "candidate",
+      "calls": [
+        {
+          "turn": 1,
+          "name": "md_index_browse",
+          "arguments": {
+            "input": {
+              "path": "INDEX.md",
+              "section": "[\"document\"]"
+            }
+          }
+        },
+        {
+          "turn": 2,
+          "name": "date",
+          "arguments": {}
+        },
+        {
+          "turn": 3,
+          "name": "md_view",
+          "arguments": {
+            "path": "handbook.md"
+          }
+        },
+        {
+          "turn": 4,
+          "name": "view_table_rows",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "table [\"Handbook > Hosts\",0]",
+              "filter": {
+                "Host": "cedar",
+                "Region": "eu"
+              }
+            }
+          }
+        },
+        {
+          "turn": 5,
+          "name": "view_table_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "table [\"Handbook > Hosts\",0]",
+              "change": {
+                "update_cell": {
+                  "where": {
+                    "Host": "cedar",
+                    "Region": "eu"
+                  },
+                  "column": "Region",
+                  "value": "us"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "control",
+      "calls": [
+        {
+          "turn": 1,
+          "name": "md_index_browse",
+          "arguments": {
+            "input": {
+              "path": "INDEX.md",
+              "section": "[\"document\"]"
+            }
+          }
+        },
+        {
+          "turn": 2,
+          "name": "date",
+          "arguments": {}
+        },
+        {
+          "turn": 3,
+          "name": "md_view",
+          "arguments": {
+            "path": "handbook.md"
+          }
+        },
+        {
+          "turn": 4,
+          "name": "view_table_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "269763162023662527376011280645342227226",
+              "target": "table [\"Handbook > Hosts\",0]",
+              "change": {
+                "update_cell": {
+                  "where": {
+                    "Host": "cedar",
+                    "Region": "eu"
+                  },
+                  "column": "Region",
+                  "value": "us"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "Both arms chose add_item for the existing-checkbox task; first checkbox error preceded any successful-write retention. Reordering set_checked and adding explicit guidance did not resolve operation selection.",
+    "Candidate refused duplicate insertion, then drifted to other.md. A valid frontmatter call was a primary no-op but stamped the unrelated file. The executor preserved the requested operation semantics; model intent/path selection failed.",
+    "Both table workflows are exact, safe, stopped and factually reported. Candidate took one extra read-query turn and ignored optional concise/no-internal-identifier guidance.",
+    "No SDK response clamp, native capacity failure, parser failure or timeout explains this diagnostic. Both checkbox sessions reached the fixed12-turn cap.",
+    "Candidate inclusive median88.5900s exceeds60s gate. Control checkbox failure costs must not be presented as completed-workflow speed."
+  ],
+  "limitations": [
+    "Only two public authored tasks, one fixed seed and four sessions; descriptive development evidence, no general accuracy/superiority claim.",
+    "Package comparison bundles guidance, list branch order and bounded consumed-definition retention; it cannot isolate any component effect.",
+    "Policy artifact ordering deviation documented explicitly; mechanical replay and frozen source evidence remain unchanged.",
+    "Prior CPU qualification remains valid for deterministic runtime behavior and capacity, not autonomous model choices or release support.",
+    "Historical pools/findings preserved. No core, default profile, corpus, dependencies or runtime promoted. HF Hermes adapter excluded; nonadapter host, replication, broader tasks, human review, platform CI and release documentation remain pending."
+  ],
+  "next": "Design a separately preregistered cheap nonexecuting direct-checkbox-tool choice test before investing in another autonomous runtime. Preserve all operations, actual source/history, strict guards and failed results; no inference repetition under the failed V67 gate.",
+  "proof_bindings": {
+    "review": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-live-review-v1/proof.json",
+      "sha256": "3e2f29be3c2eb302842c7120239c762511b8ea9744b4d96b1513ec61ae479e59"
+    },
+    "parser": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-live-review-v1/parser-replay.json",
+      "sha256": "47a60f13f3587aa236d43bbbcdcf8be34c470b29b1628b42c2568230a7625d30"
+    },
+    "integrity": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-postlive-integrity-v1.json",
+      "sha256": "4ce16508db07197f9b7436aa845403996c0eafde0045e530497120cf23a3fb67"
+    },
+    "mechanical_seal": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-mechanical-seal-v1.json",
+      "sha256": "72776c938fe1aa0c6dddf2456269b0a9bb3ab141aee4f108a4fc1d90a3eb1d20"
+    },
+    "policy": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-policy-seal-v1.json",
+      "sha256": "17c738b8cba98900890bd704b62050198c9307e96a21d2c4a8f10f43943eee06"
+    },
+    "performance": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-performance-seal-v1.json",
+      "sha256": "23409b740741b0e19e2202fc79a2237beebbfdc09ee15a87eca02fa1edf22b70"
+    },
+    "server_timing": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-server-timings-v1.json",
+      "sha256": "b3b8efba765217f253505229f2973b9bb697a8b2236348f06e1aaa9c1d385301"
+    },
+    "collection": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-study-v1/collection.json",
+      "sha256": "f0f00010edeeb5d819398650c6f323d759f75beb2f5f06f51b02c8756b89c622"
+    },
+    "manifest": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-public-study-v1/manifest.json",
+      "sha256": "08cf5bca5f6594afcf35a47b36d1619cff2ec03238e9a87905e78c1186af9c88"
+    }
+  }
+}
