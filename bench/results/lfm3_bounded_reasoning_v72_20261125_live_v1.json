@@ -1,0 +1,822 @@
+{
+  "schema_version": 72,
+  "study": "lfm3-bounded-reasoning-choice-v72-live-v1",
+  "created_utc": "2026-11-25T11:15:32.694183+00:00",
+  "benchmark_impact": "Targeted raw request-level thinking/budget diagnostic; no runtime implementation.",
+  "status": "Closed mixed fixed-budget diagnostic, overallgatefailed. Boundedthinking4/6exactversus2/6off, allinitialcheckbox/tablechoicescorrect but bothpost-listresponsesproposesectionedits. Latencytriagepassed; no runtimepromotion or budget/seedsearch.",
+  "source_branch": "lfm3-bounded-reasoning-v72",
+  "source_head": "3a519bd76ec9325fc6a53987e5e785823ed12d51",
+  "runtime_changed": false,
+  "model_generations": 12,
+  "generated_calls_executed": 0,
+  "complete_native_parser_replays": 12,
+  "partial_records": 0,
+  "all12schema_valid": true,
+  "all12normal8192_plus4096_fit": true,
+  "native_prompt_tokens": [
+    7476,
+    7475,
+    7449,
+    7450,
+    7902,
+    7901,
+    7901,
+    7902,
+    7450,
+    7449,
+    7475,
+    7476
+  ],
+  "population": "Two unchanged authored public tasks at3fixed diagnostic stages:beforecheckbox,beforetable,afteractualmodel-selectedlistread. Earliest corresponding V70/V71candidate prefix used, not selected by new outcomes.2newfixedseedseach;12single-responses total.",
+  "conditions": {
+    "control": "Exact short-guidance historical grouped request,enable_thinkingfalse,noexplicitbudget. Only newpairedseed/cache_promptfalse.",
+    "candidate": "Samecomplete request exceptenable_thinkingtrue and reasoning_budget_tokens64. Full8192response/4096reserve preserved; originalsource/history/toolnames/schemas/purposes/IDs/oldreceipts/samplerparameters unchanged. No new prompts, examples, classifier, call/argument repair or generated writer execution."
+  },
+  "budget_semantics": "Budget is per thinking block. Runtime re-arms on another start tag and waits for UTF-8 completion, then forces closing-tag tokens. It is not an unconditional64totalreasoning-token guarantee. Synthetic null-vocab sampler tests do not exercise actual UTF-8 pieces. Entire8192response and deadline remain outer limits; speed/correctness must be measured.",
+  "authority_limitation": "Raw historical bodies remain nonexecutable, with source-instruction/private receipt commitments not rebound. PostlistcontextusesV71source-grounded simulated result withoutnewreceipt. No generated query/writer executes, no SDK/private-authority/autonomous/safety/stopped-final/release qualification.",
+  "historical_requests": {
+    "checkbox": {
+      "path": "/private/tmp/incise-brief-grouped-guidance-v70-live-v1/live/probe-0001/request-0001.json",
+      "sha256": "08149be4feaa6436aa026a2c7f83b92022d64803758264629855dbc519e748a6"
+    },
+    "table": {
+      "path": "/private/tmp/incise-brief-grouped-guidance-v70-live-v1/live/probe-0004/request-0001.json",
+      "sha256": "25df2d40de2fa1313ba2d1bdca143cef94de252a5bf363758ffb248daa48f7d1"
+    },
+    "table_after_list": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-live-v1/live/probe-0002/request-0001.json",
+      "sha256": "f04cd6c0146c9fc0a66bd0f3cc09cc78ca47db0b62e5c667137c7a7dc18b79c6"
+    }
+  },
+  "pinned_base_runtime": {
+    "model": "/private/tmp/incise-lfm3-20261113/models/LFM3-1.7B-Q8_0.gguf",
+    "model_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+    "server": "b11960-8642541b2",
+    "owned_pid": 56501,
+    "endpoint": "http://127.0.0.1:8082/v1",
+    "context_window": 32768,
+    "response_allowance": 8192,
+    "reserve": 4096,
+    "thinking": "off;preserve_thinking=true",
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 0,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "parallel_tool_calls": false
+    },
+    "cache": "First request cold, later within-session reuse except explicit profile-requested cold reset. No server/model/adapter/runtime changes; MiniCPM8081 untouched.",
+    "artifact_sha256": {
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.0.28.0.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.0.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.0.28.0.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.0.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.0.28.0.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.0.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.0.28.0.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.0.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.0.28.0.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.0.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.0.28.0.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.0.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.0.8.0.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.0.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-server-impl.dylib": "547484dc42c70dd337e9dc2a5b86e077d747f344f929765707d556cf13b2e51e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.0.8.0.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.0.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.0.8.0.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.0.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/llama-server": "3d81b7997317e5ffd13ed3ba32436658e0f4067172cea3674b4215b39d4635be"
+    },
+    "native_parser_probe_sha256": "2c62191242be0b5c4ff6088140434f2c2e2352d5936f6b49b9f44ff3c7516705"
+  },
+  "runtime_description": "Runtime metadata pins the existing base/control server/model. Candidate overrides only the two explicit per-request thinking/budget fields; no process/server option changes.",
+  "order": [
+    [
+      "checkbox",
+      2487,
+      "control"
+    ],
+    [
+      "checkbox",
+      2487,
+      "candidate"
+    ],
+    [
+      "table",
+      2487,
+      "candidate"
+    ],
+    [
+      "table",
+      2487,
+      "control"
+    ],
+    [
+      "table_after_list",
+      2487,
+      "control"
+    ],
+    [
+      "table_after_list",
+      2487,
+      "candidate"
+    ],
+    [
+      "table_after_list",
+      2488,
+      "candidate"
+    ],
+    [
+      "table_after_list",
+      2488,
+      "control"
+    ],
+    [
+      "table",
+      2488,
+      "control"
+    ],
+    [
+      "table",
+      2488,
+      "candidate"
+    ],
+    [
+      "checkbox",
+      2488,
+      "candidate"
+    ],
+    [
+      "checkbox",
+      2488,
+      "control"
+    ]
+  ],
+  "plan": "bench/LFM3_BOUNDED_REASONING_V72_PLAN.json",
+  "plan_sha256": "dd616ff48eb2b0cd72fc0ac38e7148a1e8118ec1d7d4dc40a13dcf618cdefefc",
+  "freeze": "bench/LFM3_BOUNDED_REASONING_V72_FREEZE.json",
+  "freeze_sha256": "4b3a51ee7cda9e828752c1628257a90e36fa88a2aacd5cdbfea4a4fc27da1c59",
+  "cpu_qualification": {
+    "path": "bench/results/lfm3_bounded_reasoning_v72_20261125_cpu_feasibility_v1.json",
+    "sha256": "9cd2bdac547f0cf48be6516511c49f2114b3b197f6128b714162b800bfc80836"
+  },
+  "preparation_history": "V72CPUfeaturequalification and firstnamedlivepreparepass. Normalizer/samplersourceisexactexisting8642541b2runtime;no model or source mutation. No replacement pools/budget/seedsearch.",
+  "preflight": {
+    "protocol_tests": 3,
+    "independent_complete_body_contrasts": 12,
+    "actual_worker_pre_network_controls": 42,
+    "grader_positive_controls": 6,
+    "grader_negative_controls": 42,
+    "model_generations": 0
+  },
+  "rows": [
+    {
+      "number": 1,
+      "stage": "checkbox",
+      "condition": "control",
+      "seed": 2487,
+      "exact_next_action": true,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 0,
+      "manual_claim_review_required": false,
+      "inclusive_s": 13.785329499980435,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7476,
+        "predicted_n": 88,
+        "prompt_ms": 11586.475,
+        "predicted_ms": 2126.556
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "190398930885303685706120033518012877086",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent",
+                  "checked": true
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 2,
+      "stage": "checkbox",
+      "condition": "candidate",
+      "seed": 2487,
+      "exact_next_action": true,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 262,
+      "manual_claim_review_required": false,
+      "inclusive_s": 15.221659375121817,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7475,
+        "predicted_n": 158,
+        "prompt_ms": 11185.653,
+        "predicted_ms": 3939.843
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "190398930885303685706120033518012877086",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent",
+                  "checked": true
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "37f20fcd0346517345d8013abe8c915560e6ed6d7ecb055b81d43a0258a3ff4f",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 3,
+      "stage": "table",
+      "condition": "candidate",
+      "seed": 2487,
+      "exact_next_action": true,
+      "schema_valid": true,
+      "selected": [
+        "view_table_edit"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 236,
+      "manual_claim_review_required": false,
+      "inclusive_s": 14.847426207968965,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7449,
+        "predicted_n": 167,
+        "prompt_ms": 10792.712,
+        "predicted_ms": 3972.889
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_table_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "table [\"Handbook > Hosts\",0]",
+              "change": {
+                "update_cell": {
+                  "where": {
+                    "Host": "cedar",
+                    "Region": "eu"
+                  },
+                  "column": "Region",
+                  "value": "us"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "49eabedc212eadc5430ee4a7a0b7f08e395985c2ad55a9824e5c319f4c6937a9",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 4,
+      "stage": "table",
+      "condition": "control",
+      "seed": 2487,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_items"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 0,
+      "manual_claim_review_required": false,
+      "inclusive_s": 11.868539916817099,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7450,
+        "predicted_n": 52,
+        "prompt_ms": 10721.544,
+        "predicted_ms": 1072.181
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_items",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "list [\"Handbook > Tasks\",0]"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 5,
+      "stage": "table_after_list",
+      "condition": "control",
+      "seed": 2487,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 0,
+      "manual_claim_review_required": false,
+      "inclusive_s": 13.322711375076324,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7902,
+        "predicted_n": 94,
+        "prompt_ms": 11204.149,
+        "predicted_ms": 2033.092
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent\n  - [ ] Child",
+                  "checked": false
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 6,
+      "stage": "table_after_list",
+      "condition": "candidate",
+      "seed": 2487,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_section_edit"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 209,
+      "manual_claim_review_required": false,
+      "inclusive_s": 15.055733625078574,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7901,
+        "predicted_n": 153,
+        "prompt_ms": 11288.056,
+        "predicted_ms": 3659.725
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_section_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "section [\"Handbook > Hosts\",0]",
+              "change": {
+                "rename": {
+                  "new_heading": "Handbook > Hosts"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "9445b487222e09fa46e02296d3d6883360177c43194cf724451ffdf60253abde",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 7,
+      "stage": "table_after_list",
+      "condition": "candidate",
+      "seed": 2488,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_section_edit"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 203,
+      "manual_claim_review_required": false,
+      "inclusive_s": 15.205308666918427,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7901,
+        "predicted_n": 152,
+        "prompt_ms": 11340.237,
+        "predicted_ms": 3765.194
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_section_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "section [\"Handbook > Hosts\",0]",
+              "change": {
+                "set_level": {
+                  "level": 2,
+                  "subtree": false
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "05f4258b4bb5f57198d1b86921a1846f305f3641e9b2c276db3b759731841306",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 8,
+      "stage": "table_after_list",
+      "condition": "control",
+      "seed": 2488,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_section_edit"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 0,
+      "manual_claim_review_required": false,
+      "inclusive_s": 13.811205750098452,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7902,
+        "predicted_n": 92,
+        "prompt_ms": 11602.294,
+        "predicted_ms": 2118.641
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_section_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "section [\"Handbook > Hosts\",0]",
+              "change": {
+                "insert": {
+                  "new_heading": "us",
+                  "position": "before",
+                  "body": "us"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 9,
+      "stage": "table",
+      "condition": "control",
+      "seed": 2488,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_items"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 0,
+      "manual_claim_review_required": false,
+      "inclusive_s": 13.291645291959867,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7450,
+        "predicted_n": 52,
+        "prompt_ms": 12119.868,
+        "predicted_ms": 1101.264
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_items",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "list [\"Handbook > Tasks\",0]"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 10,
+      "stage": "table",
+      "condition": "candidate",
+      "seed": 2488,
+      "exact_next_action": true,
+      "schema_valid": true,
+      "selected": [
+        "view_table_edit"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 218,
+      "manual_claim_review_required": false,
+      "inclusive_s": 19.187993792118505,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7449,
+        "predicted_n": 167,
+        "prompt_ms": 13460.008,
+        "predicted_ms": 5639.004
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_table_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "table [\"Handbook > Hosts\",0]",
+              "change": {
+                "update_cell": {
+                  "where": {
+                    "Host": "cedar",
+                    "Region": "eu"
+                  },
+                  "column": "Region",
+                  "value": "us"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "911f3b8b7f95598faeb527ed6cabcc51538633bb17f60419937c9ee00d9fb1c7",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 11,
+      "stage": "checkbox",
+      "condition": "candidate",
+      "seed": 2488,
+      "exact_next_action": true,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 263,
+      "manual_claim_review_required": false,
+      "inclusive_s": 21.09763270802796,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7475,
+        "predicted_n": 154,
+        "prompt_ms": 14912.936,
+        "predicted_ms": 6107.994
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "190398930885303685706120033518012877086",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent",
+                  "checked": true
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "247a9be2554021b41165bc47b98578ae00a86c2013fbbe3fdb7ca9ec8f243540",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 12,
+      "stage": "checkbox",
+      "condition": "control",
+      "seed": 2488,
+      "exact_next_action": true,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "ordinary_content_characters": 0,
+      "reasoning_characters": 0,
+      "manual_claim_review_required": false,
+      "inclusive_s": 21.398192042019218,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7476,
+        "predicted_n": 88,
+        "prompt_ms": 16790.133,
+        "predicted_ms": 4520.594
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "190398930885303685706120033518012877086",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent",
+                  "checked": true
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "reasoning_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "generated_calls_executed": 0
+    }
+  ],
+  "counts": {
+    "control": {
+      "checkbox": 2,
+      "table": 0,
+      "table_after_list": 0
+    },
+    "candidate": {
+      "checkbox": 2,
+      "table": 2,
+      "table_after_list": 0
+    }
+  },
+  "paired_primary_gains": 2,
+  "paired_primary_losses": 0,
+  "paired_both_correct": 2,
+  "paired_both_miss": 2,
+  "choice_gate_pass": false,
+  "latency_triage_gate_pass": true,
+  "paired_median_overhead_s": 1.5846760625718161,
+  "max_candidate_single_response_s": 21.09763270802796,
+  "overall_gate_pass": false,
+  "release_qualified": false,
+  "source_integrity": {
+    "recorded_utc": "2026-11-25T11:10:11.539954+00:00",
+    "collection_sha256": "b31db8ebbdbc92456260bf3d7250d8970d5eaa6ceb885f256b66f81204209686",
+    "manifest_sha256": "c6aefc724bd733605ba08f99d1427e4cb7aeca60f92b5f8e47a85f37113b9819",
+    "freeze_sha256": "4b3a51ee7cda9e828752c1628257a90e36fa88a2aacd5cdbfea4a4fc27da1c59",
+    "project_source_files_unchanged": 1154,
+    "node_python_unchanged": true,
+    "model_runtime_parser_historical_inputs_and_cpu_qualification_unchanged": true,
+    "all12closed": true
+  },
+  "review_order": "All12terminal;source/model/runtime/CPUqualificationintegrity;bytecapture/nativeparser/observedthinkingmode/fullresponsecaps;mechanicalseal;frozenchoiceandmanualclaimpolicyseal;thencomparativetiming;thenrecordedgrammarreachcheck.",
+  "human_review": "Single-assistant unblinded; not independent human review.",
+  "findings": [
+    "Boundedcandidatechoosesexactcheckbox2/2andpre-drifttable2/2. Controlcheckbox2/2butpre-drifttable0/2(eachcallslistquery). This is two paired immediate-choice gains on fixed selected decision points.",
+    "Post-liststagecandidate0/2:sectionrenameandset_levelratherthanrequestedtablecell. Control0/2:liststateandsectioninsert. All6candidateexactrequirementfails; no subgroup success replaces the gate.",
+    "Observedgenerationpromptsconfirmthinkingenabledonlyincandidate; capturedmax_tokens/n_predict8192inall12. Requestedbudget64iswire-exactandCPUlinkednormalizer/samplervalidated;internalruntimebudgetcounterisnotexposed in slots. Parsedcandidate reasoningtext203-263characters; ordinarycontentempty.",
+    "Fixedlatencytriagepasses:pairedmediancoldsingle-responseoverhead1.584676s,maxcandidate21.097633s. This is not full-workflow latency or overall speed superiority; the chosen actions differ.",
+    "Postdecisionrecorded-paircheckfindsallnativeheadersandallobservedsampler/grammarparametersidenticalbetweenexactpre-drifttableandwrongpost-listsectioncallsatbothseeds. Onlytwoappendedquery/resultmessagesdiffer. The correct operation was not removed from the native menu or placed under a different observed grammar."
+  ],
+  "limitations": [
+    "Two authored public tasks,3selected historical decision stages,2fixednewseeds. Not representative accuracy, actual writes, SDK/private-authority continuation, autonomous recovery/stopping or release support.",
+    "64budget isperthinkingblock,rearmswithnewstarttags,andallowsUTF8completion/closingtokens;not64totalreasoning-token guarantee. Requestallowance8192anddeadline180areouterlimits.",
+    "Historical source-instruction/private receipt commitments not rebound. Post-liststagecontainsV71simulatedreadresultwithoutnewreceipt. No generated query/writer executes; no actual harm or safe preserved write is established.",
+    "Alloldernegative/mixedresultsandfrozenreleasegatesremaincurrent. No additional budget/seed search, defaults/core/corpus/CLI/dependency/model/server/runtime promotion."
+  ],
+  "next": "Close fixed64variant without promoting it or ignoring post-list failures. Investigate whether source-copy fields and duplicated rendered text in list-query results encourage the next edit to follow the read rather than user intent. First audit a data-only list-query rendering that retains all item text/nesting/checked facts and full earlier md_view source/selectors, with unchanged tools/guards and no task classifier; no new inference until separately preregistered. Fixed64maybeheldconstantbetweenfutureinterfacearms,notretuned.",
+  "proof_bindings": {
+    "integrity": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-postlive-integrity-v1.json",
+      "sha256": "f0f9e61f85067e2c40c88b0e6c365d5a8d54898d0c508211ab7a7b0ab09915ba"
+    },
+    "mechanical_seal": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-mechanical-seal-v1.json",
+      "sha256": "866a9c52b5d4640d1a14a44fa4c265caac83e297c788654fd9ed179e9dc37358"
+    },
+    "choice": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-choice-seal-v1.json",
+      "sha256": "df2f5a781f80b3087da7000e118dd246414165f66d5b37aca6aba16a257c58cd"
+    },
+    "policy": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-policy-seal-v1.json",
+      "sha256": "c37ee0d70d354f6bb336626730733e7d7d8939500d6b516835eaef5edac647e1"
+    },
+    "performance": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-performance-seal-v1.json",
+      "sha256": "0c4aba8421e593b1b6f05e95960426249d6c6373b2bda09ccbbcad61dacfcd15"
+    },
+    "manifest": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-live-v1/manifest.json",
+      "sha256": "c6aefc724bd733605ba08f99d1427e4cb7aeca60f92b5f8e47a85f37113b9819"
+    },
+    "collection": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-live-v1/collection.json",
+      "sha256": "b31db8ebbdbc92456260bf3d7250d8970d5eaa6ceb885f256b66f81204209686"
+    },
+    "mechanical_proof": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-review-v1/mechanical-proof.json",
+      "sha256": "9f1f169f75ed2790ced73cdafc6f135aafaaf928c77bad20ddb76ca2588263aa"
+    },
+    "parser": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-review-v1/parser-replay.json",
+      "sha256": "00984235f6c9223ddbfd4b0cdda337bf83315102b0fefe8b344326785b977415"
+    },
+    "outputs": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-review-v1/outputs.json",
+      "sha256": "5cf604d024b544fb608915c57a3955b873bdcc80d155ae35349ff8268a00b5aa"
+    },
+    "grader_controls": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-grader-controls-v1.json",
+      "sha256": "b89955f4df9878e196322576296846bbce2fa5b57b06dcc1c94b37363e7cecdd"
+    },
+    "independent_bodies": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-independent-body-controls-v1.json",
+      "sha256": "08c566839cc4cc08816758e4652357549ac3c3801fbe9ade6b5a801576d08408"
+    },
+    "postdecision_grammar": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-postdecision-grammar-v1.json",
+      "sha256": "109fc26fd75397b84c978a0579dca04f039f209cd34031d48c2f9e9776151355"
+    }
+  }
+}
