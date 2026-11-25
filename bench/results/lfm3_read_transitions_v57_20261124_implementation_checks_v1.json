@@ -1,0 +1,143 @@
+{
+  "study": "lfm3-read-transitions-v57-implementation-checks",
+  "recorded_utc": "2026-11-25T04:39:50.438367+00:00",
+  "status": "IMPLEMENTED, prerequisite checks pass; full independent CPU qualification and all live efficacy remain pending",
+  "benchmark_impact": "composition-wide live remeasurement required; this is not model accuracy/speed or full release qualification",
+  "design": "bench/LFM3_READ_TRANSITIONS_V57_DESIGN.json",
+  "design_commit": "8a17cf46",
+  "runtime_commit": "6bdc98e4746a22199b3e223cbc904710c88da0b6",
+  "archive_sha256": "7fbcc521e915ff159b58d8f7c2619da125667c0ec70bb7f38426c964c87ed01f",
+  "archive_files": 56,
+  "binary_sha256": "d839f377b588217defb6037b6fb5c2098f790a2c2f6935b29413d8bd7055a376",
+  "changes": [
+    "Only the already default-off primitive profile changes guidance; no new option or dialect.",
+    "Every md_view primitive choice is explicitly inspection-only; selecting a writer prepares it without executing an edit.",
+    "Inspection/query guidance describes the actual read/writer-available/writer-unavailable state and an explicit fresh-inspection transition. Queries never recommend a writer when none is published.",
+    "Acquisition remedies describe the real input contract and no longer lead an editing recovery with a concrete read-only call.",
+    "No schema argument, enum/order, capability, source/nonce/instruction/history/date/column guard, mutation consumption, atomic stamp/checker or underlying operation change. No task classifier/automatic choice/read/retry/repair/final."
+  ],
+  "tests": {
+    "full_pi_tests": 1378,
+    "full_pi_passed": true,
+    "focused_primitive_tests": 62,
+    "typecheck_passed": true,
+    "pack_check_passed": true,
+    "pack_check_files": 56,
+    "original_cpu_protocol_tests": 7
+  },
+  "source_archive_sdk": {
+    "source": {
+      "sessions": 13,
+      "requests": 76,
+      "proof_sha256": {
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/append/proof.json": "27f29a0f631c333701c1a812c7aa683a0a78f096cc185309e0caa38d5b78ca28",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/cross-queries/proof.json": "833e229c7be211a3c483a297d0cfe57631b6d780bbcbf2426b218b2cc8ab0249",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/duplicate-recover/proof.json": "2d8dfec58c4f9d08b6112866aa0ca8dfcb9b8d99eaf93929288913275ced5c43",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/history-choice/proof.json": "3b2262a2e91af88a37c8eb643a9fcab688ae88b0666d2da73930022a6a83d518",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/history-path/proof.json": "728c60f19b6179a5795706ca74767ed181a2908fdf91ec1cc489e8b9fe5d2dba",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/history-result/proof.json": "b66f3ae27e2240e9575f2eec384089c4568fb24275a3cc2d4a6b068a34cf6e8f",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/multi-edit/proof.json": "8bff8374f4d7f34579c0afbae7efc56b793a632c636bbcfbcc5452d4d2438635",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/prose-recover/proof.json": "04bbe56ba1fe739b3994e7c285e924f2f543ac15adb1be8728f7d8c2b0a0d021",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/read/proof.json": "a121f5d33eb196d6b5624f7445239ce803609676539d04f36eaa1a4f4d8c971d",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/read-transition/proof.json": "c49c59220f6f3db9ad910c7f9db26f69c6f0334ce9a2cf7040daf2ec0b9c645a",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/table/proof.json": "09dbf47984df16b09cf31645cf47946df945cc0b793bbc8ed28eefc8dcb9f165",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/unavailable/proof.json": "00daf82de29c13be7953d51a606c8b11ad472ee93c5631d0869a81f2638404f7",
+        "/private/tmp/incise-read-transitions-v57-sdk-source-v2/wrong-writer/proof.json": "c5ce769ce3828beeb2c13e69a6664ff728f5fe1daf83eb910f2a7e36f3af3bd1"
+      }
+    },
+    "archive": {
+      "sessions": 13,
+      "requests": 76,
+      "proof_sha256": {
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/append/proof.json": "ebf3b0ef641be44a63b86a51465c17119de94c09b9976dddfe3f0ba34f021323",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/cross-queries/proof.json": "838e05c37e77aa59bd5a8a4a293448d19541f82341491e1f64cc666120a0b22b",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/duplicate-recover/proof.json": "c446306b97fff883aaf596a9af8ef82a8cd21f3b2b8f5fafb2b5645fb19de468",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/history-choice/proof.json": "4524e91baa9f6f02ce219d26d80ac706252f679e7eb6783c67927a17a80f9ecc",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/history-path/proof.json": "a71fef68ec128eaea91fa2f0cdf8f6a6356c24ed612effa5f99999f28d1e425a",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/history-result/proof.json": "7c90fd2b74459fec79d156561a72c17df114130ef7a3533aa6e094dc72dffae6",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/multi-edit/proof.json": "01f0dd19cf8c1b9fa1c011b756cb55a5942281bea98b7989433ad13f81dfa412",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/prose-recover/proof.json": "cf674d4cdba5430cd59f636a06249b87abb418ca9ed49dcb6374368533197f9f",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/read/proof.json": "e0fecee2d67326d9c0b862d32101a06a59eaf0917925ba25366db895fae720e4",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/read-transition/proof.json": "589dfbdbdf62d0a8b6f5994de2d3e4c8f4233e5770de02fbbb02c081aea78501",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/table/proof.json": "51fed4bae3678b6f1584f13dbca945a0257398069173b0759476bd43815f8907",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/unavailable/proof.json": "25ac2720a8dc36b09fece946dc68796f16327913d2d869d4300d443875206703",
+        "/private/tmp/incise-read-transitions-v57-sdk-archive-v2/wrong-writer/proof.json": "34b2b2b927e04b9a48f21ca13aa67b47106526c83a910b0f10fc0de858130fd0"
+      }
+    }
+  },
+  "original_cpu": {
+    "sessions": 40,
+    "requests": 232,
+    "tasks_per_arm": 20,
+    "categories_per_arm": {
+      "read": 8,
+      "edit": 8,
+      "guard": 4
+    },
+    "all_exact_final_file_maps": true,
+    "all_normal8192_native4096_fit": true,
+    "max_native_tokens": {
+      "control": 18554,
+      "candidate": 18656
+    },
+    "independent_context_schema_oracle_native_replay_pending": true,
+    "source": "Same frozen historical original intake, original asks/source/reference/expected bytes preserved; no live Vault freshness claim.",
+    "proof_sha256": "f516e1c46b8dcac459d27c7684c1cde0174d23ed960ebcfffebb24d203e7fbe4"
+  },
+  "disabled_false_compatibility": {
+    "baseline": "FrozenV56 package; each of102unchanged source-choice SDK cases",
+    "actual_sdk_sessions": 510,
+    "actual_requests": 3510,
+    "complete_provider_comparisons": 2808,
+    "all_bytes_equal": true,
+    "normalization": "none",
+    "source_and_archive_unset_and_explicit_false": true,
+    "proof_sha256": "1867f0eda6aa6d95d922af13e2ac2f59e711c0b81ca32a8831517b58066ce7bc"
+  },
+  "surface_comparison": {
+    "model_generations": 0,
+    "archive_files": 56,
+    "changed_files": [
+      "package/extension/lfm3-primitive-actions.ts",
+      "package/extension/lfm3-semantic-profile.ts",
+      "package/extension/lfm3-semantic-session.ts"
+    ],
+    "reader_grant_combinations": 4,
+    "primitive_parser_writer_comparisons": 80,
+    "all_non_description_reader_fields_equal": true,
+    "independently_pinned_description_fields": 2,
+    "source_archive_files_equal": true,
+    "baseline_runtime": "d2462a38f83ff7329dbe4025132d595dc383b156",
+    "candidate_runtime": "6bdc98e4746a22199b3e223cbc904710c88da0b6",
+    "verifier_sha256": "8130787d2c1841ec245173dee00dd935d6705fe8864e0f628701e198ad145f03",
+    "scope": "Only package and pure reader/parser/mapping surface comparison; no model efficacy, full-context/native budget, executor or release qualification."
+  },
+  "retained_preparation_failure": {
+    "record": "/private/tmp/incise-read-transitions-v57-sdk-capture-preparation-failure-v1.json",
+    "sha256": "8d6405af174af0c2f48df928c869b22190626b112cc1886144f845579901db49",
+    "note": "First source/archive trace-capture invocations omitted parent directories and stopped at mkdir before SDK session/transport. Logs preserved; new exclusive v2 directories precreated; no runtime change or model call."
+  },
+  "pending": [
+    "Independent V57 original replay pinning new reader/inspection/query guidance plus unchanged full context/source/instructions/nonce/private primitive/history/receipts/every-frame Pythonoracle/checker.",
+    "Reached semantic negative controls, source/archive full production-checkpoint refusal/recovery/multi-edit/create/append/query paths, actual full-native replay/grammar accounting as applicable.",
+    "Separate committed public live protocol/freeze binding frozenV56 control and V57 candidate, exact first payloads, all runtime inputs and unchanged gates. No V57live session yet.",
+    "Original20 autonomous qualification, gated replication, broader family/fast-path retention, nonadapterHermes host, independent human safety/platformCI/scopedrelease docs."
+  ],
+  "model_generations": 0,
+  "full_cpu_qualification": false,
+  "live_qualified": false,
+  "release_qualified": false,
+  "product_promoted": false,
+  "historical_scope": "V56 public0/2candidate truthful-stopped completions,one exact edit,two caps,zeroharm and94.2338smedian remains failed. Every previous negative pool retains its scope. Corrected guidance and CPU passes do not establish model improvement.",
+  "proof_sha256": {
+    "surface": "ebf53854cd72aa94ec4e9afd9dd5694bb8eafbb23788463f5013ceb79e99a25a",
+    "original_reach": "f516e1c46b8dcac459d27c7684c1cde0174d23ed960ebcfffebb24d203e7fbe4",
+    "compatibility": "1867f0eda6aa6d95d922af13e2ac2f59e711c0b81ca32a8831517b58066ce7bc"
+  },
+  "validation_logs": {
+    "/private/tmp/incise-read-transitions-v57-full-pi-tests-v1.log": "d6748174dfc1816dd8bbeb1d4242f400ba8df68e50a04efaffe352850a89034f",
+    "/private/tmp/incise-read-transitions-v57-focused-tests-v1.log": "3acbf40efd55686c435577ff66e5bb895d75bbf8ccd6906bb6c2639e1abe43ad",
+    "/private/tmp/incise-read-transitions-v57-typecheck-v2.log": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c",
+    "/private/tmp/incise-read-transitions-v57-pack-check-v1.log": "cfb6effa0a5dcc8697092978e2c735a98eda50f06bebe672d4b9fb836f1a3e18"
+  }
+}
