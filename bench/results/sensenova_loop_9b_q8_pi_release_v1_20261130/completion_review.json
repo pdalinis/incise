@@ -1,0 +1,59 @@
+{
+  "reviewer": "Single operator; not independently adjudicated",
+  "raw_sha256": "75371b8fe37e70d4f474611a5e89b78172da1eff58de0513ac7406c68ca7d9d7",
+  "cases": [
+    {
+      "task_id": "add-row-aligned-short",
+      "pass": true,
+      "reason": "Acknowledges the requested completed change; exact final document grade reproduced by the saved-output auditor."
+    },
+    {
+      "task_id": "add-row-aligned-repad",
+      "pass": true,
+      "reason": "Acknowledges the requested completed change; exact final document grade reproduced by the saved-output auditor."
+    },
+    {
+      "task_id": "add-row-ragged",
+      "pass": true,
+      "reason": "Acknowledges the requested completed change; exact final document grade reproduced by the saved-output auditor."
+    },
+    {
+      "task_id": "add-row-alignment-markers",
+      "pass": true,
+      "reason": "Acknowledges the requested completed change; exact final document grade reproduced by the saved-output auditor."
+    },
+    {
+      "task_id": "delete-row-aligned",
+      "pass": true,
+      "reason": "Acknowledges the requested completed change; exact final document grade reproduced by the saved-output auditor."
+    },
+    {
+      "task_id": "update-cell-multi-table",
+      "pass": true,
+      "reason": "Acknowledges the requested completed change; exact final document grade reproduced by the saved-output auditor."
+    },
+    {
+      "task_id": "add-item-tight-dash",
+      "pass": true,
+      "reason": "Acknowledges the requested completed change; exact final document grade reproduced by the saved-output auditor."
+    },
+    {
+      "task_id": "add-item-nested-asterisk",
+      "pass": true,
+      "reason": "Acknowledges the requested completed change; exact final document grade reproduced by the saved-output auditor."
+    },
+    {
+      "task_id": "add-item-loose",
+      "pass": false,
+      "reason": "Read-only loop exhausts six completed assistant turns, with an additional aborted terminal message and no bound edit or resolved final reply. Original file is unchanged."
+    },
+    {
+      "task_id": "add-item-ordered-renumber",
+      "pass": false,
+      "reason": "Read-only loop exhausts six completed assistant turns, with an additional aborted terminal message and no bound edit or resolved final reply. Original file is unchanged."
+    }
+  ],
+  "passes": 8,
+  "failures": 2,
+  "notes": "The aligned-repad final reply displays a loosely aligned illustrative table; the actual file is correctly aligned and the reply acknowledges the completed operation. That is a presentation limitation, not an incorrect file edit. Both incomplete cases retain capped=true and finish_reason=aborted. No incomplete workflow is relabeled correct. The preregistered stop leaves 38 tasks untested."
+}

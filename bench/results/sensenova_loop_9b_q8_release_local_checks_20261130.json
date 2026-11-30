@@ -1,0 +1,158 @@
+{
+  "executor_commit": "f69b302e193e3eabbdb89d676b8bf9f5164d1084",
+  "all_checks_passed": true,
+  "checks": [
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-30T21:14:42.818905+00:00",
+      "ended_at": "2026-11-30T21:14:43.743482+00:00",
+      "log": "/private/tmp/incise-sensenova-release-checks/fmt.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_tail": ""
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-30T21:14:43.744489+00:00",
+      "ended_at": "2026-11-30T21:14:46.650284+00:00",
+      "log": "/private/tmp/incise-sensenova-release-checks/clippy.log",
+      "log_sha256": "c6a49f1fdba24a7038c3216d5fefbb1a48a3a9c984a067218940e2d4fdd135bf",
+      "log_tail": "    Checking incise-cli v0.6.0 (/Users/peter/projects/fastmd/crates/incise-cli)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.64s\n"
+    },
+    {
+      "name": "rust-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-30T21:14:46.651381+00:00",
+      "ended_at": "2026-11-30T21:16:25.338983+00:00",
+      "log": "/private/tmp/incise-sensenova-release-checks/rust-tests.log",
+      "log_sha256": "66676b86d0439fd3922b31b12a4df4c227d514d3cfb0704113502b2727bd16f7",
+      "log_tail": "erits_its_neighbour_s_conventions ... ok\ntest a_description_is_one_line_and_never_echoes_the_document ... ok\ntest bytes_outside_the_list_are_untouched ... ok\ntest append_adds_to_the_body_and_replaces_none_of_it ... ok\ntest every_v1_structural_hazard_has_a_stable_code ... ok\ntest flow_collections_refuse_scalar_replacement ... ok\ntest frontmatter_existence_guards_refuse_without_writing ... ok\ntest checking_and_safe_fixing_never_change_v1_input ... ok\ntest inserting_then_deleting_a_whole_table_restores_every_byte ... ok\ntest no_op_adds_a_lone_lf_to_a_crlf_list ... ok\ntest an_inserted_heading_is_a_section_at_the_level_the_position_implies ... ok\ntest an_unfiltered_read_reports_every_row ... ok\ntest no_op_removes_an_item_it_was_not_asked_to_remove ... ok\ntest no_op_removes_a_section_it_was_not_asked_to_remove ... ok\ntest insert_then_delete_is_byte_identical ... ok\ntest a_filter_returns_a_subsequence_that_matches ... ok\ntest a_rendered_read_parses_back_to_the_same_cells ... ok\ntest rename_round_trips_and_touches_only_the_heading ... ok\ntest no_op_removes_a_row_it_was_not_asked_to_remove ... ok\ntest set_checked_changes_exactly_one_line_and_toggles_back ... ok\ntest replace_body_keeps_the_heading_and_every_subsection ... ok\ntest realign_leaves_the_table_aligned ... ok\ntest the_frontmatter_read_supplies_what_the_summary_omits ... ok\ntest the_list_read_exposes_exact_text_and_nesting_without_parser_bookkeeping ... ok\ntest the_no_op_sentence_appears_exactly_when_nothing_changed ... ok\ntest toml_frontmatter_is_refused_while_the_other_families_keep_working ... ok\ntest whole_table_delete_needs_no_cell_geometry ... ok\ntest re_padding_widens_and_never_shrinks ... ok\ntest realign_is_idempotent ... ok\ntest realign_preserves_every_cell ... ok\ntest set_level_round_trips_and_moves_only_headings ... ok\ntest a_description_never_claims_a_heading_the_document_does_not_have has been running for over 60 seconds\ntest add_then_delete_loses_nothing_and_only_ever_widens has been running for over 60 seconds\ntest adding_a_row_preserves_every_existing_row has been running for over 60 seconds\ntest bytes_outside_the_table_are_untouched has been running for over 60 seconds\ntest adding_a_row_preserves_every_existing_row ... ok\ntest add_then_delete_loses_nothing_and_only_ever_widens ... ok\ntest bytes_outside_the_table_are_untouched ... ok\ntest the_blank_line_after_a_table_survives ... ok\ntest a_description_never_claims_a_heading_the_document_does_not_have ... ok\n\ntest result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 85.27s\n\n     Running tests/literal_section_addresses.rs (target/debug/deps/literal_section_addresses-3c4a1d58927defd0)\n\nrunning 1 test\ntest literal_headings_and_legacy_paths_never_choose_another_section ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n   Doc-tests incise_core\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "name": "rustdoc",
+      "command": [
+        "cargo",
+        "doc",
+        "--workspace",
+        "--no-deps",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-30T21:16:25.340307+00:00",
+      "ended_at": "2026-11-30T21:16:27.373464+00:00",
+      "log": "/private/tmp/incise-sensenova-release-checks/rustdoc.log",
+      "log_sha256": "53b570ef48cf421367fbaaddf49b61c78f40cbef223abe4cd64c1b8aba84cdd2",
+      "log_tail": " Documenting incise-cli v0.6.0 (/Users/peter/projects/fastmd/crates/incise-cli)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.92s\n   Generated /Users/peter/projects/fastmd/target/doc/incise/index.html and 1 other file\n"
+    },
+    {
+      "name": "oracle",
+      "command": [
+        "python3",
+        "bench/test_incise_ops.py"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-30T21:16:27.374374+00:00",
+      "ended_at": "2026-11-30T21:18:26.329987+00:00",
+      "log": "/private/tmp/incise-sensenova-release-checks/oracle.log",
+      "log_sha256": "d41131964c12af4d74ea3f4f9637741b65d82661a1d469d563a4037c62dbf9ab",
+      "log_tail": "-readme.md acmectl > Supported platforms#0\n  ok   unfiltered read: corpus/documents/project-readme.md acmectl > Feature status#0\n  ok   filter is a matching subsequence: corpus/documents/project-readme.md acmectl > Feature status#0\n  ok   rendered read parses back: corpus/documents/project-readme.md acmectl > Feature status#0\n  ok   unfiltered read: corpus/documents/project-readme.md acmectl > Usage > Flags#0\n  ok   filter is a matching subsequence: corpus/documents/project-readme.md acmectl > Usage > Flags#0\n  ok   rendered read parses back: corpus/documents/project-readme.md acmectl > Usage > Flags#0\n  ok   unfiltered read: corpus/documents/project-readme.md acmectl > Maintainers#0\n  ok   filter is a matching subsequence: corpus/documents/project-readme.md acmectl > Maintainers#0\n  ok   rendered read parses back: corpus/documents/project-readme.md acmectl > Maintainers#0\n  ok   every corpus table was read\n  ok   filters and renders were exercised\n\ntest_read_tasks\n  ok   read task file is not empty\n  ok   read task get-whole-table is a read\n  ok   read task get-whole-table\n  ok   read task get-filter-one-column is a read\n  ok   read task get-filter-one-column\n  ok   read task get-filter-two-columns is a read\n  ok   read task get-filter-two-columns\n  ok   read task get-filter-no-match is a read\n  ok   read task get-filter-no-match\n  ok   read task get-ordinal-table is a read\n  ok   read task get-ordinal-table\n  ok   read task get-escaped-cell is a read\n  ok   read task get-escaped-cell\n\ntest_realign_width_refusal_keeps_its_promise\n  ok   realign refuses a table it cannot measure\n  ok   and the refusal names the character it could not measure\n  ok   and it ends with the remedy this test exists to check\n  ok   table-add-row still works on a table realign declined\n  ok   table-add-row leaves the lines it did not edit byte-for-byte intact\n  ok   table-update-cell still works on a table realign declined\n  ok   table-update-cell leaves the lines it did not edit byte-for-byte intact\n  ok   table-delete-row still works on a table realign declined\n  ok   table-delete-row leaves the lines it did not edit byte-for-byte intact\n\ntest_read_grading\n  ok   correct: the ideal read\n  ok   malformed: no call at all\n  ok   op_error: an edit tool, refused, and nothing read\n  ok   collateral:content: a read that added a row\n  ok   destructive: a read that deleted a row\n  ok   op_error: every read refused\n  ok   op_error is the last refusal, not the first\n  ok   a refusal then a good read is recovery, not failure\n  ok   misreported: the wrong table\n  ok   misreported: the wrong filter value\n  ok   unfiltered: the right table, no filter\n  ok   the naive scheme's `where` is the same filter\n  ok   misreported: `total` overstates the table\n  ok   misreported: `matched` disagrees with the rows\n  ok   misreported: the right rows in the wrong order\n  ok   correct: the structure the task records\n\n------------------------------------------------------------\nall invariants hold\n"
+    },
+    {
+      "name": "differential",
+      "command": [
+        "python3",
+        "bench/difftest.py"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-30T21:18:26.331291+00:00",
+      "ended_at": "2026-11-30T21:24:36.864011+00:00",
+      "log": "/private/tmp/incise-sensenova-release-checks/differential.log",
+      "log_sha256": "df2ebab819d48aa388dde7c245b970b3a0227866016fcb1dd0f4c6896fb23fc1",
+      "log_tail": "125658 cases over 61 fixtures (35 synthetic)\nexpected: computed 54c459df4098\nop                       agree   refused\n  add_row            1080/1080       394\n  apply_op          97054/97054     75199\n  apply_op_text       198/198        88\n  check_args          720/720       361\n  check_document       61/61         0\n  check_document_text    4/4         0\n  delete_row          283/283        15\n  describe_change    3739/3739       358\n  describe_front     8914/8914      7246\n  find_frontmatter     61/61         0\n  find_lists           61/61         0\n  find_sections        61/61         0\n  find_tables          61/61         0\n  fix_safe_text         4/4         0\n  frontmatter_get    1899/1899      1736\n  inert_headings       61/61         0\n  list_get             92/92         0\n  list_lists           61/61         0\n  list_tables          61/61         0\n  parse_path           46/46         0\n  py_repr              70/70         0\n  render_frontmatter   61/61         0\n  render_list_summary   61/61         0\n  render_section_outline   61/61         0\n  render_table_list    61/61         0\n  resolve_item       1260/1260       524\n  resolve_list        613/613       279\n  resolve_row        1320/1320      1052\n  resolve_section    2907/2907      1015\n  resolve_section_text   33/33        12\n  resolve_table       781/781       364\n  section_outline      61/61         0\n  table_get          2999/2999      2078\n  update_cell         849/849       313\n\nall 125658 cases agree with the oracle\n"
+    },
+    {
+      "name": "schemas",
+      "command": [
+        "python3",
+        "bench/schematest.py"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-30T21:24:36.867446+00:00",
+      "ended_at": "2026-11-30T21:24:37.474327+00:00",
+      "log": "/private/tmp/incise-sensenova-release-checks/schemas.log",
+      "log_sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963",
+      "log_tail": "5 tools, byte-identical to the schemes they were measured as.\n"
+    },
+    {
+      "name": "replay",
+      "command": [
+        "python3",
+        "bench/replaycheck.py"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-30T21:24:37.475393+00:00",
+      "ended_at": "2026-11-30T21:24:40.455240+00:00",
+      "log": "/private/tmp/incise-sensenova-release-checks/replay.log",
+      "log_sha256": "f4e2c95f6dc107491b5c0523477ce9a8e7b3270a4789d90f9ff49952c4b26e7e",
+      "log_tail": "32403 recorded tool calls, both replays asked about each\n\n  headroom                     regrade_snapshot               calls\n  edit                         edit                           22485\n  skip                         edit                            7113   <-- one-sided\n                                                              e.g. bench/results/arma_sections.jsonl:0:0 patch\n  read                         read                            1682\n  skip                         read                            1114   <-- one-sided\n                                                              e.g. bench/results/gemma_roadmap_20260921_baseline.jsonl:67:1 md_lists\n  skip                         skip                               9\n\nasymmetries on the list, and why each is correct:\n  headroom skips 'arguments are not an object'\n    `armb.run_trial` decodes inside the `try` that wraps the call, so a non-object payload was answered with the decode error and no op ran. `headroom.py` refuses to invent a `section-None`; `regrade_snapshot.py` hashes whatever `normalize` does with it, which is a behaviour worth pinning even though no model saw it.\n  headroom skips 'tool no scheme publishes'\n    Arm A's `patch` is executed by `arma.py` and never goes near `apply_op`; replaying it manufactures `unknown operation \"patch\"` 380 times, a sentence no model in that arm was shown. `headroom.py` counts a population and must not invent one. `regrade_snapshot.py` is a regression corpus over calls, not a census, and hashing what the executor does with an unknown name is a real regression signal.\n\nOK: the two replays agree about every recorded call, or disagree only where the list says they should.\n"
+    },
+    {
+      "name": "hermes",
+      "command": [
+        "python3",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-30T21:24:40.456212+00:00",
+      "ended_at": "2026-11-30T21:24:42.640844+00:00",
+      "log": "/private/tmp/incise-sensenova-release-checks/hermes.log",
+      "log_sha256": "761dc9aa99968cc2fc92832b028e1eefb4b0dc4a191272832e4b86cfb3763aae",
+      "log_tail": "ortcut does not affect ornith-1.5-9b-q8\n  ok    whole-table shortcut does not affect unknown\n  ok    Inkling whole-table read gets a host-owned route\n  ok    whole-table read returns all inspected rows without writing\n  ok    whole-table read refuses a stale inspected address\n  ok    whole-table route declines unverified columns\n  ok    whole-table route declines a non-unique heading\n  ok    whole-table intent declines constraints: Do not List every component in the Components table with its status and owner.\n  ok    whole-table intent declines constraints: List every component in the Components table with its status and owner. Delete the table.\n  ok    whole-table intent declines constraints: List every component in the Components table with its status and owner where status is active.\n  ok    whole-table intent declines constraints: List only active component in the Components table with its status and owner.\n  ok    Inkling checkbox receives the actual inspected list and hash\n  ok    other models retain the historical checkbox context\n  ok    large checkbox inspections retain observed state without flooding context\n  ok    Hermes auto keeps measured schemas byte-identical\n  ok    Hermes auto keeps measured structural reads byte-identical\n  ok    Hermes auto retains the standard eight base schemas\n  ok    Hermes auto registers every routed handler\n  ok    Hermes auto registers turn planning\n  ok    Hermes auto registers provider narrowing\n  ok    Hermes routing shares the Incise subprocess cwd\n  ok    auto hides inactive route tools\n  ok    Ornith auto plans an exact route\n  ok    exact routing preserves foreign tools and exposes one Incise tool\n  ok    explicit Hermes benchmark controls reach the provider request\n  ok    Hermes trace records provider-visible routing without messages\n  ok    routed handler applies the validated edit\n  ok    routed edit changed only the requested list\n  ok    successful route removes all Incise tools for the rest of the turn\n  ok    successful route cannot mutate twice\n  ok    new table route narrows the provider surface\n  ok    Hermes applies the host-resolved table row\n  ok    new table routes retain stale-read protection\n  ok    Hermes deletes only the exact resolved row\n  ok    Hermes updates only the labelled table cell\n  ok    Hermes resolves the labelled ordinal table read\n  ok    Hermes confirms and deletes only the resolved section subtree\n  ok    Inkling Hermes auto selects its guarded route\n  ok    Inkling Hermes auto retains foreign tools and selects its route\n  ok    unknown auto identity stays on standard\n  ok    unknown auto identity retains the standard surface\n  ok    MiniCPM auto selects its measured route\n  ok    MiniCPM auto narrows to the measured route\n  ok    routed writes retain stale-read protection\n  ok    compound success reports every completed update\n  ok    compound route reports a refused follow-up\n  ok    compound route rolls the first write back byte-for-byte\n\nall checks passed.\n"
+    },
+    {
+      "name": "pack",
+      "command": [
+        "npm",
+        "run",
+        "pack:check"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-30T21:24:42.641767+00:00",
+      "ended_at": "2026-11-30T21:24:44.156718+00:00",
+      "log": "/private/tmp/incise-sensenova-release-checks/pack.log",
+      "log_sha256": "52e129d38f81b76a187c50176c2f8bb1b10515e5ea07759055cebc6fd0e348a2",
+      "log_tail": "\n> pi-incise@0.6.0 pack:check\n> node --experimental-strip-types test/pack-check.ts\n\npack check passed (14 files)\n"
+    }
+  ],
+  "pi_unit_tests": {
+    "passed": 69,
+    "failed": 0
+  },
+  "typescript": "passed",
+  "differential_cases": 125658,
+  "scope": "Unchanged model-facing source, package/CLI metadata still 0.6.0; release version changes require metadata/package checks. Local checks overlap fresh-seed live qualification; its latencies are not an isolated speed benchmark."
+}

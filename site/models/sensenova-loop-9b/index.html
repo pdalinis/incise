@@ -22,18 +22,21 @@
 
     <section id="results" aria-labelledby="results-heading">
       <h2 id="results-heading">What has been measured</h2>
+      <div class="callout"><strong>The broader qualification did not pass.</strong> The fresh-seed run stopped as planned after 10 of 48 tasks: eight correct completions and two read loops that exhausted the turn budget without editing. No document was incorrectly changed; 38 tasks, including all table reads, remain untested in this condition. SenseNova ships as an explicit experimental Pi feature.</div>
       <p>The selected feasibility screen completed <strong>4/4 edits</strong> across tables, lists, sections and YAML frontmatter, with correct documents, resolved completion replies and no tool errors. The configuration uses explicit guarded routing, thinking off, real file reads and a six-turn budget.</p>
       <p>Median complete workflow time was <strong>99 seconds</strong>, with a range of 39–192 seconds on the recorded 24 GB M4 Mac mini. The initial API pass measured roughly 5.6–6.6 generated tokens per second. Whole-task time includes prompt processing, tool calls and verification.</p>
-      <div class="callout"><strong>Experimental scope.</strong> The four cases establish feasibility, not broad qualification. Earlier configurations made correct edits but printed unexecuted tool requests instead of finishing. The initial broad single-response Incise pass scored 22/42 edits, versus 30/42 direct patches. The full-population release qualification is recorded separately in the experiment report. Automatic profile selection, unrestricted interactive context and Hermes support remain unqualified.</div>
+      <p>The four earlier cases establish feasibility, not broad qualification. Earlier configurations made correct edits but printed unexecuted tool requests instead of finishing. The initial broad single-response Incise pass scored 22/42 edits, versus 30/42 direct patches. Automatic profile selection, unrestricted interactive context and Hermes support remain unqualified.</p>
     </section>
 
     <section id="setup" aria-labelledby="setup-heading">
       <h2 id="setup-heading">Use the recorded Pi configuration</h2>
+      <pre><code>pi install npm:pi-incise@0.7.0</code></pre>
       <p>Use Pi SDK 1.7.0 and the exact model ID <code>sensenova-loop-9b-q8</code>. Configure the model provider separately, explicitly select <code>INCISE_PROFILE=safe-routed</code>, keep the built-in <code>read</code> tool available, and route all document writes through Incise. The <code>auto</code> profile keeps the standard interface for SenseNova.</p>
       <p>Copy the provider entry from the <a href="https://github.com/pdalinis/incise/blob/main/bench/sensenova_loop_9b_q8_pi_models.example.json">recorded models.json example</a> into your Pi configuration without replacing your other providers. It targets <code>http://127.0.0.1:8081/v1</code>. Adjust the endpoint if your local server uses another port.</p>
       <h3>Thinking and sampling</h3>
       <ul class="steps"><li>Explicitly send <code>chat_template_kwargs.enable_thinking=false</code>. The recorded server template does not support native <code>reasoning_effort</code>; the host thinking toggle alone is insufficient for this recipe.</li><li>Use temperature 1.0, top-p 0.95, top-k 0, min-p 0, repeat penalty 1 and presence penalty 0.</li><li>The measured runtime uses a 131,072-token context, a 4,096-token per-response output cap, Q8 K/V cache and draft-MTP on the SenseNova llama.cpp fork.</li><li>The evaluation exposes Incise plus the built-in reader, restricts reads to the current task fixture, and omits other filesystem tools, skills and external context. An ordinary Pi coding session has a broader surface.</li></ul>
       <p>Run <code>/incise-doctor</code> to inspect the selected binary, effective profile and last route. Incise does not download model weights, restart your server or silently change its sampling settings.</p>
+      <p>The <a href="https://github.com/pdalinis/incise/blob/main/plugins/pi/README.md#experimental-sensenova-loop-9b-q8">Pi setup guide</a> includes an isolated launch command and explains how its ordinary reader differs from the fixture-restricted benchmark.</p>
     </section>
 
     <section id="evidence" aria-labelledby="evidence-heading">

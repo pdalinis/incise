@@ -36,13 +36,23 @@ For Inkling 2 Mini, the measured local UD-Q3_K_XL setup used Pi SDK 1.0.4, a 32,
 
 ## Experimental SenseNova Loop 9B Q8
 
-The source checkout has an experimental Pi 1.7.0 path for the exact local model ID `sensenova-loop-9b-q8`. Select `INCISE_PROFILE=safe-routed` to use the SDK structured prompt options and keep the prompt tool list aligned with the active menu. The `auto` profile retains the standard surface for this unqualified model identity.
+Incise 0.7.0 adds an experimental Pi 1.7.0 path for the exact local model ID `sensenova-loop-9b-q8`. The broader qualification did not pass: eight of ten attempted tasks completed correctly, then the run stopped after two read loops left their files unchanged; 38 of the planned 48 tasks remain untested. Explicitly select `INCISE_PROFILE=safe-routed` to use structured framing and completed-operation context. The `auto` profile retains standard tools for this unqualified identity; other model identities retain their existing prompt paths.
 
-The [provider example](../../bench/sensenova_loop_9b_q8_pi_models.example.json) targets `http://127.0.0.1:8081/v1` and contains the recorded context, output limit and sampler settings. Merge its provider entry into your Pi `models.json` without replacing other providers. This is intentionally a fixed thinking-off configuration: it explicitly sends `chat_template_kwargs.enable_thinking=false`.
+Install with `pi install npm:pi-incise@0.7.0`. Merge the [provider example](../../bench/sensenova_loop_9b_q8_pi_models.example.json) into Pi's `models.json` without replacing other providers. It targets `http://127.0.0.1:8081/v1` and records context, output and sampling settings. This recipe explicitly sends `chat_template_kwargs.enable_thinking=false`; the recorded server template does not support native `reasoning_effort`.
 
-The initial prototype completed four selected problem cases cleanly with thinking off; thinking on left unexecuted tool markup in three of the four final replies. Full-population qualification is pending. Those initial SDK tests enabled only Incise tools and omitted external skills and context; unrestricted coding-harness behavior and Hermes support remain unqualified. See the [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md) for the plans, preserved failures and exact scope.
+For an isolated experiment after installation and provider setup:
 
-The later source-checkout reach exposed recurring unexecuted tool markup despite correct documents. After a SenseNova-only completion-state prompt update, the final controlled composition adds the real built-in read tool and permits six assistant turns. It completed four selected cases (one per editing family) with correct documents, resolved replies and no tool errors; median latency was 99.43 seconds, range 38.94–192.32. The list reply completed at the six-turn boundary with the worker cap flag retained. Use the provider example with explicit safe-routed for experiments; keep verification reads available and all writes through Incise. The evaluated reader was restricted to the current fixture, and other standard filesystem tools, skills and external context were absent. This does not qualify a normal unrestricted Pi session. All changes are source-checkout only, with full-population, multi-seed, automatic-profile and Hermes qualification still pending.
+```bash
+INCISE_PROFILE=safe-routed pi -e npm:pi-incise@0.7.0 \
+  --provider sensenova-local --model sensenova-loop-9b-q8 \
+  --tools 'read,table_*,list_*,section_*,frontmatter_*,md_*' \
+  --no-extensions --no-mcp --no-skills --no-context-files \
+  --no-prompt-templates --no-session --thinking off
+```
+
+Keep the real built-in reader available and all writes through Incise. The actual CLI allowlist was checked against a fake provider with a byte-correct edit and real post-edit read; this is packaging evidence, not model accuracy. Live SDK tests additionally restrict reads to the current fixture and allow six assistant turns. The command above uses Pi's ordinary reader; it does not install the benchmark-only read restriction or turn cap. Unrestricted interactive use remains unqualified.
+
+The selected feasibility screen completed four cases, one per editing family, with correct documents, resolved replies and no tool errors. Median latency was 99.43 seconds, range 38.94–192.32. Its list reply finished on turn six with the worker cap flag retained. Earlier configurations produced correct edits followed by unexecuted tool markup. The [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md) retains these failures and records the separate full-population release gate at fresh seed 3. Automatic-family, multi-seed and Hermes support remain unqualified. Run `/incise-doctor` to inspect the effective profile and binary.
 
 ## Tools
 
