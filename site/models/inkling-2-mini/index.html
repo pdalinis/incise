@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inkling 2 Mini with Incise — Pi &amp; Hermes Support</title>
+  <meta name="description" content="Measured local Q3 support in Pi and Hermes, with guarded routing and explicit qualification limits. Setup commands, measured settings and evidence for Incise 0.6.">
+  <link rel="canonical" href="https://pdalinis.github.io/incise/models/inkling-2-mini/">
+  <link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png"><link rel="stylesheet" href="/incise/assets/styles.css">
+  <meta property="og:type" content="website"><meta property="og:title" content="Inkling 2 Mini with Incise"><meta property="og:description" content="Measured local Q3 support in Pi and Hermes, with guarded routing and explicit qualification limits."><meta property="og:url" content="https://pdalinis.github.io/incise/models/inkling-2-mini/">
+  <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta property="og:image:width" content="1774"><meta property="og:image:height" content="887"><meta property="og:image:alt" content="Incise: semantic Markdown editing for AI agents">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta name="twitter:image:alt" content="Incise: semantic Markdown editing for AI agents">
+</head>
+<body>
+  <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
+  <main class="wrap model-detail">
+    <a class="back-link" href="/incise/#models">← All supported models</a>
+    <div class="eyebrow">Model support · Pi and Hermes</div>
+    <h1>Inkling 2 Mini</h1>
+    <p class="lede">Measured local Q3 support in Pi and Hermes, with guarded routing and explicit qualification limits.</p>
+    <p><span class="badge">48-task qualification</span> <span class="muted">Local UD-Q3_K_XL checkpoint</span></p>
+    <div class="actions"><a class="button" href="#setup">Set up Inkling 2 Mini</a><a class="button secondary" href="#evidence">Inspect the evidence</a></div>
+
+    <section id="results" aria-labelledby="results-heading">
+      <h2 id="results-heading">Recorded support in each host</h2>
+      <div class="table-scroll"><table><caption>Results for the recorded Inkling 2 Mini configuration</caption><thead><tr><th scope="col">Host</th><th scope="col">Result</th><th scope="col">Scope</th></tr></thead><tbody>
+        <tr><th scope="row">Pi</th><td><strong>48/48 tasks</strong></td><td>One seed-2 run at 32K context, after a separately recorded ordinal-read grader correction.</td></tr>
+        <tr><th scope="row">Hermes</th><td><strong>48 tasks covered</strong></td><td>42 unchanged seed-3 edits plus six new seed-3 reads after a targeted repair; an extra whole-read repeat passed at seed 13.</td></tr>
+      </tbody></table></div>
+      <div class="callout">These are smaller qualifications than the ten-seed studies for the other models. Hermes reuses edit evidence and is not a fresh independent 48-task holdout. The original failed whole-table fallback is retained, and two Pi sessions attempted unavailable shell tools before recovering. Neither host incorrectly changed a document in these qualifications.</div>
+      <p>Both hosts expose semantic operations for tables, lists, sections, YAML frontmatter and table reads. Guarded routing inspects the document and binds exact targets before the model acts; unsupported requests retain the standard interface.</p>
+    </section>
+
+    <section id="setup" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">Set up your host</h2>
+      <p>Configure and select your model in the host separately. Incise supplies Markdown tools; it does not download the model or change its server and sampling settings.</p>
+      <div class="grid host-grid">
+        <article class="card"><h3>Pi</h3><pre><code>pi install npm:pi-incise@0.6.0
+INCISE_PROFILE=auto pi --thinking off</code></pre><p>After startup, run <code>/incise-doctor</code> to check the binary and profile. <a href="/incise/docs/#pi">Full Pi installation guide.</a></p></article>
+        <article class="card"><h3>Hermes Agent</h3><p><a href="/incise/docs/#hermes">Install the 0.6.0 CLI and matching Hermes plugin</a>, enable its toolset, then start the host:</p><pre><code>INCISE_PROFILE=auto hermes chat --reasoning none</code></pre><p>Verify installation with <code>hermes plugins doctor --ci incise</code>.</p></article>
+      </div>
+      <p>If your provider exposes a generic model alias, add <code>INCISE_MODEL_FAMILY=inkling</code> to the launch environment. <code>INCISE_PROFILE=standard</code> selects the model-agnostic interface explicitly.</p>
+      <h3>Recorded settings</h3><ul class="steps"><li>Use a 2,048-token output cap, temperature 0.6, top-p 0.95, top-k 0, min-p 0 and repeat penalty 1.</li><li>Pi used 32,768 context tokens and SDK 1.0.4. The recorded accuracy is scoped to that host version; 0.6.0 also passes compatibility checks with SDK 1.7.0.</li><li>The tested Hermes host requires at least 64,000 context tokens. The recorded 24 GB M4 Mac mini used <code>--ctx-size 65536 --ubatch-size 128</code> with Q8 K/V cache.</li><li>Use native reasoning effort <code>none</code> and disable parallel calls in Hermes. The model can still emit reasoning.</li></ul>
+      <div class="callout"><strong>Mac memory and timing.</strong> The default-microbatch 64K startup ran out of GPU memory despite a successful HTTP health response. Microbatch 128 started cleanly. Median Hermes CLI task time across all 50 live attempts, including the failed fallback and extra repeat, was 76.7 seconds. This includes startup and model round trips.</div>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading">Read the evidence</h2>
+      <p>These records are pinned to the 0.6.0 release. The named checkpoints, quantizations, host versions, task sets and inference settings define the scope; they do not establish results for every model variant or future version.</p>
+      <ul class="steps"><li><a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/results/inkling2_mini_q3_checkbox_v4_20261129_held_auto_regraded_v1_analysis.json">Pi qualification and regrade</a></li><li><a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_analysis.json">Hermes qualification</a></li><li><a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_audit.json">Hermes saved-output audit</a></li><li><a href="/incise/benchmarks/">All model results and benchmark methodology</a></li></ul>
+    </section>
+    <section aria-labelledby="explore-heading"><h2 id="explore-heading">Explore another model</h2><div class="actions"><a class="button secondary" href="/incise/models/minicpm5-2b/">MiniCPM5 2B</a><a class="button secondary" href="/incise/models/ornith-1-5-9b/">Ornith 1.5 9B</a><a class="button secondary" href="/incise/models/gemma-4-26b/">Gemma 4 26B</a></div></section>
+  </main>
+  <footer><div class="wrap footer-row"><span>Incise is MIT licensed. Results retain their recorded scope.</span><a href="https://github.com/pdalinis/incise">Source on GitHub</a></div></footer>
+</body>
+</html>

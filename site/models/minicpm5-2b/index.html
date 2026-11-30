@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniCPM5 2B with Incise — Pi &amp; Hermes Support</title>
+  <meta name="description" content="The measured 2B Q8_0 profile completed 480/480 trials in each host, using guarded routes and standard fallback. Setup commands, measured settings and evidence for Incise 0.6.">
+  <link rel="canonical" href="https://pdalinis.github.io/incise/models/minicpm5-2b/">
+  <link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png"><link rel="stylesheet" href="/incise/assets/styles.css">
+  <meta property="og:type" content="website"><meta property="og:title" content="MiniCPM5 2B with Incise"><meta property="og:description" content="The measured 2B Q8_0 profile completed 480/480 trials in each host, using guarded routes and standard fallback."><meta property="og:url" content="https://pdalinis.github.io/incise/models/minicpm5-2b/">
+  <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta property="og:image:width" content="1774"><meta property="og:image:height" content="887"><meta property="og:image:alt" content="Incise: semantic Markdown editing for AI agents">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta name="twitter:image:alt" content="Incise: semantic Markdown editing for AI agents">
+</head>
+<body>
+  <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
+  <main class="wrap model-detail">
+    <a class="back-link" href="/incise/#models">← All supported models</a>
+    <div class="eyebrow">Model support · Pi and Hermes</div>
+    <h1>MiniCPM5 2B</h1>
+    <p class="lede">The measured 2B Q8_0 profile completed 480/480 trials in each host, using guarded routes and standard fallback.</p>
+    <p><span class="badge">Ten-seed studies</span> <span class="muted">Official MiniCPM5 2B Q8_0 checkpoint</span></p>
+    <div class="actions"><a class="button" href="#setup">Set up MiniCPM5 2B</a><a class="button secondary" href="#evidence">Inspect the evidence</a></div>
+
+    <section id="results" aria-labelledby="results-heading">
+      <h2 id="results-heading">Recorded support in each host</h2>
+      <div class="table-scroll"><table><caption>Results for the recorded MiniCPM5 2B configuration</caption><thead><tr><th scope="col">Host</th><th scope="col">Result</th><th scope="col">Scope</th></tr></thead><tbody>
+        <tr><th scope="row">Pi</th><td><strong>480/480 trials</strong></td><td>Seeds 0–9: 470 exact routed trials and ten standard fallbacks, with zero harmful outcomes.</td></tr>
+        <tr><th scope="row">Hermes</th><td><strong>480/480 trials</strong></td><td>A separate Hermes Agent 0.21.3 run reproduced the 480-trial family totals, including 470 routes and ten fallbacks.</td></tr>
+      </tbody></table></div>
+      <div class="callout">The adopted profile is auto. Earlier safe-small and list-only experiments had narrower or unsuccessful outcomes and are retained in the evidence. The 480/480 results apply to the recorded Q8_0 configuration, prompts, tasks and seeds; other quantizations and model versions were not established by these runs.</div>
+      <p>Both hosts expose semantic operations for tables, lists, sections, YAML frontmatter and table reads. Guarded routing inspects the document and binds exact targets before the model acts; unsupported requests retain the standard interface.</p>
+    </section>
+
+    <section id="setup" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">Set up your host</h2>
+      <p>Configure and select your model in the host separately. Incise supplies Markdown tools; it does not download the model or change its server and sampling settings.</p>
+      <div class="grid host-grid">
+        <article class="card"><h3>Pi</h3><pre><code>pi install npm:pi-incise@0.6.0
+INCISE_PROFILE=auto pi --thinking off</code></pre><p>After startup, run <code>/incise-doctor</code> to check the binary and profile. <a href="/incise/docs/#pi">Full Pi installation guide.</a></p></article>
+        <article class="card"><h3>Hermes Agent</h3><p><a href="/incise/docs/#hermes">Install the 0.6.0 CLI and matching Hermes plugin</a>, enable its toolset, then start the host:</p><pre><code>INCISE_PROFILE=auto hermes chat --reasoning none</code></pre><p>Verify installation with <code>hermes plugins doctor --ci incise</code>.</p></article>
+      </div>
+      <p>If your provider exposes a generic model alias, add <code>INCISE_MODEL_FAMILY=minicpm</code> to the launch environment. <code>INCISE_PROFILE=standard</code> selects the model-agnostic interface explicitly.</p>
+      <h3>Recorded settings</h3><ul class="steps"><li>The recorded Pi setup used a 65,536-token context and an 8,192-token output cap.</li><li>Use thinking off, temperature 0.7 and top-p 0.95 when reproducing the measured condition.</li><li>The Hermes run also used an 8,192-token output cap, thinking off and disabled parallel tool calls.</li><li>Auto selects the complete guarded profile, with the standard tools retained for unsupported requests.</li></ul>
+      
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading">Read the evidence</h2>
+      <p>These records are pinned to the 0.6.0 release. The named checkpoints, quantizations, host versions, task sets and inference settings define the scope; they do not establish results for every model variant or future version.</p>
+      <ul class="steps"><li><a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/results/minicpm5_safe_routed_composition_v3_20260925_corrected_analysis.json">Pi composition analysis</a></li><li><a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/results/minicpm5_hermes_safe_routed_analysis_20260925.json">Hermes composition analysis</a></li><li><a href="/incise/benchmarks/">All model results and benchmark methodology</a></li></ul>
+    </section>
+    <section aria-labelledby="explore-heading"><h2 id="explore-heading">Explore another model</h2><div class="actions"><a class="button secondary" href="/incise/models/inkling-2-mini/">Inkling 2 Mini</a><a class="button secondary" href="/incise/models/ornith-1-5-9b/">Ornith 1.5 9B</a><a class="button secondary" href="/incise/models/gemma-4-26b/">Gemma 4 26B</a></div></section>
+  </main>
+  <footer><div class="wrap footer-row"><span>Incise is MIT licensed. Results retain their recorded scope.</span><a href="https://github.com/pdalinis/incise">Source on GitHub</a></div></footer>
+</body>
+</html>

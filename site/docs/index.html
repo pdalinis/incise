@@ -10,7 +10,7 @@
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta name="twitter:image:alt" content="Incise: safe, semantic Markdown editing for AI agents">
 </head>
 <body>
-  <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
+  <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
   <main class="wrap">
     <div class="eyebrow">Documentation</div><h1>Install once. Edit Markdown safely.</h1>
     <p class="lede">Use Incise from the command line, install the native Pi package, or connect the version-matched Hermes plugin. Pi and Hermes provide measured automatic profiles for Inkling 2 Mini, MiniCPM, Ornith, and Gemma; unknown models keep the stable standard interface.</p>
@@ -33,7 +33,7 @@ INCISE_PROFILE=auto pi --thinking off</code></pre><p>The recorded Q3 qualificati
 incise --version</code></pre>
     <p>Linux and macOS archives are also available from <a href="https://github.com/pdalinis/incise/releases">GitHub Releases</a>.</p>
 
-    <h2>Pi installation</h2>
+    <h2 id="pi">Pi installation</h2>
     <pre><code>pi install npm:pi-incise</code></pre>
     <p>The npm package includes native binaries for macOS arm64/x64 and glibc Linux arm64/x64.</p>
     <div class="grid">
@@ -43,7 +43,7 @@ incise --version</code></pre>
       <article class="card"><h3>Other models</h3><pre><code>INCISE_PROFILE=standard pi</code></pre><p>The model-agnostic eight-tool interface remains the compatibility default.</p></article>
     </div>
 
-    <h2>Hermes Agent installation</h2>
+    <h2 id="hermes">Hermes Agent installation</h2>
     <p>Install the CLI first, then download the plugin bundle from the same release:</p>
     <pre><code>release="v$(incise --version | awk '{print $2}')"
 mkdir -p "$HOME/.hermes/plugins"
@@ -54,13 +54,16 @@ curl --fail --location --silent --show-error \
 hermes plugins enable --no-allow-tool-override incise
 hermes tools enable --platform cli incise
 hermes plugins doctor --ci incise</code></pre>
-    <p>Keep the CLI and plugin on the same release. Doctor prints the exact Incise binary it validated and reports eight handlers for <code>standard</code> or twenty-eight for <code>auto</code>; request middleware selects a guarded route or the standard interface before inference. Inkling preserves the native Hermes discovery bridge rather than advertising an unusable direct callback.</p>
+    <p>Keep the CLI and plugin on the same release. Doctor prints the exact Incise binary it validated and checks runtime tool registration; request middleware selects a guarded route or the standard interface before inference. Inkling preserves the native Hermes discovery bridge rather than advertising an unusable direct callback.</p>
     <div class="grid">
       <article class="card"><h3>Gemma</h3><pre><code>INCISE_PROFILE=auto hermes chat</code></pre><p>Recommended. If the provider uses a generic model alias, add <code>INCISE_MODEL_FAMILY=gemma</code>.</p></article>
       <article class="card"><h3>Ornith 1.5 9B</h3><pre><code>INCISE_PROFILE=auto hermes chat --reasoning none</code></pre><p>Also configure a 2,048-token output cap and disable parallel tool calls. For a generic alias, add <code>INCISE_MODEL_FAMILY=ornith</code>.</p></article>
       <article class="card"><h3>MiniCPM5 2B</h3><pre><code>INCISE_PROFILE=auto hermes chat --reasoning none</code></pre><p>Recommended with an 8,192-token output cap and disabled parallel tool calls. Set <code>INCISE_MODEL_FAMILY=minicpm</code> for generic aliases.</p></article>
     </div>
     <p>The preregistered Hermes profiles completed 480/480 trials on MiniCPM, Ornith, and Gemma with zero harmful outcomes.</p>
+
+    <h2 id="profiles">Profiles and compatibility</h2>
+    <p>The compatibility default is <code>standard</code>. With <code>auto</code>, recognized Gemma, MiniCPM, Ornith and Inkling 2 Mini identities select guarded routing; unknown families retain standard tools. <a href="/incise/#models">Explore each measured model and its setup.</a> Other Inkling generations remain unknown. The plugin does not configure model weights, server context or inference settings.</p>
 
     <h2>The editing loop</h2>
     <ol class="steps"><li>Inspect the relevant document structure.</li><li>Address the target by its content.</li><li>Preview or perform one semantic operation.</li><li>Verify the concise result or follow the remedy in a refusal.</li></ol>
