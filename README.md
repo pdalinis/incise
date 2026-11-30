@@ -18,6 +18,12 @@ Result:        One targeted edit; unrelated bytes stay unchanged.
 
 [Documentation](https://pdalinis.github.io/incise/) · [Install](#quick-start) · [Benchmarks](#measured-with-small-models) · [Releases](https://github.com/pdalinis/incise/releases)
 
+## SenseNova Loop 9B: experimental Pi integration
+
+The exact local model ID sensenova-loop-9b-q8 can opt into Pi structured prompt framing and completed-operation context with INCISE_PROFILE=safe-routed. Use Pi SDK 1.7.0, the [thinking-off provider example](bench/sensenova_loop_9b_q8_pi_models.example.json), real read-back verification, and Incise for every Markdown write. Auto remains standard for this unqualified identity.
+
+The selected feasibility screen completed 4/4 edits across tables, lists, sections and frontmatter with correct files and clear completion replies. Median workflow time was 99 seconds on the recorded M4 Mac mini. Earlier configurations exposed completion failures, and the broad single-response Incise arm scored 22/42 edits versus 30/42 direct edits. These are different setups and populations, not an efficacy comparison. The [experiment report](bench/SENSENOVA_LOOP_9B_Q8_20261130.md) records all failures and the full-population release qualification. Unrestricted interactive Pi, automatic-family selection and Hermes remain unqualified.
+
 ## New in 0.6: put Inkling to work on Markdown
 
 Inkling 2 Mini now has measured automatic profiles in both Pi and Hermes. Let your local model request a change; Incise resolves the exact table, list, section, or frontmatter target and performs the edit without reconstructing the surrounding document.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Use Inkling with Incise — Pi, Hermes and CLI Setup</title>
+    <title>Incise Setup — Local Models, Pi, Hermes and CLI</title>
   <meta name="description" content="Set up Inkling 2 Mini with Incise 0.6 for Pi or Hermes. Follow the measured context, memory and sampling settings, or use the model-agnostic CLI.">
   <link rel="canonical" href="https://pdalinis.github.io/incise/docs/"><link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png"><link rel="stylesheet" href="/incise/assets/styles.css">
   <meta property="og:type" content="website"><meta property="og:title" content="Set up Inkling 2 Mini with Incise — Pi and Hermes"><meta property="og:description" content="Install Inkling 2 Mini profiles for Pi and Hermes, follow the recorded runtime settings, and inspect the qualification evidence."><meta property="og:url" content="https://pdalinis.github.io/incise/docs/">
@@ -26,6 +26,12 @@ INCISE_PROFILE=auto pi --thinking off</code></pre><p>The recorded Q3 qualificati
       </div>
       <div class="callout"><strong>Memory and timing.</strong> The default-microbatch 64K startup exhausted GPU memory on the recorded 24 GB M4 Mac mini even though HTTP health answered successfully. Microbatch 128 started cleanly. Across all 50 live Hermes attempts, including the failed fallback and extra read repeat, median CLI task time was 76.7 seconds. Inspect the backend log as well as health when reproducing this setup.</div>
       <p><a href="/incise/benchmarks/#inkling">Read the qualification scope</a> or <a href="/incise/models/inkling-2-mini/">open the Inkling model page</a>, including the reused Hermes edit evidence, repaired whole-table read and Pi grader correction. Full settings are in the <a href="https://github.com/pdalinis/incise/blob/main/plugins/hermes/README.md#inkling-2-mini-qualification">Hermes guide</a> and <a href="https://github.com/pdalinis/incise/blob/main/plugins/pi/README.md#recommended-model-setups">Pi guide</a>.</p>
+    </section>
+
+    <section id="sensenova">
+      <h2>SenseNova Loop 9B: experimental Pi opt-in</h2>
+      <p>Use the exact model ID <code>sensenova-loop-9b-q8</code> with Pi SDK 1.7.0 and explicitly select <code>INCISE_PROFILE=safe-routed</code>. Keep the built-in reader available, use Incise for writes, and send <code>chat_template_kwargs.enable_thinking=false</code> in the provider configuration. SenseNova remains on standard tools under <code>auto</code>.</p>
+      <p>The selected read-enabled feasibility screen completed 4/4 edits correctly. It omits other filesystem tools, skills and external context, and restricts reads to the current fixture. Normal interactive Pi and Hermes remain unqualified. The <a href="/incise/models/sensenova-loop-9b/">SenseNova model page</a> links the provider example, runtime settings, release qualification and retained failures.</p>
     </section>
 
     <h2>Command-line installation</h2>

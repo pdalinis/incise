@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SenseNova Loop 9B with Incise — Experimental Pi Support</title>
+  <meta name="description" content="Use SenseNova Loop 9B Q8 with Incise in Pi. Explicit guarded routing, real verification reads, recorded local results and qualification limits.">
+  <link rel="canonical" href="https://pdalinis.github.io/incise/models/sensenova-loop-9b/">
+  <link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png"><link rel="stylesheet" href="/incise/assets/styles.css">
+  <meta property="og:type" content="website"><meta property="og:title" content="SenseNova Loop 9B with Incise"><meta property="og:description" content="Experimental Pi integration with guarded Markdown edits and real read-back verification."><meta property="og:url" content="https://pdalinis.github.io/incise/models/sensenova-loop-9b/">
+  <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta property="og:image:width" content="1774"><meta property="og:image:height" content="887"><meta property="og:image:alt" content="Incise: semantic Markdown editing for AI agents">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta name="twitter:image:alt" content="Incise: semantic Markdown editing for AI agents">
+</head>
+<body>
+  <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
+  <main class="wrap model-detail">
+    <a class="back-link" href="/incise/#models">All models</a>
+    <div class="eyebrow">Experimental model integration · Pi</div>
+    <h1>SenseNova Loop 9B</h1>
+    <p class="lede">Give SenseNova precise Markdown operations and room to verify its work. Incise resolves the edit target, preserves the surrounding bytes, and lets Pi read the result back.</p>
+    <p><span class="badge">Explicit opt-in</span> <span class="muted">Local Q8_0 checkpoint · Pi SDK 1.7.0</span></p>
+    <div class="actions"><a class="button" href="#setup">Try SenseNova in Pi</a><a class="button secondary" href="#evidence">Inspect the evidence</a></div>
+
+    <section id="results" aria-labelledby="results-heading">
+      <h2 id="results-heading">What has been measured</h2>
+      <p>The selected feasibility screen completed <strong>4/4 edits</strong> across tables, lists, sections and YAML frontmatter, with correct documents, resolved completion replies and no tool errors. The configuration uses explicit guarded routing, thinking off, real file reads and a six-turn budget.</p>
+      <p>Median complete workflow time was <strong>99 seconds</strong>, with a range of 39–192 seconds on the recorded 24 GB M4 Mac mini. The initial API pass measured roughly 5.6–6.6 generated tokens per second. Whole-task time includes prompt processing, tool calls and verification.</p>
+      <div class="callout"><strong>Experimental scope.</strong> The four cases establish feasibility, not broad qualification. Earlier configurations made correct edits but printed unexecuted tool requests instead of finishing. The initial broad single-response Incise pass scored 22/42 edits, versus 30/42 direct patches. The full-population release qualification is recorded separately in the experiment report. Automatic profile selection, unrestricted interactive context and Hermes support remain unqualified.</div>
+    </section>
+
+    <section id="setup" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">Use the recorded Pi configuration</h2>
+      <p>Use Pi SDK 1.7.0 and the exact model ID <code>sensenova-loop-9b-q8</code>. Configure the model provider separately, explicitly select <code>INCISE_PROFILE=safe-routed</code>, keep the built-in <code>read</code> tool available, and route all document writes through Incise. The <code>auto</code> profile keeps the standard interface for SenseNova.</p>
+      <p>Copy the provider entry from the <a href="https://github.com/pdalinis/incise/blob/main/bench/sensenova_loop_9b_q8_pi_models.example.json">recorded models.json example</a> into your Pi configuration without replacing your other providers. It targets <code>http://127.0.0.1:8081/v1</code>. Adjust the endpoint if your local server uses another port.</p>
+      <h3>Thinking and sampling</h3>
+      <ul class="steps"><li>Explicitly send <code>chat_template_kwargs.enable_thinking=false</code>. The recorded server template does not support native <code>reasoning_effort</code>; the host thinking toggle alone is insufficient for this recipe.</li><li>Use temperature 1.0, top-p 0.95, top-k 0, min-p 0, repeat penalty 1 and presence penalty 0.</li><li>The measured runtime uses a 131,072-token context, a 4,096-token per-response output cap, Q8 K/V cache and draft-MTP on the SenseNova llama.cpp fork.</li><li>The evaluation exposes Incise plus the built-in reader, restricts reads to the current task fixture, and omits other filesystem tools, skills and external context. An ordinary Pi coding session has a broader surface.</li></ul>
+      <p>Run <code>/incise-doctor</code> to inspect the selected binary, effective profile and last route. Incise does not download model weights, restart your server or silently change its sampling settings.</p>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading">Read the evidence</h2>
+      <ul class="steps"><li><a href="https://github.com/pdalinis/incise/blob/main/bench/SENSENOVA_LOOP_9B_Q8_20261130.md">Experiment report, retained failures and qualification decision</a></li><li><a href="https://github.com/pdalinis/incise/blob/main/bench/sensenova_loop_9b_q8_pi_release_v1_20261130_plan.json">Full-population release plan</a></li><li><a href="https://github.com/pdalinis/incise/blob/main/bench/results/sensenova_loop_9b_q8_pi_readback_v1_20261130/verification.json">Four-case feasibility audit</a></li><li><a href="/incise/benchmarks/">Other model results and benchmark methodology</a></li></ul>
+    </section>
+    <section aria-labelledby="explore-heading"><h2 id="explore-heading">Explore another model</h2><div class="actions"><a class="button secondary" href="/incise/models/inkling-2-mini/">Inkling 2 Mini</a><a class="button secondary" href="/incise/models/minicpm5-2b/">MiniCPM5 2B</a><a class="button secondary" href="/incise/models/ornith-1-5-9b/">Ornith 1.5 9B</a><a class="button secondary" href="/incise/models/gemma-4-26b/">Gemma 4 26B</a></div></section>
+  </main>
+  <footer><div class="wrap footer-row"><span>Incise is MIT licensed. Results retain their recorded scope.</span><a href="https://github.com/pdalinis/incise">Source on GitHub</a></div></footer>
+</body>
+</html>
