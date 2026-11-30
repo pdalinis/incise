@@ -975,6 +975,86 @@ def test_safe_small_profile():
         plugin.schema_cache.reset_cache()
 
 
+def test_inkling_identity():
+    for identity in (
+        "inkling-2-mini-q3", "Inkling 2 Mini",
+        "inkling/Inkling-2-Mini-UD-Q3_K_XL.gguf", "INKLING_2_MINI_Q3",
+    ):
+        check(f"Inkling 2 Mini identity: {identity}",
+              plugin.safe_routed.model_family(identity) == "inkling")
+    for identity in ("inkling-1-mini", "inkling-2", "inkling-2-minimax", "inkling-3-mini"):
+        check(f"unqualified Inkling identity stays unknown: {identity}",
+              plugin.safe_routed.model_family(identity) == "unknown")
+    check("generic Inkling alias supports explicit family override",
+          plugin.safe_routed.model_family("local", "inkling") == "inkling")
+
+
+def test_inkling_discovery_transport():
+    from unittest.mock import patch
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="safe-routed", standard_tools=["list_edit"],
+        serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result,
+    )
+    path = scratch("corpus/lists/nested-mixed.md")
+    prompt = (
+        f'Lists in `{path}`:\n\nUnder "Asterisk markers, four-space indent", '
+        'add "beta-three" immediately after "beta-two".'
+    )
+    foreign = [{"type": "function", "function": {"name": name, "parameters": {}}}
+               for name in ("tool_search", "tool_describe", "tool_call")]
+    request = {"tools": foreign, "messages": [{"role": "user", "content": prompt}]}
+    original = json.dumps(request, sort_keys=True)
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": "", "INCISE_HERMES_MAX_TOKENS": "",
+                                "INCISE_HERMES_SEED": "", "INCISE_HERMES_PARALLEL_TOOL_CALLS": ""}):
+        adapter.pre_llm_call(session_id="ink", task_id="task", turn_id="turn",
+                             user_message=prompt, model="inkling-2-mini-q3")
+        updated = adapter.llm_request(request=request, session_id="ink", task_id="task",
+                                      turn_id="turn", model="inkling-2-mini-q3")["request"]
+        check("Inkling discovery keeps the exact native bridge surface", updated["tools"] == foreign)
+        guidance = updated["messages"][-1]["content"]
+        invocation = json.loads(guidance.split("exactly ", 1)[1].split(". The host", 1)[0])
+        check("Inkling discovery supplies the native single-call envelope",
+              invocation == {"calls": [{"name": "list_append_target", "arguments": {}}]})
+        check("Inkling discovery does not mutate the input request", json.dumps(request, sort_keys=True) == original)
+
+        direct_request = {"tools": [], "messages": request["messages"]}
+        direct = adapter.llm_request(request=direct_request, session_id="ink", task_id="task",
+                                     turn_id="turn", model="inkling-2-mini-q3")["request"]
+        check("Inkling retains direct routing when the host has no discovery bridge",
+              [t["function"]["name"] for t in direct["tools"]] == ["list_append_target"]
+              and direct["messages"] == direct_request["messages"])
+
+        from dataclasses import replace
+        spec = plugin.safe_routed.route_for_prompt(prompt, os.getcwd())
+        payload_schema = {**spec.schema, "parameters": {"type": "object", "required": ["body"],
+                          "properties": {"body": {"type": "string"}}}}
+        with patch.object(plugin.safe_routed, "route_for_prompt", return_value=replace(spec, schema=payload_schema)):
+            unsupported = adapter.pre_llm_call(session_id="payload", task_id="task", turn_id="turn",
+                                               user_message=prompt, model="inkling-2-mini-q3")
+        check("Inkling declines dynamic payload routes incompatible with deferred registry schemas", unsupported is None)
+
+        adapter.pre_llm_call(session_id="other", task_id="task", turn_id="turn",
+                             user_message=prompt, model="ornith-1.5-9b-q8")
+        other = adapter.llm_request(request=request, session_id="other", task_id="task",
+                                    turn_id="turn", model="ornith-1.5-9b-q8")["request"]
+        check("other model routing retains its direct handler and original messages",
+              other["tools"][:-1] == foreign and other["tools"][-1]["function"]["name"] == "list_append_target"
+              and other["messages"] == request["messages"])
+
+        result = json.loads(adapter.execute("list_append_target", {}, session_id="ink", task_id="task"))
+        check("Inkling bridge target executes the guarded request", result.get("validated") is True)
+        after = Path(path).read_bytes()
+        completed = adapter.llm_request(request=request, session_id="ink", task_id="task",
+                                        turn_id="turn", model="inkling-2-mini-q3")["request"]
+        check("completed bridge route retains native tools and signals completion",
+              completed["tools"] == foreign and "already succeeded" in completed["messages"][-1]["content"])
+        duplicate = json.loads(adapter.execute("list_append_target", {}, session_id="ink", task_id="task"))
+        check("discovery does not bypass the one-success latch",
+              "already succeeded" in duplicate.get("error", "") and Path(path).read_bytes() == after)
+
+
 def test_auto_profile_falls_back_to_measured():
     saved_profile = os.environ.get("INCISE_PROFILE")
     saved_binary = os.environ.get("INCISE_BIN")
@@ -1222,6 +1302,17 @@ def test_auto_profile_falls_back_to_measured():
               and "## Upgrade\n\n### macOS" in delete_section_text,
               json.dumps(delete_section)[:400])
 
+        inkling = ctx.hooks["pre_llm_call"](
+            session_id="inkling", task_id="inkling", turn_id="inkling",
+            user_message=prompt, model="inkling-2-mini-q3")
+        check("Inkling Hermes routing remains opt-in pending host qualification",
+              inkling is None, repr(inkling))
+        inkling_request = ctx.middleware["llm_request"](
+            request=request, session_id="inkling", task_id="inkling", turn_id="inkling")
+        check("Inkling Hermes auto retains foreign and standard tools",
+              [tool["function"]["name"] for tool in inkling_request["request"]["tools"]]
+              == ["terminal"] + base_names)
+
         unknown = ctx.hooks["pre_llm_call"](
             session_id="s", task_id="t", turn_id="unknown",
             user_message=prompt, model="some-new-model")
@@ -1358,6 +1449,8 @@ def main():
     print("plugin: safe-small profile")
     test_safe_small_profile()
     print("plugin: auto fallback profile")
+    test_inkling_identity()
+    test_inkling_discovery_transport()
     test_auto_profile_falls_back_to_measured()
 
     print()

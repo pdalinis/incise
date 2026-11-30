@@ -1375,8 +1375,8 @@ def route_for_prompt(prompt: str, cwd: str) -> Optional[RouteSpec]:
 def model_family(model: str, override: Optional[str] = None) -> str:
     if override:
         normalized = override.lower()
-        if normalized not in ("gemma", "minicpm", "ornith", "unknown"):
-            raise ValueError(f"Unknown INCISE_MODEL_FAMILY {override!r}. Use gemma, minicpm, ornith, or unknown.")
+        if normalized not in ("gemma", "minicpm", "ornith", "inkling", "unknown"):
+            raise ValueError(f"Unknown INCISE_MODEL_FAMILY {override!r}. Use gemma, minicpm, ornith, inkling, or unknown.")
         return normalized
     identity = (model or "").lower()
     if re.search(r"mini[-_ ]?cpm", identity):
@@ -1385,6 +1385,8 @@ def model_family(model: str, override: Optional[str] = None) -> str:
         return "gemma"
     if "ornith" in identity:
         return "ornith"
+    if re.search(r"\binkling[-_ ]2[-_ ]mini(?:\b|[_-])", identity):
+        return "inkling"
     return "unknown"
 
 
@@ -1535,6 +1537,11 @@ class SafeRoutedAdapter:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
         spec = route_for_prompt(str(user_message or ""), cwd) if self._enabled(model) else None
+        if (spec and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+                and spec.schema.get("parameters", {}).get("required")):
+            # Deferred registry entries have an empty argument schema. Inkling
+            # uses only host-owned routes; authored payloads keep the standard path.
+            spec = None
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), spec)
         trace_path = os.environ.get("INCISE_HERMES_TRACE")
@@ -1582,23 +1589,42 @@ class SafeRoutedAdapter:
             state = None
         foreign = [tool for tool in tools if _tool_name(tool) not in self.owned_tools]
         standard = [tool for tool in tools if _tool_name(tool) in self.standard_tools]
+        discovery = (
+            model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+            and any(_tool_name(tool) == "tool_call" for tool in foreign)
+        )
+        guidance = None
         if state and state.spec and not state.completed:
             function = {
                 "name": state.spec.schema["name"],
                 "description": state.spec.schema["description"],
                 "parameters": state.spec.schema["parameters"],
             }
-            narrowed = foreign + [{"type": "function", "function": function}]
+            if discovery:
+                narrowed = foreign
+                invocation = {"calls": [{"name": state.spec.schema["name"], "arguments": {}}]}
+                guidance = (
+                    "Incise resolved this request. Hermes exposes deferred tools through tool_call. "
+                    "Invoke tool_call once with exactly " + json.dumps(invocation, separators=(",", ":"))
+                    + ". The host supplies and guards every edit argument."
+                )
+            else:
+                narrowed = foreign + [{"type": "function", "function": function}]
             reason = f"Incise exact route: {state.spec.kind}"
         elif state and state.spec and state.completed:
             narrowed = foreign
             reason = "Incise routed mutation already completed"
+            if discovery:
+                guidance = "The requested Incise operation already succeeded. Report its result; do not invoke another edit."
         else:
             narrowed = foreign + standard
             reason = "Incise standard fallback"
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
         updated["tools"] = narrowed
+        if guidance:
+            updated["messages"] = list(request.get("messages") or []) + [{"role": "user", "content": guidance}]
+            changed = True
         self._benchmark_request_controls(updated)
         if self.request_filter is not None:
             filtered = self.request_filter(

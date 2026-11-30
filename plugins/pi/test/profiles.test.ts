@@ -34,3 +34,21 @@ test("auto enables only capabilities backed by a passing model-family evaluation
 	assert.equal(selectProfile("safe-routed", { id: "some-future-model" }).effective, "safe-routed");
 	assert.equal(selectProfile("auto", { id: "LiquidAI/LFM3-1.7B" }).effective, "standard");
 });
+
+test("Inkling identity is limited to the tested 2 Mini line and remains opt-in until qualified", () => {
+	for (const identity of [
+		{ id: "inkling-2-mini-q3" },
+		{ name: "Inkling 2 Mini" },
+		{ id: "inkling/Inkling-2-Mini-UD-Q3_K_XL.gguf" },
+		{ id: "INKLING_2_MINI_Q3" },
+	]) {
+		assert.equal(modelFamily(identity), "inkling");
+		assert.equal(selectProfile("auto", identity).effective, "standard");
+	}
+	for (const id of ["inkling-1-mini", "inkling-2", "inkling-2-minimax", "inkling-3-mini"]) {
+		assert.equal(modelFamily({ id }), "unknown");
+	}
+	assert.equal(modelFamily({ id: "local" }, "inkling"), "inkling");
+	assert.equal(selectProfile("safe-routed", { id: "inkling-2-mini-q3" }).effective, "safe-routed");
+	assert.equal(selectProfile("standard", { id: "inkling-2-mini-q3" }).effective, "standard");
+});

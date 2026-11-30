@@ -6,7 +6,7 @@ export type RequestedProfile =
 	| "minicpm-list";
 
 export type EffectiveProfile = Exclude<RequestedProfile, "auto">;
-export type ModelFamily = "gemma" | "minicpm" | "ornith" | "unknown";
+export type ModelFamily = "gemma" | "minicpm" | "ornith" | "inkling" | "unknown";
 
 export interface ModelIdentity {
 	id?: string;
@@ -39,17 +39,18 @@ export function modelFamily(
 ): ModelFamily {
 	if (override !== undefined && override !== "") {
 		const normalized = override.toLowerCase();
-		if (normalized === "gemma" || normalized === "minicpm" || normalized === "ornith" || normalized === "unknown") {
+		if (normalized === "gemma" || normalized === "minicpm" || normalized === "ornith" || normalized === "inkling" || normalized === "unknown") {
 			return normalized;
 		}
 		throw new Error(
-			`Unknown INCISE_MODEL_FAMILY ${JSON.stringify(override)}. Use gemma, minicpm, ornith, or unknown.`,
+			`Unknown INCISE_MODEL_FAMILY ${JSON.stringify(override)}. Use gemma, minicpm, ornith, inkling, or unknown.`,
 		);
 	}
 	const identity = `${model?.provider ?? ""} ${model?.id ?? ""} ${model?.name ?? ""}`.toLowerCase();
 	if (/mini[-_ ]?cpm/.test(identity)) return "minicpm";
 	if (/gemma/.test(identity)) return "gemma";
 	if (/ornith/.test(identity)) return "ornith";
+	if (/\binkling[-_ ]2[-_ ]mini(?:\b|[_-])/.test(identity)) return "inkling";
 	return "unknown";
 }
 
