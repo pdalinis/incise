@@ -1,0 +1,37 @@
+# SenseNova Loop 9B Q8 feasibility pass
+
+## Recorded setup
+
+Tested locally on 30 November 2026 on the 24 GB M4 Mac Mini, directly against `http://127.0.0.1:8081/v1` as `sensenova-loop-9b-q8`. The official Q8_0 GGUF is 9,798,648,832 bytes, SHA-256 `8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88`, matching the official Hugging Face file metadata.
+
+The existing SenseNova llama.cpp fork reports build `b12866-c5d9ad576`: 131,072-token context, one slot, Q8 KV, full GPU offload and draft-MTP enabled. The server was not restarted or reconfigured. Requests use temperature 1.0, top-p 0.95, top-k 0, min-p 0 and a 4,096-token output cap. The main pass disables thinking through the checkpoint template; a separately preregistered diagnostic enables it.
+
+The CLI is the published Incise 0.6.0 binary, SHA-256 `9d901723435a368d5176d1924a315b4d6d197a1bbfa5c0ca0e62e8d7eec3bd25`. Native host tests use Pi SDK 1.7.0 and the existing 0.6.0 plugin. Plans pin the binary, source, fixture and task bytes.
+
+## Method and limits
+
+The initial comparison uses all 42 frozen editing tasks and six table-read tasks: one structured compose_5 response per task, plus one historical patch response for each edit. Seed 0, thinking off. The arms run in blocks to reuse prompt prefixes. The structured arm receives summaries; the patch arm receives the full line-numbered document. This is a single-seed configuration diagnostic, not a controlled claim about tool schemas alone.
+
+The historical patch grader evaluates the first patch. A separate recorded all-calls audit applies every patch, checks the requested path and grades the resulting document. Both results must be reported when they differ. Structured calls are independently replayed to expose partial damage even when another call refuses. Every successful structured mutation is followed by a read-only Incise check; no findings are repaired or fed back to the model. Frozen fixtures remain unchanged.
+
+The original strict receipt probe failed because the model returned the exact complete receipt object rather than its requested bare field. That pool stopped without scored tasks. A separately committed v2 plan admitted the exact existing correct object for transport purposes, retaining the strict-format failure; it did not rerun the probe or retroactively relabel it.
+
+The three-case thinking-on screen changes only the template thinking flag on selected failing requests. It is a selected failure diagnostic, not a representative comparison. The later native Pi condition changes host, prompt, seed, turn budget and profile together; it cannot isolate a causal routing effect. No result here qualifies Hermes, automatic family selection or a multi-seed support/release claim. Earlier published model results remain unchanged.
+
+## CPU preflight
+
+The original CPU ceiling and real-CLI replay both pass all 48 tasks. Before native model inference, 49 actual Pi SDK sessions against scripted SSE responses pass the exact payload, callback and byte-grading checks: one ordinary continuation control and all 48 tasks with the existing safe-routed profile explicitly selected. These are zero-model-request checks, not model results. Forty-seven of the 48 guarded requests resolve to one bound action, with editing tools removed after success; one falls back to the standard menu.
+
+Preparatory failures and narrower CPU checks are retained separately. Scripted CPU ideals needed native object addresses and explicit subtree confirmation for the existing deletion task. The routed ordinal-read grader needed the same existing whitelist correction already used in the Hermes/Inkling audits. These corrections affect reference execution and grading only; no task bytes, model calls or product routes were changed.
+
+## Initial comparison
+
+All 90 scored requests completed without transport errors or truncation. On the comparable 42 editing tasks, compose_5 produced 22 correct results (52.4%); direct patches produced 30 (71.4%). The independent all-patches audit agrees with the historical first-patch grades on all 42 direct responses. Table reads were 3/6 correct; all three failures returned unfiltered results. This broad thinking-off configuration does not demonstrate an Incise editing benefit.
+
+Incise correctness by family: tables 5/6, lists 7/10, sections 4/15, frontmatter 6/11. Direct correctness: tables 5/6, lists 8/10, sections 10/15, frontmatter 7/11. Eleven Incise edit attempts changed the document incorrectly; nine other failed edits left it unchanged. Examples include an extra unrelated list append, renaming the root instead of the requested closed-ATX heading, replacing the Install preamble for a macOS append request, and string values where YAML Boolean or empty-string values were requested. Read-before-delete also failed this single-response edit test without changing the document.
+
+The fixed grader labels three outcomes in each editing arm destructive. This taxonomy is retained, not equated blindly with literal text deletion: for example, the direct Setext rename has a one-dash-short underline and triggers a retired-descendant-path diagnostic. Concrete body replacement and wrong-address failures remain visible in the raw calls and document audits.
+
+The zero-inference replay audit reproduces all 90 grades and all recorded final-document audits, verifies the raw request journal, and confirms the intended applied sampler in all 90 captured slot observations. Its 70 successful replay mutations were followed by read-only structural checks.
+
+API latency median/max was 25.315/71.7 seconds for the 48 Incise requests and 32.755/60.67 seconds for the 42 direct requests. Median server-reported decoding was 5.62 and 6.58 tokens/second respectively. Block order, varying prompt-cache reuse, different context exposure and CPU preflight overlap prevent causal speed claims.
