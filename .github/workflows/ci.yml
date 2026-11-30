@@ -15,7 +15,8 @@ permissions:
 jobs:
   check:
     name: Rust ${{ matrix.toolchain }} / ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    # Preserve required check names while using current macOS Intel capacity.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -63,6 +64,12 @@ jobs:
 
       - name: Build release
         run: cargo build --workspace --release
+
+      - name: Build Apple Silicon target on Intel
+        if: matrix.os == 'macos-latest' && matrix.toolchain == 'stable'
+        run: |
+          rustup target add aarch64-apple-darwin
+          cargo build --release -p incise-cli --locked --target aarch64-apple-darwin
 
   # Run the independent Python invariant and differential suites concurrently.
   bench_invariants:
@@ -181,7 +188,8 @@ jobs:
 
   pi-package-platforms:
     name: Pi package / ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    # Match the Rust jobs; hosted macOS ARM64 runners have capacity constraints.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
