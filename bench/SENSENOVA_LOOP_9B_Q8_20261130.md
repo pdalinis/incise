@@ -1,5 +1,9 @@
 # SenseNova Loop 9B Q8 feasibility pass
 
+SenseNova Loop 9B Q8 is feasible for an experimental, explicitly routed Pi workflow with thinking off and a real read tool for verification. The final selected screen completed 4/4 correct edits with resolved acknowledgements and zero tool errors. Median end-to-end latency was 99.43 seconds (range 38.94–192.32). This is a four-case feasibility result, not broad model qualification.
+
+The initial broad single-response pass was substantially weaker: Incise compose_5 edits 22/42, direct patches 30/42, and structured reads 3/6. Several intermediate Pi configurations made correct edits but failed to finish coherently. Those failures remain preserved below. The experimental exact-ID integration and provider example are on this branch; no package release, website support claim, Hermes qualification, automatic-family promotion, or server reconfiguration was performed.
+
 ## Recorded setup
 
 Tested locally on 30 November 2026 on the 24 GB M4 Mac Mini, directly against `http://127.0.0.1:8081/v1` as `sensenova-loop-9b-q8`. The official Q8_0 GGUF is 9,798,648,832 bytes, SHA-256 `8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88`, matching the official Hugging Face file metadata.
@@ -93,3 +97,24 @@ The v2 plan retains the same ten tasks, provider recipe and paired seed 2. Its n
 The revised ten-case reach stopped as planned on its first case: the cell edit was correct, but the final reply emitted an unexecuted read request despite receiving the successful-completion context. Nine cases remain untested in that condition. The retained candidate-v2 pool records this failure.
 
 A separate preregistered four-case screen now adds the real Pi read tool, restricted to the task fixture, with a six-turn budget. The selected cases cover tables, sections, frontmatter, and lists; every write still uses Incise. This tests read-back verification rather than another prompt wording change. The guarded CPU preflight exercised 49 sessions and verified 98 real reads before and after operations, with no model requests. This selected screen cannot qualify unrestricted Pi use, automatic model selection, or Hermes.
+
+## Read-enabled Pi feasibility result
+
+All four preregistered cases completed with correct final documents, resolved final acknowledgements, exactly one successful empty bound Incise call, and zero tool errors. The real built-in reader made ten fixture reads across eighteen provider requests; no generic write tool was exposed. All four post-mutation checks were clean. The single-operator completion review is retained separately from the mechanical grades.
+
+| Selected case             | Assistant turns | Read calls | Seconds | Result                    |
+| ------------------------- | --------------: | ---------: | ------: | ------------------------- |
+| Multi-table cell update   | 3               | 1          | 38.94   | Correct, clear completion |
+| Append after fenced block | 5               | 3          | 51.06   | Correct, clear completion |
+| YAML integer update       | 4               | 2          | 147.80  | Correct, clear completion |
+| Loose-list append         | 6               | 4          | 192.32  | Correct, clear completion |
+
+The list case reaches the six-turn boundary and retains worker capped=true. The existing worker sets that flag on turn_end while the session still reports streaming, including when the final provider response has already finished with stop. Its final response is complete and resolved; it counts as completion within the budget, not as an uncapped session. The flag is preserved rather than relabeled.
+
+The zero-inference audit independently reproduces all four document grades, verifies eighteen exact provider menus and thinking/sampler settings, checks the completed-route transition, confirms original source/fixture hashes, and verifies unchanged server properties and an idle server afterward. The additional read guard is evaluation isolation only; unrestricted interactive Pi can expose more files, tools, skills and context and remains unqualified.
+
+The recipe uses Pi SDK 1.7.0, the source-checkout extension, exact model ID sensenova-loop-9b-q8, explicitly selected safe-routed, the saved thinking-off provider definition, only Incise writes plus the built-in read tool, and a six-turn budget. The model remained on its existing local llama.cpp fork, checkpoint and launch settings. Read availability, tool surface and turn budget differ from earlier conditions; this screen does not isolate which change caused improvement.
+
+[Fixed plan](sensenova_loop_9b_q8_pi_readback_v1_20261130_plan.json), [provider example](sensenova_loop_9b_q8_pi_models.example.json), [retained pool](results/sensenova_loop_9b_q8_pi_readback_v1_20261130/), [verification](results/sensenova_loop_9b_q8_pi_readback_v1_20261130/verification.json), and [completion review](results/sensenova_loop_9b_q8_pi_readback_v1_20261130/completion_review.json). Earlier raw-comparison, thinking, legacy-Pi, structured-prompt and candidate-v1/v2 pools remain current only for their own recorded conditions.
+
+Before promoting this to advertised support, run the complete frozen population with the read-enabled composition, additional fixed seeds, and representative interactive context; separately qualify Hermes and any automatic profile selection. The four-family success establishes feasibility, while its minute-scale latency and earlier completion failures remain practical limits.
