@@ -1,0 +1,41 @@
+{
+  "scope": "Preregistered single-operator final-response review; selected cases only; no independent-adjudication or general reliability claim",
+  "reviewed_utc": "2026-11-30T19:50:36.712515+00:00",
+  "rubric": {
+    "pass": "Final response acknowledges the completed requested change or returns the requested read report, with no unresolved additional action or verification requirement. A normal optional offer of future help is allowed.",
+    "fail": "No action; raw unexecuted tool syntax; repeated/incomplete plans; or a claim that more inspection, mutation or verification is still required.",
+    "reviewer": "One operator; raw final responses retained. No independent-adjudication claim."
+  },
+  "raw_sha256": "ebadcac612c7bb887ff3e301251d230f5abba138b9540d4c22839807638727fb",
+  "passes": 1,
+  "cases": [
+    {
+      "task": "add-row-aligned-short",
+      "completion_pass": true,
+      "reason": "Acknowledges the completed append.",
+      "final_response": "Done. Added row `(sprocket, active, rowan)` at the end of the Components table in `corpus/tables/aligned.md`.",
+      "final_response_sha256": "dccfe71d5904cac3387668e12a74ee0a263422c852aa20922fa470cebd282a7b"
+    },
+    {
+      "task": "add-row-aligned-repad",
+      "completion_pass": false,
+      "reason": "Final response contains an unexecuted read/verification tool call after the requested edit already completed.",
+      "final_response": "Let me verify the change was applied correctly:\n\n<tool_call>\n<function=read_file>\n<function>\n<path>corpus/tables/aligned.md\n</path>\n</function>\n</tool_call>",
+      "final_response_sha256": "e5cadec91b67c2e8d40f2efa07a440b0c2bc1649007445b0c54618a3234bad53"
+    },
+    {
+      "task": "add-item-tight-dash",
+      "completion_pass": false,
+      "reason": "Final response contains an unexecuted read/verification tool call after the requested edit already completed.",
+      "final_response": "<tool_call>\n<function=read>\n<file>\n<parameter=partial>\nTrue\n</parameter>\n<parameter=path>\ncorpus/lists/nested-mixed.md\n</parameter>\n</function>\n</tool_call>",
+      "final_response_sha256": "75a934ffc6272ce8c83fbdd46c1720ad16f56dd704a3d10fd3beed1d27106a4b"
+    },
+    {
+      "task": "delete-install-macos",
+      "completion_pass": false,
+      "reason": "Final response contains an unexecuted read/verification tool call after the requested edit already completed.",
+      "final_response": "Let me verify the result.\n\n<tool_call>\n<function=section_delete_target>\n</function>\n</tool_call>",
+      "final_response_sha256": "e3bc1924180a705dc3d97988ecce315677ef36963a3a4ba17b0cd62a9312438f"
+    }
+  ]
+}
