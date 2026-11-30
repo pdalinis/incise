@@ -53,3 +53,29 @@ Those counts overstate user-visible completion quality. Eight of the 25 mechanic
 This run was stopped early for this newly observed UX-futility condition. That stop was not in the original preregistered rule and is explicitly a deviation. The observer caught a completed-trial boundary after append-after-fence, verified that the server was idle, retained every completed session and checker trace, and terminated only the benchmark client. The operator-generated partial summary identifies its producer and links the interruption record. No remaining task outcomes are inferred, and the full-population candidate gate is unevaluated.
 
 The posthoc audit replays all 27 completed sessions (one control plus 26 guarded), verifies all 53 captured provider requests and the tool-removal latch, and separately lists final tool markup. Guarded end-to-end latency median/max is 72.685/140.65 seconds. Generic filesystem tools, external skills and user context are absent in this controlled SDK setup; it is not a test of unrestricted interactive Pi or Hermes. Earlier published support claims remain unchanged.
+
+## Structured Pi prompt diagnostic
+
+A private copy of the existing extension selected its already implemented structured Pi prompt API for the true SenseNova identity. Only the useStructuredPrompt callback changed; schemas, route parsing, CLI and family identity stayed intact. The copied package manifest/skills were required for faithful loading; the zero-model-request setup failure from omitting that manifest is retained separately.
+
+Four previously problematic cases were selected before generation: the no-call table addition, verification-only table addition, list append with a phantom read, and repetitive post-deletion planning. Both fixed conditions completed all four cases. Thinking off produced 4/4 correct documents and 4/4 clear, naturally stopped completion replies. Thinking on also produced 4/4 correct documents, but only 1/4 clean completion replies; three final replies contain unexecuted read-tool XML. A single operator applied the saved preregistered completion rubric; this is not independent adjudication.
+
+The independent postprocessing reproduces all eight document grades and verifies all 16 captured requests: true model ID, seed 1, exact sampler/template flags, prompt tool lists matching API menus, one successful empty bound call, and empty menus after success. The preregistered rule selects thinking off. Its latency median is 73.96 seconds over these four cases; thinking on is 52.095 seconds. The latter is faster in this selected screen while having worse completion quality; varying cache state and the small sample prohibit general speed conclusions.
+
+This establishes a promising configuration for selected cases, not general model support or a representative accuracy estimate. It does not replace the initial 42-edit comparison or turn the partial legacy native pool into a complete one.
+
+## Experimental source integration
+
+The source checkout now selects the structured prompt API for the exact sensenova-loop-9b-q8 ID when safe-routed is explicitly requested. Other identities retain their existing path; the identity remains unknown to automatic profile selection. No fake Inkling/Gemma override, server restart or decoding-default change is used. The Pi README labels this source-checkout experiment separately from measured model support.
+
+The saved models.json provider example is parsed by the actual Pi ModelRuntime. It points directly at port 8081 and deliberately pins thinking off through samplingParams, including chat_template_kwargs.enable_thinking=false, the recorded sampler, 131072-token context, 4096-token output cap and fresh seed 2. User configuration files are not modified.
+
+The implementation passes all 66 Pi tests and TypeScript checking. Five new full-extension cases cover exact-ID structured framing, conservative auto behavior, another quantization, an unrelated model and existing Inkling behavior. The actual extension also passes 49 scripted SDK sessions across all frozen tasks plus an auto control, with 98 verified provider menus and tool sections and zero model requests. The follow-up live plan selects ten different tasks across all five families, including previously untested native frontmatter and read boundaries. It requires clear final replies as well as correct documents/read reports and has explicit early stopping for recurrence of tool markup.
+
+These are controlled Incise-only SDK sessions. The general coding harness retains foreign tools in normal use, so this experiment does not establish safety or accuracy for unrestricted interactive Pi. Full-population, multi-seed and Hermes qualification remain separate work.
+
+## First source-checkout reach sample, stopped as planned
+
+The seed-2 actual-plugin run stops on its third of ten planned cases under the declared unexecuted-tool-markup rule. The multi-table cell update and loose-list append are correct with clear acknowledgements. The fenced-section append also produces the correct file, but its final response prints a second section_append_target call as text after the binding has already succeeded and been removed. All three document grades reproduce, and source/input hashes match. Seven tasks remain untested in this pool. The 10/10 recommendation gate fails; this is not a full-population result.
+
+The four-case prompt diagnostic therefore did not establish robust completion. The structured tool list fixes one mismatch, but the owned incise_route section still describes an active action after success. The next hypothesis is to transition only the SenseNova-owned route context to a completed state after a genuine successful result, preserving operator context, the tool latch and all other model paths. That is a new measured prompt change; the prior failure remains part of the evidence.
