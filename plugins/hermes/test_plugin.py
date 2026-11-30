@@ -1336,16 +1336,20 @@ def test_auto_profile_falls_back_to_measured():
               and "## Upgrade\n\n### macOS" in delete_section_text,
               json.dumps(delete_section)[:400])
 
+        inkling_path = scratch("corpus/lists/nested-mixed.md")
+        inkling_prompt = (f'Lists in `{inkling_path}`:\n\n'
+                          'Under "Asterisk markers, four-space indent", add "beta-three" '
+                          'immediately after "beta-two".')
         inkling = ctx.hooks["pre_llm_call"](
             session_id="inkling", task_id="inkling", turn_id="inkling",
-            user_message=prompt, model="inkling-2-mini-q3")
-        check("Inkling Hermes routing remains opt-in pending host qualification",
-              inkling is None, repr(inkling))
+            user_message=inkling_prompt, model="inkling-2-mini-q3")
+        check("Inkling Hermes auto selects its guarded route",
+              inkling is not None and "list_append_target" in inkling.get("context", ""), repr(inkling))
         inkling_request = ctx.middleware["llm_request"](
             request=request, session_id="inkling", task_id="inkling", turn_id="inkling")
-        check("Inkling Hermes auto retains foreign and standard tools",
+        check("Inkling Hermes auto retains foreign tools and selects its route",
               [tool["function"]["name"] for tool in inkling_request["request"]["tools"]]
-              == ["terminal"] + base_names)
+              == ["terminal", "list_append_target"])
 
         unknown = ctx.hooks["pre_llm_call"](
             session_id="s", task_id="t", turn_id="unknown",

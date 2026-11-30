@@ -1515,7 +1515,7 @@ class SafeRoutedAdapter:
         if self.requested_profile != "auto":
             return False
         return model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in (
-            "gemma", "minicpm", "ornith",
+            "gemma", "minicpm", "ornith", "inkling",
         )
 
     @staticmethod

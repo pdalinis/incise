@@ -75,7 +75,7 @@ export function selectProfile(
 			reason: `explicit INCISE_PROFILE=${requested}`,
 		};
 	}
-	if (family === "gemma" || family === "minicpm" || family === "ornith") {
+	if (family === "gemma" || family === "minicpm" || family === "ornith" || family === "inkling") {
 		return {
 			requested,
 			effective: "safe-routed",
@@ -85,7 +85,9 @@ export function selectProfile(
 				? "auto selected the measured Gemma routing capabilities"
 				: family === "minicpm"
 					? "auto selected the measured MiniCPM routing capabilities"
-					: "auto selected the measured Ornith routing capabilities",
+					: family === "ornith"
+						? "auto selected the measured Ornith routing capabilities"
+						: "auto selected the measured Inkling 2 Mini routing capabilities",
 		};
 	}
 	return {

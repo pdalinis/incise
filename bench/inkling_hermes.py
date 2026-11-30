@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import threading
 import urllib.request
+import uuid
 
 import hermes_full as host
 import pi_composition as pi
@@ -22,6 +23,7 @@ SANDBOX = Path(f"/private/tmp/{NAME}_sandbox")
 CAPTURE = []
 FALLBACK_CALL = None
 DISCOVERY_TOOLS = {"tool_search", "tool_describe", "tool_call"}
+CPU_PREFIX = Path(f"{BASE}_forced")
 
 
 def discovery_audit(row, expected, condition):
@@ -59,9 +61,10 @@ def discovery_audit(row, expected, condition):
 ORIGINAL_AUDIT = host.framing_errors
 
 
-def configure(plan, endpoint):
-    host.ensure_marked_dir(HOME, host.HOME_MARKER)
-    plugins = HOME / "plugins"
+def configure(plan, endpoint, *, home=HOME, sandbox=SANDBOX):
+    host.ensure_marked_dir(home, host.HOME_MARKER)
+    os.chmod(home, 0o700)
+    plugins = home / "plugins"
     plugins.mkdir(exist_ok=True)
     link = plugins / "incise"
     target = ROOT / "plugins/hermes"
@@ -82,13 +85,13 @@ def configure(plan, endpoint):
         "auxiliary": {"title_generation": {"enabled": False}},
         "auth": {"adopt_external_logins": False},
     }
-    (HOME / "config.yaml").write_text(json.dumps(config, indent=2) + "\n")
-    launcher = HOME / "hermes-benchmark"
+    (home / "config.yaml").write_text(json.dumps(config, indent=2) + "\n")
+    launcher = home / "hermes-benchmark"
     launcher.write_text(f"#!{plan['hermes_python']}\nfrom hermes_cli.main import main\nmain()\n")
     launcher.chmod(0o700)
     return argparse.Namespace(
         condition=PROFILE, binary=plan["binary"], hermes=str(launcher),
-        hermes_home=str(HOME), sandbox=str(SANDBOX),
+        hermes_home=str(home), sandbox=str(sandbox),
         model_alias="inkling-2-mini-q3", backend_model="inkling-2-mini-q3",
         provider="inkling-local", max_tokens=2048, gemma_max_tokens=2048,
         minicpm_max_tokens=2048, run_budget=540, timeout=600)
@@ -113,7 +116,7 @@ class MockProvider(BaseHTTPRequestHandler):
         global FALLBACK_CALL
         payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         CAPTURE.append(payload)
-        append(Path(f"{BASE}_mock_provider.jsonl"), payload)
+        append(Path(f"{CPU_PREFIX}_mock_provider.jsonl"), payload)
         tools = [tool for tool in payload.get("tools") or []
                  if tool["function"]["name"] not in DISCOVERY_TOOLS]
         bridge_args = None
@@ -170,7 +173,7 @@ def append(path, row):
 
 
 def main():
-    global FALLBACK_CALL
+    global FALLBACK_CALL, CPU_PREFIX
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["probe", "probe-auto", "held"])
     args = parser.parse_args()
@@ -188,19 +191,23 @@ def main():
     host.request_environment = environment
     expected = host.route_expectations(Path(plan["route_parity"]))
     if args.stage in ("probe", "probe-auto"):
+        CPU_PREFIX = Path(f"{BASE}_{'auto' if args.stage == 'probe-auto' else 'forced'}")
         server = ThreadingHTTPServer(("127.0.0.1", 0), MockProvider)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
-        runtime = configure(plan, f"http://127.0.0.1:{server.server_port}/v1")
+        run_id = uuid.uuid4().hex
+        cpu_home = Path(f"/private/tmp/{NAME}_cpu_home_{run_id}")
+        cpu_files = Path(f"/private/tmp/{NAME}_cpu_files_{run_id}")
+        runtime = configure(plan, f"http://127.0.0.1:{server.server_port}/v1", home=cpu_home, sandbox=cpu_files)
         results = []
         try:
             for task in pi.load_tasks():
-                if task["id"] not in ("add-row-aligned-repad", "insert-release-at-top", "get-whole-table"):
+                if task["id"] not in ("add-row-aligned-repad", "check-task-nested", "insert-release-at-top", "get-whole-table"):
                     continue
                 FALLBACK_CALL = pi.ideal_calls(task)[0] if task["id"] == "get-whole-table" else None
                 row, graded = host.run_one(runtime, task, 3, 0, expected[task["id"]])
                 results.append({"row": row, "grade": graded})
-                append(Path(f"{BASE}_preflight_attempts.jsonl"), {"row": row, "grade": graded,
+                append(Path(f"{CPU_PREFIX}_attempts.jsonl"), {"row": row, "grade": graded,
                        "provider_payloads": list(CAPTURE)})
                 assert graded["outcome"] == "correct", graded
                 assert not row["framing_errors"], row["framing_errors"]
@@ -211,11 +218,11 @@ def main():
             suffix = "preflight_auto" if args.stage == "probe-auto" else "preflight_v2"
             pi.write_new_json(Path(f"{BASE}_{suffix}.json"), {
                 "kind": "scripted actual-CLI qualification; no model inference",
+                "cpu_home": str(cpu_home), "cpu_files": str(cpu_files),
                 "results": results, "provider_payloads": CAPTURE})
         finally:
             server.shutdown()
             server.server_close()
-        configure(plan, plan["endpoint"])
         print("Hermes actual-CLI CPU qualification passed.")
         return
     assert Path(f"{BASE}_preflight_auto.json").exists(), "actual auto CPU host qualification required"
