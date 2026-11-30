@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Incise — Semantic Markdown Editing for AI Agents</title>
-  <meta name="description" content="Incise gives AI agents safe, semantic Markdown editing and deterministic structural checks. MiniCPM, Ornith, and Gemma reached 480/480 through measured Pi or Hermes profiles.">
+  <title>Incise 0.6 — Markdown Tools for Inkling, Pi and Hermes</title>
+  <meta name="description" content="Put Inkling 2 Mini to work on Markdown with Incise 0.6. Guarded tools for Pi and Hermes, byte-preserving edits, and published qualification results.">
   <link rel="canonical" href="https://pdalinis.github.io/incise/">
   <link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/incise/assets/styles.css">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Incise — Semantic Markdown Editing for AI Agents">
-  <meta property="og:description" content="Safe, byte-preserving Markdown editing and deterministic structural checks for agents. MiniCPM, Ornith, and Gemma reached 480/480 through measured Incise profiles.">
+  <meta property="og:title" content="Put Inkling to work on your Markdown — Incise 0.6">
+  <meta property="og:description" content="Inkling 2 Mini support for Pi and Hermes. Precise Markdown operations, guarded calls, and qualification evidence you can inspect.">
   <meta property="og:url" content="https://pdalinis.github.io/incise/">
   <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png">
   <meta property="og:image:width" content="1774">
@@ -28,7 +28,7 @@
     "description": "Semantic, byte-preserving Markdown editing for AI agents and automation.",
     "url": "https://pdalinis.github.io/incise/",
     "downloadUrl": "https://github.com/pdalinis/incise/releases",
-    "softwareVersion": "0.5.0",
+    "softwareVersion": "0.6.0",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS",
     "license": "https://opensource.org/license/mit",
@@ -41,18 +41,18 @@
   <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">480/480 correct · zero harmful outcomes</div>
-      <h1>Give local models a safer way to edit Markdown.</h1>
-      <p class="lede">Incise turns model intent into deterministic, structure-aware edits. MiniCPM5 2B, Ornith, and Gemma each reached <strong>480/480 correct</strong> through Hermes; MiniCPM and Ornith also reached 480/480 through Pi.</p>
-      <div class="actions"><a class="button" href="/incise/docs/">Install Incise</a><a class="button secondary" href="/incise/benchmarks/">See the evidence</a></div>
+      <div class="eyebrow">New in 0.6 · Inkling 2 Mini on Pi and Hermes</div>
+      <h1>Put Inkling to work on your Markdown.</h1>
+      <p class="lede">Give your local model precise tools for tables, task lists, sections and YAML frontmatter. Inkling chooses the change. Incise resolves the target and edits the document without reconstructing the surrounding text.</p>
+      <div class="actions"><a class="button" href="/incise/docs/#inkling">Get started with Inkling</a><a class="button secondary" href="/incise/benchmarks/#inkling">Inspect the results</a></div>
     </section>
 
-    <section class="grid metrics" aria-label="Latest Hermes benchmark results">
-      <article class="card"><div class="metric">100%</div><h3>Overall correctness</h3><p>480 correct results across 480 full-composition trials.</p></article>
-      <article class="card"><div class="metric">0</div><h3>Harmful outcomes</h3><p>No wrong, destructive, or collateral edits in the current measured profile.</p></article>
-      <article class="card"><div class="metric">360/360</div><h3>Routed tasks correct</h3><p>Every request handled by the guarded, action-specific routing path succeeded.</p></article>
+    <section class="grid metrics" aria-label="Recorded Inkling qualification">
+      <article class="card"><div class="metric">48/48</div><h3>Pi tasks passed</h3><p>A recorded Q3 run covering edits and table reads at 32K context.</p></article>
+      <article class="card"><div class="metric">48/48</div><h3>Hermes tasks covered</h3><p>42 unchanged passing edits plus six new passing reads after a targeted repair.</p></article>
+      <article class="card"><div class="metric">0</div><h3>Incorrect file changes</h3><p>No incorrectly changed documents in the recorded Inkling qualifications.</p></article>
     </section>
-    <p class="fineprint">Preregistered Hermes Agent 0.21.3 evaluations on Ornith 1.5 9B Q8 and Gemma 4 26B. Each used the frozen 48-task population over ten seeds. Results are scoped to the recorded models, runtime, host, prompts, settings, and profile.</p>
+    <p class="fineprint">Inkling 2 Mini UD-Q3_K_XL, local llama.cpp, recorded Pi/Hermes versions and settings. Pi includes one documented grader correction. Hermes reuses the unchanged edit evidence and adds a successful read repeat; it is not a fresh independent 48-task holdout. These are smaller qualifications than the older 480-trial studies. <a href="/incise/benchmarks/#inkling">Read the scope, failures and audits.</a></p>
 
     <section>
       <h2>Intent in. Exact edit out.</h2>
@@ -74,7 +74,7 @@
       <h2>Check structural hazards before you finish</h2>
       <pre><code>incise check vault/Projects.md --json</code></pre>
       <p>Incise reports Markdown conditions that affect semantic addressing or byte-preserving edits, including ragged tables, duplicate columns, mixed table formatting, and duplicate frontmatter paths. Findings distinguish safe automatic repairs from changes that need explicit intent or manual judgment. Checking never writes.</p>
-      <p class="muted">Pi and Hermes 0.5.0 also package an explicit-only <code>incise-check</code> skill backed by a native <code>md_check</code> tool. It stays out of ordinary model context and exposes only the semantic repair operation named by the report.</p>
+      <p class="muted">Pi and Hermes also package an explicit-only <code>incise-check</code> skill backed by a native <code>md_check</code> tool. It stays out of ordinary model context and exposes only the semantic repair operation named by the report.</p>
       <div class="actions"><a class="button secondary" href="/incise/docs/#structural-checks">Use structural checks</a></div>
     </section>
 
@@ -90,6 +90,9 @@
     <section>
       <h2>One install. The right profile for the model.</h2>
       <div class="grid">
+        <article class="card"><h3>Inkling 2 Mini + Pi</h3><pre><code>pi install npm:pi-incise@0.6.0
+INCISE_PROFILE=auto pi --thinking off</code></pre><p>Select your Inkling model first. Use a 2,048-token completion cap and follow the <a href="/incise/docs/#inkling">recorded settings</a>.</p></article>
+        <article class="card"><h3>Inkling 2 Mini + Hermes</h3><pre><code>INCISE_PROFILE=auto hermes chat --reasoning none</code></pre><p>Install the matching plugin first. The tested M4 setup used a 64K server context and prompt microbatch 128 with Q8 cache.</p></article>
         <article class="card"><h3>Ornith + Pi</h3><pre><code>pi install npm:pi-incise
 INCISE_PROFILE=auto pi --thinking off</code></pre><p>Configure <code>maxTokens: 2048</code> and <code>parallel_tool_calls: false</code>. Auto-detection enables the 480/480 measured profile.</p></article>
         <article class="card"><h3>Gemma + Pi</h3><pre><code>pi install npm:pi-incise
@@ -103,7 +106,8 @@ INCISE_PROFILE=auto hermes chat</code></pre><p>Measured automatic routing reache
     </section>
 
     <section>
-      <h2>Measured, not merely claimed</h2>
+      <h2>Evidence for the model you use</h2>
+      <p>Inkling 2 Mini now has separate Pi and Hermes qualifications, complete with raw calls, retained failures and saved-output audits. Median Hermes CLI task time across all 50 live attempts was about 77 seconds on the recorded 24 GB M4 Mac mini.</p>
       <p>Pi <code>auto</code> achieved 480/480 on MiniCPM5 2B and Ornith, with perfect tables, lists, sections, frontmatter, and table reads. MiniCPM passed 470/470 exact routed-call audits plus 10/10 standard fallbacks, with zero harmful outcomes, framing errors, reasoning leaks, or multiple mutations.</p>
       <p>Hermes <code>auto</code> achieved 480/480 on MiniCPM, Ornith, and Gemma. MiniCPM used 470 exact routed trials and 10 standard fallbacks, retained 51/51 on each existing routed model, and passed a final 48/48 auto smoke.</p>
       <div class="actions"><a class="button secondary" href="/incise/benchmarks/">Read the benchmark summary</a></div>

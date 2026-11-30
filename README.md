@@ -18,6 +18,14 @@ Result:        One targeted edit; unrelated bytes stay unchanged.
 
 [Documentation](https://pdalinis.github.io/incise/) · [Install](#quick-start) · [Benchmarks](#measured-with-small-models) · [Releases](https://github.com/pdalinis/incise/releases)
 
+## New in 0.6: put Inkling to work on Markdown
+
+Inkling 2 Mini now has measured automatic profiles in both Pi and Hermes. Let your local model request a change; Incise resolves the exact table, list, section, or frontmatter target and performs the edit without reconstructing the surrounding document.
+
+The recorded Q3 qualification covered all 48 tasks correctly in each host, with no incorrectly changed documents. Pi completed a 48-task seed-2 run at 32K context after one documented grader correction. Hermes combines 42 unchanged passing edits with six new passing reads after a targeted whole-table repair; an extra read repeat passed too. These are smaller qualifications than the older ten-seed, 480-trial studies.
+
+Start with `INCISE_PROFILE=auto pi --thinking off` or `INCISE_PROFILE=auto hermes chat --reasoning none` after selecting your Inkling model and installing the matching integration. The measured M4 Mac mini Hermes setup used 64K context, prompt microbatch 128, Q8 K/V cache and a 2,048-token completion cap. Median Hermes CLI task time across all 50 live attempts was about 77 seconds. See the [Inkling setup guide](plugins/hermes/README.md#inkling-2-mini-qualification), [Pi settings](plugins/pi/README.md#recommended-model-setups), and [qualification audit](bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_audit.json) for exact settings, retained failures and scope.
+
 ## Why Incise?
 
 Language models are often good at identifying the change a document needs and much less reliable at reproducing the surrounding Markdown exactly. A one-cell update can require pipe escaping, alignment arithmetic, line-ending preservation, and a byte-perfect rewrite of unrelated content.
@@ -130,13 +138,13 @@ Incise includes a Hermes adapter under [`plugins/hermes/`](plugins/hermes/).
 
 Install the version-matched plugin bundle, enable its `incise` toolset, and run `hermes plugins doctor --ci incise`. Doctor prints the exact binary it validated. See the [Hermes integration guide](plugins/hermes/README.md) for complete installation and safety details.
 
-For measured Gemma, MiniCPM, or Ornith models, start Hermes with the automatic profile:
+For measured Gemma, MiniCPM, Ornith, or Inkling 2 Mini models, start Hermes with the automatic profile:
 
 ```bash
 INCISE_PROFILE=auto hermes chat
 ```
 
-`auto` detects model names containing `gemma`, `minicpm`, or `ornith`. If the provider exposes a generic alias, identify the backend explicitly with `INCISE_MODEL_FAMILY=gemma|minicpm|ornith`. The measured MiniCPM condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls. The measured Ornith condition used thinking off, a 2,048-token cap, and disabled parallel calls. Hermes does not silently change provider sampling settings. Unknown models retain the standard eight-tool surface.
+`auto` detects Gemma, MiniCPM, Ornith, and Inkling 2 Mini identities. If the provider exposes a generic alias, identify the backend explicitly with `INCISE_MODEL_FAMILY=gemma|minicpm|ornith|inkling`. The measured MiniCPM condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls. Ornith and Inkling used a 2,048-token cap and disabled parallel calls. Inkling preserves Hermes's native discovery bridge; the tested host required a 64K server context. See the [Inkling setup](plugins/hermes/README.md#inkling-2-mini-qualification). Hermes does not silently change provider sampling settings. Unknown models retain the standard interface.
 
 Under `auto`, exact supported requests receive one small action-specific tool after host-side structure inspection; unsupported or ambiguous requests retain the standard Incise tools. The adapter preserves Hermes file-safety checks, content hashes, same-file serialization, compound rollback, and a one-successful-mutation latch.
 
@@ -174,7 +182,7 @@ INCISE_PROFILE=auto pi --thinking off
 
 The measured MiniCPM run used the official Q8_0 checkpoint through llama.cpp, a 65,536-token context, `maxTokens: 8192`, temperature 0.7, and top-p 0.95. If the endpoint exposes a generic model ID, add `INCISE_MODEL_FAMILY=minicpm`.
 
-`auto` enables guarded `safe-routed` behavior for measured Gemma, MiniCPM, and Ornith identities. Requests that can be resolved exactly receive one small action-specific tool; unsupported or ambiguous requests retain the standard Incise tools. Unknown models keep the model-agnostic standard interface. Run `/incise-doctor` to see the detected model, effective profile, binary, schemas, registered tools, and last route.
+`auto` enables guarded `safe-routed` behavior for measured Gemma, MiniCPM, Ornith, and Inkling 2 Mini identities. Requests that can be resolved exactly receive one small action-specific tool; unsupported or ambiguous requests retain the standard Incise tools. Inkling's measured Q3 run used Pi SDK 1.0.4, 32K context, and a 2,048-token completion cap; see the [Pi setup guide](plugins/pi/README.md#recommended-model-setups). Unknown models keep the model-agnostic standard interface. Run `/incise-doctor` to see the detected model, effective profile, binary, schemas, registered tools, and last route.
 
 The package includes native binaries for macOS arm64/x64 and glibc Linux arm64/x64. Windows and musl Linux are not currently supported. See [the Pi integration guide](plugins/pi/README.md) for profile behavior, model overrides, inference settings, and exact evaluation scope.
 
