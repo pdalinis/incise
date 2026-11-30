@@ -39,14 +39,14 @@ INCISE_PROFILE=auto pi --thinking off</code></pre><p>After startup, run <code>/i
         <article class="card"><h3>Hermes Agent</h3><p><a href="/incise/docs/#hermes">Install the 0.6.0 CLI and matching Hermes plugin</a>, enable its toolset, then start the host:</p><pre><code>INCISE_PROFILE=auto hermes chat --reasoning none</code></pre><p>Verify installation with <code>hermes plugins doctor --ci incise</code>.</p></article>
       </div>
       <p>If your provider exposes a generic model alias, add <code>INCISE_MODEL_FAMILY=ornith</code> to the launch environment. <code>INCISE_PROFILE=standard</code> selects the model-agnostic interface explicitly.</p>
-      <h3>Recorded settings</h3><ul class="steps"><li>Use a 2,048-token output cap and thinking off.</li><li>Set Pi <code>samplingParams.parallel_tool_calls: false</code>; disable parallel calls in Hermes too.</li><li>The measured profile routes exact supported requests and keeps the standard surface for unsupported or ambiguous requests.</li><li>Consult the linked manifests for the complete recorded runtime and checkpoint configuration.</li></ul>
+      <h3>Recorded settings</h3><ul class="steps"><li>Use a 2,048-token output cap and thinking off.</li><li>Set Pi <code>samplingParams.parallel_tool_calls: false</code>; disable parallel calls in Hermes too.</li><li>The measured profile routes exact supported requests and keeps the standard surface for unsupported or ambiguous requests.</li><li>The linked study plan and analyses retain the recorded runtime and checkpoint scope.</li></ul>
       
     </section>
 
     <section id="evidence" aria-labelledby="evidence-heading">
       <h2 id="evidence-heading">Read the evidence</h2>
       <p>These records are pinned to the 0.6.0 release. The named checkpoints, quantizations, host versions, task sets and inference settings define the scope; they do not establish results for every model variant or future version.</p>
-      <ul class="steps"><li><a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/results/ornith_final_v2_safe_routed_20260923_analysis.json">Pi final analysis</a></li><li><a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/results/ornith_hermes_safe_routed_analysis_20260924.json">Hermes paired analysis</a></li><li><a href="/incise/benchmarks/">All model results and benchmark methodology</a></li></ul>
+      <ul class="steps"><li><a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/results/ornith_final_v2_safe_routed_20260923_analysis.json">Pi final analysis</a></li><li><a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/results/ornith_hermes_safe_routed_analysis_20260924.json">Hermes paired analysis</a></li><li><a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/HERMES_SAFE_ROUTED_PLAN.md">Hermes study plan and configuration</a></li><li><a href="/incise/benchmarks/">All model results and benchmark methodology</a></li></ul>
     </section>
     <section aria-labelledby="explore-heading"><h2 id="explore-heading">Explore another model</h2><div class="actions"><a class="button secondary" href="/incise/models/inkling-2-mini/">Inkling 2 Mini</a><a class="button secondary" href="/incise/models/minicpm5-2b/">MiniCPM5 2B</a><a class="button secondary" href="/incise/models/gemma-4-26b/">Gemma 4 26B</a></div></section>
   </main>
