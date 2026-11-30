@@ -1343,13 +1343,13 @@ def test_auto_profile_falls_back_to_measured():
         inkling = ctx.hooks["pre_llm_call"](
             session_id="inkling", task_id="inkling", turn_id="inkling",
             user_message=inkling_prompt, model="inkling-2-mini-q3")
-        check("Inkling Hermes auto selects its guarded route",
-              inkling is not None and "list_append_target" in inkling.get("context", ""), repr(inkling))
+        check("unqualified Inkling Hermes auto stays on standard",
+              inkling is None, repr(inkling))
         inkling_request = ctx.middleware["llm_request"](
             request=request, session_id="inkling", task_id="inkling", turn_id="inkling")
-        check("Inkling Hermes auto retains foreign tools and selects its route",
+        check("unqualified Inkling Hermes auto retains foreign tools and standard surface",
               [tool["function"]["name"] for tool in inkling_request["request"]["tools"]]
-              == ["terminal", "list_append_target"])
+              == ["terminal"] + base_names)
 
         unknown = ctx.hooks["pre_llm_call"](
             session_id="s", task_id="t", turn_id="unknown",

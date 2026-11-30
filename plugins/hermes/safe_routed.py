@@ -1514,8 +1514,10 @@ class SafeRoutedAdapter:
             return True
         if self.requested_profile != "auto":
             return False
+        # Inkling's live qualification is pending: this installed host rejects
+        # its current 32768-token server window before making a model request.
         return model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in (
-            "gemma", "minicpm", "ornith", "inkling",
+            "gemma", "minicpm", "ornith",
         )
 
     @staticmethod

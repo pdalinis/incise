@@ -131,6 +131,12 @@ MiniCPM used 470 routed trials and 10 standard fallbacks over seeds 0–9. Befor
 
 The earlier Ornith and Gemma runs each used 360 routed and 120 fallback trials over seeds 40–49. Ornith improved from a paired standard control of 460/480 to 480/480, with 20 treatment-only wins and no control-only wins (exact McNemar `p = 1.907×10⁻⁶`). Results remain scoped to the recorded models, runtime, tasks, seeds, and settings.
 
+## Inkling 2 Mini qualification
+
+Inkling 2 Mini identities and `INCISE_MODEL_FAMILY=inkling` are recognized, but Inkling `auto` keeps the standard interface until Hermes has passed its own live qualification. Pi’s 48-task result does not qualify this host. Explicit `INCISE_PROFILE=safe-routed` includes an experimental Inkling adapter that preserves the native `tool_search`, `tool_describe`, and `tool_call` discovery surface, dispatches host-owned no-argument routes through `tool_call`, and includes the existing hash-bound checkbox inspection. Four scripted actual-CLI checks passed; these establish dispatch behavior, not model success rates.
+
+The installed Hermes build rejects local model servers below 64,000 context tokens before inference. This Mac’s Inkling server currently exposes 32,768, so seven saved startup attempts made zero model requests. Changing Incise profiles does not remove that host requirement. Qualification needs a supported runtime with at least 64K context and a separate recorded run; no server settings were changed. See the [startup diagnosis](../../bench/results/inkling2_mini_q3_hermes_v1_20261129_setup_failure.json) and [Pi findings](../../bench/FINDINGS.md).
+
 ## Troubleshooting
 
 **The plugin is not listed.** Confirm that `~/.hermes/plugins/incise` exists and contains `plugin.yaml`. The installed directory and every configuration reference must use `incise`.
