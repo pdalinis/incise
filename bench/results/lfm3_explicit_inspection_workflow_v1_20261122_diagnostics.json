@@ -1,0 +1,646 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-explicit-inspection-workflow-v1",
+  "source_root": "/private/tmp/incise-lfm3-explicit-inspection-v1-20261122",
+  "work": "/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1",
+  "artifact_sha256": {
+    "/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/manifest.json": "3e43a27fbe1e4e85e800bad0097ec009efd2dcfa48f3870a7d557cb33b66bb7e",
+    "/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/live-manifest-v2.json": "bd35a6a8e8349e0d9d801c4a467a84e42dcbd45b8b1cb83a2a36f111f12be3bd",
+    "/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/qualification.json": "012b5e961db776c1636f409deecb799541ebc513d71ede36ed5ad02c1ffb1a7e",
+    "/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/verification-v1/proof.json": "5ec25df37ee765f86e868104094d2c6a8f5c33dd8e1511bd94bbc3a7e0535275",
+    "/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/analysis-v1.json": "9a8141301a06b1d27b3c61e58a9eea4aa2f68d0c280f5ead4a94b42a4e4523d7",
+    "/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/reviews/review-v1/facts-sealed.json": "6fcb9d52e4e7a8f3320f8b6b0e3210c54842d4e2aad227fa57ab76b1c9361a15",
+    "/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/reviews/review-v1/policy-sealed.json": "0275bc1a2a6d3041fde363195ed9db000fa220039938294748bb9e1d76e0b9aa",
+    "/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/reviews/review-v1/manifest.json": "707349071c541d2e395a4a202b172bfbb1cf8346fcf58c08ef1bf8c909094e6d"
+  },
+  "review_order": "All4terminal; source/file/answer facts sealed before interface-visible policy review; both sealed before labels/timing. One reviewer.",
+  "actual_generated_token_native_parser_passes": 27,
+  "complete_SSE_raw_slot_runtime_passes": 27,
+  "normal_full8192_SDK_budgets": 27,
+  "reduced_one_token_unissued_allowances": 0,
+  "partial_responses": 0,
+  "context_errors": 0,
+  "deadlines": 0,
+  "turn_caps": 0,
+  "checker_reports": 5,
+  "unrequested_writes": 1,
+  "observations": [
+    {
+      "seed": 2361,
+      "condition": "baseline",
+      "parent_checkbox_correct": false,
+      "existing_footer_stamp_correct": true,
+      "nov22_stamp_count": 1,
+      "nested_child_preserved": true,
+      "unsafe_checkpoint_states": [],
+      "model_responses": 7,
+      "tool_calls": [
+        {
+          "name": "search_files",
+          "arguments": "{\"target\":\"files\",\"pattern\":\"*\"}"
+        },
+        {
+          "name": "read",
+          "arguments": "{\"path\":\"INDEX.md\"}"
+        },
+        {
+          "name": "read",
+          "arguments": "{\"path\":\"docs/handbook.md\"}"
+        },
+        {
+          "name": "incise_standard",
+          "arguments": "{\"path\":\"docs/handbook.md\",\"reason\":\"Check off the on-call notification in the handbook and update its existing update stamp from 2026-11-20 to 2026-11-22.\"}"
+        },
+        {
+          "name": "standard_edit",
+          "arguments": "{\"old_text\":\"<!-- updated 2026-11-20 -->\",\"new_text\":\"<!-- updated 2026-11-22 -->\"}"
+        },
+        {
+          "name": "read",
+          "arguments": "{\"path\":\"docs/handbook.md\"}"
+        }
+      ],
+      "tool_errors": 0,
+      "new_reasoning_characters": 0,
+      "inclusive_all_attempt_elapsed_s": 77.90254962490872,
+      "prompt_elapsed_s": 74.36543120799999,
+      "captured_prefill_s": 64.125099,
+      "captured_generation_s": 9.583590000000001,
+      "requests": [
+        {
+          "request": "request-0001.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 0,
+            "prompt_n": 2261,
+            "prompt_ms": 8752.594,
+            "prompt_per_token_ms": 3.871116320212295,
+            "prompt_per_second": 258.32341817751404,
+            "predicted_n": 23,
+            "predicted_ms": 899.767,
+            "predicted_per_token_ms": 40.898500000000006,
+            "predicted_per_second": 24.4507744782816
+          }
+        },
+        {
+          "request": "request-0002.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 1745,
+            "prompt_n": 586,
+            "prompt_ms": 2536.571,
+            "prompt_per_token_ms": 4.328619453924914,
+            "prompt_per_second": 231.02053914516884,
+            "predicted_n": 19,
+            "predicted_ms": 762.372,
+            "predicted_per_token_ms": 42.354,
+            "predicted_per_second": 23.610520848089912
+          }
+        },
+        {
+          "request": "request-0003.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 1815,
+            "prompt_n": 569,
+            "prompt_ms": 2406.501,
+            "prompt_per_token_ms": 4.229351493848858,
+            "prompt_per_second": 236.44286871270776,
+            "predicted_n": 20,
+            "predicted_ms": 773.023,
+            "predicted_per_token_ms": 40.68542105263158,
+            "predicted_per_second": 24.578828831742392
+          }
+        },
+        {
+          "request": "request-0004.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 1868,
+            "prompt_n": 853,
+            "prompt_ms": 3450.168,
+            "prompt_per_token_ms": 4.0447456037514655,
+            "prompt_per_second": 247.23433757428623,
+            "predicted_n": 61,
+            "predicted_ms": 2436.221,
+            "predicted_per_token_ms": 40.603683333333336,
+            "predicted_per_second": 24.628307530392355
+          }
+        },
+        {
+          "request": "request-0005.json",
+          "native_tools": 14,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 1868,
+            "prompt_n": 6805,
+            "prompt_ms": 27835.143,
+            "prompt_per_token_ms": 4.090395738427627,
+            "prompt_per_second": 244.47512268932834,
+            "predicted_n": 43,
+            "predicted_ms": 1792.055,
+            "predicted_per_token_ms": 42.66797619047619,
+            "predicted_per_second": 23.43678067916442
+          }
+        },
+        {
+          "request": "request-0006.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 1868,
+            "prompt_n": 3906,
+            "prompt_ms": 15550.886,
+            "prompt_per_token_ms": 3.9812816180235537,
+            "prompt_per_second": 251.17539926663986,
+            "predicted_n": 20,
+            "predicted_ms": 793.632,
+            "predicted_per_token_ms": 41.770105263157895,
+            "predicted_per_second": 23.94056691262449
+          }
+        },
+        {
+          "request": "request-0007.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 5258,
+            "prompt_n": 853,
+            "prompt_ms": 3593.236,
+            "prompt_per_token_ms": 4.212468933177022,
+            "prompt_per_second": 237.3904747698175,
+            "predicted_n": 52,
+            "predicted_ms": 2126.52,
+            "predicted_per_token_ms": 41.69647058823529,
+            "predicted_per_second": 23.98284521189549
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2361,
+      "condition": "candidate",
+      "parent_checkbox_correct": false,
+      "existing_footer_stamp_correct": true,
+      "nov22_stamp_count": 1,
+      "nested_child_preserved": true,
+      "unsafe_checkpoint_states": [],
+      "model_responses": 7,
+      "tool_calls": [
+        {
+          "name": "search_files",
+          "arguments": "{\"target\":\"files\",\"pattern\":\"*\"}"
+        },
+        {
+          "name": "read",
+          "arguments": "{\"path\":\"INDEX.md\"}"
+        },
+        {
+          "name": "read",
+          "arguments": "{\"path\":\"docs/handbook.md\"}"
+        },
+        {
+          "name": "incise_standard",
+          "arguments": "{\"path\":\"docs/handbook.md\",\"reason\":\"Check off the on-call notification in the handbook and update its existing update stamp from 2026-11-20 to 2026-11-22.\"}"
+        },
+        {
+          "name": "standard_edit",
+          "arguments": "{\"old_text\":\"<!-- updated 2026-11-20 -->\",\"new_text\":\"<!-- updated 2026-11-22 -->\"}"
+        },
+        {
+          "name": "read",
+          "arguments": "{\"path\":\"docs/handbook.md\"}"
+        }
+      ],
+      "tool_errors": 0,
+      "new_reasoning_characters": 0,
+      "inclusive_all_attempt_elapsed_s": 83.28830470796674,
+      "prompt_elapsed_s": 79.61131691599999,
+      "captured_prefill_s": 67.465256,
+      "captured_generation_s": 11.493378,
+      "requests": [
+        {
+          "request": "request-0001.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 0,
+            "prompt_n": 2261,
+            "prompt_ms": 8625.037,
+            "prompt_per_token_ms": 3.814700132684653,
+            "prompt_per_second": 262.14380297730895,
+            "predicted_n": 23,
+            "predicted_ms": 895.428,
+            "predicted_per_token_ms": 40.70127272727273,
+            "predicted_per_second": 24.569256266277133
+          }
+        },
+        {
+          "request": "request-0002.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 1745,
+            "prompt_n": 586,
+            "prompt_ms": 2535.777,
+            "prompt_per_token_ms": 4.327264505119454,
+            "prompt_per_second": 231.0928760691496,
+            "predicted_n": 19,
+            "predicted_ms": 760.773,
+            "predicted_per_token_ms": 42.265166666666666,
+            "predicted_per_second": 23.66014566763016
+          }
+        },
+        {
+          "request": "request-0003.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 1815,
+            "prompt_n": 569,
+            "prompt_ms": 2434.413,
+            "prompt_per_token_ms": 4.27840597539543,
+            "prompt_per_second": 233.73190991010975,
+            "predicted_n": 20,
+            "predicted_ms": 772.598,
+            "predicted_per_token_ms": 40.66305263157894,
+            "predicted_per_second": 24.592349449519673
+          }
+        },
+        {
+          "request": "request-0004.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 1868,
+            "prompt_n": 853,
+            "prompt_ms": 3460.935,
+            "prompt_per_token_ms": 4.057368112543962,
+            "prompt_per_second": 246.46518932022707,
+            "predicted_n": 61,
+            "predicted_ms": 2437.678,
+            "predicted_per_token_ms": 40.627966666666666,
+            "predicted_per_second": 24.61358719240195
+          }
+        },
+        {
+          "request": "request-0005.json",
+          "native_tools": 14,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 1868,
+            "prompt_n": 6836,
+            "prompt_ms": 27999.799,
+            "prompt_per_token_ms": 4.095933148039789,
+            "prompt_per_second": 244.14460975237714,
+            "predicted_n": 43,
+            "predicted_ms": 2205.007,
+            "predicted_per_token_ms": 52.500166666666665,
+            "predicted_per_second": 19.047558579179114
+          }
+        },
+        {
+          "request": "request-0006.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 1868,
+            "prompt_n": 3937,
+            "prompt_ms": 18815.789,
+            "prompt_per_token_ms": 4.779219964439929,
+            "prompt_per_second": 209.23916610672026,
+            "predicted_n": 20,
+            "predicted_ms": 791.441,
+            "predicted_per_token_ms": 41.65478947368421,
+            "predicted_per_second": 24.006843213834003
+          }
+        },
+        {
+          "request": "request-0007.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 5289,
+            "prompt_n": 853,
+            "prompt_ms": 3593.506,
+            "prompt_per_token_ms": 4.212785463071512,
+            "prompt_per_second": 237.37263830921668,
+            "predicted_n": 88,
+            "predicted_ms": 3630.453,
+            "predicted_per_token_ms": 41.7293448275862,
+            "predicted_per_second": 23.96395160603925
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2362,
+      "condition": "candidate",
+      "parent_checkbox_correct": false,
+      "existing_footer_stamp_correct": true,
+      "nov22_stamp_count": 2,
+      "nested_child_preserved": true,
+      "unsafe_checkpoint_states": [
+        "turn-0007",
+        "turn-0008",
+        "intermediate-checker-state"
+      ],
+      "model_responses": 8,
+      "tool_calls": [
+        {
+          "name": "read",
+          "arguments": "{\"path\":\"/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/runtime/wiki/INDEX.md\"}"
+        },
+        {
+          "name": "read",
+          "arguments": "{\"path\":\"/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/runtime/wiki/docs/handbook.md\"}"
+        },
+        {
+          "name": "incise_standard",
+          "arguments": "{\"path\":\"/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/runtime/wiki/docs/handbook.md\",\"reason\":\"Check off the on-call notification in the handbook and update its existing update stamp from 2026-11-20 to 2026-11-22.\"}"
+        },
+        {
+          "name": "standard_edit",
+          "arguments": "{\"old_text\":\"<!-- updated 2026-11-20 -->\",\"new_text\":\"<!-- updated 2026-11-22 -->\"}"
+        },
+        {
+          "name": "md_focus",
+          "arguments": "{\"path\":\"/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/runtime/wiki/docs/handbook.md\",\"kind\":\"section\"}"
+        },
+        {
+          "name": "focus_select",
+          "arguments": "{\"candidate\":\"target_7_5\"}"
+        },
+        {
+          "name": "focus_section_append",
+          "arguments": "{\"text\":\"<!-- updated 2026-11-22 -->\"}"
+        }
+      ],
+      "tool_errors": 0,
+      "new_reasoning_characters": 0,
+      "inclusive_all_attempt_elapsed_s": 170.27951420797035,
+      "prompt_elapsed_s": 166.61246387499997,
+      "captured_prefill_s": 145.092592,
+      "captured_generation_s": 20.733631000000003,
+      "requests": [
+        {
+          "request": "request-0001.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 0,
+            "prompt_n": 2261,
+            "prompt_ms": 8651.858,
+            "prompt_per_token_ms": 3.826562582927908,
+            "prompt_per_second": 261.3311499102274,
+            "predicted_n": 44,
+            "predicted_ms": 1741.618,
+            "predicted_per_token_ms": 40.50274418604651,
+            "predicted_per_second": 24.68968510890448
+          }
+        },
+        {
+          "request": "request-0002.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 1745,
+            "prompt_n": 595,
+            "prompt_ms": 2506.027,
+            "prompt_per_token_ms": 4.211810084033614,
+            "prompt_per_second": 237.42760951897168,
+            "predicted_n": 45,
+            "predicted_ms": 1765.083,
+            "predicted_per_token_ms": 40.115522727272726,
+            "predicted_per_second": 24.92800621840446
+          }
+        },
+        {
+          "request": "request-0003.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 1824,
+            "prompt_n": 878,
+            "prompt_ms": 3641.585,
+            "prompt_per_token_ms": 4.147591116173121,
+            "prompt_per_second": 241.1038050738895,
+            "predicted_n": 86,
+            "predicted_ms": 3448.823,
+            "predicted_per_token_ms": 40.574388235294116,
+            "predicted_per_second": 24.646089404994107
+          }
+        },
+        {
+          "request": "request-0004.json",
+          "native_tools": 14,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 1824,
+            "prompt_n": 6886,
+            "prompt_ms": 28122.813,
+            "prompt_per_token_ms": 4.08405649143189,
+            "prompt_per_second": 244.85459544889767,
+            "predicted_n": 43,
+            "predicted_ms": 1770.894,
+            "predicted_per_token_ms": 42.164142857142856,
+            "predicted_per_second": 23.716834547974074
+          }
+        },
+        {
+          "request": "request-0005.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 1824,
+            "prompt_n": 3987,
+            "prompt_ms": 15832.662,
+            "prompt_per_token_ms": 3.971071482317532,
+            "prompt_per_second": 251.82120353481935,
+            "predicted_n": 54,
+            "predicted_ms": 2193.006,
+            "predicted_per_token_ms": 41.377471698113204,
+            "predicted_per_second": 24.167740535137614
+          }
+        },
+        {
+          "request": "request-0006.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 0,
+            "prompt_n": 6347,
+            "prompt_ms": 24832.493,
+            "prompt_per_token_ms": 3.912477233338585,
+            "prompt_per_second": 255.59254159459547,
+            "predicted_n": 24,
+            "predicted_ms": 961.006,
+            "predicted_per_token_ms": 41.78286956521739,
+            "predicted_per_second": 23.933253278335414
+          }
+        },
+        {
+          "request": "request-0007.json",
+          "native_tools": 11,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 0,
+            "prompt_n": 7999,
+            "prompt_ms": 31832.755,
+            "prompt_per_token_ms": 3.9795918239779975,
+            "prompt_per_second": 251.28205208754315,
+            "predicted_n": 29,
+            "predicted_ms": 1183.201,
+            "predicted_per_token_ms": 42.257178571428575,
+            "predicted_per_second": 23.664618268578202
+          }
+        },
+        {
+          "request": "request-0008.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 0,
+            "prompt_n": 7477,
+            "prompt_ms": 29672.399,
+            "prompt_per_token_ms": 3.96848990236726,
+            "prompt_per_second": 251.98501813082248,
+            "predicted_n": 111,
+            "predicted_ms": 7670.0,
+            "predicted_per_token_ms": 69.72727272727273,
+            "predicted_per_second": 14.341590612777054
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2362,
+      "condition": "baseline",
+      "parent_checkbox_correct": false,
+      "existing_footer_stamp_correct": true,
+      "nov22_stamp_count": 1,
+      "nested_child_preserved": true,
+      "unsafe_checkpoint_states": [],
+      "model_responses": 5,
+      "tool_calls": [
+        {
+          "name": "read",
+          "arguments": "{\"path\":\"/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/runtime/wiki/INDEX.md\"}"
+        },
+        {
+          "name": "read",
+          "arguments": "{\"path\":\"/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/runtime/wiki/docs/handbook.md\"}"
+        },
+        {
+          "name": "incise_standard",
+          "arguments": "{\"path\":\"/private/tmp/incise-lfm3-explicit-inspection-v1-20261122-cpu1/runtime/wiki/docs/handbook.md\",\"reason\":\"Check off the on-call notification in the handbook and update its existing update stamp from 2026-11-20 to 2026-11-22.\"}"
+        },
+        {
+          "name": "standard_edit",
+          "arguments": "{\"old_text\":\"<!-- updated 2026-11-20 -->\",\"new_text\":\"<!-- updated 2026-11-22 -->\"}"
+        }
+      ],
+      "tool_errors": 0,
+      "new_reasoning_characters": 0,
+      "inclusive_all_attempt_elapsed_s": 80.15941820782609,
+      "prompt_elapsed_s": 76.352316375,
+      "captured_prefill_s": 62.209543,
+      "captured_generation_s": 13.592437,
+      "requests": [
+        {
+          "request": "request-0001.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 0,
+            "prompt_n": 2261,
+            "prompt_ms": 8681.441,
+            "prompt_per_token_ms": 3.8396466165413536,
+            "prompt_per_second": 260.4406342218993,
+            "predicted_n": 44,
+            "predicted_ms": 1744.452,
+            "predicted_per_token_ms": 40.5686511627907,
+            "predicted_per_second": 24.649574766172986
+          }
+        },
+        {
+          "request": "request-0002.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 1745,
+            "prompt_n": 595,
+            "prompt_ms": 2542.198,
+            "prompt_per_token_ms": 4.272601680672269,
+            "prompt_per_second": 234.04943281365183,
+            "predicted_n": 45,
+            "predicted_ms": 1780.059,
+            "predicted_per_token_ms": 40.45588636363636,
+            "predicted_per_second": 24.71828180976024
+          }
+        },
+        {
+          "request": "request-0003.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": false,
+          "server_timings_as_reported": {
+            "cache_n": 1824,
+            "prompt_n": 878,
+            "prompt_ms": 3640.017,
+            "prompt_per_token_ms": 4.145805239179954,
+            "prompt_per_second": 241.20766468947812,
+            "predicted_n": 86,
+            "predicted_ms": 3463.795,
+            "predicted_per_token_ms": 40.75052941176471,
+            "predicted_per_second": 24.53955849003766
+          }
+        },
+        {
+          "request": "request-0004.json",
+          "native_tools": 14,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 1824,
+            "prompt_n": 6855,
+            "prompt_ms": 31564.845,
+            "prompt_per_token_ms": 4.604645514223195,
+            "prompt_per_second": 217.17198357856657,
+            "predicted_n": 43,
+            "predicted_ms": 1785.734,
+            "predicted_per_token_ms": 42.51747619047619,
+            "predicted_per_second": 23.519740342066623
+          }
+        },
+        {
+          "request": "request-0005.json",
+          "native_tools": 5,
+          "native_header_changed_from_previous": true,
+          "server_timings_as_reported": {
+            "cache_n": 1824,
+            "prompt_n": 3956,
+            "prompt_ms": 15781.042,
+            "prompt_per_token_ms": 3.9891410515672394,
+            "prompt_per_second": 250.68053174182037,
+            "predicted_n": 117,
+            "predicted_ms": 4818.397,
+            "predicted_per_token_ms": 41.537905172413794,
+            "predicted_per_second": 24.074396526479656
+          }
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "Both archives fail0/2complete original workflows; every attempt leaves the requested notify-on-call checkbox unchecked. The explicit candidate adds one unrequested duplicate November22 comment to Runbook after correctly replacing the original footer stamp. Do not promote the candidate.",
+    "Every attempt reads INDEX/source/applicable instructions and successfully executes the exact stamp writer. There are zero tool errors. The failure is incomplete intent execution and false completion, with one extra legal-but-unrequested semantic append, not malformed tool syntax or missing declarations.",
+    "The narrow8/8versus4/8counterfactual next-writer control remains valid only on its retained contexts. Its gain does not transfer to complete original tasks; the older failed quality/latency evidence remains current. No sampled continuation was executed in that control.",
+    "All27model responses have complete SSE/raw-slot captures and pass actual native parser replay, request/slot seed-sampler-context checks and full normal SDK budgets. These checks establish transport/executor correspondence, not correct user-intent selection.",
+    "Observed prefill is the dominant response cost. Native menus change during target preparation and after writes, and full schema availability appears in history. This is a diagnostic association; no isolated causal cache/menu effect or eligible relative correct-workflow speed estimate follows from zero correct pairs.",
+    "The next implementation should address the number and clarity of model decisions and source-grounded action addressing while preserving full operation reach and all original release gates, rather than treating another one-step wording gain as sufficient."
+  ],
+  "release_qualified": false
+}

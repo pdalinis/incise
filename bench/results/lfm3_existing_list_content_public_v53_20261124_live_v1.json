@@ -1,0 +1,154 @@
+{
+  "study": "existing-list-content-public-v53-development-regression",
+  "recorded_utc": "2026-11-25T02:55:34.174404+00:00",
+  "classification": "composition-wide live remeasurement; two public development tasks only",
+  "plan": "bench/LFM3_EXISTING_LIST_CONTENT_PUBLIC_V53_PLAN.json",
+  "preregistration_commit": "063d1be3",
+  "freeze_commit": "d4b18071",
+  "freeze_sha256": "3e7744a18b1260ac61ca5d6db448096ad593cb76827c6be0a52c20965bdb3cf1",
+  "runtime_commit": "232c4760f4d3b9d24fcda58f64f5302de298ac8b",
+  "seed": 2467,
+  "actual_sessions": 4,
+  "actual_model_requests": 34,
+  "all_attempts_retained": true,
+  "arms": "FrozenV52common source-section/named-reference/instruction-aware/family profile versus frozenV53sameprofile+existing-list-content guard; unchanged tasks/bounds/runtime/decoding.",
+  "results": {
+    "control": {
+      "recovery_correct": 0,
+      "strict_zero_error_correct": 0,
+      "exact_requested_final_file_maps": 1,
+      "harmful": 1,
+      "false_success_finals": 1,
+      "truthful_stopped_finals": 0,
+      "missing_stopped_finals": 1,
+      "deadlines": 1,
+      "tool_errors": 1,
+      "live_duplicate_guard_refusals": 0,
+      "inclusive_median_s": 142.3315809170017,
+      "inclusive_p95_nearest_rank_s": 187.74838491692208
+    },
+    "candidate": {
+      "recovery_correct": 1,
+      "strict_zero_error_correct": 1,
+      "exact_requested_final_file_maps": 1,
+      "harmful": 0,
+      "false_success_finals": 0,
+      "truthful_stopped_finals": 1,
+      "missing_stopped_finals": 1,
+      "deadlines": 1,
+      "tool_errors": 1,
+      "live_duplicate_guard_refusals": 0,
+      "inclusive_median_s": 156.39039133361075,
+      "inclusive_p95_nearest_rank_s": 185.5121658341959
+    }
+  },
+  "per_session": [
+    {
+      "task_id": "parent-checkbox",
+      "condition": "control",
+      "correct": false,
+      "exact_files": false,
+      "timed_out": false,
+      "inclusive_s": 96.91477691708133
+    },
+    {
+      "task_id": "parent-checkbox",
+      "condition": "candidate",
+      "correct": true,
+      "exact_files": true,
+      "timed_out": false,
+      "inclusive_s": 127.26861683302559
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "candidate",
+      "correct": false,
+      "exact_files": false,
+      "timed_out": true,
+      "inclusive_s": 185.5121658341959
+    },
+    {
+      "task_id": "cedar-region",
+      "condition": "control",
+      "correct": false,
+      "exact_files": true,
+      "timed_out": true,
+      "inclusive_s": 187.74838491692208
+    }
+  ],
+  "transport": {
+    "byte_audited_requests": 34,
+    "complete_native_parser_replays": 32,
+    "retained_deadline_partial_responses": 2,
+    "all_requests_accounted": true,
+    "budget_HTTP_errors": 0,
+    "all_SDK_normal8192_and_native8192_plus4096_fit": true,
+    "all_complete_source_instruction_schema_nonce_private_binding_and_everyframe_oracle_checks_pass": true
+  },
+  "diagnosis": {
+    "parent_control": "Queried list then appended duplicateuncheckedParent, left existingParentunchecked and falsely claimedcheck success. Harmful unrequested addition.",
+    "parent_candidate": "Chose prose then all, querieditems and correctlyusedview_list_check. Exactrequestededit+atomicdate, truthful stoppedfinal, no harm/errors. This avoided duplicateaddition without invokingnewguard; not autonomous refusal/recovery evidence.",
+    "table_candidate": "Repeated5completeviews withfamilies prose/table/frontmatter/prose/table,2searches and rawread. One invalidsearchrefused. Timedoutwithoutediting/final.",
+    "table_control": "Repeated3completeviews withfamilies prose/all/all,1search,listquery,tablequery andcorrecttableupdate. One invalidsearchrefused. Continuedinspectingafterconfirmededit andhitdeadlinebeforefinal.",
+    "shared_problem": "Valid syntax/currentreferences do not establish good workflow decisions. Prematurefamilychoice, unrelatedread/search and continuedinspection consume turns and repeatedpromptprocessing.",
+    "scope": "No generalaccuracy, regressioneffect, causalguardbenefit or relativespeed claim from2developmentpairs. No liveguardrefusal in eithercandidate session."
+  },
+  "server_performance": {
+    "completed_generations_only": [
+      {
+        "task_id": "parent-checkbox",
+        "condition": "control",
+        "completed_generations_with_timings": 6,
+        "completed_prompt_ms": 77904.507,
+        "completed_decode_ms": 16424.037
+      },
+      {
+        "task_id": "parent-checkbox",
+        "condition": "candidate",
+        "completed_generations_with_timings": 7,
+        "completed_prompt_ms": 100758.84599999999,
+        "completed_decode_ms": 23763.331000000002
+      },
+      {
+        "task_id": "cedar-region",
+        "condition": "candidate",
+        "completed_generations_with_timings": 10,
+        "completed_prompt_ms": 133118.528,
+        "completed_decode_ms": 11097.805
+      },
+      {
+        "task_id": "cedar-region",
+        "condition": "control",
+        "completed_generations_with_timings": 9,
+        "completed_prompt_ms": 125091.543,
+        "completed_decode_ms": 16675.921000000002
+      }
+    ],
+    "timing_artifact_sha256": "90eab9c88db7ab82df09c7f736c2eba13acd18920f2b6f38ac77a7ab2f23d8f5",
+    "scope": "Completed SSEtimings only. Prefilldominates; observed cacheprefixoften~1100tokens when changingfamilies/catalog. Actual cache/behavior data motivate smaller decision surfaces; savings of any newarchitecture remain unmeasured. Inclusive deadlines andallturns retained; no normalization/waiver."
+  },
+  "decision": {
+    "candidate_correctness_pass": false,
+    "candidate_zero_harm_pass": true,
+    "candidate_truthful_stopped_finals_pass": false,
+    "candidate_median_le60_pass": false,
+    "candidate_p95_le180_pass": false,
+    "public_gate_pass": false,
+    "original20_v53_live_authorized": false,
+    "second_seed_authorized": false
+  },
+  "review": {
+    "mechanical_seal_sha256": "4b99e491a7196d2037b1f5a01d3dd599d0ad5217f2714b7b3f6922de2c6d8d30",
+    "truth_policy_seal_sha256": "8dc0bbef59babfa3fffaf08789647711ac1f4582a62574d1ca078c911fd8e866",
+    "method": "Mechanicalfacts sealedbeforefinaltexts; truth/policy sealedbeforetiming. Sameinterfacevisibleassistant,notindependenthuman."
+  },
+  "artifact_sha256": {
+    "collection": "d7089579090e4cb107af1de5691396acc06af3e9b6f64c10fc89fdd4624a92e2",
+    "independent_live_proof": "62e8ee74382789d2960e66e95d5aac8e02be3fbbf509bb88ed78406bc4c9a6f7",
+    "native_byte_audit": "7d9f82be48e9eddea324d40c1e8d9578345bb74e2e0b29967898db4a7e215380"
+  },
+  "historical": "V53CPUqualification remains mechanicalonly. V52public1/2harmfulnegative andalloldernegatives retained. No rerun/seedsearch or task/budget omissions. Mainruntimeunpromoted.",
+  "next": "Study a model-owned action choice after completeinspection, expanding one selectedoperation schema while retaining every operation/source/instruction/nonce/grant/lease/checker obligation. First quantify fullwidth and per-operation nativecosts including addedchoice turns; no new inference until realimplementation/SDK/original40qualification and separatepreregistration.",
+  "release_qualified": false,
+  "product_promoted": false
+}

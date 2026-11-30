@@ -1,0 +1,46 @@
+{
+  "schema_version": 41,
+  "study": "lfm3-constant-catalog-original-v41",
+  "amendment": "historical-audit-admission-v2",
+  "created_at": "2026-11-24T06:37:57.262991+00:00",
+  "timing": "Declared during model collection and before any factual/policy/outcome review. The V41 executor worktree remains unchanged and frozen.",
+  "benchmark_impact": "Replay or regrade only: historical-audit artifact admission. No model-facing effect and no change to factual, policy, safety, correctness, latency or advancement criteria.",
+  "motivation": "The original frozen reviewer calls live verify_frozen, including today equals the intake day and current origin files equal the old snapshot. Those are valid collection guards but prevent later review of an intact closed cohort. Historical replay must use the sealed snapshot and captured dates, with the actual audit date reported separately.",
+  "method": {
+    "source": "bench/constant_catalog_original_historical_audit_v41.py",
+    "source_sha256": "796fbed1b2bb462e9c3a789590c7f4acf896bb0a2aefbf183dca29708720711d",
+    "frozen_executor_root": "/private/tmp/incise-lfm3-constant-catalog-system-refs-v40-20261123",
+    "frozen_executor_head": "ad92b33b",
+    "frozen_collector_source_commit": "cb10c985",
+    "frozen_manifest_sha256": "d9e9f7db9c6b5c77e8168358bc03bd5a61a185d493b6b26953aad94d72c9d2c3",
+    "local_process_change": "Only the review process stage_rows entry uses historical artifact admission. Collector verify_frozen and collect are neither edited nor patched. Frozen grading/effect/native/context/seal/decision functions are reused unchanged.",
+    "admission": "Require a complete40row cohort in fixed order with the original seed, live-mode inputs, matching authoritative per-row records/counts and idle cleanup. Retain frozen source/dependency/environment/package/checkpoint/capsule/public/external/reviewpolicy/snapshot/intake/task-pack/recorded-day bindings. Require real captured source/runtime/parser/effect proof through the original verifier. No current-clock or current-live-vault assertion replaces that evidence.",
+    "receipts": "Each phase binds the current artifact locations, original cohort and raw-evidence tree commitment, stage and all method sources. Every phase requires previous receipts; unchanged raw files are checked before and after. Output review directories remain outside the raw pool. The real current audit day and recorded intake day are both recorded.",
+    "does_not_authorize_live_collection": true,
+    "model_payloads_modified": false,
+    "criteria_modified": false
+  },
+  "development": {
+    "synthetic_unit_tests": 13,
+    "actual_incomplete_cohort_rejected_before_outcome_audit": true,
+    "collect_command_rejected": true,
+    "model_generations_by_auditor": 0,
+    "source_logs": {
+      "unit-v1.log": "44a3ff721c429f064247ef2cc68e6e10fc663cdaf149fc798c3577d7c4accff9",
+      "workflow-unit-v1.log": "98255317dbdec068621cfd1c730ebd962e38b6f8c534b73c2b3cbfc806ea738c",
+      "development-proof.json": "2720f5226266dfbecdbe809443f4d97586d461a597c568b90b3d9224304ce359"
+    },
+    "scope": "Metadata/receipt/orchestration tests and early-refusal probe only. Full real closed-cohort replay and historical admission qualification remain pending."
+  },
+  "retained_draft": "The separately retained V1 audit draft had successful early-refusal/synthetic checks but incomplete receipt location and cross-phase raw-tree binding. V2 corrects both before any model outcome audit or factual/policy review. No old method source, evidence pool or result is overwritten.",
+  "required_before_outcome_review": [
+    "Run actual closed-cohort admission and the original independent native/runtime/parser/source/checker/checkpoint audit.",
+    "Challenge historical admission with frozen-source/dependency/package/capsule/checkpoint/snapshot/intake/recorded-day/closure/row and receipt/evidence contradictions without changing originals.",
+    "Verify original grading functions and collector code are unchanged; verify raw evidence is unchanged and receipt chain binds the actual current artifacts.",
+    "Commit the resulting qualification/proof bindings before opening randomized factual packets. Facts must still be sealed before policy packets, and policy sealed before labels/timing/analysis."
+  ],
+  "model_outcomes_reviewed": 0,
+  "full_historical_admission_qualified": false,
+  "release_qualified": false,
+  "product_promoted": false
+}

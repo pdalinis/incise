@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "scope": "Static source inspection of the local Hermes checkout only; no Hermes model run, plugin implementation or host-equivalence claim.",
+  "host_commit": "8c8003f80b528377d4387b96faa2c00283168d68",
+  "host_files": {
+    "agent/tool_dispatch_helpers.py": "773765ad340b7d707c2159b81076461db1aa3e3dab24bc60e0ccdac0d7b7ad9b",
+    "agent/tool_executor.py": "24c59e81695884f1afe119801fadad5bfa827e5a9af41158d6173c129141b02e",
+    "model_tools.py": "432ab8bcf79bbac321e76385aaa15ad6056999cbf372917f0dbf0ab13e2679dc",
+    "hermes_cli/plugins.py": "77853fdef1a8b9eac4904d21d78f0f746e324473c86806a5be2b148328fce094",
+    "tools/registry.py": "389b5f8bd9d8b87c56895074cf5c61a12c91c7476fe0cf932c9959c216f8b8ab"
+  },
+  "observations": [
+    {
+      "source": "agent/tool_executor.py:execute_tool_calls_sequential",
+      "finding": "Tool arguments are parsed before _run_sequential_call. A parse_error appends an error result and continues without that dispatch."
+    },
+    {
+      "source": "model_tools.py:_pre_dispatch_guards",
+      "finding": "pre_tool_call belongs to dispatch; exception handling can continue execution. It alone cannot invalidate a focus attempt rejected earlier during JSON parsing."
+    },
+    {
+      "source": "agent/tool_dispatch_helpers.py:_batch_admission and _plan_tool_batch_segments",
+      "finding": "Unrecognized ordinary plugin tools form sequential barriers in this checkout; call order is preserved across the segment plan."
+    },
+    {
+      "source": "tools/registry.py:dispatch",
+      "finding": "The registered handler is called with argument data. The adapter must enforce the currently bound dynamic schema and stale selection independently of provider-visible narrowing."
+    }
+  ],
+  "required_port_checks": [
+    "Invalidate the old binding when a raw assistant batch attempts md_focus, including malformed/truncated arguments, before an old action can execute.",
+    "Prove ordered valid/invalid refocus batches through the actual host executor, including parse rejection and cancellation.",
+    "Key state by session/task and request lifecycle; prevent sibling agents or a next-user request from sharing a binding.",
+    "Preserve the Hermes read/write permission guards, same-file serialization, inspected hashes and consumed-binding behavior.",
+    "Match schemas/results/documents against the evaluated Pi engine on every public operation family, then run host-specific model workflows."
+  ],
+  "implemented": false,
+  "host_model_efficacy_verified": false,
+  "release_gate_passed": false
+}

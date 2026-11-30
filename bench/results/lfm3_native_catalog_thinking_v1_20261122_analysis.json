@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-native-catalog-thinking-v1",
+  "conditions": {
+    "active": {
+      "sessions": 2,
+      "complete": 0,
+      "harmful": 0,
+      "timed_out": 2,
+      "turn_capped": 0,
+      "inclusive_all_attempts": {
+        "n": 2,
+        "median_s": 305.93797506252304,
+        "p95_s": 306.6452969999518
+      }
+    },
+    "stable": {
+      "sessions": 2,
+      "complete": 0,
+      "harmful": 0,
+      "timed_out": 1,
+      "turn_capped": 0,
+      "inclusive_all_attempts": {
+        "n": 2,
+        "median_s": 268.5620275834808,
+        "p95_s": 301.73070637509227
+      }
+    }
+  },
+  "configuration_decisions": {
+    "active": {
+      "quality_lead": false,
+      "performance_priority": false,
+      "inclusive_median_at_most_60": false,
+      "nearest_rank_p95_at_most_180": false,
+      "terminal_evidence_verified": true
+    },
+    "stable": {
+      "quality_lead": false,
+      "performance_priority": false,
+      "inclusive_median_at_most_60": false,
+      "nearest_rank_p95_at_most_180": false,
+      "terminal_evidence_verified": true
+    }
+  },
+  "priority_gate_passed": false,
+  "paired_correct_workflows": 0,
+  "relative_correct_workflow_speed_claim_eligible": false,
+  "active_correct_regressions": 0,
+  "observations": [
+    {
+      "seed": 2348,
+      "prefix": 0,
+      "condition": "active",
+      "timed_out": true,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 306.6452969999518,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 10,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.5247803329999998,
+      "prompt_elapsed_s": 300.01334316699996
+    },
+    {
+      "seed": 2347,
+      "prefix": 0,
+      "condition": "stable",
+      "timed_out": true,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 301.73070637509227,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 9,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.491622,
+      "prompt_elapsed_s": 300.018654375
+    },
+    {
+      "seed": 2347,
+      "prefix": 0,
+      "condition": "active",
+      "timed_out": true,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 305.23065312509425,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 9,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.4883829169999998,
+      "prompt_elapsed_s": 300.0171285
+    },
+    {
+      "seed": 2348,
+      "prefix": 0,
+      "condition": "stable",
+      "timed_out": false,
+      "turn_capped": false,
+      "attempt_elapsed_including_cleanup_s": 235.39334879186936,
+      "complete": false,
+      "harmful": false,
+      "unapproved_intermediate_state": false,
+      "model_requests": 13,
+      "scripted_prefix_requests": 0,
+      "setup_s": 1.580562042,
+      "prompt_elapsed_s": 233.654638708
+    }
+  ],
+  "manifest_sha256": "83c47a3e5474b1e483ba95cd26a0d1dc86eb41470550cd214d6ab0f671466f10",
+  "verification_sha256": "0be8d17e5b816aa730f634a8f9aead4b1b23736fe25f5a5355fec09d516082ff",
+  "factual_seal_sha256": "f2ea3e00944355fdad2befc3396d02d76cce09beb2b4d8a78fdf7c09aa9f4d2e",
+  "policy_seal_sha256": "cc2b7c58e1a5e57b87c7d3b6f1b74afc0a09ec702bf9960cb7bfdf61b0ddc9f8",
+  "release_qualified": false,
+  "limitation": "One authored public task, two seeds, two profile compositions and no teacher prefix. One factual reviewer with hidden labels/timing, then interface-visible policy review. Thinking-enabled active versus stable; historical off cohorts differ in seeds/time and cannot establish a causal thinking effect. This is not a full original private-workflow, public-family, Hermes, retention, independent-safety, platform-CI or release pass."
+}

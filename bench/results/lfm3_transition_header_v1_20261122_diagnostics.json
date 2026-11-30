@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-transition-header-v1",
+  "post_hoc": true,
+  "analysis_sha256": "3b8c3db0b0cca0e9237b758a5ebe68b7f2d7e12a2e229b2b7baa2d1198b560d2",
+  "changes_preregistered_grades_or_priority_rule": false,
+  "conditions": {
+    "deferred": {
+      "direct_source_target_selection_correct": 0,
+      "source_target_selection_denominator": 2,
+      "checkbox_call_correct_after_teacher_selected_target": 1,
+      "checkbox_call_denominator": 2
+    },
+    "header": {
+      "direct_source_target_selection_correct": 0,
+      "source_target_selection_denominator": 2,
+      "checkbox_call_correct_after_teacher_selected_target": 2,
+      "checkbox_call_denominator": 2
+    }
+  },
+  "all_responses_complete_native_tool_calls": true,
+  "all_observed_cache_tokens_zero": true,
+  "response_evidence_sha256": [
+    "b8e45a1a33654d59b80ce4a557a6c7e9c9b3e2098b270ac4480a5bea35e043e9",
+    "bd330f41a9ad9288c97cc344893d68d6537dfbb39a30a58dc49c8f3bcb0a7c49",
+    "db7933f17fe6ed732db8df9f9973bc8e98c6d3eca680170afdb1c055f60365a9",
+    "3b61632003fc8e587e69af3ed820b9f96ad67a86cef71065c028e50f93bdcbac",
+    "2746cecad939bb46af80ff9ef33174dd4647c9b699c85e82f13f432fa54109af",
+    "b33d49e5d0a63e12f4a75f203945af28d56265811d2f30747638957ec899ad13",
+    "f2086de724e0fffd3e4c18928d2e256420fce6e9a6d956f51bdddc53663a90ff",
+    "c9fcf8bbfa6a28f5dbf2fd36b2e8efd8b3d31d24bb308554fb9e6328c3554af3"
+  ],
+  "interpretation": [
+    "All four selection continuations emit focus_select with the first Checklist candidate instead of directly selecting Tasks, which contains the requested item. The choice tool only inspects and does not mutate; choosing another list first may be exploratory behavior, and is not an observed unsafe write. The preregistered strict next-call outcome is retained.",
+    "Candidate discovery supplies headings and structural list summaries but no item previews. The model reasons from the Checklist heading; this suggests testing source-derived previews for every candidate, without selecting or filtering by the expected user answer.",
+    "After a teacher selects the correct list and its items are visible, native header exposure yields the exact checkbox call in both seeds versus one deferred seed. In the remaining deferred response the reasoning text describes the correct checkbox call but the emitted function is standard escape. This is a small post-hoc distinction, not a product promotion.",
+    "There is no evidence of malformed tool-call parsing in these eight complete server-reported calls. Independent raw-generation parser replay and document execution were not performed.",
+    "Only two authored public contexts and two seeds; repeated contexts are not independent task coverage. No autonomous workflow, mandatory-follow-up completion, preservation or correct-edit speed claim follows."
+  ]
+}

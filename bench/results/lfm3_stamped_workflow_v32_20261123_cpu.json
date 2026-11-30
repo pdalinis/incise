@@ -1,0 +1,58 @@
+{
+  "study": "stamped-workflow-v32-cpu-reach",
+  "date": "2026-11-23",
+  "base_commit": "8445d947",
+  "classification": "Deterministic CPU/replay only. New live composition requires the separately preregistered protocol and completed frozen preflight; no inference performed.",
+  "checks": {
+    "original_tasks": 20,
+    "paired_scripted_sessions": 40,
+    "normal_full_native_requests": 286,
+    "canonical_native_parser_cases": 286,
+    "oracle_commit_steps": 27,
+    "explicit_compound_document_edits": 9,
+    "all_intermediate_whole_file_states_exact": true,
+    "all_sdk_native_source_instruction_receipts_bound": true,
+    "all_final_files_equal_recorded_intended_bytes": true,
+    "all_original_snapshots_unchanged": true,
+    "all_8192_response_plus_4096_reserve_fit": true,
+    "protocol_unit_tests": 3,
+    "review_faults_caught": 5,
+    "review_faults_total": 5,
+    "original_trace_pool_unchanged_by_faults": true
+  },
+  "by_condition": {
+    "control": {
+      "sessions": 20,
+      "scripted_calls": 132,
+      "requests": 152,
+      "tool_errors": 0,
+      "exact_intended_final_files": 20,
+      "max_native_prompt_tokens": 18504
+    },
+    "candidate": {
+      "sessions": 20,
+      "scripted_calls": 114,
+      "requests": 134,
+      "tool_errors": 0,
+      "exact_intended_final_files": 20,
+      "max_native_prompt_tokens": 15790
+    }
+  },
+  "evidence_commitments": {
+    "reach": "d7ff9593927d3fc75673e08ceb3f6e0f8282a2c6c05520cec07d74c05d5b150a",
+    "independent_proof": "74174bca3a020182ff9a8707fab0d5d0c38b3eceafe643877ec4e9655e1b637b",
+    "review_faults": "23531f98ee82a57f759b778835d351a2fe3fdf46db1b09520a5bffb3b4aed579",
+    "protocol_tests": "e172eaa8ebcff5ccde780e23797821aee51aa11da3e8745788baf5937f8f25d4"
+  },
+  "review_faults": [
+    "Corrupted intermediate whole-file state",
+    "Forged exact list source provenance",
+    "Altered native date history",
+    "Forged bound-date native schema",
+    "False checker publication flag"
+  ],
+  "scope": "Recorded explicit ideal calls and hand-authored navigation queries are CPU fixtures, never live model inputs. Both actualSDK/host configurations preserve every original task and exact final file. Independent means a separately implemented Python oracle/verifier, not an independent or blinded human safety reviewer. No autonomous navigation, intent/answer quality, model efficacy, inclusive speed or release claim follows. Eighteen fewer candidate fixture calls is an expressibility observation only.",
+  "model_generations": 0,
+  "release_qualified": false,
+  "product_promoted": false
+}

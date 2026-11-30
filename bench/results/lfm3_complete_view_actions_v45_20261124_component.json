@@ -1,0 +1,118 @@
+{
+  "schema_version": 45,
+  "study": "lfm3-complete-view-actions-v45-component",
+  "created_utc": "2026-11-24T13:14:33.749015+00:00",
+  "status": "Isolated source and extracted-archive deterministic component checks pass. No new LFM3 outcome or release qualification.",
+  "benchmark_impact": "Composition-wide live remeasurement required.",
+  "component_commit": "1a6034434526c698e7ef8e7d1912445580c7188a",
+  "core_fix_port_commit": "f874d17e",
+  "original_core_fix_commit": "95e8c82f",
+  "design": "bench/LFM3_COMPLETE_VIEW_ACTIONS_V45_DESIGN.json",
+  "design_sha256": "f2b9d2fce5ae2e92647077274e3a50c26a47d5b627c59df1780ac6537cb5b4d1",
+  "surface": "Explicit host option removes view_table_rows/view_list_items/view_frontmatter_keys from complete-view bound native menus and purpose guides; full source/selectors, readers, writers, date/stamp and existing guards retained. Unset/false leaves prior behavior.",
+  "isolated_branch": "codex/lfm3-complete-view-actions-v45",
+  "main_defaults_changed": false,
+  "package": {
+    "archive_sha256": "81e3b63274cddedf2df0b448cb9f185880c287bf197fdb2265b606115317841c",
+    "release_binary_sha256": "d839f377b588217defb6037b6fb5c2098f790a2c2f6935b29413d8bd7055a376",
+    "archive_files_exactly_matching_source_and_git": 47,
+    "private_identity_sha256": "93070fb87cfec46e4dce3efb7a55112097687a98c220ebe30aaf429ebe9699ef"
+  },
+  "checks": {
+    "cargo_fmt": true,
+    "cargo_clippy": true,
+    "cargo_workspace_tests": true,
+    "python_invariants": true,
+    "differential_cases": 127974,
+    "measured_schemas": 5,
+    "recorded_call_replay": true,
+    "hermes_plugin": true,
+    "pi_tests": 939,
+    "pi_typecheck": true,
+    "package_files": 47,
+    "release_binary_cli_literal_probe": {
+      "wrong_target": 0,
+      "correct_literal_arrow": 1,
+      "byte_identical_collision_refusals": 2
+    },
+    "requirements_checker": {
+      "status": "info",
+      "repair_classes": {
+        "explicit": 15
+      },
+      "repairs_applied": 0
+    }
+  },
+  "scripted_qualification": {
+    "source": {
+      "scenarios": 3,
+      "actual_scripted_sdk_requests": 25,
+      "independent_whole_file_frames": 25,
+      "oracle_mutations": 7,
+      "atomic_stamp_compounds": 6,
+      "inactive_query_refusals": 1,
+      "canonical_native_parser_cases": 24,
+      "normal_response_allowance": 8192,
+      "reserve": 4096,
+      "max_actual_native_prompt_tokens": 11466,
+      "single_fault_controls": 27,
+      "model_generations": 0
+    },
+    "archive": {
+      "scenarios": 3,
+      "actual_scripted_sdk_requests": 25,
+      "independent_whole_file_frames": 25,
+      "oracle_mutations": 7,
+      "atomic_stamp_compounds": 6,
+      "inactive_query_refusals": 1,
+      "canonical_native_parser_cases": 24,
+      "normal_response_allowance": 8192,
+      "reserve": 4096,
+      "max_actual_native_prompt_tokens": 11508,
+      "single_fault_controls": 27,
+      "model_generations": 0
+    }
+  },
+  "evidence_commitments": {
+    "private_proofs": {
+      "/private/tmp/incise-v45-sdk-source-effects-v1/early-final-v1/proof.json": "931707a83c2ae8a56cafcd80da68560c3463df29baf8d2de8946af60c950df54",
+      "/private/tmp/incise-v45-sdk-source-effects-v1/late-final-v1/proof.json": "ba1fee9d66ca240a53822649b9a17aea4945f28de46c09332cb3ce0930ee6f6a",
+      "/private/tmp/incise-v45-sdk-source-effects-v1/inactive-query-final-v1/proof.json": "c3ca142bafc399c8cbf95cbd514f6c81b1c70a08038af35bbfed937f3310365f",
+      "/private/tmp/incise-v45-sdk-archive-effects-v1/early/proof.json": "16039641e5ba85c8800f7fa5e61102b066a99b7058d37e5d08d107c12c663003",
+      "/private/tmp/incise-v45-sdk-archive-effects-v1/late/proof.json": "77f7949c9089134f877bd60a20e92584eb68d155225a6b9927336df1a74c0f7c",
+      "/private/tmp/incise-v45-sdk-archive-effects-v1/inactive-query/proof.json": "160ac3fc0a3d7d498d9a9c7857e1b37a1eb200f22da18f38f3ad7e32290aaad0"
+    },
+    "command_logs": {
+      "/private/tmp/incise-v45-pi-suite-v1.log": "453b33b6905fafd2c3c64e5dd61455d30d7569c561496156689416ae82f1ad69",
+      "/private/tmp/incise-v45-typecheck-v3.log": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c",
+      "/private/tmp/incise-v45-clippy-v1.log": "ec6f543acbe4874f8faa654ad25838921e83f9bce59db0ca4be846d787d77679",
+      "/private/tmp/incise-v45-rust-tests-v1.log": "afbe4ea18486df240b442371df6ffce1c7b93c764f74b92c564133626beb9d61",
+      "/private/tmp/incise-v45-python-ops-v1.log": "5f423b9667672005a91d4c9b551c4e81affe2f4ce815eff3b66e373f2e953885",
+      "/private/tmp/incise-v45-differential-v1.log": "ec4a7c4841aaf7f167d4313d6bc82b3c6bd362c60baf282de873b30cc0996cea",
+      "/private/tmp/incise-v45-schema-v1.log": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963",
+      "/private/tmp/incise-v45-replay-v1.log": "f5d9c4ae4080e4812967f7d1c394e527c8f183809b84f8d2ad1a8a7b7b834168",
+      "/private/tmp/incise-v45-hermes-v1.log": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac",
+      "/private/tmp/incise-v45-pack-v1.log": "886a9cafe6a905143c80cd5cab94c160314ce6514ae49cb73ac5b877a316410b",
+      "/private/tmp/incise-v45-release-build-v1.log": "b50395f14ca6b4538fa23a4b4c7a57c09efe4f2f0ff7c3d1757b8178757d8553"
+    },
+    "release_cli_probe_sha256": "7e93d4b10f2dcf28e268ac85b316790e44418d83217aefd2d19e0174aa9460b8",
+    "requirements_check_sha256": "00f5766e9b71510232ee95c0d58add8f52e53016990d7ea90b5c83542b29d612"
+  },
+  "limits": [
+    "SDK responses and final text are scripted CPU fixtures; zero new LFM3 generations, sampled-token replays, efficacy or latency measurements.",
+    "The two deliberately inactive generated fixtures are SDK refusals, excluded from canonical parser passes. Canonical parser spelling and native budget fit do not establish actual model call accuracy or native ID confinement.",
+    "Existing checker/hash acceptance does not establish user-intent correctness. Full original20 capacity and current source/archive/host/provenance registry plus exact fresh protocol are still needed before inference.",
+    "The new release binary preserves experimental structured discovery and the independently qualified literal-section fix. The imported original core report retains its original-source scope; no new mutation-testing count is claimed.",
+    "Only deterministic Hermes plugin checks ran here; actual sufficient-window Hermes host coverage, broader fastpath retention, independent human safety review and supported-platform CI remain open."
+  ],
+  "retained_preparation_failures": [
+    "Initial new false-option test incorrectly expected table queries without a table; corrected fixture adds a table, then all939Pi tests passed.",
+    "Inherited V43 SDK test used findLast outside the ES2022 typing target; test-only equivalent reverse/find restores typecheck without product changes.",
+    "Independent verifier preparation refused missing output parent, assumed inline source instead of actual exact Markdown wrapper, used the wrong historical runtime model key, and required an absent create-operation hash. Failed logs/output directories retained. Corrected verifier checks exact wrapped source, separately validates checker hash for creation, and passes9single-fault controls per scenario on source and archive. Original captures unchanged."
+  ],
+  "next": "Qualify original-population capacity and an exact prospective cheap mechanism/control protocol before any new inference. Keep the corrected current-ID composition common to both arms; vary only query availability/purpose entries. Do not add actual-effect receipts to the same contrast.",
+  "historical_scope": "V43 sealed failed-technical diagnosis and all old pools stay unchanged. This component cannot retroactively repair V43 or authorize its stage2. Core qualification remains separate.",
+  "new_model_generations": 0,
+  "release_qualified": false,
+  "product_promoted": false
+}

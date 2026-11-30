@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 import {
 	composeListAdd,
 	contentSchema,
 	extractMarkdownPath,
+	installMiniCpmListProfile,
 	parseListSummary,
 	routeListRequest,
 	selectEntry,
@@ -18,6 +20,24 @@ const ITEMS: ListItem[] = [
 	{ text: "third", depth: 0, parent: null, checked: null },
 	{ text: "fourth", depth: 0, parent: null, checked: null },
 ];
+
+test("custom SDK events clear experimental list tools without reading a file", async () => {
+	const hooks = new Map<string, any>();
+	let active = ["list_select"];
+	const pi = {
+		on(name: string, handler: any) { hooks.set(name, handler); },
+		setActiveTools(names: string[]) { active = names; },
+		registerTool() { assert.fail("a custom message must not register a list route"); },
+		exec() { assert.fail("a custom message must not inspect a file"); },
+	} as unknown as ExtensionAPI;
+	installMiniCpmListProfile(pi, { path: "/unused/incise", source: "environment" });
+	const result = await hooks.get("before_agent_start")({
+		type: "before_agent_start", messageType: "custom", systemPrompt: "operator prompt",
+		message: { customType: "background", content: "Edit @doc.md", display: false, timestamp: 0 },
+	}, { cwd: "/unused" });
+	assert.equal(result, undefined);
+	assert.deepEqual(active, []);
+});
 
 test("extracts exactly one explicit markdown path and refuses ambiguity", () => {
 	assert.equal(extractMarkdownPath("Edit `docs/guide.md` now."), "docs/guide.md");

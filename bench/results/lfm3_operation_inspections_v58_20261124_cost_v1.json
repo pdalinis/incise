@@ -1,0 +1,91 @@
+{
+  "study": "operation-inspections-v58-native-cost-feasibility",
+  "recorded_utc": "2026-11-25T05:09:16.682954+00:00",
+  "status": "DESIGN FAILS CAPACITY ADMISSION; no runtime implementation or model experiment",
+  "benchmark_impact": "CPU projection only; any future implementation requires composition-wide model remeasurement",
+  "design": "bench/LFM3_OPERATION_INSPECTIONS_V58_DESIGN.json",
+  "design_commit": "5ef01e44",
+  "header_cost_commit": "20e52add",
+  "receipt_cost_plan": "bench/LFM3_OPERATION_INSPECTIONS_V58_RECEIPT_COST_PLAN.json",
+  "receipt_cost_commit": "a72df134",
+  "population": "All20candidate originalV57CPU trajectories plus bothcandidate V57failed publichistories,138retained requests. Every ask/source/instruction/query and deadline request retained.",
+  "proposal": "19explicit path-only native inspection functions in place of generic md_view/next_action, no extrachooser generation, unchanged bound writers and allqueries. Staticname mapping is explicit model choice, no request classifier.",
+  "header_and_reader_call_projection": {
+    "requests": 138,
+    "original_tasks": 20,
+    "public_failed_tasks": 2,
+    "baseline_total_input_tokens": 1058730,
+    "projected_total_input_tokens": 1211701,
+    "projected_input_delta_percent": 14.448537398581319,
+    "max_baseline": 18656,
+    "max_projected": 20277,
+    "normal_fit": true,
+    "fit_with512_planning_allowance": false,
+    "extra_chooser_generations": 0,
+    "inputs_unchanged": true,
+    "model_generations": 0
+  },
+  "receipt_aware_projection": {
+    "requests": 138,
+    "original_tasks": 20,
+    "public_failed_tasks": 2,
+    "baseline_total_input_tokens": 1058730,
+    "projected_total_input_tokens": 1254261,
+    "projected_input_delta_percent": 18.468448046244085,
+    "max_baseline": 18656,
+    "max_projected": 21397,
+    "normal_fit": false,
+    "fit_with512_planning_allowance": false,
+    "extra_chooser_generations": 0,
+    "inputs_unchanged": true,
+    "model_generations": 0
+  },
+  "receipt_aware_normal_budget_failures": [
+    {
+      "population": "original",
+      "task_id": "pilot-016",
+      "requests": [
+        {
+          "baseline": 18656,
+          "projection": 21397,
+          "number": 10,
+          "normal_fit": false,
+          "fit_with512_planning_allowance": false
+        },
+        {
+          "baseline": 18254,
+          "projection": 21135,
+          "number": 11,
+          "normal_fit": false,
+          "fit_with512_planning_allowance": false
+        }
+      ]
+    }
+  ],
+  "decision": {
+    "runtime_implementation_admitted": false,
+    "model_generation_admitted": false,
+    "normal_response_allowance": 8192,
+    "native_reserve": 4096,
+    "context_window": 32768,
+    "max_permitted_input": 20480,
+    "additional_planning_allowance": 512,
+    "largest_header_only_headroom": 203,
+    "largest_receipt_aware_input_excess": 917,
+    "rule": "Keep gates fixed. No implementation/admission of always-visible19inspection catalog with current receipt presentation; no task/capability/source removal, smaller response/reserve or context increase."
+  },
+  "limitations": [
+    "These are projection copies, not actual SDK/provider integration or execution authority. Source/nonce/instruction/private receipts/digest strings remain historical except explicit reader-name and active-array presentation changes.",
+    "512tokens is an extra planning allowance, not a proved upper bound on unknown future guidance. Header-only fits ordinary budgets but fails that allowance; receipt-aware projection fails ordinary budgets outright.",
+    "No live quality/speed/cache claim or guaranteed savings from token counts. All earlier live failures retain their scope."
+  ],
+  "next": "Inspect native receipt ownership and validation, then preregister a representation that avoids repeating the full availability-name list while retaining complete private catalogs, full binding/declaration hashes, exact admitted history/source guards and full128bit model nonce. Cost both receipt-only and combined explicit-inspection variants before any runtime work. Do not assume a compact presentation preserves authority without independent fault/SDK proof.",
+  "confirmation_issue": "Separate V57 evidence: leading compound description claims the requested edit was applied although primary changed=false and only the stamp changed. Preserve idempotency/stamp behavior and correct evidence-derived descriptions in a separately declared change; this does not solve wrong intent.",
+  "proof_sha256": {
+    "/private/tmp/incise-operation-inspections-v58-cost-v1/proof.json": "04fb39a9d17b31e596ddb207a72d9bfa93c8df0a016780f553cf09bcd96327ae",
+    "/private/tmp/incise-operation-inspections-v58-cost-receipts-v1/proof.json": "972fdfc55ee11c0f48f1ca18fa591a7213d1ff926e0cedc0d63c5313e5377a60"
+  },
+  "model_generations": 0,
+  "product_promoted": false,
+  "release_qualified": false
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": 72,
+  "study": "lfm3-bounded-reasoning-v72-cpu-feasibility",
+  "created_utc": "2026-11-25T11:02:29.623462+00:00",
+  "status": "CPU feasibility passed against actual pinned server/common dylibs, no model inference. Does not qualify model behavior or runtime integration.",
+  "benchmark_impact": "Targeted live raw-choice remeasurement required; composition-wide SDK/autonomous remeasurement required before implementation/support.",
+  "source_branch": "lfm3-bounded-reasoning-v72",
+  "source_head": "d80972377a0810a34aacb48631a40493c32ae8af",
+  "runtime_source_commit": "8642541b255bfb5dc39cd351a178be09013a55d6",
+  "runtime_changed": false,
+  "model_generations": 0,
+  "generated_calls_executed": 0,
+  "historical_requests": {
+    "checkbox": {
+      "path": "/private/tmp/incise-brief-grouped-guidance-v70-live-v1/live/probe-0001/request-0001.json",
+      "sha256": "08149be4feaa6436aa026a2c7f83b92022d64803758264629855dbc519e748a6"
+    },
+    "table": {
+      "path": "/private/tmp/incise-brief-grouped-guidance-v70-live-v1/live/probe-0004/request-0001.json",
+      "sha256": "25df2d40de2fa1313ba2d1bdca143cef94de252a5bf363758ffb248daa48f7d1"
+    },
+    "table_after_list": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-live-v1/live/probe-0002/request-0001.json",
+      "sha256": "f04cd6c0146c9fc0a66bd0f3cc09cc78ca47db0b62e5c667137c7a7dc18b79c6"
+    }
+  },
+  "normalization": "Candidate changes only enable_thinking:true and reasoning_budget_tokens:64; existingservernormalizer recognizes64 and derives<think>/endtags,including<tool_call>asnaturalend. Source/history/tools/response8192/samplingremainexact. Request format verified without model/context/decoder loading.",
+  "rows": [
+    {
+      "stage": "checkbox",
+      "control_native": 7476,
+      "candidate_native": 7475,
+      "only_prompt_difference": "terminal </think> absent in enabled mode",
+      "all8192_plus4096fit": true
+    },
+    {
+      "stage": "table",
+      "control_native": 7450,
+      "candidate_native": 7449,
+      "only_prompt_difference": "terminal </think> absent in enabled mode",
+      "all8192_plus4096fit": true
+    },
+    {
+      "stage": "table_after_list",
+      "control_native": 7902,
+      "candidate_native": 7901,
+      "only_prompt_difference": "terminal </think> absent in enabled mode",
+      "all8192_plus4096fit": true
+    }
+  ],
+  "native_prompt_change": true,
+  "linked_sampler_controls": [
+    {
+      "budget": 0,
+      "synthetic_content_tokens_before_end": 0,
+      "pass": true
+    },
+    {
+      "budget": 1,
+      "synthetic_content_tokens_before_end": 1,
+      "pass": true
+    },
+    {
+      "budget": 64,
+      "synthetic_content_tokens_before_end": 64,
+      "pass": true
+    },
+    {
+      "budget": 2147483647,
+      "synthetic_content_tokens_before_end": 128,
+      "pass": true
+    },
+    {
+      "early_natural_end": true,
+      "pass": true
+    }
+  ],
+  "synthetic_native_parser_positive": 6,
+  "synthetic_native_parser_tamper_detected": 6,
+  "source_archive_files_unchanged": 332,
+  "model_runtime_helper_inputs_rechecked": true,
+  "cpu_feasibility_pass": true,
+  "release_qualified": false,
+  "limitations": [
+    "Budget is per thinking block. Runtime re-arms on another start tag and waits for UTF-8 completion, then forces closing-tag tokens. It is not an unconditional64totalreasoning-token guarantee. Synthetic null-vocab sampler tests do not exercise actual UTF-8 pieces. Entire8192response and deadline remain outer limits; speed/correctness must be measured.",
+    "Synthetic sampler uses symbolic tokens with null vocabulary, not actual model UTF-8 token pieces. Synthetic native parser controls are not model generations or autonomous tool-use evidence.",
+    "Historical body authority is not rebound; post-list prefix includes V71simulatedreadresultwithomittednewreceipt. No SDK/execution/safe-write/final/stopping/elapsed-speed/release qualification.",
+    "Older unbounded-thinking results remain negative/mixed on their original scopes. Fixed64budget live choice and latency have not yet been measured. No default/model/server/adapter/runtime promotion."
+  ],
+  "next": "Separately preregister fixed64budget versus requested-off on3pinned decision stages at2newseeds. No budget/seed search, writer execution or source/schema/prompt changes. Measure all choices before inspecting latency and retain all existing release gates.",
+  "proof_bindings": {
+    "cpu_proof": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-cpu-v1/proof.json",
+      "sha256": "c12afaff8e534429e1486acb2d05eff75768c8dd05fc44eda9b47fc91c044321"
+    },
+    "normalizer_input": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-normalizer-v1/input.json",
+      "sha256": "376ba0771a44636d427cf0cefbd04fd16fbea31d61e7e680e140c5cac9a33ebb"
+    },
+    "normalizer_output": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-normalizer-v1/output.json",
+      "sha256": "6b90fbc4ebe03966c78deede56a750713239b01175c799c0172fa98f9ed83cf4"
+    },
+    "normalizer_binary": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-normalizer-v1/probe",
+      "sha256": "ba36ef6dd61ba164161a224fadf6b36e5024340f8c02f06afd5251d016712c6a"
+    },
+    "normalizer_compile_log": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-normalizer-v1/compile-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "normalizer_source": {
+      "path": "/private/tmp/incise-lfm3-bounded-reasoning-v72-20261125/bench/bounded_reasoning_normalizer_v72.cpp",
+      "sha256": "ac099bc1611f1da72b9114ebfeea1137046f4bc94735ccb7d3e98598dcfd4886"
+    },
+    "cpu_design": {
+      "path": "/private/tmp/incise-lfm3-bounded-reasoning-v72-20261125/bench/LFM3_BOUNDED_REASONING_V72_CPU_DESIGN.json",
+      "sha256": "26a90529904fa867440c0d3860afff5285c1cff73964f63851c3295debff7e76"
+    },
+    "source_manifest": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-llama-source-v1/source-manifest.json",
+      "sha256": "a3d582eea5385d45a3d8c91f672c1fe4b1a57edb4ca64d106a732343795cbacb"
+    },
+    "parser_input": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-cpu-v1/parser-input.json",
+      "sha256": "e2e31ba7ce14f03bba48de3ec53cb351c98c3cb5504e8191ac39ba1320f414c0"
+    },
+    "parser_output": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-cpu-v1/parser-output.json",
+      "sha256": "114b005afe3438b7b544906dc106f94c751da343e1a7d5348a73fe711d30e909"
+    },
+    "parser_tamper": {
+      "path": "/private/tmp/incise-bounded-reasoning-v72-cpu-v1/parser-tamper-output.json",
+      "sha256": "8ebf3d902f07ecb4120a56a6661253d8d9a180ca743d9e7575dbc7ff24a34724"
+    }
+  }
+}

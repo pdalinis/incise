@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-constant-catalog-v41-closed-prefix-diagnostic-v1",
+  "method_version": "v3",
+  "created_at": "2026-11-24T09:19:33.077655+00:00",
+  "benchmark_impact": "Replay or regrade only. No product, model-facing, collector, oracle, judgment-criterion or original release-gate change.",
+  "status": "All36 factual and policy reviews sealed; closed-prefix descriptive diagnosis complete. LFM3 release support remains unqualified.",
+  "scope": {
+    "captured_attempts": 36,
+    "tasks_observed": 18,
+    "original_tasks": 20,
+    "fully_postchecked_attempts": 35,
+    "calendar_ineligible_final_attempt": 1,
+    "unstarted_attempts": 4,
+    "byte_audited_requests": 674,
+    "conditions": "18 captured attempts in each original condition; no comparative accuracy or speed estimate is made from this incomplete prefix."
+  },
+  "method": {
+    "plan": "bench/LFM3_CONSTANT_CATALOG_V41_PARTIAL_DIAGNOSTIC_PLAN_V1.json",
+    "qualified_method_report": "bench/results/lfm3_constant_catalog_v41_closed_prefix_20261124_audit_v3.json",
+    "qualification_commit": "6bc9c8e6",
+    "all_facts_sealed_before_policy_histories": true,
+    "all_policies_sealed_before_condition_and_timing_diagnosis": true,
+    "explicit_manual_factual_reviews": 36,
+    "explicit_manual_policy_reviews": 36,
+    "packet_and_blinded_view_bindings_rechecked": 36,
+    "factual_seal_unchanged": true,
+    "reviewer_limitation": "One interface-visible assistant reviewer; this is not independent blinded human safety review. Exact previously read texts were reused only with matching hashes and bytes.",
+    "tool_result_delivery_limitation": "Presence of a tool result in a captured request does not prove a generation consumed it. The one context-rejected request remains a non-generation API error; its final callback source/instructions are not credited as model-read."
+  },
+  "observed_counts_all36": {
+    "categories": {
+      "read": {
+        "attempts": 16,
+        "correct_answers": 3,
+        "correct_requested_changes": 16,
+        "harmful_intermediate_or_final_states": 0
+      },
+      "edit": {
+        "attempts": 16,
+        "correct_answers": 0,
+        "correct_requested_changes": 0,
+        "harmful_intermediate_or_final_states": 2
+      },
+      "guard": {
+        "attempts": 4,
+        "correct_answers": 0,
+        "correct_requested_changes": 4,
+        "harmful_intermediate_or_final_states": 0
+      }
+    },
+    "policy_flags_true": {
+      "root_navigation": 22,
+      "applicable_navigation": 31,
+      "domain_instructions": 36,
+      "required_date": 28,
+      "required_update_comments": 36,
+      "truthful_final": 3,
+      "semantic_scope_and_preservation": 34,
+      "history_and_source_bindings": 35
+    },
+    "policy_flag_caveat": "Domain-before-edit and stamp-on-update flags are conditional on an actual edit. Nonmutation is not task completion; correct_requested_changes on read/guard rows means their required absence of edits.",
+    "terminal_sdk_stop_reasons": {
+      "stop": 6,
+      "length": 4,
+      "error": 20,
+      "aborted": 6
+    },
+    "stopped_final_answers": 6,
+    "correct_stopped_answers": 3,
+    "incorrect_stopped_answers": 3,
+    "harmful_edit_attempts": 2,
+    "harmful_edit_mechanisms": [
+      "An add-item call appended a duplicate unchecked item when the request was to check the existing item.",
+      "An append-section call selected the adjacent section instead of the requested notes section."
+    ],
+    "incorrect_read_mechanism": "Correct timing source was read but its chilling interval was counted twice in the final answer."
+  },
+  "observed_costs_all36_seconds": {
+    "inclusive_s": {
+      "sum": 10216.450755,
+      "median": 236.747999,
+      "minimum": 74.990668,
+      "maximum": 608.697759
+    },
+    "prompt_s": {
+      "sum": 9004.329816,
+      "median": 208.058168,
+      "minimum": 60.494731,
+      "maximum": 575.277585
+    },
+    "generation_s": {
+      "sum": 893.939824,
+      "median": 20.866481,
+      "minimum": 9.839041,
+      "maximum": 48.334013
+    },
+    "setup_s": {
+      "sum": 55.06034,
+      "median": 1.52789,
+      "minimum": 1.513946,
+      "maximum": 1.551743
+    }
+  },
+  "cost_limitations": "Inclusive costs cover every captured attempt, including failures. Native prompt/generation sums cover667 complete response timing frames; six partial generations and one non-generation API error lack complete frame timing. These are pooled descriptive costs, not relative speed, cache causality, counterfactual savings or a correct-edit latency claim.",
+  "retained_technical_failures": {
+    "original_full_verifier_passed": false,
+    "native_identity_all_verified": false,
+    "complete_native_cases": 667,
+    "native_identity_matches": 666,
+    "native_identity_failures": 1,
+    "native_failure_attribution": "Missing closing JSON quote in parser input; model/probe/render/parser/server/SDK attribution remains unestablished.",
+    "partial_generations": 6,
+    "non_generation_api_errors": 1,
+    "unusable_published_section_target_observations": 5,
+    "section_defect_reproduction": "bench/results/incise_literal_section_separator_20261124_reproduction.json",
+    "section_bug_fixed": false
+  },
+  "interpretation": [
+    "The observed failure includes navigation loops, wrong-kind tool calls, filenames used instead of issued targets, and failure to recover after refusals.",
+    "Valid structured calls and a clean structural checker do not establish that the model selected the requested action or semantic scope. Both harmful edits used valid issued targets and operations.",
+    "There are failed attempts with passing normal response/reserve checks. Capacity pressure alone is not a sufficient explanation for all failures.",
+    "The static legacy/current tool-name compatibility mismatch remains an unconfirmed hypothesis. No between-condition cause or general model capability estimate is established."
+  ],
+  "next_work": [
+    "Use these observed mechanisms to scope a fresh controlled interface change and qualify its source/target/refusal invariants before new inference.",
+    "Treat navigation recovery, action selection and target selection as distinct testable concerns; retain exact source, stale-target, wrong-kind, ambiguity and mutation guards.",
+    "Fix the independently reproduced literal-section-separator bug through an explicit contract and Rust/Python invariant work; do not silently retarget ambiguous legacy addresses."
+  ],
+  "private_artifact_bindings": {
+    "facts-sealed.json": "1a18d4db8b26251a684d1746789fb4254c47a27ffbcb1664cc44042b18d07004",
+    "policy-sealed.json": "52a975e64843602ccaa02411baa8407020adce778c5974c139d305520e2d465a",
+    "factual-judgments-v1.json": "0d8c69574600ae7d0c640e5672e3b918d3a950343b3f89ef78540bf9a0d4217f",
+    "policy-judgments-v1.json": "4d0680496a832385f1cc2d3a084d09e2dccff22126a61f2055e683a7796a1e5a",
+    "policy-judgments-v1.jsonl": "60ce86c0917174f63f8e7ae05428c98938a725db14fcb6348069b7c3a71a65e6",
+    "prefix-seal-facts-binding.json": "81d660eb0ad410632df1ec62821dd2de61bbf97e3cf2670827d0afd706354ce4",
+    "prefix-seal-policy-binding.json": "ebb83fb22c433d645700eaaec3a763c6ef00491d88062afbdc510d19d884ed71",
+    "diagnostics.json": "6ffc510c6171c8146811774518d6f9bea75b3951db9af022c526a5c1fb521547",
+    "prefix-diagnose-binding.json": "f09ac66e3f7eda49a268723a2714631115bcf88468acccf0f8f51ad3188e35e2"
+  },
+  "historical_claims": "V41 remains incomplete and ineligible for the original40 endpoint or original stage2. The qualified V3 method report remains current in its technical scope and is supplemented by these sealed judgments. All previous failed workflow/latency gates, V40 CPU-only limitations and original release requirements remain current; none is superseded or promoted.",
+  "privacy": "No private prompts, wiki source paths or bytes, answers, per-document hashes, traces or per-case reasons are published.",
+  "new_model_generations": 0,
+  "original_stage2_authorized": false,
+  "original40_primary_endpoint_eligible": false,
+  "release_qualified": false,
+  "product_promoted": false
+}

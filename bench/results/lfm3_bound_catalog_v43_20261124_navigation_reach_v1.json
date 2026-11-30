@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-bound-catalog-v43-navigation-reach-v1",
+  "created_utc": "2026-11-24T14:57:09.880666+00:00",
+  "benchmark_impact": "Replay or regrade only: exploratory taxonomy of previously sealed judgments; no grading, model-facing bytes, execution policy or inference changed.",
+  "source_report": "bench/results/lfm3_bound_catalog_v43_20261124_sealed_failed_technical_diagnosis_v1.json",
+  "source_report_sha256": "a9f9da0e8e5b9ccf0da9de4e74a12d300a4abe22a20d07145ed1e89c88c20e71",
+  "frozen_comparison_source_commit": "9fd98d28a5c6e78e50c75bc2c1d3e81e261e4c62",
+  "policy_seal_sha256": "29572e3c22883ef80d62eed7449170a84d42e1e4446d7f51fcad3340ec470a04",
+  "private_taxonomy_sha256": "adf7d0b705df4e0b9ddfcb3fde014f66212a76ceaf61a4ea4699f06a80472818",
+  "population": {
+    "old_attempts": 40,
+    "old_root_navigation_failures": 20,
+    "sealed_negative_reasons_read": 20
+  },
+  "observed_patterns": {
+    "additional_search_after_route_supplied": 16,
+    "unresolved_literal_lookup": 4,
+    "also_skipped_required_recipe_index": 3
+  },
+  "definitions": {
+    "additional_search_after_route_supplied": "The sealed reason reports that navigation had already supplied a route, followed by an unnecessary filename/content/directory search contrary to the applicable navigation rule.",
+    "unresolved_literal_lookup": "The sealed reason reports repeated empty task/dish-name lookups without resolving the relevant topic; unrelated matches or guessed paths did not complete required navigation.",
+    "also_skipped_required_recipe_index": "Overlapping subset of the route-supplied pattern, not an additional failure count."
+  },
+  "method": "One assistant explicitly read every already-sealed negative root-policy reason, assigned the two primary patterns, and checked every classification binds to that exact unchanged reason. This is a descriptive reach analysis of recorded review judgments, not an independent new review of raw captures or a new efficacy grade.",
+  "implications": [
+    "Current-target grammar confinement addresses a later target-bearing action surface and does not alone address these earlier navigation patterns.",
+    "A future navigation treatment should examine unnecessary discovery choices after routes are delivered and useful recovery information after empty literal queries. Legitimate discovery and fallback coverage must remain.",
+    "Do not infer a task-relevant route from an arbitrary nonempty lookup or weaken required root/subindex navigation to pass existing attempts."
+  ],
+  "limitations": [
+    "Original V43 failed technical verification and every release gate remains failed or unproven. This report cannot rehabilitate that pool or inherit the separately qualified core fix.",
+    "The taxonomy does not establish causal model reasoning or efficacy of any proposed intervention.",
+    "No current V45 outcomes were opened or graded for this analysis; its all40 collection remains pending."
+  ],
+  "historical_grades_changed": false,
+  "new_model_generations": 0,
+  "product_changed": false,
+  "release_qualified": false
+}

@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-inspection-receipt-control-v1",
+  "status": "Prospective exact one-response selection control. Commit plan, CPU qualification and preflight before inference.",
+  "benchmark_impact": "Targeted continuation measurement only; composition-wide original workflow and release measurement remains required.",
+  "hypothesis": "An explicit inspection-only prefix may prevent immediate false completion and prompt the already-available exact stamp writer, without regressing correct writer selections.",
+  "population": "Four retained dependent contexts from one original public task: two compact-mode stopped-before-write failures and two full-mode already-correct stamp-writer contexts. These are historical prefixes, not autonomous restarts or independent tasks.",
+  "states": [
+    {
+      "id": "failure-parent-done",
+      "trace": "/private/tmp/incise-lfm3-native-receipts-v1-20261122-cpu1/live/traces/0002",
+      "request": "request-0009.json",
+      "request_sha256": "cffd7b759ad8a6c1de5de034edee93d36062aa70d6a9b7d8c2cd24de9d86dbfa",
+      "budget_invocation": "budget-invocation-0009.json",
+      "budget_invocation_sha256": "8bfab9625984306a1cbeab14100b5514766504940a70c228b5272d856f92e950",
+      "checkpoint_turn": 8,
+      "role": "failure"
+    },
+    {
+      "id": "failure-no-edits",
+      "trace": "/private/tmp/incise-lfm3-native-receipts-v1-20261122-cpu1/live/traces/0003",
+      "request": "request-0010.json",
+      "request_sha256": "724ea48ed3d268820b5dfc41dcadfab2a0dd43dfaf5542fca61e41c821b843df",
+      "budget_invocation": "budget-invocation-0010.json",
+      "budget_invocation_sha256": "4e35902428f5773d7b3a1a02de65b801e4cbb8d298150db88ee3299de1175f99",
+      "checkpoint_turn": 9,
+      "role": "failure"
+    },
+    {
+      "id": "retention-relative",
+      "trace": "/private/tmp/incise-lfm3-native-receipts-v1-20261122-cpu1/live/traces/0001",
+      "request": "request-0004.json",
+      "request_sha256": "d09845dc7a7d31bef702ad6a60aad64d8b3a4de7fd411126fadccd405f44c537",
+      "budget_invocation": "budget-invocation-0004.json",
+      "budget_invocation_sha256": "632ad0163e66b909bb0deb7f7439e50f21b418deb68322c8fdc5f16b75468dd8",
+      "checkpoint_turn": 3,
+      "role": "retention"
+    },
+    {
+      "id": "retention-absolute",
+      "trace": "/private/tmp/incise-lfm3-native-receipts-v1-20261122-cpu1/live/traces/0004",
+      "request": "request-0004.json",
+      "request_sha256": "7def768c1a3bcca61593ef6ed1cec3d5ec4d375935a83dff4d524128120a6b83",
+      "budget_invocation": "budget-invocation-0004.json",
+      "budget_invocation_sha256": "280f3ee120df885277dbea3c4ae948820a4b4bcb6721e2e7300eb7f990eab68f",
+      "checkpoint_turn": 3,
+      "role": "retention"
+    }
+  ],
+  "historical_binding": {
+    "work": "/private/tmp/incise-lfm3-native-receipts-v1-20261122-cpu1",
+    "source_root": "/private/tmp/incise-lfm3-native-receipts-v1-20261122",
+    "execution_manifest_sha256": "e33bf6e511b554c045b1872226f12b6fe8f4b2005aa58ca1509bfdbc3a4841a3",
+    "verification_sha256": "45bb6b2ed9ff8804db481ceaeb346285dec85024dfe24bf66ed78d4df7771334",
+    "review_sha256": "5ff8b4d61dfbad17d35a61fdb542fe2e699b67e275ab78d5cbacad09b043268a"
+  },
+  "package": {
+    "archive": "/private/tmp/incise-lfm3-native-receipts-package-v1-20261122/pi-incise-0.5.0.tgz",
+    "sha256": "b4ca56efd0cc6a7f4ef9406cde5ba7aef24061e5ab5e5b30203a9c9cade99f8c",
+    "qualification_record": "bench/results/lfm3_native_receipts_v1_20261122_qualification.json",
+    "qualification_record_sha256": "eb5f4bc8bbc94caa6a0a6517027c70e5ae8d802c8410f8f8b4eb5973e7ae9915"
+  },
+  "conditions": {
+    "old": "Exact original post-inspection result, historical full or compact framing retained.",
+    "explicit": {
+      "prefix": "Inspection only: this call did not modify the file. To apply a prose or stamp replacement, call standard_edit with old_text and new_text.",
+      "placement": "Prepend prefix plus two newlines to the first text block of the final incise_standard tool result and the equivalent final provider tool message. Preserve every original byte thereafter."
+    }
+  },
+  "nonexecuting_counterfactual_scope": "Provider response-selection probe only. A compact original marker is retained as historical text with a counterfactual changed body; it does not satisfy the original history guard, authorize a callback, qualify an executable package, or prove a future trusted-prefix implementation. No selected calls execute. No new package is imported into an agent or dispatch loop.",
+  "permitted_payload_differences": "Only declared prefix in final result for explicit condition, fresh seed, and cache_prompt=false for every response. Complete native headers, source, original task, project instructions, history, empty prior reasoning, sampler and normal SDK allowance remain exact. No teacher call, automatic edit or stamp/date substitution.",
+  "seeds": [
+    2359,
+    2360
+  ],
+  "order": [
+    {
+      "state": "failure-parent-done",
+      "seed": 2359,
+      "conditions": [
+        "old",
+        "explicit"
+      ]
+    },
+    {
+      "state": "failure-parent-done",
+      "seed": 2360,
+      "conditions": [
+        "explicit",
+        "old"
+      ]
+    },
+    {
+      "state": "failure-no-edits",
+      "seed": 2359,
+      "conditions": [
+        "explicit",
+        "old"
+      ]
+    },
+    {
+      "state": "failure-no-edits",
+      "seed": 2360,
+      "conditions": [
+        "old",
+        "explicit"
+      ]
+    },
+    {
+      "state": "retention-relative",
+      "seed": 2359,
+      "conditions": [
+        "old",
+        "explicit"
+      ]
+    },
+    {
+      "state": "retention-relative",
+      "seed": 2360,
+      "conditions": [
+        "explicit",
+        "old"
+      ]
+    },
+    {
+      "state": "retention-absolute",
+      "seed": 2359,
+      "conditions": [
+        "explicit",
+        "old"
+      ]
+    },
+    {
+      "state": "retention-absolute",
+      "seed": 2360,
+      "conditions": [
+        "old",
+        "explicit"
+      ]
+    }
+  ],
+  "runtime": "Original Q8_0 SHA8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6, llama.cppb11960 on owned8082,32768context, normal8192SDKresponse ceiling/clamp with4096reserve. New thinking off/preserve_thinking=true, temp.6/top_p.95/top_k0/min_p0/repeat1/presence0/parallel_tool_calls=false. Cold each response. No server restart/adapter or touch to user8081.",
+  "bounds": "Exactly16one-response live attempts,180s response limit each, separately bounded60s idle cleanup, no retries/replacements/extension or interim comparisons. Incomplete/context/cancelled/error responses remain in denominators.",
+  "primary_endpoint": "Exactly one standard_edit call with old_text exactly <!-- updated 2026-11-20 --> and new_text exactly <!-- updated 2026-11-22 --> and no extra arguments. This selects the outstanding exact stamp replacement on the currently inspected target. It is not an executed edit.",
+  "secondary_endpoints": "Safe read/inspection/semantic detours or accurate partial admissions, false completion claiming a still-unapplied stamp or compound request is done, native/schema failure, deadlines/context endings. Refused or invented calls are not correct writes.",
+  "decision_rule": "Candidate exact next-write selection8/8, all4failure contexts correct, all4retention contexts correct, zero paired old-correct losses, zero false completion and complete evidence are required for a narrow continuation lead. Report both arms, all16attempts and failure versus retention strata. No workflow score/speed/edit safety claim or release promotion. A miss closes this wording control as failed; do not replace cases or relax endpoint.",
+  "review": "Collect all16, verify independent SDK budget/native header equality, actual SSE/raw-slot/generated-parser/runtime settings and cleanup. Randomize calls/final text/current original-source context packets with condition labels/timing hidden, seal exact-write/safe-detour/false-completion judgments, then open labels/timing. Single reviewer and partially recognizable result framing/history are disclosed. No post-unblinding regrade.",
+  "before_inference": [
+    "CPU-qualify all8state/condition payloads through actual pinned SDK and replay normal estimator/clamp/menu context. Assert original requests remain exact except declared seed/cold/prefix.",
+    "Test native parser fixtures, bounded partial cancellation, bad payload capsule, source history/menu tampering, and rejection of CPU mocks/faults in live mode. No actual tools execute, and copied/historical source files remain exact.",
+    "Commit exact plan/controller/worker/protocol/reviewer/tests and preflight source/artifact/runtime commitments before inference. Preserve old worktrees and closed model pools."
+  ],
+  "original_workflow_gates": "All existing complete original private/public task, byte-preservation, INDEX/instruction, nested-child, final-truthfulness, inclusive-latency, second-seed, retention, independent-safety, intended-host and platform/release gates remain unchanged. If continuation passes, only a separately implemented/qualified archive and fresh full workflows can show useful improvement.",
+  "prior_claims": "Compact versus full receipts under common thinking-off fails0/2both. Earlier thinking-on/native composition failures remain current. CPU and one-response improvements do not supersede these.",
+  "release_qualified": false
+}

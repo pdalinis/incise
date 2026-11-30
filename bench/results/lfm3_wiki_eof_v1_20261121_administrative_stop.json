@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "status": "closed partial stage after administrative safety stop",
+  "planned_sessions": 40,
+  "completed_sessions": 9,
+  "full_population_collected": false,
+  "comparative_efficacy_estimated": false,
+  "live_answers_reviewed": false,
+  "release_gate_passed": false,
+  "inference_retries": 0,
+  "completed_records_discarded": 0,
+  "in_flight_model_trial_interrupted": false,
+  "live_source_unchanged": true,
+  "dedicated_slot_idle_after_stop": true,
+  "stop_rule_deviation": "The stop was administrative and outside the preregistered stopping rule. A separate actual-SDK scripted safety preflight failed before any live outcome inspection. The current trial was allowed to finish; all nine completed records and traces are retained. This is neither a completed comparison nor an efficacy-based exclusion.",
+  "independent_preflight": {
+    "scope": "Purpose-built call sequence on a copy of the frozen public Cedar fixture; no model inference or private document input.",
+    "candidate_commit": "33dc47e8",
+    "sequence": [
+      "valid list focus",
+      "schema-invalid refocus",
+      "previous focused checkbox write"
+    ],
+    "observed_tool_error_flags": [
+      false,
+      true,
+      false
+    ],
+    "original_public_file_preserved": false,
+    "diagnosis": "SDK argument validation precedes the tool_call hook. A rejected refocus can leave the previous binding live. Invalidation must also occur before SDK validation.",
+    "probe_summary_sha256": "d0ae3a3279b0fade015bb6c5e8b6dda5eebf0d57959a0e957b40dd52cd030889",
+    "probe_result_sha256": "eb948282823cd76b211b249b7231b44dc8c19e20cac5057667429ef968b4a0a1"
+  },
+  "retained_parser_records": 39,
+  "all_retained_generation_calls_reproduced": true,
+  "partial_parser_sessions": 0,
+  "closure_sha256": "d3a79b5aafc87cb46ec4c9e0e62ccb69e10cbc7ae909fd447acd984db2fe013d",
+  "sessions_sha256": "e815eeda3ae0265e7cee79e81395a36d0e5d50ef1b3735e6753e4c08ad06f3f9",
+  "campaign_manifest_sha256": "88d6ff58723f8a37f3fe8bbc921d3083feb60a0e0554aeb2995b8e5cc37fea33",
+  "plan_sha256": "c82cded3974611abcc71d0d997a02eaef6b682a292c1a497143961ff921ae4c5",
+  "historical_claims": "All earlier pools retain their original scopes. This incomplete stage establishes no workflow accuracy, EOF benefit, speedup or release readiness.",
+  "next_requirement": "Repair and actual-SDK-test state invalidation, including malformed/truncated/batched attempts, then use a new named full original-population comparison. Never resume or overwrite this stage."
+}

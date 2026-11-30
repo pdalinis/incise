@@ -117,6 +117,7 @@ class RouteSpec:
     resolved_arguments: Optional[
         Callable[[Dict[str, Any]], Dict[str, Any]]
     ] = None
+    inspection: Optional[str] = None
 
 
 @dataclass
@@ -1160,6 +1161,11 @@ def route_for_prompt(prompt: str, cwd: str) -> Optional[RouteSpec]:
             lambda _params, selected=selected, intent=checked: {"list": {"heading": selected.heading, "ordinal": selected.ordinal}, "match": intent["item"], "checked": intent["checked"]},
             "Incise resolved the exact checkbox item and requested state. Use list_set_checked_target once with no arguments; the host supplies the file, list, item, state, and read hash.",
             hash=payload["hash"],
+            inspection=(
+                f"Inspected {json.dumps(path)} at read hash {payload['hash']}:\n"
+                + (str(payload.get("text", "")) if len(str(payload.get("text", ""))) <= 2048 else
+                   json.dumps({"checked": matches[0].checked, "depth": matches[0].depth, "parent": matches[0].parent}))
+            ),
         )
 
     append = list_append_intent(prompt)
@@ -1372,11 +1378,51 @@ def route_for_prompt(prompt: str, cwd: str) -> Optional[RouteSpec]:
     )
 
 
+def inkling_whole_table_intent(prompt: str) -> Optional[Tuple[str, Tuple[str, ...]]]:
+    request = _routed_request(prompt)
+    if re.search(r"\b(?:not|never|only|where|whose|filter|if|then|add|append|insert|update|change|delete|remove|replace|rename|write|set|clear|drop|sort|realign)\b", request, re.IGNORECASE):
+        return None
+    field_name = r"([A-Za-z][A-Za-z0-9 _-]*)"
+    match = re.fullmatch(
+        rf"List every {field_name} in the ([A-Za-z][A-Za-z0-9 >_-]*) table "
+        rf"with its {field_name} and {field_name}[.!]?",
+        request, re.IGNORECASE,
+    )
+    if not match:
+        return None
+    return match[2].strip(), tuple(match[index].strip() for index in (1, 3, 4))
+
+
+def inkling_whole_table_route(prompt: str, cwd: str) -> Optional[RouteSpec]:
+    intent = inkling_whole_table_intent(prompt)
+    found = extract_markdown_path(prompt)
+    if not intent or not found:
+        return None
+    path = str((Path(cwd) / found).resolve())
+    if safety.check_read(path):
+        return None
+    payload = _run_read("tables", path)
+    if not payload or not isinstance(payload.get("hash"), str):
+        return None
+    heading, columns = intent
+    table = resolve_table_entry(parse_table_summary(str(payload.get("text", ""))), heading)
+    if not table or tuple(column.lower() for column in table.columns) != tuple(column.lower() for column in columns):
+        return None
+    return RouteSpec(
+        "table-query", path,
+        _schema("table_query", f"Read every row from the already resolved table {json.dumps(table.heading)}. The host owns the inspected table address; supply no arguments."),
+        "rows", False,
+        lambda _params, table=table: {"table": {"heading": table.heading, "ordinal": table.ordinal}},
+        "Incise inspected the unique requested table and verified all three requested columns. Use table_query once with no arguments, then answer only from its returned rows.",
+        hash=payload["hash"],
+    )
+
+
 def model_family(model: str, override: Optional[str] = None) -> str:
     if override:
         normalized = override.lower()
-        if normalized not in ("gemma", "minicpm", "ornith", "unknown"):
-            raise ValueError(f"Unknown INCISE_MODEL_FAMILY {override!r}. Use gemma, minicpm, ornith, or unknown.")
+        if normalized not in ("gemma", "minicpm", "ornith", "inkling", "unknown"):
+            raise ValueError(f"Unknown INCISE_MODEL_FAMILY {override!r}. Use gemma, minicpm, ornith, inkling, or unknown.")
         return normalized
     identity = (model or "").lower()
     if re.search(r"mini[-_ ]?cpm", identity):
@@ -1385,6 +1431,8 @@ def model_family(model: str, override: Optional[str] = None) -> str:
         return "gemma"
     if "ornith" in identity:
         return "ornith"
+    if re.search(r"\binkling[-_ ]2[-_ ]mini(?:\b|[_-])", identity):
+        return "inkling"
     return "unknown"
 
 
@@ -1507,7 +1555,7 @@ class SafeRoutedAdapter:
         if self.requested_profile != "auto":
             return False
         return model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in (
-            "gemma", "minicpm", "ornith",
+            "gemma", "minicpm", "ornith", "inkling",
         )
 
     @staticmethod
@@ -1535,6 +1583,14 @@ class SafeRoutedAdapter:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
         spec = route_for_prompt(str(user_message or ""), cwd) if self._enabled(model) else None
+        if (spec is None and self._enabled(model)
+                and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"):
+            spec = inkling_whole_table_route(str(user_message or ""), cwd)
+        if (spec and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+                and spec.schema.get("parameters", {}).get("required")):
+            # Deferred registry entries have an empty argument schema. Inkling
+            # uses only host-owned routes; authored payloads keep the standard path.
+            spec = None
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), spec)
         trace_path = os.environ.get("INCISE_HERMES_TRACE")
@@ -1554,7 +1610,12 @@ class SafeRoutedAdapter:
             with self._trace_lock:
                 with open(trace_path, "a", encoding="utf-8") as handle:
                     handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
-        return {"context": spec.system_prompt} if spec else None
+        if spec is None:
+            return None
+        context = spec.system_prompt
+        if model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" and spec.inspection:
+            context = f"{spec.inspection}\n\n{context}"
+        return {"context": context}
 
     def on_session_end(self, *, session_id: str = "", **_kwargs: Any) -> None:
         with self._lock:
@@ -1582,23 +1643,42 @@ class SafeRoutedAdapter:
             state = None
         foreign = [tool for tool in tools if _tool_name(tool) not in self.owned_tools]
         standard = [tool for tool in tools if _tool_name(tool) in self.standard_tools]
+        discovery = (
+            model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+            and any(_tool_name(tool) == "tool_call" for tool in foreign)
+        )
+        guidance = None
         if state and state.spec and not state.completed:
             function = {
                 "name": state.spec.schema["name"],
                 "description": state.spec.schema["description"],
                 "parameters": state.spec.schema["parameters"],
             }
-            narrowed = foreign + [{"type": "function", "function": function}]
+            if discovery:
+                narrowed = foreign
+                invocation = {"calls": [{"name": state.spec.schema["name"], "arguments": {}}]}
+                guidance = (
+                    "Incise resolved this request. Hermes exposes deferred tools through tool_call. "
+                    "Invoke tool_call once with exactly " + json.dumps(invocation, separators=(",", ":"))
+                    + ". The host supplies and guards every edit argument."
+                )
+            else:
+                narrowed = foreign + [{"type": "function", "function": function}]
             reason = f"Incise exact route: {state.spec.kind}"
         elif state and state.spec and state.completed:
             narrowed = foreign
             reason = "Incise routed mutation already completed"
+            if discovery:
+                guidance = "The requested Incise operation already succeeded. Report its result; do not invoke another edit."
         else:
             narrowed = foreign + standard
             reason = "Incise standard fallback"
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
         updated["tools"] = narrowed
+        if guidance:
+            updated["messages"] = list(request.get("messages") or []) + [{"role": "user", "content": guidance}]
+            changed = True
         self._benchmark_request_controls(updated)
         if self.request_filter is not None:
             filtered = self.request_filter(
@@ -1675,9 +1755,15 @@ class SafeRoutedAdapter:
                     operation["operation"], spec.path,
                     "--args", json.dumps(operation["arguments"], ensure_ascii=False),
                 ]
-                if expected_hash:
+                if expected_hash and spec.write:
                     argv += ["--if-match", expected_hash]
                 code, payload, _ = runner.invoke(argv)
+                if (not spec.write and expected_hash and code == runner.EXIT_OK
+                        and payload.get("hash") != expected_hash):
+                    code, payload = runner.EXIT_STALE, {
+                        "ok": False,
+                        "error": "The table changed after its address was inspected. Inspect it again before reading.",
+                    }
                 result = code, payload
                 if code != runner.EXIT_OK or payload.get("ok") is False:
                     if original is not None and index > 0:

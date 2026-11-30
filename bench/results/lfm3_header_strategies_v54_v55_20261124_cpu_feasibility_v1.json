@@ -1,0 +1,103 @@
+{
+  "study": "lfm3-header-strategies-v54-v55-cpu-feasibility",
+  "benchmark_impact": "no production change; hypothetical model-facing strategies require composition-wide live remeasurement",
+  "model_generations": 0,
+  "scope": "All20candidate originalV53 scripted CPU sessions and bothcandidate observed publicV53live sessions, including failure/deadline trajectories. Complete retained task/history/source/instructions/targets/queries; normal32768 input+output window with8192response and4096reserve.",
+  "methodology": "Actual frozenV53 archived engine rebuilds27complete source-derived catalogs on byte-identical retained file versions. New nonce enums are projected to retained actual nonces only in non-executable cost copies. Native apply-template/tokenize endpoints only; no callbacks or generations. V54 after-view includes an additional hypothetical selector request before every retained writer and cumulative selection acknowledgments; upfront variant is only a narrower-header bound with old reader/history bytes retained.",
+  "v54": {
+    "original": {
+      "base": {
+        "requests": 116,
+        "max_native_input": 19058,
+        "total_native_input": 901131,
+        "budget_failures": 0
+      },
+      "after_view_selection": {
+        "requests": 125,
+        "max_native_input": 19350,
+        "total_native_input": 1033518,
+        "budget_failures": 0
+      },
+      "upfront_single_writer": {
+        "requests": 116,
+        "max_native_input": 18441,
+        "total_native_input": 896056,
+        "budget_failures": 0
+      }
+    },
+    "public": {
+      "base": {
+        "requests": 18,
+        "max_native_input": 11382,
+        "total_native_input": 107014,
+        "budget_failures": 0
+      },
+      "after_view_selection": {
+        "requests": 19,
+        "max_native_input": 10423,
+        "total_native_input": 107550,
+        "budget_failures": 0
+      },
+      "upfront_single_writer": {
+        "requests": 18,
+        "max_native_input": 10171,
+        "total_native_input": 97482,
+        "budget_failures": 0
+      }
+    }
+  },
+  "v55_consumed_header_projection": {
+    "original": {
+      "requests": 116,
+      "changed_headers": 9,
+      "base": {
+        "max_tokens": 19058,
+        "total_tokens": 901131,
+        "total_input_tokens_beyond_lcp": 443160,
+        "budget_failures": 0
+      },
+      "retained": {
+        "max_tokens": 19570,
+        "total_tokens": 913666,
+        "total_input_tokens_beyond_lcp": 363603,
+        "budget_failures": 0
+      }
+    },
+    "public": {
+      "requests": 18,
+      "changed_headers": 1,
+      "base": {
+        "max_tokens": 11382,
+        "total_tokens": 107014,
+        "total_input_tokens_beyond_lcp": 54931,
+        "budget_failures": 0
+      },
+      "retained": {
+        "max_tokens": 11888,
+        "total_tokens": 112187,
+        "total_input_tokens_beyond_lcp": 50910,
+        "budget_failures": 0
+      }
+    }
+  },
+  "decision": "Defer implementing the extra selection turn: projected original total input rises14.69percent and nine generations are added; fit is not a credible demonstrated speed benefit. Prototype consumed-header retention separately: all original projections fit, with no extra turns and a smaller sum of tokens beyond consecutive input-prefix overlap. This is not observed cache reuse, latency or improved action choice.",
+  "caveats": [
+    "LCP of consecutive input token arrays excludes generated continuation and is not server cache_n or a wall-clock prediction.",
+    "Neither projection is an actual SDK context, a usable edit capability or model efficacy.",
+    "Earlier fixed35tool catalog completed0/4 despite better cache reuse. Correct operation selection remains independently unresolved.",
+    "Original/historical live failures, deadlines, safety outcomes and release thresholds retain their exact scope. No task or capability was deleted to fit."
+  ],
+  "source_proof_sha256": {
+    "v54": "8617a35e58a46a8d09ccc61ec1669a72b263091cb0385a1807ce4534579a0ec8",
+    "v55": "fe523755377602d89ebc5cadf559e03c3d0383f2890103bb64fc4fa338d27392"
+  },
+  "methods": {
+    "v54_source_freeze": "d4932726",
+    "v55_source_freeze": "8d37b236",
+    "v54_plan": "bench/LFM3_POST_VIEW_ACTION_SELECTION_V54_COST_PLAN.json",
+    "v55_plan": "bench/LFM3_CONSUMED_HEADER_COST_V55_PLAN.json"
+  },
+  "product_promoted": false,
+  "release_qualified": false,
+  "live_inference_authorized": false
+}

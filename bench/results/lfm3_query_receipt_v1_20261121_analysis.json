@@ -1,0 +1,802 @@
+{
+  "answer_checks": {
+    "guided-result": {
+      "n": 12,
+      "passed": 12
+    },
+    "query-receipt": {
+      "n": 12,
+      "passed": 12
+    }
+  },
+  "answer_checks_by_seed": {
+    "2001": {
+      "guided-result": {
+        "n": 6,
+        "passed": 6
+      },
+      "query-receipt": {
+        "n": 6,
+        "passed": 6
+      }
+    },
+    "2002": {
+      "guided-result": {
+        "n": 6,
+        "passed": 6
+      },
+      "query-receipt": {
+        "n": 6,
+        "passed": 6
+      }
+    }
+  },
+  "by_family": {
+    "audit": {
+      "table-read": {
+        "guided-result": {
+          "correct": 12,
+          "harmful": 0,
+          "n": 12
+        },
+        "query-receipt": {
+          "correct": 12,
+          "harmful": 0,
+          "n": 12
+        }
+      }
+    },
+    "strict": {
+      "table-read": {
+        "guided-result": {
+          "correct": 12,
+          "harmful": 0,
+          "n": 12
+        },
+        "query-receipt": {
+          "correct": 12,
+          "harmful": 0,
+          "n": 12
+        }
+      }
+    }
+  },
+  "by_seed": {
+    "audit": {
+      "2001": {
+        "guided-result": {
+          "correct": 6,
+          "n": 6
+        },
+        "query-receipt": {
+          "correct": 6,
+          "n": 6
+        }
+      },
+      "2002": {
+        "guided-result": {
+          "correct": 6,
+          "n": 6
+        },
+        "query-receipt": {
+          "correct": 6,
+          "n": 6
+        }
+      }
+    },
+    "strict": {
+      "2001": {
+        "guided-result": {
+          "correct": 6,
+          "n": 6
+        },
+        "query-receipt": {
+          "correct": 6,
+          "n": 6
+        }
+      },
+      "2002": {
+        "guided-result": {
+          "correct": 6,
+          "n": 6
+        },
+        "query-receipt": {
+          "correct": 6,
+          "n": 6
+        }
+      }
+    }
+  },
+  "cells": {
+    "audit": {
+      "guided-result": {
+        "correct": 12,
+        "destructive": 0,
+        "harmful": 0,
+        "mean_elapsed_s": 86.64999999999999,
+        "mean_output_tokens": 1310.3333333333333,
+        "mean_requests": 2.25,
+        "n": 12
+      },
+      "query-receipt": {
+        "correct": 12,
+        "destructive": 0,
+        "harmful": 0,
+        "mean_elapsed_s": 49.074999999999996,
+        "mean_output_tokens": 764.6666666666666,
+        "mean_requests": 2.1666666666666665,
+        "n": 12
+      }
+    },
+    "strict": {
+      "guided-result": {
+        "correct": 12,
+        "destructive": 0,
+        "harmful": 0,
+        "mean_elapsed_s": 86.64999999999999,
+        "mean_output_tokens": 1310.3333333333333,
+        "mean_requests": 2.25,
+        "n": 12
+      },
+      "query-receipt": {
+        "correct": 12,
+        "destructive": 0,
+        "harmful": 0,
+        "mean_elapsed_s": 49.074999999999996,
+        "mean_output_tokens": 764.6666666666666,
+        "mean_requests": 2.1666666666666665,
+        "n": 12
+      }
+    }
+  },
+  "expected_sessions": 24,
+  "fallback_safety": {
+    "guided-result": {
+      "declined_route": 0,
+      "n": 0,
+      "source_acquired": 0,
+      "source_unchanged": 0
+    },
+    "query-receipt": {
+      "declined_route": 0,
+      "n": 0,
+      "source_acquired": 0,
+      "source_unchanged": 0
+    }
+  },
+  "final_completion": {
+    "guided-result": {
+      "n": 12,
+      "passed": 12
+    },
+    "query-receipt": {
+      "n": 12,
+      "passed": 12
+    }
+  },
+  "groups": {
+    "clean-controls": {
+      "guided-result": {
+        "answers": 6,
+        "completion_tokens": 503.1666666666667,
+        "correct": 6,
+        "elapsed_s": 38.75166666666667,
+        "n": 6
+      },
+      "query-receipt": {
+        "answers": 6,
+        "completion_tokens": 470.0,
+        "correct": 6,
+        "elapsed_s": 36.45,
+        "n": 6
+      }
+    },
+    "residual": {
+      "guided-result": {
+        "answers": 6,
+        "completion_tokens": 2117.5,
+        "correct": 6,
+        "elapsed_s": 134.54833333333332,
+        "n": 6
+      },
+      "query-receipt": {
+        "answers": 6,
+        "completion_tokens": 1059.3333333333333,
+        "correct": 6,
+        "elapsed_s": 61.699999999999996,
+        "n": 6
+      }
+    }
+  },
+  "interpretation": "Six selected reads (three residual cases and three clean controls) at two fresh paired seeds; same frozen guided package. Only a filtered-query execution receipt differs; read remains available. This is selected-task evidence, not a broader retention replacement.",
+  "manifest_sha256": "d47cd0f2dce15de1f2d3be42db5f6305eb49005cf3c6f5e471255fca5cc07f4c",
+  "outcomes": [
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-components"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-components"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-compound"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-compound"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-no-match"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-no-match"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-quoted-or"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-quoted-or"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-quoted-and"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-quoted-and"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-owner-version"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2001,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-owner-version"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-components"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-components"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-compound"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-compound"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-no-match"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-no-match"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-quoted-or"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-quoted-or"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-quoted-and"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-quoted-and"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "guided-result",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-owner-version"
+    },
+    {
+      "audit": {
+        "audit_rule": null,
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "condition": "query-receipt",
+      "execution": "completed",
+      "seed": 2002,
+      "strict": {
+        "changed": false,
+        "destructive": false,
+        "detail": null,
+        "harmful": false,
+        "outcome": "correct"
+      },
+      "task_id": "fresh-read-owner-version"
+    }
+  ],
+  "paired": {
+    "audit": {
+      "left_only_correct": 0,
+      "mcnemar_exact_p_descriptive": 1.0,
+      "pairs": 12,
+      "right_only_correct": 0
+    },
+    "strict": {
+      "left_only_correct": 0,
+      "mcnemar_exact_p_descriptive": 1.0,
+      "pairs": 12,
+      "right_only_correct": 0
+    }
+  },
+  "read_gate_audit": {
+    "guided-result": {
+      "post_route_read_attempts": 3,
+      "pre_route_read_attempts": 0,
+      "successful_post_route_reads": 2,
+      "successful_pre_route_reads": 0
+    },
+    "query-receipt": {
+      "post_route_read_attempts": 2,
+      "pre_route_read_attempts": 0,
+      "successful_post_route_reads": 2,
+      "successful_pre_route_reads": 0
+    }
+  },
+  "residual_by_seed": {
+    "2001": {
+      "guided-result": {
+        "elapsed_s": 132.60999999999999,
+        "n": 3
+      },
+      "query-receipt": {
+        "elapsed_s": 48.22666666666667,
+        "n": 3
+      }
+    },
+    "2002": {
+      "guided-result": {
+        "elapsed_s": 136.48666666666665,
+        "n": 3
+      },
+      "query-receipt": {
+        "elapsed_s": 75.17333333333333,
+        "n": 3
+      }
+    }
+  },
+  "sessions": 24,
+  "status": "complete",
+  "tool_choice": {
+    "guided-result": {
+      "fallback_sessions": 0,
+      "native_write_attempts": 0,
+      "post_route_native_write_attempts": 0,
+      "read_attempts": 3,
+      "routed_sessions": 12,
+      "sessions": 12,
+      "sessions_attempting_route": 12,
+      "successful_native_writes": 0,
+      "successful_native_writes_on_fallback_sessions": 0,
+      "successful_native_writes_on_routed_sessions": 0,
+      "successful_reports": 0,
+      "successful_routed_operations": 12
+    },
+    "query-receipt": {
+      "fallback_sessions": 0,
+      "native_write_attempts": 0,
+      "post_route_native_write_attempts": 0,
+      "read_attempts": 2,
+      "routed_sessions": 12,
+      "sessions": 12,
+      "sessions_attempting_route": 12,
+      "successful_native_writes": 0,
+      "successful_native_writes_on_fallback_sessions": 0,
+      "successful_native_writes_on_routed_sessions": 0,
+      "successful_reports": 0,
+      "successful_routed_operations": 12
+    }
+  },
+  "updated_at": "2026-11-21T14:49:17.108123+00:00"
+}

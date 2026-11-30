@@ -1,0 +1,181 @@
+{
+  "schema_version": 14,
+  "study": "lfm3-prerequisites-v14",
+  "status": "Deterministic source and exact extracted archive qualified for separately frozen original-task CPU and model trial preparation only. No new model inference, efficacy, speed or release claim.",
+  "benchmark_impact": "Composition-wide live remeasurement required.",
+  "model_generations": 0,
+  "isolated_branch": "codex/lfm3-prerequisites-v14",
+  "base_commit": "1823ae96",
+  "behavior": "Explicit trusted host read-only ToolDefinition callbacks and copied exact JSON args, after actual complete mandatory navigation, must execute and deliver original full result plus exact native assistant-call provenance before readers/current flat semantic writers. No automatic calls, edits, task recognizer or weaker guard. Context binds semantic/required_reads/required_tools. Pending callback epochs, cancellation, full source/instruction checks, safe recovery, surviving native declaration order before budgeting and explicit-init abort are enforced.",
+  "trust": "The host supplies actual callback identity, guarantees read-only behavior and throws on unsuccessful observations; metadata from getAllTools has no execute callback. This does not infer safety from arbitrary foreign tool names or an arbitrary callback body.",
+  "tests": {
+    "pi_passed": 596,
+    "prior_pi_tests_retained": 530,
+    "typecheck": true,
+    "pack_files": 40,
+    "new_copied_faults": 22,
+    "retained_copied_faults": 22,
+    "required_repository_checks": [
+      {
+        "name": "fmt",
+        "command": [
+          "cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "cargo",
+          "clippy",
+          "--workspace",
+          "--all-targets",
+          "--locked",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "cargo-test",
+        "command": [
+          "cargo",
+          "test",
+          "--workspace",
+          "--locked"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "oracle",
+        "command": [
+          "python3",
+          "bench/test_incise_ops.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "differential",
+        "command": [
+          "python3",
+          "bench/difftest.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "schemas",
+        "command": [
+          "python3",
+          "bench/schematest.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "replay",
+        "command": [
+          "python3",
+          "bench/replaycheck.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "hermes",
+        "command": [
+          "python3",
+          "plugins/hermes/test_plugin.py"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "differential_cases": 125427,
+    "sdk_sessions_per_source_or_archive": 6,
+    "sdk_requests_per_source_or_archive": 49,
+    "independent_oracle_mutations_per_source_or_archive": 12,
+    "HTTP_sessions_per_source_or_archive": 22,
+    "actual_HTTP_requests_per_source_or_archive": 65,
+    "unissued_aborted_SDK_invocations_per_source_or_archive": 21,
+    "native_expected_cases_per_source_or_archive": 50,
+    "native_expected_schema_rejections_per_source_or_archive": 2,
+    "exact_native_large_tokens_source": 19400,
+    "exact_native_large_tokens_archive": 20093,
+    "normal_response_allowance": 8192,
+    "reserve": 4096,
+    "context": 32768
+  },
+  "source_sha256": {
+    "bench/LFM3_PREREQUISITES_V14_DESIGN.json": "5fb86c3a451665b661fc593dc2e17ba0af964a4c945515f17399a9016ce0ca90",
+    "bench/prerequisites_faults_v14.py": "1f183c8e24128804bf1a0a96face92d5445eb35c3681fe8b871d766672563c30",
+    "bench/verify_prerequisites_http_v14.py": "1ad9c6e67f0d2355741d7f7f2f8943a131298935bcec8659a51ae5e0a31ecddf",
+    "bench/verify_prerequisites_native_v14.py": "7a89b05edc0b1bf18cf65418a5920d0529937d4addf0b9978f0dc3f9d80875a3",
+    "bench/verify_prerequisites_sdk_v14.py": "bbb901a635300356ddaf1fdaa734a070f342ed0236f867dd2c283a42b391e3f7",
+    "bench/wiki_prerequisites_host_v14.ts": "e734a2c7ebba698933bb41f7cd5324a1c15f2b6d78c4954016c7cf6938c0f28e",
+    "plugins/pi/extension/index.ts": "4c3b05d153227d7dca5c57e63f914630a9bf99e232c7181815dd533e9105eeb1",
+    "plugins/pi/extension/lfm3-required-reads.ts": "63620f310d0419ca9509ee2d368c80f369c1de951f5bf5e646972aff0e110dfc",
+    "plugins/pi/extension/lfm3-required-tools.ts": "a840dc261ca49109a1720b365a483d1c3f960ad07d459121b5e7ac40dd49e0fc",
+    "plugins/pi/extension/lfm3-semantic-profile.ts": "f9b66d43fc6f74d0d69bf1d6687908942ba054d37ba05b0558d919007438ebd3",
+    "plugins/pi/test/lfm3-prerequisite-abort-sdk.test.ts": "92d12fb2a03b918a97b6cf6417149dce1242d67ac3e492007019b59983a2f75a",
+    "plugins/pi/test/lfm3-prerequisite-profile.test.ts": "7a1dc5cefec2124c6c1416f1a0ac8b0a52fa4b2534d826f841aaaa649a66918c",
+    "plugins/pi/test/lfm3-prerequisite-sdk.test.ts": "59bcc881e8e8d4c6990005a44146d96e929c9b91a9dc5278e2926262e6d09d0e",
+    "plugins/pi/test/lfm3-required-tools.test.ts": "25483fe11ab0caa4c06807ffa2f8a001016f25d3c5335f8b2ae75d1087ad7e29",
+    "plugins/pi/test/pack-check.ts": "652e7fe8acb7b2ae81e535170283988da357647b26d9e8eba852682243e2be6e"
+  },
+  "evidence_sha256": {
+    "/private/tmp/incise-prerequisites-v14-all-v3.log": "e6cb27d56ed2ac0579fb4c3713d4d54d1ba4d9f01203490da9dab33ae2be5762",
+    "/private/tmp/incise-prerequisites-v14-faults-v3/summary.json": "aa83d967a0e4d129efe15197dba1b564df6b16fca5a5b1f338c18bdc61298724",
+    "/private/tmp/incise-prerequisites-v14-http-archive-independent-v1/independent-http-verification-v14.json": "5835982c63af6fe82978bd3d78fed570b5745e9ae7bd492cf9965c72919c1e48",
+    "/private/tmp/incise-prerequisites-v14-http-independent-v1/independent-http-verification-v14.json": "0d72f292927c6c03f73bd259d9d17cbeec2dc014a888d6ce5d9edbf4e56808ea",
+    "/private/tmp/incise-prerequisites-v14-native-archive-v1/independent-native-verification-v14.json": "f0708c2a70bf06939f6b53c5d401536a8aa0db4d4b1ca01022c41c3cd53ce441",
+    "/private/tmp/incise-prerequisites-v14-native-archive-v1/native-template-input.json": "51cb1208d5268ef96094dc8d5085f4831f095882617950e5dd365a583c8704bb",
+    "/private/tmp/incise-prerequisites-v14-native-archive-v1/native-template-output.json": "301e9dcefc66e4d93867b3575f33beb44ff38d6c26f3f9c49286ab11f771ba99",
+    "/private/tmp/incise-prerequisites-v14-native-archive-v1/native-tokenize-output.json": "a983b08a29935767a2c2f8bc0b5dc42a8b886cced4a050bb5fa4242c1b84fcd2",
+    "/private/tmp/incise-prerequisites-v14-native-archive-v1/parser-input.json": "7c6faf6152a0a76819818625ea0b235ad38cd13797ba35d41addae32b039789c",
+    "/private/tmp/incise-prerequisites-v14-native-archive-v1/parser-output.json": "a7c03dfbfceea2419a508ca21e9be66c457811e87d286a68929746921adc557d",
+    "/private/tmp/incise-prerequisites-v14-native-archive-v1/parser-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/private/tmp/incise-prerequisites-v14-native-archive-v1/server-props.json": "5f52150d10f215dc2de6aadb4137844b2cd1187164ccddafddc655fa2217b771",
+    "/private/tmp/incise-prerequisites-v14-native-v2/independent-native-verification-v14.json": "8a208f581948b94bad1f44ec2e369b941be8c1cb300704fcc106a3e340ff9b7a",
+    "/private/tmp/incise-prerequisites-v14-native-v2/native-template-input.json": "b925c0172fe162a9a75d44a84d05fa2a20fecb790946c3ecb6e24f46c8088add",
+    "/private/tmp/incise-prerequisites-v14-native-v2/native-template-output.json": "2dbf5bca1fa1150f9d644af2ee64dc01e9c6ce59272f545d00db44ee39e1959f",
+    "/private/tmp/incise-prerequisites-v14-native-v2/native-tokenize-output.json": "0d13ea5464f22482abb5a7b2705e1057d3408c45e81fa4ce5de4a7b8bc69948e",
+    "/private/tmp/incise-prerequisites-v14-native-v2/parser-input.json": "dcbce9b48f139d9a40d559e86d8449b2a36d8a28fc6ce8adcc75717ffb230050",
+    "/private/tmp/incise-prerequisites-v14-native-v2/parser-output.json": "36b7eddf339cdb7dc70816221faccfd888f4324545a0e48f34dbc38b083a8556",
+    "/private/tmp/incise-prerequisites-v14-native-v2/parser-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/private/tmp/incise-prerequisites-v14-native-v2/server-props.json": "5f52150d10f215dc2de6aadb4137844b2cd1187164ccddafddc655fa2217b771",
+    "/private/tmp/incise-prerequisites-v14-pack-v1.log": "5e86738115fb2cfe8c0c0351a95b6f9067ffca06d467132dea58dddcc33c3ae1",
+    "/private/tmp/incise-prerequisites-v14-package-v1-20261123/package-identity-v1.json": "a2c355a697c63b3abc2cdbf25a2bc3aaea91f91a4b04a9fd719ebf738dce0c3a",
+    "/private/tmp/incise-prerequisites-v14-python-checks-v1/differential.log": "175b586b8611c12c0ecf0005eb4939cf9c6d5ee9ebf1777bc6b7027a1f4eccde",
+    "/private/tmp/incise-prerequisites-v14-python-checks-v1/hermes.log": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac",
+    "/private/tmp/incise-prerequisites-v14-python-checks-v1/oracle.log": "d41131964c12af4d74ea3f4f9637741b65d82661a1d469d563a4037c62dbf9ab",
+    "/private/tmp/incise-prerequisites-v14-python-checks-v1/replay.log": "f5d9c4ae4080e4812967f7d1c394e527c8f183809b84f8d2ad1a8a7b7b834168",
+    "/private/tmp/incise-prerequisites-v14-python-checks-v1/results.json": "0d7623c0a38e5880c8c97990677ee3591548a07ec53cc289ca0cf25a4dd7fe00",
+    "/private/tmp/incise-prerequisites-v14-python-checks-v1/schemas.log": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963",
+    "/private/tmp/incise-prerequisites-v14-repository-checks-v1/cargo-test.log": "49a8371f27c71b6cb048b4fdebfbd54d48b19eddb34f3695ebac49fdfc9448eb",
+    "/private/tmp/incise-prerequisites-v14-repository-checks-v1/clippy.log": "a249af8cad34e7659078630869b10ca29488356f0fb9d4249411e33253d165e4",
+    "/private/tmp/incise-prerequisites-v14-repository-checks-v1/fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/private/tmp/incise-prerequisites-v14-repository-checks-v1/rust-results.json": "00b53e54d9e9d21bedbc4740cde6e372d818f0e0e099a2f8356a33b36faaa397",
+    "/private/tmp/incise-prerequisites-v14-retained-faults-v2/summary.json": "5ff9ca5f0da9f2d21d55a7d6865dafc3fd34b366fc15cad4e446514713dfd149",
+    "/private/tmp/incise-prerequisites-v14-sdk-archive-independent-v1/independent-verification-v14.json": "f5a8093e4225e89864baee65bb0d50279dd548c752c61089bf6cc0187d51af26",
+    "/private/tmp/incise-prerequisites-v14-sdk-independent-v1/independent-verification-v14.json": "99f98fd6046b8dd6f2c11e13c384af787d4fc3bdac30f81e09b8ea393babe44d",
+    "/private/tmp/incise-prerequisites-v14-typecheck-v6.log": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c"
+  },
+  "scope_limits": [
+    "Scripted native calls and local HTTP, not autonomous model competence or latency.",
+    "One exact large document/alias set is not an arbitrary document context guarantee. Stock b11960 factored-ID regex grammar warning remains; exact IDs enforced by SDK/host, no native confinement claim.",
+    "Externally pinned shared dependency symlink, not clean installation or supported-platform CI.",
+    "Single developer verification, not independent safety review.",
+    "Core/CLI/frozen corpus and prior schema bytes unchanged; main runtime/default/support behavior unpromoted.",
+    "All original broader20-intent/public-family, second-seed, correctness/safety/followup/latency, retention/Hermes/platform/review/release requirements remain open."
+  ],
+  "retained_preparation_failures": [
+    "SDKv1 refused native date/menu order mismatch before further HTTP; fixed surviving declaration order before budgeting and verified v2/v3/source/archive.",
+    "Nativev1 had two invalid scripted SDK calls incorrectly expected to parse. Stock rejects extra date property and missing checked. Nativev2 prospectively specifies those2 schema rejections and verifies remaining48 canonical/ordinary spellings. No inference outcomes were collected.",
+    "Copiedfaultv1 caught lost host-argument ownership through Error rather than an assertion; strengthened expected-success assertion; finalv3 all22 caught.",
+    "Retainedfaultv1 ended on original-source hash guard because deliberate concurrent development edits changed source. No final proof accepted; frozenv2 all22 caught and every original hash checked unchanged."
+  ],
+  "historical_claims": "V13 both exact files/accurate answers2/2 but strict0/2 for missing explicit date; latency gate fails. V14 does not regrade or supersede those model outcomes.",
+  "release_qualified": false
+}

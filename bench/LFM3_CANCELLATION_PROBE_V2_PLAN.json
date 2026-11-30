@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-cancellation-probe-v2",
+  "issue": 61,
+  "inherits": "bench/LFM3_CANCELLATION_PROBE_V1_PLAN.json",
+  "scope": "Every v1 fixture, runtime, decoding, limit, endpoint, stop rule, decision and artifact requirement remains normative except the explicit phase and seed overrides here. No private task outcomes are opened, reused or scored.",
+  "predecessor": "V1 stopped after its first attempt because HTTP headers had already arrived, despite no SDK content delta and zero captured body bytes. Preserve the guard refusal and uncollected second case. Its single observed cancellation tail was about 9.4 seconds; it establishes no worst-case bound. Evidence: bench/results/lfm3_cancellation_probe_v1_20261121.json.",
+  "hypothesis": "The native SDK cancels correctly, while the server may keep processing before its first streamed content delta. HTTP headers are not a reliable boundary for that phase.",
+  "conditions": [
+    {"id": "pre-delta", "seed": 4161, "public_filler_lines": 1850, "abort": "200 ms after the first model fetch; require that the SDK has received no text or thinking delta. Record headers independently, without requiring their absence."},
+    {"id": "stream", "seed": 4162, "public_filler_lines": 0, "abort": "50 ms after the first SDK text or thinking delta"}
+  ],
+  "preflight": "Require three actual-SDK loopback HTTP cancellation tests through both production observers: before headers, after headers before content, and during content. Every server must witness premature connection closure; no fake EOF or self-stopping timer can qualify cleanup. Retain the existing response-capture tests.",
+  "inference_policy": "Two fresh model requests only, at most one per declared case. A refused case stops the diagnostic and is never retried. No corpus, Incise prompt/schema/package, model setting, session deadline or release gate changes. Results diagnose transport and server scheduling, never workflow efficacy."
+}

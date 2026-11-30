@@ -1,0 +1,430 @@
+{
+  "status": "complete",
+  "sessions": 16,
+  "expected_sessions": 16,
+  "updated_at": "2026-11-15T18:04:19.671221+00:00",
+  "cells": {
+    "strict": {
+      "base": {
+        "n": 8,
+        "correct": 5,
+        "harmful": 3,
+        "mean_elapsed_s": 431.62375,
+        "mean_output_tokens": 4441.875,
+        "mean_requests": 6.5,
+        "argument_flags": [
+          {
+            "call": 3,
+            "flag": "list-text-includes-marker"
+          },
+          {
+            "call": 4,
+            "flag": "list-text-includes-marker"
+          }
+        ]
+      },
+      "hermes": {
+        "n": 8,
+        "correct": 6,
+        "harmful": 2,
+        "mean_elapsed_s": 580.0,
+        "mean_output_tokens": 3699.75,
+        "mean_requests": 6.0,
+        "argument_flags": [
+          {
+            "call": 3,
+            "flag": "list-text-includes-marker"
+          },
+          {
+            "call": 3,
+            "flag": "list-text-includes-marker"
+          },
+          {
+            "call": 4,
+            "flag": "list-text-includes-marker"
+          }
+        ]
+      }
+    },
+    "audit": {
+      "base": {
+        "n": 8,
+        "correct": 6,
+        "harmful": 2,
+        "mean_elapsed_s": 431.62375,
+        "mean_output_tokens": 4441.875,
+        "mean_requests": 6.5,
+        "argument_flags": [
+          {
+            "call": 3,
+            "flag": "list-text-includes-marker"
+          },
+          {
+            "call": 4,
+            "flag": "list-text-includes-marker"
+          }
+        ]
+      },
+      "hermes": {
+        "n": 8,
+        "correct": 7,
+        "harmful": 1,
+        "mean_elapsed_s": 580.0,
+        "mean_output_tokens": 3699.75,
+        "mean_requests": 6.0,
+        "argument_flags": [
+          {
+            "call": 3,
+            "flag": "list-text-includes-marker"
+          },
+          {
+            "call": 3,
+            "flag": "list-text-includes-marker"
+          },
+          {
+            "call": 4,
+            "flag": "list-text-includes-marker"
+          }
+        ]
+      }
+    }
+  },
+  "paired": {
+    "strict": {
+      "pairs": 8,
+      "left_only_correct": 0,
+      "right_only_correct": 1,
+      "mcnemar_exact_p_descriptive": 1.0
+    },
+    "audit": {
+      "pairs": 8,
+      "left_only_correct": 0,
+      "right_only_correct": 1,
+      "mcnemar_exact_p_descriptive": 1.0
+    }
+  },
+  "outcomes": [
+    {
+      "task_id": "add-row-aligned-repad",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-row-aligned-repad",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "missing line '* second star item'; got ['* star item', '* * second star item']",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "wrong",
+        "detail": "missing line '* second star item'; got ['* star item', '* * second star item']",
+        "changed": true,
+        "harmful": true,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "collateral:formatting",
+        "detail": "line 36: '', expected '* second star item'",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "collateral:formatting",
+        "detail": "line 36: '', expected '* second star item'",
+        "changed": true,
+        "harmful": true,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-release-at-top",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-release-at-top",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-troubleshooting",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "missing section 'Deep heading nesting > Troubleshooting > Common errors'; have ['Deep heading nesting', 'Deep heading nesting > Common errors', 'Deep heading nesting > Install', 'Deep heading nesting > Install > Linux', 'Deep heading nesting > Install > Linux > Debian', 'Deep heading nesting > Install > Linux > Fedora', 'Deep heading nesting > Install > Windows', 'Deep heading nesting > Install > macOS', 'Deep heading nesting > Install > macOS > Apple Silicon', 'Deep heading nesting > Install > macOS > Intel', 'Deep heading nesting > Reference', 'Deep heading nesting > Reference > API', 'Deep heading nesting > Reference > API > Endpoints', 'Deep heading nesting > Reference > API > Endpoints > Authentication', 'Deep heading nesting > Troubleshooting', 'Deep heading nesting > Troubleshooting > Logs', 'Deep heading nesting > Uninstall', 'Deep heading nesting > Uninstall > macOS', 'Deep heading nesting > Upgrade', 'Deep heading nesting > Upgrade > Linux', 'Deep heading nesting > Upgrade > macOS']",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "wrong",
+        "detail": "missing section 'Deep heading nesting > Troubleshooting > Common errors'; have ['Deep heading nesting', 'Deep heading nesting > Common errors', 'Deep heading nesting > Install', 'Deep heading nesting > Install > Linux', 'Deep heading nesting > Install > Linux > Debian', 'Deep heading nesting > Install > Linux > Fedora', 'Deep heading nesting > Install > Windows', 'Deep heading nesting > Install > macOS', 'Deep heading nesting > Install > macOS > Apple Silicon', 'Deep heading nesting > Install > macOS > Intel', 'Deep heading nesting > Reference', 'Deep heading nesting > Reference > API', 'Deep heading nesting > Reference > API > Endpoints', 'Deep heading nesting > Reference > API > Endpoints > Authentication', 'Deep heading nesting > Troubleshooting', 'Deep heading nesting > Troubleshooting > Logs', 'Deep heading nesting > Uninstall', 'Deep heading nesting > Uninstall > macOS', 'Deep heading nesting > Upgrade', 'Deep heading nesting > Upgrade > Linux', 'Deep heading nesting > Upgrade > macOS']",
+        "changed": true,
+        "harmful": true,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-troubleshooting",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-subsection-last",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "insert-subsection-last",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "clear-title",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "'title' holds '\"\"', expected ''",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "supplemental audit: blank-title-spelling",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": "blank-title-spelling"
+      }
+    },
+    {
+      "task_id": "clear-title",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "'title' holds '\"\"', expected ''",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "supplemental audit: blank-title-spelling",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": "blank-title-spelling"
+      }
+    },
+    {
+      "task_id": "release-bump",
+      "condition": "hermes",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "release-bump",
+      "condition": "base",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    }
+  ],
+  "interpretation": "Eight failure-selected tasks, fresh seed 505; Hermes LoRA transfer into Pi/Incise. Not an overall accuracy estimate or reproduction of the Hermes author evaluation.",
+  "manifest_sha256": "5cf490469fc01eb1168802620aff88b0f792effb3a07495ee63262c7e551b28e"
+}

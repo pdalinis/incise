@@ -1,0 +1,457 @@
+{
+  "cases": [
+    {
+      "actual_type": "string",
+      "case": "empty-string",
+      "expected_type": "string",
+      "expected_value": "",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "typed",
+      "parsed_arguments": {
+        "value": ""
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=probe>\n<parameter=value>\n\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "null",
+      "case": "null",
+      "expected_type": "null",
+      "expected_value": null,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "typed",
+      "parsed_arguments": {
+        "value": null
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=probe>\n<parameter=value>\nnull\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "boolean",
+      "case": "true",
+      "expected_type": "boolean",
+      "expected_value": true,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "typed",
+      "parsed_arguments": {
+        "value": true
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=probe>\n<parameter=value>\ntrue\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "boolean",
+      "case": "false",
+      "expected_type": "boolean",
+      "expected_value": false,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "typed",
+      "parsed_arguments": {
+        "value": false
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=probe>\n<parameter=value>\nfalse\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "number",
+      "case": "integer",
+      "expected_type": "number",
+      "expected_value": 7,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "typed",
+      "parsed_arguments": {
+        "value": 7
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=probe>\n<parameter=value>\n7\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "number",
+      "case": "decimal",
+      "expected_type": "number",
+      "expected_value": 1.25,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "typed",
+      "parsed_arguments": {
+        "value": 1.25
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=probe>\n<parameter=value>\n1.25\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "string",
+      "case": "date-string",
+      "expected_type": "string",
+      "expected_value": "2026-09-12",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "typed",
+      "parsed_arguments": {
+        "value": "2026-09-12"
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=probe>\n<parameter=value>\n2026-09-12\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "string",
+      "case": "literal-quotes",
+      "expected_type": "string",
+      "expected_value": "\"\"",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "typed",
+      "parsed_arguments": {
+        "value": "\"\""
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=probe>\n<parameter=value>\n\"\"\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "string",
+      "case": "marker-string",
+      "expected_type": "string",
+      "expected_value": "* second star item",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "typed",
+      "parsed_arguments": {
+        "value": "* second star item"
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=probe>\n<parameter=value>\n* second star item\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "object",
+      "case": "selector-object",
+      "expected_type": "object",
+      "expected_value": {
+        "Owner": "dana"
+      },
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "typed",
+      "parsed_arguments": {
+        "value": {
+          "Owner": "dana"
+        }
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=probe>\n<parameter=value>\n{\"Owner\": \"dana\"}\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "case": "empty-string",
+      "expected_value": "",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "standard",
+      "parsed_call_count": 0,
+      "pass": false,
+      "serialized_call": "<tool_call>\n<function=frontmatter_edit>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n\n</parameter>\n<parameter=action>\nset\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "case": "null",
+      "expected_value": null,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "standard",
+      "parsed_call_count": 0,
+      "pass": false,
+      "serialized_call": "<tool_call>\n<function=frontmatter_edit>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\nnull\n</parameter>\n<parameter=action>\nset\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "case": "true",
+      "expected_value": true,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "standard",
+      "parsed_call_count": 0,
+      "pass": false,
+      "serialized_call": "<tool_call>\n<function=frontmatter_edit>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\ntrue\n</parameter>\n<parameter=action>\nset\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "case": "false",
+      "expected_value": false,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "standard",
+      "parsed_call_count": 0,
+      "pass": false,
+      "serialized_call": "<tool_call>\n<function=frontmatter_edit>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\nfalse\n</parameter>\n<parameter=action>\nset\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "case": "integer",
+      "expected_value": 7,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "standard",
+      "parsed_call_count": 0,
+      "pass": false,
+      "serialized_call": "<tool_call>\n<function=frontmatter_edit>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n7\n</parameter>\n<parameter=action>\nset\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "case": "decimal",
+      "expected_value": 1.25,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "standard",
+      "parsed_call_count": 0,
+      "pass": false,
+      "serialized_call": "<tool_call>\n<function=frontmatter_edit>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n1.25\n</parameter>\n<parameter=action>\nset\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "case": "date-string",
+      "expected_value": "2026-09-12",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "standard",
+      "parsed_call_count": 0,
+      "pass": false,
+      "serialized_call": "<tool_call>\n<function=frontmatter_edit>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n2026-09-12\n</parameter>\n<parameter=action>\nset\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "case": "literal-quotes",
+      "expected_value": "\"\"",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "standard",
+      "parsed_call_count": 0,
+      "pass": false,
+      "serialized_call": "<tool_call>\n<function=frontmatter_edit>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n\"\"\n</parameter>\n<parameter=action>\nset\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "case": "marker-string",
+      "expected_value": "* second star item",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "standard",
+      "parsed_call_count": 0,
+      "pass": false,
+      "serialized_call": "<tool_call>\n<function=frontmatter_edit>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n* second star item\n</parameter>\n<parameter=action>\nset\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "case": "selector-object",
+      "expected_value": {
+        "Owner": "dana"
+      },
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "standard",
+      "parsed_call_count": 0,
+      "pass": false,
+      "serialized_call": "<tool_call>\n<function=frontmatter_edit>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n{\"Owner\": \"dana\"}\n</parameter>\n<parameter=action>\nset\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "string",
+      "case": "empty-string",
+      "expected_type": "string",
+      "expected_value": "",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "safe-small",
+      "parsed_arguments": {
+        "key": "title",
+        "path": "probe.md",
+        "value": ""
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=frontmatter_set>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "null",
+      "case": "null",
+      "expected_type": "null",
+      "expected_value": null,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "safe-small",
+      "parsed_arguments": {
+        "key": "title",
+        "path": "probe.md",
+        "value": null
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=frontmatter_set>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\nnull\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "boolean",
+      "case": "true",
+      "expected_type": "boolean",
+      "expected_value": true,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "safe-small",
+      "parsed_arguments": {
+        "key": "title",
+        "path": "probe.md",
+        "value": true
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=frontmatter_set>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\ntrue\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "boolean",
+      "case": "false",
+      "expected_type": "boolean",
+      "expected_value": false,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "safe-small",
+      "parsed_arguments": {
+        "key": "title",
+        "path": "probe.md",
+        "value": false
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=frontmatter_set>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\nfalse\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "number",
+      "case": "integer",
+      "expected_type": "number",
+      "expected_value": 7,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "safe-small",
+      "parsed_arguments": {
+        "key": "title",
+        "path": "probe.md",
+        "value": 7
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=frontmatter_set>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n7\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "number",
+      "case": "decimal",
+      "expected_type": "number",
+      "expected_value": 1.25,
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "safe-small",
+      "parsed_arguments": {
+        "key": "title",
+        "path": "probe.md",
+        "value": 1.25
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=frontmatter_set>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n1.25\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "string",
+      "case": "date-string",
+      "expected_type": "string",
+      "expected_value": "2026-09-12",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "safe-small",
+      "parsed_arguments": {
+        "key": "title",
+        "path": "probe.md",
+        "value": "2026-09-12"
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=frontmatter_set>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n2026-09-12\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "string",
+      "case": "literal-quotes",
+      "expected_type": "string",
+      "expected_value": "\"\"",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "safe-small",
+      "parsed_arguments": {
+        "key": "title",
+        "path": "probe.md",
+        "value": "\"\""
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=frontmatter_set>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n\"\"\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "string",
+      "case": "marker-string",
+      "expected_type": "string",
+      "expected_value": "* second star item",
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "safe-small",
+      "parsed_arguments": {
+        "key": "title",
+        "path": "probe.md",
+        "value": "* second star item"
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=frontmatter_set>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n* second star item\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    },
+    {
+      "actual_type": "object",
+      "case": "selector-object",
+      "expected_type": "object",
+      "expected_value": {
+        "Owner": "dana"
+      },
+      "generation_prompt": "<|im_start|>assistant\n<think>",
+      "mode": "safe-small",
+      "parsed_arguments": {
+        "key": "title",
+        "path": "probe.md",
+        "value": {
+          "Owner": "dana"
+        }
+      },
+      "parsed_call_count": 1,
+      "pass": true,
+      "serialized_call": "<tool_call>\n<function=frontmatter_set>\n<parameter=path>\nprobe.md\n</parameter>\n<parameter=key>\ntitle\n</parameter>\n<parameter=value>\n{\"Owner\": \"dana\"}\n</parameter>\n</function>\n</tool_call>",
+      "tool_result_replay": true
+    }
+  ],
+  "config_sha256": "43831191307833b95a02f5ce61d95aecec2aafa505a2d5ade0acbbba459a5bcc",
+  "counts": {
+    "safe-small": {
+      "n": 10,
+      "pass": 10
+    },
+    "standard": {
+      "n": 10,
+      "pass": 0
+    },
+    "typed": {
+      "n": 10,
+      "pass": 10
+    }
+  },
+  "preregistration": "d996f1e",
+  "probe_binary_sha256": "000103ff9703a20dde9b9a6af70fa80e2c440767e872ddb3c8aadf818bdea147",
+  "probe_source_sha256": "7c02e4f3e8caa84f6618495fadc54a2fe3ea70a72b566ec4cc7d584a7e7a5d48",
+  "runtime_source_archive_sha256": "2b37ffa871595f90b94164f6c510ad9a34bd7f94da21557cc9878587e163af37",
+  "scope": "CPU-only canonical template/parser round trips, not generated model choices",
+  "stderr": "",
+  "template_sha256": "48ab0f7e16b7e5bf7751c5c1f9a011ff4b36bf1bbed0790a1cea2aec89295d3b",
+  "typed_pass": true
+}

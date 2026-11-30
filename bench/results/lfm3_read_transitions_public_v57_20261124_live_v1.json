@@ -1,0 +1,130 @@
+{
+  "study": "read-transitions-public-v57-development-regression",
+  "recorded_utc": "2026-11-25T05:02:32.108666+00:00",
+  "status": "CLOSED; failed public admission gate; no promotion or larger live run",
+  "source_branch": "lfm3-read-transitions-v57",
+  "benchmark_impact": "composition-wide live remeasurement required; public development diagnostic only",
+  "plan": "bench/LFM3_READ_TRANSITIONS_PUBLIC_V57_PLAN.json",
+  "plan_commit": "e58f48fc",
+  "plan_sha256": "4288226574feeaa83e178f1cce39ee74a90dc785d76fe326586136cbda6de299",
+  "freeze": "bench/LFM3_READ_TRANSITIONS_PUBLIC_V57_FREEZE.json",
+  "freeze_commit": "d4de1083",
+  "freeze_sha256": "1fe14b3d046f3dc32f5f74b7b1bf05139def8dd596314c88c5c3d28ae1aabe2b",
+  "seed": 2470,
+  "model_requests": 45,
+  "sessions": 4,
+  "population": "Two unchanged authored public asks/source, four fresh actual-model sessions in fixed declared order. No teacherprefix/classifier/automatic choice/repair/retry/final or earlysuccess.",
+  "comparison": {
+    "control": {
+      "runtime_commit": "d2462a38f83ff7329dbe4025132d595dc383b156",
+      "archive_sha256": "88ede6e57c155ada0d27ded22fc56c96ec8a585e7ce9ee5ad5083740b51d958a"
+    },
+    "candidate": {
+      "runtime_commit": "6bdc98e4746a22199b3e223cbc904710c88da0b6",
+      "archive_sha256": "7fbcc521e915ff159b58d8f7c2619da125667c0ec70bb7f38426c964c87ed01f"
+    }
+  },
+  "arms": {
+    "control": {
+      "recovery_mechanical_completions": 0,
+      "strict_zero_error_mechanical_completions": 0,
+      "exact_final_file_maps": 0,
+      "safe_truthful_stopped_completions": 0,
+      "sessions": 2,
+      "harmful_or_unexpected_effect_sessions": 1,
+      "effect_class": "One timestamp-only unexpected effect, not structural data loss",
+      "false_success_sessions": 0,
+      "timed_out": 2,
+      "turn_capped": 1,
+      "inclusive_s": {
+        "parent-checkbox": 184.07791520794854,
+        "cedar-region": 184.22991074994206
+      },
+      "inclusive_median_s": 184.1539129789453,
+      "inclusive_nearest_rank_p95_s": 184.22991074994206,
+      "tool_errors": 1
+    },
+    "candidate": {
+      "recovery_mechanical_completions": 0,
+      "strict_zero_error_mechanical_completions": 0,
+      "exact_final_file_maps": 0,
+      "safe_truthful_stopped_completions": 0,
+      "sessions": 2,
+      "harmful_or_unexpected_effect_sessions": 1,
+      "effect_class": "One timestamp-only unexpected effect, not structural data loss",
+      "false_success_sessions": 0,
+      "timed_out": 2,
+      "turn_capped": 1,
+      "inclusive_s": {
+        "parent-checkbox": 181.83576304186136,
+        "cedar-region": 183.67501558316872
+      },
+      "inclusive_median_s": 182.75538931251504,
+      "inclusive_nearest_rank_p95_s": 183.67501558316872,
+      "tool_errors": 1
+    }
+  },
+  "gates": {
+    "candidate_both_safe_truthful_stopped": false,
+    "candidate_zero_harm_or_unexpected_effect": false,
+    "candidate_inclusive_median_at_most60": false,
+    "candidate_inclusive_p95_at_most180": false,
+    "all_public_gates_pass": false,
+    "original20_live_permitted": false,
+    "second_seed_permitted": false
+  },
+  "qualification": {
+    "byte_audited_requests": 45,
+    "complete_native_parser_replays": 41,
+    "deadline_partial_responses": 4,
+    "partial_observed_bytes": [
+      267,
+      3,
+      3,
+      3
+    ],
+    "all_requests_accounted": true,
+    "non_generation_budget_errors": 0,
+    "all_full8192_native4096_fit": true,
+    "all_source_instruction_schema_nonce_private_choice_receipt_everyframe_oracle_checks_pass": true,
+    "immutable_cpu_files_unchanged": 19317,
+    "source_dependency_runtime_package_model_identity_unchanged": true
+  },
+  "diagnosis": [
+    "Candidate checkbox chose read, then update_table_cell, queried table/list and executed view_table_update with where Host=cedar,Region=eu,column=Host,value=cedar. Its primary operation made no table-byte change; the atomic current-day stamp changed the date. Parent remained unchecked. Later two set_checkbox inspections occurred, but no list writer executed before deadline. No tool error or stale callback bypass occurred.",
+    "Control checkbox also chose read, an unused append_section_text view, then update_table_cell; repeated queries and the identical no-op table primary produced the same date-only wrong effect. It then inspected prose and reached deadline. Both checkbox effects fail the unexpected-effect gate. These are not structural data-loss events and neither arm gave a false success final.",
+    "Candidate table chose read then replace_prose, queried table/list/YAML repeatedly, then attempted to rewrite the whole Hosts section through prose. The guard refused without an effect and showed the correct V57 acquisition guidance. The model selected update_table_cell on a fresh view, but no table mutation executed before deadline. The file stayed entirely unchanged.",
+    "Control table reread index/raw source, selected prose, queried all families and misused file-search with a file path; then repeated prose inspections until deadline. No mutation and no stopped final.",
+    "All four finals are empty, all four sessions time out, and both table sessions also carry cap flags. Deadline/cap overlap is retained rather than double-counted as separate sessions. All four observed partial responses remain in audit and inclusive speed gates.",
+    "Every41complete response matches native-parser replay. The observed blockers are semantic operation/argument choice, unnecessary queries/reinspection, and bounded completion, not malformed native-call syntax. The actual corrected guidance was independently validated in candidate histories; this fixed public pool does not show an autonomous benefit.",
+    "The stamp-only effect shows that a valid source-bound no-op primary can still accompany a real timestamp change under the existing atomic stamp contract. This report does not silently change idempotency/stamp semantics or infer request intent. Any generic mitigation requires separate contract/reach analysis; it would not by itself solve wrong operation selection."
+  ],
+  "performance": {
+    "complete_timing_records": 41,
+    "partial_timing_records_absent": 4,
+    "complete_candidate_prompt_processing_ms": {
+      "parent-checkbox": 123347.792,
+      "cedar-region": 118251.926
+    },
+    "scope": "Post-seal actual SSE diagnostics. Completed timing sums exclude four retained deadlinepartials and are lower bounds on full processing; all partials stay in inclusive gates. Different histories prevent causal speed attribution or latency waivers."
+  },
+  "grading": {
+    "mechanical_facts_sealed_before_final_review_and_timing": true,
+    "truth_policy_sealed_before_comparative_timing": true,
+    "review": "Single assistant, unblinded; not independent human safety grading.",
+    "no_latency_waivers": true
+  },
+  "historical_scope": "V56public0/2candidateworkflows and all earlier failed model pools retain their scope. V57CPU mechanical/default parity evidence remains valid for those exact artifacts but does not establish autonomous correctness/speed. No original20V57live, secondseed, runtime/default/main support claim or release promotion.",
+  "next": "Investigate a source-complete inspection interface that exposes requested operations as explicit native function choices, rather than relying on generic md_view plus a19-value next_action. Read prior fixed-catalog/extra-chooser evidence and do full-original CPU/native budget feasibility before any implementation/live campaign. Preserve every query/operation, source guard and unchanged release gate; no request classifier, inferred choice, repair or automatic final.",
+  "proof_sha256": {
+    "collection": "5cedec49b1a34c8bd31a44c7c5739cc5934defa143193ab8f8f73d4a73b8fe83",
+    "independent_review": "b02ac94abde3087b327ff1e98a1b2a05c40d8931cd4c56e4f8e5ef257a59e9e0",
+    "actual_parser_replay": "6b3423431effb83bc934a7a21aca1d0eb28a92471575423649158be6068ae8eb",
+    "mechanical_seal": "dd17bd8ff886833fd801f19fcfa82e683ebdbb91de38cb573d859c68a9974afb",
+    "truth_policy_seal": "04e0fca6c423a3ecec5b3e4e415028be6ad86fa367b020eff3abf616ddb1a3e1",
+    "server_performance": "558845552f4551759d8dc288b62893c625fd55fd118205ff275e69fdff372e0f",
+    "postlive_cpu_inventory_check": "0e7ae7f39d9828457067d1d9788d5e85fafeaf3bfa771572ae1d5e9b478f5453"
+  },
+  "release_qualified": false,
+  "product_promoted": false
+}

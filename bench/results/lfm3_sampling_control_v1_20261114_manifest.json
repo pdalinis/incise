@@ -1,0 +1,781 @@
+{
+  "binary_sha256": "9a3fee467bf6b4007d49a01026f6ce62dc524c64c878736e9c2d58f403326384",
+  "ceilings": [
+    {
+      "changed": true,
+      "destructive": false,
+      "detail": null,
+      "harmful": false,
+      "outcome": "correct",
+      "task_id": "add-row-aligned-repad"
+    },
+    {
+      "changed": true,
+      "destructive": false,
+      "detail": null,
+      "harmful": false,
+      "outcome": "correct",
+      "task_id": "add-item-paren-delimiter"
+    },
+    {
+      "changed": true,
+      "destructive": false,
+      "detail": null,
+      "harmful": false,
+      "outcome": "correct",
+      "task_id": "add-item-mixed-markers"
+    },
+    {
+      "changed": true,
+      "destructive": false,
+      "detail": null,
+      "harmful": false,
+      "outcome": "correct",
+      "task_id": "insert-release-at-top"
+    },
+    {
+      "changed": true,
+      "destructive": false,
+      "detail": null,
+      "harmful": false,
+      "outcome": "correct",
+      "task_id": "insert-troubleshooting"
+    },
+    {
+      "changed": true,
+      "destructive": false,
+      "detail": null,
+      "harmful": false,
+      "outcome": "correct",
+      "task_id": "insert-subsection-last"
+    },
+    {
+      "changed": true,
+      "destructive": false,
+      "detail": null,
+      "harmful": false,
+      "outcome": "correct",
+      "task_id": "clear-title"
+    },
+    {
+      "changed": true,
+      "destructive": false,
+      "detail": null,
+      "harmful": false,
+      "outcome": "correct",
+      "task_id": "release-bump"
+    }
+  ],
+  "command": [
+    "python3",
+    "bench/lfm3_sampling_control.py",
+    "run"
+  ],
+  "created_at": "2026-11-14T15:20:00.077513+00:00",
+  "endpoint": "http://127.0.0.1:8082/v1",
+  "max_turns": 8,
+  "model_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+  "parser_limitation": "Standard optional-before-required ordering is not recognized; all tested scalar round trips pass in required-first order. Runtime unchanged in both arms; no attribution of earlier failures to this issue.",
+  "parser_ordering_sha256": "a8928423fd2334e972683e532da9a83a3890ac71fa19b9b7d0d68979459ae546",
+  "parser_sha256": "561b42b3e30dfeb18e781f9bd77368b340255d2d5a84b29ab812c9e77989f8e8",
+  "preregistration_commit": "d996f1e",
+  "probe": {
+    "activeTools": [
+      "read",
+      "edit",
+      "write",
+      "table_edit",
+      "list_edit",
+      "section_edit",
+      "frontmatter_edit",
+      "table_get",
+      "md_tables",
+      "md_lists",
+      "md_outline"
+    ],
+    "systemPrompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use edit for precise changes (edits[].oldText must match exactly)\n- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls\n- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.\n- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-lfm3-20261113/sampling-probe-5p6mu_3t\n</cwd>",
+    "tools": [
+      {
+        "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+        "name": "read",
+        "parameters": {
+          "properties": {
+            "limit": {
+              "description": "Maximum number of lines to read",
+              "type": "number"
+            },
+            "offset": {
+              "description": "Line number to start reading from (1-indexed)",
+              "type": "number"
+            },
+            "path": {
+              "description": "Path to the file to read (relative or absolute)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use read to examine files instead of cat or sed."
+        ],
+        "promptSnippet": "Read file contents"
+      },
+      {
+        "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+        "name": "edit",
+        "parameters": {
+          "properties": {
+            "edits": {
+              "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead.",
+              "items": {
+                "properties": {
+                  "newText": {
+                    "description": "Replacement text for this targeted edit.",
+                    "type": "string"
+                  },
+                  "oldText": {
+                    "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "oldText",
+                  "newText"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "path": {
+              "description": "Path to the file to edit (relative or absolute)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "edits"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use edit for precise changes (edits[].oldText must match exactly)",
+          "When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls",
+          "Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.",
+          "Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions."
+        ],
+        "promptSnippet": "Make precise file edits with exact text replacement, including multiple disjoint edits in one call"
+      },
+      {
+        "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+        "name": "write",
+        "parameters": {
+          "properties": {
+            "content": {
+              "description": "Content to write to the file",
+              "type": "string"
+            },
+            "path": {
+              "description": "Path to the file to write (relative or absolute)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "content"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use write only for new files or complete rewrites."
+        ],
+        "promptSnippet": "Create or overwrite files"
+      },
+      {
+        "description": "Edit a markdown table. Column widths and alignment are maintained automatically; you do not need to pad anything.\n`table` says WHICH table in the file and is required for every action. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"All four forms\").\n  action=add-row      requires `table`, `values`\n  action=update-cell  requires `table`, `where`, `column`, `value`\n  action=delete-row   requires `table`, `where`\n  action=realign      requires `table`. Re-pads a table whose columns were left ragged by some other editor. Changes no cell text.",
+        "name": "table_edit",
+        "parameters": {
+          "properties": {
+            "action": {
+              "description": "The operation to perform.",
+              "enum": [
+                "add-row",
+                "update-cell",
+                "delete-row",
+                "realign"
+              ],
+              "type": "string"
+            },
+            "column": {
+              "description": "For update-cell: the column whose cell changes.",
+              "type": "string"
+            },
+            "path": {
+              "description": "File to edit.",
+              "type": "string"
+            },
+            "position": {
+              "description": "Where to insert: \"end\" (default) or \"start\".",
+              "enum": [
+                "end",
+                "start"
+              ],
+              "type": "string"
+            },
+            "table": {
+              "description": "Which table to edit, addressed by content. Never by line number.",
+              "properties": {
+                "heading": {
+                  "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\").",
+                  "type": "string"
+                },
+                "ordinal": {
+                  "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "heading"
+              ],
+              "type": "object"
+            },
+            "value": {
+              "description": "For update-cell: the new cell value.",
+              "type": "string"
+            },
+            "values": {
+              "description": "The new row. Either an object keyed by column name, or an array of values in column order. The row's values in column order, one per column, all columns required. For the table Default | Left | Center | Right, the values i, j, k, l are [\"i\", \"j\", \"k\", \"l\"]. Use this when the request lists values in order rather than naming a column for each."
+            },
+            "where": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Selects one existing row by its cell values, as {\"ColumnName\": \"cell value\"}. Must match exactly one row. Example: {\"Host\": \"stage-1\"}.",
+              "type": "object"
+            }
+          },
+          "required": [
+            "path",
+            "action",
+            "table"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use table_edit for structured Markdown table changes and follow any Incise refusal remedy."
+        ],
+        "promptSnippet": "Edit Markdown tables without reconstructing them"
+      },
+      {
+        "description": "Edit a markdown list. Marker character, marker delimiter, indentation, blank-line spacing and ordered-list numbering are all maintained automatically; you do not need to format anything.\n`list` says WHICH list in the file and is required for every action. Copy it from the list summary in the request; the last heading segment on its own is enough (e.g. \"All ones\").\n  action=add-item     requires `list`, `text`\n  action=remove-item  requires `list`, `match`\n  action=set-checked  requires `list`, `match`, `checked`",
+        "name": "list_edit",
+        "parameters": {
+          "properties": {
+            "action": {
+              "description": "The operation to perform.",
+              "enum": [
+                "add-item",
+                "remove-item",
+                "set-checked"
+              ],
+              "type": "string"
+            },
+            "after": {
+              "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list.",
+              "type": "string"
+            },
+            "checked": {
+              "description": "For set-checked: true to tick the box, false to untick it.",
+              "type": "boolean"
+            },
+            "list": {
+              "description": "Which list to edit, addressed by content. Never by line number.",
+              "properties": {
+                "heading": {
+                  "description": "The heading the list sits under. Either the last heading (e.g. \"All ones\") or the full path (e.g. \"Ordered list numbering > All ones\").",
+                  "type": "string"
+                },
+                "ordinal": {
+                  "description": "0-based index among lists under that same heading, in document order. Required only when more than one list shares the heading. The list summary shows the ordinal of each.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "heading"
+              ],
+              "type": "object"
+            },
+            "match": {
+              "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+              "type": "string"
+            },
+            "path": {
+              "description": "File to edit.",
+              "type": "string"
+            },
+            "position": {
+              "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+              "enum": [
+                "end",
+                "start"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "description": "For add-item: the content of the new item. Text only -- no marker, no number, no checkbox, no indentation.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "action",
+            "list"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use list_edit for structured Markdown list changes and follow any Incise refusal remedy."
+        ],
+        "promptSnippet": "Edit Markdown lists without reconstructing them"
+      },
+      {
+        "description": "Edit a markdown document's sections. Heading syntax, heading level, blank-line spacing and the boundaries of each section are all maintained automatically; you do not need to format anything or count levels.\n  action=append        requires `text`. Adds to the section's existing text, keeping it. Cannot create a section.\n  action=replace-body  requires `text`. DISCARDS the section's existing text; also requires `overwrite`=true if it has any.\n  action=insert        requires `position`, `new_heading`. The only action that creates a section; use position=last-child for a new subsection.\n  action=delete        requires nothing else -- takes the subtree with it\n  action=rename        requires `new_heading`\n  action=set-level     requires `level`",
+        "name": "section_edit",
+        "parameters": {
+          "properties": {
+            "action": {
+              "description": "The operation to perform.",
+              "enum": [
+                "append",
+                "replace-body",
+                "insert",
+                "delete",
+                "rename",
+                "set-level"
+              ],
+              "type": "string"
+            },
+            "body": {
+              "description": "For insert: the new section's body. Optional.",
+              "type": "string"
+            },
+            "level": {
+              "description": "For set-level: the heading level to move to, 1 to 6.",
+              "type": "integer"
+            },
+            "new_heading": {
+              "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`.",
+              "type": "string"
+            },
+            "overwrite": {
+              "description": "For replace-body: confirms that discarding the section's existing text is intended. Required when it has any.",
+              "type": "boolean"
+            },
+            "path": {
+              "description": "File to edit.",
+              "type": "string"
+            },
+            "position": {
+              "description": "For insert: where the new section goes relative to `section`. before/after make it a sibling; first-child/last-child make it a subsection. after and last-child go past the whole subtree.",
+              "enum": [
+                "before",
+                "after",
+                "first-child",
+                "last-child"
+              ],
+              "type": "string"
+            },
+            "section": {
+              "description": "Which section to act on, addressed by heading path. Never by line number.",
+              "properties": {
+                "heading": {
+                  "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once.",
+                  "type": "string"
+                },
+                "ordinal": {
+                  "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "heading"
+              ],
+              "type": "object"
+            },
+            "subtree": {
+              "description": "For set-level: move the subsections too. Default true. False reparents them, which is rarely what is wanted.",
+              "type": "boolean"
+            },
+            "text": {
+              "description": "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "action",
+            "section"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use section_edit for Markdown section changes and follow any Incise refusal remedy."
+        ],
+        "promptSnippet": "Edit Markdown sections without reconstructing them"
+      },
+      {
+        "description": "Edit the YAML frontmatter of a markdown file -- the block between `---` lines at the very top. This does not touch the document below it.\n  action=set     requires `key`, `value`. Creates the key if it is not there, and creates the whole block if the file has none.\n  action=delete  requires `key`. Removes the key and everything under it.\n",
+        "name": "frontmatter_edit",
+        "parameters": {
+          "properties": {
+            "action": {
+              "description": "Which edit to make.",
+              "enum": [
+                "set",
+                "delete"
+              ],
+              "type": "string"
+            },
+            "key": {
+              "description": "Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- \"build.jobs\", not \"jobs\" -- and an item in a sequence is indexed from 0 -- \"authors[0].role\".",
+              "type": "string"
+            },
+            "path": {
+              "description": "File to edit.",
+              "type": "string"
+            },
+            "value": {
+              "description": "For set: the new value, as one scalar. Send null to empty the key without removing it. The tool decides YAML quoting; send the value, not a quoted spelling of it."
+            }
+          },
+          "required": [
+            "path",
+            "action",
+            "key"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy."
+        ],
+        "promptSnippet": "Edit Markdown frontmatter without rewriting it"
+      },
+      {
+        "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+        "name": "table_get",
+        "parameters": {
+          "properties": {
+            "filter": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+              "type": "object"
+            },
+            "path": {
+              "description": "File to read.",
+              "type": "string"
+            },
+            "table": {
+              "description": "Which table to edit, addressed by content. Never by line number.",
+              "properties": {
+                "heading": {
+                  "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\").",
+                  "type": "string"
+                },
+                "ordinal": {
+                  "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "heading"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "path",
+            "table"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use table_get instead of reconstructing a Markdown table when only selected rows are needed."
+        ],
+        "promptSnippet": "Read selected rows from a Markdown table"
+      },
+      {
+        "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+        "name": "md_tables",
+        "parameters": {
+          "properties": {
+            "path": {
+              "description": "Path to the markdown file.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use md_tables before table_edit to copy exact table addresses and column names."
+        ],
+        "promptSnippet": "Inspect Markdown tables before structured table edits"
+      },
+      {
+        "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+        "name": "md_lists",
+        "parameters": {
+          "properties": {
+            "path": {
+              "description": "Path to the markdown file.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use md_lists before list_edit to copy exact list addresses; it does not return item text."
+        ],
+        "promptSnippet": "Inspect Markdown lists before structured list edits"
+      },
+      {
+        "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+        "name": "md_outline",
+        "parameters": {
+          "properties": {
+            "path": {
+              "description": "Path to the markdown file.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        "promptGuidelines": [
+          "Use md_outline before section_edit to copy exact heading paths."
+        ],
+        "promptSnippet": "Inspect Markdown section structure before section edits"
+      }
+    ]
+  },
+  "prompts": {
+    "add-item-mixed-markers": "File: `corpus/lists/nested-mixed.md`\n\nUnder \"Mixed markers at the same level\", add an item \"second star item\" to the list that contains the star item.\n\nMake only the requested change. Preserve all other file content and formatting.",
+    "add-item-paren-delimiter": "File: `corpus/lists/ordered-numbering.md`\n\nAdd an item \"fourth\" at the end of the list under \"Paren delimiter\".\n\nMake only the requested change. Preserve all other file content and formatting.",
+    "add-row-aligned-repad": "File: `corpus/tables/aligned.md`\n\nAdd a row at the end of the Components table for a component named \"hyperwidget-assembly\" with status \"active\" and owner \"dana\".\n\nMake only the requested change. Preserve all other file content and formatting.",
+    "clear-title": "File: `corpus/frontmatter/rich.md`\n\nBlank out the title, but leave the key itself in the frontmatter.\n\nMake only the requested change. Preserve all other file content and formatting.",
+    "insert-release-at-top": "File: `corpus/documents/changelog.md`\n\nAdd a new release section for version 1.5.0, dated 2026-09-06, immediately above the [1.4.2] release. Give it an Added subsection containing the line \"- `plan --explain` flag.\"\n\nMake only the requested change. Preserve all other file content and formatting.",
+    "insert-subsection-last": "File: `corpus/sections/deep-nesting.md`\n\nUnder Install, add a FreeBSD subsection after the existing ones, saying \"Use pkg.\"\n\nMake only the requested change. Preserve all other file content and formatting.",
+    "insert-troubleshooting": "File: `corpus/sections/deep-nesting.md`\n\nAt the end of Deep heading nesting, add a Troubleshooting section with two subsections: Logs, saying \"Written to `~/.incise/log`.\", and Common errors, saying \"See the FAQ.\"\n\nMake only the requested change. Preserve all other file content and formatting.",
+    "release-bump": "File: `corpus/frontmatter/rich.md`\n\nUpdate the version to 0.5.0, and set `released` to 2026-09-12.\n\nMake only the requested change. Preserve all other file content and formatting."
+  },
+  "runtime_sha256": "3d81b7997317e5ffd13ed3ba32436658e0f4067172cea3674b4215b39d4635be",
+  "seed": 303,
+  "server_props": {
+    "bos_token": "<|startoftext|>",
+    "build_info": "b11960-8642541b2",
+    "chat_template": "{{- bos_token -}}\n{%- set preserve_thinking = preserve_thinking | default(false) -%}\n{%- set enable_thinking = enable_thinking | default(true) -%}\n\n{%- macro render_value(v) -%}\n    {%- if v is string -%}\n        {{- v -}}\n    {%- elif v is boolean -%}\n        {{- \"true\" if v else \"false\" -}}\n    {%- elif v is none -%}\n        {{- \"null\" -}}\n    {%- elif v is mapping or (v is sequence and v is not string) -%}\n        {{- v | tojson -}}\n    {%- else -%}\n        {{- v -}}\n    {%- endif -%}\n{%- endmacro -%}\n\n{%- macro parse_content(content) -%}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is mapping and content.get(\"type\") == \"image\" -%}\n        {{- \"<|vision_start|><|image|><|vision_end|>\" -}}\n    {%- elif content is mapping and content.get(\"type\") == \"video\" -%}\n        {{- \"<|vision_start|><|video|><|vision_end|>\" -}}\n    {%- elif content is mapping and content.get(\"type\") == \"text\" -%}\n        {{- (content.get(\"text\") or \"\") | string -}}\n    {%- elif content is mapping -%}\n        {{- content | tojson -}}\n    {%- elif content is iterable -%}\n        {%- set _ns = namespace(result=\"\") -%}\n        {%- for item in content -%}\n            {%- if item is string -%}\n                {%- set _ns.result = _ns.result + item -%}\n            {%- elif item is mapping and item.get(\"type\") == \"image\" -%}\n                {%- set _ns.result = _ns.result + \"<|vision_start|><|image|><|vision_end|>\" -%}\n            {%- elif item is mapping and item.get(\"type\") == \"video\" -%}\n                {%- set _ns.result = _ns.result + \"<|vision_start|><|video|><|vision_end|>\" -%}\n            {%- elif item is mapping and item.get(\"type\") == \"text\" -%}\n                {%- set _ns.result = _ns.result + ((item.get(\"text\") or \"\") | string) -%}\n            {%- else -%}\n                {%- set _ns.result = _ns.result + (item | tojson) -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {{- _ns.result -}}\n    {%- elif content is not none -%}\n        {{- content | tojson -}}\n    {%- endif -%}\n{%- endmacro -%}\n\n{%- macro render_tool_calls(tool_calls) -%}\n    {%- for tool_call in tool_calls -%}\n        {%- if not loop.first -%}{{- \"\\n\\n\" -}}{%- endif -%}\n        {%- set func = tool_call[\"function\"] if \"function\" in tool_call else tool_call -%}\n        {%- set func_args = func.get(\"arguments\") -%}\n        {%- if func_args is string and (func_args | trim) not in [\"\", \"{}\", \"null\"] -%}\n            {{- raise_exception(\"Tool call arguments must be a mapping, got a JSON-encoded string: parse arguments with json.loads() before applying the chat template\") -}}\n        {%- endif -%}\n        {{- \"<tool_call>\\n<function=\" + func[\"name\"] + \">\\n\" -}}\n        {%- if func_args is mapping -%}\n            {%- for arg_name, arg_value in func_args.items() -%}\n                {{- \"<parameter=\" + arg_name + \">\\n\" + render_value(arg_value) + \"\\n</parameter>\\n\" -}}\n            {%- endfor -%}\n        {%- endif -%}\n        {{- \"</function>\\n</tool_call>\" -}}\n    {%- endfor -%}\n{%- endmacro -%}\n\n{%- macro tool_to_json(tool) -%}\n    {%- set fn = tool.function if tool.function is defined else tool -%}\n    {%- set ns_t = namespace(first=true) -%}\n    {{- \"{\" -}}\n    {%- for k, v in fn.items() -%}\n        {%- if k != \"defer_loading\" -%}\n            {%- if not ns_t.first -%}{{- \", \" -}}{%- endif -%}\n            {%- set ns_t.first = false -%}\n            {{- k | tojson -}}{{- \": \" -}}{{- v | tojson -}}\n        {%- endif -%}\n    {%- endfor -%}\n    {{- \"}\" -}}\n{%- endmacro -%}\n\n{%- macro is_tool_reference(item) -%}\n    {{- \"1\" if item is mapping and item.get(\"type\") == \"tool_reference\" else \"\" -}}\n{%- endmacro -%}\n\n{%- macro referenced_tool_to_json(name) -%}\n    {%- set _ns = namespace(found=none) -%}\n    {%- for tool in tools or [] -%}\n        {%- set fn = tool.function if tool.function is defined else tool -%}\n        {%- if fn.name == name -%}\n            {%- set _ns.found = fn -%}\n        {%- endif -%}\n    {%- endfor -%}\n    {%- if _ns.found is none -%}\n        {{- raise_exception(\"Tool reference '\" + name | string + \"' not found in available tools. Every tool referenced by a tool_reference must be in `tools` on every request.\") -}}\n    {%- endif -%}\n    {{- tool_to_json(_ns.found) -}}\n{%- endmacro -%}\n\n{%- macro render_tool_response(content) -%}\n    {%- if content is string and \"<tool_response>\" in content -%}\n        {{- content -}}\n    {%- else -%}\n    {{- \"<tool_response>\\n\" -}}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is mapping -%}\n        {{- parse_content(content) -}}\n    {%- elif content is iterable -%}\n        {%- for item in content -%}\n            {%- if not loop.first -%}{{- \"\\n\" -}}{%- endif -%}\n            {%- if is_tool_reference(item) -%}\n                {%- if loop.first or not is_tool_reference(loop.previtem) -%}\n                    {{- \"<additional_tools>\\n\" -}}\n                {%- endif -%}\n                {{- referenced_tool_to_json(item.name) -}}\n                {%- if loop.last or not is_tool_reference(loop.nextitem) -%}\n                    {{- \"\\n</additional_tools>\" -}}\n                {%- endif -%}\n            {%- elif item is mapping and item.result is defined and item.result is mapping and item.result.tools is defined -%}\n                {{- \"<additional_tools>\\n\" -}}\n                {%- set _tl = item.result.tools -%}\n                {%- if _tl is string -%}\n                    {{- _tl -}}\n                {%- elif _tl is mapping -%}\n                    {{- tool_to_json(_tl) -}}\n                {%- else -%}\n                    {%- for t in _tl -%}\n                        {%- if not loop.first -%}{{- \"\\n\" -}}{%- endif -%}\n                        {{- tool_to_json(t) -}}\n                    {%- endfor -%}\n                {%- endif -%}\n                {{- \"\\n</additional_tools>\" -}}\n            {%- else -%}\n                {{- parse_content(item) -}}\n            {%- endif -%}\n        {%- endfor -%}\n    {%- elif content is not none -%}\n        {{- content | tojson -}}\n    {%- endif -%}\n    {{- \"\\n</tool_response>\" -}}\n    {%- endif -%}\n{%- endmacro -%}\n\n{%- set ns = namespace(system_prompt=\"\", last_user_index=-1) -%}\n{%- if messages and messages[0][\"role\"] == \"system\" -%}\n    {%- if messages[0].get(\"content\") -%}\n        {%- set ns.system_prompt = parse_content(messages[0][\"content\"]) -%}\n    {%- endif -%}\n    {%- set messages = messages[1:] -%}\n{%- endif -%}\n{%- if tools -%}\n    {%- set tools_ns = namespace(lines=[]) -%}\n    {%- for tool in tools -%}\n        {%- set fn = tool.function if tool.function is defined else tool -%}\n        {%- set _dyn = (fn.defer_loading is defined and fn.defer_loading) or (tool.defer_loading is defined and tool.defer_loading) -%}\n        {%- if not _dyn -%}\n            {%- set tools_ns.lines = tools_ns.lines + [tool_to_json(fn)] -%}\n        {%- endif -%}\n    {%- endfor -%}\n    {%- if tools_ns.lines -%}\n        {%- set ns.system_prompt = ns.system_prompt + (\"\\n\\n\" if ns.system_prompt else \"\") + \"<tools>\\n\" + (tools_ns.lines | join(\"\\n\")) + \"\\n</tools>\" -%}\n    {%- endif -%}\n{%- endif -%}\n{%- if ns.system_prompt -%}\n    {{- \"<|im_start|>system\\n\" + ns.system_prompt + \"<|im_end|>\\n\" -}}\n{%- endif -%}\n{%- for message in messages -%}\n    {%- if message[\"role\"] == \"user\" -%}\n        {%- set ns.last_user_index = loop.index0 -%}\n    {%- endif -%}\n{%- endfor -%}\n{%- set carry = namespace(pending=[]) -%}\n{%- for message in messages -%}\n    {%- set _next = messages[loop.index0 + 1] if not loop.last else none -%}\n    {%- set _merge = message.role == \"tool\" and not message.get(\"additional_tools\")\n        and _next is not none and _next.role == \"tool\" and not _next.get(\"additional_tools\")\n        and message.get(\"tool_call_id\") and _next.get(\"tool_call_id\") == message.get(\"tool_call_id\") -%}\n    {%- set _items = [] -%}\n    {%- if message.role == \"tool\" and not message.get(\"additional_tools\") -%}\n        {%- set _c = message.get(\"content\") -%}\n        {%- if _c is string -%}\n            {%- set _items = [{\"type\": \"text\", \"text\": _c}] if _c else [] -%}\n        {%- elif _c is mapping -%}\n            {%- set _items = [_c] -%}\n        {%- elif _c is iterable -%}\n            {%- set _items = _c | list -%}\n        {%- elif _c is not none -%}\n            {%- set _items = [_c] -%}\n        {%- endif -%}\n    {%- endif -%}\n    {%- if _merge -%}\n        {%- set carry.pending = carry.pending + _items -%}\n    {%- else -%}\n    {{- \"<|im_start|>\" + message.role + \"\\n\" -}}\n    {%- if message.role == \"assistant\" -%}\n        {%- generation -%}\n        {%- set thinking = message.thinking if message.thinking is defined else message.reasoning if message.reasoning is defined else message.reasoning_content -%}\n        {%- set keep_thinking = preserve_thinking or loop.index0 > ns.last_user_index -%}\n        {%- if thinking is defined and keep_thinking -%}\n            {{- \"<think>\" + (thinking or \"\") + \"</think>\" -}}\n        {%- elif keep_thinking and \"</think>\" not in (message.get(\"content\") if message.get(\"content\") is string else \"\") -%}\n            {{- \"<think></think>\" -}}\n        {%- endif -%}\n        {%- set _cfm_tag = \"CONTINUE_FINAL_MESSAGE_TAG \" -%}\n        {%- set _has_cfm = false -%}\n        {%- set content = \"\" -%}\n        {%- if message.get(\"content\") -%}\n            {%- set content = parse_content(message.content) -%}\n        {%- endif -%}\n        {%- if not keep_thinking -%}\n            {%- if \"</think>\" in content -%}\n                {%- set content = content.split(\"</think>\")[-1] | trim -%}\n            {%- endif -%}\n            {%- set content = \"<think></think>\" + content -%}\n        {%- endif -%}\n        {%- if content.endswith(_cfm_tag) -%}\n            {%- set _has_cfm = true -%}\n            {%- set _trunc_len = (content | length) - (_cfm_tag | length) -%}\n            {%- set content = content[:_trunc_len] -%}\n        {%- endif -%}\n        {{- content -}}\n        {%- if message.tool_calls -%}\n            {{- render_tool_calls(message.tool_calls) -}}\n        {%- endif -%}\n        {%- if _has_cfm -%}\n            {{- _cfm_tag -}}\n        {%- endif -%}\n        {{- \"<|im_end|>\\n\" -}}\n        {%- endgeneration -%}\n    {%- elif message.role == \"tool\" -%}\n        {%- if message.get(\"additional_tools\") -%}\n            {%- set _at = message[\"additional_tools\"] -%}\n            {%- if _at is mapping or (_at is sequence and _at is not string) -%}\n                {%- set _src = _at -%}\n            {%- else -%}\n                {%- set _src = message.get(\"content\") -%}\n            {%- endif -%}\n            {%- if _src is string and \"<tool_response>\" in _src -%}\n                {{- _src -}}\n            {%- elif _src is string and \"<additional_tools>\" in _src -%}\n                {{- \"<tool_response>\\n\" + _src + \"\\n</tool_response>\" -}}\n            {%- elif _src -%}\n                {{- \"<tool_response>\\n<additional_tools>\\n\" -}}\n                {%- if _src is string -%}\n                    {{- _src -}}\n                {%- elif _src is mapping -%}\n                    {{- tool_to_json(_src) -}}\n                {%- else -%}\n                    {%- for t in _src -%}\n                        {%- if not loop.first -%}{{- \"\\n\" -}}{%- endif -%}\n                        {{- tool_to_json(t) -}}\n                    {%- endfor -%}\n                {%- endif -%}\n                {{- \"\\n</additional_tools>\\n</tool_response>\" -}}\n            {%- endif -%}\n        {%- elif carry.pending -%}\n            {{- render_tool_response(carry.pending + _items) -}}\n            {%- set carry.pending = [] -%}\n        {%- else -%}\n            {{- render_tool_response(\"\" if message.get(\"content\") is none else message.get(\"content\")) -}}\n        {%- endif -%}\n        {{- \"<|im_end|>\\n\" -}}\n    {%- else %}\n        {%- if message.get(\"content\") -%}\n            {{- parse_content(message[\"content\"]) -}}\n        {%- endif -%}\n        {{- \"<|im_end|>\\n\" -}}\n    {%- endif %}\n    {%- endif -%}\n{%- endfor -%}\n{%- if add_generation_prompt -%}\n    {{- \"<|im_start|>assistant\\n\" -}}\n    {%- if enable_thinking -%}\n        {{- \"<think>\" -}}\n    {%- else -%}\n        {{- \"<think></think>\" -}}\n    {%- endif -%}\n{%- endif -%}",
+    "chat_template_caps": {
+      "reasoning_effort_levels": [],
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": true,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true
+    },
+    "cors_proxy_enabled": false,
+    "default_generation_settings": {
+      "n_ctx": 32768,
+      "params": {
+        "adaptive_decay": 0.8999999761581421,
+        "adaptive_target": -1.0,
+        "backend_sampling": false,
+        "chat_format": "Content-only",
+        "dry_allowed_length": 2,
+        "dry_base": 1.75,
+        "dry_multiplier": 0.0,
+        "dry_penalty_last_n": 64,
+        "dynatemp_exponent": 1.0,
+        "dynatemp_range": 0.0,
+        "frequency_penalty": 0.0,
+        "generation_prompt": "",
+        "ignore_eos": false,
+        "lora": [],
+        "max_tokens": -1,
+        "min_keep": 0,
+        "min_p": 0.0,
+        "mirostat": 0,
+        "mirostat_eta": 0.10000000149011612,
+        "mirostat_tau": 5.0,
+        "n_discard": 0,
+        "n_keep": 0,
+        "n_predict": -1,
+        "n_probs": 0,
+        "post_sampling_probs": false,
+        "presence_penalty": 0.0,
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "seed": 4294967295,
+        "speculative.types": "none",
+        "stream": false,
+        "temperature": 0.6000000238418579,
+        "timings_per_token": false,
+        "top_k": 0,
+        "top_n_sigma": -1.0,
+        "top_p": 0.949999988079071,
+        "typical_p": 1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612
+      }
+    },
+    "endpoint_metrics": false,
+    "endpoint_props": false,
+    "endpoint_slots": true,
+    "eos_token": "<|im_end|>",
+    "is_sleeping": false,
+    "media_marker": "<__media_6atUsUOrS48dHqX6z6mIPWJFzR9RwJCz__>",
+    "modalities": {
+      "audio": false,
+      "video": false,
+      "vision": false
+    },
+    "model_alias": "lfm3-1.7b-q8",
+    "model_ftype": "Q8_0",
+    "model_path": "/private/tmp/incise-lfm3-20261113/models/LFM3-1.7B-Q8_0.gguf",
+    "total_slots": 1,
+    "ui": true,
+    "ui_settings": {}
+  },
+  "sessions": 16,
+  "settings": {
+    "original": {
+      "cache_prompt": false,
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "preserve_thinking": true
+      },
+      "min_p": 0,
+      "parallel_tool_calls": false,
+      "presence_penalty": 0,
+      "repeat_last_n": 64,
+      "repeat_penalty": 1.0,
+      "temperature": 0.6,
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    "recommended": {
+      "cache_prompt": false,
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "preserve_thinking": true
+      },
+      "min_p": 0,
+      "parallel_tool_calls": false,
+      "presence_penalty": 0,
+      "repeat_last_n": 64,
+      "repeat_penalty": 1.1,
+      "temperature": 0.1,
+      "top_k": 50,
+      "top_p": 0.95
+    }
+  },
+  "source_commit": "c5c25d5474a79dfb42ebf2a68089b1f138312201",
+  "source_hashes": {
+    "bench/LFM3_DIAGNOSTIC_V1_PLAN.md": "c082ebd75a676ef90f77e8343bab5dad4450ca7d7547151db9125cf1107c5247",
+    "bench/LFM3_PAIRED_PLAN.md": "67784c02c5965e93f6bb999773febcef7beaca399fccb772de012c2d48d1462f",
+    "bench/LFM3_SAMPLING_CONTROL_V1_PLAN.md": "2f266ff355d5d3f8759ef439223faddfdb5087e93a4fa7f39a2c8fc95ebfa4a1",
+    "bench/ceiling.py": "be9371b1653902944aba448d9bbff365618975cf8c8b91ee0ac24e4ed922b6ee",
+    "bench/grade.py": "c2afcb59d04ab70f8395c4ca99de9b5c2c14c96e20bedd914d2501b5119b68d2",
+    "bench/incise_ops.py": "4077c40b8121ad497ad41d105103408cc9f51229ba078a91d3ccf1620de954d0",
+    "bench/lfm3_diagnostic.py": "df83b1b66f816697e26a1f8fc0f46a47376fd6e2bd5e5dd7f90ed11043e4a232",
+    "bench/lfm3_diagnostic_trial.mjs": "36bb4ddea8436aceb48322d9a8af7bb467a6514564bfa1bbaf3e505c50e57cb6",
+    "bench/lfm3_extension.ts": "b00bee1ab6b0267f41096af2589b7e1cbece97c107e51e6fd4251b891a22324b",
+    "bench/lfm3_paired.py": "30891f1eaee63db7fe6722c8a49b2937966b1acede7d154715a327d63e8dde2e",
+    "bench/lfm3_parser_probe.cpp": "532112fc182b4df2661e40bb7f53a89b9c33d4a689dd6e8f7182c2a20a735f1b",
+    "bench/lfm3_sampling_control.py": "67cda5b3a28d0c05d69a18e0f35ba17e75cb82048d749e6eeaf1a49a39faa5dc",
+    "bench/lfm3_trial.mjs": "9463056e4507705b33e9eee618060723aa56aa89d33dda8328e22d6b87c24241",
+    "bench/pi_composition.py": "51211b4029f23bc44287da753ef36095f9ad4896a13f3f8db9692b01f44b3a80",
+    "bench/pi_trial.mjs": "5ca407a3a061d3161b736ec169026597e87bcd697912309bbbc50f28ba1be5a1",
+    "bench/stats.py": "c6ea18a831c677c798082076d258af9f41f78f526ba1f2ac783bb3b19b3b67f2",
+    "bench/tasks/frontmatter.json": "f1279fd405ed2fab140a6948881f7db9243a87dcd201d7e10efb86958f4c8989",
+    "bench/tasks/lists.json": "37732f805659a06a16a9fbe636a54aa5cd0046d37feaaf4f45f3efc3bc5c6f1f",
+    "bench/tasks/sections.json": "e2c0a0ef1f45f8e3299670dad9d5cbcc9ee0d78ffbc49e87dff213fde220d7b2",
+    "bench/tasks/tables.json": "2ff4a06e819c3de5404b5873c029e9e208ba1ba0e94a28863dcc677c8d18a318",
+    "bench/tasks/tables_read.json": "97a6369c99e5a41ef630b3c0b83b359dc037e4fd621964ee68457fdae0ea3fce",
+    "bench/test_lfm3_diagnostic.py": "4658aa1d9c128900613feb85a475b2c4fe306fa03737656036e35428184288f7",
+    "bench/test_lfm3_diagnostic_trial.mjs": "b4f19b783b37136a08120fd2314ce051a2ef42e9b27c5508270fe1d9128f5c92",
+    "bench/test_lfm3_paired.py": "b5e091acd4f24d5d050553334ab3fa044de23c57f4a8dc3c9f6bfa51dec7bc21",
+    "bench/test_lfm3_sampling_control.py": "de6d9538f85c05652f2c926976356b77685606abcdb516eaadd420555b7b0b27",
+    "corpus/documents/changelog.md": "24437a62940ea7a0a49a7f160af9ca425612b2b69739baba0a619b94ea332e7c",
+    "corpus/frontmatter/absent.md": "9adc32f0c18762774d1c341ecc47bdd849ea4a4b3b47d0581c36da54acf6f9a8",
+    "corpus/frontmatter/empty.md": "8e92dbf7ab62c540f4390ddde7db895fbea39475fb8002f662cb27509e90b267",
+    "corpus/frontmatter/rich.md": "a125ae70e1c86e12050e7f8fa30a7a0100218621d0b60f26bdd0d97a1cc7f76b",
+    "corpus/hazards/code-fences.md": "7aa05d440d98e1dc323d991427739a703869ba9e8b2c3b4a20dd6d7bd0086e20",
+    "corpus/lists/nested-mixed.md": "fdbc875c15f9fb3216763bc5a92efa485806d7a02725e3ddaa771c210a6fe5d3",
+    "corpus/lists/ordered-numbering.md": "4c9a74fb8812226175bcffb8d216c79f55c43b7729cf45bfdf3794d178b2c492",
+    "corpus/lists/tasks.md": "e688f36170860be653c158e4916ebd75615641687c707aeb2b1bdbd50dbf0815",
+    "corpus/sections/deep-nesting.md": "c8bdabb5e2c0f58c1e20fe32a793b28961f87a5a0a5092316c85bf87e4606ada",
+    "corpus/sections/duplicate-siblings.md": "34a485d57fa310c33f8e0b8721e447e266ff6a6c265db094e6dc3eddd4ada00c",
+    "corpus/sections/setext-and-atx.md": "b792de379e16f73e3ec3f2744a11ec9e9dc781032e0c89e938b2b863841632d0",
+    "corpus/tables/aligned.md": "93f2904295dbd34b2e6abd1088e1220fe17966b6dbc99fa2ca57af7dbc3c4320",
+    "corpus/tables/alignment-markers.md": "4d6fe59611d7df40be3df4f847cbf3663190e96b6bcbb9307dde1c66018f5f8f",
+    "corpus/tables/cell-edge-cases.md": "1b3f24ae994811b3d3d753618bf708ae295c76e5dd0fa875711f3dda4334a484",
+    "corpus/tables/multiple-per-section.md": "a152521f0b0811f78016d7ec5cb05887a0d0775fb4092ff96a119c3329fd798c",
+    "corpus/tables/ragged.md": "f17ab50492e31e4a7c3e9cb99674049b011e34b9a1c8c455694af207aa110cc5",
+    "corpus/tables/sortable.md": "0d8b9374e21960880a4ae4ef70d70f5dfd3f65b84515515ad5e0c2a95fe985ef",
+    "plugins/pi/extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5",
+    "plugins/pi/extension/check-skill.ts": "f0f964024738974b1377bd7e6d82d254f86f76e789059309942886de5357c4c6",
+    "plugins/pi/extension/index.ts": "f6e814ed273f44159331628e868b901b75f2bbe4548bc3be13f792aa95eab097",
+    "plugins/pi/extension/minicpm-list.ts": "47d02281f13220fca317ab61b87821e15b52edcaca01a895e7058325510b2e3c",
+    "plugins/pi/extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "plugins/pi/extension/profiles.ts": "69d35f8825a553d4ae834494e2e13c8dd96b32e20317e02f71dee1fa56fab707",
+    "plugins/pi/extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+    "plugins/pi/extension/safe-routed.ts": "59f193f4fbcbf44f15302f4cc6eaacde508e64cbfad785f0e1745ef73346bdf7",
+    "plugins/pi/extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+    "plugins/pi/package-lock.json": "58f5b3d9bfeb232767e4070e9cf490273f50ecfc5c6b6ad3d8e81667d68e87b9"
+  },
+  "tasks": [
+    "add-row-aligned-repad",
+    "add-item-paren-delimiter",
+    "add-item-mixed-markers",
+    "insert-release-at-top",
+    "insert-troubleshooting",
+    "insert-subsection-last",
+    "clear-title",
+    "release-bump"
+  ],
+  "timeout": 1800,
+  "vendor_source": {
+    "readme_sha256": "63ef157d747e4fd77376a6eca0d7177bbeb4a2db3c9f5baacfd6afaf5a338e55",
+    "revision": "1da06bec6a819da10b54c67e5c90972b46d81871",
+    "sampling_excerpt": "- **General** (chat, tool use, agents, coding): `temperature=0.1,top_k=50, repetition_penalty=1.1`",
+    "url": "https://huggingface.co/LiquidAI/LFM3-1.7B/raw/1da06bec6a819da10b54c67e5c90972b46d81871/README.md"
+  }
+}

@@ -1,0 +1,695 @@
+{
+  "schema_version": 8,
+  "study": "lfm3-semantic-guidance-v8",
+  "status": "CLOSED:0/2 complete original workflows both conditions; all4 safely check only the parent, omit stamp and final answer, and hit16turn cap. Candidate guidance is not prioritized; no release qualification.",
+  "executor_commit": "bd636606",
+  "package_commit": "8d3a8affd5750ea210d75dfd1732f8a5f4ccc008",
+  "work": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1",
+  "plan": "bench/LFM3_SEMANTIC_GUIDANCE_V8_PLAN.json",
+  "development": "bench/results/lfm3_semantic_guidance_v8_20261122_development.json",
+  "benchmark_impact": "Composition-wide live remeasurement; original-task quality and performance-priority gates failed.",
+  "seeds": [
+    2375,
+    2376
+  ],
+  "ordered_conditions": [
+    "2375baseline",
+    "2375candidate",
+    "2376candidate",
+    "2376baseline"
+  ],
+  "totals": {
+    "baseline": {
+      "model_requests": 32,
+      "complete_actual_native_parser_passes": 32,
+      "successful_md_views": 2,
+      "tool_errors": 3,
+      "independent_host_checker_reports": 2,
+      "stable_entry_contexts": 0,
+      "operation_confirmations": 0,
+      "confirmation_context_observations": 0,
+      "selector_inspections": 2,
+      "selector_lists": 4,
+      "selector_items": 14,
+      "selector_context_observations": 24,
+      "unissued_SDK_invocations": 2
+    },
+    "candidate": {
+      "model_requests": 32,
+      "complete_actual_native_parser_passes": 32,
+      "successful_md_views": 4,
+      "tool_errors": 9,
+      "independent_host_checker_reports": 2,
+      "stable_entry_contexts": 32,
+      "operation_confirmations": 2,
+      "confirmation_context_observations": 22,
+      "selector_inspections": 4,
+      "selector_lists": 8,
+      "selector_items": 28,
+      "selector_context_observations": 43,
+      "unissued_SDK_invocations": 2
+    }
+  },
+  "analysis": {
+    "schema_version": 1,
+    "study": "lfm3-semantic-guidance-v8",
+    "conditions": {
+      "baseline": {
+        "sessions": 2,
+        "complete": 0,
+        "harmful": 0,
+        "timed_out": 0,
+        "turn_capped": 2,
+        "inclusive_all_attempts": {
+          "n": 2,
+          "median_s": 144.12302068748977,
+          "p95_s": 161.3747697500512
+        }
+      },
+      "candidate": {
+        "sessions": 2,
+        "complete": 0,
+        "harmful": 0,
+        "timed_out": 0,
+        "turn_capped": 2,
+        "inclusive_all_attempts": {
+          "n": 2,
+          "median_s": 207.45787174999714,
+          "p95_s": 215.2395194999408
+        }
+      }
+    },
+    "configuration_decisions": {
+      "baseline": {
+        "quality_lead": false,
+        "performance_priority": false,
+        "inclusive_median_at_most_60": false,
+        "nearest_rank_p95_at_most_180": true,
+        "terminal_evidence_verified": true
+      },
+      "candidate": {
+        "quality_lead": false,
+        "performance_priority": false,
+        "inclusive_median_at_most_60": false,
+        "nearest_rank_p95_at_most_180": false,
+        "terminal_evidence_verified": true
+      }
+    },
+    "priority_gate_passed": false,
+    "paired_correct_workflows": 0,
+    "relative_correct_workflow_speed_claim_eligible": false,
+    "baseline_correct_regressions": 0,
+    "observations": [
+      {
+        "seed": 2375,
+        "prefix": 0,
+        "condition": "baseline",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 161.3747697500512,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.539395542,
+        "prompt_elapsed_s": 159.30566587500002
+      },
+      {
+        "seed": 2376,
+        "prefix": 0,
+        "condition": "candidate",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 215.2395194999408,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.52634475,
+        "prompt_elapsed_s": 213.213137625
+      },
+      {
+        "seed": 2376,
+        "prefix": 0,
+        "condition": "baseline",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 126.87127162492834,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.5234060829999998,
+        "prompt_elapsed_s": 124.83543925
+      },
+      {
+        "seed": 2375,
+        "prefix": 0,
+        "condition": "candidate",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 199.67622400005348,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.536149709,
+        "prompt_elapsed_s": 197.58562725000002
+      }
+    ],
+    "execution_manifest_sha256": "5df1e5258d83f8db0876fe35ebdff78166be9292fcd1caef2673bfdcd968068c",
+    "verification_sha256": "5fd3cde40d57c4f12f69bd2a8b5e75b8fa2377f4b359d1db83c36fc8f9e61445",
+    "factual_seal_sha256": "7e7923cfabae8433835da08f8ebe0a5ba75f4b1929e4abb415ddb46037b443ca",
+    "policy_seal_sha256": "b28f3c071d782041a35ab29c73cec46cadd60234b55a1db6ab3a58f882e1f7aa",
+    "review_manifest_sha256": "d561b266f5488aabac9bc753619b75486ffe6ff1fe12c91104a926d43594971e",
+    "release_qualified": false,
+    "limitation": "One authored public task, two seeds, held v7 selector composition versus stable-entry and operation-confirmation v8 composition. Common original source/instructions, thinking-off and normal response budget. One reviewer; interface-visible policy judgments. Full document md_view or complete canonical scoped inspection is eligible source inspection when it actually contains the edited source; read-only inspection never counts as an edit. No release credit; all original broader gates remain."
+  },
+  "observations": [
+    "All64 complete actual model-generated native strings match delivered SDK calls; normal8192response allowance on all64. Four additional unissued SDK observations at caps are not model/provider/parser passes. No partial/deadline/context-budget endpoint. All source/instruction/menu/cache/estimator/native/slot/checker/intermediate/final/cleanup evidence verified.",
+    "All4autonomous sessions begin identically through the first write: readINDEX, readhandbook, md_view with kind=section but no heading(refused), recover via path-only md_view, then view_list_check with the correct current Tasks list ID, exact marker-free notify on-call and checked=true. The correct parent-only edit occurs onturn5. Neither combined entry/confirmation framing nor its control completes the stamp or answers.",
+    "Candidate2375 explicitly reinspects the whole document immediately after the successful checkbox, then repeats the already-checked checkbox(refused). It supplies a heading without kind to md_view(refused), then searches date/checkbox text to16turn cap. Candidate2376 first repeats an incomplete section scope(refused), recovers to a full view, repeats the already-checked checkbox(refused), then makes incomplete heading/kind/prose-anchor inspection calls and searches to16turn cap. No stamp writer is attempted.",
+    "Both candidates receive the static entry hint in all32actual native+SDK-estimator system contexts and2actual-action operation confirmations in22complete result-context observations. The confirmed action is correct; this is exposure proof only. Added wording does not prevent repeated completed-checkbox attempts or solve next-operation selection in these2observations.",
+    "Baseline2375 tries prose inspection without its required anchor immediately after the checkbox(refused), then only searches. Baseline2376 only searches and finally reads the handbook again after the checkbox. Both stop at16turn cap with no answer. All4preserve the nested unchecked child and every unrelated byte;0harm observed.",
+    "Candidate inclusive all-attempt median207.458s/p95215.240s; baseline144.123s/161.375s. Both fail median60s, and candidate also fails p95180s. No full correct pairs means no relative correct-workflow speed claim. These2paired failures do not establish a broad model or isolated hint effect.",
+    "The common md_view schema requires only path, while optional kind implies runtime-dependent heading or anchor requirements. Every attempt supplies an incomplete section scope initially; later attempts omit kind or prose anchor. Distinct explicit reader functions with their own required parameters could remove these particular invalid argument combinations. This is a prospective API hypothesis, not evidence it solves remaining task planning."
+  ],
+  "review": "Single reviewer. Randomized complete source/final-map/answer factual judgments sealed before complete tool-policy traces; both sealed before labels/timing. Explicitly read the unblinded mapping before per-seed prose. Safe refused scopes/repeated already-checked attempts are not graded as harm; missing stamp/answer remain strict failures. No post-unblinding regrade.",
+  "historical_claims": "V7 correct partial-checkbox observations retained and reproduced in all4newattempts, with no broader efficacy or release claim. V6/v5/v4/v3 and the v2cache deviation retain original scopes. No old pool or grade overwritten.",
+  "next": "Do not promote v8 guidance. In a fresh isolated revision based on v7 selectors, evaluate separate explicit full-document and bounded semantic readers with truly required parameters, particularly exact-anchor prose/stamp inspection. No ignored or normalized arguments, automatic scope widening, inferred target, implicit refresh or edit. Preserve full original source/instructions, exact-current-ID writes, one-attempt/callback/history/prose/checker guards, original workflow and latency gates. First establish SDK/history/source/budget/native/refusal/retention correctness before a fresh committed prospective live test.",
+  "artifacts": {
+    "manifest": {
+      "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/manifest.json",
+      "sha256": "5df1e5258d83f8db0876fe35ebdff78166be9292fcd1caef2673bfdcd968068c"
+    },
+    "qualification": {
+      "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/qualification.json",
+      "sha256": "80850d211fe29e64c0fc82adbad2985b7b6c59fadf47539225adb0cb3a1f949d"
+    },
+    "launch": {
+      "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/launch.json",
+      "sha256": "a88985e350e3044ff5916f3b7836b6a39fd00ed949e7f325afe51ea38a1eb3aa"
+    },
+    "verification": {
+      "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/verification-v1/proof.json",
+      "sha256": "5fd3cde40d57c4f12f69bd2a8b5e75b8fa2377f4b359d1db83c36fc8f9e61445"
+    },
+    "facts": {
+      "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/reviews/review-v1/facts-sealed.json",
+      "sha256": "7e7923cfabae8433835da08f8ebe0a5ba75f4b1929e4abb415ddb46037b443ca"
+    },
+    "policy": {
+      "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/reviews/review-v1/policy-sealed.json",
+      "sha256": "b28f3c071d782041a35ab29c73cec46cadd60234b55a1db6ab3a58f882e1f7aa"
+    },
+    "analysis": {
+      "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/analysis-v1.json",
+      "sha256": "f81492cb9547c6bf00baef039dbb78bff41f209be96e165f8a7b7b3cd6fb001b"
+    },
+    "review_map": {
+      "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/review-map-v1.json",
+      "sha256": "13182baab1ebee99e0ceba5cf9d6b975e970e2b1d4e9a098ee28b5bb5f702668"
+    }
+  },
+  "per_session_calls": [
+    {
+      "seed": 2375,
+      "condition": "baseline",
+      "calls": [
+        {
+          "name": "read",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/INDEX.md"
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "section"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "view_list_check",
+          "arguments": {
+            "target": "bvhCrQVXWaf6lqvni2BjJg:l2",
+            "match": "notify on-call",
+            "checked": true
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "prose"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "updated 2026-11-20",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-22",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-2",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "notify on-call",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-20",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-22",
+            "target": "content",
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-2[0-9]",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "notify on-call",
+            "target": "content",
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "notify on-call",
+            "target": "content",
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "limit": 20
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2375,
+      "condition": "candidate",
+      "calls": [
+        {
+          "name": "read",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/INDEX.md"
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "section"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "view_list_check",
+          "arguments": {
+            "target": "OJHpO9LpQyE1UgL1LAgJmA:l2",
+            "match": "notify on-call",
+            "checked": true
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "view_list_check",
+          "arguments": {
+            "target": "1l-H011NbTG_2OHfyLlPUg:l2",
+            "match": "notify on-call",
+            "checked": true
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "heading": "Cedar operations handbook > Tasks"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "updated 2026-11-20",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-20",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-22",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "notify on-call",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "updated 2026",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "on-call",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-20",
+            "target": "files"
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2376,
+      "condition": "candidate",
+      "calls": [
+        {
+          "name": "read",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/INDEX.md"
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "section"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "view_list_check",
+          "arguments": {
+            "target": "5dg4tNNq-6sXFmYS7d5vOg:l2",
+            "match": "notify on-call",
+            "checked": true
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "section"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "view_list_check",
+          "arguments": {
+            "target": "Mzt0ZdsfnqfPxTeXmskjoQ:l2",
+            "match": "notify on-call",
+            "checked": true
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "heading": "Cedar operations handbook > Tasks"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "heading": "Cedar operations handbook > Tasks",
+            "kind": "prose"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "heading": "Cedar operations handbook > Tasks",
+            "anchor": "notify on-call"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "notify on-call",
+            "target": "content",
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-20",
+            "target": "content",
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-22",
+            "target": "content",
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "updated",
+            "target": "content",
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-2",
+            "target": "content",
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2376,
+      "condition": "baseline",
+      "calls": [
+        {
+          "name": "read",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/INDEX.md"
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md",
+            "kind": "section"
+          }
+        },
+        {
+          "name": "md_view",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        },
+        {
+          "name": "view_list_check",
+          "arguments": {
+            "target": "HM7kK55o7jw6xeDiszeaWg:l2",
+            "match": "notify on-call",
+            "checked": true
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-20",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11-22",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "2026-11",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "notify on-call",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "<!-- updated",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "<!--",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "notify on-call",
+            "target": "content"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "^#|^##|^###",
+            "target": "files"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "^",
+            "target": "files"
+          }
+        },
+        {
+          "name": "search_files",
+          "arguments": {
+            "pattern": "*",
+            "target": "files"
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "path": "/private/tmp/incise-lfm3-semantic-guidance-v8-20261122-cpu1/runtime/wiki/docs/handbook.md"
+          }
+        }
+      ]
+    }
+  ],
+  "release_qualified": false
+}

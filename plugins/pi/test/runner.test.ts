@@ -12,6 +12,7 @@ test("appends json mode and parses a successful payload", async () => {
 			stderr: "",
 			code: 0,
 			killed: false,
+			truncated: false,
 		};
 	};
 	const result = await runIncise(exec, "/bin/incise", ["table-add-row", "/tmp/a.md"]);
@@ -25,6 +26,7 @@ test("preserves refusal text and classifies the exit", async () => {
 		stderr: "",
 		code: 1,
 		killed: false,
+		truncated: false,
 	});
 	const result = await runIncise(exec, "/bin/incise", ["rows", "/tmp/a.md"]);
 	const error = processError(result) as Error & { exitCode: number; kind: string };
@@ -34,7 +36,7 @@ test("preserves refusal text and classifies the exit", async () => {
 });
 
 test("turns non-json process failures into a usable error", async () => {
-	const exec: Exec = async () => ({ stdout: "", stderr: "permission denied\n", code: 126, killed: false });
+	const exec: Exec = async () => ({ stdout: "", stderr: "permission denied\n", code: 126, killed: false, truncated: false });
 	const result = await runIncise(exec, "/bin/incise", ["tables", "/tmp/a.md"]);
 	assert.equal(result.payload.error, "permission denied");
 });
@@ -44,7 +46,7 @@ test("forwards timeout and cancellation to Pi's process runner", async () => {
 	let received: unknown;
 	const exec: Exec = async (_command, _args, options) => {
 		received = options;
-		return { stdout: '{"ok":true}', stderr: "", code: 0, killed: false };
+		return { stdout: '{"ok":true}', stderr: "", code: 0, killed: false, truncated: false };
 	};
 	await runIncise(exec, "/bin/incise", ["tables", "/tmp/a.md"], controller.signal, 1234);
 	assert.deepEqual(received, { signal: controller.signal, timeout: 1234 });

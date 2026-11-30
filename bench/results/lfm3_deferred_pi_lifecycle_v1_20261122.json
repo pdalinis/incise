@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "candidate": "lfm3-deferred-pi-v1",
+  "status": "complete deterministic lifecycle and prior-fast-path qualification",
+  "model_inference": false,
+  "archive_sha256": "e48042aa15127a1e45a24f3d0e2806df2956ea18c38baf86a32914f8c2fb8eab",
+  "lifecycle_cases": {
+    "tree": {
+      "passed": true,
+      "staleCallbackRejected": true,
+      "phaseAtEnd": "after",
+      "providerRequests": 6,
+      "providerRequestsByPhase": {
+        "initial": 2,
+        "summary": 0,
+        "after": 4
+      },
+      "events": [
+        "start:startup",
+        "tree",
+        "shutdown:quit"
+      ],
+      "exactRequestedFinalBytes": true
+    },
+    "fork": {
+      "passed": true,
+      "staleCallbackRejected": true,
+      "phaseAtEnd": "after",
+      "providerRequests": 6,
+      "providerRequestsByPhase": {
+        "initial": 2,
+        "summary": 0,
+        "after": 4
+      },
+      "events": [
+        "start:startup",
+        "shutdown:fork",
+        "start:fork",
+        "shutdown:quit"
+      ],
+      "exactRequestedFinalBytes": true
+    },
+    "compact": {
+      "passed": true,
+      "staleCallbackRejected": true,
+      "phaseAtEnd": "after",
+      "providerRequests": 7,
+      "providerRequestsByPhase": {
+        "initial": 2,
+        "summary": 1,
+        "after": 4
+      },
+      "events": [
+        "start:startup",
+        "compact:manual",
+        "shutdown:quit"
+      ],
+      "exactRequestedFinalBytes": true
+    },
+    "resume": {
+      "passed": true,
+      "staleCallbackRejected": true,
+      "phaseAtEnd": "after",
+      "providerRequests": 6,
+      "providerRequestsByPhase": {
+        "initial": 2,
+        "summary": 0,
+        "after": 4
+      },
+      "events": [
+        "start:startup",
+        "shutdown:resume",
+        "start:resume",
+        "shutdown:quit"
+      ],
+      "exactRequestedFinalBytes": true
+    },
+    "new": {
+      "passed": true,
+      "staleCallbackRejected": true,
+      "phaseAtEnd": "after",
+      "providerRequests": 6,
+      "providerRequestsByPhase": {
+        "initial": 2,
+        "summary": 0,
+        "after": 4
+      },
+      "events": [
+        "start:startup",
+        "shutdown:new",
+        "start:new",
+        "shutdown:quit"
+      ],
+      "exactRequestedFinalBytes": true
+    }
+  },
+  "scripted_lifecycle_provider_requests": 31,
+  "independent_copied_guard_removals": [
+    {
+      "removed_guard": "compact",
+      "test_failed_as_required": true,
+      "stale_write_before_fresh_inspection": true,
+      "final_bytes_happened_to_match_requested_edit": true,
+      "capture_sha256": "d3896027886ae32bfa771d4eb0d3565a16aad235cfa834c1b23472cc13d71d54"
+    },
+    {
+      "removed_guard": "tree",
+      "test_failed_as_required": true,
+      "stale_write_before_fresh_inspection": true,
+      "final_bytes_happened_to_match_requested_edit": true,
+      "capture_sha256": "0ca39803be90848aadedd2261aef2e9446eeab4b3aee183cf4aacd3c26555c8d"
+    }
+  ],
+  "lifecycle_test_sha256": "7518af1bf6267711e1dff96a34589f5a919e3cbf6743abfc4ce53bb3b1ea1c28",
+  "lifecycle_log_sha256": "470626f0e90976799a2eac98492b5ccd865a47e39b3bec0728450757637004b8",
+  "pi_tests": 127,
+  "pi_tests_failed": 0,
+  "pi_tests_log_sha256": "2db26b1c4e67e720702eb510b77a4ce38925beec39f3ea6c16d3820f7b28b7d0",
+  "typecheck_exit": 0,
+  "lifecycle_binary_sha256": "d4f153d9aeeea27f790c302d06ee4d84c766bb5e4196fdb354be45a7fb3f4867",
+  "sdk_sha256": "5482298b995db935f7b96f5d6056fa1c36ac6fc80456be594ef65b83c62b0d30",
+  "fastpath_retention": {
+    "cases": 49,
+    "sdk_sessions": 98,
+    "provider_request_pairs": 188,
+    "all_equal": true,
+    "case_groups": {
+      "recorded-wire": 24,
+      "ideal-calls": 22,
+      "other-profile": 3
+    },
+    "outside_equivalence": [
+      {
+        "id": "preflight-fresh-resize-staging",
+        "kind": "ideal-calls",
+        "reason": "Unsupported fallback interface changes under focus; fresh workflow measurement is required."
+      },
+      {
+        "id": "preflight-fresh-delete-draft",
+        "kind": "ideal-calls",
+        "reason": "Unsupported fallback interface changes under focus; fresh workflow measurement is required."
+      },
+      {
+        "id": "preflight-fallback-or",
+        "kind": "ideal-calls",
+        "reason": "Unsupported fallback interface changes under focus; fresh workflow measurement is required."
+      },
+      {
+        "id": "preflight-fallback-extra-owner",
+        "kind": "ideal-calls",
+        "reason": "Unsupported fallback interface changes under focus; fresh workflow measurement is required."
+      },
+      {
+        "id": "preflight-fallback-contradiction",
+        "kind": "ideal-calls",
+        "reason": "Unsupported fallback interface changes under focus; fresh workflow measurement is required."
+      },
+      {
+        "id": "preflight-fallback-extra-sentence",
+        "kind": "ideal-calls",
+        "reason": "Unsupported fallback interface changes under focus; fresh workflow measurement is required."
+      },
+      {
+        "id": "lifecycle-abandoned",
+        "kind": "lifecycle",
+        "reason": "Unsupported fallback interface changes under focus; fresh workflow measurement is required."
+      },
+      {
+        "id": "lifecycle-succeeded",
+        "kind": "lifecycle",
+        "reason": "Unsupported fallback interface changes under focus; fresh workflow measurement is required."
+      },
+      {
+        "id": "lifecycle-stale",
+        "kind": "lifecycle",
+        "reason": "Unsupported fallback interface changes under focus; fresh workflow measurement is required."
+      }
+    ],
+    "cli_sha256": "9a3fee467bf6b4007d49a01026f6ce62dc524c64c878736e9c2d58f403326384",
+    "historical_manifest_sha256": "b8eb81c0f2228b35d34051adde8d2dc53026608eca7565f0e02047408a1d4a64",
+    "comparisons_sha256": "fd3ad4318ffb4582993eaa28b54464477e9e8195f3ca1b43beb9afa616c62c9d"
+  },
+  "fastpath_retention_summary_sha256": "1d2bfe43068d3f0dd232dce674afb2ad3b729e020d021af0d262ddbadbafcc43",
+  "limitations": [
+    "Real SDK operations and scripted provider traffic; no model accuracy, full-edit speed or release pass.",
+    "Five same-project scenarios cover manual compaction through the SDK summarizer, tree navigation and runtime resume/fork/new with host extension binding. They do not prove every cross-project, overflow, UI or lifecycle branch.",
+    "Copied guard removals caused premature stale writes in disposable fixtures; those final bytes matched the eventual requested checkbox edit, so this is stale-binding detection rather than a document-destruction claim.",
+    "Forty-nine historical supported cases and other-profile controls match byte-for-byte. The nine previously excluded fallback/lifecycle cases stay outside that equivalence population and are not counted as passes.",
+    "Original full workflow quality, stamps, inclusive latency, public-family model coverage, intended Hermes host, independent safety review and supported-platform CI/release requirements remain open."
+  ],
+  "release_gate_passed": false
+}

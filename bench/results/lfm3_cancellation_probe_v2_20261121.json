@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-cancellation-probe-v2",
+  "recorded_at": "2026-11-22T02:42:58.928234+00:00",
+  "source_commit": "884aead321c133c48a74f94c9a45a0ab5ee9a9ff",
+  "protocol": "bench/LFM3_CANCELLATION_PROBE_V2_PLAN.json",
+  "source_runtime_identity_unchanged": true,
+  "public_cases": 2,
+  "model_requests": 2,
+  "inference_retries": 0,
+  "historical_rows_reused": 0,
+  "cpu_capture_sdk_tests_passed": 10,
+  "summaries": [
+    {
+      "id": "pre-delta",
+      "request_count": 1,
+      "signal_present": true,
+      "signal_aborted": true,
+      "abort_requested": true,
+      "headers_seen_at_abort": true,
+      "delta_seen": false,
+      "hard_deadline": false,
+      "capture_error": "AbortError: This operation was aborted",
+      "audit_error": null,
+      "sdk_elapsed_s": 0.37,
+      "abort_to_cleanup_end_s": 9.220285583999999,
+      "cleanup": {
+        "idle": true,
+        "elapsed_s": 9.203120333000001,
+        "observations": 18
+      },
+      "efficacy_measurement": false,
+      "valid": true,
+      "audit_terminal": "body_error",
+      "audit_status": 200,
+      "captured_body_bytes": 0
+    },
+    {
+      "id": "stream",
+      "request_count": 1,
+      "signal_present": true,
+      "signal_aborted": true,
+      "abort_requested": true,
+      "headers_seen_at_abort": true,
+      "delta_seen": true,
+      "hard_deadline": false,
+      "capture_error": "AbortError: This operation was aborted",
+      "audit_error": null,
+      "sdk_elapsed_s": 2.12,
+      "abort_to_cleanup_end_s": 0.10859241699999984,
+      "cleanup": {
+        "idle": true,
+        "elapsed_s": 0.10510062500000095,
+        "observations": 2
+      },
+      "efficacy_measurement": false,
+      "valid": true,
+      "audit_terminal": "body_error",
+      "audit_status": 200,
+      "captured_body_bytes": 778
+    }
+  ],
+  "manifest_sha256": "37cf66a49f9636f1f0e4c94a3f5c503cf234582c1327ca5a2fcd99c8852ff3c1",
+  "trace_population_sha256": "8afbdc9644b43138660eacf390bb3f6bf182f108524a00117f2f36af6e117c6a",
+  "efficacy_measurement": false,
+  "release_qualified": false,
+  "interpretation": "Abort reached the actual SDK HTTP request in both phases. Pre-delta cancellation left the native server busy for about nine seconds, while streaming cancellation cleared promptly. This supports a server scheduling/prefill tail as a possible contributor to the context-v2 cleanup stop; two public requests neither reproduce its exact private state nor establish a worst-case bound. A fresh preregistered sixty-second read-only cleanup policy may be evaluated without relaxing the original session deadline or edit-latency/accuracy/safety gates. The context-v2 stage remains stopped and its 32 sessions are not reusable."
+}

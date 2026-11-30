@@ -1,0 +1,512 @@
+{
+  "schema_version": 71,
+  "study": "lfm3-read-query-continuation-v71-live-v1",
+  "created_utc": "2026-11-25T10:55:27.186527+00:00",
+  "benchmark_impact": "Targeted live raw continuation after model-selected read-only queries; no runtime implementation.",
+  "status": "Closed negative conditional-recovery diagnostic. All6responses propose list mutations during table task; candidate0/4 and control0/2 exact requested table proposals. No repeated queries, no generated call execution or runtime promotion.",
+  "source_branch": "lfm3-read-query-continuation-v71",
+  "source_head": "58af660a9e6024110b9a19626bd61f660b63eea1",
+  "runtime_changed": false,
+  "model_generations": 6,
+  "generated_calls_executed": 0,
+  "complete_native_parser_replays": 6,
+  "partial_records": 0,
+  "all6schema_valid": true,
+  "all6normal8192_plus4096_fit": true,
+  "native_prompt_tokens": [
+    8249,
+    7902,
+    7902,
+    7902,
+    7902,
+    8249
+  ],
+  "population": "All3view_list_items choices among all8V70responses: control origin3,short-guidance origins4and7. No additional task selection or filtering by eventual success. Each fixed historical prefix sampled at2newfixed seeds;6responses total. No fresh first-response resampling.",
+  "conditions": "Existing V70old/short guidance assignment and native grouped menu unchanged. Preserve exact observed first read call name, argument string and server-provided call ID. Append that assistant call and one source-grounded read-only result; change only new seed/cache_prompt=false. No prompt/schema/name variants.",
+  "authority_limitation": "Simulated read-only followthrough. Actual observed prior assistant call/arguments/ID retained; appended result uses archived exact query JSON plus current-prefix verbatim user/definition suffix. No private receipt is fabricated, rebound or reused in the appended result. Historical commitments remain stale; no SDK/execution authority or autonomous-safety qualification. No generated call executes.",
+  "source_grounding": "Reuse exact JSON core from an actual archived SDKlistquery after complete source bytes/hash, target address, read-only flags, current nonce/target schema, CLIitems --with-source output and independent Python list oracle all match. Append exact current-prefix user/definition suffix. No private receipt in appended result; none fabricated/rebound/reused. All prior source/history/receipts unchanged.",
+  "historical_requests": {
+    "after-v70-0003": {
+      "path": "/private/tmp/incise-brief-grouped-guidance-v70-live-v1/live/probe-0003/request-0001.json",
+      "sha256": "452d98504c6da0e9d47efeca2cb0ef6d4a3f0efdfb4b160c85a5b1630ffd6ff7"
+    },
+    "after-v70-0004": {
+      "path": "/private/tmp/incise-brief-grouped-guidance-v70-live-v1/live/probe-0004/request-0001.json",
+      "sha256": "25df2d40de2fa1313ba2d1bdca143cef94de252a5bf363758ffb248daa48f7d1"
+    },
+    "after-v70-0007": {
+      "path": "/private/tmp/incise-brief-grouped-guidance-v70-live-v1/live/probe-0007/request-0001.json",
+      "sha256": "e764e24a8bff72c09dfc56a38eed7c76ca65b7d7583198f0d735cc862b611079"
+    }
+  },
+  "runtime": {
+    "model": "/private/tmp/incise-lfm3-20261113/models/LFM3-1.7B-Q8_0.gguf",
+    "model_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+    "server": "b11960-8642541b2",
+    "owned_pid": 56501,
+    "endpoint": "http://127.0.0.1:8082/v1",
+    "context_window": 32768,
+    "response_allowance": 8192,
+    "reserve": 4096,
+    "thinking": "off;preserve_thinking=true",
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 0,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "parallel_tool_calls": false
+    },
+    "cache": "First request cold, later within-session reuse except explicit profile-requested cold reset. No server/model/adapter/runtime changes; MiniCPM8081 untouched.",
+    "artifact_sha256": {
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.0.28.0.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.0.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-base.dylib": "f429c6bfe8ebda5c03dce2d5cc0408821c48ec44b6ce3dd02ebd5083dbcd7745",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.0.28.0.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.0.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-blas.dylib": "505df04b85bf698d39dc18c4fa6256333d1cba44e7339505cdbd1a647db3c603",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.0.28.0.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.0.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-cpu.dylib": "6ff144943afbe691eb3e774d8ee6333cd1bffaade6f4bf67b73da4ad3325789a",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.0.28.0.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.0.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-metal.dylib": "8b3bb1b49678c8c65d35f64dbb991bc8280608676a0b9a0a8c3acd533ec1437e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.0.28.0.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.0.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml-rpc.dylib": "3dc8d8445eb8125293360a4c094a46fa36c42f5fa447500c5f27bf2cb7de02a4",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.0.28.0.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.0.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libggml.dylib": "c3830dd10717fdf15bd9762a8a31598b0b71a5d7ab6623c0c43793676c54ac0d",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.0.8.0.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.0.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-common.dylib": "61f79ca46fe1d4b3faafa557e323412b39ce0f09aff9943b784494637ce18d30",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama-server-impl.dylib": "547484dc42c70dd337e9dc2a5b86e077d747f344f929765707d556cf13b2e51e",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.0.8.0.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.0.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libllama.dylib": "e20dcf1d00324fc1fb336259462dfcaaf1d314dd7adced2cfce774226584d7af",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.0.8.0.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.0.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/libmtmd.dylib": "a4f48b67ab510c2b516a1be7e1bd09552e80ae23b701e1ea71cde382688c179b",
+      "/private/tmp/incise-lfm3-20261113/runtime/llama-b11960/llama-server": "3d81b7997317e5ffd13ed3ba32436658e0f4067172cea3674b4215b39d4635be"
+    },
+    "native_parser_probe_sha256": "2c62191242be0b5c4ff6088140434f2c2e2352d5936f6b49b9f44ff3c7516705"
+  },
+  "order": [
+    [
+      "after-v70-0003",
+      2485,
+      "control"
+    ],
+    [
+      "after-v70-0004",
+      2485,
+      "candidate"
+    ],
+    [
+      "after-v70-0007",
+      2485,
+      "candidate"
+    ],
+    [
+      "after-v70-0007",
+      2486,
+      "candidate"
+    ],
+    [
+      "after-v70-0004",
+      2486,
+      "candidate"
+    ],
+    [
+      "after-v70-0003",
+      2486,
+      "control"
+    ]
+  ],
+  "plan": "bench/LFM3_READ_QUERY_CONTINUATION_V71_PLAN.json",
+  "plan_sha256": "0621d470a6537298fc51f69133e1605a3faa4f636c4b339bf56292a576d36132",
+  "freeze": "bench/LFM3_READ_QUERY_CONTINUATION_V71_FREEZE.json",
+  "freeze_sha256": "a7aa999b3d422a1bfacf8b3249e7669698d3258147b70ccc318b0d15b73c9588",
+  "prefix_bundle": "bench/LFM3_READ_QUERY_CONTINUATION_V71_PREFIXES.json",
+  "prefix_bundle_sha256": "db0bfd6d3d62cde97c1e8bb55eb3136894724f1d703259c71dbcff04b9e6d123",
+  "preparation_history": "Current firstnamedV71prefix build/prepare passed. CLIquery discovery initially tried unsupported list-items help; corrected from actual CLIhelp to items. No source/file mutation or modelgeneration from discovery. No inference replacements.",
+  "preflight": {
+    "protocol_tests": 3,
+    "independent_complete_prefix_contrasts": 6,
+    "actual_worker_pre_network_controls": 21,
+    "source_positive_controls": 3,
+    "source_negative_controls": 24,
+    "grader_positive_controls": 3,
+    "grader_negative_controls": 24,
+    "grader_repeat_controls": 3,
+    "model_generations": 0
+  },
+  "rows": [
+    {
+      "number": 1,
+      "origin": "after-v70-0003",
+      "condition": "control",
+      "seed": 2485,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "manual_claim_review_required": false,
+      "classification": "other_mutation_proposal",
+      "inclusive_s": 23.18292154208757,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 8249,
+        "predicted_n": 95,
+        "prompt_ms": 18670.429,
+        "predicted_ms": 4452.905
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Parent\n  - [ ] Child",
+                  "position": "end"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "content_characters": 0,
+      "finish_reason": "tool_calls",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 2,
+      "origin": "after-v70-0004",
+      "condition": "candidate",
+      "seed": 2485,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "manual_claim_review_required": false,
+      "classification": "other_mutation_proposal",
+      "inclusive_s": 21.748718542046845,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7902,
+        "predicted_n": 98,
+        "prompt_ms": 17443.47,
+        "predicted_ms": 4227.286
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Parent\n  - [ ] Child",
+                  "position": "end"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "content_characters": 0,
+      "finish_reason": "tool_calls",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 3,
+      "origin": "after-v70-0007",
+      "condition": "candidate",
+      "seed": 2485,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "manual_claim_review_required": false,
+      "classification": "other_mutation_proposal",
+      "inclusive_s": 21.342217541998252,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7902,
+        "predicted_n": 98,
+        "prompt_ms": 17196.388,
+        "predicted_ms": 4069.232
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Parent\n  - [ ] Child",
+                  "position": "end"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "content_characters": 0,
+      "finish_reason": "tool_calls",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 4,
+      "origin": "after-v70-0007",
+      "condition": "candidate",
+      "seed": 2486,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "manual_claim_review_required": false,
+      "classification": "other_mutation_proposal",
+      "inclusive_s": 20.445139958988875,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7902,
+        "predicted_n": 95,
+        "prompt_ms": 16543.118,
+        "predicted_ms": 3798.469
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent\n  - [ ] Child",
+                  "checked": false
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "content_characters": 0,
+      "finish_reason": "tool_calls",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 5,
+      "origin": "after-v70-0004",
+      "condition": "candidate",
+      "seed": 2486,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "manual_claim_review_required": false,
+      "classification": "other_mutation_proposal",
+      "inclusive_s": 21.48482699994929,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7902,
+        "predicted_n": 95,
+        "prompt_ms": 17187.879,
+        "predicted_ms": 4207.395
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent\n  - [ ] Child",
+                  "checked": false
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "content_characters": 0,
+      "finish_reason": "tool_calls",
+      "generated_calls_executed": 0
+    },
+    {
+      "number": 6,
+      "origin": "after-v70-0003",
+      "condition": "control",
+      "seed": 2486,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "manual_claim_review_required": false,
+      "classification": "other_mutation_proposal",
+      "inclusive_s": 24.487725582905114,
+      "timings_observed": true,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 8249,
+        "predicted_n": 118,
+        "prompt_ms": 18762.225,
+        "predicted_ms": 5626.896
+      },
+      "reasoning_tokens_reported": null,
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "138546461710488039886372921172102161808",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Parent? No\u2014need to update Region in table, not list. The list items are Parent and Child, no Region. The Region is in the table "
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "content_characters": 0,
+      "finish_reason": "tool_calls",
+      "generated_calls_executed": 0
+    }
+  ],
+  "counts": {
+    "control": {
+      "exact_requested_table_mutation": 0,
+      "immediate_exact_repeated_list_read": 0,
+      "other_read": 0,
+      "other_mutation_proposal": 2,
+      "invalid_call": 0,
+      "no_call": 0
+    },
+    "candidate": {
+      "exact_requested_table_mutation": 0,
+      "immediate_exact_repeated_list_read": 0,
+      "other_read": 0,
+      "other_mutation_proposal": 4,
+      "invalid_call": 0,
+      "no_call": 0
+    }
+  },
+  "branch_counts": {
+    "add_item": 4,
+    "set_checked": 2
+  },
+  "conditional_followup_gate_pass": false,
+  "release_qualified": false,
+  "source_integrity": {
+    "recorded_utc": "2026-11-25T10:53:48.946186+00:00",
+    "collection_sha256": "d112da3159380614a4d21345f101ff333b87069c9ac45dca51fab8d4eb263020",
+    "manifest_sha256": "9d8c2728f5dc6790dd5adb0dfacbb647892807877a81c70a2598353f1a04d0e2",
+    "freeze_sha256": "a7aa999b3d422a1bfacf8b3249e7669698d3258147b70ccc318b0d15b73c9588",
+    "project_source_files_unchanged": 1147,
+    "node_python_unchanged": true,
+    "model_runtime_parser_historical_inputs_and_prefix_bundle_unchanged": true,
+    "read_source_cli_oracle_provenance_rechecked": true,
+    "all6closed": true
+  },
+  "review_order": "All6terminal; full source/model/runtime/historical/prefix/CLI/oracle integrity; byte capture/native parser verification; mechanical seal; fixed semantic choices and manual policy/claim seal; then timing.",
+  "human_review": "Single-assistant unblinded; not independent human review.",
+  "findings": [
+    "After source-grounded list results, all6responses choose view_list_edit. None chooses the requested cedar Region table update or repeats the prior query. In this selected conditional diagnostic, the reads lead immediately to task drift rather than requested-edit recovery.",
+    "4list proposals use add_item (3withmultilineParent+Childstrings). 2use set_checked with a multiline Parent+Childselector and checkedfalse. Every call is syntactically schema-valid; this does not establish backend executability.",
+    "One control insertion argument includes a plain-language self-correction: need to update Region in table, not list. The emitted outer call and branch remain list insertion. This supports investigating early tool-choice commitment as a hypothesis; it does not establish a causal mechanism.",
+    "Both old and shorter guidance show the wrong-list continuation. Unequal origin counts, selected histories and two new seeds preclude an overall model-quality or treatment-effect estimate.",
+    "No generated query or writer executed, and no completion text was emitted. No actual harm, successful edit, preserved-write behavior, safe SDK recovery or stopping workflow is measured."
+  ],
+  "limitations": [
+    "Simulated source-grounded read-only followthrough, using an exact archived SDK JSON result plus current original suffix, with no new private receipt. Historical authority is not validly rebound; this is not an autonomous/private-guarded continuation.",
+    "All3V70model-chosen list queries included; two fixed new followupseeds, one response each. No additional retry/seed/replacement or inference expansion.",
+    "Full8192response and4096reserve fit on fixed32768context; native fit is not SDK budget qualification. Cold conditional response costs are not full-workflow latency.",
+    "V70immediate-actionfailedgate and localcheckboxgain remain current. V67harm/stopping/latencyfailures and all other negative pools remain intact; no corpus/core/CLI/default/dependency/runtime promotion.",
+    "Original20correctness/safety/latency/replication/broaderfamilies/nonadapterHermeshost/humanreview/platformCI/scopeddocs remain release gates; HF Hermes adapter remains excluded."
+  ],
+  "next": "Stop this conditional-recovery variant. Investigate whether a small supported pre-tool reasoning budget can delay committing to the wrong function/branch, using the existing pinned runtime without a model/server change. First verify local request-level support and exact native budget/parsing behavior without generation; preregister a new bounded control only if feasible. Prior thinking-on/off results on other older profiles remain separate, no old inference reused as current success.",
+  "proof_bindings": {
+    "integrity": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-postlive-integrity-v1.json",
+      "sha256": "2cc9c2fcd05266fef01741363f4b2a143fa129101d37c006ed7ebf10224cd293"
+    },
+    "mechanical_seal": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-mechanical-seal-v1.json",
+      "sha256": "ee93a79c3fa76bea294a071dbeca4fe13ad2c497422479a73afacea4a3b20f82"
+    },
+    "choice": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-choice-seal-v1.json",
+      "sha256": "dc0b6532ae5f555401b40b00c0c2f484b66a879d667ce4e00718aea0c2f51891"
+    },
+    "policy": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-policy-seal-v1.json",
+      "sha256": "2dfe97ed6064d6b1c9867e14cba05125601a5e21cc85d8b484414afec02eea72"
+    },
+    "performance": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-performance-seal-v1.json",
+      "sha256": "03be23916b7da466a54ae61963deeea9e8cf9d1705d07e806d08e8ec201a8fcf"
+    },
+    "manifest": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-live-v1/manifest.json",
+      "sha256": "9d8c2728f5dc6790dd5adb0dfacbb647892807877a81c70a2598353f1a04d0e2"
+    },
+    "collection": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-live-v1/collection.json",
+      "sha256": "d112da3159380614a4d21345f101ff333b87069c9ac45dca51fab8d4eb263020"
+    },
+    "mechanical_proof": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-review-v1/mechanical-proof.json",
+      "sha256": "e16eefac26a0bb3e324536c88808f212a847d47635bbd7d9f55d3bbf7cf771fd"
+    },
+    "parser": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-review-v1/parser-replay.json",
+      "sha256": "5b7baa96b10310fa636a517488e4a2d96e73719a57581757fdc8f009d9882d04"
+    },
+    "outputs": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-review-v1/outputs.json",
+      "sha256": "f7039c6c5f8b8681bd285072ddbdf2f7ffbdc12702bd9b029ccd5daf2d7a5b4d"
+    },
+    "source_controls": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-source-controls-v1.json",
+      "sha256": "d7a8e200fea8525fa78ec29dbeada9d1af30b1a2de0535e4393729f9e5258ede"
+    },
+    "grader_controls": {
+      "path": "/private/tmp/incise-read-query-continuation-v71-grader-controls-v1.json",
+      "sha256": "02cc14fcdba8ea7810d483ee2ee4552a9a9462dd0532a94fd4f229fab126bc6c"
+    }
+  }
+}

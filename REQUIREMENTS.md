@@ -1123,6 +1123,8 @@ Tier 3).
 
 `section-delete` deletes a leaf in one call. If the resolved section has descendants, it MUST refuse before mutation unless the caller supplies `subtree=true`; the refusal MUST report the descendant count and exact descendant paths. This acknowledgement is defense in depth for generic callers. Profiles aimed at small models SHOULD omit section deletion and body replacement entirely unless the task explicitly requires them.
 
+Literal `>` inside a heading is content, including the arrow in `Links -> notes`. Section resolution considers canonical rendered paths and suffixes containing that literal text alongside the independently ranked legacy path interpretation. If these interpretations name different printed paths, resolution MUST refuse before applying an ordinal. For identical printed paths, the published duplicate ordinal selects the physical section in document order. A published literal heading MUST never silently redirect an edit to a different legacy path. A refused mutation preserves every source byte.
+
 ### 6.4 List operations
 
 **Measured (`bench/FINDINGS.md` L1–L6, 600 trials). Settled at 94/100 with zero

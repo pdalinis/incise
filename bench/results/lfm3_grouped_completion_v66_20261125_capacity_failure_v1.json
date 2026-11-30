@@ -1,0 +1,100 @@
+{
+  "schema_version": 66,
+  "study": "lfm3-grouped-completion-v66-preliminary-capacity-v1",
+  "created_utc": "2026-11-25T09:17:27.606554+00:00",
+  "benchmark_impact": "Composition-wide live remeasurement required",
+  "status": "Closed negative capacity gate; no model inference and no runtime promotion.",
+  "source_branch": "lfm3-grouped-completion-v66",
+  "runtime_commit": "dbeb89e422131f552cfd1a0c1e346b5672be0eaa",
+  "design": "bench/LFM3_GROUPED_COMPLETION_V66_DESIGN.json",
+  "composition": [
+    "Explicitly newly supported groupedMutations:true plus retainConsumedDefinitions:true; both remain opt-in.",
+    "set_checked published first in grouped list anyOf; all branches/constraints/maps unchanged.",
+    "Grouped-only existing-checkbox distinction and concise confirmed-final guidance."
+  ],
+  "preliminary_checks": {
+    "targeted_operation_oracle_and_guards": 53,
+    "full_pi_tests": 1739,
+    "typecheck": true,
+    "actual_sdk_scenarios": 25,
+    "actual_sdk_captured_requests": 141,
+    "covered_sdk": [
+      "all four grouped families",
+      "prose/create",
+      "read queries",
+      "insert/remove existing child/check Parent",
+      "fresh-view multiedit",
+      "safe refusal recovery",
+      "stale retained write/query refused then fresh-view recovery",
+      "source-only reader and firstpostwrite grouped/prose/create call/result history faults"
+    ],
+    "scope": "Source and SDK fixture checks only. No packed archive or full independent qualification; original largest task endpoints match goldens but every intermediate oracle/receipt replay remains unqualified."
+  },
+  "largest_task": {
+    "task_id": "pilot-016",
+    "authored_edits": 2,
+    "requests": 11,
+    "complete_scripted_execution": true,
+    "tool_errors": 0,
+    "exact_final_file_hashes": true,
+    "maximum_native_prompt_tokens": 20417,
+    "native8192_plus4096_fit": true,
+    "minimum_native_headroom": 63,
+    "normal8192_on_all_requests": false,
+    "reduced_request": "request-0010.json",
+    "actual_reduced_allowance": 7142,
+    "sdk_estimated_tokens": 21530,
+    "actual_native_tokens_at_reduced_request": 19853,
+    "sdk_replayed_budget": {
+      "schema_version": 2,
+      "requests": 11,
+      "full_allowances": 10,
+      "reduced_allowances": 1,
+      "one_token_allowances": 0,
+      "sdk_invocations": 11,
+      "unissued_invocations": 0,
+      "limitation": "Unissued SDK invocations are retained observations, not provider requests or parser passes."
+    }
+  },
+  "model_generations": 0,
+  "gate_pass": false,
+  "release_qualified": false,
+  "product_promoted": false,
+  "decision": "Reject this exact unbounded-retention composition before broader40CPU/archive/live qualification. Preserve SDK clamp as a gate failure; no allowance override, source/history truncation, context enlargement or model change.",
+  "next": "Separate V67 design for grouped-only metadata retention when trusted host context usage has ample space. Unknown/high usage removes optional stale definitions before next native header; authority/source/history/normal8192rule unchanged. Must prove actual budgets and guard recovery before inference.",
+  "preserved_setup_failures": [
+    "Initial targeted test-copy setup used wrong working directory, then wrong expected replacement occurrence count; neither created new test source or model calls. The initial53existing operation/policy tests passed; new25SDKcases later pass separately.",
+    "First fullPi run passed1090/1739 and failed649 because many older tests use the new worktree target/debug/incise path rather than the environment override. It was absent. Copied exact pinned CLI to that local path; immutable original unchanged; full1739pass. No production behavior fix was needed."
+  ],
+  "historical_scope": "V64 live failure and V65 cost-only ceiling remain current. V66 deterministic safety/test successes do not refresh autonomous choice, final truth or elapsed speed. Full required release checks not completed because the capacity gate already failed.",
+  "proof_bindings": {
+    "capacity": {
+      "path": "/private/tmp/incise-grouped-completion-v66-largest-capacity-v1/proof.json",
+      "sha256": "9f276999d5bab9380dbf6692d07b7e1aa8e68d220fb3df201f16d0af09488f95"
+    },
+    "native_review": {
+      "path": "/private/tmp/incise-grouped-completion-v66-largest-native-review-v1.json",
+      "sha256": "93160ddd684de2451d7ca5e2904f47ebe840bb344dc14ba83cb514c39e320333"
+    },
+    "sdk_budget_review": {
+      "path": "/private/tmp/incise-grouped-completion-v66-largest-budget-review-v1.json",
+      "sha256": "0903edd05a49003ad2b5d39879faba55c023d185ecc5c70d8c6eb001ac5c159e"
+    },
+    "pi": {
+      "path": "/private/tmp/incise-grouped-completion-v66-full-pi-v2.log",
+      "sha256": "6e37b5afc90e52f776f6421a5ba8b67ae0e065a06a60cf277f617fcc93312b7a"
+    },
+    "targeted": {
+      "path": "/private/tmp/incise-grouped-completion-v66-targeted-v1.log",
+      "sha256": "f7724b5b74c941fc00af5bc15cde8e60139466b074ead6a04da51ee64a68b973"
+    },
+    "sdk25": {
+      "path": "/private/tmp/incise-grouped-completion-v66-sdk-source-v2.log",
+      "sha256": "ada629686a1a159f95c46811fe56cd3a484d20c7719d1e3b3b715d3b8b5cd0b0"
+    },
+    "typecheck": {
+      "path": "/private/tmp/incise-grouped-completion-v66-type-v1.log",
+      "sha256": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c"
+    }
+  }
+}

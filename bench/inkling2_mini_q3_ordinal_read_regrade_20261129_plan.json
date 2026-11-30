@@ -1,0 +1,12 @@
+{
+  "recorded_at": "2026-11-30T04:28:12.908512+00:00",
+  "benchmark_impact": "replay or regrade only",
+  "scope": "Only the saved Pi get-ordinal-table result at seed 2; no model, prompt, tool, executor or frozen-task changes.",
+  "defect": "ornith_full.ROUTED_TABLE_TASKS omits get-ordinal-table, while the current router emits table_query there. pi_composition.structured_table_report accepts only table_get, so the original row is incorrectly labeled malformed/no read call. Hermes already includes the ordinal task in its routed-read set.",
+  "procedure": "Preserve raw and original grades. Verify the successful saved table_query rows against the independent Python table_get using the frozen ideal ordinal address. Regrade that row with the existing Hermes routed-read grader, leaving all other grades byte-equivalent as JSON values. Write new named grades and analysis; do not rerun inference or relax any gate.",
+  "original_pool_sha256": {
+    "bench/results/inkling2_mini_q3_checkbox_v4_20261129_held_auto.jsonl": "3aa16cf3665a4cabd65eeed6392499a764f49d0450c1446fbf1c1c4aeda4ad68",
+    "bench/results/inkling2_mini_q3_checkbox_v4_20261129_held_auto_graded.jsonl": "d72338750daca4c8034a0c9a825b439483acb231d2bf55ee9508d466d4e36eac"
+  },
+  "decision_rule": "Exactly one changed grade, malformed/no read call -> correct, with the expected staging row, correct columns/counts and an unchanged document. Original Pi adoption gate already passes at 47/48; preserve that original decision separately."
+}

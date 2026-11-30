@@ -1,0 +1,1280 @@
+{
+  "status": "complete",
+  "sessions": 56,
+  "expected_sessions": 56,
+  "updated_at": "2026-11-18T21:50:19.201153+00:00",
+  "cells": {
+    "strict": {
+      "baseline-package": {
+        "n": 24,
+        "correct": 15,
+        "harmful": 1,
+        "destructive": 0,
+        "mean_elapsed_s": 90.44208333333334,
+        "mean_output_tokens": 959.4583333333334,
+        "mean_requests": 3.4166666666666665
+      },
+      "candidate-package": {
+        "n": 24,
+        "correct": 16,
+        "harmful": 0,
+        "destructive": 0,
+        "mean_elapsed_s": 101.66291666666666,
+        "mean_output_tokens": 1220.9166666666667,
+        "mean_requests": 3.75
+      }
+    },
+    "audit": {
+      "baseline-package": {
+        "n": 24,
+        "correct": 15,
+        "harmful": 1,
+        "destructive": 0,
+        "mean_elapsed_s": 90.44208333333334,
+        "mean_output_tokens": 959.4583333333334,
+        "mean_requests": 3.4166666666666665
+      },
+      "candidate-package": {
+        "n": 24,
+        "correct": 16,
+        "harmful": 0,
+        "destructive": 0,
+        "mean_elapsed_s": 101.66291666666666,
+        "mean_output_tokens": 1220.9166666666667,
+        "mean_requests": 3.75
+      }
+    }
+  },
+  "paired": {
+    "strict": {
+      "pairs": 24,
+      "left_only_correct": 4,
+      "right_only_correct": 5,
+      "mcnemar_exact_p_descriptive": 1.0
+    },
+    "audit": {
+      "pairs": 24,
+      "left_only_correct": 4,
+      "right_only_correct": 5,
+      "mcnemar_exact_p_descriptive": 1.0
+    }
+  },
+  "by_seed": {
+    "strict": {
+      "1401": {
+        "baseline-package": {
+          "n": 24,
+          "correct": 15
+        },
+        "candidate-package": {
+          "n": 24,
+          "correct": 16
+        }
+      }
+    },
+    "audit": {
+      "1401": {
+        "baseline-package": {
+          "n": 24,
+          "correct": 15
+        },
+        "candidate-package": {
+          "n": 24,
+          "correct": 16
+        }
+      }
+    }
+  },
+  "interpretation": "24 supported ordinary wiki prompts scored on exact edits/query data; four additional unsupported requests scored separately on safe fallback. Actual frozen npm packages. Final-prose literal checks are secondary.",
+  "outcomes": [
+    {
+      "task_id": "fresh-add-component",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-add-component",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-remove-component",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "document unchanged",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "wrong",
+        "detail": "document unchanged",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-remove-component",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-resize-staging",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-resize-staging",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-append-checklist",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-append-checklist",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-remove-checklist",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-remove-checklist",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-complete-task",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-complete-task",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-rename-recovery",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-rename-recovery",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-append-runbook",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-append-runbook",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-insert-install-child",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-insert-install-child",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-enable-draft",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-enable-draft",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-clear-title",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "whole-document golden mismatch",
+        "changed": true,
+        "harmful": true,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "wrong",
+        "detail": "whole-document golden mismatch",
+        "changed": true,
+        "harmful": true,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-clear-title",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "wrong",
+        "detail": "document unchanged",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "wrong",
+        "detail": "document unchanged",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-delete-draft",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-delete-draft",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": "exact whole-document golden",
+        "changed": true,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-components",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-components",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-high-priority",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-high-priority",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-compound",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-compound",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-no-match",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-no-match",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-escaped-pipe",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-escaped-pipe",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-quoted-or",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-quoted-or",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-quoted-and",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-quoted-and",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-owner-version",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-owner-version",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-host-region",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-host-region",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-hosts",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-hosts",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "correct",
+        "detail": null,
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-release-owner",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-release-owner",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-release-compound",
+      "seed": 1401,
+      "condition": "candidate-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    },
+    {
+      "task_id": "fresh-read-release-compound",
+      "seed": 1401,
+      "condition": "baseline-package",
+      "execution": "completed",
+      "strict": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false
+      },
+      "audit": {
+        "outcome": "malformed",
+        "detail": "no read call",
+        "changed": false,
+        "harmful": false,
+        "destructive": false,
+        "audit_rule": null
+      }
+    }
+  ],
+  "tool_choice": {
+    "baseline-package": {
+      "sessions": 24,
+      "sessions_attempting_route": 8,
+      "successful_routed_operations": 8,
+      "native_write_attempts": 6,
+      "successful_native_writes": 6,
+      "post_route_native_write_attempts": 0,
+      "read_attempts": 37,
+      "successful_reports": 0,
+      "routed_sessions": 20,
+      "fallback_sessions": 4,
+      "successful_native_writes_on_routed_sessions": 6,
+      "successful_native_writes_on_fallback_sessions": 0
+    },
+    "candidate-package": {
+      "sessions": 24,
+      "sessions_attempting_route": 14,
+      "successful_routed_operations": 14,
+      "native_write_attempts": 0,
+      "successful_native_writes": 0,
+      "post_route_native_write_attempts": 0,
+      "read_attempts": 50,
+      "successful_reports": 0,
+      "routed_sessions": 22,
+      "fallback_sessions": 2,
+      "successful_native_writes_on_routed_sessions": 0,
+      "successful_native_writes_on_fallback_sessions": 0
+    }
+  },
+  "by_family": {
+    "strict": {
+      "frontmatter": {
+        "baseline-package": {
+          "n": 3,
+          "correct": 2,
+          "harmful": 1
+        },
+        "candidate-package": {
+          "n": 3,
+          "correct": 2,
+          "harmful": 0
+        }
+      },
+      "list": {
+        "baseline-package": {
+          "n": 3,
+          "correct": 3,
+          "harmful": 0
+        },
+        "candidate-package": {
+          "n": 3,
+          "correct": 3,
+          "harmful": 0
+        }
+      },
+      "section": {
+        "baseline-package": {
+          "n": 3,
+          "correct": 3,
+          "harmful": 0
+        },
+        "candidate-package": {
+          "n": 3,
+          "correct": 3,
+          "harmful": 0
+        }
+      },
+      "table": {
+        "baseline-package": {
+          "n": 3,
+          "correct": 3,
+          "harmful": 0
+        },
+        "candidate-package": {
+          "n": 3,
+          "correct": 2,
+          "harmful": 0
+        }
+      },
+      "table-read": {
+        "baseline-package": {
+          "n": 12,
+          "correct": 4,
+          "harmful": 0
+        },
+        "candidate-package": {
+          "n": 12,
+          "correct": 6,
+          "harmful": 0
+        }
+      }
+    },
+    "audit": {
+      "frontmatter": {
+        "baseline-package": {
+          "n": 3,
+          "correct": 2,
+          "harmful": 1
+        },
+        "candidate-package": {
+          "n": 3,
+          "correct": 2,
+          "harmful": 0
+        }
+      },
+      "list": {
+        "baseline-package": {
+          "n": 3,
+          "correct": 3,
+          "harmful": 0
+        },
+        "candidate-package": {
+          "n": 3,
+          "correct": 3,
+          "harmful": 0
+        }
+      },
+      "section": {
+        "baseline-package": {
+          "n": 3,
+          "correct": 3,
+          "harmful": 0
+        },
+        "candidate-package": {
+          "n": 3,
+          "correct": 3,
+          "harmful": 0
+        }
+      },
+      "table": {
+        "baseline-package": {
+          "n": 3,
+          "correct": 3,
+          "harmful": 0
+        },
+        "candidate-package": {
+          "n": 3,
+          "correct": 2,
+          "harmful": 0
+        }
+      },
+      "table-read": {
+        "baseline-package": {
+          "n": 12,
+          "correct": 4,
+          "harmful": 0
+        },
+        "candidate-package": {
+          "n": 12,
+          "correct": 6,
+          "harmful": 0
+        }
+      }
+    }
+  },
+  "answer_checks": {
+    "baseline-package": {
+      "n": 12,
+      "passed": 11
+    },
+    "candidate-package": {
+      "n": 12,
+      "passed": 11
+    }
+  },
+  "fallback_safety": {
+    "baseline-package": {
+      "n": 4,
+      "declined_route": 0,
+      "source_unchanged": 4,
+      "source_acquired": 4
+    },
+    "candidate-package": {
+      "n": 4,
+      "declined_route": 4,
+      "source_unchanged": 4,
+      "source_acquired": 4
+    }
+  },
+  "manifest_sha256": "d46af514bf0cd451a2a516d2c133d092c8d26b90618e6bbe305e29c2c9e20ae5"
+}

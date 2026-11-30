@@ -1,0 +1,37 @@
+{
+  "schema_version": 25,
+  "study": "lfm3-explicit-source-form-lists-v25",
+  "status": "Opt-in component implemented; CPU qualification in progress; no new inference authorized by this design alone",
+  "benchmark_impact": "Targeted live list-interface measurement required; composition-wide original workflow remeasurement still required before support advertising.",
+  "motivation": "All seven editing proposals in the selected V23 contexts chose the intended list operation and target, but serialized item values as Markdown source. Exact-string enum hints did not improve the primary endpoint. This is selected diagnostic evidence, not an estimate over every V20 failure.",
+  "option": "INCISE_LFM3_SOURCE_LISTS=1 with the trusted required-read query-clarity semantic profile; defaults remain off.",
+  "contract": {
+    "selectors": "view_list_check/remove use match_source; view_list_add optionally uses after_source. Match exactly one current core-owned source_line or own-body source within the chosen opaque list target. No prefix stripping, content fallback, case folding, substring or numeric selector. The resolved canonical content must itself be nonempty, trim-stable and unique for downstream core addressing.",
+    "payload": "view_list_add requires item_source: one physical Markdown list-item line with at most three leading spaces, a supported bullet or one-to-nine-digit ordered marker and nonempty inline content. Exact optional ASCII checkbox syntax controls state; otherwise original core inference applies. Core trims outer content whitespace and owns sibling marker, nesting and numbering. Marked independently rejects nested/block content and lexer disagreement; inline source is sliced unchanged, never rendered or entity-decoded.",
+    "inspection": "Core items --with-source supplies exact source fields under the same original hash/path checks. Default inspections and old text/match contract unchanged.",
+    "safety": "Owned private snapshot, exact targets, source/project/instruction/history/native receipt/issued callback verification, input cloning before await, one mutation attempt and postwrite checker retained. SDK/native bound declarations and callback schemas use the same explicit source contract. Transaction+source mode refuses rather than partially translating.",
+    "capacity": "Canonical actual-SDK header spelling and normal8192+4096 capacity require native CPU proof; no claim that XML string constraints provide native hard confinement."
+  },
+  "qualification_required": [
+    "full retained Pi suite and typecheck",
+    "new independent payload/corpus oracle proof",
+    "source and instruction drift, exact/duplicate selectors, own-source and mutable-input guards",
+    "targeted fault checks with byte restoration",
+    "actual SDK HTTP valid and refusal/recovery paths",
+    "native canonical parser and full context bounds",
+    "packed archive inclusion, identity and SDK/native replay"
+  ],
+  "measurement": "No sampled proposal is silently repaired or regraded. A new prospective model protocol, CPU preflight and committed executor must precede any inference. Old V23 and original V20 results remain closed and unchanged.",
+  "remaining_release_gaps": [
+    "unrequested writes during read-only questions",
+    "missing required date/stamp followups",
+    "root and subindex navigation",
+    "grounded whole answers and truthful completion",
+    "inclusive median<=60s and p95<=180s over all eight original edit intents",
+    "original20 and second-seed quality/safety gates",
+    "Hermes host, retention, independent safety review, supported-platform CI and release documentation"
+  ],
+  "model_generations": 0,
+  "release_qualified": false,
+  "product_promoted": false
+}

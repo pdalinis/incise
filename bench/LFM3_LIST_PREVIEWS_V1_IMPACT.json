@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "candidate": "lfm3-list-previews-v1",
+  "benchmark_impact": "composition-wide live remeasurement required",
+  "status": "isolated explicit opt-in, CPU-qualified; model efficacy unverified",
+  "base_commit": "00954a25",
+  "motivation": "The closed public header-placement control emitted valid focus_select calls but chose the first Checklist candidate in all four selection continuations, instead of directly selecting Tasks with the requested item. That is exploratory read-only selection, not an observed unsafe mutation. Discovery did not expose candidate item content.",
+  "activation": [
+    "INCISE_PROFILE=lfm3-routed",
+    "INCISE_LFM3_FOCUS=1",
+    "INCISE_LFM3_LIST_PREVIEWS=items"
+  ],
+  "default": "none; legacy discovery result remains unchanged without this opt-in",
+  "behavior": [
+    "Only ambiguous list discovery adds previews. Existing candidate IDs, headings, ordinals and source order remain intact; no target is automatically selected.",
+    "Core items reads supply text, depth, parent and checkbox state. There is no user-query filter, target heuristic or hidden expected-answer rule.",
+    "Preview JSON is capped at 4096 UTF-8 bytes, eight previewed candidates and four items per candidate; each text prefix is at most 160 UTF-8 bytes and preserves complete Unicode characters.",
+    "Reports explicitly count omitted candidates/items and mark clipped text and partial data. Unpreviewed candidates remain in the original choice list. A missing item may be outside a partial preview.",
+    "Existing source/instruction checks protect every read, and a final generation check prevents stale preview discovery from binding after reset. Selection and mutation still require the original current focus guards.",
+    "Instructions remain complete under their existing separate byte limit; previews never authorize a repair, follow-up, business stamp or structural rewrite."
+  ],
+  "required_before_model_claims": [
+    "Freeze a prospective controlled preview/no-preview comparison with identical task, schema exposure, source, sampling and runtime; retain fresh calls only.",
+    "Native render/parser, SDK source and capture/cleanup qualification before inference. Preserve the failed header-placement priority result and all original release criteria.",
+    "Qualify the intended combined target-scope and preview flags on the complete original CPU/workflow populations before any full efficacy campaign."
+  ],
+  "limitations": [
+    "One public scripted SDK teacher and component cases are not autonomous model choice or full workflow coverage.",
+    "Large lists can have omitted or shortened preview data; it cannot support an absence claim unless the report is complete.",
+    "Other operation families are unchanged; the private wiki navigation and required-follow-up failures remain unresolved.",
+    "No model-efficacy, complete-edit latency, independent safety review, platform CI, sufficient-window Hermes-host or release pass is established."
+  ],
+  "isolated_prototype_commit": "93c5af48"
+}

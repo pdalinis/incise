@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-cancellation-probe-v1",
+  "issue": 61,
+  "benchmark_impact": "no model-facing effect on Incise; diagnostic inference only, with no efficacy measurement",
+  "hypothesis": "The actual SDK abort reaches fetch, but a busy llama.cpp slot can outlive the former ten-second cleanup window, especially when cancellation arrives during prefill.",
+  "motivation": "Context v2 stopped at 32/40 after its bounded cleanup failed. Keep that closed population and every prior result unchanged; no stopped row is reusable.",
+  "fixture": "Public generated records and a request to enumerate integers. No private wiki inputs, tools, target schemas, answers or references.",
+  "runtime": "Same dedicated adapter-free LFM3-1.7B Q8_0, llama.cpp b11960, actual 32768 context, 8192 output, installed Pi SDK, and both unchanged response observers. Empty extension and no tools deliberately isolate cancellation; this does not qualify Incise host or workflow fidelity.",
+  "conditions": [
+    {"id": "prefill", "seed": 4151, "public_filler_lines": 1850, "abort": "200 ms after the first model fetch; require no response headers yet"},
+    {"id": "stream", "seed": 4152, "public_filler_lines": 0, "abort": "50 ms after the first SDK text or thinking delta"}
+  ],
+  "decoding": "temperature .6, top_p .95, top_k 0, min_p 0, repeat penalty 1, presence penalty 0, parallel tools false, cache_prompt false, thinking and preserve_thinking true",
+  "limits": {"model_requests_per_case": 1, "hard_abort_seconds": 90, "read_only_cleanup_seconds": 60, "cleanup_poll_seconds": 0.1, "inference_retries": 0},
+  "preflight": "Require actual-SDK loopback HTTP tests for both cancellation phases, with the real byte and decoded observers. The server must witness a premature connection close, and it never emits EOF or stops itself to make cleanup pass.",
+  "endpoints": "Record abort signal presence and abortion, headers/delta phase, terminal response audit, owned cancellation-to-idle delay and bounded cleanup result. Record no task-quality score or comparative efficacy.",
+  "stopping": "Refuse a busy initial slot, any additional model request, unexpected network origin, unqualified cancellation phase, absent abort propagation, audit failure or a slot still busy after sixty seconds. Preserve all attempted diagnostics; never reset or cancel someone else's request and never retry a refused case.",
+  "decision": "Use these observations to design a separately named prospective collection cleanup policy. They cannot resume context v2, relax the original 600-second session deadline or accuracy/safety/edit-latency thresholds, or establish release readiness. If the live cancellation phase does not reproduce the tail, report that limit rather than declaring the failure fixed.",
+  "artifacts": "Retain inputs, capture bytes, request payloads, SDK result and summaries outside Git. Publish only aggregate diagnostic outcomes and opaque commitments. Pin current source/runtime identities before inference."
+}

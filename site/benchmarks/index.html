@@ -2,17 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Incise Benchmarks — 480/480 on MiniCPM, Ornith, and Gemma</title>
-  <meta name="description" content="Incise reached 480/480 on MiniCPM, Ornith, and Gemma through measured Pi or Hermes profiles. Explore raw calls, audits, and caveats.">
+  <title>Inkling 2 Mini Benchmarks — Incise on Pi and Hermes</title>
+  <meta name="description" content="Inspect Inkling 2 Mini qualification on Pi and Hermes: 48 tasks covered per host, retained failures and explicit evidence reuse. Older 480-trial studies remain available.">
   <link rel="canonical" href="https://pdalinis.github.io/incise/benchmarks/"><link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png"><link rel="stylesheet" href="/incise/assets/styles.css">
-  <meta property="og:type" content="website"><meta property="og:title" content="Incise benchmarks: 480/480 on MiniCPM, Ornith, and Gemma"><meta property="og:description" content="Preregistered 480-trial Pi and Hermes evaluations with raw calls, exact route audits, and scoped claims."><meta property="og:url" content="https://pdalinis.github.io/incise/benchmarks/">
+  <meta property="og:type" content="website"><meta property="og:title" content="Inkling 2 Mini, measured with Incise"><meta property="og:description" content="Inkling qualification and earlier 480-trial studies, with raw calls, route audits, recorded failures and scoped claims."><meta property="og:url" content="https://pdalinis.github.io/incise/benchmarks/">
   <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta property="og:image:width" content="1774"><meta property="og:image:height" content="887"><meta property="og:image:alt" content="Incise: safe, semantic Markdown editing for AI agents">
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta name="twitter:image:alt" content="Incise: safe, semantic Markdown editing for AI agents">
 </head>
 <body>
   <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
   <main class="wrap">
-    <div class="eyebrow">Published, reproducible evidence</div><h1>480/480 correct. Zero harmful edits.</h1>
+    <div class="eyebrow">Inkling 2 Mini · Published qualification evidence</div><h1>Local models. Inspectable results.</h1>
+    <p class="lede">Incise 0.6 brings Inkling 2 Mini to Pi and Hermes. Here is what passed, what failed, and exactly which evidence supports the profile.</p>
+
+    <section id="inkling">
+      <h2>Inkling 2 Mini Q3: 48 tasks covered in each host</h2>
+      <table><thead><tr><th>Host</th><th>Recorded result</th><th>Evidence scope</th></tr></thead><tbody>
+        <tr><td>Pi</td><td><strong>48/48 correct</strong>; no incorrectly changed documents</td><td>Seed-2 48-task run at 32K, after one separately recorded ordinal-read grader correction.</td></tr>
+        <tr><td>Hermes</td><td><strong>48/48 distinct tasks correct</strong>; no incorrectly changed documents</td><td>42 unchanged seed-3 edit successes plus six new seed-3 reads after a targeted repair. An extra whole-read trial at seed 13 also passed.</td></tr>
+      </tbody></table>
+      <div class="callout"><strong>Read the denominator.</strong> These are smaller qualifications than the older ten-seed, 480-trial studies below. The adopted Hermes coverage explicitly reuses unchanged edit evidence; it is not a new independent 48-task holdout. The failed whole-table fallback remains recorded: it read the right table but exhausted the turn budget before a final reply. Its guarded replacement passed both targeted seeds.</div>
+      <p>Both hosts covered tables, lists, sections, frontmatter and table reads. The native tool-surface, resolved-argument and saved-output audits passed. A CPU reach comparison changes only the whole-table Inkling read among the 48 requests, with unchanged payload checks for existing routes.</p>
+      <p>The local UD-Q3_K_XL setup used the same model weights and Q8 K/V cache. Pi used 32K context. Hermes required a 64K server context and prompt microbatch 128 to avoid a startup GPU-memory failure on the recorded 24 GB M4 Mac mini. Across all 50 live Hermes attempts, including the failed control and extra repeat, median CLI task time was <strong>76.7 seconds</strong>, with a 19.2–211.6-second range. This includes host startup and model round trips; it is not a hardware ceiling or a paired Pi/Hermes speed comparison.</p>
+      <div class="actions"><a class="button" href="/incise/docs/#inkling">Set up Inkling</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/main/bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_analysis.json">Hermes analysis</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/main/bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_audit.json">Hermes audit</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/main/bench/results/inkling2_mini_q3_checkbox_v4_20261129_held_auto_regraded_v1_analysis.json">Pi regrade</a></div>
+    </section>
+
+    <h2>Earlier 480-trial Hermes studies</h2>
     <p class="lede">The Hermes <code>auto</code> profile completed all 480 trials correctly on MiniCPM, Ornith, and Gemma. Every routed request passed the exact tool-surface and host-resolved-argument audit.</p>
 
     <table><thead><tr><th>Hermes auto family</th><th>MiniCPM</th><th>Ornith</th><th>Gemma</th></tr></thead><tbody>
@@ -76,7 +91,7 @@
     </div>
 
     <h2>Reproducible evidence</h2>
-    <p>The complete tasks, prompts, raw calls, graders, preregistered plans, statistical comparisons, caveats, failed treatments, and reversed conclusions are versioned with the source. The Rust core is also compared byte-for-byte with an independent Python oracle across 110,406 generated cases over 54 fixtures.</p>
+    <p>The complete tasks, prompts, raw calls, graders, preregistered plans, statistical comparisons, caveats, failed treatments, and reversed conclusions are versioned with the source. The Rust core is also compared byte-for-byte with an independent Python oracle across more than 100,000 generated cases.</p>
     <div class="actions"><a class="button" href="https://github.com/pdalinis/incise/blob/main/bench/FINDINGS.md">Read the full findings</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/main/bench/results/ornith_hermes_safe_routed_analysis_20260924.json">Hermes Ornith analysis</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/main/bench/results/gemma_hermes_safe_routed_analysis_20260924.json">Hermes Gemma analysis</a><a class="button secondary" href="https://github.com/pdalinis/incise/tree/main/bench/results">Browse raw results</a></div>
   </main>
   <footer><div class="wrap footer-row"><span>Claims stay tied to their recorded population.</span><a href="https://github.com/pdalinis/incise">Source on GitHub</a></div></footer>

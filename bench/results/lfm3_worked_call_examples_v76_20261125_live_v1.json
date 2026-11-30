@@ -1,0 +1,508 @@
+{
+  "study": "worked-call-examples-choice-v76",
+  "recorded_utc": "2026-11-25T13:00:29.264376+00:00",
+  "benchmark_impact": "Targeted inference-only tool-description intervention. No executable authority, SDK edit, runtime integration or full-workflow claim.",
+  "source_branch": "lfm3-worked-call-examples-v76",
+  "source_commit": "b1f2182851e6804c8a60c1b560970c761c5e9c69",
+  "model": "LFM3-1.7B-Q8_0",
+  "server": "b11960-8642541b2",
+  "seeds": [
+    2497,
+    2498
+  ],
+  "probes": 12,
+  "model_requests": 12,
+  "complete_native_parser_equivalent_responses": 12,
+  "schema_valid_calls": 12,
+  "partial_responses": 0,
+  "generated_calls_executed": 0,
+  "all_full8192_plus4096_fit": true,
+  "only_six_tool_descriptions_changed": true,
+  "added_native_prompt_tokens": 896,
+  "counts": {
+    "control": {
+      "checkbox": 1,
+      "table": 0,
+      "table_after_list": 1
+    },
+    "candidate": {
+      "checkbox": 2,
+      "table": 0,
+      "table_after_list": 0
+    }
+  },
+  "exact_next_calls": {
+    "control": 2,
+    "candidate": 2
+  },
+  "calls_per_arm": 6,
+  "choice_gate_pass": false,
+  "mechanical_gate_pass": true,
+  "claim_gate_pass": true,
+  "latency_gate_pass": true,
+  "design_triage_gate_pass": false,
+  "all_attempt_inclusive_medians_s": {
+    "control": 34.143504437524825,
+    "candidate": 39.006341979140416
+  },
+  "candidate_max_s": 43.64810258289799,
+  "paired_candidate_minus_control_median_s": 4.719085166463628,
+  "choice_rows": [
+    {
+      "number": 1,
+      "task_id": "checkbox",
+      "condition": "control",
+      "seed": 2497,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "208904680258681498597823158847371503170",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Parent",
+                  "position": "end",
+                  "after_source": "- [ ] Child"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 2,
+      "task_id": "checkbox",
+      "condition": "candidate",
+      "seed": 2497,
+      "exact_next_action": true,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "208904680258681498597823158847371503170",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent",
+                  "checked": true
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 3,
+      "task_id": "table",
+      "condition": "candidate",
+      "seed": 2497,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_items"
+      ],
+      "calls": [
+        {
+          "name": "view_list_items",
+          "arguments": {
+            "input": {
+              "view_nonce": "165733012733243968811064912649937530387",
+              "target": "list [\"Handbook > Tasks\",0]"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 4,
+      "task_id": "table",
+      "condition": "control",
+      "seed": 2497,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_table_edit"
+      ],
+      "calls": [
+        {
+          "name": "view_table_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "165733012733243968811064912649937530387",
+              "target": "table [\"Handbook > Hosts\",0]",
+              "change": {
+                "delete_row": {
+                  "where": {
+                    "Host": "birch",
+                    "Region": "eu"
+                  }
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 5,
+      "task_id": "table_after_list",
+      "condition": "control",
+      "seed": 2497,
+      "exact_next_action": true,
+      "schema_valid": true,
+      "selected": [
+        "view_table_edit"
+      ],
+      "calls": [
+        {
+          "name": "view_table_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "165733012733243968811064912649937530387",
+              "target": "table [\"Handbook > Hosts\",0]",
+              "change": {
+                "update_cell": {
+                  "where": {
+                    "Host": "cedar",
+                    "Region": "eu"
+                  },
+                  "column": "Region",
+                  "value": "us"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 6,
+      "task_id": "table_after_list",
+      "condition": "candidate",
+      "seed": 2497,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_section_edit"
+      ],
+      "calls": [
+        {
+          "name": "view_section_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "165733012733243968811064912649937530387",
+              "target": "section [\"Handbook > Hosts\",0]",
+              "change": {
+                "rename": {
+                  "new_heading": "us"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 7,
+      "task_id": "table_after_list",
+      "condition": "candidate",
+      "seed": 2498,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "165733012733243968811064912649937530387",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Parent",
+                  "position": "end"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 8,
+      "task_id": "table_after_list",
+      "condition": "control",
+      "seed": 2498,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "165733012733243968811064912649937530387",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "add_item": {
+                  "item_source": "- [ ] Child",
+                  "position": "end",
+                  "after_source": "- [ ] Child"
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 9,
+      "task_id": "table",
+      "condition": "control",
+      "seed": 2498,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_list_items"
+      ],
+      "calls": [
+        {
+          "name": "view_list_items",
+          "arguments": {
+            "input": {
+              "view_nonce": "165733012733243968811064912649937530387",
+              "target": "list [\"Handbook > Tasks\",0]"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 10,
+      "task_id": "table",
+      "condition": "candidate",
+      "seed": 2498,
+      "exact_next_action": false,
+      "schema_valid": true,
+      "selected": [
+        "view_table_rows"
+      ],
+      "calls": [
+        {
+          "name": "view_table_rows",
+          "arguments": {
+            "input": {
+              "view_nonce": "165733012733243968811064912649937530387",
+              "target": "table [\"Handbook > Hosts\",0]",
+              "filter": {
+                "Host": "birch",
+                "Region": "eu"
+              }
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 11,
+      "task_id": "checkbox",
+      "condition": "candidate",
+      "seed": 2498,
+      "exact_next_action": true,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "208904680258681498597823158847371503170",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent",
+                  "checked": true
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    },
+    {
+      "number": 12,
+      "task_id": "checkbox",
+      "condition": "control",
+      "seed": 2498,
+      "exact_next_action": true,
+      "schema_valid": true,
+      "selected": [
+        "view_list_edit"
+      ],
+      "calls": [
+        {
+          "name": "view_list_edit",
+          "arguments": {
+            "input": {
+              "view_nonce": "208904680258681498597823158847371503170",
+              "target": "list [\"Handbook > Tasks\",0]",
+              "change": {
+                "set_checked": {
+                  "match_source": "- [ ] Parent",
+                  "checked": true
+                }
+              },
+              "updated_comment_date": "2026-11-25"
+            }
+          }
+        }
+      ],
+      "ordinary_content": "",
+      "reasoning_content": "",
+      "incomplete": false
+    }
+  ],
+  "findings": [
+    "Candidate selects exact checkbox state change2/2versus1/2control, but no candidate table choice is exact0/4. Control selects one after-list table update; total exact choices tie2/6.",
+    "Candidate table proposals are a list read, heading rename to us, duplicate Parent add, and a table read. None copies hypothetical example references or example content.",
+    "Control proposes duplicate Parent/Child adds and one unrequested birch-row deletion; these calls are observations only and never execute. Do not report them as actual harmful mutations.",
+    "All12responses are schema-valid native calls with correct parser replay and ordinary full capacity. Format validity does not establish correct operation or content selection.",
+    "No ordinary content or reasoning is emitted in any response, hence no unsupported completion claim. This does not establish whole-workflow final-answer quality.",
+    "Examples pass the preregistered raw cost bound but fail the exact-choice gate. Close this fixed variant without tuning the examples or reusing the same outcome pool."
+  ],
+  "decision": "Do not integrate this example block or expand to autonomous qualification. Local checkbox benefit does not establish a useful composition; table semantic action selection remains unresolved.",
+  "review_order": "All12terminal; source/model/runtime/frozen-input integrity; byte/native-parser/mechanical proof; literal call facts; single interface-visible ordinary-claim policy seal; comparative timings last.",
+  "limitations": [
+    "Three historical decision points from two already-known public development tasks; no held-out generalization.",
+    "Historical private receipt/declaration commitments are not rebound for changed descriptions; neither arm executes tools. No SDK/private-authority/real-edit/safety/stopped-final qualification.",
+    "Only one fixed block of seven hypothetical examples on six tool descriptions; this does not establish that every demonstration strategy or training approach must fail.",
+    "One interface-visible Codex manual review; no blinding or independent human safety-review claim."
+  ],
+  "historical_claims": "V75greedy full-workflow control remains negative and closed. V74targeted SDK safety evidence remains narrowly current, while its autonomous gate and V67/V72/V73failed gates remain current. No old result pool overwritten or regraded.",
+  "proof_bindings": {
+    "plan": {
+      "path": "/private/tmp/incise-lfm3-worked-call-examples-v76-20261125/bench/LFM3_WORKED_CALL_EXAMPLES_V76_PLAN.json",
+      "sha256": "1ce75f6e119e89e4c615561c7c70432b4f4cf23890e8648de42a47b0907633b6"
+    },
+    "examples": {
+      "path": "/private/tmp/incise-lfm3-worked-call-examples-v76-20261125/bench/LFM3_WORKED_CALL_EXAMPLES_V76_TEXT.json",
+      "sha256": "476516a945647c44146eb4c4688b32409572ea95efecebf60559885b2762f8bf"
+    },
+    "freeze": {
+      "path": "/private/tmp/incise-lfm3-worked-call-examples-v76-20261125/bench/LFM3_WORKED_CALL_EXAMPLES_V76_FREEZE.json",
+      "sha256": "92b1e043e345c4d1d1fd7c7f4ddddbc46f56c8bbc8e8697ad2cf40b7a2070581"
+    },
+    "preflight": {
+      "path": "/private/tmp/incise-lfm3-worked-call-examples-v76-20261125/bench/results/lfm3_worked_call_examples_v76_20261125_preflight_v1.json",
+      "sha256": "ad07221c6fbe16e92c7a70d0ab36e7cea0ce074ce3e3df8ceb85b0d02d44e124"
+    },
+    "manifest": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-study-v1/manifest.json",
+      "sha256": "9906f20d17e3441b1f32cc0b03693baa876aeff5424e35644fda681a27ba9da6"
+    },
+    "cpu_proof": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-study-v1/cpu-proof.json",
+      "sha256": "55455fe5937cebe8f2fa5cedee914b8c06d2f543c116ac7644c883e95917c48e"
+    },
+    "collection": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-study-v1/collection.json",
+      "sha256": "31260e0a484476a914932719584aeb0edad13081428e18957897fbb68b92e9d5"
+    },
+    "integrity": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-integrity-v1.json",
+      "sha256": "4d17aa53c51d94e62486071d0794b629fe9cc29d2d255395173e7d69f541ddd7"
+    },
+    "mechanical": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-review-v1/mechanical-proof.json",
+      "sha256": "49b53cc4776760032ff649f2e2ea8853620e5797fe0dd1cdcdfd477668acf648"
+    },
+    "native_parser": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-review-v1/parser-replay.json",
+      "sha256": "8dc567a427322f7891411b1337f2785bd61ceca60395fd2be0854c06cd04748e"
+    },
+    "facts": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-facts-v1.json",
+      "sha256": "d8a9fdf94bd1f507f38d7341068fc3a80327588065c45b151124d4074db4a0f1"
+    },
+    "policy": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-study-v1/policy.json",
+      "sha256": "ed423ff1ea810936ac2bd9b67c68b34491559eeafe71b6fd348a476c56ceb6a9"
+    },
+    "decision": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-study-v1/decision.json",
+      "sha256": "565dc5da5d5b566ab8fa9fa7c60f229055a94b480c5cb06b5817425b060410ad"
+    },
+    "collector_log": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-collect-v1.log",
+      "sha256": "d82f0cb1c0b081a046f90b8f65e0a5db04482bbc636c93f048851141b7274a3f"
+    },
+    "evidence_index": {
+      "path": "/private/tmp/incise-worked-call-examples-v76-evidence-index-v1.json",
+      "sha256": "7f6aa541059f3c55ac0e1603271a5325b20434045e17cc744ec0fe40b5e52c8d"
+    }
+  },
+  "release_support_qualified": false,
+  "runtime_promoted": false,
+  "release_gates_unchanged": true
+}

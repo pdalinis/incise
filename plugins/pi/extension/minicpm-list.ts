@@ -335,6 +335,10 @@ export function installMiniCpmListProfile(
 
 	pi.on("before_agent_start", async (event, ctx) => {
 		state = undefined;
+		if (!("prompt" in event)) {
+			pi.setActiveTools([]);
+			return;
+		}
 		const found = extractMarkdownPath(event.prompt);
 		if (!found) {
 			pi.setActiveTools([]);

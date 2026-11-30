@@ -1,0 +1,83 @@
+{
+  "behavior": {
+    "atomic_target_instruction_transaction": false,
+    "automatic_stamps": false,
+    "full_utf8_text": true,
+    "maximum_instruction_bytes": 32768,
+    "missing_paths_hash_bound": true,
+    "pre_dispatch_scope_recheck": true,
+    "scope": "AGENTS.md inside project cwd, root to target directory",
+    "standard_escape_instruction_guard": false,
+    "truncation": false
+  },
+  "benchmark_impact": "composition-wide live remeasurement required",
+  "candidate": "lfm3-focus-instruction-context-v1",
+  "checks": {
+    "actual_sdk_scripted_requests": 8,
+    "package_check_exit": 0,
+    "pi_log_sha256": "f36baf1220fa88ddc492b429e4ee89223f7b7b9ac961ec735db78acfff037d5b",
+    "pi_tests": 109,
+    "pi_tests_failed": 0,
+    "typecheck_exit": 0
+  },
+  "created_at": "2026-11-21T23:24:40.902287+00:00",
+  "decision": "Retain explicit opt-in. Freeze and preregister fresh composition-wide model measurement before promotion; historical pools remain unchanged.",
+  "limitations": [
+    "CPU scripted transport and deterministic behavior only; no model accuracy or latency inference.",
+    "Instructions above cwd remain owned by the host.",
+    "Instruction checks precede dispatch; separate instruction and target files are not one atomic transaction.",
+    "Standard escape and recognized old fast paths retain their existing instruction-loading contracts.",
+    "Independent model use of supplied instructions, follow-up completion, broad retention and release gates remain unverified."
+  ],
+  "model_inference": false,
+  "package": {
+    "archive_sha256": "5f42f1c54ec1adeaaf95949cf4b830615f5d69da3b4ca40771090cb07e98ef52",
+    "binary_sha256": "9a3fee467bf6b4007d49a01026f6ce62dc524c64c878736e9c2d58f403326384",
+    "files": {
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/check-skill.ts": "f0f964024738974b1377bd7e6d82d254f86f76e789059309942886de5357c4c6",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/index.ts": "e002660bf95a7cc8751e8eab0041930d3e15915c213275cd77bbd9ff1336da80",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/lfm3-focus-profile.ts": "0cfd471b96afa22472993a11f7d27df4ab13e42f999d40266362c9de8d420829",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/lfm3-focus.ts": "361ba236758ad28b961ec37a8a257111f3dd97d83860424f795b2c7bd4925257",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/lfm3-pending-read.ts": "d7c5dc3bfa23b4dc12a0c3dd8a147466f75e7c500bc29b3be12da13eb27b833f",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/lfm3-query.ts": "30292fde26a6339dff3596f0231195b7482c72e2524d1064d139e455e3d1b79d",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/lfm3-read.ts": "412d6f00a9f3e35216867438f376d7a95b2664e83a486949dd03d857ba98e44b",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/lfm3-routing.ts": "7bc1094712d8de8371d6fcd03dec26d06d0e4aa60bea137b481ad06f1467d923",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/minicpm-list.ts": "47d02281f13220fca317ab61b87821e15b52edcaca01a895e7058325510b2e3c",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/profiles.ts": "3cf62fa752533e27f4f4d0530618bb4d938c7a0d7679f5c4122fd631a691c935",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/safe-routed.ts": "0bb0fe9f7e647f0c49d0f90cec412549ae09c13d49d6b85515b1cfb16b93cd12",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+      "/private/tmp/incise-lfm3-context-package-v1-20261121/package/package.json": "fcf6694c227521880f367f8a19123daa5d265b2ff7b0e0c07014980cf07a6758"
+    },
+    "regular_file_count": 20,
+    "sdk_sha256": "5482298b995db935f7b96f5d6056fa1c36ac6fc80456be594ef65b83c62b0d30",
+    "version": "0.5.0"
+  },
+  "parent_commit": "40b8cdf28d16b516242d528381c25052fcf7daf4",
+  "public_ceiling": {
+    "canonical_final_maps": 40,
+    "changed_document_checks": 80,
+    "context_delivery_count": 40,
+    "context_matches_snapshot": true,
+    "manifest_sha256": "a05c621cc3172e4eeba186008696b6bd10e085d6a1d5d98977371ebfcec224db",
+    "panel_sha256": "54a95caaa698793d0ee2fe7ecb98d318785c8d7fa8a591040fdea1f90813a89b",
+    "sessions": 40,
+    "sessions_by_condition": {
+      "control": 20,
+      "focus": 20
+    },
+    "sessions_with_delivered_focus_context": 19,
+    "tasks": 20,
+    "teacher_limitation": "Public ceiling teachers still explicitly read domain instructions. The separate actual-SDK test loads no context files and proves automatic focus delivery plus a source-required follow-up without a native instruction read.",
+    "tool_errors": 0
+  },
+  "schema_version": 1,
+  "source_sha256": {
+    "plugins/pi/extension/lfm3-focus-profile.ts": "0cfd471b96afa22472993a11f7d27df4ab13e42f999d40266362c9de8d420829",
+    "plugins/pi/extension/lfm3-focus.ts": "361ba236758ad28b961ec37a8a257111f3dd97d83860424f795b2c7bd4925257",
+    "plugins/pi/test/lfm3-focus-context.test.ts": "23323eda285106244f93aedea7b5cd73541f768b1bda763975dcb45bee61a0dd",
+    "plugins/pi/test/lfm3-focus-sdk.test.ts": "2d79b540c04435b6d18b82f7a1c0096055bda0c6805ceee6c1c547cfbc59fdac"
+  }
+}

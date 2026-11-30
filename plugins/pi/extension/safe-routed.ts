@@ -147,6 +147,7 @@ interface RouteSpec {
 	}>;
 	resolvedArguments?(params: Record<string, unknown>): Record<string, unknown>;
 	systemPrompt: string;
+	inspection?: string;
 }
 
 interface RoutedState {
@@ -1241,6 +1242,10 @@ async function routeForPrompt(
 				checked: checked.checked,
 			}),
 			systemPrompt: `Incise resolved the exact checkbox item and requested state. Use ${schema.name} once with no arguments; the host supplies the file, list, item, state, and read hash.`,
+			inspection: `Inspected ${JSON.stringify(path)} at read hash ${result.payload.hash}:\n${
+				String(result.payload.text ?? "").length <= 2048 ? String(result.payload.text ?? "")
+					: JSON.stringify({ checked: matches[0].checked, depth: matches[0].depth, parent: matches[0].parent })
+			}`,
 		};
 	}
 	const append = listAppendIntent(prompt);
@@ -1491,6 +1496,7 @@ function toolResult(text: string, details: Record<string, unknown>) {
 export interface SafeRoutedOptions {
 	standardTools: string[];
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	useStructuredPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	onRoute?(kind: SafeRouteKind | "standard"): void;
 }
 
@@ -1578,7 +1584,7 @@ export function installSafeRoutedProfile(
 
 	pi.on("before_agent_start", async (event, ctx) => {
 		state = undefined;
-		if (!options.isEnabled(ctx)) {
+		if (!options.isEnabled(ctx) || !("prompt" in event)) {
 			options.onRoute?.("standard");
 			activate(options.standardTools);
 			return;
@@ -1593,6 +1599,25 @@ export function installSafeRoutedProfile(
 		registerRoute(spec);
 		options.onRoute?.(spec.kind);
 		activate([spec.schema.name]);
-		return { systemPrompt: `${event.systemPrompt}\n\n${spec.systemPrompt}` };
+		const structured = options.useStructuredPrompt?.(ctx);
+		const routePrompt = structured && spec.inspection
+			? `${spec.inspection}\n\n${spec.systemPrompt}` : spec.systemPrompt;
+		if (structured && event.systemPromptOptions &&
+			event.systemPromptOptions.forceSystemPrompt === undefined) {
+			const active = pi.getActiveTools();
+			if (!active.includes(spec.schema.name)) {
+				state = undefined;
+				activate(options.standardTools);
+				options.onRoute?.("standard");
+				return;
+			}
+			event.systemPromptOptions.selectedTools = active;
+			event.systemPromptOptions.toolSnippets[spec.schema.name] = spec.schema.description;
+			const previous = event.systemPromptOptions.sections.incise_route;
+			event.systemPromptOptions.sections.incise_route = previous
+				? `${previous}\n\n${routePrompt}` : routePrompt;
+			return;
+		}
+		return { systemPrompt: `${event.systemPrompt}\n\n${routePrompt}` };
 	});
 }

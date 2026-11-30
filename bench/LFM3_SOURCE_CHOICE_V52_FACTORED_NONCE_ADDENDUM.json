@@ -1,0 +1,16 @@
+{
+  "schema_version": 52,
+  "study": "source-choice-v52-factored-nonce-cost-only",
+  "recorded_utc": "2026-11-25T00:42:36.440716+00:00",
+  "status": "Prospective CPU cost alternative; no runtime or live inference.",
+  "base_design": "bench/LFM3_SOURCE_CHOICE_V52_DESIGN.json",
+  "base_cost_report": "bench/results/lfm3_source_choice_v52_20261124_cost_v1.json",
+  "base_cost_sha256": "2a026a9bae513f1b3abe2457fb85990cd4da1b199dbe753cb898cda7f2bc5a8b",
+  "hypothesis": "The random namespace is shared by every target in one view. Carry it once in required input.view_nonce, and let target enumerate compact exact kind/[canonical heading,ordinal] labels. This may offset label cost while making each choice legible.",
+  "proposed_reference_contract": "A reference is the ordered pair (view_nonce,target label) under a fixed action kind, not the label alone. view_nonce remains the exact whole fresh128-bit value encoded as39digits; target labels injectively encode exact canonical addresses. Both values are runtime-checked against the same private source/instruction/request/view/callback/one-attempt binding. No suffix-only, label-only, stale nonce, wrong-kind or alternate legacy form acceptance. No ID draw/entropy changes, automatic target choice or generated-call repair.",
+  "cpu_scope": "All40V51authored CPU sessions/232requests again, with original historical payloads unchanged. Add view_nonce as a required singleton-enum field and replace only copied header target enums with labels. Retained histories/receipts do not match this hypothetical shape; these counterfactual headers are never executable authority. Verify all actual native templates/tokens against captured baselines and retain every result.",
+  "privacy": "Keep all exact source labels/paths, input file hashes and individual counterfactual rows outside Git; publish aggregates and artifact commitments only.",
+  "qualification": "Cost fit is only feasibility. A real future implementation must prove complete SDK budgets including metadata/history, full native schema/parser/vocabulary masks, exact callback/current-source/history/nonce/label/checker/oracle safety, default parity and all original release gates before advertising support.",
+  "model_generations": 0,
+  "release_qualified": false
+}

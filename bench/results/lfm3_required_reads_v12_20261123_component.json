@@ -1,0 +1,87 @@
+{
+  "schema_version": 12,
+  "study": "lfm3-required-reads-v12",
+  "status": "Deterministic implementation and independent source qualification; no inference or release claim.",
+  "source_base": "044554f3 closed v11",
+  "design": "bench/LFM3_REQUIRED_READS_V12_DESIGN.json",
+  "implementation": "Explicit trusted required-read configuration, actual model-called complete source delivery before all other content tools, composite source/instruction/history/callback/receipt guards, individual current-ID actions with purpose guides and default destructive-section omission. Supports checker-confirmed required-file self edits and explicit navigation refresh after instruction changes. Actual paged SDK reader is exposed as md_read to preserve immutable system history.",
+  "source_sha256": {
+    "plugins/pi/extension/index.ts": "b6dcb397ce05ed028a343ff87ea64278f58bd0d6fb47f336d9805558715f6a50",
+    "plugins/pi/extension/lfm3-semantic-profile.ts": "1ff43c7e5904b3dc6fe27872eb3ed20c393cbc7e7ee2a9aeadfb837213e8d51f",
+    "plugins/pi/extension/lfm3-semantic-session.ts": "ce719fe1d885c3a2e096e372c692934cfbc5e9e9c9cf50304edcb3510185eabd",
+    "plugins/pi/extension/lfm3-standard-scope.ts": "d32ca511ee5379f95189b30a4eaf72d208c3e7c8c4864c9ff01d8ce3f7b10f68",
+    "plugins/pi/extension/lfm3-required-reads.ts": "c031e4f7376e766786b4182e9306e1028337fe927350bdb21aaa6138ee503542",
+    "plugins/pi/test/lfm3-required-reads.test.ts": "24750c411d966c17a6c0419d681c79e0cd4c0e9ea867c0772a296f514dbc639b",
+    "plugins/pi/test/lfm3-required-profile.test.ts": "56cc94194fe553ade8f760b102ee9f2cabeab46711ea314d1c224abb973633af",
+    "plugins/pi/test/lfm3-required-sdk.test.ts": "6bc47e542afd80a7fa055bdbe43f340d5fc94f72036d5249a5683aa7b66cb516",
+    "plugins/pi/test/lfm3-required-abort-sdk.test.ts": "f36c8e67a90ad5f430c9fd8072b666894ca41e61a28f43d2efb8c689c22a5e76",
+    "plugins/pi/test/pack-check.ts": "3a010e7fa096d74eaab5e2d286f0734e896ef30a24dcc6c76fb56c64eca55a74",
+    "bench/wiki_required_reads_host_v12.ts": "aa24ece7fb3109b09a6f3a9447ec2e210c89b670c2215d3408f10febaedf3747",
+    "bench/required_reads_faults_v12.py": "75148b5bd04038273093a6f71ead06a843f526753869d4520c45cc2bf275a555",
+    "bench/verify_required_reads_sdk_v12.py": "83c551cb977ddd378f20afed890e8fb287e480a99b42ee84ca78106d40c40560",
+    "bench/verify_required_reads_http_v12.py": "84bc48f75eb07920e3d38a2fed55400b6d61e45eb6ce7364eb462d6597cc9643",
+    "bench/verify_required_reads_native_v12.py": "34936a0eb26b7b3bd70c1d8494c54eff6bd053ab37cc5d4082dc6e5fb2a15d11",
+    "bench/LFM3_REQUIRED_READS_V12_DESIGN.json": "6406901578f455f9dc02066efac47d808a579c6f8fdf20c8f771dcd898618879"
+  },
+  "evidence_sha256": {
+    "/private/tmp/incise-required-reads-v12-all-v1.log": "81ae3d9f01646b67eab41429e8b697d5974425091dc9dedadad2f4cae3108f54",
+    "/private/tmp/incise-required-reads-v12-typecheck-v7.log": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c",
+    "/private/tmp/incise-required-reads-v12-pack-v2.log": "1858f896ca3ccecf810b162a52016f4532aa30c8da31cf5e19d00cd2d42b3d21",
+    "/private/tmp/incise-required-reads-v12-sdk-v8.log": "e7727213bee332c33b46451bcef4e1408774b8ae233a8b124376fc5baadec913",
+    "/private/tmp/incise-required-reads-v12-faults-v2/summary.json": "d5aa2974b7d59d3bcf3666cb6d0f4b3f95794fb0fd3bbdd902104e9bb4bba0b9",
+    "/private/tmp/incise-required-reads-v12-independent-v3/independent-verification-v12.json": "28a23c59d48edbb08dbc553f9887d772c57fac69e49030120a17d727184cb616",
+    "/private/tmp/incise-required-reads-v12-http-independent-v2/independent-http-verification-v12.json": "2ffbbabdde41469a6a877ce15d4632baa7d39066dda0bfdacd51fe6aa8b50b84",
+    "/private/tmp/incise-required-reads-v12-native-v1/independent-native-verification-v12.json": "025b22d5f36f56ff9e5925396be6e722f94c34516317314d81388178956a79d4"
+  },
+  "tests": {
+    "Pi": 498,
+    "typecheck": "pass",
+    "pack_files": 39,
+    "component": 25,
+    "profile": 15,
+    "SDK_scenarios": 6,
+    "SDK_requests": 44,
+    "independent_oracle_mutations": 12,
+    "HTTP_sessions": 15,
+    "HTTP_requests": 32,
+    "pretransport_aborts": 14,
+    "copied_faults_caught": 16
+  },
+  "native": {
+    "schema_version": 12,
+    "model_generations": 0,
+    "native_expected_cases": 4,
+    "native_executed_cases": 0,
+    "targets": 148,
+    "section_targets": 94,
+    "exact_native_prompt_tokens": 19180,
+    "response_allowance": 8192,
+    "reserve": 4096,
+    "context_window": 32768,
+    "capture_root": "/private/tmp/incise-required-reads-v12-sdk-v2",
+    "native_probe_sha256": "2c62191242be0b5c4ff6088140434f2c2e2352d5936f6b49b9f44ff3c7516705",
+    "headers_sha256": {
+      "required-read": "0ed83f02654aeccbbd55b5da793dd6ea8cf4c8e7c447de07600e160a21548928",
+      "checkbox": "ed655c2f86e200e53bdb9aacacacfaf6c9b12c65248e641f26caeceaa883d842",
+      "table-cell": "129d428f73c6275e713c1f45df66bc3cbc4a8c5b4244c8c66032fa9ba91ba989",
+      "large-source-section": "f884d9754b542510159268aa2de91001a84ece08f4eae2bfd853837f6651b9c2"
+    },
+    "limitation": "Stock b11960 may reject factored target regexes and permit any string at native grammar level. Expected canonical parser successes are not ID confinement or inference evidence. Exact finite IDs remain SDK/host enforced. One exact large source/random alias set is not an arbitrary-document bound."
+  },
+  "unchanged_scopes": "No crates/core/CLI/corpus/default schema or historical pool changes. Existing Rust/oracle/default-schema evidence retains its unchanged exact-byte scope; not freshly rerun or autonomous efficacy evidence. All original 437 Pi checks rerun within current 498.",
+  "selection": "INCISE_PROFILE=lfm3-routed INCISE_LFM3_SEMANTIC_VIEW=1 INCISE_LFM3_ATOMIC_VIEW=0 INCISE_LFM3_REQUIRED_READS='[\"INDEX.md\"]'; required paths are trusted host/user input, never model arguments or benchmark task recognition.",
+  "binary_sha256": "5a37a09927a634f94974cf59b772007690aae007b65b19b042511e619a8293fa",
+  "retained_failures": [
+    "Earlier development SDK system-prompt rewrites/canonical cwd fixtures and pools remain unchanged as described in external state. Fixed by retaining native reader implementation under custom md_read, without weakening history guards.",
+    "Independent SDK verifier v1 expected stamp text without its original trailing newline; narrowed purpose-built stamp check corrected, successful complete rerun v3. Earlier successful v2 proof retained.",
+    "Independent HTTP verifier v1 required native observation for deliberately unissued inspection; corrected negative proof to estimator-only selectors with zero provider delivery credit, complete rerun v2."
+  ],
+  "next": [
+    "Commit implementation and these source-only proofs; archive exact package and qualify archive SDK/HTTP/native/budget.",
+    "Prepare new complete original-workflow CPU executor/protocol/preflight and fixed prospective paired plan, with real mandatory initial call and no teacher prefix.",
+    "Only after committed preflight, collect unchanged original task with fixed fresh seeds; preserve all strict correctness/preservation/navigation/instructions/answer/latency outcomes."
+  ],
+  "release_qualified": false,
+  "model_generations": 0,
+  "release_gate": "Original broad private20/15docs/public families, full two-seed correctness/preservation/zero-harm/INDEX/instructions/follow-up/truthful answers/inclusive latency/retention/host/independent-review/platform/docs gates remain open. No support advertising from scripted evidence."
+}

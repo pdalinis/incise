@@ -1,0 +1,243 @@
+{
+  "schema_version": 67,
+  "study": "lfm3-bounded-grouped-retention-v67-preliminary-source-v1",
+  "created_utc": "2026-11-25T09:21:58.833764+00:00",
+  "benchmark_impact": "Composition-wide live remeasurement required",
+  "status": "Preliminary source, SDK and largest-task capacity gates pass. Packed archive/full CPU qualification and autonomous quality/speed remain unverified.",
+  "source_branch": "lfm3-bounded-grouped-retention-v67",
+  "runtime_commit": "01c12dfa",
+  "source_root": "/private/tmp/incise-lfm3-bounded-grouped-retention-v67-20261125",
+  "design": "bench/LFM3_BOUNDED_GROUPED_RETENTION_V67_DESIGN.json",
+  "policy": "Only explicit grouped+retention uses trusted host context usage. Retain stale nonexecuting metadata when tokens <= floor((contextWindow-maxTokens-4096)/2); 10240 at32768/8192. Unknown, malformed, throwing or inconsistent observations disable optional retention. Original engine, source, callback, receipt, SDK and native budget rules remain.",
+  "model_generations": 0,
+  "preliminary_pass": true,
+  "full_cpu_qualified": false,
+  "release_qualified": false,
+  "product_promoted": false,
+  "checks": {
+    "full_pi_tests": 1751,
+    "full_pi_failures": 0,
+    "optional_cache_boundary_controls": 12,
+    "targeted_tests": 37,
+    "actual_sdk_scenarios": 25,
+    "actual_sdk_requests": 141,
+    "native_headers": 122,
+    "native_grammar_valid": 119,
+    "native_grammar_invalid": 118,
+    "maximum_sdk_fixture_native_tokens": 10221,
+    "source_sdk_all_native_budgets_fit": true,
+    "largest_task_requests": 11,
+    "largest_task_correct_edits": 2,
+    "largest_task_all_final_hashes_exact": true,
+    "largest_task_tool_errors": 0,
+    "largest_task_all_sdk8192": true,
+    "largest_task_all_native8192_plus4096_fit": true,
+    "largest_task_max_native_tokens": 19857,
+    "largest_task_minimum_headroom": 623,
+    "largest_task_independent_sdk_budget": {
+      "schema_version": 2,
+      "requests": 11,
+      "full_allowances": 11,
+      "reduced_allowances": 0,
+      "one_token_allowances": 0,
+      "sdk_invocations": 11,
+      "unissued_invocations": 0,
+      "limitation": "Unissued SDK invocations are retained observations, not provider requests or parser passes."
+    }
+  },
+  "scope": [
+    "All25scripted actual-SDK source scenarios include positive stable retained headers, list add/remove/check, allfourfamilies, prose/create, queries, fresh-view multiple edits, safe refusals, retained stale write/query refusal then recovery, firstpostwrite call/result history faults. Native grammar only establishes syntax; retained stale calls may be syntactically valid and must still be refused by the backend.",
+    "Largest-task capture uses the real full-context SDK estimator with native token usage and fixed historical authored choices, not sampled responses. Independent template/token and SDK budget replay pass.",
+    "Exact final hashes do not replace an independent every-frame oracle/receipt replay; that broader source/archive qualification is still pending.",
+    "Twelve pure controls cover threshold boundary, malformed observations, missing/mismatched model context and throwing usage API; this cache policy does not guarantee capacity of every possible future read.",
+    "No source/history/receipt/usage shortening, allowance override, forced action, inferred nonce/target/date, model/runtime/adapter change or generation endpoint.",
+    "V66 failed budget gate remains current. V67 does not carry forward V66 autonomous or full-qualification claims; neither version had new inference. Historical V64 live failure remains current."
+  ],
+  "next": [
+    "Freeze58file package with exact source/CLI/archive hashes.",
+    "Full source/archive guard, grants/provider-fault/default-off parity and original40CPU every-frame oracle/checker/receipt/native qualification; all required checks.",
+    "Only after CPU qualification, commit a separate fresh-seed live plan, capsules and full freeze against frozenV64; no original20 autonomous or publication under these preliminary results."
+  ],
+  "proof_bindings": {
+    "largest_capacity": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-largest-capacity-v1/proof.json",
+      "sha256": "5f5247ca8799201f2fec9ba25df565f8c3662d745c04fe12ec7cc8fab170e83f"
+    },
+    "largest_native": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-largest-native-review-v1.json",
+      "sha256": "52496e00f19432f9464894d4e2504c7cc7c2cc4ef31355e83add23a6cd8b6163"
+    },
+    "largest_sdk_budget": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-largest-budget-review-v1.json",
+      "sha256": "5cd5e2729e48ae11f35708a82774c523ab7e25a80f9b389f94f4525d9907f4cb"
+    },
+    "source_sdk_native": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-native-v1/proof.json",
+      "sha256": "03a3fe6d8f7821134b88e9aa4d16cfd4321cd79105e20e9819cbfeb48a9b4fa4"
+    },
+    "full_pi": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-full-pi-v1.log",
+      "sha256": "79752047b43784efdf061f3117fa1b15726ab5c34bfee29e6d35491bd6ef4356"
+    },
+    "targeted": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-targeted-v1.log",
+      "sha256": "e4c0eff9fcfb9893ad0d943a2baa577da7d4d9140a4cd9ff82e467a8e1a67a5b"
+    },
+    "typecheck": {
+      "path": "/private/tmp/incise-bounded-grouped-retention-v67-type-v1.log",
+      "sha256": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c"
+    }
+  },
+  "sdk_capture_bindings": [
+    {
+      "scenario": "checkbox",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/checkbox/proof.json",
+      "sha256": "59fb4dc6530b16bb193415d76ab9f46f1c78bf8e407e0da584502592c2e5f400",
+      "requests": 5
+    },
+    {
+      "scenario": "create",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/create/proof.json",
+      "sha256": "cc1cc0ac963f9697ca5579002caeb2b5fe1f4ebf0fb1ac7c6a0cf87a6f8f3592",
+      "requests": 5
+    },
+    {
+      "scenario": "cross-queries",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/cross-queries/proof.json",
+      "sha256": "a98d869a5bcf7b2284272d2856767d708aeae08466ab1c644ec2d6f689dee8d6",
+      "requests": 8
+    },
+    {
+      "scenario": "duplicate-recover",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/duplicate-recover/proof.json",
+      "sha256": "200a9e5bba0ed16f9eb59bce1846a707f7418e198294fccfc0876d94589f7f0f",
+      "requests": 7
+    },
+    {
+      "scenario": "frontmatter",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/frontmatter/proof.json",
+      "sha256": "859c2e560070bfdc666f3986ff0c123e31f56949815207e02db3c9fd449a979d",
+      "requests": 5
+    },
+    {
+      "scenario": "history-path",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/history-path/proof.json",
+      "sha256": "07d9386dd4398ebbd7047910ab3328ab7e4214e5f3f0a55f4b12a3e355c3a17f",
+      "requests": 3
+    },
+    {
+      "scenario": "history-result",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/history-result/proof.json",
+      "sha256": "89c95d66c994128ec000f69ecb87968f09536c0c17d496ce3a6ed6f8a5458484",
+      "requests": 3
+    },
+    {
+      "scenario": "insert-item",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/insert-item/proof.json",
+      "sha256": "afd616187cd675016b45fb8df3e814aeb38650d3ce4baa15900b96d6ab1f66e3",
+      "requests": 5
+    },
+    {
+      "scenario": "multi-edit",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/multi-edit/proof.json",
+      "sha256": "4f74cfbfd38b9f57f827a45033607be53a3730852003c12eca4a2556c953ec50",
+      "requests": 7
+    },
+    {
+      "scenario": "mutation-create-history",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/mutation-create-history/proof.json",
+      "sha256": "c55b072e1d8b5ca7f3ecd262f180b5114eaed4c90861cda1430e44c4deecb054",
+      "requests": 4
+    },
+    {
+      "scenario": "mutation-history",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/mutation-history/proof.json",
+      "sha256": "a2a2725f2792f9b435de7d56f3c8b27ed37567c300d2665a80e4aa9ed8d49f01",
+      "requests": 4
+    },
+    {
+      "scenario": "mutation-prose-history",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/mutation-prose-history/proof.json",
+      "sha256": "bab5d93ef835e95d61024f230cc1199f17f186f477bdebc22d101aeadbfdfa14",
+      "requests": 4
+    },
+    {
+      "scenario": "mutation-result-history",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/mutation-result-history/proof.json",
+      "sha256": "68e0eb4a5c53067c11728b45ae059ceb5204e763d0f52b5b55cef0ff59d95fa0",
+      "requests": 4
+    },
+    {
+      "scenario": "old-primitive",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/old-primitive/proof.json",
+      "sha256": "751bb3d7c544db9582162a4cfd57c9e2677f85e786e0fd9075ca4f6738a2e538",
+      "requests": 7
+    },
+    {
+      "scenario": "prose",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/prose/proof.json",
+      "sha256": "5f7358af8d000dc588d906e2e10f0236b2f4f5689ae4feb3bde5c11442fe8079",
+      "requests": 5
+    },
+    {
+      "scenario": "prose-recover",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/prose-recover/proof.json",
+      "sha256": "86e7199e3d1603beeb9266001bad8b3b1c758cd6c0c748cd14538b4a12746cc4",
+      "requests": 7
+    },
+    {
+      "scenario": "read-only",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/read-only/proof.json",
+      "sha256": "404f9a1664557d931b1dfcf26c071a8903a0dffb0e5c5540b893f2bc8d9ed2dc",
+      "requests": 7
+    },
+    {
+      "scenario": "remove-item",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/remove-item/proof.json",
+      "sha256": "6ed384004a1caff124aebf2c5e26fece3d743385f925d454c99061d59c2b9b95",
+      "requests": 5
+    },
+    {
+      "scenario": "retained-stale-query",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/retained-stale-query/proof.json",
+      "sha256": "cb1df8ad98eb9956da5564231f04ac964fbe397ab864ca9bacf23e2174bc32f2",
+      "requests": 8
+    },
+    {
+      "scenario": "retained-stale-write",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/retained-stale-write/proof.json",
+      "sha256": "6650d0809b903b7ba8a81a1fbb0cf0048d264d4085d9b4d5369f5f5eb32dff0d",
+      "requests": 8
+    },
+    {
+      "scenario": "schema-recover",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/schema-recover/proof.json",
+      "sha256": "bdb99d0b194e109614d29b2a6b20479116d55cd5d5ffef55d392165cfc0ea3f9",
+      "requests": 7
+    },
+    {
+      "scenario": "section",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/section/proof.json",
+      "sha256": "d8a860470f0331d846fbdfd7a0438aba32e6dd9f2b978cc3b0e3bef269d3c048",
+      "requests": 5
+    },
+    {
+      "scenario": "stale-recover",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/stale-recover/proof.json",
+      "sha256": "bd01c5acd54f8893add799c673e95e2149ff011103bb25c93b4ca8dc4b0f4dfe",
+      "requests": 8
+    },
+    {
+      "scenario": "stamp-only",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/stamp-only/proof.json",
+      "sha256": "bd5850569bf9a38e9073855e5f11cc0604d6236e1329ad519beb647853da9425",
+      "requests": 5
+    },
+    {
+      "scenario": "table",
+      "proof": "/private/tmp/incise-bounded-grouped-retention-v67-sdk-source-v1/table/proof.json",
+      "sha256": "7be6d296d92fcff1bf5bdb9a7f71b88f59623834af1ee747100c14e66145b08e",
+      "requests": 5
+    }
+  ]
+}

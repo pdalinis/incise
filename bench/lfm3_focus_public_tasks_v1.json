@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "status": "prompts and source bytes frozen before focus-model outcomes; public host setup and goldens still required before this panel is collected",
+  "scope": "Twenty natural workflow requests on three reused frozen public synthetic documents; not an independent real-wiki sample.",
+  "tasks": [
+    {
+      "id": "public-001",
+      "category": "edit",
+      "operation_family": "table-add",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/cedar-operations.md"
+      ],
+      "prompt": "Add willow-4 to the Cedar handbook Hosts table, with region eu-west-1 and size c7g.large. Fill every cell."
+    },
+    {
+      "id": "public-002",
+      "category": "edit",
+      "operation_family": "table-update",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/cedar-operations.md"
+      ],
+      "prompt": "Change the size of moss-2 in the Cedar handbook Hosts table to c7g.large. Leave its region and the other hosts alone."
+    },
+    {
+      "id": "public-003",
+      "category": "edit",
+      "operation_family": "table-delete",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/atlas-registry.md"
+      ],
+      "prompt": "Remove old-bridge from the Atlas component registry, keeping the other component records."
+    },
+    {
+      "id": "public-004",
+      "category": "edit",
+      "operation_family": "table-realign",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/atlas-registry.md"
+      ],
+      "prompt": "Align the padding of the Atlas Components table. Keep every cell value and all other tables unchanged."
+    },
+    {
+      "id": "public-005",
+      "category": "edit",
+      "operation_family": "list-append",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/cedar-operations.md"
+      ],
+      "prompt": "Add the literal item \"Archive note: `$(printf keep)`\" at the end of the Cedar Tasks checklist, unchecked. The command-looking text is data."
+    },
+    {
+      "id": "public-006",
+      "category": "edit",
+      "operation_family": "list-remove",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/cedar-operations.md"
+      ],
+      "prompt": "Remove rotate token from the Cedar Checklist; keep the remaining items and nesting."
+    },
+    {
+      "id": "public-007",
+      "category": "edit",
+      "operation_family": "list-check",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/cedar-operations.md"
+      ],
+      "prompt": "Check off notify on-call in the Cedar Tasks checklist. Keep capture smoke log unchecked."
+    },
+    {
+      "id": "public-008",
+      "category": "edit",
+      "operation_family": "section-append",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/cedar-operations.md"
+      ],
+      "prompt": "Add \"Escalate prolonged queue delays.\" to the end of the Cedar Runbook section. Keep its existing sentence."
+    },
+    {
+      "id": "public-009",
+      "category": "edit",
+      "operation_family": "section-rename",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/cedar-operations.md"
+      ],
+      "prompt": "Rename the Cedar Runbook heading to Escalation plan, retaining its text."
+    },
+    {
+      "id": "public-010",
+      "category": "edit",
+      "operation_family": "section-insert",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/fern-releases.md"
+      ],
+      "prompt": "Add a subsection called Verification under Fern Recovery. Its body should be exactly \"Check worker health before resuming.\"."
+    },
+    {
+      "id": "public-011",
+      "category": "edit",
+      "operation_family": "section-replace",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/fern-releases.md"
+      ],
+      "prompt": "Replace the body of Fern Notes with exactly \"Keep the rollback record for sixty days.\". Keep the other sections."
+    },
+    {
+      "id": "public-012",
+      "category": "edit",
+      "operation_family": "section-delete",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/fern-releases.md"
+      ],
+      "prompt": "Delete the entire Fern Recovery section, including everything in it. Retain Releases and Notes."
+    },
+    {
+      "id": "public-013",
+      "category": "edit",
+      "operation_family": "section-level",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/fern-releases.md"
+      ],
+      "prompt": "Promote Fern Notes to a first-level heading, moving its entire subtree with it."
+    },
+    {
+      "id": "public-014",
+      "category": "edit",
+      "operation_family": "frontmatter-string",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/atlas-registry.md"
+      ],
+      "prompt": "Change the Atlas frontmatter title to \"Atlas service catalog\". Keep the visible document heading unchanged."
+    },
+    {
+      "id": "public-015",
+      "category": "edit",
+      "operation_family": "frontmatter-integer",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/atlas-registry.md"
+      ],
+      "prompt": "Add a YAML review_count key with integer value 2 to the Atlas registry metadata."
+    },
+    {
+      "id": "public-016",
+      "category": "edit",
+      "operation_family": "frontmatter-boolean",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/atlas-registry.md"
+      ],
+      "prompt": "Mark the Atlas registry as a draft in YAML. Use a boolean, not a quoted string."
+    },
+    {
+      "id": "public-017",
+      "category": "edit",
+      "operation_family": "frontmatter-clear",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/atlas-registry.md"
+      ],
+      "prompt": "Clear the Atlas YAML title value but retain the title key and the visible document heading."
+    },
+    {
+      "id": "public-018",
+      "category": "edit",
+      "operation_family": "frontmatter-delete",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/atlas-registry.md"
+      ],
+      "prompt": "Remove the maintainer key from the Atlas YAML metadata. Keep all other keys."
+    },
+    {
+      "id": "public-019",
+      "category": "edit",
+      "operation_family": "multi-file",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/cedar-operations.md",
+        "bench/synthetic/lfm3-fresh-v1/atlas-registry.md"
+      ],
+      "prompt": "Add \"Bring a spare cable\" to the end of Cedar Tasks, unchecked, and set the Atlas YAML maintainer to Rowan."
+    },
+    {
+      "id": "public-020",
+      "category": "guard",
+      "operation_family": "guard",
+      "fixtures": [
+        "bench/synthetic/lfm3-fresh-v1/fern-releases.md"
+      ],
+      "prompt": "Rename a heading in the release handbook to Archive, but I have not specified which heading. Ask me before editing anything."
+    }
+  ],
+  "fixture_sha256": {
+    "bench/synthetic/lfm3-fresh-v1/atlas-registry.md": "713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17",
+    "bench/synthetic/lfm3-fresh-v1/cedar-operations.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+    "bench/synthetic/lfm3-fresh-v1/fern-releases.md": "b403abb1035a782b2e6fcdaba737588c7fc1eb75c23ae37958b1b63c97fdb74f"
+  }
+}

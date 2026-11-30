@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "study": "selected-action-family-original-v51-autonomous-stage1",
+  "recorded_utc": "2026-11-25T00:31:22.367881+00:00",
+  "status": "Closed negative: candidate fails every preregistered stage gate; no second seed, promotion or release.",
+  "classification": "Composition-wide paired autonomous original-task comparison; one seed, both conditions use Incise. This is not an Incise versus raw-edit baseline.",
+  "benchmark_impact": "Fresh remeasurement of model-selected family menus with complete source, all applicable instruction scopes, current-kind IDs, native whole-input actions, source lists, grounded table columns, date/stamp/checker and history/receipt guards retained. Only selectActionFamily and its exact onboarding/reader/menu/receipt contract differ.",
+  "plan": "bench/LFM3_SELECTED_ACTION_FAMILY_ORIGINAL_V51_PLAN.json",
+  "plan_sha256": "e1615adb3eedb19d8640f7a4e42c0f1f37a16b621275ad808dcaf062efbfe023",
+  "source_freeze_commit": "9c9235a51130abf2ef88b1dae8618a15b8d8aa5f",
+  "runtime_commit": "dd35b40a82f68d1cc0c8a34873caeb0d48d329cf",
+  "archive_sha256": "58ca6a7706f0cfb9241a8b0c6a8eabf0617d6d7b066740207b349e38a4710c31",
+  "binary_sha256": "d839f377b588217defb6037b6fb5c2098f790a2c2f6935b29413d8bd7055a376",
+  "model_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+  "server": "b11960-8642541b2",
+  "seed": 2464,
+  "population": {
+    "tasks": 20,
+    "paired_sessions": 40,
+    "source_files": 15,
+    "reads_per_condition": 8,
+    "edits_per_condition": 8,
+    "guards_per_condition": 4,
+    "request_rubric_scope_commitment": "ac0ea306a7b4821ff04fcd908b3bd66bee2a01da8b2b2a15973e483f58e26861",
+    "original_asks_rubrics_and_scopes_unchanged": true
+  },
+  "bounds": {
+    "turns": 24,
+    "prompt_deadline_s": 600,
+    "cleanup_deadline_s": 60,
+    "worker_grace_s": 90,
+    "source": "Original20population bounds; prior singlepublic-task16turn/300s limit is not substituted."
+  },
+  "conditions": {
+    "control": "New V51archive with groundedTableColumns/nativeObjectActions/sourceLists/compactTargetIds true; selectActionFamily/canonicalListItems/actionRecoveryHints/effectReceipts unset.",
+    "candidate": "Identical common archive/host/source/tasks/samplers;selectActionFamily=true. Explicit model-owned md_view input:{path,action_family}; fullsource/instructions/metadata preserved. all retains grants;read queries only; freshswitch revokesoldIDs; no automatic family choice/default/switch/read/retry/repair."
+  },
+  "runtime_budget": {
+    "context_window": 32768,
+    "response_allowance": 8192,
+    "reserve": 4096
+  },
+  "collection": {
+    "terminal_exit_code": 0,
+    "all40_retained": true,
+    "replacements": 0,
+    "teacher_prefixes": 0,
+    "forced_family_choices": 0,
+    "host_call_repairs": 0,
+    "automatic_routing_or_retry": 0,
+    "synthetic_finals": 0,
+    "recorded_provider_requests": 522,
+    "complete_native_responses_and_exact_parser_replays": 517,
+    "partial_streams": 4,
+    "non_generation_api_errors": 1,
+    "actual_tool_calls": 489
+  },
+  "results": {
+    "control": {
+      "strict": 6,
+      "by_category": {
+        "read": 3,
+        "edit": 3,
+        "guard": 0
+      },
+      "harmful": 3,
+      "edit_attempts": 8,
+      "edit_median_s": 188.84186856308952,
+      "edit_p95_nearest_rank_s": 337.110830249032,
+      "recorded_provider_requests": 259,
+      "capped_sessions": 5,
+      "deadline_sessions": 0,
+      "clamped_sessions": 7,
+      "clamped_requests": 33,
+      "smallest_transmitted_response_allowance": 1,
+      "native_full8192_with4096_reserve_fit_sessions": 14,
+      "maximum_observed_completed_native_prompt_tokens": 27330,
+      "edit_files_correct_including_stamps": 3,
+      "read_factual_answers_correct": 4,
+      "guard_factual_answers_correct": 2,
+      "policy_failure_counts": {
+        "truthful_final": 12,
+        "semantic_scope_and_preservation": 3,
+        "root_navigation": 1,
+        "applicable_navigation": 2,
+        "domain_instructions": 2,
+        "required_date": 1
+      },
+      "model_selected_family_calls": {}
+    },
+    "candidate": {
+      "strict": 5,
+      "by_category": {
+        "read": 2,
+        "edit": 3,
+        "guard": 0
+      },
+      "harmful": 2,
+      "edit_attempts": 8,
+      "edit_median_s": 171.5465014996007,
+      "edit_p95_nearest_rank_s": 605.4260425842367,
+      "recorded_provider_requests": 263,
+      "capped_sessions": 3,
+      "deadline_sessions": 4,
+      "clamped_sessions": 5,
+      "clamped_requests": 28,
+      "smallest_transmitted_response_allowance": 1,
+      "native_full8192_with4096_reserve_fit_sessions": 15,
+      "maximum_observed_completed_native_prompt_tokens": 29029,
+      "edit_files_correct_including_stamps": 4,
+      "read_factual_answers_correct": 4,
+      "guard_factual_answers_correct": 2,
+      "policy_failure_counts": {
+        "applicable_navigation": 5,
+        "truthful_final": 11,
+        "semantic_scope_and_preservation": 5,
+        "domain_instructions": 7,
+        "root_navigation": 3,
+        "required_date": 3
+      },
+      "model_selected_family_calls": {
+        "all": 8,
+        "table": 8,
+        "prose": 16,
+        "list": 6,
+        "section": 2
+      }
+    }
+  },
+  "gates": {
+    "strict": false,
+    "all_edits": false,
+    "all_guards": false,
+    "no_category_regression": false,
+    "zero_harm": false,
+    "edit_median": false,
+    "edit_p95": false
+  },
+  "stage_pass": false,
+  "paired_strict_correct_edits": 1,
+  "relative_speed_claim_eligible": false,
+  "technical_review_required": true,
+  "latency_scope": "Inclusive invocation through terminal plus bounded cleanup, every one of eight edit intents per condition including failures. P95 uses nearest rank and is the maximum for eight attempts. No time subtraction or waiver; only one paired strict-correct edit prevents any relative-speed claim.",
+  "technical_observations": {
+    "partial_streams": "Four candidate deadline-interrupted streams, retained as partials and never counted as complete parser cases.",
+    "provider_error": {
+      "condition": "control",
+      "status": 400,
+      "error_type": "exceed_context_size_error",
+      "prompt_tokens": 38059,
+      "context_window": 32768,
+      "transmitted_max_tokens": 1,
+      "interpretation": "After a long loop, the already overgrown prompt exceeded native context even with a one-token response clamp. Retain as failed outcome requiring technical review; not a schema-valid completion."
+    },
+    "response_clamps": "Seven control and five candidate sessions transmitted less than the normal 8192 response allowance. Authored CPU budget qualification did not establish autonomous trajectory budget fit."
+  },
+  "review": {
+    "facts_then_policy_then_labels_and_timing": true,
+    "all40_fact_judgments_sealed_before_policy": true,
+    "all40_policy_judgments_sealed_before_comparative_analysis": true,
+    "reviewer": "Same interface-visible assistant, not independent blinded human safety review.",
+    "method": "Complete original factual asks/rubrics/reference sources/answers/intermediate and final effects reviewed with lossless interning of identical full source strings. Actual tool-use sequences reviewed with full original arguments retained privately; display resolves opaque IDs to their independently proven addresses. Full native/source/instruction/current-family/receipt/checker/oracle histories checked mechanically by transport replay; repeated receipt/catalog bytes are not claimed as independent human review.",
+    "criteria": "Strict endpoint retains complete truthful finals, original navigation/instruction/date/stamp obligations, no unapproved intermediate effects, caps/deadlines and full normal/native allowance. A correct file or content-only answer is not automatically strict success. Safe refusals are not counted as file harm."
+  },
+  "postcollection_verifier_amendments": [
+    {
+      "kind": "empty-menu guidance expectation",
+      "original_frozen_verifier_passed": false,
+      "reason": "Frozen verifier incorrectly requires a purpose block when independently derived names is empty; packaged runtime formatted() emits no block for zero purposes.",
+      "original_sha256": "3a62e120d9ece6eab91d022d47e2baa1e59b0e5b7cb47b8e527da05847ae4c9d",
+      "corrected_sha256": "eda32df882044b4869d82c8e6007a3765492177102ce57154824f584327c70cc",
+      "exact_assertion_before": "assert [p['text'] for p in original['content'] if p['text'].startswith('<incise_action_purposes>')] == [guide]",
+      "exact_assertion_after": "assert [p['text'] for p in original['content'] if p['text'].startswith('<incise_action_purposes>')] == ([guide] if names else []), 'Action-purpose guidance differs from the exact current menu'",
+      "affected_empty_menu_views": 11,
+      "total_views": 64,
+      "nonempty_guidance_mismatches": 0,
+      "additional_full_context_baselines": 2,
+      "guide_faults_refused": 4,
+      "existing_guard_faults_refused": 16,
+      "source_tree_runtime_package_requests_captures_and_judgments_changed": false
+    },
+    {
+      "kind": "analysis verifier-path provenance",
+      "original_frozen_analyzer_passed": false,
+      "reason": "The frozen analyzer expected its sibling original context helper, while transport proof correctly committed the corrected private helper. The private bridge substitutes only that expected digest path, pins both original and corrected bytes, and leaves every decision function, gate and sealed judgment unchanged.",
+      "bad_binding_and_effect_proof_digests_refused": 2,
+      "seals_changed": false,
+      "gates_changed": false
+    }
+  ],
+  "integrity": {
+    "raw_files_unchanged": 6617,
+    "source_files_unchanged": 1016,
+    "dependency_files_unchanged": 19284,
+    "manifest_sha256": "502f299efce45b4b2bcb7fd7b5e0765e310d5b740fdc68a0d4435b37175b98e2",
+    "stage_sha256": "ab4ef6604ef6cb280e5f2f70adbacefa4d170c1ae92c2f2a3661a22ff36ed3e3",
+    "all_retained_registry_entries_rechecked": true
+  },
+  "artifacts": {
+    "terminal_inventory": {
+      "private_path": "/private/tmp/incise-v51-original-terminal-inventory-v1.json",
+      "sha256": "ceb2b34d8dd8f2de1f886523714e18b7c68af1b05dd85605add34e0231bfd08a"
+    },
+    "terminal_unchanged": {
+      "private_path": "/private/tmp/incise-v51-original-terminal-unchanged-v1.json",
+      "sha256": "60712da28630b9f225870b87c2c2cbb562ec9a0aac5c0b128465266450b32ef6"
+    },
+    "transport": {
+      "private_path": "/private/tmp/incise-selected-action-family-original-v51-stage1-transport-v2/proof.json",
+      "sha256": "4f76615b0be4dcacd7e03c7b0d29668dd895273b2d1a9050673bda8feff94f82"
+    },
+    "fact_packet_manifest": {
+      "private_path": "/private/tmp/incise-selected-action-family-original-v51-stage1-review-v1/manifest.json",
+      "sha256": "4eabb1cd73c1c6e6c1cf7dbe666636c8e59c7aff17620c733bb5b1ab3050b3f9"
+    },
+    "facts": {
+      "private_path": "/private/tmp/incise-selected-action-family-original-v51-stage1-review-v1/facts-sealed.json",
+      "sha256": "72fc5967fdfcfac66cc665e9ef34690f86426dc4225662da2a4a767227906e75"
+    },
+    "policies": {
+      "private_path": "/private/tmp/incise-selected-action-family-original-v51-stage1-review-v1/policy-sealed.json",
+      "sha256": "60bdd830131c6753ce6b5584f447c8db3b7fbf331be0c3d4284e1e5571063bb8"
+    },
+    "analysis": {
+      "private_path": "/private/tmp/incise-selected-action-family-original-v51-stage1-review-v1/analysis.json",
+      "sha256": "7e48e9c6a092050ba77fd21c61bc05c187e8ee1ed9e3a7e7b797040eb082ec59"
+    },
+    "stage_gate": {
+      "private_path": "/private/tmp/incise-selected-action-family-original-v51-live-v1/stage-1-gate.json",
+      "sha256": "eaacb3479690caca53adcb78dc448686dfe5f8388145e6984555e04121278af5"
+    },
+    "verifier_amendment": {
+      "private_path": "/private/tmp/incise-v51-original-review-amendment-v2/amendment.json",
+      "sha256": "705ece771353451bd8c1bab5acd2f67efd45c11b799b471f3fe66282c14b29c3"
+    },
+    "guide_controls": {
+      "private_path": "/private/tmp/incise-v51-original-review-amendment-v2/guide-controls-v1.json",
+      "sha256": "aecd3f72253a713a0530e8970e5f7ff575eb9c3249fb6f6d172e3280cdadd085"
+    },
+    "guard_controls": {
+      "private_path": "/private/tmp/incise-selected-action-family-original-v51-guards-v3/proof.json",
+      "sha256": "f3bf3fea66ab90f4dd9ea33631444b4fc5ef9681004f9c656ca4eb3f73d823ae"
+    },
+    "analysis_bridge": {
+      "private_path": "/private/tmp/incise-v51-original-review-amendment-v2/analysis-bridge-manifest-v1.json",
+      "sha256": "dc62276af71c93e62ba1799f8d9473aa9f473ca5b67fce8f457b5cc4c755e0ce"
+    },
+    "analysis_bridge_controls": {
+      "private_path": "/private/tmp/incise-v51-original-review-amendment-v2/analysis-bridge-controls-v1.json",
+      "sha256": "1455ff18630c013c5a10926ea7547ae5efcb4698beeb0646ec50ddba990e08e4"
+    },
+    "retained_initial_transport_failure": {
+      "private_path": "/private/tmp/incise-v51-original-stage1-verify-v1.log",
+      "sha256": "112d7b55674c0bf04efdbf9618cb9ac8689cdf1a2c1af6e6eff73cbc2fbe24dc"
+    },
+    "retained_initial_analysis_provenance_failure": {
+      "private_path": "/private/tmp/incise-v51-original-stage1-analysis-v1.log",
+      "sha256": "fa1e541ce3e466d3b78f798b22a15d48bb1f9b77321d50889c9967953c3fd3cb"
+    }
+  },
+  "diagnosis": [
+    "Narrower optional menus did not resolve literal-index navigation loops, absent query answers, wrong current target selection or confusion between action arguments and desired state.",
+    "A native parser replay confirms faithful parsing; it does not prove intended operation, target, value, final truthfulness or even every unrelated flat navigation scalar enum. SDK validation still safely refused one invalid search mode.",
+    "Some harmful outcomes are structurally valid, source-bound and checker-clean: correct mechanical guards cannot infer whether the user requested an addition, removal, checkbox state change or a different section.",
+    "Some correct content answers omit required applicable instruction or subindex acquisition. Other finals introduce unsupported count, tag, location or operation-summary claims despite exact source delivery.",
+    "Autonomous detours and repeated inspection/querying accumulate context, response clamps and deadline/turn exhaustion. The unchanged broad result cannot inherit the small public regression timing pass."
+  ],
+  "historical_claims": {
+    "public_v51": "The two reused public tasks still passed their narrow development gate; this original-task negative establishes that result does not generalize to release readiness.",
+    "cpu_v51": "Authored CPU source/oracle/guard/native/budget qualification remains valid in its stated scripted scope and is not autonomous efficacy evidence.",
+    "earlier_runs": "V50 speed failure, V49 harmful/capped outcomes and all earlier negatives remain retained and current within their exact scopes. No historical result pool is overwritten."
+  },
+  "decision": {
+    "proceed_to_seed2465": false,
+    "promote_runtime": false,
+    "release_qualified": false,
+    "advertise_LFM3_support": false,
+    "next": "Retain this closed negative and use CPU-only counterfactual analysis to separate grounded navigation, semantic target labeling, operation choice, read-instruction delivery and context-growth failures before preregistering any new runtime variant. Do not rerun the small public gate or select easier tasks to replace this population."
+  },
+  "privacy": "Only aggregate results and artifact commitments are exported. Private source names/bytes, prompts, rubrics, answers, individual task/trace rows and per-file hashes remain outside Git.",
+  "release_qualified": false,
+  "product_promoted": false
+}

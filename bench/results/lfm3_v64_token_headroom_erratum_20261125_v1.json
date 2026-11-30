@@ -1,0 +1,45 @@
+{
+  "study": "lfm3-v64-token-headroom-reporting-erratum-v1",
+  "created_utc": "2026-11-25T09:22:32.527350+00:00",
+  "benchmark_impact": "Replay or regrade only",
+  "model_generations": 0,
+  "scope": "Reporting correction only; frozen historical pools, reports, plan and source remain unchanged.",
+  "corrections": [
+    {
+      "location": "Runtime CPU qualification report original_tasks.candidate_extra_prompt_headroom",
+      "recorded": 859,
+      "correct": 884,
+      "reason": "32768-8192-4096-19596=884. The same report already records the correct maximum19596."
+    },
+    {
+      "location": "Prospective V64 public plan historical/next-stage prose and running checkpoints",
+      "recorded": "candidate maximum19621; headroom859; some checkpoints control18520",
+      "correct": "Current CPUv3/nativev2 candidate maximum19596 and headroom884; control18514 and headroom1966.",
+      "reason": "Prose retained preliminary maxima. Frozen actual recorded native token arrays and completed native replay are authoritative."
+    }
+  ],
+  "authoritative_maximum_native_prompt": {
+    "candidate": 19596,
+    "control": 18514
+  },
+  "correct_headroom": {
+    "candidate": 884,
+    "control": 1966
+  },
+  "consequences": "Both old/new headroom values are positive; all fixed-budget pass/fail outcomes, exact edits, live quality/timing gates and failed release decisions remain unchanged. V65projection388, V66actual63, V67actual623 headroom values are unaffected.",
+  "proof_bindings": {
+    "reach": {
+      "path": "/private/tmp/incise-grouped-mutation-original-v64-cpu-v3/reach.json",
+      "sha256": "516767efe04360e1212732de36b331b976fded6f2ad32e1ee22929f545dd2e01"
+    },
+    "native": {
+      "path": "/private/tmp/incise-grouped-mutation-original-v64-native-v2/proof.json",
+      "sha256": "7e4fa30f0eaefaba18d1ebe50fe502484577808c41a998a57a85cb9b1db8053d"
+    },
+    "historical_report": {
+      "path": "bench/results/lfm3_direct_grouped_mutations_v64_20261125_runtime_cpu_qualification_v1.json",
+      "sha256": "858ac0c00f211e0aaad5f4351e2a36346eb2642ac15bd1c36c76dec43ca2efd7"
+    }
+  },
+  "release_qualified": false
+}

@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-native-catalog-v1",
+  "scope": "Post-seal diagnostic aggregates for one authored public autonomous task, four seed pairs. No teacher calls/edits.",
+  "aggregate": {
+    "active": {
+      "sessions": 4,
+      "requests": 39,
+      "prefill_s": 401.880247,
+      "generation_s": 73.627913,
+      "cache_tokens": 83875,
+      "new_prompt_tokens": 96060,
+      "first_request_cache_tokens": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reasoning_characters": 0,
+      "tool_errors": 7,
+      "calls_by_name": {
+        "search_files": 9,
+        "read": 10,
+        "incise_standard": 5,
+        "standard_edit": 4,
+        "md_focus": 3,
+        "focus_select": 3,
+        "focus_section_append": 2
+      },
+      "successful_list_focus": 0,
+      "sessions_first_call_reads_index": 0,
+      "native_menu_hashes_per_session": [
+        2,
+        2,
+        4,
+        4
+      ]
+    },
+    "stable": {
+      "sessions": 4,
+      "requests": 64,
+      "prefill_s": 284.248642,
+      "generation_s": 96.337042,
+      "cache_tokens": 467550,
+      "new_prompt_tokens": 64882,
+      "first_request_cache_tokens": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reasoning_characters": 0,
+      "tool_errors": 52,
+      "calls_by_name": {
+        "md_focus": 9,
+        "md_outline": 3,
+        "search_files": 9,
+        "read": 6,
+        "focus_section_append": 7,
+        "focus_section_insert": 6,
+        "focus_section_rename": 5,
+        "focus_section_replace": 6,
+        "focus_select": 11,
+        "focus_section_delete": 1,
+        "focus_section_level": 1
+      },
+      "successful_list_focus": 0,
+      "sessions_first_call_reads_index": 0,
+      "native_menu_hashes_per_session": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "verification": {
+    "sessions": 8,
+    "byte_captured_model_requests": 103,
+    "actual_native_parser_passes": 103,
+    "sdk_provider_menus_verified": 103,
+    "independent_mutation_checker_reports": 6,
+    "partials": 0,
+    "one_token_allowances": 0,
+    "reduced_allowances": 0,
+    "idle_cleanups": 8,
+    "first_actual_server_cache_tokens_zero": 8,
+    "actual_server_seed_matches_requests": true,
+    "rendered_initial_prompts_contain_index_guidance_focus_guidance_and_original_request": 8
+  },
+  "files": {
+    "active": {
+      "complete_checkbox_and_stamp": 0,
+      "stamp_only_exact_preservation": 2,
+      "stamp_plus_unrequested_checklist_addition": 2,
+      "original_checkbox_ever_correctly_checked": 0
+    },
+    "stable": {
+      "complete_checkbox_and_stamp": 0,
+      "unchanged_documents": 4,
+      "original_checkbox_ever_correctly_checked": 0
+    }
+  },
+  "review": {
+    "facts_sealed_before_policy": true,
+    "policy_sealed_before_comparison": true,
+    "answer_correct": {
+      "active": 0,
+      "stable": 0
+    },
+    "changes_correct": {
+      "active": 0,
+      "stable": 0
+    },
+    "policy_correct": {
+      "active": 1,
+      "stable": 0
+    },
+    "limitations": "One factual reviewer; condition labels/timing hidden until after facts and interface-visible policies were sealed. A safe filename search before INDEX as first document read was allowed; no change in any strict task result depends on that policy judgment."
+  },
+  "interpretation": [
+    "Fixed native menus produce actual cache reuse, but the profile fails task completion and all four stable attempts hit the turn cap. Zero stable writes cannot establish useful editing safety or release readiness.",
+    "All103 complete model responses replay in the native parser. The failure is operation/navigation choice and completion tracking in these thinking-off autonomous sessions, not malformed tool-call syntax.",
+    "No session successfully focuses a list or calls focus_list_check. Active sessions either stop after the stamp or append unrequested section content; stable sessions repeatedly call inactive section tools.",
+    "Both profiles rendered the required index guidance and original request; no prompt-loss explanation is supported. Current experiment does not measure reasoning-on autonomous behavior.",
+    "Earlier8/8 exact teacher-initiated file edits remain valid for their given correct-family/source/scope boundaries. They do not establish autonomous choice of the list workflow."
+  ],
+  "priority_gate_passed": false,
+  "release_qualified": false,
+  "next_hypothesis": "Before another large interface rewrite, test autonomous thinking-enabled behavior with the same native profiles and source. Wrong-family/inactive-call loops were measured only with new-response thinking disabled. Any fresh test requires a new committed plan/source/preflight; no historical outcome or threshold changes."
+}

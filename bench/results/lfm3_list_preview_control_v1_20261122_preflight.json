@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-list-preview-control-v1",
+  "phase": "CPU preflight passed; prospective eight-request selection diagnostic only",
+  "manifest_sha256": "94507e8e2325a89a77dfbb72e164dd1210faaae4779c255c9df0ed5cc71ba56c",
+  "source_files": {
+    "bench/lfm3_list_preview_control_v1.py": "2e2ea14026760ac1d1599d74f8616dd0614caf1c86eb5fc5b7456e27a29bbf58",
+    "bench/LFM3_LIST_PREVIEW_CONTROL_V1_PLAN.json": "1948bcf4689a7c3da31b642748fc2feb89158afed9a2c84b5bd4eae7e9ba6106",
+    "bench/lfm3_list_preview_teacher_v1.mjs": "5a467f8fb04f3b1f0e3f15df22c8adbc12236db138e57fcd219cb767a8fbc0f9",
+    "bench/test_lfm3_list_preview_control_v1.py": "ff85885e2d649a2670aea93be32eb75f1b81e892a966073388e4945ab62547bc",
+    "bench/synthetic/lfm3-fresh-v1/cedar-operations.md": "506a36e4836e716006e0fe785f8aeb74536507faec6a6709db71f69f9c5222aa",
+    "bench/wiki_campaign.py": "b17100c943398f2e539b7763a2725b730e77c4145543b683a7346db8fd780532",
+    "bench/lfm3_deferred_schema_control.py": "3b964e7284813e38bf8dadd748baaeb70711404accab6b79b3df03fc9298216c",
+    "bench/lfm3_deferred_schema_control_v2.py": "a322b0f5ee56a47849e16fab440d7e9e63d69a90639055d8703a156f3d630638",
+    "bench/lfm3_deferred_schema_probe.py": "a5852ad6742c33c6d3d016d143310a2115c93be78053ac8331c5f3c9040dd0e1",
+    "bench/lfm3_continuation_control.py": "167fb5cdee6479634056f1e71bc9d7a94a6af51929660b053e878d61ea5607b7"
+  },
+  "measured_archive_sha256": "4f9f77a72c760aa762f09e90e14f8f404ca9ca5a9c8ff52e1b1d7fec625af4ce",
+  "archive_to_extracted_runtime_files_verified": true,
+  "actual_sdk_cpu_teacher_requests": 20,
+  "teacher_exact_document_preservation": true,
+  "fixed_public_contexts": 2,
+  "planned_model_requests": 8,
+  "generated_calls_to_execute": 0,
+  "seeds": [
+    2331,
+    2332
+  ],
+  "thinking_enabled": true,
+  "earlier_reasoning_preserved": true,
+  "response_ceiling": 8192,
+  "all_requests_cold": true,
+  "actual_deferred_schema_exposure_preserved_in_both_arms": true,
+  "counterbalanced_target_candidate_positions": true,
+  "all_pairs_only_preview_block_changes": true,
+  "native_checks": [
+    {
+      "seed": 2331,
+      "index": 1,
+      "only_preview_block_changed": true,
+      "native_headers_identical": true,
+      "native_prompt_only_preview_changed": true,
+      "conservative_context_space_bound": true
+    },
+    {
+      "seed": 2331,
+      "index": 2,
+      "only_preview_block_changed": true,
+      "native_headers_identical": true,
+      "native_prompt_only_preview_changed": true,
+      "conservative_context_space_bound": true
+    },
+    {
+      "seed": 2332,
+      "index": 1,
+      "only_preview_block_changed": true,
+      "native_headers_identical": true,
+      "native_prompt_only_preview_changed": true,
+      "conservative_context_space_bound": true
+    },
+    {
+      "seed": 2332,
+      "index": 2,
+      "only_preview_block_changed": true,
+      "native_headers_identical": true,
+      "native_prompt_only_preview_changed": true,
+      "conservative_context_space_bound": true
+    }
+  ],
+  "native_parser_cases": 8,
+  "native_parser_cases_passed": 8,
+  "cpu_tests_passed": 8,
+  "cpu_tests_log_sha256": "72a2769a8aba8abc8400c731c8b930673db953aea2add842ae0ee9d7e2d328fc",
+  "cpu_preparations_retained": 4,
+  "superseded_cpu_preparations": 3,
+  "cpu_preparation_notes": [
+    "Initial teacher failed while passing a list body starting with a hyphen through a positional CLI option; corrected to structured JSON arguments. No model generation occurred.",
+    "Second preparation succeeded but both target lists occupied the second source position; superseded before inference by counterbalancing source positions.",
+    "Third preparation succeeded with counterbalanced positions but native-header schemas; superseded before inference to preserve actual deferred schema exposure in both arms."
+  ],
+  "independent_raw_generation_parser_replay_established": false,
+  "model_workflow_efficacy_established": false,
+  "release_qualified": false,
+  "limitations": "Two authored public contexts and repeated seeds; targets are shown within previews. Generated calls never execute. Retained HTTP bytes and native-server parsed calls are not independent raw-generation parser replay. No autonomous navigation, downstream mutation, required-follow-up completion, preservation, large-list absence handling, combined-flag workflow, private wiki, correct-edit latency or release pass is established."
+}

@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-11-30T06:51:40.538447+00:00",
+  "status": "adopted for Inkling 2 Mini in Hermes auto",
+  "main_task_coverage": 48,
+  "main_correct": 48,
+  "evidence_reuse": "42 unchanged v2 edit successes plus six new v3 seed-3 read successes; not an independent full holdout.",
+  "extra_replicate": "Whole-table read also passed at seed 13.",
+  "failed_control": "Original whole-table fallback remains malformed/no-final-reply in the unaltered v2 pool.",
+  "incorrect_changed_documents": [],
+  "current_server": {
+    "context_tokens": 65536,
+    "prompt_microbatch": 128,
+    "model_weights": "unchanged UD-Q3_K_XL",
+    "k_cache": "q8_0",
+    "v_cache": "q8_0",
+    "startup_history": "bench/results/inkling2_mini_q3_64k_20261129_startup_history.json"
+  },
+  "previous_claim_scope": "Pi 48-task evidence remains scoped to the recorded 32768-context runtime. Prior Hermes deferral is superseded only for this measured 65536/microbatch-128 setup.",
+  "validation": "Hermes adapter tests passed, including the new read guard; native/source/saved-output audit passed; Markdown has no new findings. Core, corpus and frozen tasks unchanged.",
+  "artifact_sha256": {
+    "bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129.jsonl": "ea2a09085f3b8d4b52222e2eeaec7f8ec55bd02b3acf523b99e52645cc61239a",
+    "bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_graded.jsonl": "f6b01bcc0068e43224d7e864c0ba1e7fee4814ad7dcb242415f52675db0a51cb",
+    "bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_analysis.json": "c02c0342b0c8b9c352aebc1e23c919c3b9fca6e1f1ebc0136757ef26abb641f8",
+    "bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_audit.json": "1ac0c3791d97a117ad5870b07558c6e0372330adfd4a36f61d478649dcef7aff",
+    "bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_documentation_check.json": "cedc1582dd1d2f310451894c449d64d0c85b01ad5efa30085ca81933fd8afdc5"
+  },
+  "source_sha256": {
+    "plugins/hermes/safe_routed.py": "2df5a5c50de30afffc8211172e046944ac1d984b8f63a71de8036acc118a1d92",
+    "plugins/hermes/test_plugin.py": "f33a43bb92fd2b275a084cb86d0000ab30b56233e309eda297e1305a840f3c16",
+    "bench/inkling_hermes_whole_read_audit.py": "aa4844b53b59fe1de2f3dff822bb3de469438e86848080e4b616291851916656"
+  }
+}

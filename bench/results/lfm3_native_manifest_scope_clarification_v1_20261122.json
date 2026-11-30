@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "Manifest field scope clarification, no outcome regrade",
+  "explanation": "The older analyzers create an execution manifest_sha256 field, then expand the sealed review object, which has a manifest_sha256 for the review packet. The expansion overwrites that field with the review-manifest identity. Launch records and verification proofs correctly retain execution identity. Historical raw evidence, judgments, scores, timings and decisions are unchanged. New recovery-control records use distinct execution_manifest_sha256 and review_manifest_sha256 fields; regression tests cover the collision.",
+  "records": [
+    {
+      "study": "native-catalog",
+      "old_ambiguous_manifest_sha256_is_review_manifest": "0ae2d89be185dc486142ddc5c6012b154042aecd9e858d5999e68e3e02e5253c",
+      "execution_manifest_sha256": "e599ef2700b5afad685b2e160341d78f8e715ea6a5e16bb4dbfb34fcb94eb386",
+      "verification_sha256": "95944cedc09b9720a967875f6498bdeeeb7fcb36a2fa56d02066678b418b7a5e"
+    },
+    {
+      "study": "native-catalog-thinking",
+      "old_ambiguous_manifest_sha256_is_review_manifest": "83c47a3e5474b1e483ba95cd26a0d1dc86eb41470550cd214d6ab0f671466f10",
+      "execution_manifest_sha256": "f032388ccb4ecf9c4e3900613b3958913322157f312f75125053a2fbbc2009a0",
+      "verification_sha256": "0be8d17e5b816aa730f634a8f9aead4b1b23736fe25f5a5355fec09d516082ff"
+    }
+  ],
+  "historical_results_changed": false,
+  "release_qualified": false
+}

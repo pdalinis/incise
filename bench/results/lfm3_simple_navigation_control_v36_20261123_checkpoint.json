@@ -1,0 +1,118 @@
+{
+  "schema_version": 36,
+  "created_at": "2026-11-24T02:58:39.276781+00:00",
+  "status": "Pre-inference checkpoint: all CPU/source/runtime/reviewer controls and required repository checks passed; ready for one frozen twelve-attempt collection. No V36 model generation yet.",
+  "root": "/private/tmp/incise-lfm3-simple-navigation-control-v36-20261123",
+  "branch": "codex/lfm3-simple-navigation-control-v36",
+  "source_and_preflight_commit": "9e02baf033ed06a5f0a2820f3f2825d8ccc67b76",
+  "out": "/private/tmp/incise-simple-navigation-public-v36-live-v2",
+  "manifest_sha256": "2954555abcdca6917cb0f2c1cc96357258c1530ccd4fc11155e854b20d9b192e",
+  "qualification_proof_sha256": "79423ba14a2f06f5724164ac39b7031523b7ee17a761751e8ac152126b568919",
+  "controls_sha256": "cf0387f209d6f88eeee4bf28345114aa105de9cf7bb7165a8211bde5b82e58a5",
+  "plan_sha256": "17701ea6932def835398d4f3cfceffebb422b3d34a31f3cc15bf11e00d6a7208",
+  "model_generations": 0,
+  "seeds": [
+    2413,
+    2414
+  ],
+  "planned_attempts": 12,
+  "independent_CPU": {
+    "initial_capsules": 6,
+    "complete_scripted_paths": 6,
+    "canonical_native_cases": 30,
+    "full_8192_plus_4096_fits": true,
+    "missing_source_and_substituted_reader_refused": true,
+    "actual_wrong_first_worker_refused_before_any_response": true,
+    "frozen_manifest_faults": 6
+  },
+  "required_checks": {
+    "cargo_fmt": {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cargo_clippy": {
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "log_sha256": "0259a4870693f17a87b8df4a339cc11b72459021ee1d01279bf850efa511491c"
+    },
+    "cargo_test": {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b8668859d448652029fdea42c98a0a27d06daa2d6b59790fb57aa50f6d5c7b6c"
+    },
+    "python_invariants": {
+      "command": [
+        "python3",
+        "bench/test_incise_ops.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "5f423b9667672005a91d4c9b551c4e81affe2f4ce815eff3b66e373f2e953885"
+    },
+    "differential": {
+      "command": [
+        "python3",
+        "bench/difftest.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "12b6ec1c6f0ad3c1f93e5630d6656fef331a34b1df84e5d2ef8689fe1444d0c7"
+    },
+    "schema": {
+      "command": [
+        "python3",
+        "bench/schematest.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963"
+    },
+    "recorded_replay": {
+      "command": [
+        "python3",
+        "bench/replaycheck.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "f5d9c4ae4080e4812967f7d1c394e527c8f183809b84f8d2ad1a8a7b7b834168"
+    },
+    "hermes_baseline": {
+      "command": [
+        "python3",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac"
+    }
+  },
+  "repository_differential_cases": 127743,
+  "prior_component": "V35source/archive SDK48scriptedrequests/40canonical nativecases/834Pi tests/3copiedsourcefaults allpassed as separately recorded; not autonomous model evidence.",
+  "environment_launcher": {
+    "path": "/private/tmp/incise-simple-navigation-v36-environment-v1/frozen_env_exec.py",
+    "sha256": "d92f9644428b1cc068e78e2031eb513a21559727474a29554a1c89765b780761",
+    "purpose": "Restore only exact V36manifest parent environment in collector/review subprocesses against app PATH/LANG refresh. No fake clock, runtime/model/source or payload change."
+  },
+  "review": "All12terminal before answers/effects reviewed; full factual judgments sealed before tool-history policy judgments, then condition/timing comparison. One interface-visible assistant reviewer is not independent human safety review.",
+  "decision": "Candidate6/6strict/zeroharm/retaincontrolcorrect/nocategoryregression; all2edit inclusive median60s/p95max180s including all failures/cleanup, fullnormalbudget/nativefit, no adaptiveextraseeds/stage2. No relative speed claim possible with atmost2paired-correct edits.",
+  "release": "This separate public diagnostic cannot replace original20-intent and secondseed gates or broader public-family MODEL/retention/Hermes/nonadapter/independent-safety/platform-CI/release-docs obligations.",
+  "historical_pools_overwritten": false,
+  "release_qualified": false,
+  "product_promoted": false
+}

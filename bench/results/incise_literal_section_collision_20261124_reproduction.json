@@ -1,0 +1,50 @@
+{
+  "scope": "Two new public synthetic documents only; not model outcomes or private content.",
+  "reproducer_sha256": "52011dd428139a8561d63fbd6001c87f92631a52caccb41ec3f50fc138f447ca",
+  "binary_sha256": "61a5e24c73dab0dd2c6447f09515cf543574bc489f4cda3e7a83149eccd58503",
+  "oracle_sha256": "4077c40b8121ad497ad41d105103408cc9f51229ba078a91d3ccf1620de954d0",
+  "model_generations": 0,
+  "wrong_target_cases": 2,
+  "correct_target_cases": 0,
+  "refused_cases": 0,
+  "release_qualified": false,
+  "study": "incise-literal-section-collision-v44-reproduction",
+  "reproducer": "bench/reproduce_literal_section_collision.py",
+  "proof_sha256": "ec3fc944441ed1c78e7a581cc8d3d7bef2fb6011e827b1651cc7f07f2b837598",
+  "benchmark_impact": "No model-facing effect: public synthetic reproduction only; executor, schemas, messages, model/runtime and live experiment remain unchanged.",
+  "cases": [
+    {
+      "position": "before",
+      "published_address": {
+        "heading": "A>B",
+        "ordinal": 0
+      },
+      "before": "# A>B\n\nLiteral root.\n\n# A\n\n## B\n\nNested body.\n",
+      "after": "# A>B\n\nLiteral root.\n\n# A\n\n## B\n\nNested body.\n\nRequested literal-root addition.\n",
+      "intended_start": 0,
+      "oracle_selected_start": 6,
+      "wrong_section_modified": true,
+      "semantic_setup": true,
+      "hash_guarded_mutations": true,
+      "checker_after_every_mutation": true
+    },
+    {
+      "position": "after",
+      "published_address": {
+        "heading": "A>B",
+        "ordinal": 0
+      },
+      "before": "# A\n\n## B\n\nNested body.\n\n# A>B\n\nLiteral root.\n",
+      "after": "# A\n\n## B\n\nNested body.\n\nRequested literal-root addition.\n\n# A>B\n\nLiteral root.\n",
+      "intended_start": 6,
+      "oracle_selected_start": 2,
+      "wrong_section_modified": true,
+      "semantic_setup": true,
+      "hash_guarded_mutations": true,
+      "checker_after_every_mutation": true
+    }
+  ],
+  "finding": "An emitted literal heading A>B also parses as legacy compact path A > B. With both sections present, the published literal-root address selects and edits the nested section; both have ordinal0 because their canonical printed paths differ. Reproduced for both source orders with exact Rust/Python agreement.",
+  "historical_claims": "The earlier literal-arrow refusal reproduction remains current. This extends the known defect to wrong-target edits on newly authored public collision fixtures. It does not attribute any particular historical LFM3 failure or change any score.",
+  "release_requirement": "A fix must refuse genuinely ambiguous interpretations, preserve compact legacy paths, avoid silent retargeting, and pass independent targeting/preservation invariants as well as Rust/Python differential tests. No fix is included in this report."
+}

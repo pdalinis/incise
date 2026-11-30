@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-scope-header-control-v2",
+  "manifest_sha256": "afbdcf456107456cf316a04b4401f0531706b4ca9a1fa0f2c04f558f8c9e0c30",
+  "conditions": {
+    "deferred": {
+      "requests": 4,
+      "exact_next_calls": 0,
+      "inclusive_median_s": 36.32057752041146,
+      "length_capped": 0,
+      "observed_prefill_s": 56.999843999999996,
+      "observed_generation_s": 100.674812,
+      "requests_missing_provider_timings": 0
+    },
+    "header": {
+      "requests": 4,
+      "exact_next_calls": 4,
+      "inclusive_median_s": 46.16964114597067,
+      "length_capped": 0,
+      "observed_prefill_s": 67.143857,
+      "observed_generation_s": 123.07014699999999,
+      "requests_missing_provider_timings": 0
+    }
+  },
+  "observations": [
+    {
+      "seed": 2337,
+      "condition": "deferred",
+      "index": 1,
+      "exact_next_call": false,
+      "finish_reason": "tool_calls",
+      "next_tool_names": [
+        "md_focus"
+      ],
+      "reasoning_characters": 1162,
+      "inclusive_elapsed_s": 32.152951166033745,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2651,
+        "prompt_ms": 10114.595,
+        "predicted_n": 361,
+        "predicted_ms": 22014.923
+      }
+    },
+    {
+      "seed": 2337,
+      "condition": "header",
+      "index": 1,
+      "exact_next_call": true,
+      "finish_reason": "tool_calls",
+      "next_tool_names": [
+        "focus_select"
+      ],
+      "reasoning_characters": 1580,
+      "inclusive_elapsed_s": 40.816198708023876,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2778,
+        "prompt_ms": 11898.593,
+        "predicted_n": 490,
+        "predicted_ms": 28894.558
+      }
+    },
+    {
+      "seed": 2337,
+      "condition": "header",
+      "index": 2,
+      "exact_next_call": true,
+      "finish_reason": "tool_calls",
+      "next_tool_names": [
+        "standard_edit"
+      ],
+      "reasoning_characters": 2565,
+      "inclusive_elapsed_s": 65.18807541695423,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 5126,
+        "prompt_ms": 21685.682,
+        "predicted_n": 738,
+        "predicted_ms": 43462.772
+      }
+    },
+    {
+      "seed": 2337,
+      "condition": "deferred",
+      "index": 2,
+      "exact_next_call": false,
+      "finish_reason": "tool_calls",
+      "next_tool_names": [
+        "read"
+      ],
+      "reasoning_characters": 2217,
+      "inclusive_elapsed_s": 53.023698332952335,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 4322,
+        "prompt_ms": 17800.313,
+        "predicted_n": 614,
+        "predicted_ms": 35188.633
+      }
+    },
+    {
+      "seed": 2338,
+      "condition": "header",
+      "index": 1,
+      "exact_next_call": true,
+      "finish_reason": "tool_calls",
+      "next_tool_names": [
+        "focus_select"
+      ],
+      "reasoning_characters": 2331,
+      "inclusive_elapsed_s": 51.52308358391747,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2778,
+        "prompt_ms": 11873.733,
+        "predicted_n": 645,
+        "predicted_ms": 39625.027
+      }
+    },
+    {
+      "seed": 2338,
+      "condition": "deferred",
+      "index": 1,
+      "exact_next_call": false,
+      "finish_reason": "tool_calls",
+      "next_tool_names": [
+        "md_focus"
+      ],
+      "reasoning_characters": 1321,
+      "inclusive_elapsed_s": 38.138373540947214,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2651,
+        "prompt_ms": 11286.035,
+        "predicted_n": 425,
+        "predicted_ms": 26828.74
+      }
+    },
+    {
+      "seed": 2338,
+      "condition": "deferred",
+      "index": 2,
+      "exact_next_call": false,
+      "finish_reason": "tool_calls",
+      "next_tool_names": [
+        "read"
+      ],
+      "reasoning_characters": 895,
+      "inclusive_elapsed_s": 34.50278149987571,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 4322,
+        "prompt_ms": 17798.901,
+        "predicted_n": 269,
+        "predicted_ms": 16642.516
+      }
+    },
+    {
+      "seed": 2338,
+      "condition": "header",
+      "index": 2,
+      "exact_next_call": true,
+      "finish_reason": "tool_calls",
+      "next_tool_names": [
+        "standard_edit"
+      ],
+      "reasoning_characters": 577,
+      "inclusive_elapsed_s": 32.81013925001025,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 5126,
+        "prompt_ms": 21685.849,
+        "predicted_n": 217,
+        "predicted_ms": 11087.79
+      }
+    }
+  ],
+  "priority_gate_passed": false,
+  "generated_calls_executed": 0,
+  "release_qualified": false,
+  "limitation": [
+    "One authored public workflow, two teacher-fixed next-call contexts and two seeds; effective N is tiny.",
+    "Previous thinking is preserved as configured, but scripted teacher responses contain no generated reasoning. This cannot establish that removing reasoning fixes long-session history pressure.",
+    "Native-header promotion duplicates existing availability declarations intentionally to isolate defer bits; native prompt grows and cache behavior can differ. Both requests cold; no claim about warmed full-session cache.",
+    "No generated choice executes, so no preservation, autonomous workflow, required-follow-up or complete-edit speed efficacy claim. Canonical expected-call replay does not establish independent actual-generated-token parser replay.",
+    "A passing priority rule only motivates a fresh committed full workflow experiment. All original gates, second seed, public-family, fast-path, Hermes-host, independent safety review, platform CI and release documentation remain required.",
+    "A changed source-grounding history is a new diagnostic population; do not combine its score with v1 or present it as the original endpoint passing."
+  ]
+}

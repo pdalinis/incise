@@ -239,6 +239,7 @@ async function run(request, session) {
 					if (payload && typeof payload === "object" && Array.isArray(payload.messages)) {
 						const systemPrompt = systemPromptOf(payload.messages);
 						providerRequests.push({
+							...(request.recordProviderPayloads ? { payload } : {}),
 							model: payload.model ?? null,
 							active_tools: session.getActiveToolNames(),
 							tool_choice: payload.tool_choice ?? null,
@@ -251,6 +252,7 @@ async function run(request, session) {
 							presence_penalty: payload.presence_penalty ?? null,
 							repeat_penalty: payload.repeat_penalty ?? null,
 							parallel_tool_calls: payload.parallel_tool_calls ?? null,
+							cache_prompt: payload.cache_prompt ?? null,
 							chat_template_kwargs: payload.chat_template_kwargs ?? null,
 							tools: Array.isArray(payload.tools)
 								? payload.tools.map((tool) => tool?.function?.name ?? null)
@@ -282,6 +284,7 @@ async function run(request, session) {
 	const toolCalls = [];
 	const toolResults = [];
 	let completionTokens = 0;
+	let inputTokens = 0;
 	let reasoningTokens = 0;
 	let reasoningCharacters = 0;
 	for (const message of session.state.messages) {
@@ -299,6 +302,7 @@ async function run(request, session) {
 				}));
 			toolCalls.push(...calls);
 			completionTokens += message.usage?.output ?? 0;
+			inputTokens += message.usage?.input ?? 0;
 			reasoningTokens += message.usage?.reasoning ?? 0;
 			reasoningCharacters += thinking.length;
 			turns.push({
@@ -307,6 +311,7 @@ async function run(request, session) {
 				reasoning_characters: thinking.length,
 				tool_calls: calls,
 				finish_reason: message.stopReason,
+				...(message.errorMessage ? { error: message.errorMessage } : {}),
 				completion_tokens: message.usage?.output ?? 0,
 				reasoning_tokens: message.usage?.reasoning ?? 0,
 			});
@@ -327,6 +332,7 @@ async function run(request, session) {
 		capped,
 		elapsed_s: Math.round(elapsedSeconds * 100) / 100,
 		completion_tokens: completionTokens,
+		input_tokens: inputTokens,
 		reasoning_tokens: reasoningTokens,
 		reasoning_characters: reasoningCharacters,
 		n_turns: turns.length,
@@ -357,7 +363,9 @@ async function main() {
 	}
 }
 
-main().catch((error) => {
+export { createSession, ideal, run };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main().catch((error) => {
 	const text = error instanceof Error ? `${error.name}: ${error.message}\n${error.stack ?? ""}` : String(error);
 	process.stderr.write(`${text}\n`);
 	process.exitCode = 1;

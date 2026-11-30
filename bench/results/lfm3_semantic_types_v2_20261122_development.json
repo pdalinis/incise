@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "study": "lfm3-semantic-types-v2-development",
+  "benchmark_impact": "Composition-wide live remeasurement required. CPU/native qualification only; original-task autonomous comparison pending.",
+  "parent_commit": "2c2bcf7a0fee4e51eb15afc4b10df7750deb0b79",
+  "changes": [
+    "Explicit native string/finite-number/boolean/null frontmatter actions; fixed null is injected privately.",
+    "Bounded exact section subtree and prose/comment inspection; prose replacement stays within the inspected block.",
+    "SDK errors including raw/inactive/unknown/schema-rejected calls revoke current inspection.",
+    "Versioned confined wiki host recognizes read-only section reads and independently checks semantic prose/create writes."
+  ],
+  "core_changed": false,
+  "model_generations": 0,
+  "release_qualified": false,
+  "archive": "/private/tmp/incise-semantic-types-v2-package-v1-20261122/pi-incise-0.5.0.tgz",
+  "archive_sha256": "611ce0cd3602a4edbd5d0c56b7fa3ff02eb5481566cd7577d5d30b3e33072245",
+  "package_files": 33,
+  "immutable_cli": {
+    "path": "/private/tmp/incise-semantic-types-v2-package-v1-20261122/incise",
+    "sha256": "d25c748b83e06987c745167ddb8ba742f5f962ff6a1c66623669c727ee715506",
+    "origin": "/private/tmp/incise-lfm3-semantic-types-v2-20261122/target/debug/incise"
+  },
+  "counts": {
+    "required_checks": 11,
+    "pi_tests": 296,
+    "differential_cases": 125427,
+    "session_cases": 59,
+    "section_cases": 563,
+    "section_successes": 371,
+    "section_refusals": 192,
+    "component_faults": 8,
+    "host_faults": 7,
+    "real_sdk_scripted_requests": 53,
+    "independent_sdk_writes": 17,
+    "complete_native_tools": 27,
+    "native_expected_parser_passes": 62,
+    "wiki_host_boundary_tests": 17
+  },
+  "artifacts": {
+    "required_checks": {
+      "path": "/private/tmp/incise-semantic-types-v2-required-v2/summary.json",
+      "sha256": "51865c6c1f56713ce6bd16daf21dd5e3202f67f91f447a4fab507810f96f4a72"
+    },
+    "session_contract": {
+      "path": "/private/tmp/incise-semantic-types-v2-contract-v2/summary.json",
+      "sha256": "d2cc56df868f912ae953f12108f01d8b33f0a3301c5b0f43e139dd74daf29740"
+    },
+    "section_census": {
+      "path": "/private/tmp/incise-semantic-types-v2-section-census-v2/summary.json",
+      "sha256": "e2bf2454d1be7f064b3b0e629ed61fb5384be81690aba55993c743face888880"
+    },
+    "component_faults": {
+      "path": "/private/tmp/incise-semantic-types-v2-component-mutations-v1/summary.json",
+      "sha256": "f6fed6423ddfe89eace2e026544ae75f13326afead8af472e73eb8b57a03e903"
+    },
+    "host_faults": {
+      "path": "/private/tmp/incise-semantic-types-v2-host-mutations-v2/summary.json",
+      "sha256": "d6d2224b10971f7f19ee391dc99886d08a28d39d893c90f1788130f78b3d48ca"
+    },
+    "extracted_wiki_SDK": {
+      "path": "/private/tmp/incise-semantic-types-v2-sdk-wiki-v1/independent-verification-v2.json",
+      "sha256": "c4b7f67b3bad35c740c2843982e43e21f43165a2237ed6c89470e0a07d08265a"
+    },
+    "native_parser": {
+      "path": "/private/tmp/incise-semantic-types-v2-native-wiki-v1/summary.json",
+      "sha256": "bc1a5061c3c3bb6b7f2a35d7dc15e01e2536818192fca4609db858f45bb081db"
+    },
+    "host_boundary_tests": {
+      "path": "/private/tmp/incise-semantic-types-v2-host-boundary-tests-v2.log",
+      "sha256": "6abcd661290852617816c711b9738fdd4cc69b3ae8187d18a4bd79da0e049a0c"
+    },
+    "markdown_check": {
+      "path": "/private/tmp/incise-semantic-types-v2-readme-check-v1.json",
+      "sha256": "3a4486dc8cc4b64f170eb34050b3e1078922004501685bb78d3b174a7ec74868"
+    }
+  },
+  "correction_to_prior_type_interpretation": "The v1 native parser changed JSON-shaped string arguments with untyped schemas. The independent existing _yaml_scalar contract chooses quoting from text rather than JSON transport types, so false and 1.25 argument differences alone do not establish YAML corruption. The new explicit string action preserves native arguments but intentionally retains existing text-based YAML quoting. No new forced YAML string semantics are claimed.",
+  "limitations": [
+    "No autonomous model efficacy or latency result for this composition.",
+    "Original broader private/public-family, preservation, time, fast-path, independent-safety, intended-host and supported-platform release gates remain open.",
+    "All prior failed workflow pools and held untyped archive remain immutable; no historical result is overwritten."
+  ]
+}

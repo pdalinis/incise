@@ -1,0 +1,313 @@
+{
+  "schema_version": 64,
+  "study": "lfm3-direct-grouped-mutations-runtime-cpu-qualification-v1",
+  "created_utc": "2026-11-25T08:29:39.589476+00:00",
+  "benchmark_impact": "Composition-wide live remeasurement required",
+  "status": "Targeted runtime CPU qualification passed; autonomous model quality/speed and release remain unverified.",
+  "source_branch": "lfm3-direct-grouped-mutations-v64",
+  "source_head": "de902adac9646a3d66b4e46d2e70eecd2759d67c",
+  "runtime_commit": "17512bafc18fa520eb89e0e4d5815a89570b1732",
+  "source_worktree": "/private/tmp/incise-lfm3-direct-grouped-mutations-v64-20261124",
+  "base_runtime": {
+    "commit": "e9eddb4c595d46fc4dbeb59dc6226fd65c7da1c8",
+    "archive_sha256": "b5b659addf32081cf7a9cf512740cc35ab821abf0efb96e7149d268d6a30139f",
+    "scope": "V62 factual stamped no-op on V59 primitive/exact-nonce/compact-receipt base. No V60 preparation, V61 format nonce, or V63 enum-order runtime."
+  },
+  "package": {
+    "path": "/private/tmp/incise-grouped-mutation-v64-package-v3",
+    "archive_sha256": "7cacc5060e82ede3412d91fca39c121df1330575110cd3168a5c4a54c0211618",
+    "archive_files": 57,
+    "binary_sha256": "d839f377b588217defb6037b6fb5c2098f790a2c2f6935b29413d8bd7055a376",
+    "all_source_archive_files_exact": true,
+    "production_changes_from_v62": [
+      "extension/index.ts",
+      "extension/lfm3-existing-list-content.ts",
+      "extension/lfm3-semantic-profile.ts",
+      "extension/lfm3-semantic-session.ts",
+      "new extension/lfm3-grouped-mutations.ts"
+    ],
+    "other52_archive_files_byte_identical": true
+  },
+  "surface": {
+    "api": "groupedMutations?: boolean",
+    "environment": "INCISE_LFM3_GROUPED_MUTATIONS=1",
+    "default": false,
+    "reader": "md_view({path}) returns complete source/instructions/targets; it does not preselect or perform a mutation.",
+    "mutators": [
+      "view_table_edit",
+      "view_list_edit",
+      "view_section_edit",
+      "view_frontmatter_edit"
+    ],
+    "payload": "input:{view_nonce,target,change:{exactly_one_declared_typed_branch:{original_fields}},updated_comment_date}",
+    "constraints": "Common target factored only when every original member target constraint is byte-identical. Every original typed field/required constraint and explicit section grant is retained; no union/widening/implicit lookup. Queries/prose/create retain their original execution paths.",
+    "activation": "Strict boolean/enum validation and original source-complete mandatory observed-date/named nonce/object-action prerequisites; malformed or incompatible flag configurations block fallback tools.",
+    "recovery": "Duplicate-item and prose-boundary refusals recommend current grouped tools/path-only md_view. Other profiles retain their original wording."
+  },
+  "trust_boundary": {
+    "execution": "Projection occurs inside the original exclusive callback only after current issued mutation view consumption, before argument clone/getters/async verification. Original nonce/target/date/source/instruction/column/list-content/planner/queue/commit/checker guards remain.",
+    "history": "Private owned outer-call witnesses bind actual grouped/prose/create names and arguments, including first postwrite non-index history. Source-only md_view history has a dedicated exact path/call-shape ledger. No model-facing private authority is inferred.",
+    "newly_reached_gap": "The pre-existing non-index first-postwrite call-argument history gap was reached by a real SDK fault during development. The new grouped mode fixes it with owned call witnesses. Default-off legacy modes are intentionally unchanged; prior results must not be read as coverage of that previously untested argument-tampering case."
+  },
+  "required_checks": {
+    "all_pass": true,
+    "pi_tests": 1714,
+    "rust_tests": 165,
+    "differential_cases": 127974,
+    "differential_fixtures": 61,
+    "synthetic_fixtures": 35,
+    "python_oracle": "all invariants hold",
+    "schema": "5 original measured tools remain byte-identical",
+    "hermes": "Existing plugin regression checks pass; not new grouped LFM3 Hermes-host qualification.",
+    "fmt": true,
+    "clippy": true,
+    "typecheck": true,
+    "pack_files": 57,
+    "commands": {
+      "fmt": {
+        "log": "/private/tmp/incise-grouped-mutation-v64-required-fmt-v1.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exit_code": 0
+      },
+      "clippy": {
+        "log": "/private/tmp/incise-grouped-mutation-v64-required-clippy-v1.log",
+        "sha256": "ad32eea1019d6538440923b5b82ee4698bacfd1b730920066781f2955252c41d",
+        "exit_code": 0
+      },
+      "rust-tests": {
+        "log": "/private/tmp/incise-grouped-mutation-v64-required-rust-tests-v1.log",
+        "sha256": "4b798551f473d60551998a14dd36ba4ca489eb508a2de1aec5d940b9d7547588",
+        "exit_code": 0
+      },
+      "oracle": {
+        "log": "/private/tmp/incise-grouped-mutation-v64-required-oracle-v1.log",
+        "sha256": "5f423b9667672005a91d4c9b551c4e81affe2f4ce815eff3b66e373f2e953885",
+        "exit_code": 0
+      },
+      "differential": {
+        "log": "/private/tmp/incise-grouped-mutation-v64-required-differential-v1.log",
+        "sha256": "2763cf15acbed00e8f1cb7f0538eb29df4294f4cf3a2a7e05001db3b4b5bc153",
+        "exit_code": 0
+      },
+      "schema": {
+        "log": "/private/tmp/incise-grouped-mutation-v64-required-schema-v1.log",
+        "sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963",
+        "exit_code": 0
+      },
+      "replay": {
+        "log": "/private/tmp/incise-grouped-mutation-v64-required-replay-v1.log",
+        "sha256": "f5d9c4ae4080e4812967f7d1c394e527c8f183809b84f8d2ad1a8a7b7b834168",
+        "exit_code": 0
+      },
+      "hermes": {
+        "log": "/private/tmp/incise-grouped-mutation-v64-required-hermes-v1.log",
+        "sha256": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac",
+        "exit_code": 0
+      },
+      "pi-final": {
+        "log": "/private/tmp/incise-grouped-mutation-v64-required-pi-final-v1.log",
+        "sha256": "1ed6530c504cfe8cc01af46b2c9282ae1b988797bbaa28b6971f1d31fa1a5935",
+        "exit_code": 0
+      },
+      "type-final": {
+        "log": "/private/tmp/incise-grouped-mutation-v64-required-type-final-v1.log",
+        "sha256": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c",
+        "exit_code": 0
+      }
+    },
+    "isolated_rust_targets": [
+      "/private/tmp/incise-grouped-mutation-v64-rust-target-v1",
+      "/private/tmp/incise-grouped-mutation-v64-diff-target-v1"
+    ]
+  },
+  "engine": {
+    "source_archive_cases_each": 49,
+    "ordinary_plus_granted_operations": 18,
+    "independent_python_oracle": true,
+    "guard_scope": [
+      "consumption before getters/cloning; ownership and concurrency",
+      "mixed/missing/invalid branch, nonce, target and date",
+      "stale source/instruction/date",
+      "instruction presence addition/removal and nested scope",
+      "grounded table column/selector columns and argument types",
+      "same-file and different-file stale callback cannot retarget/revoke latest view",
+      "queries retain binding; legitimate latest callback succeeds",
+      "stamp-only/full no-op factual outcomes and postwrite private argument witnesses"
+    ]
+  },
+  "sdk": {
+    "ordinary_and_history_sessions": 42,
+    "requests": 230,
+    "source_archive": true,
+    "independent_every_frame": true,
+    "scenarios_per_population": 21,
+    "normal_response_allowance": 8192,
+    "synthetic_usage": "Small HTTP fixtures report usage1; only original-task rehearsal uses real native prompt counts plus explicitly synthetic completion usage. Neither is inference or model timing."
+  },
+  "grants": {
+    "sessions": 8,
+    "requests": 40,
+    "confirmed_granted_edits": 4,
+    "ungranted_rejections": 4,
+    "operations": [
+      "section.delete",
+      "section.replace_body"
+    ],
+    "independent_oracle_frames_checker_receipts": true,
+    "actual_native_headers_exact_grants": true
+  },
+  "provider_faults": {
+    "sessions": 44,
+    "faults": 42,
+    "positive_controls": 2,
+    "http_requests": 146,
+    "prewrite_refusals": 32,
+    "postwrite_refusals": 10,
+    "exact_independent_before_after_payloads": true,
+    "all_before_write_files_unchanged": true,
+    "all_confirmed_prior_writes_preserved": true,
+    "no_additional_http_request_after_fault": true,
+    "scenarios": [
+      "changed current header target/nonce/branch/menu",
+      "missing/forged UUID, binding or declaration receipt",
+      "removed/changed complete literal source with hash/marker retained",
+      "changed instruction system body/reference commitment",
+      "changed md_view path, ID, shape or result ID",
+      "changed actual writer arguments, operation result, checker result, result ID or receipt"
+    ],
+    "scope": "Actual SDK serialized payload injection immediately before production validators, observed before and after. Last pristine pre-validation context is not transmitted; rejected altered contexts are not model inputs. Does not identify one exclusive rejection branch."
+  },
+  "original_tasks": {
+    "sessions": 40,
+    "tasks_per_arm": 20,
+    "categories_per_arm": {
+      "read": 8,
+      "edit": 8,
+      "guard": 4
+    },
+    "requests": 232,
+    "all_final_files_exact": true,
+    "all_edits_and_guards_pass": true,
+    "all_normal_8192_and_native_4096_fit_in_32768": true,
+    "candidate_max_native_prompt": 19596,
+    "control_max_native_prompt": 18514,
+    "candidate_extra_prompt_headroom": 859,
+    "independent_everyframe_oracle_checker_receipts": true,
+    "canonical_native_parser_cases": 232,
+    "independent_replayed_mutations": 18,
+    "independent_replayed_queries": 8,
+    "independent_replayed_inspections": 40,
+    "independent_replayed_raw_source_hashes": 46,
+    "raw_reader_scope": "Actual raw SDK deliveries and source/instruction hashes retained; raw line windows are not separately reconstructed by the new original-task verifier.",
+    "fixture_scope": "Same20 requests/rubrics/task inputs/instructions. Trusted relative-day expectations refreshed to2026-11-25. Current navigation index adds27bytes in one unrelated cell; original20 authored navigation choices and selected scopes remain identical and are rebound in a new teacher file. No frozen historical pool/corpus rewrite.",
+    "teacher_sha256": "0a26ed3a4f499ead397198af2da377cdf613ea035e1767c75179c20094d650f3",
+    "meaning": "Ideal authored CPU choices only. No model operation selection, task accuracy, answer truth, latency or release claim."
+  },
+  "native": {
+    "actual_small_sdk_requests": 416,
+    "actual_nonfinal_sdk_headers": 376,
+    "valid_canonical_call_cases": 366,
+    "invalid_grammar_membership_cases": 250,
+    "ordinary_sdk_max_native": 9510,
+    "granted_sdk_max_native": 7193,
+    "provider_fault_sdk_max_native": 7143,
+    "all_normal_allowances_fit": true,
+    "original_full_232_parser_and_budget_replay_separate": true,
+    "scope": "Pinned b11960 template/tokenizer/parser/membership helpers; generation endpoints forbidden. Valid synthetic canonical calls parse exactly; invalid variants fail complete grammar membership. No sampled-response or decoder-quality claim."
+  },
+  "default_false_compatibility": {
+    "sessions": 640,
+    "requests": 4270,
+    "comparisons": 3416,
+    "all_complete_provider_bytes_equal": true,
+    "normalization": "none",
+    "baseline": "V62 frozen archive",
+    "populations": [
+      "baseline unset",
+      "new source unset",
+      "new source explicit API false",
+      "new archive unset",
+      "new archive explicit API false"
+    ],
+    "scenario_sets": {
+      "historical_source_choice": 102,
+      "primitive_reader": 13,
+      "compact_receipts": 13
+    },
+    "scope": "Deterministic IDs and copied-directory fixture paths are injected before execution for byte comparison only; production entropy is unchanged."
+  },
+  "verifier_controls": {
+    "original_semantic_faults": 6,
+    "sdk_capture_faults": 8,
+    "grant_and_provider_capture_faults": 6,
+    "all_refused": true,
+    "scope": "Verifier negative controls are separate from actual production runtime-fault rejections."
+  },
+  "model_generations": 0,
+  "all_captured_sdk_sessions": 774,
+  "all_captured_sdk_requests": 4918,
+  "private_proof_bindings": {
+    "/private/tmp/incise-grouped-mutation-v64-runtime-proof-index-v1.json": "24e0ec9f734e217f7a0ddd8e1354bb09e5eca005ed8a5ed8c381f28318be2770",
+    "/private/tmp/incise-grouped-mutation-v64-package-v3/identity.json": "919bf2fecbe04ffd64d3e344447b6889f98d1efaa655e5250f45bccf517f1c6b",
+    "/private/tmp/incise-grouped-mutation-v64-sdk-replay-v7/proof.json": "60d9f638724095344e73ba6cd3716e2aa64d2ccf5fa83c828a683aefb7e99fa9",
+    "/private/tmp/incise-grouped-mutation-v64-sdk-native-v3/proof.json": "e7093715761d09da50fd29fe7cf5dabdcf37b8a22712de1f6c8b5662dd0a29d0",
+    "/private/tmp/incise-grouped-mutation-v64-grants-replay-v3/proof.json": "1817127bc2b4a7225692e33e8249e68c6725c3df477eee1ac95b455239731430",
+    "/private/tmp/incise-grouped-mutation-v64-grants-native-v1/proof.json": "ce2a8d8f67de9c7d22cbf672f3b2705992f9a724bc41661a87a7c310a44b9c40",
+    "/private/tmp/incise-grouped-mutation-v64-provider-faults-replay-v1/proof.json": "40b348cb5c614d4f3a3bd92399283be01ef241c94b0a180634d27151f0ca0110",
+    "/private/tmp/incise-grouped-mutation-v64-provider-faults-native-v1/proof.json": "15e3d5af9ef198c24ab42fe2ac5209e427d887396e6a8fff6919b49a17bf1399",
+    "/private/tmp/incise-grouped-mutation-original-v64-cpu-v3/reach.json": "516767efe04360e1212732de36b331b976fded6f2ad32e1ee22929f545dd2e01",
+    "/private/tmp/incise-grouped-mutation-original-v64-replay-v2/proof.json": "0cf53d5b1d7642022eb7c6cee9f8d414de955332de720bd61d31355fd5cdd9c9",
+    "/private/tmp/incise-grouped-mutation-original-v64-native-v2/proof.json": "7e4fa30f0eaefaba18d1ebe50fe502484577808c41a998a57a85cb9b1db8053d",
+    "/private/tmp/incise-v64-default-compat-v2/proof.json": "0c920d1b0a26935c6d8e1603848e5d45cc9ee77aae55b18ec7207b8122594f56",
+    "/private/tmp/incise-grouped-mutation-original-v64-replay-controls-v4/proof.json": "cbc883067f5e6a772ae0e17bb70a9592968a3fcb54517ba47304029f109e2c42",
+    "/private/tmp/incise-grouped-mutation-v64-sdk-replay-controls-v3/proof.json": "37309edc42a83527438c973acee18d055f71c880c63eb060ed6f980e6854bb16",
+    "/private/tmp/incise-grouped-mutation-v64-guard-verifier-controls-v1/proof.json": "a63e9570124333d4debfe797815152fa9a9d75c3de88e5b39fd464e0ce4587f1",
+    "/private/tmp/incise-grouped-mutation-v64-required-fmt-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/private/tmp/incise-grouped-mutation-v64-required-clippy-v1.log": "ad32eea1019d6538440923b5b82ee4698bacfd1b730920066781f2955252c41d",
+    "/private/tmp/incise-grouped-mutation-v64-required-rust-tests-v1.log": "4b798551f473d60551998a14dd36ba4ca489eb508a2de1aec5d940b9d7547588",
+    "/private/tmp/incise-grouped-mutation-v64-required-oracle-v1.log": "5f423b9667672005a91d4c9b551c4e81affe2f4ce815eff3b66e373f2e953885",
+    "/private/tmp/incise-grouped-mutation-v64-required-differential-v1.log": "2763cf15acbed00e8f1cb7f0538eb29df4294f4cf3a2a7e05001db3b4b5bc153",
+    "/private/tmp/incise-grouped-mutation-v64-required-schema-v1.log": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963",
+    "/private/tmp/incise-grouped-mutation-v64-required-replay-v1.log": "f5d9c4ae4080e4812967f7d1c394e527c8f183809b84f8d2ad1a8a7b7b834168",
+    "/private/tmp/incise-grouped-mutation-v64-required-hermes-v1.log": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac",
+    "/private/tmp/incise-grouped-mutation-v64-required-pi-final-v1.log": "1ed6530c504cfe8cc01af46b2c9282ae1b988797bbaa28b6971f1d31fa1a5935",
+    "/private/tmp/incise-grouped-mutation-v64-required-type-final-v1.log": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c",
+    "/private/tmp/incise-grouped-mutation-v64-pack-check-v3.log": "3ca6ccce5d0c1ad2e481f4954130f054d791bed9631a0953941321fed0a34604",
+    "/private/tmp/incise-grouped-mutation-v64-engine-archive-v3.log": "35e1295d58b7fbbc3110634ba8ce6557f13a36a988d7ad4cf3b73ad27c73a116",
+    "/private/tmp/incise-grouped-mutation-v64-boundary-source-v1.log": "fb0cfc0cc079fb4c0d50581e1fea156b7ce3266cd79cb52e8f174d6adc22727e",
+    "/private/tmp/incise-grouped-mutation-v64-boundary-archive-v1.log": "4c490487f2d45ed2af10ac5a5b89e97bd1df859b0512f1d2bcc47da3af25b4ad",
+    "/private/tmp/incise-grouped-mutation-v64-public-protocol-v1.log": "0ba29d64bf4532626a681458e7fd6588ac0262214b9cb048d5f532037b90a33c"
+  },
+  "proof_index_sha256": "24e0ec9f734e217f7a0ddd8e1354bb09e5eca005ed8a5ed8c381f28318be2770",
+  "historical_claims": {
+    "still_current": "All prior measured results and negative live pools remain unchanged. Passive V64 schema equivalence and budget overlays remain explicitly hypothetical historical evidence.",
+    "narrowed": "Do not infer first-postwrite non-index argument-history protection for legacy modes from prior history tests. Do not carry earlier autonomous accuracy or speed into the grouped composition.",
+    "not_superseded": "No earlier live result is superseded by this CPU qualification."
+  },
+  "retained_development_failures": [
+    "Passive nested-target V1 budget failure remains preserved in prior passive report.",
+    "V2 package/CPU pools retained. V3 only corrects grouped recovery hints; all principal qualification campaigns refreshed V3.",
+    "Original CPU v1 refused refreshed INDEX identity before callbacks; new version binds unchanged20choices to exact documented27byte navigation change.",
+    "One legacy full-suite query test failed at local midnight, then passed standalone and all later full runs. Date-boundary cause is inferred, not established.",
+    "New grant SDK source v1 omitted model bounds in budget metadata; corrected source v2/archive v1 pass. Failed pool retained.",
+    "Independent verifier development failures involved exact reader constraints, typed fault location and exact appended SDK refusal suffix; all named failed runs retained."
+  ],
+  "next": {
+    "worker": "bench/grouped_mutation_public_trial_v64.mjs",
+    "protocol": "bench/grouped_mutation_public_protocol_v64.mjs",
+    "protocol_tests": 4,
+    "plan_scaffold": "bench/LFM3_DIRECT_GROUPED_MUTATIONS_PUBLIC_V64_PLAN_SCAFFOLD.json",
+    "status": "Live-only scaffold tested, no CPU public ideals/capsules/contrast/control/freeze/controller/live verifier yet. No V64 model run launched.",
+    "required": "Implement and independently qualify live-capable effects/receipt/refusal/capture review, new controller, four CPU public ideals and exact own-arm capsules. Pin actual initial mode-guidance/header differences without normalization. Commit complete plan and freeze before exactly four bounded autonomous sessions, no teacher input or generated-call repair."
+  },
+  "remaining_release_gates": [
+    "Autonomous original20>=19/20 including all8edits/all4guards; zero harm and no category regression",
+    "Inclusive edit median<=60s/P95<=180s; gated replication",
+    "Broader family and fast-path retention",
+    "Nonadapter Hermes-host LFM3 qualification; HF Hermes adapter remains excluded",
+    "Independent human safety review, supported-platform CI, scoped docs and explicit promotion"
+  ],
+  "pass_cpu_qualification": true,
+  "release_qualified": false,
+  "product_promoted": false
+}

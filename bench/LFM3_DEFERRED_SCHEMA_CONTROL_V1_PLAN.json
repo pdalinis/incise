@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-deferred-schema-cache-control-v1",
+  "hypothesis": "Keeping initial tool declarations stable and placing dynamic declarations in appended tool responses reduces repeated prefill after activation and consumption of focused tools.",
+  "benchmark_impact": "targeted live runtime remeasurement; research prototype only, no product change",
+  "population": "Four public synthetic teacher-history contexts from lfm3_deferred_schema_probe.fixture; no private wiki text or model-selected execution.",
+  "conditions": ["control", "deferred"],
+  "blocks": [
+    {"seed": 2317, "order": ["control", "deferred"]},
+    {"seed": 2318, "order": ["deferred", "control"]}
+  ],
+  "contexts_per_episode": 4,
+  "planned_requests": 16,
+  "cache_policy": "First request of each four-context episode cache_prompt=false; subsequent requests true. No cross-episode warm start.",
+  "sampling": "Preserve dedicated runtime sampling .6 temperature, .95 top_p, top_k 0, min_p 0, repeat penalty 1, presence penalty 0, reasoning on/preserved, parallel tool calls false.",
+  "checkpoint": "LFM3-1.7B Q8_0, SHA256 8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6; pinned b11960 runtime, real context 32768, single slot on loopback 8082.",
+  "response_cap_tokens": 128,
+  "request_timeout_seconds": 120,
+  "cleanup_timeout_seconds": 60,
+  "stream": false,
+  "primary_endpoint": "Sum reported prompt_ms for transition contexts 3 and 4, compared within each seed; retain request counts, unknown timings and partials without zero imputation.",
+  "secondary_endpoints": ["cache_n", "prompt_n", "predicted_n", "predicted_ms", "full request and cleanup elapsed time", "finish reason"],
+  "decision_rule": "Mechanism qualifies for a Pi integration prototype only if all 16 responses and timings are retained, every first request is cold, context 3 and 4 each reuse positive cache in both deferred episodes, and their summed prompt_ms is lower for deferred in each paired seed. Otherwise retain the negative or incomplete result and do not promote this mechanism.",
+  "stopping_rule": "Stop without retry/reset on occupied slot, source/payload/checkpoint/runtime drift, HTTP or capture error, missing/invalid timings, request timeout or failed bounded idle return. Preserve every attempted request and error. Collect the fixed population without comparative timing or generated-text peeking.",
+  "preflight": "Synthetic refusal/accounting tests, eight native CPU-only template renders with stable deferred header and retained historical declarations; freeze request payloads, all source bytes, plan, full model SHA, runtime properties and manifest. Commit plan, driver and public manifest commitment before inference.",
+  "limitations": [
+    "Synthetic short teacher histories are a runtime mechanism diagnostic, not an SDK integration or workflow accuracy trial.",
+    "Tool declaration placement changes model-visible content; no inference that emitted calls or follow-ups remain correct.",
+    "A 128-token length finish is expected and establishes no task completion or parser pass.",
+    "No model-generated call executes; no filesystem edits occur.",
+    "The prototype refuses static-tool removal/schema changes and history compaction. Actual Pi pending-choice masking, standard escape, instruction guards, lifecycle and stale calls remain unimplemented/unqualified.",
+    "No existing workflow gates, negative findings, preview status or release requirements change. Positive timing would still require CPU-qualified actual-host integration and prospective full-workflow measurement."
+  ],
+  "work_prefix": "/private/tmp/incise-lfm3-deferred-schema-control-v1-20261121",
+  "public_artifact_prefix": "bench/results/lfm3_deferred_schema_control_v1_20261121"
+}

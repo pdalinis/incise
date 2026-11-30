@@ -1,0 +1,52 @@
+{
+  "schema_version": 9,
+  "study": "lfm3-semantic-readers-v9-components",
+  "status": "Pure reader declarations/parser qualified; not installed by the profile. Current host behavior remains v7. No v9 model inference or seeds reserved.",
+  "product_commit": "08c427d9229e00a8cba575d8c8ef8f11405eed12",
+  "source_base": "f93824cc (v7 product plus closed v8 diagnostics only)",
+  "design": "bench/LFM3_SEMANTIC_READERS_V9_DESIGN.json",
+  "basis": "bench/results/lfm3_semantic_guidance_v8_20261122_diagnostics.json",
+  "benchmark_impact": "Composition-wide live remeasurement required before any promotion.",
+  "implemented": [
+    "Four explicit readers: complete-document md_view(path); md_structure_view(path,kind=list|table|section,heading,ordinal); md_frontmatter_view(path); md_prose_view(path,anchor). Every published field is required, no conditional optional scope fields.",
+    "Runtime parser refuses missing/extra/inherited fields, unknown readers/kinds and malformed values; no missing ordinal default, ignored legacy scope, text trimming, address normalization or scope widening. Returned declarations and scopes are owned.",
+    "Component performs no I/O and grants no authority. Host must revoke old view before validation and dispatch every successful inspection through existing guarded session. Host wiring is deliberately pending."
+  ],
+  "counts": {
+    "new_component_tests": 6,
+    "copied_faults_caught": 7,
+    "Pi_tests": 342
+  },
+  "artifacts": {
+    "component_tests": {
+      "path": "/private/tmp/incise-semantic-readers-v9-components-v1.log",
+      "sha256": "7e026365ed30f4c30fca5217842e6ef6aa62cc369ee4d057ccf02f7029099b2f"
+    },
+    "copied_faults": {
+      "path": "/private/tmp/incise-semantic-readers-v9-copied-faults-v1/summary.json",
+      "sha256": "f9c96887523c19bb2dc4ab7dd8dac015afaec66d978c45ad493a56f9e32c63f5"
+    },
+    "Pi_tests": {
+      "path": "/private/tmp/incise-semantic-readers-v9-all-pi-v1.log",
+      "sha256": "a243724ff6d356ae843e57712fe9ab5c8d0f682f874d4bb80e259d037465e507"
+    },
+    "typecheck": {
+      "path": "/private/tmp/incise-semantic-readers-v9-typecheck-v1.log",
+      "sha256": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c"
+    },
+    "pack_check": {
+      "path": "/private/tmp/incise-semantic-readers-v9-pack-v1.log",
+      "sha256": "ddc46326e611e8426be473523db03565ff1b29bc0ec44cdfa44b94411036eebd"
+    }
+  },
+  "source_sha256": {
+    "plugins/pi/extension/lfm3-semantic-readers.ts": "4959bf81acd29ed63a0814215349a69cd530bed19c7f290276ae9dd1db6f896a",
+    "plugins/pi/test/lfm3-semantic-readers.test.ts": "ed57fa754ffa23a32c95ce28a871e34ee063a630cd61b3d1b7da3798eb90307e",
+    "bench/semantic_reader_mutations_v9.py": "9d371baf510a671d3a06f255b68c8491a5f5e7221f49e1b231877e3517fc7437"
+  },
+  "qualification_limits": "Only pure declarations/argument parsing plus existing unchanged host tests/type/pack. No claim about current host integration, actual SDK/native required-field transport, budget, package execution, model choice, original-workflow correctness, preservation or latency. A schema improvement does not establish next-task planning.",
+  "historical_claims": "V8 is closed0/2strictboth,4safeparent-onlyedits,4caps,missingstamp/answer. Candidate additional guidance is not prioritized. V7 selectors remain the implementation base. All older pools and original release gates retained.",
+  "next": "Integrate explicit readers into every registration/active-menu/callback/inspection-attempt-revocation/receipt/source/history/error/budget/fast-path lifecycle. Update scripted/test inputs explicitly, never repair model inputs. Early actual native largest-source/token-budget proof before extended qualification; preserve failed pools and do not select a passing random alias. Then fresh all-family oracle/SDK/HTTP/mutation/parser/archive/extracted/original-task proof and committed plan before fresh inference.",
+  "model_generations": 0,
+  "release_qualified": false
+}

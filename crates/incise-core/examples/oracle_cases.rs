@@ -361,6 +361,13 @@ fn run(content: &str, op: &str, a: &Args) -> (&'static str, String) {
             render_table_list(content, a.get("path").map(String::as_str).unwrap_or("")),
         ),
         "check_document" => ("ok", render_check_report(&check_document(content))),
+        "resolve_section_text" | "apply_op_text" => {
+            let source = match a.get("text").and_then(|text| json::parse(text)) {
+                Some(json::Value::Str(value)) => value,
+                _ => panic!("section text case is not a JSON string"),
+            };
+            run(&source, op.strip_suffix("_text").unwrap(), a)
+        }
         "check_document_text" => {
             let checked = match a.get("text").and_then(|text| json::parse(text)) {
                 Some(json::Value::Str(value)) => value,

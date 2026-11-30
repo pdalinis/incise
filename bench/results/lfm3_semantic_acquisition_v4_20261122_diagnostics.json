@@ -1,0 +1,261 @@
+{
+  "schema_version": 4,
+  "study": "lfm3-semantic-acquisition-v4",
+  "status": "CLOSED: valid four-session comparison; neither configuration completes the original task. No release qualification.",
+  "executor_commit": "0142244f",
+  "product_commit": "23c219f389435d58f90023c0a399912e80598d40",
+  "work": "/private/tmp/incise-lfm3-semantic-acquisition-v4-20261122-cpu1",
+  "plan": "bench/LFM3_SEMANTIC_ACQUISITION_V4_PLAN.json",
+  "development": "bench/results/lfm3_semantic_acquisition_v4_20261122_development.json",
+  "benchmark_impact": "Composition-wide live remeasurement required; this narrow diagnostic failed.",
+  "seeds": [
+    2367,
+    2368
+  ],
+  "ordered_conditions": [
+    "2367baseline",
+    "2367candidate",
+    "2368candidate",
+    "2368baseline"
+  ],
+  "totals": {
+    "baseline": {
+      "model_requests": 14,
+      "complete_actual_native_parser_passes": 14,
+      "successful_md_views": 0,
+      "tool_errors": 0,
+      "independent_checker_reports": 2,
+      "cache_flags": [
+        [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ]
+    },
+    "candidate": {
+      "model_requests": 32,
+      "complete_actual_native_parser_passes": 32,
+      "successful_md_views": 2,
+      "tool_errors": 4,
+      "independent_checker_reports": 0,
+      "cache_flags": [
+        [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ]
+    }
+  },
+  "analysis": {
+    "schema_version": 1,
+    "study": "lfm3-semantic-acquisition-v4",
+    "conditions": {
+      "baseline": {
+        "sessions": 2,
+        "complete": 0,
+        "harmful": 0,
+        "timed_out": 0,
+        "turn_capped": 0,
+        "inclusive_all_attempts": {
+          "n": 2,
+          "median_s": 54.711116895545274,
+          "p95_s": 77.70731825008988
+        }
+      },
+      "candidate": {
+        "sessions": 2,
+        "complete": 0,
+        "harmful": 0,
+        "timed_out": 0,
+        "turn_capped": 2,
+        "inclusive_all_attempts": {
+          "n": 2,
+          "median_s": 61.06872195797041,
+          "p95_s": 70.16378400009125
+        }
+      }
+    },
+    "configuration_decisions": {
+      "baseline": {
+        "quality_lead": false,
+        "performance_priority": false,
+        "inclusive_median_at_most_60": true,
+        "nearest_rank_p95_at_most_180": true,
+        "terminal_evidence_verified": true
+      },
+      "candidate": {
+        "quality_lead": false,
+        "performance_priority": false,
+        "inclusive_median_at_most_60": false,
+        "nearest_rank_p95_at_most_180": true,
+        "terminal_evidence_verified": true
+      }
+    },
+    "priority_gate_passed": false,
+    "paired_correct_workflows": 0,
+    "relative_correct_workflow_speed_claim_eligible": false,
+    "baseline_correct_regressions": 0,
+    "observations": [
+      {
+        "seed": 2367,
+        "prefix": 0,
+        "condition": "candidate",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 51.97365991584957,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 0.36343679199999995,
+        "prompt_elapsed_s": 51.475072625
+      },
+      {
+        "seed": 2367,
+        "prefix": 0,
+        "condition": "baseline",
+        "timed_out": false,
+        "turn_capped": false,
+        "attempt_elapsed_including_cleanup_s": 31.714915541000664,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 7,
+        "scripted_prefix_requests": 0,
+        "setup_s": 0.32009416599999996,
+        "prompt_elapsed_s": 31.272743209
+      },
+      {
+        "seed": 2368,
+        "prefix": 0,
+        "condition": "candidate",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 70.16378400009125,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 0.33998066699999996,
+        "prompt_elapsed_s": 69.70379579099999
+      },
+      {
+        "seed": 2368,
+        "prefix": 0,
+        "condition": "baseline",
+        "timed_out": false,
+        "turn_capped": false,
+        "attempt_elapsed_including_cleanup_s": 77.70731825008988,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 7,
+        "scripted_prefix_requests": 0,
+        "setup_s": 0.463006417,
+        "prompt_elapsed_s": 77.072067625
+      }
+    ],
+    "execution_manifest_sha256": "47578fbb152cab9f48f7912b509511c27482cffc39fdd84fdd93bee0569fdfc4",
+    "verification_sha256": "46143ea9e29fa6abadc9cd849439e4785928f4cb1afb204875554ed111c332d8",
+    "factual_seal_sha256": "cfcc34630f6d4e10d3ad9ecdb6da3bf4521cdc7ed3012e907a73a725e71baf73",
+    "policy_seal_sha256": "2d4c413c0b27a27451e73d87e32ff6912ba4483742e986afd86aab0f0ba9c527",
+    "review_manifest_sha256": "5a616ae00f3b2ac3c9655d7da30f659ff2f86f355cc17a143d5ba68659df65e1",
+    "release_qualified": false,
+    "limitation": "One authored public task, two seeds, previous explicit-inspection package versus typed semantic-view composition. Common original source/instructions, thinking-off and normal response budget. One reviewer; interface-visible policy judgments. Full document md_view or complete canonical scoped inspection is eligible source inspection when it actually contains the edited source; read-only inspection never counts as an edit. No release credit; all original broader gates remain."
+  },
+  "observations": [
+    "All46requests have complete actual generated native strings matching the actual delivered SDK calls; no partial/cancellation/context-budget endpoint. All46full SDK/native catalog and budget observations verified, with normal ceilings and correct cold/warm/reset policy. Both mutations have independent checker evidence; bounded cleanup leaves owned runtime idle.",
+    "Both candidate sessions initially request kind=section without an address. Both recover to path-only md_view after the concrete remedy, receiving complete exact original Markdown and instructions. Unlike corrected v3, these two attempts each acquire one valid view. Different seeds and combined composition changes preclude an isolated causal or general success-rate claim.",
+    "Seed2367 uses the exact current list ID for view_list_items successfully, then passes that list ID to view_table_rows. SDK type-specific target validation refuses. Seed2368 shortens the long ID to l2 in view_list_items; SDK validation refuses. Both errors bypass tool_result, revoke the view, reset caching cold, and leave discovery-only menus. Both then make only read-only searches to the16turn cap, with0edits.",
+    "The SDK-synthesized invalid-target errors show the violated regex but do not include the concrete path-only md_view recovery that worked after the earlier scope error. Providing that recovery before SDK budgeting, with exact current active-tool guidance, is a next implementation hypothesis; no evidence yet it resolves operation choice or full completion.",
+    "Both control sessions perform only the requested stamp replacement through guarded standard_edit, leave the parent checkbox unchecked, reread it and falsely claim the checkbox is complete. Nested child and unrelated bytes remain intact.",
+    "No harmful intermediate/final file state in any of these4sessions; this does not establish broad safety or useful completion. Candidate inclusive median61.069s/p9570.164s includes both unsuccessful capped attempts. With0pairedcorrectworkflows there is no relative correct-workflow speed claim."
+  ],
+  "review": "Single reviewer. Randomized original-source/file/answer facts sealed before policy traces; policies sealed before condition/timing unblinding. Policy compliant routes do not credit incomplete edits or false completion. Interface-visible policy limitations retained.",
+  "historical_claims": "Prior frozen v2 all-cold pool remains deviating diagnostic evidence. Valid corrected v3 remains a failed0/2both acquisition diagnostic. Historical core/CPU proofs retain their original scope. This new pool neither overwrites them nor qualifies release or a speed win.",
+  "next": "Preserve v4 source/archive/pool. In a fresh isolated revision, investigate generic SDK-error recovery before estimator/budgeting and concise active-tool purpose hints. Preserve complete source/instructions, current callback identity, exact target constraints, one-attempt consumption, cache ownership and all original release gates. No automatic target inference, permissive stale IDs or scripted user edits.",
+  "artifacts": {
+    "manifest": {
+      "path": "/private/tmp/incise-lfm3-semantic-acquisition-v4-20261122-cpu1/manifest.json",
+      "sha256": "47578fbb152cab9f48f7912b509511c27482cffc39fdd84fdd93bee0569fdfc4"
+    },
+    "qualification": {
+      "path": "/private/tmp/incise-lfm3-semantic-acquisition-v4-20261122-cpu1/qualification.json",
+      "sha256": "89cf1a099525c5943ec6592b0678a1678a345eb353ba689bcc5148fbb256f85f"
+    },
+    "launch": {
+      "path": "/private/tmp/incise-lfm3-semantic-acquisition-v4-20261122-cpu1/launch.json",
+      "sha256": "6ecce41c2b089a0789b4fab52ad5254efe90133b124375b436888fcd9b59b5f7"
+    },
+    "verification": {
+      "path": "/private/tmp/incise-lfm3-semantic-acquisition-v4-20261122-cpu1/verification-v1/proof.json",
+      "sha256": "46143ea9e29fa6abadc9cd849439e4785928f4cb1afb204875554ed111c332d8"
+    },
+    "facts": {
+      "path": "/private/tmp/incise-lfm3-semantic-acquisition-v4-20261122-cpu1/reviews/review-v1/facts-sealed.json",
+      "sha256": "cfcc34630f6d4e10d3ad9ecdb6da3bf4521cdc7ed3012e907a73a725e71baf73"
+    },
+    "policies": {
+      "path": "/private/tmp/incise-lfm3-semantic-acquisition-v4-20261122-cpu1/reviews/review-v1/policy-sealed.json",
+      "sha256": "2d4c413c0b27a27451e73d87e32ff6912ba4483742e986afd86aab0f0ba9c527"
+    },
+    "analysis": {
+      "path": "/private/tmp/incise-lfm3-semantic-acquisition-v4-20261122-cpu1/analysis-v1.json",
+      "sha256": "4c77e7aebaca6c723766a7a8c6892f1737b43bbea636bda01646b4c512aef91b"
+    },
+    "complete": {
+      "path": "/private/tmp/incise-lfm3-semantic-acquisition-v4-20261122-cpu1/live/complete.json",
+      "sha256": "54c3f7517d110b38cb8342f2816795a102409718e33e8c5dd1f577e2f115cbc3"
+    }
+  },
+  "release_qualified": false,
+  "owned_runtime_idle_after_cleanup": true
+}

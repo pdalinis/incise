@@ -1,0 +1,291 @@
+[
+  {
+    "name": "literal-arrow-full",
+    "source": "# Handbook\n\n## Links -> notes\n\nReference.\n\n### Child\n\nKeep child.\n\n## Other\n\nKeep other.\n",
+    "address": {
+      "heading": "Handbook > Links -> notes",
+      "ordinal": 0
+    },
+    "expected_index": 1,
+    "expected_after": "# Handbook\n\n## Links -> notes\n\nReference.\n\nAdded.\n\n### Child\n\nKeep child.\n\n## Other\n\nKeep other.\n"
+  },
+  {
+    "name": "literal-arrow-folded-leaf",
+    "source": "# Handbook\n\n## Links -> notes\n\nReference.\n\n### Child\n\nKeep child.\n\n## Other\n\nKeep other.\n",
+    "address": {
+      "heading": "LINKS -> NOTES"
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "literal-parent",
+    "source": "# Parent > title\n\n## Child\n\nBody.\n",
+    "address": {
+      "heading": "Parent > title > Child",
+      "ordinal": 0
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "ordinary-child-under-literal-parent",
+    "source": "# Parent > title\n\n## Child\n\nBody.\n",
+    "address": {
+      "heading": "Child"
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "literal-compact-only",
+    "source": "# A>B\n\nLiteral.\n",
+    "address": {
+      "heading": "A>B",
+      "ordinal": 0
+    },
+    "expected_index": 0
+  },
+  {
+    "name": "legacy-compact-only",
+    "source": "# A\n\n## B\n\nNested.\n",
+    "address": {
+      "heading": "A>B",
+      "ordinal": 0
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "legacy-folded-only",
+    "source": "# A\n\n## B\n\nNested.\n",
+    "address": {
+      "heading": "a>b"
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "literal-compact-collision-before",
+    "source": "# A>B\n\nLiteral.\n\n# A\n\n## B\n\nNested.\n",
+    "address": {
+      "heading": "A>B",
+      "ordinal": 0
+    },
+    "expected_error": "ambiguous: \"A>B\" has literal heading and legacy path interpretations naming different sections.\n  An ordinal cannot choose between different paths; no section was selected.\n  Candidates: \"A>B\"; \"A > B\""
+  },
+  {
+    "name": "canonical-nested-still-selects-before",
+    "source": "# A>B\n\nLiteral.\n\n# A\n\n## B\n\nNested.\n",
+    "address": {
+      "heading": "A > B",
+      "ordinal": 0
+    },
+    "expected_index": 2
+  },
+  {
+    "name": "literal-compact-collision-after",
+    "source": "# A\n\n## B\n\nNested.\n\n# A>B\n\nLiteral.\n",
+    "address": {
+      "heading": "A>B",
+      "ordinal": 0
+    },
+    "expected_error": "ambiguous: \"A>B\" has literal heading and legacy path interpretations naming different sections.\n  An ordinal cannot choose between different paths; no section was selected.\n  Candidates: \"A > B\"; \"A>B\""
+  },
+  {
+    "name": "canonical-nested-still-selects-after",
+    "source": "# A\n\n## B\n\nNested.\n\n# A>B\n\nLiteral.\n",
+    "address": {
+      "heading": "A > B",
+      "ordinal": 0
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "literal-full-cannot-shadow-legacy-suffix",
+    "source": "# A>B\n\nLiteral.\n\n# Other\n\n## A\n\n### B\n\nNested.\n",
+    "address": {
+      "heading": "A>B",
+      "ordinal": 0
+    },
+    "expected_error": "ambiguous: \"A>B\" has literal heading and legacy path interpretations naming different sections.\n  An ordinal cannot choose between different paths; no section was selected.\n  Candidates: \"A>B\"; \"Other > A > B\""
+  },
+  {
+    "name": "literal-exact-cannot-shadow-legacy-folded",
+    "source": "# alpha>beta\n\nLiteral.\n\n# ALPHA\n\n## BETA\n\nNested.\n",
+    "address": {
+      "heading": "alpha>beta",
+      "ordinal": 0
+    },
+    "expected_error": "ambiguous: \"alpha>beta\" has literal heading and legacy path interpretations naming different sections.\n  An ordinal cannot choose between different paths; no section was selected.\n  Candidates: \"alpha>beta\"; \"ALPHA > BETA\""
+  },
+  {
+    "name": "identical-printed-path-literal-ordinal",
+    "source": "# A > B\n\nLiteral.\n\n# A\n\n## B\n\nNested.\n",
+    "address": {
+      "heading": "A > B",
+      "ordinal": 0
+    },
+    "expected_index": 0
+  },
+  {
+    "name": "identical-printed-path-nested-ordinal",
+    "source": "# A > B\n\nLiteral.\n\n# A\n\n## B\n\nNested.\n",
+    "address": {
+      "heading": "A > B",
+      "ordinal": 1
+    },
+    "expected_index": 2
+  },
+  {
+    "name": "identical-printed-path-needs-ordinal",
+    "source": "# A > B\n\nLiteral.\n\n# A\n\n## B\n\nNested.\n",
+    "address": {
+      "heading": "A > B"
+    },
+    "expected_error_contains": "Pass an ordinal."
+  },
+  {
+    "name": "duplicate-literal-first",
+    "source": "# A>B\n\nFirst.\n\n# A>B\n\nSecond.\n",
+    "address": {
+      "heading": "A>B",
+      "ordinal": 0
+    },
+    "expected_index": 0
+  },
+  {
+    "name": "duplicate-literal-second",
+    "source": "# A>B\n\nFirst.\n\n# A>B\n\nSecond.\n",
+    "address": {
+      "heading": "A>B",
+      "ordinal": 1
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "duplicate-literal-needs-ordinal",
+    "source": "# A>B\n\nFirst.\n\n# A>B\n\nSecond.\n",
+    "address": {
+      "heading": "A>B"
+    },
+    "expected_error_contains": "Pass an ordinal."
+  },
+  {
+    "name": "unique-literal-must-not-drop-contradicting-ordinal",
+    "source": "# Handbook\n\n## Links -> notes\n\nReference.\n\n### Child\n\nKeep child.\n\n## Other\n\nKeep other.\n",
+    "address": {
+      "heading": "Handbook > Links -> notes",
+      "ordinal": 1
+    },
+    "expected_error_contains": "Only one section matches"
+  },
+  {
+    "name": "ordinal-must-not-choose-between-different-printed-paths",
+    "source": "# A>B\n\nFirst.\n\n# A>B\n\nSecond.\n\n# A\n\n## B\n\nNested.\n",
+    "address": {
+      "heading": "A>B",
+      "ordinal": 1
+    },
+    "expected_error": "ambiguous: \"A>B\" has literal heading and legacy path interpretations naming different sections.\n  An ordinal cannot choose between different paths; no section was selected.\n  Candidates: \"A>B\"; \"A>B\"; \"A > B\""
+  },
+  {
+    "name": "literal-unicode-folded",
+    "source": "# Håndbok\n\n## VÄRDE -> Notes\n\nBody.\n",
+    "address": {
+      "heading": "värde -> notes"
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "separator-only-stays-ambiguous",
+    "source": "# >\n\nLiteral.\n\n# Other\n\nOther.\n",
+    "address": {
+      "heading": ">"
+    },
+    "expected_error_contains": "ambiguous:"
+  },
+  {
+    "name": "literal-full-folded-before-literal-suffix-exact",
+    "source": "# x>y\n\nRoot.\n\n# Other\n\n## X>Y\n\nChild.\n",
+    "address": {
+      "heading": "X>Y"
+    },
+    "expected_index": 0
+  },
+  {
+    "name": "literal-suffix-exact-before-literal-suffix-folded",
+    "source": "# First\n\n## X>Y\n\nFirst body.\n\n# Second\n\n## x>y\n\nSecond body.\n",
+    "address": {
+      "heading": "X>Y"
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "separator-only-ordinal-before-other",
+    "source": "# >\n\nLiteral.\n\n# Other\n\nUnrelated.\n",
+    "address": {
+      "heading": ">",
+      "ordinal": 0
+    },
+    "expected_error": "ambiguous: \">\" has literal heading and legacy path interpretations naming different sections.\n  An ordinal cannot choose between different paths; no section was selected.\n  Candidates: \">\"; \"Other\""
+  },
+  {
+    "name": "separator-only-ordinal-after-other",
+    "source": "# Other\n\nUnrelated.\n\n# >\n\nLiteral.\n",
+    "address": {
+      "heading": ">",
+      "ordinal": 0
+    },
+    "expected_error": "ambiguous: \">\" has literal heading and legacy path interpretations naming different sections.\n  An ordinal cannot choose between different paths; no section was selected.\n  Candidates: \"Other\"; \">\""
+  },
+  {
+    "name": "identical-separator-heading-ordinal-0",
+    "source": "# >\n\nFirst.\n\n# >\n\nSecond.\n",
+    "address": {
+      "heading": ">",
+      "ordinal": 0
+    },
+    "expected_index": 0
+  },
+  {
+    "name": "identical-separator-heading-ordinal-1",
+    "source": "# >\n\nFirst.\n\n# >\n\nSecond.\n",
+    "address": {
+      "heading": ">",
+      "ordinal": 1
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "separator-only-must-not-select-unrelated-parent",
+    "source": "# Other\n\nUnrelated.\n\n# >\n\n## Child\n\nKeep.\n",
+    "address": {
+      "heading": ">",
+      "ordinal": 0
+    },
+    "expected_error_contains": "literal heading and legacy path interpretations"
+  },
+  {
+    "name": "literal-ancestor-outside-exact-address",
+    "source": "# A\n\n## B\n\nFirst.\n\n# P>Q\n\n## A\n\n### B\n\nSecond.\n",
+    "address": {
+      "heading": "A > B",
+      "ordinal": 0
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "literal-ancestor-outside-folded-address",
+    "source": "# A\n\n## B\n\nFirst.\n\n# P>Q\n\n## A\n\n### B\n\nSecond.\n",
+    "address": {
+      "heading": "a > b",
+      "ordinal": 0
+    },
+    "expected_index": 1
+  },
+  {
+    "name": "literal-ancestor-outside-compact-address",
+    "source": "# A\n\n## B\n\nFirst.\n\n# P>Q\n\n## A\n\n### B\n\nSecond.\n",
+    "address": {
+      "heading": "A>B",
+      "ordinal": 0
+    },
+    "expected_index": 1
+  }
+]

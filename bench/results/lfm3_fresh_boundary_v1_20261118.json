@@ -1,0 +1,677 @@
+{
+  "scope": "CPU-only complete-query and stale-source audit; no model inference.",
+  "created_at": "2026-11-18T14:55:09.290Z",
+  "records": [
+    {
+      "id": "or",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high OR priority low?",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "unparsed-owner",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high and owned by Nia?",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "contradictory",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high AND priority low?",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "repeated-identical",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high AND priority high?",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "extra-sentence",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high? Return only the first match.",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "comparison",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high and version later than 7.0.0?",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "unknown-column",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high AND department sales?",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "sorting",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high sorted by version?",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "limit",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high LIMIT 1?",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "prefix-not",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are not priority high?",
+      "previous_query": null,
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "duplicate-second-value",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high and priority low and owner Nia?",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "whole-table-extra",
+      "kind": "unsupported-query",
+      "instruction": "List every component in the Components table with its status and owner, excluding retired rows.",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Components",
+          "ordinal": 0
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "whole-table-adjective",
+      "kind": "unsupported-query",
+      "instruction": "List every active component in the Components table with its status and owner.",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Components",
+          "ordinal": 0
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "unknown-projection",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high? Give their names and secret codes.",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "trailing-and",
+      "kind": "unsupported-query",
+      "instruction": "Which packages in the Packages table are priority high AND?",
+      "previous_query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "unsupported-paraphrase",
+      "kind": "unsupported-query",
+      "instruction": "Show only critical packages and explain their ownership.",
+      "previous_query": null,
+      "candidate_query": null,
+      "pass": true
+    },
+    {
+      "id": "ambiguous-leaf-heading",
+      "kind": "unsupported-query",
+      "pass": true
+    },
+    {
+      "id": "ambiguous-column",
+      "kind": "unsupported-query",
+      "pass": true
+    },
+    {
+      "id": "fresh-read-components",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Atlas service registry > Components",
+          "ordinal": 0
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Atlas service registry > Components",
+          "ordinal": 0
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-high-priority",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-compound",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "low",
+          "Version": "7.2.0"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "low",
+          "Version": "7.2.0"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-no-match",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "critical"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "critical"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-escaped-pipe",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Atlas service registry > Hazardous cells",
+          "ordinal": 0
+        },
+        "filter": {
+          "Case": "escaped channel"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Atlas service registry > Hazardous cells",
+          "ordinal": 0
+        },
+        "filter": {
+          "Case": "escaped channel"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-quoted-or",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high OR low"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high OR low"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-quoted-and",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Owner": "Ava AND Noor"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Owner": "Ava AND Noor"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-owner-version",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Owner": "Nia",
+          "Version": "7.2.0"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Atlas service registry > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Owner": "Nia",
+          "Version": "7.2.0"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-host-region",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Cedar operations handbook > Hosts",
+          "ordinal": 0
+        },
+        "filter": {
+          "Region": "eu-north-1"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Cedar operations handbook > Hosts",
+          "ordinal": 0
+        },
+        "filter": {
+          "Region": "eu-north-1"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-hosts",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Cedar operations handbook > Hosts",
+          "ordinal": 0
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Cedar operations handbook > Hosts",
+          "ordinal": 0
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-release-owner",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Fern release handbook > Releases",
+          "ordinal": 0
+        },
+        "filter": {
+          "Owner": "Leena"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Fern release handbook > Releases",
+          "ordinal": 0
+        },
+        "filter": {
+          "Owner": "Leena"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "fresh-read-release-compound",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Fern release handbook > Releases",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "medium",
+          "Version": "5.0.0"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Fern release handbook > Releases",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "medium",
+          "Version": "5.0.0"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "get-whole-table",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Ragged table > Components",
+          "ordinal": 0
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Ragged table > Components",
+          "ordinal": 0
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "get-filter-one-column",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Sortable table > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Sortable table > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "high"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "get-filter-two-columns",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Sortable table > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "low",
+          "Version": "2.0.0"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Sortable table > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "low",
+          "Version": "2.0.0"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "get-filter-no-match",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Sortable table > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "urgent"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Sortable table > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "urgent"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "get-ordinal-table",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Multiple tables per section > Environments",
+          "ordinal": 1
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Multiple tables per section > Environments",
+          "ordinal": 1
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "get-escaped-cell",
+      "kind": "supported-query",
+      "query": {
+        "table": {
+          "heading": "Table cell edge cases > Hazardous cells",
+          "ordinal": 0
+        },
+        "filter": {
+          "Case": "escaped pipe"
+        }
+      },
+      "expected": {
+        "table": {
+          "heading": "Table cell edge cases > Hazardous cells",
+          "ordinal": 0
+        },
+        "filter": {
+          "Case": "escaped pipe"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "stale-read-before-execution",
+      "kind": "guard",
+      "error": "Error: Source changed after query resolution.",
+      "pass": true
+    },
+    {
+      "id": "stale-edit-before-execution",
+      "kind": "guard",
+      "error": "Error: /private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fresh-boundary-Qvv56C/stale-edit-before-execution-GYU8UU/bench/synthetic/lfm3-fresh-v1/atlas-registry.md has changed since it was read. Expected a hash starting 713edda38e7d53e30dc4544e7d23bf167b3ff6b58575c3a396592de4e91cce17, found cb91d8cde20a03ef57e3f286954515de4a48097c7d7af052568d1e9d0d182ce8. Read it again before editing.",
+      "pass": true
+    },
+    {
+      "id": "stale-read-during-query",
+      "kind": "guard",
+      "error": "Error: Read-only query changed the source.",
+      "pass": true
+    },
+    {
+      "id": "concurrent-and-repeated-report",
+      "kind": "guard",
+      "statuses": [
+        "fulfilled",
+        "rejected"
+      ],
+      "pass": true
+    }
+  ],
+  "failures": [],
+  "previous_unsupported_routes": 14
+}

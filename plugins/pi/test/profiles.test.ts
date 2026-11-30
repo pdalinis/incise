@@ -7,6 +7,7 @@ test("profile names preserve the measured alias and reject typos", () => {
 	assert.equal(requestedProfile(undefined), "standard");
 	assert.equal(requestedProfile("measured"), "standard");
 	assert.equal(requestedProfile("safe-routed"), "safe-routed");
+	assert.throws(() => requestedProfile("lfm3-routed"), /Unknown INCISE_PROFILE/);
 	assert.throws(() => requestedProfile("gemma"), /Unknown INCISE_PROFILE/);
 });
 
@@ -31,4 +32,26 @@ test("auto enables only capabilities backed by a passing model-family evaluation
 	assert.match(minicpm.reason, /measured MiniCPM/);
 	assert.equal(selectProfile("auto", { id: "some-future-model" }).effective, "standard");
 	assert.equal(selectProfile("safe-routed", { id: "some-future-model" }).effective, "safe-routed");
+	assert.equal(selectProfile("auto", { id: "LiquidAI/LFM3-1.7B" }).effective, "standard");
+});
+
+test("Inkling auto selects guarded routing only for the qualified 2 Mini line", () => {
+	for (const identity of [
+		{ id: "inkling-2-mini-q3" },
+		{ name: "Inkling 2 Mini" },
+		{ id: "inkling/Inkling-2-Mini-UD-Q3_K_XL.gguf" },
+		{ id: "INKLING_2_MINI_Q3" },
+	]) {
+		assert.equal(modelFamily(identity), "inkling");
+		const decision = selectProfile("auto", identity);
+		assert.equal(decision.effective, "safe-routed");
+		assert.match(decision.reason, /measured Inkling 2 Mini/);
+	}
+	for (const id of ["inkling-1-mini", "inkling-2", "inkling-2-minimax", "inkling-3-mini"]) {
+		assert.equal(modelFamily({ id }), "unknown");
+	}
+	assert.equal(modelFamily({ id: "local" }, "inkling"), "inkling");
+	assert.equal(selectProfile("auto", { id: "local" }, "inkling").effective, "safe-routed");
+	assert.equal(selectProfile("safe-routed", { id: "inkling-2-mini-q3" }).effective, "safe-routed");
+	assert.equal(selectProfile("standard", { id: "inkling-2-mini-q3" }).effective, "standard");
 });

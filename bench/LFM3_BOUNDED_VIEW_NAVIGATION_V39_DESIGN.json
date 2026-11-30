@@ -1,0 +1,36 @@
+{
+  "schema_version": 39,
+  "study": "lfm3-bounded-view-navigation-v39",
+  "created_at": "2026-11-24T04:06:10.740613+00:00",
+  "status": "Implementation/CPU design only. No new model calls or live protocol scheduled.",
+  "benchmark_impact": "Composition-wide live remeasurement required: separate single semantic acquisition reader from full mandatory root-index delivery, with explicit bounded-index result/admission behavior and guidance.",
+  "motivation": "V36smallpubliccandidate6/6strict but77.623seditmedian fails60s. V37stablecatalog CPU qualifies in small cases. V38original40CPU has exact scripted file states but19/20nativebudgetfailuresbotharms and no modelcollection; full rootINDEXresult37274chars plus system13207chars leaves too little native input space. Prioroldfixed35catalog remains negative; this design presumes no autonomous benefit.",
+  "source_base": "codex/lfm3-stable-catalog-original-v38 at its committed CPU-not-admitted closure",
+  "configuration": {
+    "api": "boundedIndexViewReader?: boolean",
+    "environment": "INCISE_LFM3_BOUNDED_INDEX_VIEW_READER=1",
+    "requirements": "Explicit required-read query-clarity and indexLookup=true, completeViewReader unset/false. It supplies only md_view as semantic acquisition, retaining raw md_read/search and every existing capability-permitted action family. Existing stableActionCatalog may also be explicitly selected only without queryFamily narrowing. Reject malformed/incompatible policies; no automatic profile selection/fallback. Unset/false preserve all existing behavior, schemas and guidance."
+  },
+  "bounded_navigation": {
+    "tool": "Existing md_index_lookup native arguments remain path/query/offset/limit; model chooses actual literal terms, no task classifier or selected page is injected.",
+    "small_index": "When the actual required index is at most4096UTF8bytes, expose its exact complete source body plus honest literal-match metadata, even for a zero-match query. complete_source_visible is true only when the entire actual body is delivered. No source shortening/reconstruction, guessed route, forced target or answer.",
+    "large_index": "Above4096bytes, preserve actual bounded literal matching lines and pagination. A delivered empty page, including out-of-range offset, does not satisfy mandatory navigation. Return truthful pending/read-only state and generic literal-page-query guidance; do not falsely announce completion or advance the date prerequisite.",
+    "guard": "Empty-result proposals may be staged/sealed without a read witness, leaving the required path pending; re-reading empty revokes its earlier navigation witness only after exact result staging. All accepted source/instruction/hash/native-history/call/receipt checks remain. An empty large-index page cannot admit document tools; no index read selects an edit target.",
+    "full_requirements": "This is explicitly a bounded navigation policy, not a claim that a matching line equals a complete large-index read. Actual full-source instructions must still be fulfilled or safely refused under the same full response/native allowance. No universal complete-INDEX rule is invented where original route-content policy suffices.",
+    "instructions": "Always preserve complete applicable instruction files and exact source/provenance commitments; never remove root/domain instructions to gain capacity."
+  },
+  "reader": "Only md_view semantic acquisition for full document source/current canonical IDs. It is never a writer. Raw paging and all operation/query/create families remain under unchanged private source/target/date/request/one-attempt/checker guards. The existing completeViewReader full-index policy retains its exact contract under its old flag.",
+  "CPU_requirements": [
+    "Default/explicitfalse byte parity for existing result/guidance/schema surfaces and unchanged callbacks, along with existing Pi/repository checks.",
+    "Boundary4096/4097bytes includingUnicode/BOM/lineendings; actual complete small body/hash/instructions, honest lookup metadata, no hidden truncation. Large zero and out-of-range pending; positive actualline admission; missing/altered source/instructions/receipt/call/history/schema refusal; stale/replayed callback and post-empty authorization refusal.",
+    "Source/extracted-archive actual confined SDK through all operation families, full native headers and independent ordinary8192/native4096reserve/source/oracle/checker proofs. No generated model calls.",
+    "Fresh original20-intent/15file CPU expressibility in both prospective arms before any new model protocol. A separately named CPU path may remove an immediate redundant raw read before a complete view of the same source only after confirming all required navigation/instruction/intent content remains delivered. CPU fixture optimization never rewrites model calls or enters live mode.",
+    "If original CPU still fails full budgets, preserve the result and do not collect models with lowered allowances, larger unplanned context, excluded tasks, stripped instructions/history, changed requests or thresholds."
+  ],
+  "next": "After deterministic/archive/original-population context qualification, commit a new exact autonomous protocol and all measured first-request/runtime/dependency/reviewer/capture controls before inference. V38closed pool and reserved seeds are not silently resumed or reconfigured.",
+  "release": "All original20 stage1/gated secondseed, quality/safety/inclusive editmedian60s/p95180s/fullbudget/accuratestop/fastpath/publicfamiliesMODEL/HermesHOSTnonadapter/independentreview/platformCI/scopedrelease obligations remain.",
+  "model_generations": 0,
+  "historical_pools_overwritten": false,
+  "release_qualified": false,
+  "product_promoted": false
+}

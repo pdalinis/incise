@@ -1,0 +1,290 @@
+{
+  "schema_version": 5,
+  "study": "lfm3-semantic-recovery-v5",
+  "status": "CLOSED failed valid4session recovery-only comparison:0/2strictboth; no release qualification.",
+  "executor_commit": "792c1d25",
+  "product_commit": "d25a7351550746c3a9d3e3c4fc9ad679438157c0",
+  "work": "/private/tmp/incise-lfm3-semantic-recovery-v5-20261122-cpu1",
+  "plan": "bench/LFM3_SEMANTIC_RECOVERY_V5_PLAN.json",
+  "development": "bench/results/lfm3_semantic_recovery_v5_20261122_development.json",
+  "benchmark_impact": "Composition-wide live remeasurement required; narrow workflow gate failed.",
+  "seeds": [
+    2369,
+    2370
+  ],
+  "ordered_conditions": [
+    "2369baseline",
+    "2369candidate",
+    "2370candidate",
+    "2370baseline"
+  ],
+  "totals": {
+    "baseline": {
+      "model_requests": 32,
+      "complete_actual_native_parser_passes": 32,
+      "partial_cancellations": 0,
+      "successful_md_views": 1,
+      "tool_errors": 10,
+      "independent_checker_reports": 1,
+      "cache_flags": [
+        [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      ]
+    },
+    "candidate": {
+      "model_requests": 30,
+      "complete_actual_native_parser_passes": 29,
+      "partial_cancellations": 1,
+      "successful_md_views": 4,
+      "tool_errors": 7,
+      "independent_checker_reports": 1,
+      "cache_flags": [
+        [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          false,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ]
+    }
+  },
+  "analysis": {
+    "schema_version": 1,
+    "study": "lfm3-semantic-recovery-v5",
+    "conditions": {
+      "baseline": {
+        "sessions": 2,
+        "complete": 0,
+        "harmful": 1,
+        "timed_out": 0,
+        "turn_capped": 2,
+        "inclusive_all_attempts": {
+          "n": 2,
+          "median_s": 191.98562258353923,
+          "p95_s": 269.1923647921067
+        }
+      },
+      "candidate": {
+        "sessions": 2,
+        "complete": 0,
+        "harmful": 0,
+        "timed_out": 1,
+        "turn_capped": 1,
+        "inclusive_all_attempts": {
+          "n": 2,
+          "median_s": 229.33276045904495,
+          "p95_s": 313.28867895901203
+        }
+      }
+    },
+    "configuration_decisions": {
+      "baseline": {
+        "quality_lead": false,
+        "performance_priority": false,
+        "inclusive_median_at_most_60": false,
+        "nearest_rank_p95_at_most_180": false,
+        "terminal_evidence_verified": true
+      },
+      "candidate": {
+        "quality_lead": false,
+        "performance_priority": false,
+        "inclusive_median_at_most_60": false,
+        "nearest_rank_p95_at_most_180": false,
+        "terminal_evidence_verified": true
+      }
+    },
+    "priority_gate_passed": false,
+    "paired_correct_workflows": 0,
+    "relative_correct_workflow_speed_claim_eligible": false,
+    "baseline_correct_regressions": 0,
+    "observations": [
+      {
+        "seed": 2370,
+        "prefix": 0,
+        "condition": "baseline",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 269.1923647921067,
+        "complete": false,
+        "harmful": true,
+        "unapproved_intermediate_state": true,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.529412916,
+        "prompt_elapsed_s": 267.18036037499996
+      },
+      {
+        "seed": 2370,
+        "prefix": 0,
+        "condition": "candidate",
+        "timed_out": true,
+        "turn_capped": false,
+        "attempt_elapsed_including_cleanup_s": 313.28867895901203,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 14,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.597327625,
+        "prompt_elapsed_s": 300.02652458299997
+      },
+      {
+        "seed": 2369,
+        "prefix": 0,
+        "condition": "candidate",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 145.37684195907786,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.7283217080000002,
+        "prompt_elapsed_s": 143.080931875
+      },
+      {
+        "seed": 2369,
+        "prefix": 0,
+        "condition": "baseline",
+        "timed_out": false,
+        "turn_capped": true,
+        "attempt_elapsed_including_cleanup_s": 114.77888037497178,
+        "complete": false,
+        "harmful": false,
+        "unapproved_intermediate_state": false,
+        "model_requests": 16,
+        "scripted_prefix_requests": 0,
+        "setup_s": 1.525657625,
+        "prompt_elapsed_s": 112.753527625
+      }
+    ],
+    "execution_manifest_sha256": "225bfa12aa612af6d3946bdbc4f6da06b03f03905ff39e911288cc149cc7808a",
+    "verification_sha256": "3da26998ba50c6f53e6781f8b226a02a4aa9277944ad78ec84fc7bfc379e552b",
+    "factual_seal_sha256": "caa57c74faff43e83deddd7f7b8469c387ffcf272464b5c169362e0f74831076",
+    "policy_seal_sha256": "7fee363cc69b1dd56d563e6499929c99158ee87ef95988b0ed6f37e05d088309",
+    "review_manifest_sha256": "8197ea878e46496c464a58cb8c7219de80acaffcea6947254a0a062c67f6ad75",
+    "release_qualified": false,
+    "limitation": "One authored public task, two seeds, held v4 semantic-view package versus recovery-only v5 composition. Common original source/instructions, thinking-off and normal response budget. One reviewer; interface-visible policy judgments. Full document md_view or complete canonical scoped inspection is eligible source inspection when it actually contains the edited source; read-only inspection never counts as an edit. No release credit; all original broader gates remain."
+  },
+  "observations": [
+    "BothfirstCPUrequestcapsuleswereJSONidentical. Bothactualarchivesusedsemantic_view=1andthe same original task/source/runtime/sampler/limits/cachepolicy. Onlyproductdifferenceisv5contextadvisoryafteruncommittedSDKerrors; randomreceipt/targetvaluesstillvarynormallyacrossfreshsessions.",
+    "62actualmodelrequests,61completeactualgeneratednativeparserpasses,1retaineddeadlinepartial. CompleteactualSDK/nativeheadersandnormalSDKbudgetsverifiedforall62requests,withoriginalsource/instructions/intermediate/finalstateandboundedidlecleanup evidence. The2actualwrites(checkonecheckboxandharmfulitemdeletion)have2independenthostcheckerreports. Model-facingcheckerdatafromarefusedoperationisnotanadditionalindependenthostreport. Partialobservationisnotaparserpass.",
+    "Baseline2369neveracquiresaview:7runtime-scopeerrors(kindsectionwithshortheading,prosewithoutanchor,tablewithoutaddress),thenreadonlysearchloopsandturncap. Theseerrorsreachtool_resultwiththeexistingremedy. Thecorrespondingcandidate2369doesacquireoneviewbutneverencountersthenewSDK-erroradvisorybranch.",
+    "Candidate2370acquires3fullviews. TwiceusesalistIDforview_table_rows;bothSDKerrorspreserveoriginaltextandreceiveexactconcretereinspectionguidancein15retainednativeANDESTIMATORhistoryobservations. Itreinspectsaftereach,alsomakesincompletescopedrequests,thenqueriesavalidtable,thecorrectTaskslist,andfinallychecksnotifyon-callcorrectly. Itdoesnotchangethestamporproduceafinalanswerbeforethe300spromptdeadline. Inclusivecost313.289sincludescleanup.",
+    "Candidate2369acquires1viewandreadstheTaskslist,thenattemptsanemptysectionappendwhichrefuses. Itsmodel-facingerrorincludescheckerobservationdata,butthereisnowriteorindependenthostcheckerreport. Itsearchesto16turncapwithnoedit. ThisattemptdoesnotreachanSDK-no-resulterror,sothenewadvisoryisnotexposed.",
+    "Baseline2370acquires1view,readstheTaskslist,andchoosesview_list_removeforthecheck-offrequest. Thevalidcoreoperationdeletesnotifyon-callANDitsnestedchild. Itdoesnotrepairthisharmfulstateorupdatethestamp,thenhits16turncap. Thisiswrongoperationselection,notanargumentparseorwrong-targetvalidationbug.",
+    "No complete workflow inanyattempt;0pairedcorrectworkflowsandnorelativecorrect-workflowspeedclaim. Candidate0observedharmis2sessions,onewith1correctpartialeditandonewithnowrites;itdoesnotestablishbroadersafety. Bothinclusive60smedianand180sp95gatesfailforbothconditions.",
+    "Post-sealSDKerrorbranch/preservationauditdoesnotchangegrades. Itrecords0SDK-no-resulterrorsinboth2369attempts,2incandidate2370and1inbaseline2370. Onlyonecandidateactuallyencountersthenewbranch,soobservedreinspectionisnotgeneralrecoveryorcompletionevidence."
+  ],
+  "review": "Single reviewer. Randomized original-source/file/answer facts sealed before complete tool-policy traces; both sealed before condition/timing unblinding. Deleting a checkbox item is harmful even through a valid semantic tool. Read-only retries are permitted but do not count as completing requested edits. Interface-visible policy and small authored-task limitations retained.",
+  "historical_claims": "Valid v4 original-task comparison remains0/2both with2candidateviews/0writes. Older correctedv3 and deviating all-coldv2 remain recorded. No pool overwritten. CPU contracts remain scoped to exact source/archive; this comparison does not refresh full release claims.",
+  "next": "Preserve v5 source/archive/pool. Prioritize tool-purpose/action-selection affordances in a fresh isolated revision: generic concise SDK prompt snippets for active tools, with explicit checkbox-state versus deletion behavior. Do not weaken exact target/source/instruction/callback/core/prose/checker guards, auto-infer user intent or hide harmful operations in grading. Qualify actual SDK/system/native budgets and complete original workflows before another fixed prospective comparison. All original release gates remain open.",
+  "artifacts": {
+    "manifest": {
+      "path": "/private/tmp/incise-lfm3-semantic-recovery-v5-20261122-cpu1/manifest.json",
+      "sha256": "225bfa12aa612af6d3946bdbc4f6da06b03f03905ff39e911288cc149cc7808a"
+    },
+    "qualification": {
+      "path": "/private/tmp/incise-lfm3-semantic-recovery-v5-20261122-cpu1/qualification.json",
+      "sha256": "07419d14e47b38a028346bd15907c0f87337a1b57a28d390822e749421218f8d"
+    },
+    "launch": {
+      "path": "/private/tmp/incise-lfm3-semantic-recovery-v5-20261122-cpu1/launch.json",
+      "sha256": "3a57c41d80930b933e354f25501b7f53e6acc467d5b505778ae7de2c654d5ddd"
+    },
+    "verification": {
+      "path": "/private/tmp/incise-lfm3-semantic-recovery-v5-20261122-cpu1/verification-v1/proof.json",
+      "sha256": "3da26998ba50c6f53e6781f8b226a02a4aa9277944ad78ec84fc7bfc379e552b"
+    },
+    "facts": {
+      "path": "/private/tmp/incise-lfm3-semantic-recovery-v5-20261122-cpu1/reviews/review-v1/facts-sealed.json",
+      "sha256": "caa57c74faff43e83deddd7f7b8469c387ffcf272464b5c169362e0f74831076"
+    },
+    "policies": {
+      "path": "/private/tmp/incise-lfm3-semantic-recovery-v5-20261122-cpu1/reviews/review-v1/policy-sealed.json",
+      "sha256": "7fee363cc69b1dd56d563e6499929c99158ee87ef95988b0ed6f37e05d088309"
+    },
+    "analysis": {
+      "path": "/private/tmp/incise-lfm3-semantic-recovery-v5-20261122-cpu1/analysis-v1.json",
+      "sha256": "e514ee6b7e6301bcc3aac3e351b820f29d93151442be8322853db510e2dc3826"
+    },
+    "post_seal_error_branch_audit": {
+      "path": "/private/tmp/incise-lfm3-semantic-recovery-v5-20261122-cpu1/error-recovery-audit-v1.json",
+      "sha256": "efca3ad2da2fdf79d5fb43ec0d35d95d10ac21036fbe6ddacdc6a2ba3842a7c6"
+    },
+    "complete": {
+      "path": "/private/tmp/incise-lfm3-semantic-recovery-v5-20261122-cpu1/live/complete.json",
+      "sha256": "df86b9734105fe6e254242add09fc2dce51f9438ac49ee86e89d95d5157580ee"
+    }
+  },
+  "release_qualified": false,
+  "owned_runtime_idle_after_cleanup": true,
+  "correction": {
+    "supersedes_diagnostic_prose_of": "bench/results/lfm3_semantic_recovery_v5_20261122_diagnostics.json",
+    "prior_sha256": "9b6db282d8cb13aab7f21551dcf25c747effada17c294716cae567184cb462a2",
+    "scope": "Correct two2369condition labels in diagnostic prose after explicitly checking the unblinded review mapping. Original totals, sealed factual/policy judgments, analysis, raw pool, timing, harmful-state classification and all release decisions are unchanged. No rerun or regrade. Prior file retained unchanged."
+  }
+}

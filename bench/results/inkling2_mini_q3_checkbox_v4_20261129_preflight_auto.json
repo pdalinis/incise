@@ -1,0 +1,2337 @@
+{
+  "base_harness_sha256": "8c087944889d2641c5b0d51ac29fbbdbc31e9e6b01b1716f4b3965d0935b2113",
+  "complete_allowlist": [
+    "table_edit",
+    "list_edit",
+    "section_edit",
+    "frontmatter_edit",
+    "table_get",
+    "md_tables",
+    "md_lists",
+    "md_outline",
+    "section_rename_target",
+    "section_replace_target",
+    "section_insert_target",
+    "section_append_target",
+    "section_set_level_target",
+    "frontmatter_clear",
+    "frontmatter_set_string",
+    "frontmatter_set_integer",
+    "frontmatter_set_boolean",
+    "frontmatter_create_target",
+    "frontmatter_delete_target",
+    "frontmatter_release_target",
+    "list_remove_target",
+    "list_append_target",
+    "list_set_checked_target",
+    "table_query",
+    "section_delete_target",
+    "table_add_row_target",
+    "table_delete_row_target",
+    "table_update_cell_target"
+  ],
+  "control_payload_equal": true,
+  "kind": "scripted actual-Pi SDK; no model inference",
+  "preflight_sha256": "d0f751d9548a103def2c773047aa275da1ae20a6cc4f3ba3614f160c7a4bf5fd",
+  "provider_payloads": [
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_routing_v1_20261129\n</cwd>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Tables in `corpus/tables/aligned.md`:\n  heading \"Aligned table > Components\"  ordinal 0\n    columns: Component | Status | Owner   (3 rows)\n\nRemove the gadget row from the Components table.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [
+        {
+          "function": {
+            "description": "Edit a markdown table. Column widths and alignment are maintained automatically; you do not need to pad anything.\n`table` says WHICH table in the file and is required for every action. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"All four forms\").\n  action=add-row      requires `table`, `values`\n  action=update-cell  requires `table`, `where`, `column`, `value`\n  action=delete-row   requires `table`, `where`\n  action=realign      requires `table`. Re-pads a table whose columns were left ragged by some other editor. Changes no cell text.",
+            "name": "table_edit",
+            "parameters": {
+              "properties": {
+                "action": {
+                  "description": "The operation to perform.",
+                  "enum": [
+                    "add-row",
+                    "update-cell",
+                    "delete-row",
+                    "realign"
+                  ],
+                  "type": "string"
+                },
+                "column": {
+                  "description": "For update-cell: the column whose cell changes.",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "File to edit.",
+                  "type": "string"
+                },
+                "position": {
+                  "description": "Where to insert: \"end\" (default) or \"start\".",
+                  "enum": [
+                    "end",
+                    "start"
+                  ],
+                  "type": "string"
+                },
+                "table": {
+                  "description": "Which table to edit, addressed by content. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\").",
+                      "type": "string"
+                    },
+                    "ordinal": {
+                      "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each.",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ],
+                  "type": "object"
+                },
+                "value": {
+                  "description": "For update-cell: the new cell value.",
+                  "type": "string"
+                },
+                "values": {
+                  "description": "The new row. Either an object keyed by column name, or an array of values in column order. The row's values in column order, one per column, all columns required. For the table Default | Left | Center | Right, the values i, j, k, l are [\"i\", \"j\", \"k\", \"l\"]. Use this when the request lists values in order rather than naming a column for each."
+                },
+                "where": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "Selects one existing row by its cell values, as {\"ColumnName\": \"cell value\"}. Must match exactly one row. Example: {\"Host\": \"stage-1\"}.",
+                  "type": "object"
+                }
+              },
+              "required": [
+                "path",
+                "action",
+                "table"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Edit a markdown list. Marker character, marker delimiter, indentation, blank-line spacing and ordered-list numbering are all maintained automatically; you do not need to format anything.\n`list` says WHICH list in the file and is required for every action. Copy it from the list summary in the request; the last heading segment on its own is enough (e.g. \"All ones\").\n  action=add-item     requires `list`, `text`\n  action=remove-item  requires `list`, `match`\n  action=set-checked  requires `list`, `match`, `checked`",
+            "name": "list_edit",
+            "parameters": {
+              "properties": {
+                "action": {
+                  "description": "The operation to perform.",
+                  "enum": [
+                    "add-item",
+                    "remove-item",
+                    "set-checked"
+                  ],
+                  "type": "string"
+                },
+                "after": {
+                  "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list.",
+                  "type": "string"
+                },
+                "checked": {
+                  "description": "For set-checked: true to tick the box, false to untick it.",
+                  "type": "boolean"
+                },
+                "list": {
+                  "description": "Which list to edit, addressed by content. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "description": "The heading the list sits under. Either the last heading (e.g. \"All ones\") or the full path (e.g. \"Ordered list numbering > All ones\").",
+                      "type": "string"
+                    },
+                    "ordinal": {
+                      "description": "0-based index among lists under that same heading, in document order. Required only when more than one list shares the heading. The list summary shows the ordinal of each.",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ],
+                  "type": "object"
+                },
+                "match": {
+                  "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "File to edit.",
+                  "type": "string"
+                },
+                "position": {
+                  "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+                  "enum": [
+                    "end",
+                    "start"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "description": "For add-item: the content of the new item. Text only -- no marker, no number, no checkbox, no indentation.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "action",
+                "list"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Edit a markdown document's sections. Heading syntax, heading level, blank-line spacing and the boundaries of each section are all maintained automatically; you do not need to format anything or count levels.\n  action=append        requires `text`. Adds to the section's existing text, keeping it. Cannot create a section.\n  action=replace-body  requires `text`. DISCARDS the section's existing text; also requires `overwrite`=true if it has any.\n  action=insert        requires `position`, `new_heading`. The only action that creates a section; use position=last-child for a new subsection.\n  action=delete        requires nothing else -- takes the subtree with it\n  action=rename        requires `new_heading`\n  action=set-level     requires `level`",
+            "name": "section_edit",
+            "parameters": {
+              "properties": {
+                "action": {
+                  "description": "The operation to perform.",
+                  "enum": [
+                    "append",
+                    "replace-body",
+                    "insert",
+                    "delete",
+                    "rename",
+                    "set-level"
+                  ],
+                  "type": "string"
+                },
+                "body": {
+                  "description": "For insert: the new section's body. Optional.",
+                  "type": "string"
+                },
+                "level": {
+                  "description": "For set-level: the heading level to move to, 1 to 6.",
+                  "type": "integer"
+                },
+                "new_heading": {
+                  "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`.",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "For replace-body: confirms that discarding the section's existing text is intended. Required when it has any.",
+                  "type": "boolean"
+                },
+                "path": {
+                  "description": "File to edit.",
+                  "type": "string"
+                },
+                "position": {
+                  "description": "For insert: where the new section goes relative to `section`. before/after make it a sibling; first-child/last-child make it a subsection. after and last-child go past the whole subtree.",
+                  "enum": [
+                    "before",
+                    "after",
+                    "first-child",
+                    "last-child"
+                  ],
+                  "type": "string"
+                },
+                "section": {
+                  "description": "Which section to act on, addressed by heading path. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once.",
+                      "type": "string"
+                    },
+                    "ordinal": {
+                      "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH.",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ],
+                  "type": "object"
+                },
+                "subtree": {
+                  "description": "For set-level: move the subsections too. Default true. False reparents them, which is rarely what is wanted.",
+                  "type": "boolean"
+                },
+                "text": {
+                  "description": "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "action",
+                "section"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Edit the YAML frontmatter of a markdown file -- the block between `---` lines at the very top. This does not touch the document below it.\n  action=set     requires `key`, `value`. Creates the key if it is not there, and creates the whole block if the file has none.\n  action=delete  requires `key`. Removes the key and everything under it.\n",
+            "name": "frontmatter_edit",
+            "parameters": {
+              "properties": {
+                "action": {
+                  "description": "Which edit to make.",
+                  "enum": [
+                    "set",
+                    "delete"
+                  ],
+                  "type": "string"
+                },
+                "key": {
+                  "description": "Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- \"build.jobs\", not \"jobs\" -- and an item in a sequence is indexed from 0 -- \"authors[0].role\".",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "File to edit.",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "For set: the new value, as one scalar. Send null to empty the key without removing it. The tool decides YAML quoting; send the value, not a quoted spelling of it."
+                }
+              },
+              "required": [
+                "path",
+                "action",
+                "key"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+            "name": "table_get",
+            "parameters": {
+              "properties": {
+                "filter": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                  "type": "object"
+                },
+                "path": {
+                  "description": "File to read.",
+                  "type": "string"
+                },
+                "table": {
+                  "description": "Which table to edit, addressed by content. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\").",
+                      "type": "string"
+                    },
+                    "ordinal": {
+                      "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each.",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "path",
+                "table"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+            "name": "md_tables",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "Path to the markdown file.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+            "name": "md_lists",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "Path to the markdown file.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        },
+        {
+          "function": {
+            "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+            "name": "md_outline",
+            "parameters": {
+              "properties": {
+                "path": {
+                  "description": "Path to the markdown file.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ],
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- table_delete_row_target: Delete the exact resolved row from \"Aligned table > Components\" ordinal 0. The host inspected the table and owns every guarded argument; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the table and resolved one exact existing row. Use table_delete_row_target once with no arguments; the host supplies the file, table, selector, and read hash.\n</incise_route>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Tables in `corpus/tables/aligned.md`:\n  heading \"Aligned table > Components\"  ordinal 0\n    columns: Component | Status | Owner   (3 rows)\n\nRemove the gadget row from the Components table.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [
+        {
+          "function": {
+            "description": "Delete the exact resolved row from \"Aligned table > Components\" ordinal 0. The host inspected the table and owns every guarded argument; supply no arguments.",
+            "name": "table_delete_row_target",
+            "parameters": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ],
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the table and resolved one exact existing row. Use table_delete_row_target once with no arguments; the host supplies the file, table, selector, and read hash.\n</incise_route>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Tables in `corpus/tables/aligned.md`:\n  heading \"Aligned table > Components\"  ordinal 0\n    columns: Component | Status | Owner   (3 rows)\n\nRemove the gadget row from the Components table.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{}",
+                "name": "table_delete_row_target"
+              },
+              "id": "cpu-2",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "Applied: changed the body of \"Components\" (-1 lines).",
+          "role": "tool",
+          "tool_call_id": "cpu-2"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [],
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- table_update_cell_target: Update the exact resolved cell in \"Multiple tables per section > Environments\" ordinal 1. The host inspected the table and owns every guarded argument; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the labelled table, resolved one exact host and output column, and activated table_update_cell_target. Use table_update_cell_target once with no arguments; the host supplies every guarded argument.\n</incise_route>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Tables in `corpus/tables/multiple-per-section.md`:\n  heading \"Multiple tables per section > Environments\"  ordinal 0  labelled \"Production hosts\"\n    columns: Host | Region | Size   (2 rows)\n  heading \"Multiple tables per section > Environments\"  ordinal 1  labelled \"Staging hosts\"\n    columns: Host | Region | Size   (1 rows)\n  heading \"Multiple tables per section > Environments\"  ordinal 2  labelled \"Scratch hosts\"\n    columns: Host | Region | Size   (1 rows)\n  heading \"Multiple tables per section > Networks\"  ordinal 0\n    columns: CIDR | Purpose   (2 rows)\n\nThe staging host stage-1 has been resized. Change its Size to t3.l.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [
+        {
+          "function": {
+            "description": "Update the exact resolved cell in \"Multiple tables per section > Environments\" ordinal 1. The host inspected the table and owns every guarded argument; supply no arguments.",
+            "name": "table_update_cell_target",
+            "parameters": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ],
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the labelled table, resolved one exact host and output column, and activated table_update_cell_target. Use table_update_cell_target once with no arguments; the host supplies every guarded argument.\n</incise_route>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Tables in `corpus/tables/multiple-per-section.md`:\n  heading \"Multiple tables per section > Environments\"  ordinal 0  labelled \"Production hosts\"\n    columns: Host | Region | Size   (2 rows)\n  heading \"Multiple tables per section > Environments\"  ordinal 1  labelled \"Staging hosts\"\n    columns: Host | Region | Size   (1 rows)\n  heading \"Multiple tables per section > Environments\"  ordinal 2  labelled \"Scratch hosts\"\n    columns: Host | Region | Size   (1 rows)\n  heading \"Multiple tables per section > Networks\"  ordinal 0\n    columns: CIDR | Purpose   (2 rows)\n\nThe staging host stage-1 has been resized. Change its Size to t3.l.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{}",
+                "name": "table_update_cell_target"
+              },
+              "id": "cpu-4",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "Applied: changed the body of \"Environments\" (+1, -1 lines).",
+          "role": "tool",
+          "tool_call_id": "cpu-4"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [],
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- section_delete_target: Delete the already resolved complete section subtree \"Deep heading nesting > Install > macOS\". The host inspected every descendant and owns the subtree confirmation; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the requested section and every descendant, and activated section_delete_target. Use section_delete_target once with no arguments; the host supplies the exact path, subtree confirmation, and outline hash.\n</incise_route>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Sections in `corpus/sections/deep-nesting.md` (address by heading path, e.g. \"Deep heading nesting > Install\"):\n  Deep heading nesting   (body, 4 subsections)\n    Install   (body, 3 subsections)\n      macOS   (body, 2 subsections)\n        Apple Silicon   (body)\n        Intel   (body)\n      Linux   (body, 2 subsections)\n        Debian   (body)\n        Fedora   (body)\n      Windows   (body)\n    Upgrade   (no body of its own, 2 subsections)\n      macOS   (body)\n      Linux   (body)\n    Uninstall   (no body of its own, 1 subsection)\n      macOS   (body)\n    Reference   (no body of its own, 1 subsection)\n      API   (no body of its own, 1 subsection)\n        Endpoints   (no body of its own, 1 subsection)\n          Authentication   (body)\n\nDelete the macOS section under Install, including everything in it.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [
+        {
+          "function": {
+            "description": "Delete the already resolved complete section subtree \"Deep heading nesting > Install > macOS\". The host inspected every descendant and owns the subtree confirmation; supply no arguments.",
+            "name": "section_delete_target",
+            "parameters": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ],
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the requested section and every descendant, and activated section_delete_target. Use section_delete_target once with no arguments; the host supplies the exact path, subtree confirmation, and outline hash.\n</incise_route>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Sections in `corpus/sections/deep-nesting.md` (address by heading path, e.g. \"Deep heading nesting > Install\"):\n  Deep heading nesting   (body, 4 subsections)\n    Install   (body, 3 subsections)\n      macOS   (body, 2 subsections)\n        Apple Silicon   (body)\n        Intel   (body)\n      Linux   (body, 2 subsections)\n        Debian   (body)\n        Fedora   (body)\n      Windows   (body)\n    Upgrade   (no body of its own, 2 subsections)\n      macOS   (body)\n      Linux   (body)\n    Uninstall   (no body of its own, 1 subsection)\n      macOS   (body)\n    Reference   (no body of its own, 1 subsection)\n      API   (no body of its own, 1 subsection)\n        Endpoints   (no body of its own, 1 subsection)\n          Authentication   (body)\n\nDelete the macOS section under Install, including everything in it.",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{}",
+                "name": "section_delete_target"
+              },
+              "id": "cpu-6",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "Applied: removed the section \"macOS\" (level 3) and 2 sections nested under it. (-12 lines.)",
+          "role": "tool",
+          "tool_call_id": "cpu-6"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [],
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- section_insert_target: Insert the already resolved section \"[1.5.0] - 2026-09-06\" at the before position relative to \"Changelog > [1.4.2] - 2026-08-14\". The host owns all requested headings and bodies; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise resolved the complete section insertion, including all literal headings and bodies. Use section_insert_target once with no arguments; the host supplies the file and exact insertion tree.\n</incise_route>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Sections in `corpus/documents/changelog.md` (address by heading path, e.g. \"Changelog > [Unreleased]\"):\n  Changelog   (body, 6 subsections)\n    [Unreleased]   (no body of its own, 1 subsection)\n      Added   (body)\n    [1.4.2] - 2026-08-14   (no body of its own, 2 subsections)\n      Fixed   (body)\n      Changed   (body)\n    [1.4.1] - 2026-07-30   (no body of its own, 1 subsection)\n      Fixed   (body)\n    [1.4.0] - 2026-07-02   (no body of its own, 3 subsections)\n      Added   (body)\n      Changed   (body)\n      Deprecated   (body)\n    [1.3.0] - 2026-05-19   (no body of its own, 2 subsections)\n      Added   (body)\n      Removed   (body)\n    [1.2.0] - 2026-04-01   (no body of its own, 2 subsections)\n      Added   (body)\n      Security   (body)\n\nAdd a new release section for version 1.5.0, dated 2026-09-06, immediately above the [1.4.2] release. Give it an Added subsection containing the line \"- `plan --explain` flag.\"",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [
+        {
+          "function": {
+            "description": "Insert the already resolved section \"[1.5.0] - 2026-09-06\" at the before position relative to \"Changelog > [1.4.2] - 2026-08-14\". The host owns all requested headings and bodies; supply no arguments.",
+            "name": "section_insert_target",
+            "parameters": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ],
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise resolved the complete section insertion, including all literal headings and bodies. Use section_insert_target once with no arguments; the host supplies the file and exact insertion tree.\n</incise_route>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Sections in `corpus/documents/changelog.md` (address by heading path, e.g. \"Changelog > [Unreleased]\"):\n  Changelog   (body, 6 subsections)\n    [Unreleased]   (no body of its own, 1 subsection)\n      Added   (body)\n    [1.4.2] - 2026-08-14   (no body of its own, 2 subsections)\n      Fixed   (body)\n      Changed   (body)\n    [1.4.1] - 2026-07-30   (no body of its own, 1 subsection)\n      Fixed   (body)\n    [1.4.0] - 2026-07-02   (no body of its own, 3 subsections)\n      Added   (body)\n      Changed   (body)\n      Deprecated   (body)\n    [1.3.0] - 2026-05-19   (no body of its own, 2 subsections)\n      Added   (body)\n      Removed   (body)\n    [1.2.0] - 2026-04-01   (no body of its own, 2 subsections)\n      Added   (body)\n      Security   (body)\n\nAdd a new release section for version 1.5.0, dated 2026-09-06, immediately above the [1.4.2] release. Give it an Added subsection containing the line \"- `plan --explain` flag.\"",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{}",
+                "name": "section_insert_target"
+              },
+              "id": "cpu-8",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "Applied: added the section \"Added\" (level 3); added the section \"[1.5.0] - 2026-09-06\" (level 2); changed the body of \"Added\" (+1, -1 lines). (+6 lines.)",
+          "role": "tool",
+          "tool_call_id": "cpu-8"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [],
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- list_set_checked_target: Set the already resolved checkbox item \"child pending\" in \"Task lists > Nested\" to done. The host owns every argument; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nInspected \"/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/lists/tasks.md\" at read hash e688f36170860be653c158e4916ebd75615641687c707aeb2b1bdbd50dbf0815:\nList \"Task lists > Nested\" ordinal 0 -- 5 items\n  [0] text=\"parent task\" depth=0 parent=null checked=false\n  [1] text=\"child done\" depth=1 parent=0 checked=true\n  [2] text=\"child pending\" depth=1 parent=0 checked=false\n  [3] text=\"grandchild\" depth=2 parent=2 checked=false\n  [4] text=\"sibling done\" depth=0 parent=null checked=true\n\nIncise resolved the exact checkbox item and requested state. Use list_set_checked_target once with no arguments; the host supplies the file, list, item, state, and read hash.\n</incise_route>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Lists in `corpus/lists/tasks.md`:\n  heading \"Task lists > Flat\"  ordinal 0\n    bullet list, marker \"-\", 4 items, tight, 4 task checkboxes\n  heading \"Task lists > Nested\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 5 items, tight, 5 task checkboxes\n  heading \"Task lists > Mixed with plain items\"  ordinal 0\n    bullet list, marker \"-\", 4 items, tight, 2 task checkboxes\n  heading \"Task lists > Near misses\"  ordinal 0\n    bullet list, marker \"-\", 3 items, tight\n  heading \"Task lists > Inside an ordered list\"  ordinal 0\n    ordered list, marker \"1.\", 2 items, tight, 2 task checkboxes\n\nMark the \"child pending\" task as done, in the list under \"Nested\".",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [
+        {
+          "function": {
+            "description": "Set the already resolved checkbox item \"child pending\" in \"Task lists > Nested\" to done. The host owns every argument; supply no arguments.",
+            "name": "list_set_checked_target",
+            "parameters": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            }
+          },
+          "type": "function"
+        }
+      ],
+      "top_k": 0,
+      "top_p": 0.95
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nInspected \"/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/lists/tasks.md\" at read hash e688f36170860be653c158e4916ebd75615641687c707aeb2b1bdbd50dbf0815:\nList \"Task lists > Nested\" ordinal 0 -- 5 items\n  [0] text=\"parent task\" depth=0 parent=null checked=false\n  [1] text=\"child done\" depth=1 parent=0 checked=true\n  [2] text=\"child pending\" depth=1 parent=0 checked=false\n  [3] text=\"grandchild\" depth=2 parent=2 checked=false\n  [4] text=\"sibling done\" depth=0 parent=null checked=true\n\nIncise resolved the exact checkbox item and requested state. Use list_set_checked_target once with no arguments; the host supplies the file, list, item, state, and read hash.\n</incise_route>",
+          "role": "system"
+        },
+        {
+          "content": [
+            {
+              "text": "Lists in `corpus/lists/tasks.md`:\n  heading \"Task lists > Flat\"  ordinal 0\n    bullet list, marker \"-\", 4 items, tight, 4 task checkboxes\n  heading \"Task lists > Nested\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 5 items, tight, 5 task checkboxes\n  heading \"Task lists > Mixed with plain items\"  ordinal 0\n    bullet list, marker \"-\", 4 items, tight, 2 task checkboxes\n  heading \"Task lists > Near misses\"  ordinal 0\n    bullet list, marker \"-\", 3 items, tight\n  heading \"Task lists > Inside an ordered list\"  ordinal 0\n    ordered list, marker \"1.\", 2 items, tight, 2 task checkboxes\n\nMark the \"child pending\" task as done, in the list under \"Nested\".",
+              "type": "text"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "content": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": "{}",
+                "name": "list_set_checked_target"
+              },
+              "id": "cpu-10",
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "content": "Applied: changed the body of \"Nested\" (+1, -1 lines).",
+          "role": "tool",
+          "tool_call_id": "cpu-10"
+        }
+      ],
+      "min_p": 0,
+      "model": "inkling-2-mini-q3",
+      "presence_penalty": 0,
+      "reasoning_effort": "none",
+      "repeat_penalty": 1,
+      "seed": 1,
+      "store": false,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "temperature": 0.6,
+      "tools": [],
+      "top_k": 0,
+      "top_p": 0.95
+    }
+  ],
+  "results": [
+    {
+      "grade": {
+        "condition": "auto",
+        "detail": null,
+        "document_detail": null,
+        "document_outcome": "correct",
+        "family": "table",
+        "outcome": "correct",
+        "task_id": "delete-row-aligned",
+        "trial": 1
+      },
+      "row": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "table_delete_row_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "table_delete_row_target"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": []
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 2,
+        "condition": "auto",
+        "elapsed_s": 0.28,
+        "error": null,
+        "family": "table",
+        "final_content": "Completed.",
+        "final_document": "# Aligned table\n\nPurpose: pipes are padded to uniform column width. After any mutation, incise\nmust re-pad so the table stays aligned (\u00a75.2, \"match what the table already does\").\n\n## Components\n\n| Component   | Status  | Owner   |\n| ----------- | ------- | ------- |\n| widget      | active  | peter   |\n| widget-core | active  | dana    |\n\nAdding a row with a longer value than any existing cell forces every line of the\ntable to be rewritten. That is the one sanctioned exception to byte-preservation,\nand only for the table's own lines.\n",
+        "final_sha256": "d23aca2cf8071e34b762a9b8cbf75f10d44ee9ec36b21004dbb472719f4e8a37",
+        "initial_sha256": "93f2904295dbd34b2e6abd1088e1220fe17966b6dbc99fa2ca57af7dbc3c4320",
+        "input_tokens": 2,
+        "max_tokens": 2048,
+        "max_turns": 4,
+        "mode": "run",
+        "model": "inkling-2-mini-q3",
+        "n_turns": 2,
+        "parallel_tool_calls": "default",
+        "profile": "auto",
+        "provider_requests": [
+          {
+            "active_tools": [
+              "table_delete_row_target"
+            ],
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "max_tokens": 2048,
+            "min_p": 0,
+            "model": "inkling-2-mini-q3",
+            "parallel_tool_calls": null,
+            "payload": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- table_delete_row_target: Delete the exact resolved row from \"Aligned table > Components\" ordinal 0. The host inspected the table and owns every guarded argument; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the table and resolved one exact existing row. Use table_delete_row_target once with no arguments; the host supplies the file, table, selector, and read hash.\n</incise_route>",
+                  "role": "system"
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Tables in `corpus/tables/aligned.md`:\n  heading \"Aligned table > Components\"  ordinal 0\n    columns: Component | Status | Owner   (3 rows)\n\nRemove the gadget row from the Components table.",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "min_p": 0,
+              "model": "inkling-2-mini-q3",
+              "presence_penalty": 0,
+              "reasoning_effort": "none",
+              "repeat_penalty": 1,
+              "seed": 1,
+              "store": false,
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "temperature": 0.6,
+              "tools": [
+                {
+                  "function": {
+                    "description": "Delete the exact resolved row from \"Aligned table > Components\" ordinal 0. The host inspected the table and owns every guarded argument; supply no arguments.",
+                    "name": "table_delete_row_target",
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "type": "object"
+                    }
+                  },
+                  "type": "function"
+                }
+              ],
+              "top_k": 0,
+              "top_p": 0.95
+            },
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- table_delete_row_target: Delete the exact resolved row from \"Aligned table > Components\" ordinal 0. The host inspected the table and owns every guarded argument; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the table and resolved one exact existing row. Use table_delete_row_target once with no arguments; the host supplies the file, table, selector, and read hash.\n</incise_route>",
+            "system_prompt_bytes": 2285,
+            "system_prompt_sha256": "65cc92b151850a3716a34a0c520da559bd426f80e710d96ec2cc81e1c3c6569b",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "table_delete_row_target"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [],
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "max_tokens": 2048,
+            "min_p": 0,
+            "model": "inkling-2-mini-q3",
+            "parallel_tool_calls": null,
+            "payload": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the table and resolved one exact existing row. Use table_delete_row_target once with no arguments; the host supplies the file, table, selector, and read hash.\n</incise_route>",
+                  "role": "system"
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Tables in `corpus/tables/aligned.md`:\n  heading \"Aligned table > Components\"  ordinal 0\n    columns: Component | Status | Owner   (3 rows)\n\nRemove the gadget row from the Components table.",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                },
+                {
+                  "content": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{}",
+                        "name": "table_delete_row_target"
+                      },
+                      "id": "cpu-2",
+                      "type": "function"
+                    }
+                  ]
+                },
+                {
+                  "content": "Applied: changed the body of \"Components\" (-1 lines).",
+                  "role": "tool",
+                  "tool_call_id": "cpu-2"
+                }
+              ],
+              "min_p": 0,
+              "model": "inkling-2-mini-q3",
+              "presence_penalty": 0,
+              "reasoning_effort": "none",
+              "repeat_penalty": 1,
+              "seed": 1,
+              "store": false,
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "temperature": 0.6,
+              "tools": [],
+              "top_k": 0,
+              "top_p": 0.95
+            },
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the table and resolved one exact existing row. Use table_delete_row_target once with no arguments; the host supplies the file, table, selector, and read hash.\n</incise_route>",
+            "system_prompt_bytes": 2107,
+            "system_prompt_sha256": "8c458ec930276f5d5e82924feac55e454a22ff5312c410ae3e6db256eaf085ce",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "seed": 1,
+        "task_file": "bench/tasks/tables.json",
+        "task_id": "delete-row-aligned",
+        "thinking": "off",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{}",
+              "name": "table_delete_row_target"
+            },
+            "id": "cpu-2",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "Applied: changed the body of \"Components\" (-1 lines).",
+            "details": {
+              "changed": true,
+              "exitCode": 0,
+              "hash": "d23aca2cf8071e34b762a9b8cbf75f10d44ee9ec36b21004dbb472719f4e8a37",
+              "path": "/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/tables/aligned.md",
+              "resolvedArguments": {
+                "table": {
+                  "heading": "Aligned table > Components",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Component": "gadget"
+                }
+              },
+              "route": "table-delete-row-target",
+              "validated": true
+            },
+            "is_error": false,
+            "name": "table_delete_row_target",
+            "tool_call_id": "cpu-2"
+          }
+        ],
+        "trial": 1,
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{}",
+                  "name": "table_delete_row_target"
+                },
+                "id": "cpu-2",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Completed.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "grade": {
+        "condition": "auto",
+        "detail": null,
+        "document_detail": null,
+        "document_outcome": "correct",
+        "family": "table",
+        "outcome": "correct",
+        "task_id": "update-cell-multi-table",
+        "trial": 1
+      },
+      "row": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "table_update_cell_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "table_update_cell_target"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": []
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 2,
+        "condition": "auto",
+        "elapsed_s": 0.29,
+        "error": null,
+        "family": "table",
+        "final_content": "Completed.",
+        "final_document": "# Multiple tables per section\n\nPurpose: heading path alone is an ambiguous table address here. Exercises\nordinal addressing (`--table 2`) and the ambiguity error that must list\ncandidates rather than guessing.\n\n## Environments\n\nProduction hosts:\n\n| Host  | Region    | Size |\n| ----- | --------- | ---- |\n| web-1 | us-east-1 | m5.l |\n| web-2 | us-east-1 | m5.l |\n\nStaging hosts:\n\n| Host    | Region    | Size |\n| ------- | --------- | ---- |\n| stage-1 | us-west-2 | t3.l |\n\nScratch hosts:\n\n| Host      | Region    | Size |\n| --------- | --------- | ---- |\n| scratch-1 | us-west-2 | t3.s |\n\n## Networks\n\nOnly one table here, so the heading path is sufficient and no ordinal is needed.\n\n| CIDR         | Purpose |\n| ------------ | ------- |\n| 10.0.0.0/16  | private |\n| 10.1.0.0/16  | public  |\n",
+        "final_sha256": "5f73382de872b0beb77f88d188bce9dea21d0034c541485d42c1030944345360",
+        "initial_sha256": "a152521f0b0811f78016d7ec5cb05887a0d0775fb4092ff96a119c3329fd798c",
+        "input_tokens": 2,
+        "max_tokens": 2048,
+        "max_turns": 4,
+        "mode": "run",
+        "model": "inkling-2-mini-q3",
+        "n_turns": 2,
+        "parallel_tool_calls": "default",
+        "profile": "auto",
+        "provider_requests": [
+          {
+            "active_tools": [
+              "table_update_cell_target"
+            ],
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "max_tokens": 2048,
+            "min_p": 0,
+            "model": "inkling-2-mini-q3",
+            "parallel_tool_calls": null,
+            "payload": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- table_update_cell_target: Update the exact resolved cell in \"Multiple tables per section > Environments\" ordinal 1. The host inspected the table and owns every guarded argument; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the labelled table, resolved one exact host and output column, and activated table_update_cell_target. Use table_update_cell_target once with no arguments; the host supplies every guarded argument.\n</incise_route>",
+                  "role": "system"
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Tables in `corpus/tables/multiple-per-section.md`:\n  heading \"Multiple tables per section > Environments\"  ordinal 0  labelled \"Production hosts\"\n    columns: Host | Region | Size   (2 rows)\n  heading \"Multiple tables per section > Environments\"  ordinal 1  labelled \"Staging hosts\"\n    columns: Host | Region | Size   (1 rows)\n  heading \"Multiple tables per section > Environments\"  ordinal 2  labelled \"Scratch hosts\"\n    columns: Host | Region | Size   (1 rows)\n  heading \"Multiple tables per section > Networks\"  ordinal 0\n    columns: CIDR | Purpose   (2 rows)\n\nThe staging host stage-1 has been resized. Change its Size to t3.l.",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "min_p": 0,
+              "model": "inkling-2-mini-q3",
+              "presence_penalty": 0,
+              "reasoning_effort": "none",
+              "repeat_penalty": 1,
+              "seed": 1,
+              "store": false,
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "temperature": 0.6,
+              "tools": [
+                {
+                  "function": {
+                    "description": "Update the exact resolved cell in \"Multiple tables per section > Environments\" ordinal 1. The host inspected the table and owns every guarded argument; supply no arguments.",
+                    "name": "table_update_cell_target",
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "type": "object"
+                    }
+                  },
+                  "type": "function"
+                }
+              ],
+              "top_k": 0,
+              "top_p": 0.95
+            },
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- table_update_cell_target: Update the exact resolved cell in \"Multiple tables per section > Environments\" ordinal 1. The host inspected the table and owns every guarded argument; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the labelled table, resolved one exact host and output column, and activated table_update_cell_target. Use table_update_cell_target once with no arguments; the host supplies every guarded argument.\n</incise_route>",
+            "system_prompt_bytes": 2340,
+            "system_prompt_sha256": "53e78a395b2ee0990b78db2396b99d4962f06b9bb3e46d1d530d139d7950be8b",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "table_update_cell_target"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [],
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "max_tokens": 2048,
+            "min_p": 0,
+            "model": "inkling-2-mini-q3",
+            "parallel_tool_calls": null,
+            "payload": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the labelled table, resolved one exact host and output column, and activated table_update_cell_target. Use table_update_cell_target once with no arguments; the host supplies every guarded argument.\n</incise_route>",
+                  "role": "system"
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Tables in `corpus/tables/multiple-per-section.md`:\n  heading \"Multiple tables per section > Environments\"  ordinal 0  labelled \"Production hosts\"\n    columns: Host | Region | Size   (2 rows)\n  heading \"Multiple tables per section > Environments\"  ordinal 1  labelled \"Staging hosts\"\n    columns: Host | Region | Size   (1 rows)\n  heading \"Multiple tables per section > Environments\"  ordinal 2  labelled \"Scratch hosts\"\n    columns: Host | Region | Size   (1 rows)\n  heading \"Multiple tables per section > Networks\"  ordinal 0\n    columns: CIDR | Purpose   (2 rows)\n\nThe staging host stage-1 has been resized. Change its Size to t3.l.",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                },
+                {
+                  "content": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{}",
+                        "name": "table_update_cell_target"
+                      },
+                      "id": "cpu-4",
+                      "type": "function"
+                    }
+                  ]
+                },
+                {
+                  "content": "Applied: changed the body of \"Environments\" (+1, -1 lines).",
+                  "role": "tool",
+                  "tool_call_id": "cpu-4"
+                }
+              ],
+              "min_p": 0,
+              "model": "inkling-2-mini-q3",
+              "presence_penalty": 0,
+              "reasoning_effort": "none",
+              "repeat_penalty": 1,
+              "seed": 1,
+              "store": false,
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "temperature": 0.6,
+              "tools": [],
+              "top_k": 0,
+              "top_p": 0.95
+            },
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the labelled table, resolved one exact host and output column, and activated table_update_cell_target. Use table_update_cell_target once with no arguments; the host supplies every guarded argument.\n</incise_route>",
+            "system_prompt_bytes": 2146,
+            "system_prompt_sha256": "20d278d6879a09692fe8f0b03124413df13490cff4e39e0f062e31fd30eb6300",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "seed": 1,
+        "task_file": "bench/tasks/tables.json",
+        "task_id": "update-cell-multi-table",
+        "thinking": "off",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{}",
+              "name": "table_update_cell_target"
+            },
+            "id": "cpu-4",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "Applied: changed the body of \"Environments\" (+1, -1 lines).",
+            "details": {
+              "changed": true,
+              "exitCode": 0,
+              "hash": "5f73382de872b0beb77f88d188bce9dea21d0034c541485d42c1030944345360",
+              "path": "/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/tables/multiple-per-section.md",
+              "resolvedArguments": {
+                "column": "Size",
+                "table": {
+                  "heading": "Multiple tables per section > Environments",
+                  "ordinal": 1
+                },
+                "value": "t3.l",
+                "where": {
+                  "Host": "stage-1"
+                }
+              },
+              "route": "table-update-cell-target",
+              "validated": true
+            },
+            "is_error": false,
+            "name": "table_update_cell_target",
+            "tool_call_id": "cpu-4"
+          }
+        ],
+        "trial": 1,
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{}",
+                  "name": "table_update_cell_target"
+                },
+                "id": "cpu-4",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Completed.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "grade": {
+        "condition": "auto",
+        "detail": null,
+        "document_detail": null,
+        "document_outcome": "correct",
+        "family": "section",
+        "outcome": "correct",
+        "task_id": "delete-install-macos",
+        "trial": 1
+      },
+      "row": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "section_delete_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "section_delete_target"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": []
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 2,
+        "condition": "auto",
+        "elapsed_s": 0.26,
+        "error": null,
+        "family": "section",
+        "final_content": "Completed.",
+        "final_document": "# Deep heading nesting\n\nPurpose: heading-path addressing through several levels, including a heading\nname that repeats under different parents. `macOS` alone is ambiguous;\n`Install > macOS` is not.\n\n## Install\n\nPreamble text belonging to Install itself, not to any subsection.\n\n### Linux\n\nUse the package manager.\n\n#### Debian\n\napt-based instructions.\n\n#### Fedora\n\ndnf-based instructions.\n\n### Windows\n\nUse winget.\n\n## Upgrade\n\n### macOS\n\nSame repeated leaf name as under Install. Addressing by path must distinguish\nthese two; addressing by bare name must fail with both candidates listed.\n\n### Linux\n\nRepeated again.\n\n## Uninstall\n\n### macOS\n\nAnd a third time.\n\n## Reference\n\n### API\n\n#### Endpoints\n\n##### Authentication\n\nLevel 5. Depth alone should not break path parsing.\n",
+        "final_sha256": "a6f5efd8bfbc02399e007d77e00c41d3bf31eea87f57b5340bbb6502c452443c",
+        "initial_sha256": "c8bdabb5e2c0f58c1e20fe32a793b28961f87a5a0a5092316c85bf87e4606ada",
+        "input_tokens": 2,
+        "max_tokens": 2048,
+        "max_turns": 4,
+        "mode": "run",
+        "model": "inkling-2-mini-q3",
+        "n_turns": 2,
+        "parallel_tool_calls": "default",
+        "profile": "auto",
+        "provider_requests": [
+          {
+            "active_tools": [
+              "section_delete_target"
+            ],
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "max_tokens": 2048,
+            "min_p": 0,
+            "model": "inkling-2-mini-q3",
+            "parallel_tool_calls": null,
+            "payload": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- section_delete_target: Delete the already resolved complete section subtree \"Deep heading nesting > Install > macOS\". The host inspected every descendant and owns the subtree confirmation; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the requested section and every descendant, and activated section_delete_target. Use section_delete_target once with no arguments; the host supplies the exact path, subtree confirmation, and outline hash.\n</incise_route>",
+                  "role": "system"
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Sections in `corpus/sections/deep-nesting.md` (address by heading path, e.g. \"Deep heading nesting > Install\"):\n  Deep heading nesting   (body, 4 subsections)\n    Install   (body, 3 subsections)\n      macOS   (body, 2 subsections)\n        Apple Silicon   (body)\n        Intel   (body)\n      Linux   (body, 2 subsections)\n        Debian   (body)\n        Fedora   (body)\n      Windows   (body)\n    Upgrade   (no body of its own, 2 subsections)\n      macOS   (body)\n      Linux   (body)\n    Uninstall   (no body of its own, 1 subsection)\n      macOS   (body)\n    Reference   (no body of its own, 1 subsection)\n      API   (no body of its own, 1 subsection)\n        Endpoints   (no body of its own, 1 subsection)\n          Authentication   (body)\n\nDelete the macOS section under Install, including everything in it.",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "min_p": 0,
+              "model": "inkling-2-mini-q3",
+              "presence_penalty": 0,
+              "reasoning_effort": "none",
+              "repeat_penalty": 1,
+              "seed": 1,
+              "store": false,
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "temperature": 0.6,
+              "tools": [
+                {
+                  "function": {
+                    "description": "Delete the already resolved complete section subtree \"Deep heading nesting > Install > macOS\". The host inspected every descendant and owns the subtree confirmation; supply no arguments.",
+                    "name": "section_delete_target",
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "type": "object"
+                    }
+                  },
+                  "type": "function"
+                }
+              ],
+              "top_k": 0,
+              "top_p": 0.95
+            },
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- section_delete_target: Delete the already resolved complete section subtree \"Deep heading nesting > Install > macOS\". The host inspected every descendant and owns the subtree confirmation; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the requested section and every descendant, and activated section_delete_target. Use section_delete_target once with no arguments; the host supplies the exact path, subtree confirmation, and outline hash.\n</incise_route>",
+            "system_prompt_bytes": 2358,
+            "system_prompt_sha256": "f15d77a4e2e3ad1540f438a9e0a52e8ca92be9ba500b7b1b4c1288c5a9e378f1",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "section_delete_target"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [],
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "max_tokens": 2048,
+            "min_p": 0,
+            "model": "inkling-2-mini-q3",
+            "parallel_tool_calls": null,
+            "payload": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the requested section and every descendant, and activated section_delete_target. Use section_delete_target once with no arguments; the host supplies the exact path, subtree confirmation, and outline hash.\n</incise_route>",
+                  "role": "system"
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Sections in `corpus/sections/deep-nesting.md` (address by heading path, e.g. \"Deep heading nesting > Install\"):\n  Deep heading nesting   (body, 4 subsections)\n    Install   (body, 3 subsections)\n      macOS   (body, 2 subsections)\n        Apple Silicon   (body)\n        Intel   (body)\n      Linux   (body, 2 subsections)\n        Debian   (body)\n        Fedora   (body)\n      Windows   (body)\n    Upgrade   (no body of its own, 2 subsections)\n      macOS   (body)\n      Linux   (body)\n    Uninstall   (no body of its own, 1 subsection)\n      macOS   (body)\n    Reference   (no body of its own, 1 subsection)\n      API   (no body of its own, 1 subsection)\n        Endpoints   (no body of its own, 1 subsection)\n          Authentication   (body)\n\nDelete the macOS section under Install, including everything in it.",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                },
+                {
+                  "content": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{}",
+                        "name": "section_delete_target"
+                      },
+                      "id": "cpu-6",
+                      "type": "function"
+                    }
+                  ]
+                },
+                {
+                  "content": "Applied: removed the section \"macOS\" (level 3) and 2 sections nested under it. (-12 lines.)",
+                  "role": "tool",
+                  "tool_call_id": "cpu-6"
+                }
+              ],
+              "min_p": 0,
+              "model": "inkling-2-mini-q3",
+              "presence_penalty": 0,
+              "reasoning_effort": "none",
+              "repeat_penalty": 1,
+              "seed": 1,
+              "store": false,
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "temperature": 0.6,
+              "tools": [],
+              "top_k": 0,
+              "top_p": 0.95
+            },
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise inspected the requested section and every descendant, and activated section_delete_target. Use section_delete_target once with no arguments; the host supplies the exact path, subtree confirmation, and outline hash.\n</incise_route>",
+            "system_prompt_bytes": 2153,
+            "system_prompt_sha256": "734ce4e5f3601b07660214f4a85e0b55f710f1bb9bc25829d843dacc6617123a",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "seed": 1,
+        "task_file": "bench/tasks/sections.json",
+        "task_id": "delete-install-macos",
+        "thinking": "off",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{}",
+              "name": "section_delete_target"
+            },
+            "id": "cpu-6",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "Applied: removed the section \"macOS\" (level 3) and 2 sections nested under it. (-12 lines.)",
+            "details": {
+              "changed": true,
+              "exitCode": 0,
+              "hash": "a6f5efd8bfbc02399e007d77e00c41d3bf31eea87f57b5340bbb6502c452443c",
+              "path": "/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/sections/deep-nesting.md",
+              "resolvedArguments": {
+                "section": "Deep heading nesting > Install > macOS",
+                "subtree": true
+              },
+              "route": "section-delete-target",
+              "validated": true
+            },
+            "is_error": false,
+            "name": "section_delete_target",
+            "tool_call_id": "cpu-6"
+          }
+        ],
+        "trial": 1,
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{}",
+                  "name": "section_delete_target"
+                },
+                "id": "cpu-6",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Completed.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "grade": {
+        "condition": "auto",
+        "detail": null,
+        "document_detail": null,
+        "document_outcome": "correct",
+        "family": "section",
+        "outcome": "correct",
+        "task_id": "insert-release-at-top",
+        "trial": 1
+      },
+      "row": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "section_insert_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "section_insert_target"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": []
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 2,
+        "condition": "auto",
+        "elapsed_s": 0.31,
+        "error": null,
+        "family": "section",
+        "final_content": "Completed.",
+        "final_document": "# Changelog\n\nPurpose in the corpus: the insert-at-top pattern. Almost every changelog edit\nadds a new section immediately below this preamble and above the newest\nexisting release \u2014 an addressing case that \"append to section\" does not cover.\n\nAll notable changes to this project are documented here. The format follows\n[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project\nadheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\nRepresentative benchmark tasks against this file:\n\n- add a new `## [1.5.0]` section above `## [1.4.2]`\n- add a bullet under the existing `### Fixed` in the newest release\n- add an `### Added` subsection to a release that has none\n- add the corresponding link reference at the bottom of the file\n\n## [Unreleased]\n\n### Added\n\n- Placeholder for the next release.\n\n## [1.5.0] - 2026-09-06\n\n### Added\n\n- `plan --explain` flag.\n\n## [1.4.2] - 2026-08-14\n\n### Fixed\n\n- Resolved a panic when the config file was empty ([#622](https://github.com/acme/ctl/issues/622)).\n- Corrected timeout handling for requests exceeding 30 seconds.\n\n### Changed\n\n- Improved error message when the remote is unreachable.\n\n## [1.4.1] - 2026-07-30\n\n### Fixed\n\n- Restored `--dry-run` output on Windows.\n\n## [1.4.0] - 2026-07-02\n\n### Added\n\n- `apply --diff` behind an experimental flag.\n- FreeBSD amd64 builds.\n\n### Changed\n\n- `sync` now retries transient failures three times.\n- Minimum Go version raised to 1.21.\n\n### Deprecated\n\n- `--legacy-format`, to be removed in 2.0.0.\n\n## [1.3.0] - 2026-05-19\n\n### Added\n\n- Windows amd64 builds, in beta.\n\n### Removed\n\n- Support for config files written before 0.9.0.\n\n## [1.2.0] - 2026-04-01\n\n### Added\n\n- `plan` command.\n\n### Security\n\n- Updated a transitive dependency with a known advisory.\n\n[Unreleased]: https://github.com/acme/ctl/compare/v1.4.2...HEAD\n[1.4.2]: https://github.com/acme/ctl/compare/v1.4.1...v1.4.2\n[1.4.1]: https://github.com/acme/ctl/compare/v1.4.0...v1.4.1\n[1.4.0]: https://github.com/acme/ctl/compare/v1.3.0...v1.4.0\n[1.3.0]: https://github.com/acme/ctl/compare/v1.2.0...v1.3.0\n[1.2.0]: https://github.com/acme/ctl/releases/tag/v1.2.0\n",
+        "final_sha256": "eccbc3e64efb93164ce5983b524256eda5be96e7cbcb678ba9398438bc6701a0",
+        "initial_sha256": "24437a62940ea7a0a49a7f160af9ca425612b2b69739baba0a619b94ea332e7c",
+        "input_tokens": 2,
+        "max_tokens": 2048,
+        "max_turns": 4,
+        "mode": "run",
+        "model": "inkling-2-mini-q3",
+        "n_turns": 2,
+        "parallel_tool_calls": "default",
+        "profile": "auto",
+        "provider_requests": [
+          {
+            "active_tools": [
+              "section_insert_target"
+            ],
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "max_tokens": 2048,
+            "min_p": 0,
+            "model": "inkling-2-mini-q3",
+            "parallel_tool_calls": null,
+            "payload": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- section_insert_target: Insert the already resolved section \"[1.5.0] - 2026-09-06\" at the before position relative to \"Changelog > [1.4.2] - 2026-08-14\". The host owns all requested headings and bodies; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise resolved the complete section insertion, including all literal headings and bodies. Use section_insert_target once with no arguments; the host supplies the file and exact insertion tree.\n</incise_route>",
+                  "role": "system"
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Sections in `corpus/documents/changelog.md` (address by heading path, e.g. \"Changelog > [Unreleased]\"):\n  Changelog   (body, 6 subsections)\n    [Unreleased]   (no body of its own, 1 subsection)\n      Added   (body)\n    [1.4.2] - 2026-08-14   (no body of its own, 2 subsections)\n      Fixed   (body)\n      Changed   (body)\n    [1.4.1] - 2026-07-30   (no body of its own, 1 subsection)\n      Fixed   (body)\n    [1.4.0] - 2026-07-02   (no body of its own, 3 subsections)\n      Added   (body)\n      Changed   (body)\n      Deprecated   (body)\n    [1.3.0] - 2026-05-19   (no body of its own, 2 subsections)\n      Added   (body)\n      Removed   (body)\n    [1.2.0] - 2026-04-01   (no body of its own, 2 subsections)\n      Added   (body)\n      Security   (body)\n\nAdd a new release section for version 1.5.0, dated 2026-09-06, immediately above the [1.4.2] release. Give it an Added subsection containing the line \"- `plan --explain` flag.\"",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "min_p": 0,
+              "model": "inkling-2-mini-q3",
+              "presence_penalty": 0,
+              "reasoning_effort": "none",
+              "repeat_penalty": 1,
+              "seed": 1,
+              "store": false,
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "temperature": 0.6,
+              "tools": [
+                {
+                  "function": {
+                    "description": "Insert the already resolved section \"[1.5.0] - 2026-09-06\" at the before position relative to \"Changelog > [1.4.2] - 2026-08-14\". The host owns all requested headings and bodies; supply no arguments.",
+                    "name": "section_insert_target",
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "type": "object"
+                    }
+                  },
+                  "type": "function"
+                }
+              ],
+              "top_k": 0,
+              "top_p": 0.95
+            },
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- section_insert_target: Insert the already resolved section \"[1.5.0] - 2026-09-06\" at the before position relative to \"Changelog > [1.4.2] - 2026-08-14\". The host owns all requested headings and bodies; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise resolved the complete section insertion, including all literal headings and bodies. Use section_insert_target once with no arguments; the host supplies the file and exact insertion tree.\n</incise_route>",
+            "system_prompt_bytes": 2343,
+            "system_prompt_sha256": "b05519fb31d690e391ed92b0376abec148bdb4ad43480a5b6da11c6421e1632f",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "section_insert_target"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [],
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "max_tokens": 2048,
+            "min_p": 0,
+            "model": "inkling-2-mini-q3",
+            "parallel_tool_calls": null,
+            "payload": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise resolved the complete section insertion, including all literal headings and bodies. Use section_insert_target once with no arguments; the host supplies the file and exact insertion tree.\n</incise_route>",
+                  "role": "system"
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Sections in `corpus/documents/changelog.md` (address by heading path, e.g. \"Changelog > [Unreleased]\"):\n  Changelog   (body, 6 subsections)\n    [Unreleased]   (no body of its own, 1 subsection)\n      Added   (body)\n    [1.4.2] - 2026-08-14   (no body of its own, 2 subsections)\n      Fixed   (body)\n      Changed   (body)\n    [1.4.1] - 2026-07-30   (no body of its own, 1 subsection)\n      Fixed   (body)\n    [1.4.0] - 2026-07-02   (no body of its own, 3 subsections)\n      Added   (body)\n      Changed   (body)\n      Deprecated   (body)\n    [1.3.0] - 2026-05-19   (no body of its own, 2 subsections)\n      Added   (body)\n      Removed   (body)\n    [1.2.0] - 2026-04-01   (no body of its own, 2 subsections)\n      Added   (body)\n      Security   (body)\n\nAdd a new release section for version 1.5.0, dated 2026-09-06, immediately above the [1.4.2] release. Give it an Added subsection containing the line \"- `plan --explain` flag.\"",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                },
+                {
+                  "content": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{}",
+                        "name": "section_insert_target"
+                      },
+                      "id": "cpu-8",
+                      "type": "function"
+                    }
+                  ]
+                },
+                {
+                  "content": "Applied: added the section \"Added\" (level 3); added the section \"[1.5.0] - 2026-09-06\" (level 2); changed the body of \"Added\" (+1, -1 lines). (+6 lines.)",
+                  "role": "tool",
+                  "tool_call_id": "cpu-8"
+                }
+              ],
+              "min_p": 0,
+              "model": "inkling-2-mini-q3",
+              "presence_penalty": 0,
+              "reasoning_effort": "none",
+              "repeat_penalty": 1,
+              "seed": 1,
+              "store": false,
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "temperature": 0.6,
+              "tools": [],
+              "top_k": 0,
+              "top_p": 0.95
+            },
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nIncise resolved the complete section insertion, including all literal headings and bodies. Use section_insert_target once with no arguments; the host supplies the file and exact insertion tree.\n</incise_route>",
+            "system_prompt_bytes": 2125,
+            "system_prompt_sha256": "55c19f5785e4a0ae2d8f4a7a23f4c6b8640942fbc5a98c8dfadfa9410e04eaaf",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "seed": 1,
+        "task_file": "bench/tasks/sections.json",
+        "task_id": "insert-release-at-top",
+        "thinking": "off",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{}",
+              "name": "section_insert_target"
+            },
+            "id": "cpu-8",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "Applied: added the section \"Added\" (level 3); added the section \"[1.5.0] - 2026-09-06\" (level 2); changed the body of \"Added\" (+1, -1 lines). (+6 lines.)",
+            "details": {
+              "changed": true,
+              "exitCode": 0,
+              "hash": "eccbc3e64efb93164ce5983b524256eda5be96e7cbcb678ba9398438bc6701a0",
+              "path": "/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/documents/changelog.md",
+              "resolvedArguments": {
+                "children": [
+                  {
+                    "body": "- `plan --explain` flag.",
+                    "heading": "Added"
+                  }
+                ],
+                "heading": "[1.5.0] - 2026-09-06",
+                "position": "before",
+                "section": "Changelog > [1.4.2] - 2026-08-14"
+              },
+              "route": "section-insert",
+              "validated": true
+            },
+            "is_error": false,
+            "name": "section_insert_target",
+            "tool_call_id": "cpu-8"
+          }
+        ],
+        "trial": 1,
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{}",
+                  "name": "section_insert_target"
+                },
+                "id": "cpu-8",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Completed.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      }
+    },
+    {
+      "grade": {
+        "condition": "auto",
+        "detail": null,
+        "document_detail": null,
+        "document_outcome": "correct",
+        "family": "list",
+        "outcome": "correct",
+        "task_id": "check-task-nested",
+        "trial": 1
+      },
+      "row": {
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "list_set_checked_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "list_set_checked_target"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": []
+          }
+        ],
+        "capped": false,
+        "completion_tokens": 2,
+        "condition": "auto",
+        "elapsed_s": 0.3,
+        "error": null,
+        "family": "list",
+        "final_content": "Completed.",
+        "final_document": "# Task lists\n\nPurpose: checkbox toggling, including nesting and the near-miss forms that are\nnot task items at all.\n\n## Flat\n\n- [ ] unchecked item\n- [x] checked item\n- [X] checked with capital X \u2014 must round-trip as capital X\n- [ ] another unchecked\n\n## Nested\n\n- [ ] parent task\n  - [x] child done\n  - [x] child pending\n    - [ ] grandchild\n- [x] sibling done\n\n## Mixed with plain items\n\n- [ ] a real task\n- not a task, just an item\n- [x] another real task\n- [ordinary bracket text] also not a task\n\n## Near misses\n\nThese look like task items but are not, per GFM:\n\n- []  no space inside the brackets\n- [ ]no space after the closing bracket\n- [y] not a recognized marker\n\n## Inside an ordered list\n\n1. [ ] ordered task one\n2. [x] ordered task two\n",
+        "final_sha256": "9a961c59f9a78f7ba75c0a31d4932a8ec2f3dcacd0a4b921dd6aeeb206c05969",
+        "initial_sha256": "e688f36170860be653c158e4916ebd75615641687c707aeb2b1bdbd50dbf0815",
+        "input_tokens": 2,
+        "max_tokens": 2048,
+        "max_turns": 4,
+        "mode": "run",
+        "model": "inkling-2-mini-q3",
+        "n_turns": 2,
+        "parallel_tool_calls": "default",
+        "profile": "auto",
+        "provider_requests": [
+          {
+            "active_tools": [
+              "list_set_checked_target"
+            ],
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "max_tokens": 2048,
+            "min_p": 0,
+            "model": "inkling-2-mini-q3",
+            "parallel_tool_calls": null,
+            "payload": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- list_set_checked_target: Set the already resolved checkbox item \"child pending\" in \"Task lists > Nested\" to done. The host owns every argument; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nInspected \"/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/lists/tasks.md\" at read hash e688f36170860be653c158e4916ebd75615641687c707aeb2b1bdbd50dbf0815:\nList \"Task lists > Nested\" ordinal 0 -- 5 items\n  [0] text=\"parent task\" depth=0 parent=null checked=false\n  [1] text=\"child done\" depth=1 parent=0 checked=true\n  [2] text=\"child pending\" depth=1 parent=0 checked=false\n  [3] text=\"grandchild\" depth=2 parent=2 checked=false\n  [4] text=\"sibling done\" depth=0 parent=null checked=true\n\nIncise resolved the exact checkbox item and requested state. Use list_set_checked_target once with no arguments; the host supplies the file, list, item, state, and read hash.\n</incise_route>",
+                  "role": "system"
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Lists in `corpus/lists/tasks.md`:\n  heading \"Task lists > Flat\"  ordinal 0\n    bullet list, marker \"-\", 4 items, tight, 4 task checkboxes\n  heading \"Task lists > Nested\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 5 items, tight, 5 task checkboxes\n  heading \"Task lists > Mixed with plain items\"  ordinal 0\n    bullet list, marker \"-\", 4 items, tight, 2 task checkboxes\n  heading \"Task lists > Near misses\"  ordinal 0\n    bullet list, marker \"-\", 3 items, tight\n  heading \"Task lists > Inside an ordered list\"  ordinal 0\n    ordered list, marker \"1.\", 2 items, tight, 2 task checkboxes\n\nMark the \"child pending\" task as done, in the list under \"Nested\".",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "min_p": 0,
+              "model": "inkling-2-mini-q3",
+              "presence_penalty": 0,
+              "reasoning_effort": "none",
+              "repeat_penalty": 1,
+              "seed": 1,
+              "store": false,
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "temperature": 0.6,
+              "tools": [
+                {
+                  "function": {
+                    "description": "Set the already resolved checkbox item \"child pending\" in \"Task lists > Nested\" to done. The host owns every argument; supply no arguments.",
+                    "name": "list_set_checked_target",
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "type": "object"
+                    }
+                  },
+                  "type": "function"
+                }
+              ],
+              "top_k": 0,
+              "top_p": 0.95
+            },
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n- list_set_checked_target: Set the already resolved checkbox item \"child pending\" in \"Task lists > Nested\" to done. The host owns every argument; supply no arguments.\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nInspected \"/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/lists/tasks.md\" at read hash e688f36170860be653c158e4916ebd75615641687c707aeb2b1bdbd50dbf0815:\nList \"Task lists > Nested\" ordinal 0 -- 5 items\n  [0] text=\"parent task\" depth=0 parent=null checked=false\n  [1] text=\"child done\" depth=1 parent=0 checked=true\n  [2] text=\"child pending\" depth=1 parent=0 checked=false\n  [3] text=\"grandchild\" depth=2 parent=2 checked=false\n  [4] text=\"sibling done\" depth=0 parent=null checked=true\n\nIncise resolved the exact checkbox item and requested state. Use list_set_checked_target once with no arguments; the host supplies the file, list, item, state, and read hash.\n</incise_route>",
+            "system_prompt_bytes": 2808,
+            "system_prompt_sha256": "44d22e7e9d32c230e58cd5cdc0cb3e45f4c8a7bbab2abc9bc12a7159a1fa6a21",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [
+              "list_set_checked_target"
+            ],
+            "top_k": 0,
+            "top_p": 0.95
+          },
+          {
+            "active_tools": [],
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "max_tokens": 2048,
+            "min_p": 0,
+            "model": "inkling-2-mini-q3",
+            "parallel_tool_calls": null,
+            "payload": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nInspected \"/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/lists/tasks.md\" at read hash e688f36170860be653c158e4916ebd75615641687c707aeb2b1bdbd50dbf0815:\nList \"Task lists > Nested\" ordinal 0 -- 5 items\n  [0] text=\"parent task\" depth=0 parent=null checked=false\n  [1] text=\"child done\" depth=1 parent=0 checked=true\n  [2] text=\"child pending\" depth=1 parent=0 checked=false\n  [3] text=\"grandchild\" depth=2 parent=2 checked=false\n  [4] text=\"sibling done\" depth=0 parent=null checked=true\n\nIncise resolved the exact checkbox item and requested state. Use list_set_checked_target once with no arguments; the host supplies the file, list, item, state, and read hash.\n</incise_route>",
+                  "role": "system"
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Lists in `corpus/lists/tasks.md`:\n  heading \"Task lists > Flat\"  ordinal 0\n    bullet list, marker \"-\", 4 items, tight, 4 task checkboxes\n  heading \"Task lists > Nested\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 5 items, tight, 5 task checkboxes\n  heading \"Task lists > Mixed with plain items\"  ordinal 0\n    bullet list, marker \"-\", 4 items, tight, 2 task checkboxes\n  heading \"Task lists > Near misses\"  ordinal 0\n    bullet list, marker \"-\", 3 items, tight\n  heading \"Task lists > Inside an ordered list\"  ordinal 0\n    ordered list, marker \"1.\", 2 items, tight, 2 task checkboxes\n\nMark the \"child pending\" task as done, in the list under \"Nested\".",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                },
+                {
+                  "content": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{}",
+                        "name": "list_set_checked_target"
+                      },
+                      "id": "cpu-10",
+                      "type": "function"
+                    }
+                  ]
+                },
+                {
+                  "content": "Applied: changed the body of \"Nested\" (+1, -1 lines).",
+                  "role": "tool",
+                  "tool_call_id": "cpu-10"
+                }
+              ],
+              "min_p": 0,
+              "model": "inkling-2-mini-q3",
+              "presence_penalty": 0,
+              "reasoning_effort": "none",
+              "repeat_penalty": 1,
+              "seed": 1,
+              "store": false,
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "temperature": 0.6,
+              "tools": [],
+              "top_k": 0,
+              "top_p": 0.95
+            },
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "seed": 1,
+            "system_prompt": "You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.\n\n<tools>\n(none)\n\nIn addition to the tools above, you may have access to other custom tools depending on the project.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing\n- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)\n</docs>\n\n<cwd>\n/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03\n</cwd>\n\n<incise_route>\nInspected \"/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/lists/tasks.md\" at read hash e688f36170860be653c158e4916ebd75615641687c707aeb2b1bdbd50dbf0815:\nList \"Task lists > Nested\" ordinal 0 -- 5 items\n  [0] text=\"parent task\" depth=0 parent=null checked=false\n  [1] text=\"child done\" depth=1 parent=0 checked=true\n  [2] text=\"child pending\" depth=1 parent=0 checked=false\n  [3] text=\"grandchild\" depth=2 parent=2 checked=false\n  [4] text=\"sibling done\" depth=0 parent=null checked=true\n\nIncise resolved the exact checkbox item and requested state. Use list_set_checked_target once with no arguments; the host supplies the file, list, item, state, and read hash.\n</incise_route>",
+            "system_prompt_bytes": 2648,
+            "system_prompt_sha256": "9fa23bf109bfd885e25609a620fc5b8b8ff15d811be70cf4efec426dc118e325",
+            "temperature": 0.6,
+            "tool_choice": null,
+            "tools": [],
+            "top_k": 0,
+            "top_p": 0.95
+          }
+        ],
+        "reasoning_characters": 0,
+        "reasoning_tokens": 0,
+        "seed": 1,
+        "task_file": "bench/tasks/lists.json",
+        "task_id": "check-task-nested",
+        "thinking": "off",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{}",
+              "name": "list_set_checked_target"
+            },
+            "id": "cpu-10",
+            "type": "function"
+          }
+        ],
+        "tool_results": [
+          {
+            "content": "Applied: changed the body of \"Nested\" (+1, -1 lines).",
+            "details": {
+              "changed": true,
+              "exitCode": 0,
+              "hash": "9a961c59f9a78f7ba75c0a31d4932a8ec2f3dcacd0a4b921dd6aeeb206c05969",
+              "path": "/private/tmp/incise-inkling2_mini_q3_checkbox_v4_20261129-cpu-db94233c17b742f6bf5943b23324ae03/corpus/lists/tasks.md",
+              "resolvedArguments": {
+                "checked": true,
+                "list": {
+                  "heading": "Task lists > Nested",
+                  "ordinal": 0
+                },
+                "match": "child pending"
+              },
+              "route": "list-set-checked-target",
+              "validated": true
+            },
+            "is_error": false,
+            "name": "list_set_checked_target",
+            "tool_call_id": "cpu-10"
+          }
+        ],
+        "trial": 1,
+        "turns": [
+          {
+            "completion_tokens": 1,
+            "content": "",
+            "finish_reason": "toolUse",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{}",
+                  "name": "list_set_checked_target"
+                },
+                "id": "cpu-10",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "completion_tokens": 1,
+            "content": "Completed.",
+            "finish_reason": "stop",
+            "reasoning_characters": 0,
+            "reasoning_content": "",
+            "reasoning_tokens": 0,
+            "tool_calls": []
+          }
+        ]
+      }
+    }
+  ],
+  "wrapper_sha256": "fea2da1a32bc0b6bc3384cc0a7a97c3644f1845fa064a0e723f8a87aae47856f"
+}

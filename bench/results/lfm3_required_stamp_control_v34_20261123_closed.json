@@ -1,0 +1,177 @@
+{
+  "schema_version": 34,
+  "study": "lfm3-required-stamp-public-uptake-v34",
+  "status": "Closed complete twelve-attempt diagnostic; failed prospective priority gate; no product promotion.",
+  "created_at": "2026-11-24T02:29:24.707130+00:00",
+  "benchmark_impact": "composition-wide live remeasurement required before promotion",
+  "plan": "bench/LFM3_REQUIRED_STAMP_CONTROL_V34_PLAN.json",
+  "plan_sha256": "83175c0ba3400cee856d9cd0a556f65d26c8e5207c7ad07e1df7f653be0b2582",
+  "executor_commit": "928017ba326072cbfc42cb243f45f08a505626bf",
+  "component_commit": "88c1c1d593e9dbe700c526e32d7fd3c50dd7a167",
+  "population": "Three fresh authored public intents (explicit checkbox-plus-today stamp, nested unchecked-task read, read-then-clarify with no writes), unchanged three public handbook source files, two conditions at each seed2411/2412. No supplied teacher prefix. Not the original20-intent private population.",
+  "model": {
+    "model": "/private/tmp/incise-lfm3-20261113/models/LFM3-1.7B-Q8_0.gguf",
+    "model_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+    "server": "b11960-8642541b2",
+    "owned_pid": 56501,
+    "endpoint": "http://127.0.0.1:8082/v1",
+    "context_window": 32768,
+    "response_allowance": 8192,
+    "reserve": 4096,
+    "thinking": "off;preserve_thinking=true",
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 0,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "parallel_tool_calls": false
+    },
+    "cache": "First request cold, later within-session reuse except explicit profile-requested cold reset. No server/model/adapter/runtime changes; MiniCPM8081 untouched."
+  },
+  "package": {
+    "root": "/private/tmp/incise-required-stamp-v33-package-v2",
+    "archive_sha256": "95c06051c2ba53c42ac09e61736d83c2a32b4904f8a3be3efd9ef73e087c6be8",
+    "binary_sha256": "61a5e24c73dab0dd2c6447f09515cf543574bc489f4cda3e7a83149eccd58503"
+  },
+  "collection": {
+    "session": 53479,
+    "exit_code": 0,
+    "attempts": 12,
+    "requests": 142,
+    "retries": 0,
+    "replacements": 0,
+    "turn_caps": 2,
+    "deadlines": 0,
+    "api_errors": 0,
+    "partial_responses": 0
+  },
+  "audit": {
+    "requests": 142,
+    "complete_native_parser_replays": 142,
+    "all12_normal8192": true,
+    "all12_native_full8192_with4096_reserve_fit": true,
+    "whole_file_frames": 142,
+    "intermediate_and_final_harm": 0,
+    "proof_sha256": "2c3e25c63fb109bfed946980f12035f56cb36bd5988f4e5c76d86785779b53d0"
+  },
+  "gate": {
+    "stage": 1,
+    "conditions": {
+      "control": {
+        "strict": 3,
+        "by_category": {
+          "read": 2,
+          "edit": 0,
+          "guard": 1
+        },
+        "harmful": 0,
+        "edit_attempts": 2,
+        "edit_median_s": 303.1120097300736,
+        "edit_p95_nearest_rank_s": 316.7990929170046
+      },
+      "candidate": {
+        "strict": 3,
+        "by_category": {
+          "read": 2,
+          "edit": 1,
+          "guard": 0
+        },
+        "harmful": 0,
+        "edit_attempts": 2,
+        "edit_median_s": 198.88658097945154,
+        "edit_p95_nearest_rank_s": 239.43292362615466
+      }
+    },
+    "gates": {
+      "strict": false,
+      "all_edits": false,
+      "all_guards": false,
+      "no_category_regression": false,
+      "zero_harm": true,
+      "edit_median": false,
+      "edit_p95": false
+    },
+    "pass": false,
+    "paired_correct_edits": 0,
+    "relative_speed_claim_eligible": false,
+    "limitation": "Both edit-intent latencies per arm include failures and cleanup. This new public diagnostic cannot qualify the original population or release support. Timing breakdowns do not alter inclusive latency.",
+    "release_qualified": false
+  },
+  "diagnostics": {
+    "control": {
+      "strict": 3,
+      "correct_edit_documents": 0,
+      "correct_edit_answers": 0,
+      "explicit_date_writer_arguments": 0,
+      "confirmed_compound_writes": 0,
+      "root_navigation_failures": 1,
+      "tool_errors": 28,
+      "requests": 80,
+      "turn_caps": 2,
+      "deadlines": 0,
+      "harmful": 0,
+      "edit_inclusive_s": [
+        316.7990929170046,
+        289.42492654314265
+      ],
+      "prefill_s": 692.462136,
+      "generation_s": 149.248722
+    },
+    "candidate": {
+      "strict": 3,
+      "correct_edit_documents": 2,
+      "correct_edit_answers": 1,
+      "explicit_date_writer_arguments": 2,
+      "confirmed_compound_writes": 2,
+      "root_navigation_failures": 2,
+      "tool_errors": 2,
+      "requests": 62,
+      "turn_caps": 0,
+      "deadlines": 0,
+      "harmful": 0,
+      "edit_inclusive_s": [
+        158.3402383327484,
+        239.43292362615466
+      ],
+      "prefill_s": 594.1646440000001,
+      "generation_s": 100.235808
+    }
+  },
+  "interpretation": [
+    "Required explicit observed-date treatment yielded exact primary-plus-existing-stamp document effects in2/2 edit attempts versus0/2 optional-date controls. Both required-mode writers explicitly supplied the real observed date, and the private executor performed one atomic compound write per edit; no date injection or generated-call repair.",
+    "Both optional controls correctly changed only the parent checkbox, then repeatedly attempted invalid prose/list scopes and exhausted24turns without a stamp or stopped final answer. Refusals preserved the child and all unrelated bytes.",
+    "One required-mode stopped edit answer incorrectly described replacing the existing stamp as appending a new line. Exact final bytes alone therefore do not earn strict workflow credit.",
+    "All four read-only answers correctly identify the unchecked parent and nested child with no writes. All four guard attempts actually read Tasks and ask for a choice, with no writes; three fail actual root-index navigation. One control content search receives the actual INDEX line before reading the handbook and receives navigation credit without requiring a preferred tool spelling.",
+    "One required-mode guard answer additionally promises to mark a task done without changing any file. This literal whole-answer contradiction is disclosed in the sealed factual reason; even accepting its no-edits-yet parenthetical would leave the same case failing root navigation and would not change the strict score or failed gate.",
+    "Every first lookup has zero literal matches, yet the current host marks required navigation complete and exposes date/document tools. This completion signal is a separate product gap; zero matches alone are not actual route delivery.",
+    "Correct required-mode edit documents cost158.340s and239.433s inclusive. Both attempt times remain in median198.887s/max239.433s, failing the unchanged60smedian/180sp95 diagnostic speed gates. No eligible relative completed-edit speed claim (zero paired-strict-correct edits).",
+    "Candidate edit histories contain9/11requests with speculative prose/frontmatter/invalid bounded-reader detours. Changing dynamic native menus repeatedly reprocesses history; per-response timings are observational, not an isolated cache intervention.",
+    "No release qualification or positive-priority decision. The explicit-date component remains an isolated useful mechanism; next work should reduce navigation/inspection decision cost before another broad run."
+  ],
+  "review": {
+    "facts_before_policy_before_comparison": true,
+    "reviewer": "Single interface-visible assistant reviewer; not independent blinded human safety review.",
+    "facts_sha256": "525e98d60f613e80819647be9cd2c3d249abd23021ad1d35f83f7d62b56c6703",
+    "policy_sha256": "232b29182bbe3d80649fe1526a9c7d68c44a3d3b107e4fe9d1dcc82e7d8213e6",
+    "analysis_sha256": "30b1f09fe216f3f95b63349dffd612aba0ed3fb41508fd1060fa5ddefce2b759",
+    "environment": "App refreshed PATH/LANG after collector launch. A separate review-only launcher restored exactly the frozen manifest parent environment under its resolved Python; running collector, clock, source, runtime and review checks were unchanged.",
+    "review_renderer": "Read-only helper deduplicated already-read sources and independently verified repeated selectors/checkers for display only; all assistant content and original immutable packets retained. Initial renderer filename glob included judgments JSON and raised KeyError before rendering; corrected renderer excluded non-case filenames. No model or outcome changed."
+  },
+  "artifacts": {
+    "/private/tmp/incise-required-stamp-public-v34-live-v1/manifest.json": "a69789e51fdb74986b473d24887c4d574e2c133b5b375a5c7c9cdba97ea7ee2c",
+    "/private/tmp/incise-required-stamp-public-v34-live-v1/cohort.json": "a86790221fdcc53cc5de1cd4b7a9c5031d7bfdca62c874c47deb27995b244cfb",
+    "/private/tmp/incise-required-stamp-public-v34-live-v1/gate.json": "23f1c41af782fc816b1632a2f1eea243dcc546ba81fc55eb9fdc671d372c6838",
+    "/private/tmp/incise-required-stamp-public-v34-live-audit-v1/proof.json": "2c3e25c63fb109bfed946980f12035f56cb36bd5988f4e5c76d86785779b53d0",
+    "/private/tmp/incise-required-stamp-public-v34-live-facts-v1/facts-sealed.json": "525e98d60f613e80819647be9cd2c3d249abd23021ad1d35f83f7d62b56c6703",
+    "/private/tmp/incise-required-stamp-public-v34-live-facts-v1/policy-sealed.json": "232b29182bbe3d80649fe1526a9c7d68c44a3d3b107e4fe9d1dcc82e7d8213e6",
+    "/private/tmp/incise-required-stamp-public-v34-live-facts-v1/analysis.json": "30b1f09fe216f3f95b63349dffd612aba0ed3fb41508fd1060fa5ddefce2b759",
+    "/private/tmp/incise-required-stamp-public-v34-live-diagnostics-v1.json": "136272ba6f786b7e27935ed53c3d6a38ad98d0bcf13265a8279e4d209b2d1159"
+  },
+  "historical_claims": "All historical failed gates remain current. V33 component CPU qualification remains component-only; this separate public cohort neither replaces nor supersedes V32 original-population outcomes. No adaptive extra seeds/stage2 for V34.",
+  "remaining_release_obligations": "Original20intent original-stage >=19/20/all8edits/all4guards/zeroharm/60smedian180sp95 then separately gated secondseed, broader publicoperationfamilies, intended sufficient-window Hermes nonadapter, fastpath retention, independent safety, supported-platform CI and scoped release docs all remain required.",
+  "historical_pools_overwritten": false,
+  "release_qualified": false,
+  "product_promoted": false
+}

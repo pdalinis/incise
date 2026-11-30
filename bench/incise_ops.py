@@ -2307,6 +2307,9 @@ def resolve_section(content, address):
     The suffix pass is what makes `"macOS"` legal shorthand for
     `"Install > macOS"` in a file that has only one, and what makes it refuse
     with all three in `deep-nesting.md`, which has three.
+    Literal `>` heading text is ranked separately against rendered paths, then
+    combined with the legacy interpretation. Different printed paths refuse;
+    identical printed paths retain their published duplicate ordinals.
     """
     if isinstance(address, str):
         address = {"path": address}
@@ -2349,13 +2352,37 @@ def resolve_section(content, address):
     def suffix(p, q):
         return len(p) >= len(q) and p[len(p) - len(q):] == q
 
-    for pred in (lambda s: s.path == segs,
-                 lambda s: tuple(t.lower() for t in s.path) == lower,
-                 lambda s: suffix(s.path, segs),
-                 lambda s: suffix(tuple(t.lower() for t in s.path), lower)):
-        hits = [i for i, s in enumerate(secs) if pred(s)]
-        if not hits:
-            continue
+    def first_hits(predicates):
+        for pred in predicates:
+            matches = [i for i, s in enumerate(secs) if pred(s)]
+            if matches:
+                return matches
+        return []
+
+    legacy_hits = first_hits((lambda s: s.path == segs,
+                             lambda s: tuple(t.lower() for t in s.path) == lower,
+                             lambda s: suffix(s.path, segs),
+                             lambda s: suffix(tuple(t.lower() for t in s.path), lower)))
+    literal_hits = []
+    if ">" in want:
+        # Do not let a literal full-path match hide an existing legacy suffix
+        # or folded interpretation. Both independently ranked sets matter.
+        rendered = want.strip()
+        rendered_lower = rendered.lower()
+
+        def literal(parts):
+            return any(">" in part for part in parts)
+
+        literal_hits = first_hits((
+            lambda s: literal(s.path) and s.slug == rendered,
+            lambda s: literal(s.path) and s.slug.lower() == rendered_lower,
+            lambda s: any(literal(s.path[i:]) and " > ".join(s.path[i:]) == rendered
+                          for i in range(len(s.path))),
+            lambda s: any(literal(s.path[i:]) and " > ".join(s.path[i:]).lower() == rendered_lower
+                          for i in range(len(s.path))),
+        ))
+    hits = sorted(set(legacy_hits) | set(literal_hits))
+    if hits:
         # If their full paths differ, the fix is a longer path and the message
         # shows exactly which ones -- an ordinal would work too but teaches the
         # wrong habit. Identical paths are the only case where an ordinal is
@@ -2366,6 +2393,11 @@ def resolve_section(content, address):
         # out-of-range ordinal, and listing twenty-one zeroes as the valid
         # ordinals is advice that cannot be taken.
         paths = [secs[i].slug for i in hits]
+        if literal_hits and len(set(paths)) > 1:
+            raise OpError(
+                f'ambiguous: "{want}" has literal heading and legacy path interpretations naming different sections.\n'
+                '  An ordinal cannot choose between different paths; no section was selected.\n'
+                '  Candidates: ' + "; ".join(f'"{p}"' for p in paths))
         distinct = len(set(paths)) == len(paths)
         if want_o is not None:
             for i in hits:

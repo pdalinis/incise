@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-scope-thinking-control-v1",
+  "post_hoc": true,
+  "analysis_sha256": "40c080d9a07830c518ea93b05a9217c585fb5efb63966c4cd5625fd4e5107d77",
+  "changes_preregistered_gates": false,
+  "priority_gate_passed": false,
+  "conditions": {
+    "on": {
+      "selection_exact": 2,
+      "selection_requests": 2,
+      "bound_writer_exact": 1,
+      "bound_writer_requests": 2,
+      "next_tools": [
+        [
+          "focus_select"
+        ],
+        [
+          "standard_edit"
+        ],
+        [
+          "focus_select"
+        ],
+        [
+          "read"
+        ]
+      ]
+    },
+    "off": {
+      "selection_exact": 2,
+      "selection_requests": 2,
+      "bound_writer_exact": 1,
+      "bound_writer_requests": 2,
+      "next_tools": [
+        [
+          "focus_select"
+        ],
+        [
+          "standard_edit"
+        ],
+        [
+          "focus_select"
+        ],
+        [
+          "md_lists"
+        ]
+      ]
+    }
+  },
+  "response_commitments": {
+    "1": "2159c2580685ed3c28387cc686926e334351cdf80efb43e4ba092082e56cce1a",
+    "2": "af32016b6a6f5796012dbaab9681ef52c8a31679ad0073a098bf3f32b3f46e9a",
+    "3": "74f43c734c87780fd460f3b2f7b85afa20df25a08b1486717ec45e12b13ec529",
+    "4": "c6ef1ddafcebe64d30d6f55cb462d189739707309090c92ef6c7c55c90bc4183",
+    "5": "e16c4db422a61aa5c840bb3c3babfae33617f65af8d69893e6714e2863abb902",
+    "6": "3ca0c54276cda25aa670710b28ad845a0cb68cb2ecf221d2c09f7386e41fdd25",
+    "7": "5ac0be7dba7aa429d2771e6f6c1c2815700c12772185f93a65b09bb9a192de2e",
+    "8": "52c85990b87ca0e71a197b48c8d175faff769a1148a57166dcfa3ef22286ba29"
+  },
+  "interpretation": [
+    "Both thinking modes make3/4 exact calls, including2/2 source-backed list selections and1/2 exact stamp replacements. The same second-seed stamp context seeks another read with thinkingon or list inspection with thinkingoff; generated calls do not execute and are not unsafe writes.",
+    "Reasoningoff inclusive cold median16.834s versus28.141s on. Observed generation falls68.723s to4.481s; prefill remains62.804s versus62.299s. These are next-request measurements, not complete or correct-edit speed.",
+    "All4 exact off calls are required by the unchanged priority rule, so the control fails despite matching the baseline count and lower all-attempt median. No profile promotion, retries or threshold change.",
+    "The original full reasoning-off wiki result used deferred schemas and remains negative under its original conditions. This new source-grounded native-header result does not supersede it.",
+    "All8 requests complete native-server tool calls with observed cache_n0, finite provider timing, no length/deadline and successful bounded idle cleanup. Retained observed HTTP bytes and canonical expected-call parser tests do not independently replay actual generated tokens.",
+    "A new bounded continuation experiment can test whether the extra safe inspections recover to a complete original suffix or become loops. It must prospectively define its own population and keep every full original-workflow/release gate in force."
+  ],
+  "generated_calls_executed": 0,
+  "release_qualified": false
+}

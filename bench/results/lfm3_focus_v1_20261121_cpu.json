@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "run_id": "lfm3_focus_v1_20261121_cpu",
+  "timestamp": "2026-11-21T09:11:49.163171-08:00",
+  "base_commit": "79706b3aa41a25a4f8aa19e4edfb8ed96e00c92b",
+  "status": "evaluation prototype; not installed or live-wiki-ready",
+  "performs_model_inference": false,
+  "goal_status": "active; release readiness unproven",
+  "benchmark_impact": "composition-wide live remeasurement required before adoption",
+  "reference_package": {
+    "archive": "bench/results/lfm3_guidance_integration_v1_20261121_candidate.tgz",
+    "sha256": "c76e953f439d7d8ef45d156c922cedb5e9b63fdec8b84779c4e68c6db697a5cf"
+  },
+  "oracle_file_hint_counterfactual": {
+    "original_tasks": 20,
+    "document_task_cases": 21,
+    "bound_routes": 0,
+    "changes_original_task_pack": false,
+    "natural_coverage_score": false,
+    "prompt_freeze_sha256": "6829ac035e7645f4cdee98ab0075fcdc0cbf53fe025ef48a40c125e93ee74b2a",
+    "private_counterfactual_config_commitment": "df9826df99ade1e639eb7a9b91d78a7e342be1bce90a80374e055d34367f1bc6",
+    "private_counterfactual_results_commitment": "03098a3c0a600f1b8013428b1b88dcd97deac9d902ed14c420ea3ee0c2adf8f5"
+  },
+  "source_refresh": {
+    "changed_documents_since_prior_snapshot": 2,
+    "new_private_documents": 15,
+    "original_prompts_unchanged": true,
+    "new_source_snapshot_commitment": "854bf7a08bb4112913d10ba3c918089ecdd4d299be8598b417d38c024369b222",
+    "source_stable_during_and_after_new_copy": true,
+    "references_reviewed": false,
+    "prior_snapshot_and_evidence_retained": true
+  },
+  "validation": {
+    "focus_engine_tests": {
+      "passed": 19,
+      "failed": 0
+    },
+    "actual_sdk_scripted_tests": {
+      "passed": 5,
+      "sessions": 7,
+      "failed": 0,
+      "live_provider": false,
+      "compares_existing_fast_path_payloads": true,
+      "compares_explicit_checker_payloads": true
+    },
+    "pi_suite": {
+      "passed": 86,
+      "failed": 0
+    },
+    "pi_typecheck": "passed",
+    "candidate_adapter_typecheck": "passed",
+    "package_content_check": "passed (19 files)",
+    "cargo_fmt": "passed",
+    "cargo_clippy": "passed",
+    "cargo_workspace_tests": "passed",
+    "python_oracle_operations": "passed",
+    "python_differential": "passed",
+    "schema_tests": "passed",
+    "recorded_call_replay": "passed",
+    "hermes_plugin_tests": "passed",
+    "markdown_check": "clean"
+  },
+  "files": {
+    "plugins/pi/extension/lfm3-focus.ts": "409d28e9d48d540d8da2f733168113df042f7494c94359db47ab15c09f6bed0d",
+    "plugins/pi/test/lfm3-focus.test.ts": "61f97b6e96e5b94d12ade54949e6f266839d20a673623b9e721dea2446df8c5a",
+    "bench/lfm3_focus_extension.ts": "d02e819f40642a2badfa9337b63819583c40799f24838f07970d0fa593d62a37",
+    "bench/test_lfm3_focus_sdk.py": "f3445ccf81fca6b892cb43474fad0b9e4b5ea60f187230a98850ad7d262f9db7",
+    "bench/LFM3_FOCUS_V1_DESIGN.md": "5ad0a7debb35ee8440424db2908020b9a5fe2f1e64831a82eec0480907ac68a0"
+  },
+  "logs": {
+    "cargo.log": "a54932aff060cb93cbd7650cde2a25dd33bd58e0a4f5ed0e5faf6c328c51a588",
+    "python.log": "6d22a2252943d9f37dae19d848e3c86bb655d970ee7dcb62972396d5d23a520f",
+    "focus-tests.log": "441248abe2b4fa55674814442d9eb4d21937d9fb1850421098b0cf34d768391a"
+  },
+  "remaining": [
+    "confined shared wiki host and navigation/instructions/date",
+    "complete frozen private grading oracles including stamps and multiple files",
+    "composition-wide preregistered model correctness/safety/latency measurement",
+    "package integration and equivalence",
+    "Hermes parity and host-specific validation",
+    "release documentation and artifacts"
+  ]
+}

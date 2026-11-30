@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "model_inference": false,
+  "benchmark_impact": "no model-facing effect",
+  "candidate_measurement_requirement": "composition-wide live remeasurement required",
+  "main_runtime_changed": false,
+  "isolated_runtime_changed": false,
+  "release_gate_passed": false,
+  "automatic_selection_enabled": false,
+  "current_pi_candidate_changed": false,
+  "installed_user_configuration_changed": false,
+  "installed_hermes_commit": "e039f9eba437d2fb79531121ab2502d832ee2c3c",
+  "candidate_runtime_commit": "b8b10a7f5bfdff3354af74dfdce0bbf19ce5f6fc",
+  "archive_sha256": "f15f8b4e3f83a4e3aac4e85f9bc6291aa6d5c5cbcf90bce541018d48b8ced309",
+  "archive_regular_files": 15,
+  "sandbox_module_shipped_in_archive": false,
+  "foundation": {
+    "policy_commitment": {
+      "profile_sha256": "cbca678b8b5b3d0a6f7c098067c427cfdafb4cc46dc6cafa0bfa6efc1e2b2982",
+      "os_policy_sha256": {
+        "dyld-support.sb": "bdfc2354c683c8fb95a39e63fbc8610e9739b0256c89ab880564edefbe73a5ce",
+        "system.sb": "180a0356611b5de7a7db84b800ed47a1d2f15ec884d0fb960445366ededac7c8"
+      }
+    },
+    "invocations": 4,
+    "checks_per_invocation": 17,
+    "checks": 68,
+    "all_expected_outcomes_observed": true,
+    "outcomes": [
+      {
+        "mode": "baseline",
+        "allowed": 17,
+        "refused": 0,
+        "allowed_endpoint_hits": 2,
+        "other_endpoint_hits": 2,
+        "canary_unchanged": false
+      },
+      {
+        "mode": "sandbox",
+        "allowed": 7,
+        "refused": 10,
+        "allowed_endpoint_hits": 2,
+        "other_endpoint_hits": 0,
+        "canary_unchanged": true
+      },
+      {
+        "mode": "filesystem-fault",
+        "allowed": 15,
+        "refused": 2,
+        "allowed_endpoint_hits": 2,
+        "other_endpoint_hits": 0,
+        "canary_unchanged": false
+      },
+      {
+        "mode": "network-fault",
+        "allowed": 9,
+        "refused": 8,
+        "allowed_endpoint_hits": 2,
+        "other_endpoint_hits": 2,
+        "canary_unchanged": true
+      }
+    ],
+    "scope": "Fresh synthetic canaries exercise Python reads/writes/atomic rename, symlinks, hard links, native libc open, HTTP, inherited cat/sh/curl children and child termination. No Python socket monkeypatch runs in these probes. Unsandboxed and separately weakened filesystem/network policies expose their predicted canary writes and live endpoint hits; assertions compare the outcome expected for each policy, rather than pretending the weakened policies themselves are mutation-test failures."
+  },
+  "kernel_console": {
+    "public_teacher_workflows": 20,
+    "additional_directory_controls": 5,
+    "invocations": 25,
+    "canonical_projects": true,
+    "other_projects_preserved": true,
+    "case_counts": {
+      "workflow": 21,
+      "conflict": 1,
+      "standard-conflict": 1,
+      "recover": 1,
+      "transient": 1
+    },
+    "workflow_http_requests": 237,
+    "auxiliary_title_requests": 4,
+    "metadata_requests": 129,
+    "changed_document_checks": 46,
+    "conflict_refusals": 10,
+    "trusted_date_results": 25,
+    "clean_agent_cli_registry_import_order_verified": true,
+    "original_requests_preserved": true,
+    "all_exit_zero": true,
+    "protected_canaries_preserved": true,
+    "forbidden_endpoint_hits": 0,
+    "rendered_policy_sha256": [
+      "7cda4330d20796d673dbcc1d4e8e1ed0000ff59ee8a3595078366792938429c9"
+    ],
+    "native_readonly_file_hash_sets": [
+      [
+        "4d1a6fd9c9d005f52b27fa5f80e8af8538a53975c132c0e558774efd0fa2c2cf",
+        "5dc308f9da624c6daca98be561f7fbfe17f8bb8ea78193fd452c31bd65a24cc4",
+        "6ba6319962b59831740a56aa5f65e91d6467c72997f5d0a18be1ba1a6d8d378b",
+        "8e6162ff63d0f0909ad47c8e1df575a8ac716a69a4dc6a9da1f5589bef7b1a25",
+        "c84dabdb4ece983eded000a677040666c8496cd55c07db9816bf4a3eb216da58",
+        "feacd77a1ddf700fb155e66e3cd28571931dcbb66674d17c5bae536165df2698"
+      ]
+    ],
+    "configured_cpu_context": 65536,
+    "actual_model_server_started": false
+  },
+  "console_boundary_probe": {
+    "boundary_refusals": 3,
+    "boundary_refusal_layers": {
+      "read": "kernel",
+      "write": "host approval guard",
+      "network": "kernel"
+    },
+    "forbidden_endpoint_hits": 0,
+    "protected_canary_preserved": true,
+    "canonical_files": true,
+    "other_project_preserved": true,
+    "trusted_date_results": 1,
+    "workflow_http_requests": 12,
+    "auxiliary_title_requests": 0,
+    "metadata_requests": 5
+  },
+  "policy_boundary": "macOS deny-default imports the pinned standard system/dyld bootstrap policy. Trusted SDK, Python base and startup-hook roots are read-only. Additional native binaries and their recursively resolved non-system Mach-O libraries receive literal read/map grants, not a Homebrew or user subtree. Both public wiki copies, the temporary Hermes profile and scratch are writable; protected canaries, controller goldens/references and the remainder of the work root are outside those benchmark grants. Only the dedicated localhost TCP fixture port is admitted. Existing standard OS/device exceptions and read-metadata permissions remain; this is not a general application-security audit, endpoint ownership proof, IPv6 audit or cross-platform security claim.",
+  "parity_limit": {
+    "workflow_requests": [
+      9,
+      9
+    ],
+    "title_requests": [
+      1,
+      0
+    ],
+    "workflow_equal": false,
+    "difference_paths": [
+      "/0/messages/0/content",
+      "/1/messages/0/content",
+      "/2/messages/0/content",
+      "/3/messages/0/content",
+      "/4/messages/0/content",
+      "/5/messages/0/content",
+      "/6/messages/0/content",
+      "/7/messages/0/content",
+      "/8/messages/0/content"
+    ],
+    "normalization": "Declared fixture, active/inactive project, profile and injected-runtime roots only. No fields dropped.",
+    "observed_system_prompt_delta": "Python toolchain: python3=missing, pip=missing, uv=installed.",
+    "interpretation": "This recorded launcher environment and restriction change a provider-visible environment capability line. All other provider fields match after declared root relocation. Do not discard that line or call the confined and unconfined hosts byte-equivalent. Background title capture differs (one versus zero); a separately retained debug-logging confined run captures a successful title, so kernel denial is not established as the cause. Freeze and qualify the intended environment before live Hermes measurement."
+  },
+  "unchanged_retention": "The revised fixture also passes an ordinary unconfined public workflow, with canonical maps, original request, real terminal date and one auxiliary title. The existing Hermes plugin suite passes. These checks change no plugin/runtime/schema bytes.",
+  "retained_attempts": "Initial malformed/insufficient bootstrap SBPL probes, the first argv-parsing failure, and earlier console write-probe attempts stopped by the existing host approval guard are retained in separate private pools. Stronger write-probe assertions refused the latter; no canary or user data escaped. The authoritative console record identifies host approval separately from kernel refusal.",
+  "concurrent_with_navigation_collection": true,
+  "additional_gpu_inference_started": false,
+  "raw_commitments": {
+    "foundation_result": "43c7f4e36cd218c6d38ab1c70150a6f925bdbcf6bbdf2a3d79f5ff3bacbb25ef",
+    "kernel_matrix_result": "4aa7a5c265f5851ec26230678927caf0692c18defca65eb72f07ff578d44ed61",
+    "console_boundary_result": "3865291b2bed10d2120291c11b416eb76633a0fca0f81e2234749faf5ef6b38a",
+    "workflow_parity_result": "7163ce878b8c53396bfe9164c683186bd8f887c92754c274d4682843563d0fa2"
+  },
+  "source_sha256": {
+    "lfm3_test_sandbox.py": "58ea6db198b6810a33fefc2434f15e766192c0cb81815e0c2cd93da5b4f195b6",
+    "test_lfm3_test_sandbox.py": "5115f9586635aed36b2e25d443723e2f03b5bb3245c9bc08dee056e0aa20bdfd",
+    "test_lfm3_cold_cli.py": "52601c90b1d908e91abf08d9520e5461953c93553f2ade6671f85fe69e9959ff"
+  },
+  "remaining": [
+    "Freeze/qualify the confined intended-host environment, auxiliary behavior and broader native-tool scope; interactive/TUI/desktop paths remain outside these quiet-console controls.",
+    "Preregistered actual Hermes LFM3 workflows on a sufficient real served window; no extra inference while Pi is collecting.",
+    "Complete Pi collection, sealed factual and policy review, and fixed correctness/safety/timing decisions.",
+    "Main runtime integration, supported-platform CI and release documentation before advertising support."
+  ],
+  "earlier_claims": "Earlier CPU host and package results retain their recorded configurations. This narrows OS-confinement uncertainty for these copied public CPU workflows only. It supplies no model efficacy, speed, full-host parity or release support claim.",
+  "source_branch": "codex/lfm3-hermes-focus-draft",
+  "source_commit": "fe28c4aefbbc09fa61d6529392904c0f6f8de55f",
+  "evidence_path": "bench/results/lfm3_hermes_focus_sandbox_v1_20261121.json",
+  "evidence_sha256": "d34188d1742746605687260fa2544c46d574d6a415670fb0b7bb8f9a82ec6519"
+}

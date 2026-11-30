@@ -1,0 +1,504 @@
+{
+  "schema_version": 1,
+  "study": "lfm3-deferred-schema-cache-control-v1",
+  "status": "complete-negative",
+  "plan_commit": "896cabf0",
+  "executor_commit": "896cabf0cb2020890174de13f31d8be518664d5a",
+  "manifest_sha256": "ce51f734ae41ff3cf6383b8b94b63cbd9862e020968b02fa7011e3525a4539fb",
+  "plan_sha256": "682b0758270ef034b75d36b258a28e3aaec78f8a2921f31041e9c66e600a1a81",
+  "records_sha256": "6eb4a357eb6e3d3d27323957ca4ac8764d4c2e5ca9f2a4e980e8b04811125cca",
+  "analysis_sha256": "ab9169724b9c059350489a726e6037da6d3a1905571c76bc8e0d3fa3f21c7e0d",
+  "source_hashes": {
+    "bench/lfm3_deferred_schema_control.py": "3b964e7284813e38bf8dadd748baaeb70711404accab6b79b3df03fc9298216c",
+    "bench/lfm3_deferred_schema.py": "2c42b844cd8d9d15d770c9addbee4a2e66d4e9b870e2005d952864b289018058",
+    "bench/lfm3_deferred_schema_probe.py": "a5852ad6742c33c6d3d016d143310a2115c93be78053ac8331c5f3c9040dd0e1",
+    "bench/wiki_campaign.py": "b17100c943398f2e539b7763a2725b730e77c4145543b683a7346db8fd780532",
+    "bench/LFM3_DEFERRED_SCHEMA_CONTROL_V1_PLAN.json": "682b0758270ef034b75d36b258a28e3aaec78f8a2921f31041e9c66e600a1a81"
+  },
+  "checkpoint_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+  "server_props_sha256": "5f52150d10f215dc2de6aadb4137844b2cd1187164ccddafddc655fa2217b771",
+  "cpu_report_sha256": "edab49aa988291c3bf13bdd371973af03429ebd8f82587c30bf9f8bd60acf883",
+  "decision": "Do not promote; the fixed mechanism gate failed in both seeds.",
+  "complete_requests": 16,
+  "all_episode_starts_cold": true,
+  "pairs": [
+    {
+      "seed": 2317,
+      "transition_prompt_ms": {
+        "control": 2822.061,
+        "deferred": 3294.861
+      },
+      "deferred_both_transitions_reuse_cache": false,
+      "deferred_transition_prompt_ms_lower": false
+    },
+    {
+      "seed": 2318,
+      "transition_prompt_ms": {
+        "control": 2730.158,
+        "deferred": 3339.706
+      },
+      "deferred_both_transitions_reuse_cache": false,
+      "deferred_transition_prompt_ms_lower": false
+    }
+  ],
+  "mechanism_gate_passed": false,
+  "workflow_efficacy_established": false,
+  "release_gate_passed": false,
+  "all_requests_reported_zero_cached_tokens": true,
+  "unchanged_menu_second_requests_with_positive_cache": 0,
+  "unchanged_menu_second_requests": 4,
+  "conditions": {
+    "control": {
+      "requests": 8,
+      "timing_totals": {
+        "cache_n": 0,
+        "prompt_n": 2074,
+        "prompt_ms": 8423.002,
+        "predicted_n": 1011,
+        "predicted_ms": 48837.537
+      },
+      "request_elapsed_s": 57.32110183266923,
+      "cleanup_elapsed_s": 0.009678876027464867,
+      "attempt_elapsed_including_cleanup_s": 57.33081541699357
+    },
+    "deferred": {
+      "requests": 8,
+      "timing_totals": {
+        "cache_n": 0,
+        "prompt_n": 2422,
+        "prompt_ms": 10247.135,
+        "predicted_n": 1011,
+        "predicted_ms": 51142.396
+      },
+      "request_elapsed_s": 61.45786858256906,
+      "cleanup_elapsed_s": 0.00980366743169725,
+      "attempt_elapsed_including_cleanup_s": 61.467705791816115
+    }
+  },
+  "records": [
+    {
+      "seed": 2317,
+      "condition": "control",
+      "index": 1,
+      "response_sha256": "705d7f2051fde557c80d8e30548d83de0c0d09e1205507b2507972d0136c930e",
+      "response_bytes": 1156,
+      "request_elapsed_s": 5.0015813750214875,
+      "cleanup_elapsed_s": 0.0011236669961363077,
+      "attempt_elapsed_including_cleanup_s": 5.002711375011131,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 163,
+        "prompt_ms": 247.582,
+        "predicted_n": 128,
+        "predicted_ms": 4750.914
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 163,
+        "total_tokens": 291,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2317,
+      "condition": "control",
+      "index": 2,
+      "response_sha256": "f817aecd645110b1edd5b0362c4118c9bc1e746f4d07f21abfe07d5642f4e7fa",
+      "response_bytes": 1237,
+      "request_elapsed_s": 6.851578583009541,
+      "cleanup_elapsed_s": 0.0015446669422090054,
+      "attempt_elapsed_including_cleanup_s": 6.853129500057548,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 204,
+        "prompt_ms": 793.61,
+        "predicted_n": 128,
+        "predicted_ms": 6050.86
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 204,
+        "total_tokens": 332,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2317,
+      "condition": "control",
+      "index": 3,
+      "response_sha256": "17d3f194df8982dccfa2e0f6386561ef1209d4b76c2368dff027f9937e7d332f",
+      "response_bytes": 1195,
+      "request_elapsed_s": 7.872127624927089,
+      "cleanup_elapsed_s": 0.000876834150403738,
+      "attempt_elapsed_including_cleanup_s": 7.873006750131026,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 338,
+        "prompt_ms": 1460.67,
+        "predicted_n": 128,
+        "predicted_ms": 6400.699
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 338,
+        "total_tokens": 466,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2317,
+      "condition": "control",
+      "index": 4,
+      "response_sha256": "1ebc0d6a4ae885e15a64be8ca25aafde061079c09c4229d78614da9acda5eead",
+      "response_bytes": 1219,
+      "request_elapsed_s": 7.701553833903745,
+      "cleanup_elapsed_s": 0.0016868750099092722,
+      "attempt_elapsed_including_cleanup_s": 7.703246499877423,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 332,
+        "prompt_ms": 1361.391,
+        "predicted_n": 128,
+        "predicted_ms": 6332.438
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 332,
+        "total_tokens": 460,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2317,
+      "condition": "deferred",
+      "index": 1,
+      "response_sha256": "860c3776cfd1bea201f8624dedfceb9fe6f4499ee90953127febe1edbfa892a8",
+      "response_bytes": 1154,
+      "request_elapsed_s": 7.557295665843412,
+      "cleanup_elapsed_s": 0.001569999847561121,
+      "attempt_elapsed_including_cleanup_s": 7.5588718329090625,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 163,
+        "prompt_ms": 878.791,
+        "predicted_n": 128,
+        "predicted_ms": 6671.066
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 163,
+        "total_tokens": 291,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2317,
+      "condition": "deferred",
+      "index": 2,
+      "response_sha256": "10c3cb883b39b2d4f9d07b016f5563a273ee1f30af6b617c67d7075ad11b2590",
+      "response_bytes": 1239,
+      "request_elapsed_s": 7.673379415879026,
+      "cleanup_elapsed_s": 0.0009355419315397739,
+      "attempt_elapsed_including_cleanup_s": 7.674318165984005,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 204,
+        "prompt_ms": 940.708,
+        "predicted_n": 128,
+        "predicted_ms": 6724.101
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 204,
+        "total_tokens": 332,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2317,
+      "condition": "deferred",
+      "index": 3,
+      "response_sha256": "1d1c5ff3665d6d0e0b490188c7754431641a7cd4cde8b07f8ef6435f496cb684",
+      "response_bytes": 1207,
+      "request_elapsed_s": 7.56575775006786,
+      "cleanup_elapsed_s": 0.001740083796903491,
+      "attempt_elapsed_including_cleanup_s": 7.567502792226151,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 375,
+        "prompt_ms": 1525.42,
+        "predicted_n": 128,
+        "predicted_ms": 6031.339
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 375,
+        "total_tokens": 503,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2317,
+      "condition": "deferred",
+      "index": 4,
+      "response_sha256": "a21cff7db3d1403f942bfeb8074aef038b512b20934f74ebc965c00ff5d91a1c",
+      "response_bytes": 1205,
+      "request_elapsed_s": 8.462801208952442,
+      "cleanup_elapsed_s": 0.0007533750031143427,
+      "attempt_elapsed_including_cleanup_s": 8.463556667091325,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 469,
+        "prompt_ms": 1769.441,
+        "predicted_n": 128,
+        "predicted_ms": 6681.81
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 469,
+        "total_tokens": 597,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2318,
+      "condition": "deferred",
+      "index": 1,
+      "response_sha256": "a1726640880803372c6b87cb4787d422a8453e5182bf812a22043ce639e20926",
+      "response_bytes": 1146,
+      "request_elapsed_s": 7.0662820839788765,
+      "cleanup_elapsed_s": 0.001575249945744872,
+      "attempt_elapsed_including_cleanup_s": 7.067863083910197,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 163,
+        "prompt_ms": 872.496,
+        "predicted_n": 128,
+        "predicted_ms": 6189.216
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 163,
+        "total_tokens": 291,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2318,
+      "condition": "deferred",
+      "index": 2,
+      "response_sha256": "06d1817fd53329c4ec4d52782a56cd2c869cc8903e83affd1473507da6e1fea2",
+      "response_bytes": 1191,
+      "request_elapsed_s": 7.137834208086133,
+      "cleanup_elapsed_s": 0.0009113750420510769,
+      "attempt_elapsed_including_cleanup_s": 7.138748416909948,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 204,
+        "prompt_ms": 920.573,
+        "predicted_n": 115,
+        "predicted_ms": 6208.087
+      },
+      "finish_reason": "tool_calls",
+      "usage": {
+        "completion_tokens": 115,
+        "prompt_tokens": 204,
+        "total_tokens": 319,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2318,
+      "condition": "deferred",
+      "index": 3,
+      "response_sha256": "f5fb0ebf0f0b23ef4e3141c817f4a88637c0b34d23fd44419f6f9a8e91426c73",
+      "response_bytes": 1202,
+      "request_elapsed_s": 8.084898582892492,
+      "cleanup_elapsed_s": 0.0010584169067442417,
+      "attempt_elapsed_including_cleanup_s": 8.085959832882509,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 375,
+        "prompt_ms": 1585.115,
+        "predicted_n": 128,
+        "predicted_ms": 6491.457
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 375,
+        "total_tokens": 503,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2318,
+      "condition": "deferred",
+      "index": 4,
+      "response_sha256": "82e6b0e57614dbfc14d95fb5c9373bebcb88e78feb86b81e249ed67833a4ebff",
+      "response_bytes": 1215,
+      "request_elapsed_s": 7.909619666868821,
+      "cleanup_elapsed_s": 0.00125962495803833,
+      "attempt_elapsed_including_cleanup_s": 7.910884999902919,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 469,
+        "prompt_ms": 1754.591,
+        "predicted_n": 128,
+        "predicted_ms": 6145.32
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 469,
+        "total_tokens": 597,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2318,
+      "condition": "control",
+      "index": 1,
+      "response_sha256": "17be92110eed1f0dfa4f51219d90a62e4773d3e6a1ae3c323f4d9e9c4fcd1916",
+      "response_bytes": 1147,
+      "request_elapsed_s": 7.839176750043407,
+      "cleanup_elapsed_s": 0.0009416250977665186,
+      "attempt_elapsed_including_cleanup_s": 7.840122041059658,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 163,
+        "prompt_ms": 870.181,
+        "predicted_n": 128,
+        "predicted_ms": 6961.478
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 163,
+        "total_tokens": 291,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2318,
+      "condition": "control",
+      "index": 2,
+      "response_sha256": "86c9bf9d149b2a1c2b0e09a5857d2c88e77514a0534e7c1d7a4c68eb577d82eb",
+      "response_bytes": 1190,
+      "request_elapsed_s": 6.754370416980237,
+      "cleanup_elapsed_s": 0.000879625091329217,
+      "attempt_elapsed_including_cleanup_s": 6.755252459086478,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 204,
+        "prompt_ms": 959.41,
+        "predicted_n": 115,
+        "predicted_ms": 5788.542
+      },
+      "finish_reason": "tool_calls",
+      "usage": {
+        "completion_tokens": 115,
+        "prompt_tokens": 204,
+        "total_tokens": 319,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2318,
+      "condition": "control",
+      "index": 3,
+      "response_sha256": "8c29ef930ded6e7e6fde76b5dc68d05a7d020b27231eb18d69c2a9f8da371820",
+      "response_bytes": 1192,
+      "request_elapsed_s": 7.857497832970694,
+      "cleanup_elapsed_s": 0.0009269998408854008,
+      "attempt_elapsed_including_cleanup_s": 7.858427041908726,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 338,
+        "prompt_ms": 1415.146,
+        "predicted_n": 128,
+        "predicted_ms": 6433.839
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 338,
+        "total_tokens": 466,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seed": 2318,
+      "condition": "control",
+      "index": 4,
+      "response_sha256": "450364a69514273328f09ff82727a293d3ed20511a90e9363ce43a81ecbedb22",
+      "response_bytes": 1193,
+      "request_elapsed_s": 7.443215415813029,
+      "cleanup_elapsed_s": 0.001698582898825407,
+      "attempt_elapsed_including_cleanup_s": 7.444919749861583,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 332,
+        "prompt_ms": 1315.012,
+        "predicted_n": 128,
+        "predicted_ms": 6118.767
+      },
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 332,
+        "total_tokens": 460,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "All sixteen requests, including four unchanged-menu second requests, reported zero cache. This short-context diagnostic does not isolate a benefit or general failure of deferred schemas on realistic wiki histories.",
+    "Initial prompts had 163 reported tokens; later prompts were 204 to 469 tokens. Earlier positive public cache control used approximately 2138-token initial context; this contrast is observational and does not establish a cache threshold or runtime cause.",
+    "Native CPU template header stability is separate from chat API runtime cache reuse.",
+    "Teacher histories discard model continuations; no generated call executed, no workflow correctness or parser pass was measured.",
+    "The fixed failure is retained without replacing or retuning this run. A new prospective diagnostic needs a representative public history and positive unchanged-menu reuse check before interpreting transition performance.",
+    "Existing context-v3 failures and preview/release status remain unchanged."
+  ]
+}

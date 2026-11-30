@@ -1,0 +1,165 @@
+{
+  "schema_version": 35,
+  "status": "Isolated component CPU-qualified; no autonomous inference or release qualification.",
+  "created_at": "2026-11-24T02:44:26.995044+00:00",
+  "benchmark_impact": "composition-wide live remeasurement required before promotion",
+  "component_commit": "6745154c9e2fb7dd16397782094c59b2cea69a33",
+  "parent_component": "88c1c1d593e9dbe700c526e32d7fd3c50dd7a167",
+  "design": "bench/LFM3_SIMPLE_NAVIGATION_V35_DESIGN.json",
+  "design_sha256": "a1af64055f8390fd52bb54322ecb0b3e9659fb4bff4960190bffeaa3e8443f6c",
+  "change": "Explicit completeViewReader boolean / INCISE_LFM3_COMPLETE_VIEW_READER=1 requires trusted required-read query-clarity mode without index lookup. Existing actual complete md_required_read then md_view as only semantic reader; raw paging and foreign navigation remain. No automatic route/read/stamp or generated-call repair.",
+  "contract": "REQUIREMENTS6.1 appended through semantic section-append under full hash guard, checked before/after: same15explicit findings and no repairs.",
+  "source_files": {
+    "REQUIREMENTS.md": "b28d2a2237417a152a696470198c0480b9a593dd2d2633af649f9584d640c550",
+    "plugins/pi/extension/index.ts": "36f6297089b954f14ac760c9aa39b738aba19ab4d64fc0071113998ebd818bab",
+    "plugins/pi/extension/lfm3-semantic-profile.ts": "df0ee7932bc9036060731a553cb8eb4f390d3ec8e1c28b17131494be4e3c882f",
+    "plugins/pi/test/lfm3-required-profile.test.ts": "cc869372434d90fef958e64f2349e5291e3d079cc96b1212f3d3f12b2592c0fe",
+    "plugins/pi/test/lfm3-stamped-sdk.test.ts": "ff30461c721a577bd350ed6100e7d3a673a3e214135c81dc80281c9a36d5daf1"
+  },
+  "package": {
+    "root": "/private/tmp/incise-simple-navigation-v35-package-v1",
+    "archive_sha256": "af26cc82e2d53e2b0b5a6ab65989f8e2f19b5913daab325e0d36b478f761b041",
+    "binary_sha256": "61a5e24c73dab0dd2c6447f09515cf543574bc489f4cda3e7a83149eccd58503",
+    "source_exact_files": 47,
+    "binary": "Unchanged qualified V33 CLI copied, no core/oracle product change."
+  },
+  "tests": {
+    "full_Pi": 834,
+    "focused_required_profile": 22,
+    "typecheck": true,
+    "package_check_files": 47,
+    "all8_required_repository_checks": true,
+    "all11_collected_checks": true,
+    "core_oracle_differential_cases": 127743,
+    "pinned_default_schemas": 5,
+    "recorded_call_replay": "pass",
+    "hermes_baseline": "pass",
+    "copied_source_faults": "3/3caught; original bytes unchanged",
+    "default_parity": "Exact parent/default guidance and ten default/explicitfalse recovery cases; current default versus false event-native declarations byte-equal. This is not a complete cross-version SDK-payload parity claim."
+  },
+  "source_archive_SDK_native": [
+    {
+      "label": "source-plain",
+      "SDK_proof_path": "/private/tmp/incise-simple-navigation-v35-source-plain-sdk-v2/proof.json",
+      "SDK_proof_sha256": "b2e5f18fff2f3c61ed07f8ea1109db3e6a0503ae43167207887dbdc81eed065c",
+      "independent_budget_sha256": "61b34b7895a3158cb99b0c61f4986cc8f57bb8808c89dce2b203a1c82a49abb4",
+      "native_proof_path": "/private/tmp/incise-simple-navigation-v35-source-plain-native-v1/proof.json",
+      "native_proof_sha256": "f3559db9e80424ee9681a43f17861ba9b84a6fbb1e00d9c77f017ec715b38761",
+      "scripted_requests": 12,
+      "canonical_parser_cases": 10,
+      "max_native_prompt_tokens": 11268
+    },
+    {
+      "label": "source-compact",
+      "SDK_proof_path": "/private/tmp/incise-simple-navigation-v35-source-compact-sdk-v1/proof.json",
+      "SDK_proof_sha256": "2440a825a1d1e913d03ae8ecd38f2daabd98113527ed9aa849a0f5ebcd41567f",
+      "independent_budget_sha256": "61b34b7895a3158cb99b0c61f4986cc8f57bb8808c89dce2b203a1c82a49abb4",
+      "native_proof_path": "/private/tmp/incise-simple-navigation-v35-source-compact-native-v1/proof.json",
+      "native_proof_sha256": "4589df68b40ca0234949f3c480b7751ab5878b173b0edce435b8cd05be0a14a1",
+      "scripted_requests": 12,
+      "canonical_parser_cases": 10,
+      "max_native_prompt_tokens": 11285
+    },
+    {
+      "label": "archive-plain",
+      "SDK_proof_path": "/private/tmp/incise-simple-navigation-v35-archive-plain-sdk-v1/proof.json",
+      "SDK_proof_sha256": "35a5361824b7c7d65682e2cc72104afaf136fafd8de6718ac781d0d7fd48487f",
+      "independent_budget_sha256": "61b34b7895a3158cb99b0c61f4986cc8f57bb8808c89dce2b203a1c82a49abb4",
+      "native_proof_path": "/private/tmp/incise-simple-navigation-v35-archive-plain-native-v1/proof.json",
+      "native_proof_sha256": "231c7d41158e61d73c345b89741adb80f9660365c1bb5e80169e0093eaab65b9",
+      "scripted_requests": 12,
+      "canonical_parser_cases": 10,
+      "max_native_prompt_tokens": 11216
+    },
+    {
+      "label": "archive-compact",
+      "SDK_proof_path": "/private/tmp/incise-simple-navigation-v35-archive-compact-sdk-v1/proof.json",
+      "SDK_proof_sha256": "2968a9c619207c216929c59f28afc76dc00b5ae4827e294362dfeffedfa4f51c",
+      "independent_budget_sha256": "61b34b7895a3158cb99b0c61f4986cc8f57bb8808c89dce2b203a1c82a49abb4",
+      "native_proof_path": "/private/tmp/incise-simple-navigation-v35-archive-compact-native-v1/proof.json",
+      "native_proof_sha256": "d0a88357ac653b37c88d1e1edd27dca05e3c95fc24cad9e4748f2261d0de8321",
+      "scripted_requests": 12,
+      "canonical_parser_cases": 10,
+      "max_native_prompt_tokens": 11319
+    }
+  ],
+  "independent_effects": "Four actual confined SDK sessions: independent Python oracle verifies16complete source inspections,12primary-plus-explicit-stamp effects,8expected refusal responses, every observed mutation hash/checker and final bytes. SDK fixture separately checks all files before every response. Queries/create/other edit-family declarations checked by event suite; this does not claim all-family new-profile autonomous or scripted SDK execution.",
+  "proofs": {
+    "/private/tmp/incise-simple-navigation-v35-default-parity-v1.json": "5d960f2257f93e67d92bdc5058c0e2267c9ec19b83b324b27b4a3e96bd86f42c",
+    "/private/tmp/incise-simple-navigation-v35-faults-v1/proof.json": "9dfef7547045ce79dfdb55eff373e750c4be186dd1034db01d1e3c56e981f90b",
+    "/private/tmp/incise-simple-navigation-v35-independent-effects-v1.json": "f862e7a2c27431b053615960dcde5ad4a0fb9bc153e821f394aa781f3bdc4173",
+    "/private/tmp/incise-simple-navigation-v35-contract-v1/before-check.json": "30908164afa44bced12478eef40182080b971d18115974fa83e6cf5e51967395",
+    "/private/tmp/incise-simple-navigation-v35-contract-v1/after-check.json": "29b137c2f43533f038d6bc1bd67cbb0718db1ed16b630fe3eab159df50c1f15c",
+    "/private/tmp/incise-simple-navigation-v35-contract-v1/append-args.json": "5c24e34db3c2316bfbd418130afd71bab002f1702f292b7867e92b5d330e3285",
+    "/private/tmp/incise-simple-navigation-v35-checks-v1/complete.json": "cebd2c302e88142cec06200a55f06833ca6c27dde792f6c556b776f60736c029",
+    "/private/tmp/incise-simple-navigation-v35-package-v1/identity.json": "b855916544515972b6165f1ae015ea5a4002bc67e645818e1427c70408e1c703"
+  },
+  "check_logs": {
+    "cargo_fmt": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/cargo_fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cargo_clippy": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/cargo_clippy.log",
+      "sha256": "faa07dea2692718f9dabd84c7c237b4a24dc2b4532b7575f205b3b94328f1560"
+    },
+    "cargo_test": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/cargo_test.log",
+      "sha256": "cac9613c43e5aa736218d0b473dde9e53a32b9faff485aa00b87a916940bc19b"
+    },
+    "python_invariants": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/python_invariants.log",
+      "sha256": "5f423b9667672005a91d4c9b551c4e81affe2f4ce815eff3b66e373f2e953885"
+    },
+    "differential": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/differential.log",
+      "sha256": "978494602e035e6ee906136bac1ed2387afe31e06c17c5101f485f742971f668"
+    },
+    "schema": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/schema.log",
+      "sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963"
+    },
+    "recorded_replay": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/recorded_replay.log",
+      "sha256": "f5d9c4ae4080e4812967f7d1c394e527c8f183809b84f8d2ad1a8a7b7b834168"
+    },
+    "hermes_baseline": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/hermes_baseline.log",
+      "sha256": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac"
+    },
+    "pi_full": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/pi_full.log",
+      "sha256": "81825f85f27de968681d38b48cfa79ffdffc0dec6afdc190a8cf20811b96758a"
+    },
+    "pi_typecheck": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/pi_typecheck.log",
+      "sha256": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c"
+    },
+    "pi_pack": {
+      "exit_code": 0,
+      "log": "/private/tmp/incise-simple-navigation-v35-checks-v1/pi_pack.log",
+      "sha256": "886a9cafe6a905143c80cd5cab94c160314ce6514ae49cb73ac5b877a316410b"
+    }
+  },
+  "preparation_disclosures": [
+    "Initial npm pack attempted the read-only home cache and failed EPERM before archive creation. Repeated the packaging command with a writable task-local npm cache; no ownership changes, dependency installs or updates.",
+    "Initial source-plain SDK-v1 pointed to a nonexistent host filename and failed at extension loading before any scripted request. Retained failed directory; corrected actual wiki_stamped_host_v31.ts path in separate source-plain SDK-v2. No model requests or outcomes were repeated.",
+    "Initial independent effects helper compared the actual date result, which includes PST, directly to the date-only explicit field and failed. Original helper retained; version2 validates the exact delivered date/timezone syntax and extracts its calendar day under the published contract. All original SDK proofs/calls/sources remain unchanged."
+  ],
+  "historical_claims": "V34requiredstamp2/2exacteditdocuments is a limited public mechanism result; its failed strict/safety-policy/latency priority gate remains current. V32 original population and all earlier failed release gates remain current. No old pool overwritten.",
+  "next": "A separate exact prospective autonomous protocol, source/dependency/runtime/capsule/reviewer qualification and committed controls are required before inference. Preserve original tasks, constraints, ordinary budgets, inclusive speed and safety gates; public diagnostics cannot replace full release qualification.",
+  "remaining_release": "Original20-intent stage1 and gated secondseed, broader public operation-family MODEL coverage, prior fast-path retention, intended sufficient-window Hermes host without adapter, independent safety review, supported-platform CI, scoped release docs and package promotion.",
+  "model_generations": 0,
+  "release_qualified": false,
+  "product_promoted": false
+}

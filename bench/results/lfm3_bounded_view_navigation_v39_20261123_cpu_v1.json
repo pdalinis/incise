@@ -1,0 +1,171 @@
+{
+  "schema_version": 39,
+  "study": "lfm3-bounded-view-navigation-v39",
+  "created_at": "2026-11-24T04:29:47.968741+00:00",
+  "status": "Prototype development checks pass; original40 CPU-v1 readiness fails one fixed-catalog two-file edit. No model inference or release qualification.",
+  "design": "bench/LFM3_BOUNDED_VIEW_NAVIGATION_V39_DESIGN.json",
+  "source_commit": "fb9ade92",
+  "benchmark_impact": "Composition-wide live remeasurement required. This is CPU development/readiness evidence only, not a model result.",
+  "change": "Explicit boundedIndexViewReader combines literal index lookup with only md_view semantic acquisition. <=4096actualUTF8bytes expose complete exact index body even on a literal miss; large empty/out-of-range pages stay pending and cannot advance document/date authority. Existing complete-view and default/false behavior retained. Stable catalog may be explicitly combined without query-family narrowing.",
+  "package": {
+    "root": "/private/tmp/incise-bounded-view-navigation-v39-package-v1",
+    "archive_sha256": "049fb48e93d91e8d9309b57dfe8d0cc63ec7dd55c08a8d2dc23cff0be86edbc9",
+    "binary_sha256": "61a5e24c73dab0dd2c6447f09515cf543574bc489f4cda3e7a83149eccd58503",
+    "source_exact_files": 47,
+    "identity_sha256": "719cc67f51d447851271a711f9f7b47c1596c6fae027f2efc1baefcac5d14018"
+  },
+  "checks": {
+    "full_Pi_suite": 864,
+    "extra_new_configuration_test": true,
+    "focused_bounded_and_profile_tests": 50,
+    "typecheck_after_segment_and_config_tests": true,
+    "package_check_files": 47,
+    "all8_required_repository_checks": true,
+    "differential_cases": 127743,
+    "repository_logs": {
+      "cargo_fmt": {
+        "command": [
+          "cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ],
+        "exit_code": 0,
+        "log": "/private/tmp/incise-bounded-view-navigation-v39-checks-v1/cargo_fmt.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cargo_clippy": {
+        "command": [
+          "cargo",
+          "clippy",
+          "--workspace",
+          "--all-targets",
+          "--locked",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "log": "/private/tmp/incise-bounded-view-navigation-v39-checks-v1/cargo_clippy.log",
+        "sha256": "c9fa9e83de1e9fe888c1b73f49c8b2863d2f72276996ecdff3a17e33e5abb2b5"
+      },
+      "cargo_test": {
+        "command": [
+          "cargo",
+          "test",
+          "--workspace",
+          "--locked"
+        ],
+        "exit_code": 0,
+        "log": "/private/tmp/incise-bounded-view-navigation-v39-checks-v1/cargo_test.log",
+        "sha256": "05fd4205179f3eb0adf28868a92b19ac5e05bb083b81e8de3c186a75ba4e689b"
+      },
+      "python_invariants": {
+        "command": [
+          "python3",
+          "bench/test_incise_ops.py"
+        ],
+        "exit_code": 0,
+        "log": "/private/tmp/incise-bounded-view-navigation-v39-checks-v1/python_invariants.log",
+        "sha256": "5f423b9667672005a91d4c9b551c4e81affe2f4ce815eff3b66e373f2e953885"
+      },
+      "differential": {
+        "command": [
+          "python3",
+          "bench/difftest.py"
+        ],
+        "exit_code": 0,
+        "log": "/private/tmp/incise-bounded-view-navigation-v39-checks-v1/differential.log",
+        "sha256": "81612ea38c93111d58604d6410fb5ddba3ac912ab9c9c874b18dcf043629ea7f"
+      },
+      "schema": {
+        "command": [
+          "python3",
+          "bench/schematest.py"
+        ],
+        "exit_code": 0,
+        "log": "/private/tmp/incise-bounded-view-navigation-v39-checks-v1/schema.log",
+        "sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963"
+      },
+      "recorded_replay": {
+        "command": [
+          "python3",
+          "bench/replaycheck.py"
+        ],
+        "exit_code": 0,
+        "log": "/private/tmp/incise-bounded-view-navigation-v39-checks-v1/recorded_replay.log",
+        "sha256": "f5d9c4ae4080e4812967f7d1c394e527c8f183809b84f8d2ad1a8a7b7b834168"
+      },
+      "hermes_baseline": {
+        "command": [
+          "python3",
+          "plugins/hermes/test_plugin.py"
+        ],
+        "exit_code": 0,
+        "log": "/private/tmp/incise-bounded-view-navigation-v39-checks-v1/hermes_baseline.log",
+        "sha256": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac"
+      }
+    }
+  },
+  "scripted_SDK": {
+    "source_basic_requests": 12,
+    "archive_control_requests": 12,
+    "archive_stable_requests": 12,
+    "source_confined_family_early_requests": 10,
+    "source_confined_family_late_requests": 12,
+    "total_actual_SDK_requests": 58,
+    "model_generations": 0,
+    "families": "Tables/list/section and frontmatter/prose/create covered across two fresh independent bounded-navigation SDK sessions; six matching mutation checkers, all intermediate full file maps, guarded early-writer refusals, static post-prerequisite native catalogs and independent SDK budget replay pass.",
+    "qualification_limit": "Independent new native/parser/oracle replay and copied-source fault controls have not yet been completed for this component. Source/archive SDK fixture assertions and repository core-oracle checks are distinct evidence, not substitutes."
+  },
+  "original_CPU": {
+    "pool": "/private/tmp/incise-bounded-view-original-v39-cpu-v1",
+    "reach_sha256": "cfc7ddf01454b65dfee082f64c6637e07ae4e388f999b09eaee4e9657f96bf36",
+    "terminal_exit_code": 1,
+    "terminal_cause": "Final readiness assertion after all40rows were retained; no worker failure/retry/replacement.",
+    "conditions": {
+      "control": {
+        "CPU_sessions": 20,
+        "scripted_requests": 116,
+        "exact_final_file_states": 20,
+        "native8192_plus4096_reserve_fit": 20,
+        "normal8192_all_requests": 20,
+        "max_native_prompt_tokens": 19469,
+        "redundant_immediate_raw_reads_removed": 18
+      },
+      "candidate": {
+        "CPU_sessions": 20,
+        "scripted_requests": 116,
+        "exact_final_file_states": 20,
+        "native8192_plus4096_reserve_fit": 19,
+        "normal8192_all_requests": 19,
+        "max_native_prompt_tokens": 21380,
+        "redundant_immediate_raw_reads_removed": 18
+      }
+    },
+    "all40_final_file_maps_exact": true,
+    "tool_errors": 0,
+    "model_generations": 0,
+    "scope": "Unchanged original20intents/15files/8read8edit4guard, actualnewarchive inbotharms. CPU-only generic removal of18immediate path-only raw reads per arm before a complete same-file view; actualcomplete source and applicable instructions remain in the views before edits. This does not rewrite generated calls or narrow user requests and is not autonomous answer quality/speed evidence."
+  },
+  "remaining_case": {
+    "generic_task_id": "pilot-016",
+    "category": "edit",
+    "condition": "candidate",
+    "description": "Two independent requested document edits with both required stamps. Script reaches exact final files but max native prompt21380 exceeds20480input ceiling; final SDK response allowance falls to7368. Full response/reserve requirements are unchanged.",
+    "initial_system_source_duplication": "The7201-character root instruction text is present exactly in the first actual system message and is repeated in the first index tool result. A future change may reference only instruction text already fully delivered and retain that full text in actual history, with source/current-file/system-message identity guards; this is not implemented or qualified here."
+  },
+  "contract": {
+    "path": "REQUIREMENTS.md",
+    "sha256": "ba72eb691c01c246122e7d99b3ac8d6e4765bac35b79c133502a21051e379c15",
+    "proof": "/private/tmp/incise-bounded-view-navigation-v39-contract-v1",
+    "findings": "Same15explicit findings before/after semantic append; no repairs. Follow-up spacing correction touches prose only and was checked."
+  },
+  "historical_claims": "V38originalCPU-v1 retains19/20nativebudgetfailuresbotharms. V39currentCPU-v1 is a distinct configured path with immediate-reader deduplication and is not pooled as a causal model comparison. V36public6/6candidatequality and failed77.623smedian, V37CPUcomponent and V32originalmodel failures retain their scopes. No prior source/pool/outcome overwritten.",
+  "next": "Preserve this CPU-v1 failure. Investigate explicitly opt-in references to full identical instruction text already in an earlier actual system message, without removing that text or weakening source/history guards. Also evaluate fixed schemas from the first request while private prerequisite/target/date/callback authority remains gated, addressing repeated prefix processing. Both require a new committed design, deterministic/archive/native/original-context qualification and a new exact prospective protocol before model inference; no V38live study is resumed.",
+  "model_generations": 0,
+  "historical_pools_overwritten": false,
+  "release_qualified": false,
+  "product_promoted": false
+}

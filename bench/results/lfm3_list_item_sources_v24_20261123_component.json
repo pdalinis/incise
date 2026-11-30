@@ -1,0 +1,70 @@
+{
+  "schema_version": 24,
+  "study": "optional-list-item-source-read-v24",
+  "base_commit": "b1a2a8e1",
+  "status": "Read-only core and CLI foundation qualified; no source-form model frontend or efficacy claim",
+  "change": "Optional items --with-source adds source_line and source to each inspected list item, sliced from the existing parser-owned first line and own body spans. Children and the final physical LF/CRLF terminator are excluded; interior bytes, indentation, tabs, Unicode, trailing spaces and a lone EOF CR are preserved.",
+  "compatibility": "Existing list_get/render_list_items/items_view bodies byte-identical. Old canonical argument objects and five measured tool schemas unchanged. New output flag combines with per-key or canonical JSON arguments. No dependency or corpus fixture changes.",
+  "benchmark_impact": "Opt-in read output changes and new core read API; no current model-facing behavior changes. Future source-form frontend requires separate guarded SDK/native and prospective model qualification.",
+  "verification": {
+    "rust_tests": 153,
+    "pi_tests": 109,
+    "python_oracle": true,
+    "schema_pins": true,
+    "replay": true,
+    "hermes": true,
+    "pi_typecheck": true,
+    "cargo_fmt": true,
+    "cargo_clippy_all_targets": true,
+    "differential": {
+      "cases": 127743,
+      "fixtures": 61,
+      "mismatches": 0
+    },
+    "faults": [
+      {
+        "name": "list-source-subtree",
+        "mismatches": 16
+      },
+      {
+        "name": "list-source-unicode-offset",
+        "caught_by": "driver crash"
+      },
+      {
+        "name": "list-source-eof-cr",
+        "mismatches": 1
+      }
+    ],
+    "source_restored": true,
+    "original_copied_source": {
+      "files": 15,
+      "lists": 48,
+      "items": 193,
+      "source_flag_reads": 48,
+      "default_paired_reads": 96,
+      "all_exact": true,
+      "all_source_bytes_unchanged": true
+    }
+  },
+  "documentation": "REQUIREMENTS6.4 appended semantically with Incise; md_check before/after had the same15 pre-existing explicit findings, with shifted spans. No repairs applied.",
+  "model_generations": 0,
+  "generated_calls_executed": 0,
+  "evidence_sha256": {
+    "cargo": "9c2bfd9944869b5bb0953f39c4360022a28c3924c546f5a44033b25d5453ac98",
+    "fmt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clippy": "8369d94d8f72b1769a5a0a53235975aa093d5130ae8e596b7ca8c7e95db64a57",
+    "oracle": "5f423b9667672005a91d4c9b551c4e81affe2f4ce815eff3b66e373f2e953885",
+    "schema": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963",
+    "replay": "f5d9c4ae4080e4812967f7d1c394e527c8f183809b84f8d2ad1a8a7b7b834168",
+    "hermes": "451f8c42ece758b4c967190c0c4ca65218d13e4d6b53c8c0b25c760857dbe8ac",
+    "pi": "2f497d209fe176d46391b0db26f0a1036044807d1426d7320264360c8fcdff82",
+    "pi-typecheck": "87186822849a76af42026f8df2ffa066903cbe057d32d22cb509cab198df266c",
+    "mutation": "cd8a2792871b6eeca826c5917beec2786a2e4968a0fee5361aa109dc22e73141",
+    "restored-build": "cccfce4b2240df40561547259974a31f26f8ae5c7c40ff8e2771c7fea8e7a891",
+    "default_parity": "fa1e5550e4f3473a6ac71f234dd94df2dc83d0877790b66193f9ef69810f0d5a",
+    "original_source": "25eee516ff9acbdeacc8dc9d19f4b20a9a1bfd53f78441268f7884fb8a69c59e",
+    "mutation_input": "cf4f6f4145e016efc592540d5965854146a9f137d690a46896caac1800f89907"
+  },
+  "release_qualified": false,
+  "product_promoted": false
+}
