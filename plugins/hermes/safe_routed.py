@@ -1378,6 +1378,46 @@ def route_for_prompt(prompt: str, cwd: str) -> Optional[RouteSpec]:
     )
 
 
+def inkling_whole_table_intent(prompt: str) -> Optional[Tuple[str, Tuple[str, ...]]]:
+    request = _routed_request(prompt)
+    if re.search(r"\b(?:not|never|only|where|whose|filter|if|then|add|append|insert|update|change|delete|remove|replace|rename|write|set|clear|drop|sort|realign)\b", request, re.IGNORECASE):
+        return None
+    field_name = r"([A-Za-z][A-Za-z0-9 _-]*)"
+    match = re.fullmatch(
+        rf"List every {field_name} in the ([A-Za-z][A-Za-z0-9 >_-]*) table "
+        rf"with its {field_name} and {field_name}[.!]?",
+        request, re.IGNORECASE,
+    )
+    if not match:
+        return None
+    return match[2].strip(), tuple(match[index].strip() for index in (1, 3, 4))
+
+
+def inkling_whole_table_route(prompt: str, cwd: str) -> Optional[RouteSpec]:
+    intent = inkling_whole_table_intent(prompt)
+    found = extract_markdown_path(prompt)
+    if not intent or not found:
+        return None
+    path = str((Path(cwd) / found).resolve())
+    if safety.check_read(path):
+        return None
+    payload = _run_read("tables", path)
+    if not payload or not isinstance(payload.get("hash"), str):
+        return None
+    heading, columns = intent
+    table = resolve_table_entry(parse_table_summary(str(payload.get("text", ""))), heading)
+    if not table or tuple(column.lower() for column in table.columns) != tuple(column.lower() for column in columns):
+        return None
+    return RouteSpec(
+        "table-query", path,
+        _schema("table_query", f"Read every row from the already resolved table {json.dumps(table.heading)}. The host owns the inspected table address; supply no arguments."),
+        "rows", False,
+        lambda _params, table=table: {"table": {"heading": table.heading, "ordinal": table.ordinal}},
+        "Incise inspected the unique requested table and verified all three requested columns. Use table_query once with no arguments, then answer only from its returned rows.",
+        hash=payload["hash"],
+    )
+
+
 def model_family(model: str, override: Optional[str] = None) -> str:
     if override:
         normalized = override.lower()
@@ -1543,6 +1583,9 @@ class SafeRoutedAdapter:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
         spec = route_for_prompt(str(user_message or ""), cwd) if self._enabled(model) else None
+        if (spec is None and self._enabled(model)
+                and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"):
+            spec = inkling_whole_table_route(str(user_message or ""), cwd)
         if (spec and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
                 and spec.schema.get("parameters", {}).get("required")):
             # Deferred registry entries have an empty argument schema. Inkling
@@ -1712,9 +1755,15 @@ class SafeRoutedAdapter:
                     operation["operation"], spec.path,
                     "--args", json.dumps(operation["arguments"], ensure_ascii=False),
                 ]
-                if expected_hash:
+                if expected_hash and spec.write:
                     argv += ["--if-match", expected_hash]
                 code, payload, _ = runner.invoke(argv)
+                if (not spec.write and expected_hash and code == runner.EXIT_OK
+                        and payload.get("hash") != expected_hash):
+                    code, payload = runner.EXIT_STALE, {
+                        "ok": False,
+                        "error": "The table changed after its address was inspected. Inspect it again before reading.",
+                    }
                 result = code, payload
                 if code != runner.EXIT_OK or payload.get("ok") is False:
                     if original is not None and index > 0:

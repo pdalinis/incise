@@ -192,5 +192,88 @@
   "grading": "The new whole-table route uses table_query, so include get-whole-table in the routed-read grading set in this new harness before sampling. Compare its returned rows with the unchanged task expectations. Do not modify historical graders or regrade the failed control.",
   "adoption_gate": "Combined seed-3 coverage is 42 unchanged v2 edit successes plus six newly measured read cases, >=47/48 correct, all eleven original targets correct, zero incorrect changed documents, no native provider or argument audit errors, at most one successful guarded invocation. Both changed-task seeds 3 and 13 must be correct. This is a composite reach-based qualification, not an independent 48-task holdout.",
   "stopping_rule": "Keep the same four-turn cap, 2048-token ceiling, seed/sampling and native transport. Retry transport once identically and preserve every attempt. Stop on captured initialization/runtime/source/provider integrity failures. Further model-facing tuning requires a new named plan and pool.",
-  "historical_scope": "Original Pi 32K results and all earlier failures remain intact. The incomplete 64K v2 host qualification is not adopted. Only unchanged successful v2 edit evidence is eligible for reuse."
+  "historical_scope": "Original Pi 32K results and all earlier failures remain intact. The incomplete 64K v2 host qualification is not adopted. Only unchanged successful v2 edit evidence is eligible for reuse.",
+  "native_models": {
+    "models": [
+      {
+        "name": "inkling-2-mini-q3",
+        "model": "inkling-2-mini-q3",
+        "modified_at": "",
+        "size": "",
+        "digest": "",
+        "type": "model",
+        "description": "",
+        "tags": [
+          ""
+        ],
+        "capabilities": [
+          "completion"
+        ],
+        "parameters": "",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "",
+          "families": [
+            ""
+          ],
+          "parameter_size": "",
+          "quantization_level": ""
+        }
+      }
+    ],
+    "object": "list",
+    "data": [
+      {
+        "id": "inkling-2-mini-q3",
+        "aliases": [
+          "inkling-2-mini-q3"
+        ],
+        "tags": [],
+        "object": "model",
+        "architecture": {
+          "input_modalities": [
+            "text"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        },
+        "created": 1796016657,
+        "owned_by": "llamacpp",
+        "meta": {
+          "vocab_type": 2,
+          "n_vocab": 200058,
+          "n_ctx": 65536,
+          "n_ctx_train": 1048576,
+          "n_embd": 2304,
+          "n_params": 26070390272,
+          "size": 13619799296,
+          "ftype": "Q3_K - Medium"
+        }
+      }
+    ]
+  },
+  "model": "inkling-2-mini-q3",
+  "selected_microbatch": 128,
+  "context_length": 65536,
+  "live_home": "/private/tmp/inkling2_mini_q3_hermes_64k_v2_20261129_home",
+  "live_sandbox": "/private/tmp/inkling2_mini_q3_hermes_64k_v2_20261129_sandbox",
+  "hash_guard_implementation": "Read-only rows does not support --if-match. Only the new read route carries a hash; compare the returned rows snapshot hash to the inspected hash, and refuse stale results through the existing stale marker. No existing read route has a hash, and write guards stay unchanged.",
+  "route_parity": "/Users/peter/projects/fastmd/bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_route_expectations.json",
+  "treatment_hashes": {
+    "plugins/hermes/safe_routed.py": "2df5a5c50de30afffc8211172e046944ac1d984b8f63a71de8036acc118a1d92",
+    "plugins/hermes/test_plugin.py": "f33a43bb92fd2b275a084cb86d0000ab30b56233e309eda297e1305a840f3c16",
+    "bench/inkling_hermes.py": "ff64d73941d43c986bb24586ffcee9c19ca1c3c104cd8a9c5dfa17ca9e8ed40c",
+    "bench/inkling_hermes_64k.py": "013fa1ae552eedecb6fe7ecc720b844b3ad14c6d15dcb4225744bf72c783142a",
+    "bench/inkling_hermes_whole_read.py": "1a8d2354a34fb828028e2de34f6e72017aa2310692782f1d7f287f8a31a9dedc",
+    "bench/inkling_hermes_whole_read_proof.py": "080f9e1c50ac2688dfec749b20d3fa44a348f8ec9dcf8b545fe26dd21e41d7cb",
+    "bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_route_expectations.json": "b8c02cc0accd1aced59a8bd14a776c7eec3fd68346f77fbc27cd3ddf6643d383"
+  },
+  "frozen_at": "2026-11-30T06:38:21.449891+00:00",
+  "cpu_proofs": [
+    "bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_reach_v2.json",
+    "bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_preflight_auto.json",
+    "bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_payload_equivalence.json"
+  ]
 }

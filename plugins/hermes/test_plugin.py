@@ -1055,6 +1055,51 @@ def test_inkling_discovery_transport():
               "already succeeded" in duplicate.get("error", "") and Path(path).read_bytes() == after)
 
 
+def test_inkling_whole_table_read():
+    from unittest.mock import patch
+
+    path = scratch("corpus/tables/ragged.md")
+    request = "List every component in the Components table with its status and owner."
+    prompt = f"Tables in `{path}`:\n\n{request}"
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="auto", standard_tools=["table_get"],
+        serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result,
+    )
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        for index, model in enumerate(("gemma-4", "minicpm5", "ornith-1.5-9b-q8", "unknown")):
+            result = adapter.pre_llm_call(session_id=str(index), task_id="read", turn_id="read",
+                                         user_message=prompt, model=model)
+            check(f"whole-table shortcut does not affect {model}", result is None)
+        before = Path(path).read_bytes()
+        result = adapter.pre_llm_call(session_id="whole", task_id="read", turn_id="read",
+                                     user_message=prompt, model="inkling-2-mini-q3")
+        check("Inkling whole-table read gets a host-owned route", result and "table_query" in result["context"])
+        reply = json.loads(adapter.execute("table_query", {}, session_id="whole", task_id="read"))
+        check("whole-table read returns all inspected rows without writing",
+              reply.get("rows", {}).get("rows") == [["widget", "active", "peter"],
+                  ["widget-core", "active", "dana"], ["gadget", "retired", "rowan"]]
+              and reply.get("changed") is False and Path(path).read_bytes() == before, repr(reply))
+        adapter.pre_llm_call(session_id="stale-whole", task_id="read", turn_id="read",
+                             user_message=prompt, model="inkling-2-mini-q3")
+        Path(path).write_bytes(before + b"\n")
+        stale = json.loads(adapter.execute("table_query", {}, session_id="stale-whole", task_id="read"))
+        check("whole-table read refuses a stale inspected address", stale.get("stale") is True, repr(stale))
+        mismatch = prompt.replace("owner", "maintainer")
+        check("whole-table route declines unverified columns",
+              plugin.safe_routed.inkling_whole_table_route(mismatch, os.getcwd()) is None)
+        ambiguous_path = scratch("corpus/tables/multiple-per-section.md")
+        ambiguous = (f"Tables in `{ambiguous_path}`:\n\n"
+                     "List every host in the Environments table with its region and size.")
+        check("whole-table route declines a non-unique heading",
+              plugin.safe_routed.inkling_whole_table_route(ambiguous, os.getcwd()) is None)
+        for invalid in ("Do not " + request, request + " Delete the table.",
+                        request[:-1] + " where status is active.",
+                        request.replace("every", "only active")):
+            check(f"whole-table intent declines constraints: {invalid}",
+                  plugin.safe_routed.inkling_whole_table_intent(invalid) is None)
+
+
 def test_inkling_checkbox_inspection():
     from unittest.mock import patch
 
@@ -1489,6 +1534,7 @@ def main():
     print("plugin: auto fallback profile")
     test_inkling_identity()
     test_inkling_discovery_transport()
+    test_inkling_whole_table_read()
     test_inkling_checkbox_inspection()
     test_auto_profile_falls_back_to_measured()
 
