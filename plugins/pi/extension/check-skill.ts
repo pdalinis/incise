@@ -78,7 +78,7 @@ export function installCheckSkillTool(
 	};
 
 	pi.on("before_agent_start", async (event) => {
-		if (!isExplicitCheckSkillPrompt(event.prompt)) return;
+		if (!("prompt" in event) || !isExplicitCheckSkillPrompt(event.prompt)) return;
 		restore = pi.getActiveTools().filter((name) => name !== CHECK_TOOL_NAME);
 		active = true;
 		register();

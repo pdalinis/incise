@@ -975,6 +975,18 @@ def test_safe_small_profile():
         plugin.schema_cache.reset_cache()
 
 
+def test_route_manifest_declarations():
+    lines = (Path(HERE) / "plugin.yaml").read_text().split("provides_tools:\n", 1)[1].splitlines()
+    declared = set()
+    for line in lines:
+        if line and not line.startswith(" "):
+            break
+        if line.startswith("  - "):
+            declared.add(line[4:].strip())
+    missing = set(plugin.safe_routed.ROUTED_TOOL_NAMES) - declared
+    check("manifest declares every existing routed handler", not missing, repr(sorted(missing)))
+
+
 def test_inkling_identity():
     for identity in (
         "inkling-2-mini-q3", "Inkling 2 Mini",
@@ -1533,6 +1545,7 @@ def main():
     test_safe_small_profile()
     print("plugin: auto fallback profile")
     test_inkling_identity()
+    test_route_manifest_declarations()
     test_inkling_discovery_transport()
     test_inkling_whole_table_read()
     test_inkling_checkbox_inspection()

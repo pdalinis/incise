@@ -109,3 +109,24 @@ test("Inkling respects an allowlist that excludes a route and leaves no callable
 	await assert.rejects(f.tools.get("table_delete_row_target").execute("excluded", {}, undefined), /No matching routed/);
 	assert.deepEqual(await readFile(f.path), before);
 });
+
+test("custom SDK events cannot reuse a previous Markdown mutation binding", async (t) => {
+	const f = await fixture();
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	const ctx = { cwd: f.directory, model: { id: "inkling-2-mini-q3" } };
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	assert(f.active().includes("table_delete_row_target"));
+	const before = await readFile(f.path);
+	const options = { ...f.options, sections: { operator: "preserve operator instructions" } };
+	const originalOptions = JSON.stringify(options);
+	const result = await f.hooks.get("before_agent_start")({
+		type: "before_agent_start", messageType: "custom",
+		message: { customType: "background", content: f.event.prompt, display: false, timestamp: 0 },
+		systemPrompt: "operator custom prompt", systemPromptOptions: options,
+	}, ctx);
+	assert.equal(result, undefined);
+	assert.deepEqual(f.active(), ["foreign", ...standard]);
+	assert.equal(JSON.stringify(options), originalOptions);
+	await assert.rejects(f.tools.get("table_delete_row_target").execute("stale-custom", {}, undefined), /No matching routed/);
+	assert.deepEqual(await readFile(f.path), before);
+});

@@ -1584,7 +1584,7 @@ export function installSafeRoutedProfile(
 
 	pi.on("before_agent_start", async (event, ctx) => {
 		state = undefined;
-		if (!options.isEnabled(ctx)) {
+		if (!options.isEnabled(ctx) || !("prompt" in event)) {
 			options.onRoute?.("standard");
 			activate(options.standardTools);
 			return;

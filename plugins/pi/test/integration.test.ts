@@ -28,7 +28,7 @@ function exec(command: string, args: string[], options: ExecOptions = {}): Promi
 		child.on("error", reject);
 		child.on("close", (code) => {
 			if (timer) clearTimeout(timer);
-			resolve({ stdout, stderr, code: code ?? 1, killed });
+			resolve({ stdout, stderr, code: code ?? 1, killed, truncated: false });
 		});
 	});
 }
