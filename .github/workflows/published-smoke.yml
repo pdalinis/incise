@@ -16,9 +16,7 @@ jobs:
         os: [ubuntu-24.04, ubuntu-24.04-arm, macos-26-intel]
     runs-on: ${{ matrix.os }}
     env:
-      PI_CODING_AGENT_DIR: ${{ runner.temp }}/published-pi/agent
       INCISE_SMOKE_SDK_ROOT: ${{ github.workspace }}/plugins/pi
-      npm_config_cache: ${{ runner.temp }}/npm-cache
     steps:
       - name: Checkout verification source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,6 +24,10 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22.19.0"
+      - name: Configure isolated installation directories
+        run: |
+          echo "PI_CODING_AGENT_DIR=$RUNNER_TEMP/published-pi/agent" >> "$GITHUB_ENV"
+          echo "npm_config_cache=$RUNNER_TEMP/npm-cache" >> "$GITHUB_ENV"
       - name: Install the pinned Pi SDK
         run: npm --prefix plugins/pi ci --omit=optional
       - name: Install the published package through Pi
