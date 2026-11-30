@@ -154,6 +154,7 @@ interface RoutedState {
 	spec: RouteSpec;
 	completed: boolean;
 	completion?: { active: string; finished: string };
+	deferredRead?: boolean;
 }
 
 export function sectionIntent(prompt: string): { kind: "section-rename"; target: string; heading: string } |
@@ -1499,6 +1500,7 @@ export interface SafeRoutedOptions {
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	useStructuredPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	completionPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): string | undefined;
+	deferReadUntilResult?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string): boolean;
 	onRoute?(kind: SafeRouteKind | "standard"): void;
 }
 
@@ -1520,6 +1522,12 @@ export function installSafeRoutedProfile(
 	const ownedNames = new Set([...options.standardTools, ...routedNames]);
 	let state: RoutedState | undefined;
 	let completionHookInstalled = false;
+	const restoreRead = (binding: RoutedState | undefined): void => {
+		if (!binding?.deferredRead) return;
+		binding.deferredRead = false;
+		const active = pi.getActiveTools();
+		if (!active.includes("read")) pi.setActiveTools([...active, "read"]);
+	};
 
 	const installCompletionHook = (): void => {
 		if (completionHookInstalled) return;
@@ -1563,57 +1571,62 @@ export function installSafeRoutedProfile(
 				if (!state || state.spec !== spec) throw new Error("No matching routed Incise request is active.");
 				if (state.completed) throw new Error("The requested Incise operation already succeeded.");
 				const binding = state;
-				const args = spec.arguments(params as Record<string, unknown>);
-				const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
-				const operations = [{ operation: spec.operation, arguments: args }, ...followups];
-				const invoke = async () => {
-					const original = followups.length > 0 ? await readFile(spec.path) : undefined;
-					let expectedHash = spec.hash;
-					let result: InciseResult | undefined;
-					for (let index = 0; index < operations.length; index += 1) {
-						const operation = operations[index];
-						const argv = [
-							operation.operation, spec.path,
-							"--args", JSON.stringify(operation.arguments),
-						];
-						if (expectedHash) argv.push("--if-match", expectedHash);
-						result = await runIncise(pi.exec.bind(pi), binary.path, argv, signal);
-						if (result.code !== 0 || result.payload.ok === false) {
-							if (original && index > 0) await writeFile(spec.path, original);
-							return result;
+				try {
+					const args = spec.arguments(params as Record<string, unknown>);
+					const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
+					const operations = [{ operation: spec.operation, arguments: args }, ...followups];
+					const invoke = async () => {
+						const original = followups.length > 0 ? await readFile(spec.path) : undefined;
+						let expectedHash = spec.hash;
+						let result: InciseResult | undefined;
+						for (let index = 0; index < operations.length; index += 1) {
+							const operation = operations[index];
+							const argv = [
+								operation.operation, spec.path,
+								"--args", JSON.stringify(operation.arguments),
+							];
+							if (expectedHash) argv.push("--if-match", expectedHash);
+							result = await runIncise(pi.exec.bind(pi), binary.path, argv, signal);
+							if (result.code !== 0 || result.payload.ok === false) {
+								if (original && index > 0) await writeFile(spec.path, original);
+								return result;
+							}
+							expectedHash = typeof result.payload.hash === "string"
+								? result.payload.hash : undefined;
 						}
-						expectedHash = typeof result.payload.hash === "string"
-							? result.payload.hash : undefined;
-					}
-					if (!result) throw new Error("Routed Incise request had no operations.");
-					return result;
-				};
-				const result = spec.write
-					? await withFileMutationQueue(spec.path, invoke)
-					: await invoke();
-				if (result.code !== 0 || result.payload.ok === false) throw processError(result);
-				binding.completed = true;
-				if (state === binding) activate([]);
-				return toolResult(
-					spec.write ? String(result.payload.description ?? "") : String(result.payload.text ?? ""),
-					{
-						exitCode: result.code,
-						hash: result.payload.hash,
-						path: result.payload.path ?? spec.path,
-						changed: Boolean(result.payload.changed),
-						rows: result.payload.rows,
-						route: spec.kind,
-						resolvedArguments: spec.resolvedArguments?.(
-							params as Record<string, unknown>,
-						) ?? args,
-						validated: true,
-					},
-				);
+						if (!result) throw new Error("Routed Incise request had no operations.");
+						return result;
+					};
+					const result = spec.write
+						? await withFileMutationQueue(spec.path, invoke)
+						: await invoke();
+					if (result.code !== 0 || result.payload.ok === false) throw processError(result);
+					binding.completed = true;
+					if (state === binding) activate([]);
+					return toolResult(
+						spec.write ? String(result.payload.description ?? "") : String(result.payload.text ?? ""),
+						{
+							exitCode: result.code,
+							hash: result.payload.hash,
+							path: result.payload.path ?? spec.path,
+							changed: Boolean(result.payload.changed),
+							rows: result.payload.rows,
+							route: spec.kind,
+							resolvedArguments: spec.resolvedArguments?.(
+								params as Record<string, unknown>,
+							) ?? args,
+							validated: true,
+						},
+					);
+				} finally {
+					if (state === binding) restoreRead(binding);
+				}
 			},
 		});
 	};
 
 	pi.on("before_agent_start", async (event, ctx) => {
+		restoreRead(state);
 		state = undefined;
 		if (!options.isEnabled(ctx) || !("prompt" in event)) {
 			options.onRoute?.("standard");
@@ -1635,12 +1648,17 @@ export function installSafeRoutedProfile(
 			? `${spec.inspection}\n\n${spec.systemPrompt}` : spec.systemPrompt;
 		if (structured && event.systemPromptOptions &&
 			event.systemPromptOptions.forceSystemPrompt === undefined) {
-			const active = pi.getActiveTools();
+			let active = pi.getActiveTools();
 			if (!active.includes(spec.schema.name)) {
 				state = undefined;
 				activate(options.standardTools);
 				options.onRoute?.("standard");
 				return;
+			}
+			if (active.includes("read") && options.deferReadUntilResult?.(ctx, spec.kind, event.prompt)) {
+				state.deferredRead = true;
+				pi.setActiveTools(active.filter((name) => name !== "read"));
+				active = pi.getActiveTools();
 			}
 			event.systemPromptOptions.selectedTools = active;
 			event.systemPromptOptions.toolSnippets[spec.schema.name] = spec.schema.description;

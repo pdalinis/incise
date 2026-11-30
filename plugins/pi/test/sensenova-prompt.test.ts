@@ -81,5 +81,19 @@ for (const scenario of [
 				assert(results.some((result) => result?.systemPrompt?.startsWith("operator prompt\n\n")));
 			}
 		}
+		await copyFile(join(repository, "corpus/lists/nested-mixed.md"), path);
+		active = ["foreign", "read", ...standard];
+		const listOptions = JSON.parse(original);
+		const listEvent = { ...event, systemPromptOptions: listOptions,
+			prompt: `Lists in \`${path}\`:\n\nAdd an item "loose four" at the end of the list under "Loose vs tight" whose items have blank lines between them.` };
+		const ctx = { cwd: directory, model: { id: scenario.model } };
+		for (const handler of handlers.get("before_agent_start") ?? []) await handler(listEvent, ctx);
+		const deferred = scenario.profile === "safe-routed" && scenario.model === "sensenova-loop-9b-q8";
+		assert.equal(active.includes("read"), !deferred);
+		if (scenario.framing === "standard") assert.deepEqual(active, ["foreign", "read", ...standard]);
+		else assert(active.includes("list_append_target"));
+		const explicitRead = { ...listEvent, systemPromptOptions: JSON.parse(original), prompt: listEvent.prompt + " Read the file before editing." };
+		for (const handler of handlers.get("before_agent_start") ?? []) await handler(explicitRead, ctx);
+		assert(active.includes("read"));
 	});
 }

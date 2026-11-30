@@ -13,13 +13,13 @@ const execute = promisify(execFile);
 const repository = process.env.INCISE_TEST_ROOT ?? resolve(process.cwd(), "..", "..");
 const standard = ["table_edit", "list_edit", "section_edit", "frontmatter_edit", "table_get", "md_tables", "md_lists", "md_outline"];
 
-async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", completion?: string) {
+async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", completion?: string, deferRead = false) {
 	const directory = await mkdtemp(join(tmpdir(), "incise-inkling-prompt-"));
 	const path = join(directory, "tables.md");
 	await copyFile(join(repository, source), path);
 	const tools = new Map<string, any>();
 	const hooks = new Map<string, any>();
-	let active = ["foreign", ...standard];
+	let active = ["foreign", ...(deferRead ? ["read"] : []), ...standard];
 	const pi = {
 		async exec(command: string, args: string[]) {
 			try {
@@ -44,6 +44,7 @@ async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", 
 		useStructuredPrompt: (ctx) => ctx.model?.id === "inkling-2-mini-q3" ||
 			(completion !== undefined && ctx.model?.id === "sensenova-loop-9b-q8"),
 		completionPrompt: (ctx) => ctx.model?.id === "sensenova-loop-9b-q8" ? completion : undefined,
+		deferReadUntilResult: (ctx, kind) => deferRead && ctx.model?.id === "sensenova-loop-9b-q8" && kind === "list-append-target",
 	});
 	const options = {
 		selectedTools: ["foreign", ...standard], hiddenTools: [],
@@ -63,6 +64,10 @@ function completionEvent(section: string) {
 		sections: { operator: "operator section", incise_route: `<incise_route>\n${section}\noperator suffix\n</incise_route>` },
 		toolsAdded: [{ name: "foreign", description: "Foreign tool", parameters: { type: "object", properties: {} } }],
 	}, { role: "user", content: "preserve user message", timestamp: 0 }] };
+}
+
+function listPrompt(path: string) {
+	return `Lists in \`${path}\`:\n\nAdd an item "loose four" at the end of the list under "Loose vs tight" whose items have blank lines between them.`;
 }
 
 async function check(path: string) {
@@ -239,4 +244,81 @@ test("an older in-flight mutation cannot finish or deactivate a newer binding", 
 		release();
 		await pending.catch(() => {});
 	}
+});
+
+test("prepared list insertion defers an active reader until its result and restores it on a new request", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = listPrompt(f.path);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	const original = await readFile(f.path);
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	assert.deepEqual(f.active(), ["foreign", "list_append_target"]);
+	assert.deepEqual(f.options.selectedTools, f.active());
+	assert.deepEqual(await readFile(f.path), original);
+	await f.tools.get("list_append_target").execute("insert", {}, undefined);
+	await check(f.path);
+	assert.deepEqual(f.active(), ["foreign", "read"]);
+	assert.match(await readFile(f.path, "utf8"), /- loose three\n\n- loose four/);
+
+	await copyFile(join(repository, "corpus/lists/nested-mixed.md"), f.path);
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	assert(!f.active().includes("read"));
+	await f.hooks.get("before_agent_start")({ ...f.event, prompt: "Explain Markdown." }, ctx);
+	assert(f.active().includes("read"));
+	f.pi.setActiveTools(["foreign", ...standard]);
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	await f.tools.get("list_append_target").execute("without-reader", {}, undefined);
+	await check(f.path);
+	assert.deepEqual(f.active(), ["foreign"]);
+});
+
+test("a stale list binding restores its reader without claiming completion or changing the file", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = listPrompt(f.path);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	await execute(join(repository, "target/debug/incise"), ["section-append", f.path, "--args", JSON.stringify({
+		section: "Nested and mixed lists", text: "Concurrent note.",
+	}), "--json"], { encoding: "utf8" });
+	await check(f.path);
+	const before = await readFile(f.path);
+	await assert.rejects(f.tools.get("list_append_target").execute("stale", {}, undefined), /changed|hash/i);
+	assert.deepEqual(await readFile(f.path), before);
+	assert(f.active().includes("read"));
+	assert.equal(await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx), undefined);
+});
+
+test("an older insertion result cannot restore the reader deferred by a newer binding", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = listPrompt(f.path);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	const baseOptions = structuredClone(f.options);
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	const originalExec = f.pi.exec.bind(f.pi);
+	let release!: () => void;
+	let entered!: () => void;
+	const waiting = new Promise<void>((resolve) => { entered = resolve; });
+	const gate = new Promise<void>((resolve) => { release = resolve; });
+	let blocked = false;
+	f.pi.exec = async (command, args, options) => {
+		if (!blocked && args[0] === "list-add-item") { blocked = true; entered(); await gate; }
+		return originalExec(command, args, options);
+	};
+	const pending = f.tools.get("list_append_target").execute("older", {}, undefined);
+	try {
+		await Promise.race([waiting, pending.then(() => { throw new Error("mutation bypassed gate"); })]);
+		const second = join(f.directory, "second.md");
+		await copyFile(join(repository, "corpus/lists/nested-mixed.md"), second);
+		await f.hooks.get("before_agent_start")({ ...f.event, prompt: listPrompt(second), systemPromptOptions: baseOptions }, ctx);
+		release();
+		await pending;
+		await check(f.path);
+		assert.deepEqual(f.active(), ["foreign", "list_append_target"]);
+		await f.tools.get("list_append_target").execute("newer", {}, undefined);
+		await check(second);
+		assert.deepEqual(f.active(), ["foreign", "read"]);
+	} finally { release(); await pending.catch(() => {}); }
 });
