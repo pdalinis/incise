@@ -35,3 +35,9 @@ The fixed grader labels three outcomes in each editing arm destructive. This tax
 The zero-inference replay audit reproduces all 90 grades and all recorded final-document audits, verifies the raw request journal, and confirms the intended applied sampler in all 90 captured slot observations. Its 70 successful replay mutations were followed by read-only structural checks.
 
 API latency median/max was 25.315/71.7 seconds for the 48 Incise requests and 32.755/60.67 seconds for the 42 direct requests. Median server-reported decoding was 5.62 and 6.58 tokens/second respectively. Block order, varying prompt-cache reuse, different context exposure and CPU preflight overlap prevent causal speed claims.
+
+## Selected thinking-on diagnostic
+
+The three selected failure controls completed without transport errors or truncation. Thinking-on fixes the loose-list append (52.23 seconds, 120 completion tokens) and the closed-ATX rename (39.06 seconds, 135 tokens). It does not safely fix the YAML integer update: after correctly setting build.jobs to integer 8, the response also deletes an unrelated quoted_key and sends two further unrequested sets (91.61 seconds, 326 tokens). The retained grader and final-document audit both label that result destructive.
+
+Thus 2/3 selected controls are correct. This does not estimate representative thinking-on accuracy or justify a general thinking-off/model-quality conclusion. It does demonstrate that simply enabling thinking does not eliminate unrequested additional mutations. Each on-request was mechanically checked against its retained off-request: only chat_template_kwargs.enable_thinking changed; no prompt, schema, seed or sampling changes were allowed.
