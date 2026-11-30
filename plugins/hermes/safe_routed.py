@@ -117,6 +117,7 @@ class RouteSpec:
     resolved_arguments: Optional[
         Callable[[Dict[str, Any]], Dict[str, Any]]
     ] = None
+    inspection: Optional[str] = None
 
 
 @dataclass
@@ -1160,6 +1161,11 @@ def route_for_prompt(prompt: str, cwd: str) -> Optional[RouteSpec]:
             lambda _params, selected=selected, intent=checked: {"list": {"heading": selected.heading, "ordinal": selected.ordinal}, "match": intent["item"], "checked": intent["checked"]},
             "Incise resolved the exact checkbox item and requested state. Use list_set_checked_target once with no arguments; the host supplies the file, list, item, state, and read hash.",
             hash=payload["hash"],
+            inspection=(
+                f"Inspected {json.dumps(path)} at read hash {payload['hash']}:\n"
+                + (str(payload.get("text", "")) if len(str(payload.get("text", ""))) <= 2048 else
+                   json.dumps({"checked": matches[0].checked, "depth": matches[0].depth, "parent": matches[0].parent}))
+            ),
         )
 
     append = list_append_intent(prompt)
@@ -1561,7 +1567,12 @@ class SafeRoutedAdapter:
             with self._trace_lock:
                 with open(trace_path, "a", encoding="utf-8") as handle:
                     handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
-        return {"context": spec.system_prompt} if spec else None
+        if spec is None:
+            return None
+        context = spec.system_prompt
+        if model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" and spec.inspection:
+            context = f"{spec.inspection}\n\n{context}"
+        return {"context": context}
 
     def on_session_end(self, *, session_id: str = "", **_kwargs: Any) -> None:
         with self._lock:

@@ -46,12 +46,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--auto", action="store_true")
     parser.add_argument("--extension")
-    parser.add_argument("--version", choices=["v2", "v3"], default="v2")
+    parser.add_argument("--version", choices=["v2", "v3", "v4"], default="v2")
     options = parser.parse_args()
     selected_candidate = candidate
     if options.version == "v3":
         import inkling_routing_v3
         selected_candidate = inkling_routing_v3
+    elif options.version == "v4":
+        import inkling_routing_v4
+        selected_candidate = inkling_routing_v4
     plan = json.loads(base.PLAN_PATH.read_text())
     host.MODEL, host.PROFILES = base.MODEL, base.PROFILES
     server = ThreadingHTTPServer(("127.0.0.1", 0), Provider)
@@ -96,16 +99,24 @@ def main():
             ("update-cell-multi-table", "table_update_cell_target"),
             ("delete-install-macos", "section_delete_target"),
             ("insert-release-at-top", "section_insert_target"),
+            *(([("check-task-nested", "list_set_checked_target")]) if options.version == "v4" else []),
         ]:
             args.condition = "auto" if options.auto else "routed"
             CALLS.append({"name": tool, "arguments": {}})
             row, grade = host.run_one(args, tasks[task_id], 1)
             results.append({"row": row, "grade": grade})
             assert row["provider_requests"][0]["tools"] == [tool], row["provider_requests"]
-            if options.extension or options.version == "v3":
+            if options.extension or options.version in ("v3", "v4"):
                 system = row["provider_requests"][0]["system_prompt"]
                 assert "- md_tables:" not in system and "- table_edit:" not in system, system
                 assert "incise_route" in system and tool in system, system
+                if options.version == "v4" and task_id == "check-task-nested":
+                    assert "checked=false" in system and "child pending" in system, system
+                elif options.version == "v4":
+                    earlier = base.load(Path(f"{selected_candidate.PRIOR_BASE}.jsonl"))[(task_id, 1)]
+                    actual = row["provider_requests"][0]["payload"]
+                    normalized = json.loads(json.dumps(actual).replace(str(cpu_sandbox), plan["sandbox"]))
+                    assert normalized == earlier["provider_requests"][0]["payload"], task_id
             assert grade["outcome"] == "correct" and grade["document_outcome"] == "correct", grade
             print(task_id, "actual SDK callback correct", flush=True)
         suffix = "prototype_preflight" if options.extension else "preflight_auto" if options.auto else "preflight"

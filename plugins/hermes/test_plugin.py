@@ -1055,6 +1055,40 @@ def test_inkling_discovery_transport():
               "already succeeded" in duplicate.get("error", "") and Path(path).read_bytes() == after)
 
 
+def test_inkling_checkbox_inspection():
+    from unittest.mock import patch
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="safe-routed", standard_tools=["list_edit"],
+        serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result,
+    )
+    path = scratch("corpus/lists/tasks.md")
+    prompt = f'Lists in `{path}`:\n\nMark the "child pending" task as done, in the list under "Nested".'
+    observed = plugin.safe_routed._run_read("items", path, {"list": {"heading": "Task lists > Nested", "ordinal": 0}})
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        inkling = adapter.pre_llm_call(session_id="receipt", task_id="task", turn_id="turn",
+                                       user_message=prompt, model="inkling-2-mini-q3")
+        check("Inkling checkbox receives the actual inspected list and hash",
+              observed["text"] in inkling["context"] and observed["hash"] in inkling["context"])
+        other = adapter.pre_llm_call(session_id="receipt-other", task_id="task", turn_id="turn",
+                                     user_message=prompt, model="ornith-1.5-9b-q8")
+        check("other models retain the historical checkbox context",
+              observed["text"] not in other["context"] and observed["hash"] not in other["context"])
+        original = plugin.safe_routed._run_read
+
+        def large_read(command, *args, **kwargs):
+            result = original(command, *args, **kwargs)
+            return {**result, "text": "oversized-rendering" * 200} if command == "items" else result
+
+        with patch.object(plugin.safe_routed, "_run_read", side_effect=large_read):
+            bounded = adapter.pre_llm_call(session_id="large", task_id="task", turn_id="turn",
+                                           user_message=prompt, model="inkling-2-mini-q3")
+        check("large checkbox inspections retain observed state without flooding context",
+              "oversized-rendering" not in bounded["context"] and len(bounded["context"]) < 1024
+              and '"checked": false' in bounded["context"])
+
+
 def test_auto_profile_falls_back_to_measured():
     saved_profile = os.environ.get("INCISE_PROFILE")
     saved_binary = os.environ.get("INCISE_BIN")
@@ -1451,6 +1485,7 @@ def main():
     print("plugin: auto fallback profile")
     test_inkling_identity()
     test_inkling_discovery_transport()
+    test_inkling_checkbox_inspection()
     test_auto_profile_falls_back_to_measured()
 
     print()

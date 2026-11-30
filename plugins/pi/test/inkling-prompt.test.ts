@@ -13,10 +13,10 @@ const execute = promisify(execFile);
 const repository = process.env.INCISE_TEST_ROOT ?? resolve(process.cwd(), "..", "..");
 const standard = ["table_edit", "list_edit", "section_edit", "frontmatter_edit", "table_get", "md_tables", "md_lists", "md_outline"];
 
-async function fixture(blockRoute = false) {
+async function fixture(blockRoute = false, source = "corpus/tables/aligned.md") {
 	const directory = await mkdtemp(join(tmpdir(), "incise-inkling-prompt-"));
 	const path = join(directory, "tables.md");
-	await copyFile(join(repository, "corpus/tables/aligned.md"), path);
+	await copyFile(join(repository, source), path);
 	const tools = new Map<string, any>();
 	const hooks = new Map<string, any>();
 	let active = ["foreign", ...standard];
@@ -59,6 +59,22 @@ test("Inkling uses the SDK prompt sections and exact active tools without replac
 	assert.match(f.options.sections.incise_route, /table_delete_row_target/);
 	assert.equal(f.options.sections.operator, "preserve operator instructions");
 	assert.equal(f.options.appendSystemPrompt, "operator appendix");
+});
+
+test("Inkling receives the existing hash-bound checkbox inspection while other models retain their context", async (t) => {
+	const f = await fixture(false, "corpus/lists/tasks.md");
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = `Lists in \`${f.path}\`:\n\nMark the "child pending" task as done, in the list under "Nested".`;
+	const command = await execute(join(repository, "target/debug/incise"), ["items", f.path,
+		"--list", "Task lists > Nested", "--json"], { encoding: "utf8" });
+	const inspection = JSON.parse(command.stdout);
+	await f.hooks.get("before_agent_start")(f.event, { cwd: f.directory, model: { id: "inkling-2-mini-q3" } });
+	assert(f.options.sections.incise_route.includes(inspection.text));
+	assert(f.options.sections.incise_route.includes(inspection.hash));
+	assert.match(f.options.sections.incise_route, /checked=false/);
+	const other = await f.hooks.get("before_agent_start")(f.event, { cwd: f.directory, model: { id: "ornith-1.5-9b-q8" } });
+	assert(!other.systemPrompt.includes(inspection.text));
+	assert(!other.systemPrompt.includes(inspection.hash));
 });
 
 test("other models keep the historical complete-prompt framing", async (t) => {
