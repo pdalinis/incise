@@ -1,0 +1,17 @@
+{
+  "recorded_at": "2026-11-30T05:33:56.997450+00:00",
+  "kind": "Actual-auto CPU checks passed; no live model task inference yet.",
+  "note": "Earlier constructor harness assumed fresh slots contain id_task; a fresh idle slot omits it. Fixed to compare optional task IDs. This was a CPU-only harness failure, not a model result.",
+  "constructor_harness_failure": "Traceback (most recent call last):\n  File \"/Users/peter/projects/fastmd/bench/inkling_hermes_64k.py\", line 110, in <module>\n    initialize_only()\n    ~~~~~~~~~~~~~~~^^\n  File \"/Users/peter/projects/fastmd/bench/inkling_hermes_64k.py\", line 97, in initialize_only\n    unchanged = [(slot[\"id_task\"], slot[\"is_processing\"]) for slot in before] == [\n                  ~~~~^^^^^^^^^^^\nKeyError: 'id_task'\n",
+  "candidate_source_sha256": {
+    "plugins/hermes/safe_routed.py": "20f5a06ae35bf2283b5b3a28741841c7e36e2e32ef8ecca6749fca942d00e268",
+    "plugins/hermes/test_plugin.py": "acba381ec9f25f13c9306426abeada4fb5786ebc20592042fc950284fc8aa3d4",
+    "bench/inkling_hermes.py": "ff64d73941d43c986bb24586ffcee9c19ca1c3c104cd8a9c5dfa17ca9e8ed40c",
+    "bench/inkling_hermes_64k.py": "013fa1ae552eedecb6fe7ecc720b844b3ad14c6d15dcb4225744bf72c783142a"
+  },
+  "plan_sha256": "884ad22eae3bcfd266989bb68a4cdd068355a626da186fc693a6eed1daea3dc5",
+  "preflight_sha256": {
+    "bench/results/inkling2_mini_q3_hermes_64k_v2_20261129_constructor.json": "ba96f4fb57054996dc131d95f00034f830da565041c4ada3d7073c1937b77170",
+    "bench/results/inkling2_mini_q3_hermes_64k_v2_20261129_preflight_auto.json": "4f1921ea994f26787d87da2af74f0c48fbbfe10d272a6d9813a1bdfd416d1cdd"
+  }
+}
