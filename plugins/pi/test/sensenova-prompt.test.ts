@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { promisify } from "node:util";
+import test from "node:test";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+import inciseExtension from "../extension/index.ts";
+
+const execute = promisify(execFile);
+const repository = resolve(process.cwd(), "..", "..");
+const standard = ["table_edit", "list_edit", "section_edit", "frontmatter_edit", "table_get", "md_tables", "md_lists", "md_outline"];
+
+for (const scenario of [
+	{ profile: "safe-routed", model: "sensenova-loop-9b-q8", framing: "structured" },
+	{ profile: "auto", model: "sensenova-loop-9b-q8", framing: "standard" },
+	{ profile: "safe-routed", model: "sensenova-loop-9b-q4", framing: "legacy" },
+	{ profile: "safe-routed", model: "other-local-model", framing: "legacy" },
+	{ profile: "safe-routed", model: "inkling-2-mini-q3", framing: "structured" },
+]) {
+	test(`${scenario.profile} / ${scenario.model} uses ${scenario.framing} framing`, async (t) => {
+		const directory = await mkdtemp(join(tmpdir(), "incise-sensenova-prompt-"));
+		t.after(() => rm(directory, { recursive: true, force: true }));
+		const path = join(directory, "tables.md");
+		await copyFile(join(repository, "corpus/tables/aligned.md"), path);
+		const handlers = new Map<string, Array<(...args: any[]) => any>>();
+		let active = ["foreign"];
+		const pi = {
+			async exec(command: string, args: string[]) {
+				const result = await execute(command, args, { encoding: "utf8" });
+				return { ...result, code: 0, killed: false };
+			},
+			registerTool(tool: any) { active.push(tool.name); },
+			registerCommand() {},
+			on(name: string, handler: (...args: any[]) => any) {
+				handlers.set(name, [...(handlers.get(name) ?? []), handler]);
+			},
+			getActiveTools() { return [...active]; },
+			setActiveTools(names: string[]) { active = [...names]; },
+		} as unknown as ExtensionAPI;
+		const saved = { binary: process.env.INCISE_BIN, profile: process.env.INCISE_PROFILE, family: process.env.INCISE_MODEL_FAMILY };
+		process.env.INCISE_BIN = join(repository, "target/debug/incise");
+		process.env.INCISE_PROFILE = scenario.profile;
+		delete process.env.INCISE_MODEL_FAMILY;
+		try {
+			await inciseExtension(pi);
+		} finally {
+			for (const [key, value] of [["INCISE_BIN", saved.binary], ["INCISE_PROFILE", saved.profile], ["INCISE_MODEL_FAMILY", saved.family]]) {
+				if (value === undefined) delete process.env[key!];
+				else process.env[key!] = value;
+			}
+		}
+		const options = {
+			selectedTools: ["foreign", ...standard], hiddenTools: [],
+			toolSnippets: { foreign: "Foreign tool" }, toolGuidelines: {}, promptGuidelines: [],
+			appendSystemPrompt: "operator appendix", sections: { operator: "keep operator context" },
+			cwd: directory, contextFiles: [], skills: [],
+		};
+		const original = JSON.stringify(options);
+		const event = { type: "before_agent_start", prompt: `Tables in \`${path}\`:\n\nRemove the gadget row from the Components table.`,
+			systemPrompt: "operator prompt", systemPromptOptions: options };
+		const results = [];
+		for (const handler of handlers.get("before_agent_start") ?? []) {
+			results.push(await handler(event, { cwd: directory, model: { id: scenario.model } }));
+		}
+		if (scenario.framing === "standard") {
+			assert.deepEqual(active, ["foreign", ...standard]);
+			assert.equal(JSON.stringify(options), original);
+		} else {
+			assert.deepEqual(active, ["foreign", "table_delete_row_target"]);
+			if (scenario.framing === "structured") {
+				assert.deepEqual(options.selectedTools, active);
+				assert.equal(options.sections.operator, "keep operator context");
+				assert.equal(options.appendSystemPrompt, "operator appendix");
+			} else {
+				assert.equal(JSON.stringify(options), original);
+				assert(results.some((result) => result?.systemPrompt?.startsWith("operator prompt\n\n")));
+			}
+		}
+	});
+}

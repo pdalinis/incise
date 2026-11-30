@@ -34,6 +34,14 @@ LFM3-specific support was abandoned on 25 November 2026 after the evaluation fai
 
 For Inkling 2 Mini, the measured local UD-Q3_K_XL setup used Pi SDK 1.0.4, a 32,768-token context, `maxTokens: 2048`, temperature 0.6, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, and presence penalty 0. Send native `reasoning_effort: "none"`; the model still emitted reasoning in this runtime. Select the local model separately; the plugin does not change decoding settings. Inkling uses Pi’s structured prompt options to keep the prompt’s tool list aligned with the active route, and receives the existing hash-bound inspection for checkbox edits.
 
+## Experimental SenseNova Loop 9B Q8
+
+The source checkout has an experimental Pi 1.7.0 path for the exact local model ID `sensenova-loop-9b-q8`. Select `INCISE_PROFILE=safe-routed` to use the SDK structured prompt options and keep the prompt tool list aligned with the active menu. The `auto` profile retains the standard surface for this unqualified model identity.
+
+The [provider example](../../bench/sensenova_loop_9b_q8_pi_models.example.json) targets `http://127.0.0.1:8081/v1` and contains the recorded context, output limit and sampler settings. Merge its provider entry into your Pi `models.json` without replacing other providers. This is intentionally a fixed thinking-off configuration: it explicitly sends `chat_template_kwargs.enable_thinking=false`.
+
+The initial prototype completed four selected problem cases cleanly with thinking off; thinking on left unexecuted tool markup in three of the four final replies. Full-population qualification is pending. These SDK tests enable only Incise tools and omit external skills and context; unrestricted coding-harness behavior and Hermes support remain unqualified. See the [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md) for the plans, preserved failures and exact scope.
+
 ## Tools
 
 The default `standard` profile registers `table_edit`, `list_edit`, `section_edit`, `frontmatter_edit`, `table_get`, `md_tables`, `md_lists`, and `md_outline`. Inspect document structure with the relevant read tool before editing, and follow the remedy in any Incise refusal. The former `measured` profile name remains an alias for `standard`.

@@ -209,7 +209,8 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
 			useStructuredPrompt(ctx) {
-				return modelFamily(ctx.model, familyOverride) === "inkling";
+				return modelFamily(ctx.model, familyOverride) === "inkling" ||
+					ctx.model?.id === "sensenova-loop-9b-q8";
 			},
 			isEnabled(ctx) {
 				if (!decision && ctx.model) {
