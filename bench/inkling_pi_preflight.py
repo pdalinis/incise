@@ -44,6 +44,7 @@ class Provider(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--auto", action="store_true")
+    parser.add_argument("--extension")
     options = parser.parse_args()
     plan = json.loads(base.PLAN_PATH.read_text())
     host.MODEL, host.PROFILES = base.MODEL, base.PROFILES
@@ -58,6 +59,8 @@ def main():
     def request(*values):
         result = original_request(*values)
         result["recordProviderPayloads"] = True
+        if options.extension:
+            result["extension"] = str(Path(options.extension).resolve())
         return result
 
     host.worker_request = request
@@ -80,9 +83,13 @@ def main():
             row, grade = host.run_one(args, tasks[task_id], 1)
             results.append({"row": row, "grade": grade})
             assert row["provider_requests"][0]["tools"] == [tool], row["provider_requests"]
+            if options.extension:
+                system = row["provider_requests"][0]["system_prompt"]
+                assert "- md_tables:" not in system and "- table_edit:" not in system, system
+                assert "incise_route" in system and tool in system, system
             assert grade["outcome"] == "correct" and grade["document_outcome"] == "correct", grade
             print(task_id, "actual SDK callback correct", flush=True)
-        suffix = "preflight_auto" if options.auto else "preflight"
+        suffix = "prototype_preflight" if options.extension else "preflight_auto" if options.auto else "preflight"
         pi.write_new_json(Path(f"{base.BASE}_{suffix}.json"), {
             "kind": "scripted actual-Pi SDK; no model inference",
             "control_payload_equal": True, "complete_allowlist": host.ALL_TOOLS,
