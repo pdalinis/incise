@@ -18,6 +18,7 @@ NAME = "inkling2_mini_q3_routing_v1_20261129"
 PLAN_PATH = ROOT / "bench" / f"{NAME}_plan.json"
 BASE = ROOT / "bench/results" / NAME
 PROFILES = {"standard": "standard", "routed": "safe-routed", "auto": "auto"}
+CONTROL_REFERENCE = None
 MODEL = {
     "id": "inkling-2-mini-q3", "name": "Inkling 2 Mini Q3",
     "reasoning": False, "contextWindow": 32768, "maxTokens": 2048,
@@ -35,6 +36,8 @@ def digest(path):
 
 
 def paths(stage, condition):
+    if stage == "targeted" and condition == "standard" and CONTROL_REFERENCE is not None:
+        return CONTROL_REFERENCE
     return (Path(f"{BASE}_{stage}_{condition}.jsonl"),
             Path(f"{BASE}_{stage}_{condition}_graded.jsonl"))
 
@@ -143,7 +146,7 @@ def main():
     runtime_args = argparse.Namespace(
         condition="routed", binary=plan["binary"], pi_sdk=str(pi.DEFAULT_PI_SDK),
         worker=str(pi.DEFAULT_WORKER), node="node", endpoint=plan["endpoint"],
-        sandbox=f"/private/tmp/incise-{NAME}", timeout=600, thinking="off",
+        sandbox=plan.get("sandbox", f"/private/tmp/incise-{NAME}"), timeout=600, thinking="off",
         max_tokens=2048, parallel_tool_calls="default")
     original_request = host.worker_request
 
