@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import threading
+import uuid
 
 import inkling_routing_v2 as candidate
 base = candidate.base
@@ -45,7 +46,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--auto", action="store_true")
     parser.add_argument("--extension")
+    parser.add_argument("--version", choices=["v2", "v3"], default="v2")
     options = parser.parse_args()
+    selected_candidate = candidate
+    if options.version == "v3":
+        import inkling_routing_v3
+        selected_candidate = inkling_routing_v3
     plan = json.loads(base.PLAN_PATH.read_text())
     host.MODEL, host.PROFILES = base.MODEL, base.PROFILES
     server = ThreadingHTTPServer(("127.0.0.1", 0), Provider)
@@ -67,11 +73,24 @@ def main():
     tasks = {t["id"]: t for t in pi.load_tasks()}
     results = []
     try:
-        host.run_one(args, tasks["delete-row-aligned"], 1)
+        # The control cwd can be a live trial workspace. Never reset it or
+        # execute a tool there: only render one provider request with a fake
+        # no-tool answer, storing SDK state in this probe's private directory.
+        cpu_sandbox = Path(f"/private/tmp/incise-{base.NAME}-cpu-{uuid.uuid4().hex}")
+        host.ensure_sandbox(cpu_sandbox)
+        task = tasks["delete-row-aligned"]
+        content = host.read_text(base.ROOT / task["fixture"])
+        proof = request(args, task, 1, pi.prompt_for(task, content))
+        proof["agentDir"] = str(cpu_sandbox / "control-agent")
+        Path(proof["agentDir"]).mkdir()
+        response = host.call_worker(args, proof)
+        assert not response.get("tool_calls"), "control rendering must never execute a tool"
         original = json.loads(base.CONTROL_REFERENCE[0].read_text().splitlines()[0])
         expected = original["provider_requests"][0]["payload"]
         assert CAPTURE[0] == expected, "new allowlist changed the standard control payload"
         print("Standard first provider payload is byte-equivalent as JSON.", flush=True)
+        args.sandbox = str(cpu_sandbox)
+        assert Path(args.sandbox).resolve() != Path(plan["sandbox"]).resolve()
         for task_id, tool in [
             ("delete-row-aligned", "table_delete_row_target"),
             ("update-cell-multi-table", "table_update_cell_target"),
@@ -83,7 +102,7 @@ def main():
             row, grade = host.run_one(args, tasks[task_id], 1)
             results.append({"row": row, "grade": grade})
             assert row["provider_requests"][0]["tools"] == [tool], row["provider_requests"]
-            if options.extension:
+            if options.extension or options.version == "v3":
                 system = row["provider_requests"][0]["system_prompt"]
                 assert "- md_tables:" not in system and "- table_edit:" not in system, system
                 assert "incise_route" in system and tool in system, system
@@ -95,7 +114,7 @@ def main():
             "control_payload_equal": True, "complete_allowlist": host.ALL_TOOLS,
             "results": results, "provider_payloads": CAPTURE,
             "base_harness_sha256": base.digest(base.__file__),
-            "wrapper_sha256": base.digest(candidate.__file__),
+            "wrapper_sha256": base.digest(selected_candidate.__file__),
             "preflight_sha256": base.digest(__file__),
         })
     finally:

@@ -7,6 +7,7 @@ import { installMiniCpmListProfile, MINICPM_LIST_TOOL_NAMES } from "./minicpm-li
 import { prepareInvocation, READ_SUBCOMMAND, type ToolArguments } from "./normalize.ts";
 import {
 	requestedProfile,
+	modelFamily,
 	selectProfile,
 	type ProfileDecision,
 	type RequestedProfile,
@@ -207,6 +208,9 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
+			useStructuredPrompt(ctx) {
+				return modelFamily(ctx.model, familyOverride) === "inkling";
+			},
 			isEnabled(ctx) {
 				if (!decision && ctx.model) {
 					decision = selectProfile(profile, ctx.model, familyOverride);

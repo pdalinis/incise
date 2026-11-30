@@ -1491,6 +1491,7 @@ function toolResult(text: string, details: Record<string, unknown>) {
 export interface SafeRoutedOptions {
 	standardTools: string[];
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	useStructuredPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	onRoute?(kind: SafeRouteKind | "standard"): void;
 }
 
@@ -1593,6 +1594,22 @@ export function installSafeRoutedProfile(
 		registerRoute(spec);
 		options.onRoute?.(spec.kind);
 		activate([spec.schema.name]);
+		if (options.useStructuredPrompt?.(ctx) && event.systemPromptOptions &&
+			event.systemPromptOptions.forceSystemPrompt === undefined) {
+			const active = pi.getActiveTools();
+			if (!active.includes(spec.schema.name)) {
+				state = undefined;
+				activate(options.standardTools);
+				options.onRoute?.("standard");
+				return;
+			}
+			event.systemPromptOptions.selectedTools = active;
+			event.systemPromptOptions.toolSnippets[spec.schema.name] = spec.schema.description;
+			const previous = event.systemPromptOptions.sections.incise_route;
+			event.systemPromptOptions.sections.incise_route = previous
+				? `${previous}\n\n${spec.systemPrompt}` : spec.systemPrompt;
+			return;
+		}
 		return { systemPrompt: `${event.systemPrompt}\n\n${spec.systemPrompt}` };
 	});
 }
