@@ -90,6 +90,9 @@ def audit_surface(row):
 
 def report(plan):
     report = {"targeted_gate_passed": targeted_gate(plan), "pools": {}}
+    standard_grades = load(paths("targeted", "standard")[1])
+    report["unpaired_control_transport_tasks"] = [r["task_id"] for r in standard_grades.values()
+                                                   if r["outcome"] == "transport"]
     for stage, condition in [("targeted", "standard"), ("targeted", "routed"), ("held", "auto")]:
         raw_path, grade_path = paths(stage, condition)
         rows, grades = list(load(raw_path).values()), list(load(grade_path).values())
@@ -180,7 +183,7 @@ def main():
                       f"{row.get('elapsed_s')}s audit={row['surface_errors']}", flush=True)
                 if not row.get("error") or not pi.is_transport(row["error"]):
                     break
-            if row["surface_errors"]:
+            if row["surface_errors"] and not (row.get("error") and pi.is_transport(row["error"])):
                 raise SystemExit("provider audit failed; preserve pool and investigate")
         print(json.dumps(report(plan), indent=2), flush=True)
 
