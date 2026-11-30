@@ -1,0 +1,291 @@
+{
+  "model_requests": 0,
+  "fake_provider_requests": 3,
+  "actual_cli_exit_code": 0,
+  "correct_final_document": true,
+  "real_read_after_bound_action": true,
+  "only_read_available_after_success": true,
+  "provider_settings_verified": true,
+  "tool_allowlist": "read,table_*,list_*,section_*,frontmatter_*,md_*",
+  "command_flags": [
+    "--provider",
+    "sensenova-local",
+    "--model",
+    "sensenova-loop-9b-q8",
+    "--tools",
+    "read,table_*,list_*,section_*,frontmatter_*,md_*",
+    "--no-mcp",
+    "--no-skills",
+    "--no-context-files",
+    "--no-prompt-templates",
+    "--no-extensions",
+    "-e",
+    "/private/tmp/incise-sensenova-pi-snf8buq1/entry.ts",
+    "--offline",
+    "--approve",
+    "--no-session"
+  ],
+  "script_sha256": "9ae32de22004f0e576f1ff0ea23f7564c18cdce558fcbbce39bc52ee2431d54d",
+  "stdout": "Completed.\n",
+  "stderr": "",
+  "provider_requests": [
+    {
+      "model": "sensenova-loop-9b-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- table_add_row_target: Add the exact requested row to the already resolved table \"Aligned table > Components\". The host owns the file, table address, ordered or named values, and read hash; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-snf8buq1/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the tables, resolved the exact target and requested row, and activated table_add_row_target. Use table_add_row_target once with no arguments; the host supplies the file, table, values, and read hash.\n</incise_route>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Tables in `corpus/tables/aligned.md`:\n  heading \"Aligned table > Components\"  ordinal 0\n    columns: Component | Status | Owner   (3 rows)\n\nAdd a row to the Components table for a component named \"sprocket\" with status \"active\" and owner \"rowan\". Put it at the end of the table."
+            }
+          ]
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 4096,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "table_add_row_target",
+            "description": "Add the exact requested row to the already resolved table \"Aligned table > Components\". The host owns the file, table address, ordered or named values, and read hash; supply no arguments.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "temperature": 1,
+      "top_p": 0.95,
+      "top_k": 0,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "seed": 3
+    },
+    {
+      "model": "sensenova-loop-9b-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-snf8buq1/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. Report the completed change or requested read result. Do not repeat the completed operation or invent additional work. Follow any remaining user-requested steps using only tools that are currently available.\n</incise_route>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Tables in `corpus/tables/aligned.md`:\n  heading \"Aligned table > Components\"  ordinal 0\n    columns: Component | Status | Owner   (3 rows)\n\nAdd a row to the Components table for a component named \"sprocket\" with status \"active\" and owner \"rowan\". Put it at the end of the table."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "cli-bound",
+              "type": "function",
+              "function": {
+                "name": "table_add_row_target",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "Applied: changed the body of \"Components\" (+1 lines).",
+          "tool_call_id": "cli-bound"
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 4096,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "temperature": 1,
+      "top_p": 0.95,
+      "top_k": 0,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "seed": 3
+    },
+    {
+      "model": "sensenova-loop-9b-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-snf8buq1/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. Report the completed change or requested read result. Do not repeat the completed operation or invent additional work. Follow any remaining user-requested steps using only tools that are currently available.\n</incise_route>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Tables in `corpus/tables/aligned.md`:\n  heading \"Aligned table > Components\"  ordinal 0\n    columns: Component | Status | Owner   (3 rows)\n\nAdd a row to the Components table for a component named \"sprocket\" with status \"active\" and owner \"rowan\". Put it at the end of the table."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "cli-bound",
+              "type": "function",
+              "function": {
+                "name": "table_add_row_target",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "Applied: changed the body of \"Components\" (+1 lines).",
+          "tool_call_id": "cli-bound"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "cli-read",
+              "type": "function",
+              "function": {
+                "name": "read",
+                "arguments": "{\"path\":\"corpus/tables/aligned.md\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Aligned table\n\nPurpose: pipes are padded to uniform column width. After any mutation, incise\nmust re-pad so the table stays aligned (\u00a75.2, \"match what the table already does\").\n\n## Components\n\n| Component   | Status  | Owner   |\n| ----------- | ------- | ------- |\n| widget      | active  | peter   |\n| widget-core | active  | dana    |\n| gadget      | retired | rowan   |\n| sprocket    | active  | rowan   |\n\nAdding a row with a longer value than any existing cell forces every line of the\ntable to be rewritten. That is the one sanctioned exception to byte-preservation,\nand only for the table's own lines.\n",
+          "tool_call_id": "cli-read"
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 4096,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "temperature": 1,
+      "top_p": 0.95,
+      "top_k": 0,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "seed": 3
+    }
+  ]
+}

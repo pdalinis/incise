@@ -209,7 +209,15 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
 			useStructuredPrompt(ctx) {
-				return modelFamily(ctx.model, familyOverride) === "inkling";
+				return modelFamily(ctx.model, familyOverride) === "inkling" ||
+					ctx.model?.id === "sensenova-loop-9b-q8";
+			},
+			completionPrompt(ctx) {
+				if (ctx.model?.id !== "sensenova-loop-9b-q8") return undefined;
+				return "The bound Incise operation has completed successfully. " +
+					"Report the completed change or requested read result. " +
+					"Do not repeat the completed operation or invent additional work. " +
+					"Follow any remaining user-requested steps using only tools that are currently available.";
 			},
 			isEnabled(ctx) {
 				if (!decision && ctx.model) {

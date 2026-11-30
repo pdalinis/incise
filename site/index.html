@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Incise 0.6 — Markdown Tools for Inkling, Pi and Hermes</title>
-  <meta name="description" content="Put Inkling 2 Mini to work on Markdown with Incise 0.6. Guarded tools for Pi and Hermes, byte-preserving edits, and published qualification results.">
+  <title>Incise 0.7 — Precise Markdown Tools for Local Models</title>
+  <meta name="description" content="Precise Markdown tools for local models in Pi and Hermes. Explore experimental SenseNova Loop 9B integration, qualified model profiles and inspectable results.">
   <link rel="canonical" href="https://pdalinis.github.io/incise/">
   <link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/incise/assets/styles.css">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Put Inkling to work on your Markdown — Incise 0.6">
-  <meta property="og:description" content="Inkling 2 Mini support for Pi and Hermes. Precise Markdown operations, guarded calls, and qualification evidence you can inspect.">
+  <meta property="og:title" content="Precise Markdown for your local model — Incise 0.7">
+  <meta property="og:description" content="Try SenseNova Loop 9B in Pi with an explicit experimental profile, or explore qualified profiles for Inkling, Gemma, MiniCPM and Ornith.">
   <meta property="og:url" content="https://pdalinis.github.io/incise/">
   <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png">
   <meta property="og:image:width" content="1774">
@@ -28,7 +28,7 @@
     "description": "Semantic, byte-preserving Markdown editing for AI agents and automation.",
     "url": "https://pdalinis.github.io/incise/",
     "downloadUrl": "https://github.com/pdalinis/incise/releases",
-    "softwareVersion": "0.6.0",
+    "softwareVersion": "0.7.0",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS",
     "license": "https://opensource.org/license/mit",
@@ -41,12 +41,13 @@
   <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">New in 0.6 · Inkling 2 Mini on Pi and Hermes</div>
-      <h1>Put Inkling to work on your Markdown.</h1>
-      <p class="lede">Give your local model precise tools for tables, task lists, sections and YAML frontmatter. Inkling chooses the change. Incise resolves the target and edits the document without reconstructing the surrounding text.</p>
-      <div class="actions"><a class="button" href="/incise/docs/#inkling">Get started with Inkling</a><a class="button secondary" href="#models">Browse supported models</a><a class="button secondary" href="/incise/benchmarks/#inkling">Inspect the results</a></div>
+      <div class="eyebrow">New in 0.7 · Experimental SenseNova Loop 9B in Pi</div>
+      <h1>Precise Markdown for your local model.</h1>
+      <p class="lede">Give your agent exact operations for tables, task lists, sections and YAML frontmatter. The model requests the change. Incise resolves the target and edits the document without reconstructing the surrounding text. SenseNova joins as an explicit experimental Pi opt-in.</p>
+      <div class="actions"><a class="button" href="/incise/models/sensenova-loop-9b/">Try SenseNova in Pi</a><a class="button secondary" href="#models">Browse model profiles</a><a class="button secondary" href="/incise/benchmarks/">Inspect the results</a></div>
     </section>
 
+    <h2>Recorded Inkling 2 Mini qualification</h2>
     <section class="grid metrics" aria-label="Recorded Inkling qualification">
       <article class="card"><div class="metric">48/48</div><h3>Pi tasks passed</h3><p>A recorded Q3 run covering edits and table reads at 32K context.</p></article>
       <article class="card"><div class="metric">48/48</div><h3>Hermes tasks covered</h3><p>42 unchanged passing edits plus six new passing reads after a targeted repair.</p></article>
@@ -56,9 +57,17 @@
 
     <section id="models" aria-labelledby="models-heading">
       <div class="eyebrow">Find your model</div>
-      <h2 id="models-heading">Four models. Support you can inspect.</h2>
-      <p class="lede">Choose a model to see its Pi and Hermes support, setup commands, recorded results and limitations. Each uses <code>INCISE_PROFILE=auto</code> to enable its guarded routing profile.</p>
+      <h2 id="models-heading">Find the right setup for your local model.</h2>
+      <p class="lede">Choose a model to inspect its host support, setup, recorded results and limitations. The four qualified model profiles use <code>INCISE_PROFILE=auto</code>; SenseNova is a separate experimental Pi opt-in.</p>
       <div class="grid model-grid">
+        <a class="card model-card" href="/incise/models/sensenova-loop-9b/" aria-labelledby="model-sensenova">
+          <div class="model-card-top"><span class="badge">Experimental opt-in</span><span class="muted">Pi</span></div>
+          <h3 id="model-sensenova">SenseNova Loop 9B</h3>
+          <p>Guarded Markdown edits with thinking off and real read-back verification for the local Q8 checkpoint.</p>
+          <dl class="model-results"><div><dt>Release screen</dt><dd>8/10 attempted</dd></div><div><dt>Profile</dt><dd>Explicit safe-routed</dd></div></dl>
+          <p class="fineprint">Stopped after two read loops; failed cases left files unchanged. Thirty-eight tasks remain untested. Qualification did not pass.</p>
+          <span class="model-card-link">Setup, results &amp; scope</span>
+        </a>
         <a class="card model-card" href="/incise/models/inkling-2-mini/" aria-labelledby="model-inkling">
           <div class="model-card-top"><span class="badge">48-task qualification</span><span class="muted">Pi · Hermes</span></div>
           <h3 id="model-inkling">Inkling 2 Mini</h3>
@@ -132,9 +141,9 @@
     <section>
       <h2>Use your model in Pi or Hermes.</h2>
       <div class="grid host-grid">
-        <article class="card"><h3>Pi</h3><pre><code>pi install npm:pi-incise@0.6.0
+        <article class="card"><h3>Pi</h3><pre><code>pi install npm:pi-incise@0.7.0
 INCISE_PROFILE=auto pi</code></pre><p>Select your model, then follow its settings above. <a href="/incise/docs/#pi">Install and verify the Pi extension.</a></p></article>
-        <article class="card"><h3>Hermes Agent</h3><pre><code>cargo install incise-cli --version 0.6.0 --locked
+        <article class="card"><h3>Hermes Agent</h3><pre><code>cargo install incise-cli --version 0.7.0 --locked
 INCISE_PROFILE=auto hermes chat</code></pre><p>Install the version-matched plugin and enable the Incise toolset before starting. <a href="/incise/docs/#hermes">Install and verify the Hermes plugin.</a></p></article>
       </div>
     </section>

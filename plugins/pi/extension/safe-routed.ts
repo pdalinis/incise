@@ -153,6 +153,7 @@ interface RouteSpec {
 interface RoutedState {
 	spec: RouteSpec;
 	completed: boolean;
+	completion?: { active: string; finished: string };
 }
 
 export function sectionIntent(prompt: string): { kind: "section-rename"; target: string; heading: string } |
@@ -1497,6 +1498,7 @@ export interface SafeRoutedOptions {
 	standardTools: string[];
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	useStructuredPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	completionPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): string | undefined;
 	onRoute?(kind: SafeRouteKind | "standard"): void;
 }
 
@@ -1517,6 +1519,34 @@ export function installSafeRoutedProfile(
 	]);
 	const ownedNames = new Set([...options.standardTools, ...routedNames]);
 	let state: RoutedState | undefined;
+	let completionHookInstalled = false;
+
+	const installCompletionHook = (): void => {
+		if (completionHookInstalled) return;
+		completionHookInstalled = true;
+		pi.on("context_with_system", (event) => {
+			const completion = state?.completed ? state.completion : undefined;
+			if (!completion) return;
+			let changed = false;
+			const messages = event.messages.map((message) => {
+				if (message.role !== "system") return message;
+				const section = message.sections?.incise_route;
+				if (typeof section !== "string") return message;
+				const index = section.lastIndexOf(completion.active);
+				if (index < 0) return message;
+				changed = true;
+				return {
+					...message,
+					sections: {
+						...message.sections,
+						incise_route: section.slice(0, index) + completion.finished +
+							section.slice(index + completion.active.length),
+					},
+				};
+			});
+			return changed ? { messages } : undefined;
+		});
+	};
 
 	const activate = (names: string[]): void => {
 		const foreign = pi.getActiveTools().filter((name) => !ownedNames.has(name));
@@ -1532,6 +1562,7 @@ export function installSafeRoutedProfile(
 			async execute(_toolCallId, params, signal) {
 				if (!state || state.spec !== spec) throw new Error("No matching routed Incise request is active.");
 				if (state.completed) throw new Error("The requested Incise operation already succeeded.");
+				const binding = state;
 				const args = spec.arguments(params as Record<string, unknown>);
 				const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
 				const operations = [{ operation: spec.operation, arguments: args }, ...followups];
@@ -1561,8 +1592,8 @@ export function installSafeRoutedProfile(
 					? await withFileMutationQueue(spec.path, invoke)
 					: await invoke();
 				if (result.code !== 0 || result.payload.ok === false) throw processError(result);
-				state.completed = true;
-				activate([]);
+				binding.completed = true;
+				if (state === binding) activate([]);
 				return toolResult(
 					spec.write ? String(result.payload.description ?? "") : String(result.payload.text ?? ""),
 					{
@@ -1616,6 +1647,11 @@ export function installSafeRoutedProfile(
 			const previous = event.systemPromptOptions.sections.incise_route;
 			event.systemPromptOptions.sections.incise_route = previous
 				? `${previous}\n\n${routePrompt}` : routePrompt;
+			const completion = options.completionPrompt?.(ctx);
+			if (completion) {
+				state.completion = { active: routePrompt, finished: completion };
+				installCompletionHook();
+			}
 			return;
 		}
 		return { systemPrompt: `${event.systemPrompt}\n\n${routePrompt}` };

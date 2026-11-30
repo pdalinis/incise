@@ -34,6 +34,26 @@ LFM3-specific support was abandoned on 25 November 2026 after the evaluation fai
 
 For Inkling 2 Mini, the measured local UD-Q3_K_XL setup used Pi SDK 1.0.4, a 32,768-token context, `maxTokens: 2048`, temperature 0.6, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, and presence penalty 0. Send native `reasoning_effort: "none"`; the model still emitted reasoning in this runtime. Select the local model separately; the plugin does not change decoding settings. Inkling uses Pi’s structured prompt options to keep the prompt’s tool list aligned with the active route, and receives the existing hash-bound inspection for checkbox edits.
 
+## Experimental SenseNova Loop 9B Q8
+
+Incise 0.7.0 adds an experimental Pi 1.7.0 path for the exact local model ID `sensenova-loop-9b-q8`. The broader qualification did not pass: eight of ten attempted tasks completed correctly, then the run stopped after two read loops left their files unchanged; 38 of the planned 48 tasks remain untested. Explicitly select `INCISE_PROFILE=safe-routed` to use structured framing and completed-operation context. The `auto` profile retains standard tools for this unqualified identity; other model identities retain their existing prompt paths.
+
+Install with `pi install npm:pi-incise@0.7.0`. Merge the [provider example](../../bench/sensenova_loop_9b_q8_pi_models.example.json) into Pi's `models.json` without replacing other providers. It targets `http://127.0.0.1:8081/v1` and records context, output and sampling settings. This recipe explicitly sends `chat_template_kwargs.enable_thinking=false`; the recorded server template does not support native `reasoning_effort`.
+
+For an isolated experiment after installation and provider setup:
+
+```bash
+INCISE_PROFILE=safe-routed pi -e npm:pi-incise@0.7.0 \
+  --provider sensenova-local --model sensenova-loop-9b-q8 \
+  --tools 'read,table_*,list_*,section_*,frontmatter_*,md_*' \
+  --no-extensions --no-mcp --no-skills --no-context-files \
+  --no-prompt-templates --no-session --thinking off
+```
+
+Keep the real built-in reader available and all writes through Incise. The actual CLI allowlist was checked against a fake provider with a byte-correct edit and real post-edit read; this is packaging evidence, not model accuracy. Live SDK tests additionally restrict reads to the current fixture and allow six assistant turns. The command above uses Pi's ordinary reader; it does not install the benchmark-only read restriction or turn cap. Unrestricted interactive use remains unqualified.
+
+The selected feasibility screen completed four cases, one per editing family, with correct documents, resolved replies and no tool errors. Median latency was 99.43 seconds, range 38.94–192.32. Its list reply finished on turn six with the worker cap flag retained. Earlier configurations produced correct edits followed by unexecuted tool markup. The [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md) retains these failures and records the separate full-population release gate at fresh seed 3. Automatic-family, multi-seed and Hermes support remain unqualified. Run `/incise-doctor` to inspect the effective profile and binary.
+
 ## Tools
 
 The default `standard` profile registers `table_edit`, `list_edit`, `section_edit`, `frontmatter_edit`, `table_get`, `md_tables`, `md_lists`, and `md_outline`. Inspect document structure with the relevant read tool before editing, and follow the remedy in any Incise refusal. The former `measured` profile name remains an alias for `standard`.

@@ -2,18 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Inkling 2 Mini Benchmarks — Incise on Pi and Hermes</title>
-  <meta name="description" content="Inspect Inkling 2 Mini qualification on Pi and Hermes: 48 tasks covered per host, retained failures and explicit evidence reuse. Older 480-trial studies remain available.">
+  <title>Incise Model Benchmarks — SenseNova, Inkling and More</title>
+  <meta name="description" content="Inspect experimental SenseNova Pi results, Inkling qualification and 480-trial model studies. Published plans, retained failures and scoped model support.">
   <link rel="canonical" href="https://pdalinis.github.io/incise/benchmarks/"><link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png"><link rel="stylesheet" href="/incise/assets/styles.css">
-  <meta property="og:type" content="website"><meta property="og:title" content="Inkling 2 Mini, measured with Incise"><meta property="og:description" content="Inkling qualification and earlier 480-trial studies, with raw calls, route audits, recorded failures and scoped claims."><meta property="og:url" content="https://pdalinis.github.io/incise/benchmarks/">
+  <meta property="og:type" content="website"><meta property="og:title" content="Local models, measured with Incise"><meta property="og:description" content="Experimental SenseNova results, Inkling qualification and 480-trial studies, with raw calls, retained failures and scoped claims."><meta property="og:url" content="https://pdalinis.github.io/incise/benchmarks/">
   <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta property="og:image:width" content="1774"><meta property="og:image:height" content="887"><meta property="og:image:alt" content="Incise: safe, semantic Markdown editing for AI agents">
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta name="twitter:image:alt" content="Incise: safe, semantic Markdown editing for AI agents">
 </head>
 <body>
   <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
   <main class="wrap">
-    <div class="eyebrow">Inkling 2 Mini · Published qualification evidence</div><h1>Local models. Inspectable results.</h1>
-    <p class="lede">Incise 0.6 brings Inkling 2 Mini to Pi and Hermes. Here is what passed, what failed, and exactly which evidence supports the profile.</p>
+    <div class="eyebrow">Published model evidence</div><h1>Local models. Inspectable results.</h1>
+    <p class="lede">Inspect each named configuration: what passed, what failed, and which evidence supports a qualified profile or an experimental opt-in.</p>
+
+    <section id="sensenova">
+      <h2>SenseNova Loop 9B: experimental Pi integration</h2>
+      <p>The fresh-seed qualification stopped as planned after <strong>10 of 48 tasks: eight correct completions and two incomplete read loops</strong>. Both failures left their files unchanged. The gate did not pass; 38 tasks, including all table reads, remain untested in this condition.</p>
+      <p>The earlier selected read-enabled screen completed <strong>4/4 edits</strong> with correct documents and resolved replies. It uses explicit <code>safe-routed</code>, thinking off, real read-back verification and a six-turn budget. Median task time for those four selected cases was 99 seconds on the recorded M4 Mac mini.</p>
+      <p>The initial broad single-response pass scored 22/42 Incise edits versus 30/42 direct edits, with structured reads at 3/6. Earlier Pi variants often made correct edits but emitted unexecuted tool markup afterward. The separate fresh-seed full-population release qualification and retained failures are recorded in the report. These different conditions do not establish an isolated causal routing benefit.</p>
+      <p>SenseNova remains an explicit experimental Pi opt-in. Automatic profile selection, unrestricted interactive context and Hermes remain unqualified.</p>
+      <div class="actions"><a class="button" href="/incise/models/sensenova-loop-9b/">SenseNova setup and scope</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/main/bench/SENSENOVA_LOOP_9B_Q8_20261130.md">Experiment report</a></div>
+    </section>
 
     <section id="inkling">
       <h2>Inkling 2 Mini Q3: 48 tasks covered in each host</h2>

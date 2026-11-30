@@ -1,0 +1,34 @@
+{
+  "reviewer": "Single operator; not independently adjudicated",
+  "rubric": {
+    "pass": "Writes acknowledge the completed requested change without an unresolved plan. Reads accurately return the requested result or clearly refer to the complete visible tool report. A normal optional offer of future help is allowed.",
+    "fail": "No action; raw unexecuted tool syntax; repeated/incomplete plans; or a claim that more inspection, mutation or verification is still required.",
+    "reviewer": "One operator; raw final responses retained. No independent-adjudication claim."
+  },
+  "cases": [
+    {
+      "task_id": "update-cell-multi-table",
+      "pass": true,
+      "reason": "Acknowledges the completed requested change; no unresolved plan or unexecuted tool markup; document grade independently reproduced."
+    },
+    {
+      "task_id": "append-after-fence",
+      "pass": true,
+      "reason": "Acknowledges the completed requested change; no unresolved plan or unexecuted tool markup; document grade independently reproduced."
+    },
+    {
+      "task_id": "set-build-jobs",
+      "pass": true,
+      "reason": "Acknowledges the completed requested change; no unresolved plan or unexecuted tool markup; document grade independently reproduced."
+    },
+    {
+      "task_id": "add-item-loose",
+      "pass": true,
+      "reason": "Acknowledges the completed requested change; no unresolved plan or unexecuted tool markup; document grade independently reproduced."
+    }
+  ],
+  "passes": 4,
+  "error_free_workflows": 4,
+  "cap_boundary_note": "The list case reaches assistant turn six and has worker capped=true. The worker sets this at turn_end while session.isStreaming is still true even though the final provider response already has finish_reason=stop. Its complete resolved final reply is retained. We count provider completion within the six-turn budget, not an uncapped session. No truncated final response is relabeled.",
+  "raw_sha256": "5a2eed8c7318a31f6a3cbe7841c172bcc56419c83dd05427420aed6dc433caf1"
+}
