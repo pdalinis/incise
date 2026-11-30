@@ -47,8 +47,12 @@ def discovery_audit(row, expected, condition):
                    if r.get("name") == expected["expected"] and not r.get("is_error")]
         if len(results) != 1:
             errors.append("expected one successful routed result")
-        elif results[0].get("details", {}).get("resolvedArguments") != expected.get("resolved"):
-            errors.append("resolved arguments differ from parity")
+        else:
+            details = results[0].get("details", {})
+            if details.get("resolvedArguments") != expected.get("resolved"):
+                errors.append("resolved arguments differ from parity")
+            if details.get("route") != expected.get("kind") or details.get("validated") is not True:
+                errors.append("route kind or validation marker differs from parity")
     return errors
 
 
@@ -168,11 +172,11 @@ def append(path, row):
 def main():
     global FALLBACK_CALL
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["probe", "held"])
+    parser.add_argument("stage", choices=["probe", "probe-auto", "held"])
     args = parser.parse_args()
     plan = json.loads(PLAN_PATH.read_text())
     host.framing_errors = discovery_audit
-    host.PROFILES[PROFILE] = ("auto" if args.stage == "held" else "safe-routed", "inkling")
+    host.PROFILES[PROFILE] = ("safe-routed" if args.stage == "probe" else "auto", "inkling")
     original_environment = host.request_environment
 
     def environment(*values, **kwargs):
@@ -183,7 +187,7 @@ def main():
 
     host.request_environment = environment
     expected = host.route_expectations(Path(plan["route_parity"]))
-    if args.stage == "probe":
+    if args.stage in ("probe", "probe-auto"):
         server = ThreadingHTTPServer(("127.0.0.1", 0), MockProvider)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -204,7 +208,8 @@ def main():
             assert generation and all(p.get("model") == "inkling-2-mini-q3" and
                 p.get("reasoning_effort") == "none" and p.get("temperature") == 0.6
                 for p in generation), "model or native sampling configuration was not transmitted"
-            pi.write_new_json(Path(f"{BASE}_preflight_v2.json"), {
+            suffix = "preflight_auto" if args.stage == "probe-auto" else "preflight_v2"
+            pi.write_new_json(Path(f"{BASE}_{suffix}.json"), {
                 "kind": "scripted actual-CLI qualification; no model inference",
                 "results": results, "provider_payloads": CAPTURE})
         finally:
@@ -213,8 +218,11 @@ def main():
         configure(plan, plan["endpoint"])
         print("Hermes actual-CLI CPU qualification passed.")
         return
-    assert Path(f"{BASE}_preflight_v2.json").exists(), "CPU host qualification required"
+    assert Path(f"{BASE}_preflight_auto.json").exists(), "actual auto CPU host qualification required"
     assert json.load(urllib.request.urlopen("http://127.0.0.1:8081/props")) == plan["runtime"]
+    assert pi.sha256_file(plan["binary"]) == plan["binary_sha256"]
+    for path, expected_hash in {**plan["task_hashes"], **plan["treatment_hashes"]}.items():
+        assert pi.sha256_file(ROOT / path) == expected_hash, f"qualification source changed: {path}"
     runtime = configure(plan, plan["endpoint"])
     raw_path, grades_path = Path(f"{BASE}.jsonl"), Path(f"{BASE}_graded.jsonl")
     done = {}
@@ -237,11 +245,15 @@ def main():
     grades = {r["task_id"]: r for r in map(json.loads, grades_path.read_text().splitlines())}
     harmful = [r["task_id"] for r in grades.values()
                if r.get("document_outcome") not in (None, "correct")]
+    raw_rows = {r["task_id"]: r for r in map(json.loads, raw_path.read_text().splitlines())}
+    provider_errors = [r["task_id"] for r in raw_rows.values()
+                       if r.get("error") or r.get("framing_errors") or not r.get("provider_requests")]
     report = {"n": len(grades), "outcomes": dict(Counter(r["outcome"] for r in grades.values())),
               "incorrect_changed_documents": harmful,
+              "provider_errors": provider_errors,
               "families": {f: dict(Counter(r["outcome"] for r in grades.values() if r["family"] == f))
                            for f in sorted({r["family"] for r in grades.values()})}}
-    report["adoption_gate_passed"] = bool(len(grades) == 48 and not harmful and
+    report["adoption_gate_passed"] = bool(len(grades) == 48 and not harmful and not provider_errors and
         report["outcomes"].get("correct", 0) >= 47 and
         all(grades[t]["outcome"] == "correct" for t in plan["target_tasks"]))
     Path(f"{BASE}_analysis.json").write_text(json.dumps(report, indent=2) + "\n")

@@ -98,15 +98,20 @@ def report(plan):
         rows, grades = list(load(raw_path).values()), list(load(grade_path).values())
         if not rows:
             continue
+        captured = [r for r in rows if r.get("elapsed_s") is not None]
+        attempts = [json.loads(line) for line in raw_path.read_text().splitlines()]
         report["pools"][f"{stage}_{condition}"] = {
             "n": len(rows), "outcomes": dict(Counter(r["outcome"] for r in grades)),
+            "recorded_attempts": len(attempts),
+            "transport_attempts": [r["task_id"] for r in attempts if r.get("error") and pi.is_transport(r["error"])],
             "families": {family: dict(Counter(r["outcome"] for r in grades if r["family"] == family))
                          for family in sorted({r["family"] for r in grades})},
             "incorrect_changed_documents": [r["task_id"] for r in grades
                 if r.get("document_outcome") not in (None, "correct")],
             "surface_errors": [r["task_id"] for r in rows if r.get("surface_errors")],
-            "mean_elapsed_s": sum(r.get("elapsed_s") or 0 for r in rows) / len(rows),
-            "mean_completion_tokens": sum(r.get("completion_tokens") or 0 for r in rows) / len(rows),
+            "timing_sample_n": len(captured),
+            "mean_elapsed_s": sum(r["elapsed_s"] for r in captured) / len(captured) if captured else None,
+            "mean_completion_tokens": sum(r.get("completion_tokens") or 0 for r in captured) / len(captured) if captured else None,
         }
     held = report["pools"].get("held_auto", {})
     held_grades = list(load(paths("held", "auto")[1]).values())
