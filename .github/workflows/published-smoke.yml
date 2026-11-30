@@ -1,0 +1,37 @@
+name: Published 0.6.0 smoke
+
+on:
+  push:
+    branches: [release/0.6.0-registry-smoke]
+
+permissions:
+  contents: read
+
+jobs:
+  installed-pi:
+    name: Published Pi / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    env:
+      PI_CODING_AGENT_DIR: ${{ runner.temp }}/published-pi/agent
+      INCISE_SMOKE_SDK_ROOT: ${{ github.workspace }}/plugins/pi
+      npm_config_cache: ${{ runner.temp }}/npm-cache
+    steps:
+      - name: Checkout verification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.19.0"
+      - name: Install the pinned Pi SDK
+        run: npm --prefix plugins/pi ci --omit=optional
+      - name: Install the published package through Pi
+        run: |
+          mkdir -p "$RUNNER_TEMP/published-pi"
+          cd "$RUNNER_TEMP/published-pi"
+          node "$INCISE_SMOKE_SDK_ROOT/node_modules/@earendil-works/pi-coding-agent/dist/cli.js" install npm:pi-incise@0.6.0
+      - name: Verify doctor, semantic edit and published archive identity
+        run: node .github/scripts/published-pi-smoke.mjs "$RUNNER_TEMP/published-pi"
