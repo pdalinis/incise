@@ -1,6 +1,6 @@
 # Incise for Hermes
 
-This plugin gives Hermes Agent a model-agnostic eight-tool Markdown interface plus guarded request routing for measured Gemma, MiniCPM, and Ornith models. Models can inspect and edit tables, lists, sections, and YAML frontmatter without reconstructing the surrounding document.
+This plugin gives Hermes Agent a model-agnostic eight-tool Markdown interface plus guarded request routing for measured Gemma, MiniCPM, Ornith, and Inkling 2 Mini models. Models can inspect and edit tables, lists, sections, and YAML frontmatter without reconstructing the surrounding document.
 
 The adapter keeps Markdown semantics in the `incise` binary. Hermes owns tool registration, model-request narrowing, filesystem policy, same-file serialization, rollback, and the one-successful-mutation turn guard.
 
@@ -48,7 +48,7 @@ hermes tools enable --platform cli incise
 INCISE_PROFILE=auto hermes chat
 ```
 
-`auto` recognizes model IDs or names containing `gemma`, `minicpm`, or `ornith`. For a generic provider alias, set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, or `INCISE_MODEL_FAMILY=ornith`. Unknown models retain the standard eight-tool surface. The measured MiniCPM condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls; Ornith used thinking off, a 2,048-token cap, and disabled parallel calls. The plugin does not silently alter provider sampling settings.
+`auto` recognizes model IDs or names containing `gemma`, `minicpm`, or `ornith`, and Inkling 2 Mini identities. For a generic provider alias, set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, `INCISE_MODEL_FAMILY=ornith`, or `INCISE_MODEL_FAMILY=inkling`. Other Inkling generations remain unknown, as do other unrecognized families; they retain the standard eight-tool interface. The measured MiniCPM condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls; Ornith used thinking off, a 2,048-token cap, and disabled parallel calls. The plugin does not silently alter provider sampling settings.
 
 Use `INCISE_PROFILE=standard` to force the model-agnostic composition, or `INCISE_PROFILE=safe-routed` for controlled evaluation regardless of detected identity.
 
@@ -60,7 +60,7 @@ hermes tools list --platform cli
 hermes plugins doctor --ci incise
 ```
 
-Doctor should show `incise` enabled and print the exact binary it validated. It registers eight tools for `standard`, twelve for `safe-small`, or twenty-eight for `auto`/`safe-routed`; middleware narrows the latter before each provider request.
+Doctor should show `incise` enabled and print the exact binary it validated. It registers eight tools for `standard`, twelve for `safe-small`, or twenty-eight for `auto`/`safe-routed`; middleware selects the guarded binding before inference. Inkling's native discovery transport retains the three Hermes bridge schemas.
 
 ## Tools exposed
 
@@ -68,7 +68,7 @@ Doctor should show `incise` enabled and print the exact binary it validated. It 
 
 **Standard semantic edits.** `table_edit`, `list_edit`, `section_edit`, and `frontmatter_edit` expose the measured model-agnostic schemas. They address content by heading, cell value, item text, key, and ordinal rather than by line number.
 
-**Guarded routing.** With `INCISE_PROFILE=auto`, detected Gemma, MiniCPM, and Ornith requests are inspected before inference. Exact supported requests receive one of twenty action-specific route tools; the provider sees only that one Incise tool. Unsupported or ambiguous requests receive the byte-identical standard eight-tool surface. Foreign Hermes tools remain available in both cases. After a routed mutation succeeds, Incise mutation tools are removed from later provider calls in that turn.
+**Guarded routing.** With `INCISE_PROFILE=auto`, detected Gemma, MiniCPM, Ornith, and Inkling 2 Mini requests are inspected before inference. Exact supported requests bind one of twenty action-specific routes. Direct transport exposes that one Incise tool, with the standard eight-tool surface for unsupported or ambiguous requests. Inkling preserves Hermes's native `tool_search`, `tool_describe`, and `tool_call` schemas and invokes the selected route through `tool_call`; unsupported requests retain the standard catalog. Foreign tools remain available. Direct transport removes routed mutation tools after success; the Inkling bridge uses the one-success latch and a completion hint.
 
 The plugin registers the union needed by the selected profile, but registration is not the provider-visible surface. `auto` registers the eight standard handlers and twenty route handlers, then its request hook narrows them dynamically. Ordinary paragraph edits and initial file creation still belong to general file tools.
 
@@ -133,9 +133,13 @@ The earlier Ornith and Gemma runs each used 360 routed and 120 fallback trials o
 
 ## Inkling 2 Mini qualification
 
-Inkling 2 Mini identities and `INCISE_MODEL_FAMILY=inkling` are recognized, but Inkling `auto` keeps the standard interface until Hermes has passed its own live qualification. Pi’s 48-task result does not qualify this host. Explicit `INCISE_PROFILE=safe-routed` includes an experimental Inkling adapter that preserves the native `tool_search`, `tool_describe`, and `tool_call` discovery surface, dispatches host-owned no-argument routes through `tool_call`, and includes the existing hash-bound checkbox inspection. Four scripted actual-CLI checks passed; these establish dispatch behavior, not model success rates.
+Inkling 2 Mini now selects guarded routing with `INCISE_PROFILE=auto`. Generic provider aliases can use `INCISE_MODEL_FAMILY=inkling`; `INCISE_PROFILE=standard` remains an explicit opt-out. The adapter preserves the native discovery bridge, supplies host-owned no-argument calls, and includes the existing checkbox inspection. It also resolves a narrow unfiltered three-column read when the heading is unique and every requested column matches the inspected table. That read checks the returned snapshot hash and refuses a stale address. The shortcut declines constraints and ambiguity; requests outside it retain their existing routed or standard behavior.
 
-The installed Hermes build rejects local model servers below 64,000 context tokens before inference. This Mac’s Inkling server currently exposes 32,768, so seven saved startup attempts made zero model requests. Changing Incise profiles does not remove that host requirement. Qualification needs a supported runtime with at least 64K context and a separate recorded run; no server settings were changed. See the [startup diagnosis](../../bench/results/inkling2_mini_q3_hermes_v1_20261129_setup_failure.json) and [Pi findings](../../bench/FINDINGS.md).
+The tested Hermes build requires at least 64,000 context tokens. The recorded 24 GB M4 Mac mini runs the local UD-Q3_K_XL checkpoint at `--ctx-size 65536 --ubatch-size 128`, with the original Q8 K/V cache and GPU offload unchanged. The initial 64K/default-microbatch startup hit Metal out of memory despite a successful HTTP health response; 32K was restored before the smaller-batch startup passed. Startup logs and exact commands are preserved in the [startup history](../../bench/results/inkling2_mini_q3_64k_20261129_startup_history.json). The plugin does not change the server context or provider decoding settings.
+
+Qualification covers 48/48 distinct tasks: 42 unchanged seed-3 edit successes from the initial 64K run plus six newly measured seed-3 reads after the targeted whole-table repair. An extra whole-read trial at seed 13 also passed. The original fallback had reached the correct table but exhausted the four-turn budget without a final reply; that failed trial remains recorded. This is a qualification with explicitly reused evidence, not a fresh independent 48-task holdout or the ten-seed stability measurement used for the older models. There were zero incorrect changed documents, and the native-surface, argument, source, and saved-output audits passed.
+
+The measured requests used a 2,048-token completion cap, four assistant turns, temperature 0.6, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, native reasoning effort none, and disabled parallel calls. Across all 50 live attempts, including the failed fallback and extra repeat, median CLI task time was 76.7 seconds; the longest took 211.6 seconds. These timings include host startup and model round trips. See the [plan](../../bench/inkling2_mini_q3_hermes_whole_read_v3_20261129_plan.json), [analysis](../../bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_analysis.json), and [audit](../../bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_audit.json). Pi’s earlier qualification remains scoped to its recorded 32K runtime.
 
 ## Troubleshooting
 
@@ -143,11 +147,11 @@ The installed Hermes build rejects local model servers below 64,000 context toke
 
 **The plugin is enabled but its tools are missing.** Run `hermes tools enable --platform cli incise`, inspect `hermes tools list --platform cli`, and restart an already-running session.
 
-**`auto` shows the standard tools for Gemma, MiniCPM, or Ornith.** Hermes may expose a generic provider alias. Set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, or `INCISE_MODEL_FAMILY=ornith` in the environment that launches Hermes. Unknown identities intentionally fall back to standard.
+**`auto` shows the standard tools for Gemma, MiniCPM, Ornith, or Inkling 2 Mini.** Hermes may expose a generic provider alias. Set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, `INCISE_MODEL_FAMILY=ornith`, or `INCISE_MODEL_FAMILY=inkling` in the environment that launches Hermes. Unknown identities intentionally fall back to standard.
 
 **Doctor selected the wrong binary.** Read the `incise plugin: binary ...` line printed before the report. Resolution is `INCISE_BIN` first; for a source-linked checkout, the newest executable release/debug build comes next; an `incise` found on `PATH` is the final fallback.
 
-**Doctor warns about conditionally absent tools.** The manifest declares the union across profiles. Expected registration is eight for `standard`, twelve for `safe-small`, and twenty-eight for `auto` or `safe-routed`; provider requests still receive exactly one route tool or the standard eight.
+**Doctor warns about conditionally absent tools.** The manifest declares the union across profiles. Expected registration is eight for `standard`, twelve for `safe-small`, and twenty-eight for `auto` or `safe-routed`. Direct provider requests receive one route tool or the standard eight; native Inkling requests retain Hermes's three bridge schemas.
 
 **Tools refuse every path.** The plugin fails closed when Hermes file-safety guards cannot load. Run `hermes plugins doctor --ci incise` under the same environment and confirm Hermes is at least 0.21.3.
 
