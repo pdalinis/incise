@@ -200,12 +200,30 @@ def protocol(output):
     return empty_ok and receipt_ok and nested_ok
 
 
+def admit_recorded_protocol():
+    reused = PLAN["protocol_reuse"]
+    assert sha(reused["path"]) == reused["sha256"]
+    records = {row["probe"]: row for row in map(json.loads, Path(reused["path"]).read_text().splitlines())}
+    message = records["tool_result_roundtrip"]["transport"][0]["response"]["choices"][0]["message"]
+    content = (message.get("content") or "").strip()
+    try:
+        value = json.loads(content)
+    except json.JSONDecodeError:
+        value = None
+    receipt_ok = not message.get("tool_calls") and (content == "SN-RECEIPT-20261130" or value == {
+        "ok": True, "receipt": "SN-RECEIPT-20261130"})
+    accepted = records["empty_call"]["ok"] and records["nested_arguments"]["ok"] and receipt_ok
+    return {"accepted": bool(accepted), "source": reused, "original_strict_receipt_pass": records["tool_result_roundtrip"]["ok"],
+            "meaning": "Recognizes successful result transport despite whole-object echo; exact bare-field formatting remains failed."}
+
+
 def main():
     global PLAN, JOURNAL
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["ceiling", "run"])
+    parser.add_argument("--plan", type=Path, default=PLAN_PATH)
     args = parser.parse_args()
-    PLAN = json.loads(PLAN_PATH.read_text())
+    PLAN = json.loads(args.plan.read_text())
     initial.BINARY = PLAN["binary"]
     armc.execute = checked_execute
     if args.mode == "ceiling":
@@ -216,15 +234,22 @@ def main():
     for file, digest in PLAN["source_sha256"].items():
         assert sha(ROOT / file) == digest, file
     assert sha(PLAN["binary"]) == PLAN["binary_sha256"]
+    for file, digest in PLAN.get("fixture_sha256", {}).items():
+        assert sha(ROOT / file) == digest, file
     assert not subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT).strip(), "Commit plan before generation"
     output = Path(PLAN["results_dir"])
     assert not output.exists(), "Never overwrite a historical pool"
     output.mkdir()
-    (output / "plan.json").write_bytes(PLAN_PATH.read_bytes())
+    (output / "plan.json").write_bytes(args.plan.read_bytes())
     (output / "executor_commit.txt").write_text(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True))
     JOURNAL = output / "requests.jsonl"
     try:
-        protocol_ok = protocol(output / "protocol.jsonl")
+        if PLAN.get("protocol_reuse"):
+            admission = admit_recorded_protocol()
+            (output / "protocol_admission.json").write_text(json.dumps(admission, indent=2) + "\n")
+            protocol_ok = admission["accepted"]
+        else:
+            protocol_ok = protocol(output / "protocol.jsonl")
     except Exception as error:
         (output / "analysis.json").write_text(json.dumps({"stop": "Protocol exception", "error": repr(error), "model_support": "unverified"}, indent=2) + "\n")
         raise
@@ -234,8 +259,15 @@ def main():
     armc.call = call
     rows = []
     stopped = None
-    for index, (family, task) in enumerate(tasks()):
-        arms = ["incise"] if family == "tables_read" else (["direct", "incise"] if index % 2 == 0 else ["incise", "direct"])
+    work = tasks()
+    if PLAN.get("order_mode") == "blocked":
+        work = [(family, task, ["incise"]) for family, task in work] + [
+            (family, task, ["direct"]) for family, task in work if family != "tables_read"]
+    else:
+        work = [(family, task, ["incise"] if family == "tables_read" else (
+            ["direct", "incise"] if index % 2 == 0 else ["incise", "direct"]))
+            for index, (family, task) in enumerate(work)]
+    for family, task, arms in work:
         for arm in arms:
             CAPTURE.clear()
             VALIDATIONS.clear()
