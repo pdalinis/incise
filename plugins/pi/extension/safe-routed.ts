@@ -155,6 +155,8 @@ interface RoutedState {
 	completed: boolean;
 	completion?: { active: string; finished: string };
 	deferredRead?: boolean;
+	resultHash?: string;
+	readback?: { arguments: Record<string, unknown>; completed: boolean; running: boolean };
 }
 
 export function sectionIntent(prompt: string): { kind: "section-rename"; target: string; heading: string } |
@@ -1500,7 +1502,7 @@ export interface SafeRoutedOptions {
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	useStructuredPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	completionPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): string | undefined;
-	deferReadUntilResult?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string): boolean;
+	boundListReadback?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string): boolean;
 	onRoute?(kind: SafeRouteKind | "standard"): void;
 }
 
@@ -1510,6 +1512,7 @@ export function installSafeRoutedProfile(
 	options: SafeRoutedOptions,
 ): void {
 	const routedNames = new Set([
+		"list_readback_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
 		"section_append_target", "section_delete_target", "section_set_level_target",
 		"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
@@ -1560,6 +1563,48 @@ export function installSafeRoutedProfile(
 		const foreign = pi.getActiveTools().filter((name) => !ownedNames.has(name));
 		pi.setActiveTools([...foreign, ...names]);
 	};
+	const readbackPending = "The bound Incise operation has completed successfully. " +
+		"Report the completed change. If read-back is needed, call list_readback_target once with no arguments " +
+		"to receive the complete edited list. Do not request file pages or repeat the edit.";
+	const readbackFinished = "The bound Incise operation has completed successfully. " +
+		"The complete edited list has also been read back and is available in the tool result. " +
+		"Report the completed change using that result. Do not repeat the edit or read-back.";
+	const readbackDescription = "Read back the complete edited list resolved by Incise. " +
+		"The host owns the file and list address; supply no arguments. No pagination is needed. " +
+		"This tool is available once after the insertion succeeds.";
+	const registerReadback = (binding: RoutedState): void => {
+		pi.registerTool({
+			name: "list_readback_target",
+			label: "list_readback_target",
+			description: readbackDescription,
+			parameters: { type: "object", properties: {}, additionalProperties: false } as TSchema,
+			async execute(_toolCallId, params, signal) {
+				const readback = binding.readback;
+				if (state !== binding || !binding.completed || !readback) throw new Error("No completed list insertion is awaiting read-back.");
+				if (readback.completed || readback.running) throw new Error("This list read-back has already been requested.");
+				if (Object.keys(params as Record<string, unknown>).length) throw new Error("The resolved list read-back takes no arguments.");
+				readback.running = true;
+				try {
+					const result = await runIncise(pi.exec.bind(pi), binary.path,
+						["items", binding.spec.path, "--args", JSON.stringify(readback.arguments)], signal);
+					if (result.code !== 0 || result.payload.ok === false) throw processError(result);
+					if (!binding.resultHash || result.payload.hash !== binding.resultHash) {
+						throw new Error("The document changed after the insertion; inspect the current file before continuing.");
+					}
+					readback.completed = true;
+					if (binding.completion) binding.completion.finished = readbackFinished;
+					if (state === binding) activate([]);
+					return toolResult(String(result.payload.text ?? ""), {
+						exitCode: result.code, hash: result.payload.hash, path: binding.spec.path,
+						changed: false, route: "list-readback", validated: true,
+					});
+				} catch (error) {
+					if (state === binding) restoreRead(binding);
+					throw error;
+				} finally { readback.running = false; }
+			},
+		});
+	};
 
 	const registerRoute = (spec: RouteSpec): void => {
 		pi.registerTool({
@@ -1571,6 +1616,7 @@ export function installSafeRoutedProfile(
 				if (!state || state.spec !== spec) throw new Error("No matching routed Incise request is active.");
 				if (state.completed) throw new Error("The requested Incise operation already succeeded.");
 				const binding = state;
+				let succeeded = false;
 				try {
 					const args = spec.arguments(params as Record<string, unknown>);
 					const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
@@ -1602,8 +1648,10 @@ export function installSafeRoutedProfile(
 						: await invoke();
 					if (result.code !== 0 || result.payload.ok === false) throw processError(result);
 					binding.completed = true;
-					if (state === binding) activate([]);
-					return toolResult(
+					binding.resultHash = typeof result.payload.hash === "string" ? result.payload.hash : undefined;
+					if (binding.readback && binding.completion) binding.completion.finished = readbackPending;
+					if (state === binding) activate(binding.readback ? ["list_readback_target"] : []);
+					const reply = toolResult(
 						spec.write ? String(result.payload.description ?? "") : String(result.payload.text ?? ""),
 						{
 							exitCode: result.code,
@@ -1618,8 +1666,10 @@ export function installSafeRoutedProfile(
 							validated: true,
 						},
 					);
+					succeeded = true;
+					return reply;
 				} finally {
-					if (state === binding) restoreRead(binding);
+					if (state === binding && (!succeeded || !binding.readback)) restoreRead(binding);
 				}
 			},
 		});
@@ -1655,8 +1705,12 @@ export function installSafeRoutedProfile(
 				options.onRoute?.("standard");
 				return;
 			}
-			if (active.includes("read") && options.deferReadUntilResult?.(ctx, spec.kind, event.prompt)) {
+			if (spec.kind === "list-append-target" && active.includes("read") &&
+				options.boundListReadback?.(ctx, spec.kind, event.prompt)) {
 				state.deferredRead = true;
+				state.readback = { arguments: { list: spec.arguments({}).list }, completed: false, running: false };
+				registerReadback(state);
+				event.systemPromptOptions.toolSnippets.list_readback_target = readbackDescription;
 				pi.setActiveTools(active.filter((name) => name !== "read"));
 				active = pi.getActiveTools();
 			}

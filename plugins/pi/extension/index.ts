@@ -219,9 +219,9 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 					"Do not repeat the completed operation or invent additional work. " +
 					"Follow any remaining user-requested steps using only tools that are currently available.";
 			},
-			deferReadUntilResult(ctx, kind, prompt) {
+			boundListReadback(ctx, kind, prompt) {
 				return ctx.model?.id === "sensenova-loop-9b-q8" && kind === "list-append-target" &&
-					!/\b(?:read|inspect|show|display|preview|verify|check|examine|look)\b/i.test(prompt);
+					!/\b(?:read|inspect|show|display|preview|verify|check|examine|look|print|contents|if|unless|when|whether|until|provided|confirm|confirmation|approval|permission|ask|wait)\b/i.test(prompt);
 			},
 			isEnabled(ctx) {
 				if (!decision && ctx.model) {

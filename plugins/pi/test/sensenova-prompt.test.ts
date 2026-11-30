@@ -92,8 +92,12 @@ for (const scenario of [
 		assert.equal(active.includes("read"), !deferred);
 		if (scenario.framing === "standard") assert.deepEqual(active, ["foreign", "read", ...standard]);
 		else assert(active.includes("list_append_target"));
-		const explicitRead = { ...listEvent, systemPromptOptions: JSON.parse(original), prompt: listEvent.prompt + " Read the file before editing." };
-		for (const handler of handlers.get("before_agent_start") ?? []) await handler(explicitRead, ctx);
-		assert(active.includes("read"));
+		for (const prefix of ["Read the file before editing. ", "If the release is approved, ", "Ask for confirmation first. "]) {
+			const guarded = { ...listEvent, systemPromptOptions: JSON.parse(original),
+				prompt: listEvent.prompt.replace("Add an item", prefix + "Add an item") };
+			for (const handler of handlers.get("before_agent_start") ?? []) await handler(guarded, ctx);
+			assert(active.includes("read"));
+			if (scenario.framing !== "standard") assert(active.includes("list_append_target"));
+		}
 	});
 }
