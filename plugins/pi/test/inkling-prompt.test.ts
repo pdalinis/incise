@@ -13,7 +13,7 @@ const execute = promisify(execFile);
 const repository = process.env.INCISE_TEST_ROOT ?? resolve(process.cwd(), "..", "..");
 const standard = ["table_edit", "list_edit", "section_edit", "frontmatter_edit", "table_get", "md_tables", "md_lists", "md_outline"];
 
-async function fixture(blockRoute = false, source = "corpus/tables/aligned.md") {
+async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", completion?: string) {
 	const directory = await mkdtemp(join(tmpdir(), "incise-inkling-prompt-"));
 	const path = join(directory, "tables.md");
 	await copyFile(join(repository, source), path);
@@ -22,8 +22,14 @@ async function fixture(blockRoute = false, source = "corpus/tables/aligned.md") 
 	let active = ["foreign", ...standard];
 	const pi = {
 		async exec(command: string, args: string[]) {
-			const result = await execute(command, args, { encoding: "utf8" });
-			return { ...result, code: 0, killed: false };
+			try {
+				const result = await execute(command, args, { encoding: "utf8" });
+				return { ...result, code: 0, killed: false };
+			} catch (error) {
+				const failed = error as { code?: number; stdout?: string; stderr?: string; killed?: boolean };
+				if (typeof failed.code !== "number") throw error;
+				return { stdout: failed.stdout ?? "", stderr: failed.stderr ?? "", code: failed.code, killed: Boolean(failed.killed) };
+			}
 		},
 		registerTool(tool: any) { tools.set(tool.name, tool); },
 		on(name: string, handler: any) { hooks.set(name, handler); },
@@ -35,7 +41,9 @@ async function fixture(blockRoute = false, source = "corpus/tables/aligned.md") 
 	installSafeRoutedProfile(pi, { path: join(repository, "target/debug/incise"), source: "environment" }, {
 		standardTools: standard,
 		isEnabled: () => true,
-		useStructuredPrompt: (ctx) => ctx.model?.id === "inkling-2-mini-q3",
+		useStructuredPrompt: (ctx) => ctx.model?.id === "inkling-2-mini-q3" ||
+			(completion !== undefined && ctx.model?.id === "sensenova-loop-9b-q8"),
+		completionPrompt: (ctx) => ctx.model?.id === "sensenova-loop-9b-q8" ? completion : undefined,
 	});
 	const options = {
 		selectedTools: ["foreign", ...standard], hiddenTools: [],
@@ -46,7 +54,20 @@ async function fixture(blockRoute = false, source = "corpus/tables/aligned.md") 
 	};
 	const event = { prompt: `Tables in \`${path}\`:\n\nRemove the gadget row from the Components table.`,
 		systemPrompt: "original operator prompt", systemPromptOptions: options };
-	return { directory, path, tools, hooks, options, event, active: () => active };
+	return { directory, path, tools, hooks, options, event, pi, active: () => active };
+}
+
+function completionEvent(section: string) {
+	return { type: "context_with_system", messages: [{
+		role: "system", content: "operator preamble", timestamp: 0,
+		sections: { operator: "operator section", incise_route: `<incise_route>\n${section}\noperator suffix\n</incise_route>` },
+		toolsAdded: [{ name: "foreign", description: "Foreign tool", parameters: { type: "object", properties: {} } }],
+	}, { role: "user", content: "preserve user message", timestamp: 0 }] };
+}
+
+async function check(path: string) {
+	const result = await execute(join(repository, "target/debug/incise"), ["check", path, "--json"], { encoding: "utf8" });
+	assert.equal(JSON.parse(result.stdout).status, "clean");
 }
 
 test("Inkling uses the SDK prompt sections and exact active tools without replacing operator context", async (t) => {
@@ -129,4 +150,93 @@ test("custom SDK events cannot reuse a previous Markdown mutation binding", asyn
 	assert.equal(JSON.stringify(options), originalOptions);
 	await assert.rejects(f.tools.get("table_delete_row_target").execute("stale-custom", {}, undefined), /No matching routed/);
 	assert.deepEqual(await readFile(f.path), before);
+});
+
+test("completion context replaces only the finished route and never mutates the transcript", async (t) => {
+	const f = await fixture(false, "corpus/tables/aligned.md", "The bound operation completed successfully.");
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.options.sections.incise_route = "operator route prefix";
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	const event = completionEvent(f.options.sections.incise_route);
+	const original = JSON.stringify(event);
+	const handler = f.hooks.get("context_with_system");
+	assert.equal(await handler(event, ctx), undefined);
+	await f.tools.get("table_delete_row_target").execute("delete", {}, undefined);
+	await check(f.path);
+	const result = await handler(event, ctx);
+	assert.equal(JSON.stringify(event), original);
+	assert.equal(result.messages.length, event.messages.length);
+	assert.equal(result.messages[0].content, "operator preamble");
+	assert.equal(result.messages[0].sections.operator, "operator section");
+	assert.deepEqual(result.messages[0].toolsAdded, event.messages[0].toolsAdded);
+	assert.equal(result.messages[1], event.messages[1]);
+	assert.match(result.messages[0].sections.incise_route, /operator route prefix/);
+	assert.match(result.messages[0].sections.incise_route, /completed successfully/);
+	assert.match(result.messages[0].sections.incise_route, /operator suffix/);
+	assert(!result.messages[0].sections.incise_route.includes("Use table_delete_row_target once"));
+	assert.equal(await handler({ ...event, messages: result.messages }, ctx), undefined);
+	assert.match((await handler(JSON.parse(original), ctx)).messages[0].sections.incise_route, /completed successfully/);
+	await f.hooks.get("before_agent_start")({ type: "before_agent_start", messageType: "custom",
+		message: { customType: "background", content: "status", display: false, timestamp: 0 },
+		systemPrompt: "operator prompt", systemPromptOptions: f.options }, ctx);
+	assert.equal(await handler(event, ctx), undefined);
+});
+
+test("a refused mutation never announces completion", async (t) => {
+	const f = await fixture(false, "corpus/tables/aligned.md", "The bound operation completed successfully.");
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	await execute(join(repository, "target/debug/incise"), ["table-update-cell", f.path, "--args", JSON.stringify({
+		table: { heading: "Components" }, where: { Component: "gadget" }, column: "Owner", value: "concurrent",
+	}), "--json"], { encoding: "utf8" });
+	await check(f.path);
+	const before = await readFile(f.path);
+	await assert.rejects(f.tools.get("table_delete_row_target").execute("stale", {}, undefined), /changed|hash/i);
+	assert.deepEqual(await readFile(f.path), before);
+	assert.equal(await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx), undefined);
+});
+
+test("an older in-flight mutation cannot finish or deactivate a newer binding", async (t) => {
+	const f = await fixture(false, "corpus/tables/aligned.md", "The bound operation completed successfully.");
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	const baseOptions = structuredClone(f.options);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	const originalExec = f.pi.exec.bind(f.pi);
+	let release!: () => void;
+	let entered!: () => void;
+	const waiting = new Promise<void>((resolve) => { entered = resolve; });
+	const gate = new Promise<void>((resolve) => { release = resolve; });
+	let blocked = false;
+	f.pi.exec = async (command, args, options) => {
+		if (!blocked && args[0] === "table-delete-row") {
+			blocked = true;
+			entered();
+			await gate;
+		}
+		return originalExec(command, args, options);
+	};
+	const pending = f.tools.get("table_delete_row_target").execute("older", {}, undefined);
+	try {
+		await Promise.race([waiting, pending.then(() => { throw new Error("mutation bypassed gate"); })]);
+		const second = join(f.directory, "second.md");
+		await copyFile(join(repository, "corpus/tables/aligned.md"), second);
+		await f.hooks.get("before_agent_start")({ ...f.event, systemPromptOptions: baseOptions,
+			prompt: `Tables in \`${second}\`:\n\nRemove the gadget row from the Components table.` }, ctx);
+		release();
+		await pending;
+		await check(f.path);
+		assert.deepEqual(f.active(), ["foreign", "table_delete_row_target"]);
+		assert.equal(await f.hooks.get("context_with_system")(completionEvent(baseOptions.sections.incise_route), ctx), undefined);
+		await f.tools.get("table_delete_row_target").execute("newer", {}, undefined);
+		await check(second);
+		assert.deepEqual(f.active(), ["foreign"]);
+		assert.match((await f.hooks.get("context_with_system")(completionEvent(baseOptions.sections.incise_route), ctx))
+			.messages[0].sections.incise_route, /completed successfully/);
+	} finally {
+		release();
+		await pending.catch(() => {});
+	}
 });

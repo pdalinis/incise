@@ -65,6 +65,8 @@ for (const scenario of [
 		for (const handler of handlers.get("before_agent_start") ?? []) {
 			results.push(await handler(event, { cwd: directory, model: { id: scenario.model } }));
 		}
+		assert.equal(handlers.has("context_with_system"),
+			scenario.framing === "structured" && scenario.model === "sensenova-loop-9b-q8");
 		if (scenario.framing === "standard") {
 			assert.deepEqual(active, ["foreign", ...standard]);
 			assert.equal(JSON.stringify(options), original);
