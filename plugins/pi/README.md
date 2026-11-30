@@ -54,6 +54,8 @@ Keep the real built-in reader available and all writes through Incise. The actua
 
 The selected feasibility screen completed four cases, one per editing family, with correct documents, resolved replies and no tool errors. Median latency was 99.43 seconds, range 38.94–192.32. Its list reply finished on turn six with the worker cap flag retained. Earlier configurations produced correct edits followed by unexecuted tool markup. The [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md) retains these failures and records the separate full-population release gate at fresh seed 3. Automatic-family, multi-seed and Hermes support remain unqualified. Run `/incise-doctor` to inspect the effective profile and binary.
 
+Unreleased source improvement: simple, resolved list insertions for this exact model ID now offer the bound edit first, followed by an optional, one-shot read-back of the complete edited list. The generic file reader returns for the next request or on failure. Conservative inspection, conditional and approval wording keeps the existing reader available. This change targets the two observed list read loops; the [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md#bound-list-read-back-preregistered-second-candidate) records the fresh targeted tests and remaining limits. It is not included in npm 0.7.0.
+
 ## Tools
 
 The default `standard` profile registers `table_edit`, `list_edit`, `section_edit`, `frontmatter_edit`, `table_get`, `md_tables`, `md_lists`, and `md_outline`. Inspect document structure with the relevant read tool before editing, and follow the remedy in any Incise refusal. The former `measured` profile name remains an alias for `standard`.
