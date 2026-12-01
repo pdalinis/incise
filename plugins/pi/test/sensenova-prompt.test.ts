@@ -97,7 +97,19 @@ for (const scenario of [
 				prompt: listEvent.prompt.replace("Add an item", prefix + "Add an item") };
 			for (const handler of handlers.get("before_agent_start") ?? []) await handler(guarded, ctx);
 			assert(active.includes("read"));
-			if (scenario.framing !== "standard") assert(active.includes("list_append_target"));
+			if (deferred && prefix.startsWith("Ask")) {
+				assert.deepEqual(active, ["foreign", "read", "table_get", "md_tables", "md_lists", "md_outline"]);
+				assert.match(guarded.systemPromptOptions.sections.incise_route, /approval or confirmation/);
+			} else if (deferred && prefix.startsWith("If")) {
+				assert.deepEqual(active, ["foreign", "read", ...standard]);
+				assert.match(guarded.systemPromptOptions.sections.incise_route, /condition/);
+			} else if (scenario.framing !== "standard") assert(active.includes("list_append_target"));
+			assert.equal(guarded.systemPromptOptions.sections.operator, "keep operator context");
+		}
+		if (deferred) {
+			const approved = { ...listEvent, systemPromptOptions: JSON.parse(original) };
+			for (const handler of handlers.get("before_agent_start") ?? []) await handler(approved, ctx);
+			assert.deepEqual(active, ["foreign", "list_append_target"]);
 		}
 	});
 }

@@ -13,6 +13,7 @@ import {
 	type RequestedProfile,
 } from "./profiles.ts";
 import { binaryVersion, processError, runIncise } from "./runner.ts";
+import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { installSafeRoutedProfile, type SafeRouteKind } from "./safe-routed.ts";
 import { loadMeasuredSchemas, PROMPT_METADATA, STRUCTURAL_READ_SCHEMAS, type ToolSchema } from "./schemas.ts";
 
@@ -208,6 +209,9 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
+			requestPolicy(ctx, prompt) {
+				return ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRequestPolicy(prompt) : undefined;
+			},
 			useStructuredPrompt(ctx) {
 				return modelFamily(ctx.model, familyOverride) === "inkling" ||
 					ctx.model?.id === "sensenova-loop-9b-q8";

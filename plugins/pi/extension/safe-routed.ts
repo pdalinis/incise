@@ -12,6 +12,7 @@ import {
 	type ListEntry,
 } from "./minicpm-list.ts";
 import { processError, runIncise, type InciseResult } from "./runner.ts";
+import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
@@ -1501,6 +1502,7 @@ function toolResult(text: string, details: Record<string, unknown>) {
 }
 
 export interface SafeRoutedOptions {
+	requestPolicy?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): PreparedRequestPolicy | undefined;
 	standardTools: string[];
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	useStructuredPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
@@ -1687,6 +1689,22 @@ export function installSafeRoutedProfile(
 			options.onRoute?.("standard");
 			activate(options.standardTools);
 			return;
+		}
+		const policy = options.requestPolicy?.(ctx, event.prompt);
+		if (policy) {
+			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
+			activate(policy.mode === "read-only"
+				? options.standardTools.filter((name) => reads.has(name)) : options.standardTools);
+			options.onRoute?.("standard");
+			if (options.useStructuredPrompt?.(ctx) && event.systemPromptOptions &&
+				event.systemPromptOptions.forceSystemPrompt === undefined) {
+				event.systemPromptOptions.selectedTools = pi.getActiveTools();
+				const previous = event.systemPromptOptions.sections.incise_route;
+				event.systemPromptOptions.sections.incise_route = previous
+					? `${previous}\n\n${policy.context}` : policy.context;
+				return;
+			}
+			return { systemPrompt: `${event.systemPrompt}\n\n${policy.context}` };
 		}
 		const spec = await routeForPrompt(pi, binary, event.prompt, ctx.cwd);
 		if (!spec) {
