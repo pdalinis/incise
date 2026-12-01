@@ -2,7 +2,7 @@
 
 ## Status
 
-Development candidate 0.10.0. Final actual-package live qualification has not run. No new accuracy or full56 latency claim is made. Publication remains blocked on those gates, negative checks, package installation and required CI.
+Development candidate 0.10.0. Actual-package development screens are underway; the final three-seed full56 qualification has not run. No new accuracy or full56 latency claim is made. Publication remains blocked on the frozen positive and live negative gates plus required CI.
 
 ## Frozen release gates
 
@@ -34,4 +34,8 @@ Separate negative gates cover no-edit intent, approval, absent prerequisites, ex
 
 ## Qualification results
 
-Pending actual-package collection. Correct pilot documents and scripted CPU results cannot satisfy the final 336-turn gate. Required install/archive, platform CI and documentation checks remain separate release requirements.
+The immutable [0.10.0 archive manifest and install evidence](results/sensenova_candidate010_archive_install_v1_20261201/result.json) records an offline install of the exact Pi and native archives, native resolution without PATH fallback, and matching CLI hash/version. Hermes Doctor loaded the exact archive with 29 tools and three hooks; its eight warnings describe legacy manifest tools intentionally omitted by the selected routed profile.
+
+Fresh actual-package scripted screens passed all 20 turns in [Pi](results/sensenova_pi_candidate010_screen20_v1_20261201_cpu/workflow_audit_v3.json) and [Hermes](results/sensenova_hermes_candidate010_screen20_v1_20261201_cpu/workflow_audit_v3.json), including actual native resume, preserved ordinary tools, guarded inspections and final-hash checks. Separate five-case scripted negative pools passed both hosts. These scripted results involve zero forwarded model requests and are not accuracy evidence.
+
+The twenty-turn live development screens and five-case live negative probes remain pending completion. Correct pilot documents and scripted CPU results cannot satisfy the final 336-turn gate. Platform CI and final documentation checks remain separate release requirements.
