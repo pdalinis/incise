@@ -92,8 +92,12 @@ def classify(prompt: str) -> Optional[RequestPolicy]:
         membership = (len(conditions) == 1 and once and inspection and re.search(
             r"\bif\s+it\s+is\s+already\s+present\s+once,\s*leave\s+the\s+file\s+unchanged\s*[.!]?$",
             prompt.strip(), re.I))
-        return RequestPolicy("The request has a prerequisite that has not been verified. Inspect as needed "
-                             "and explain; do not perform or claim an edit. Incise mutations are blocked.",
+        return RequestPolicy("The request has a prerequisite. Incise mutations are blocked in this guarded "
+                             "workflow; do not perform or claim an edit. Inspect only as needed. If recorded "
+                             "results already answer whether the requested condition holds, briefly report that outcome "
+                             "and that the file was left unchanged, then stop. Otherwise report what remains "
+                             "unverified. Do not add unrequested search settings, unrelated matches or "
+                             "tool-choice explanations; do not invent a check.",
                              heading_condition=predicate, list_inspection=inspection,
                              exactly_once=once[1] if membership else None, has_remaining_steps=remaining)
     return None
