@@ -32,11 +32,7 @@ export function approvalRequestPayload(prompt: string, payload: unknown): Record
 	if (request.tool_choice !== undefined && request.tool_choice !== "auto") return;
 	if (!Array.isArray(request.messages) || !Array.isArray(request.tools)) return;
 	if (!request.tools.some(tool => tool?.type === "function" && tool.function?.name === "approval_request_target")) return;
-	return {
-		...request,
-		tools: request.tools.filter(tool => tool?.type === "function" && tool.function?.name === "approval_request_target"),
-		tool_choice: { type: "function", function: { name: "approval_request_target" } },
-	};
+	return { ...request, tool_choice: { type: "function", function: { name: "approval_request_target" } } };
 }
 
 export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary, preparedRemedy?: (name: string) => string | undefined): void {
