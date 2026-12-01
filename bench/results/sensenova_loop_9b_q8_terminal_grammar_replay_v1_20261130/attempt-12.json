@@ -1,0 +1,85 @@
+{
+  "index": 12,
+  "case": {
+    "pool": "bench/results/sensenova_loop_9b_q8_list_readback_s13_v2_20261130",
+    "task": "add-item-loose"
+  },
+  "arm": "grammar",
+  "payload": {
+    "model": "sensenova-loop-9b-q8",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n(none)\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-xe4r6hoi/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. The complete edited list has also been read back and is available in the tool result. Report the completed change using that result. Do not repeat the edit or read-back.\n</incise_route>"
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nAdd an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "hplVXXhUVd6wlEcZf52nCrSwboBVSxqA",
+            "type": "function",
+            "function": {
+              "name": "list_append_target",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Applied: changed the body of \"Loose vs tight\" (+2 lines).",
+        "tool_call_id": "hplVXXhUVd6wlEcZf52nCrSwboBVSxqA"
+      },
+      {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "votHnzcYsSXQRng12xMRbZyoQwgHJ3LK",
+            "type": "function",
+            "function": {
+              "name": "list_readback_target",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "List \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 4 items\n  [0] text=\"loose one\" depth=0 parent=null checked=null\n  [1] text=\"loose two\" depth=0 parent=null checked=null\n  [2] text=\"loose three\" depth=0 parent=null checked=null\n  [3] text=\"loose four\" depth=0 parent=null checked=null",
+        "tool_call_id": "votHnzcYsSXQRng12xMRbZyoQwgHJ3LK"
+      }
+    ],
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    },
+    "store": false,
+    "max_tokens": 4096,
+    "seed": 13,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "temperature": 1,
+    "top_p": 0.95,
+    "top_k": 0,
+    "min_p": 0,
+    "repeat_penalty": 1,
+    "presence_penalty": 0,
+    "grammar": "root ::= [^<>]{1,360}"
+  },
+  "original_final": "Added a \"loose four\" item to the end of the loose list under \"Nested and mixed lists > Loose vs tight\" in `corpus/lists/nested-mixed.md`. The list now has 4 items, all with blank lines between them (loose formatting):\n\n  [0] loose one\n  [1] loose two\n  [2] loose three\n  [3] loose four",
+  "final_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n- loose four\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+  "original_raw_sha256": "52f43affb8b9bad394e4d933536c1e818be25bfdcaa595eabb2ccfc08a0cd84a",
+  "started_at_utc": "2026-12-01T01:02:59.370665+00:00"
+}
