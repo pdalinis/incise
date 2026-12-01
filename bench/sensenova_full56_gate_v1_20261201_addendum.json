@@ -1,0 +1,20 @@
+{
+  "purpose": "Pin final full56 inclusive latency estimator and population/factual-review audit before any final qualification inference.",
+  "latency": {
+    "median": "statistics.median over all 56 positive turns",
+    "p95": "Nearest rank: sorted times[ceil(0.95*56)-1], the 54th sorted turn.",
+    "limits_s": {
+      "median": 90,
+      "p95": 240
+    },
+    "exclusions": "None. Include all 48 public turns and all eight authored/resumed turns."
+  },
+  "population": "Require exact unchanged case/turn/prompt/oracle objects from the source-pinned full56 reference; reject partial pilots, scripted CPU, different seeds, old context or private prototype/host overlays.",
+  "factual_reviews": "Every completed case requires a nonempty unblinded operator review bound to its actual raw-byte prefix. Reject stale/reused/refused/missing reviews.",
+  "scope": "One pool audit is not cross-host release completion. All six host/seed pools, separate live/scripted negative gates, coherent packages/install evidence, CI and documentation remain required.",
+  "source_sha256": {
+    "bench/sensenova_cross_host_gate_v1.py": "329fc4d0053aa313b7af06361a27a81fad06fbdc3e84d5b451196e08d3088ab7",
+    "bench/test_sensenova_cross_host_gate_v1.py": "4c8dc1df661fbcc5b993728a5ced6b84fe6787e24ea4fb4a86c8a88ca16ebc62"
+  },
+  "units": "2 pass: slow authored turns cannot be omitted; an edited raw record invalidates a prior factual review."
+}
