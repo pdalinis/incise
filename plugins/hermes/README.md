@@ -165,6 +165,8 @@ Fallback edit receipts distinguish before-edit inspection from the resulting sta
 
 With ordinary native file and terminal tools, a completed simple prepared write retains its declaration for the final reply to allow prompt-prefix reuse. The binding remains closed for execution within that turn: repeat calls are refused before the CLI runs. Missing or failed verification still requires a real check; retaining a declaration never marks verification successful.
 
+A verified check receipt binds the report to the edited bytes; it does not mean the report is clean. Clean requires clean status and zero findings. Informational, warning and error findings retain their actual status and repair classes; no unsolicited repair is applied.
+
 ## SenseNova setup check
 
 The 0.10 archive includes `sensenova_check.py`, a read-only operator diagnostic. It is not registered as a model tool. It checks the selected configuration, profile/environment and matching CLI version/schema without generating a response or changing configuration. Run it with the installed Hermes Python, including for YAML configuration. Replace the paths:

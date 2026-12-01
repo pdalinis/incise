@@ -77,3 +77,22 @@ test("successful edit validation retains findings and refuses stale-hash validat
 		assert.match(result.content.at(-1).text, hash === "same" ? /No repairs applied/ : /could not be verified/);
 	}
 });
+
+test("hash-matched findings retain their literal status and are never labelled clean", async () => {
+	for (const status of ["clean", "info", "warning", "error"]) {
+		const findings = status === "clean" ? [] : [
+			{ code: "automatic", repair_class: "automatic" },
+			{ code: "explicit", repair_class: "explicit" },
+			{ code: "manual", repair_class: "manual" },
+		];
+		const report = { schema_version: 1, hash: "same", status, findings };
+		const { events, calls, ctx } = setup(report);
+		const result = await events.get("tool_result")({ toolName: "list_edit", isError: false,
+			details: { path: "/tmp/a.md", hash: "same", changed: true }, content: [{ type: "text", text: "Applied." }] }, ctx);
+		assert.equal(result.details.verification.verified, true);
+		assert.deepEqual(result.details.verification.report, report);
+		assert.equal(calls.length, 1);
+		assert.match(result.content.at(-1).text, new RegExp(`${status}; ${findings.length} finding`));
+		assert.equal(result.content.at(-1).text.includes("not clean"), status !== "clean");
+	}
+});

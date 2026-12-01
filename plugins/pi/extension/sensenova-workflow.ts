@@ -118,6 +118,9 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			verification = { source: "incise-check", verified, exitCode: checked.code, report };
 			text = verified ? `Incise checked ${details.path} at the resulting hash: ${report.status}; ${(report.findings as unknown[]).length} finding(s). No repairs applied.` :
 				`The edit succeeded, but its resulting bytes could not be verified by incise check. Inspect the verification report before claiming validation.`;
+			if (verified && (report.status !== "clean" || (report.findings as unknown[]).length > 0)) {
+				text += " This report is not clean. Report its literal status; verified means the check matches these bytes, not that it has no findings.";
+			}
 		} catch (error) {
 			verification = { source: "incise-check", verified: false, error: String(error) };
 			text = "The edit succeeded, but incise check could not run. Do not claim validation.";

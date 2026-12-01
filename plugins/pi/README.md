@@ -59,6 +59,8 @@ Historical result: the 0.8 restricted Pi profile passed 144/144 frozen-task work
 
 For a recognized approval-only request, Incise requests its existing read-only approval action and refuses other tool dispatches for that turn. The dispatch guard works even when a server ignores the named tool-choice hint. Ordinary coding tools stay registered and visible. Requests that also ask for inspection, a preview, explanation or other work retain normal model choice, as do explicit provider tool-choice settings and unsupported payload formats. Approval still authorizes only the requested edit; structural validation does not prove that the model preserved its wording.
 
+A verified check receipt means the report matches the edited bytes. Use its literal status: clean requires zero findings; info, warning and error reports are not clean. Findings and their repair classes remain unchanged, and checking never applies an unsolicited repair.
+
 ## Tools
 
 The default `standard` profile registers `table_edit`, `list_edit`, `section_edit`, `frontmatter_edit`, `table_get`, `md_tables`, `md_lists`, and `md_outline`. Inspect document structure with the relevant read tool before editing, and follow the remedy in any Incise refusal. The former `measured` profile name remains an alias for `standard`.

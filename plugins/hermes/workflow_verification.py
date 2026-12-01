@@ -14,7 +14,10 @@ def verify(path, expected_hash, invoke, check_read):
         return {'source': 'incise-check', 'verified': verified, 'exitCode': code, 'report': report,
                 'message': ((f"Read-only structural check matches the edit hash: {report['status']}; "
                              f"{len(report['findings'])} finding(s). No repairs applied. "
-                             "This checker report does not confirm requested values, item counts, checkbox states "
+                             + ("This report is not clean. Report its literal status; verified means the check matches "
+                                "these bytes, not that it has no findings. "
+                                if report['status'] != 'clean' or report['findings'] else "")
+                             + "This checker report does not confirm requested values, item counts, checkbox states "
                              "or content preservation. Report those as edit outcomes separately from checker findings.") if verified else
                             'The edit succeeded but its resulting bytes could not be verified. Do not claim validation.')}
     except Exception as error:
