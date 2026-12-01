@@ -34,6 +34,8 @@ The [Hermes r4 reporting diagnostic](results/sensenova_hermes_candidate010_repor
 
 The [security evidence](results/sensenova_minimatch_security_v1_20261201/review.json) retains dependency scans and the secure qualification SDK dependency tree. The tested SDK remains version1.7.0, with minimatch11.0.10 supplied by the public SDK-child override. This does not update separately installed host SDKs. Frozen source/SDK snapshots prevent later workspace edits from changing active Pi trials.
 
+The r6 actual archives passed the paired [Pi metadata diagnostic](results/sensenova_pi_candidate010_metadata2_v7_20261201_live/adjudication_v1.json), seed739, and the fresh [Hermes task/approval diagnostic](results/sensenova_hermes_candidate010_reporting4_v5_20261201_live/adjudication_v1.json), seed751. Pi correctly created both requested frontmatter blocks while preserving existing bodies and README. Hermes correctly reported the genuine three-item after-state, verified one occurrence without mutation on resume, asked approval with the exact sentence and then appended it to the correct section. Their original V3 audits and factual reviews passed. These short diagnostics do not establish full56 accuracy, final latency or a causal improvement across different seeds; the fresh twenty-turn screens and all final release populations remain required.
+
 ## Runtime and scope
 
 The recorded local model is sensenova-loop-9b-q8, Q8_0, checkpoint SHA256 8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88, with 131072 context tokens and 4096 output tokens. Temperature is 1, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, presence penalty 0, parallel calls false and template thinking false. Native reasoning-effort values are not sent.
