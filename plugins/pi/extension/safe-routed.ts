@@ -1692,11 +1692,27 @@ export function installSafeRoutedProfile(
 			activate(options.standardTools);
 			return;
 		}
-		const policy = options.requestPolicy?.(ctx, event.prompt);
+		let policy = options.requestPolicy?.(ctx, event.prompt);
+		let conditionHash: string | undefined;
+		if (policy?.mode === "conditional" && policy.headingCondition) {
+			const found = extractMarkdownPath(event.prompt);
+			if (found) {
+				const result = await runIncise(pi.exec.bind(pi), binary.path, ["outline", resolve(ctx.cwd, found)]);
+				if (result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string") {
+					const heading = policy.headingCondition.heading;
+					const present = parseOutline(String(result.payload.text ?? "")).some((entry) => entry.heading === heading || entry.path === heading);
+					if (present && policy.headingCondition.prepareWhenPresent) conditionHash = result.payload.hash;
+					else if (!present) policy = { mode: "read-only", context:
+						`Incise inspected the document: heading ${JSON.stringify(heading)} does not exist. ` +
+						"The requested condition is false. Leave the document unchanged and explain this result. Mutation tools are withheld." };
+				}
+			}
+		}
+		const spec = !policy || conditionHash ? await routeForPrompt(pi, binary, event.prompt, ctx.cwd) : undefined;
+		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		if (policy) {
 			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
-			activate(policy.mode === "read-only"
-				? options.standardTools.filter((name) => reads.has(name)) : options.standardTools);
+			activate(options.standardTools.filter((name) => reads.has(name)));
 			options.onRoute?.("standard");
 			if (options.useStructuredPrompt?.(ctx) && event.systemPromptOptions &&
 				event.systemPromptOptions.forceSystemPrompt === undefined) {
@@ -1708,7 +1724,6 @@ export function installSafeRoutedProfile(
 			}
 			return { systemPrompt: `${event.systemPrompt}\n\n${policy.context}` };
 		}
-		const spec = await routeForPrompt(pi, binary, event.prompt, ctx.cwd);
 		if (!spec) {
 			options.onRoute?.("standard");
 			activate(options.standardTools);

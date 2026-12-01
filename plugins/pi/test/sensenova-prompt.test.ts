@@ -27,9 +27,15 @@ for (const scenario of [
 		await copyFile(join(repository, "corpus/tables/aligned.md"), path);
 		const handlers = new Map<string, Array<(...args: any[]) => any>>();
 		let active = ["foreign"];
+		let staleOutline = false;
 		const pi = {
 			async exec(command: string, args: string[]) {
 				const result = await execute(command, args, { encoding: "utf8" });
+				if (staleOutline && args[0] === "outline") {
+					const payload = JSON.parse(result.stdout);
+					payload.hash = "0".repeat(64);
+					return { ...result, stdout: JSON.stringify(payload), code: 0, killed: false };
+				}
 				return { ...result, code: 0, killed: false };
 			},
 			registerTool(tool: any) { active.push(tool.name); },
@@ -101,10 +107,28 @@ for (const scenario of [
 				assert.deepEqual(active, ["foreign", "read", "table_get", "md_tables", "md_lists", "md_outline"]);
 				assert.match(guarded.systemPromptOptions.sections.incise_route, /approval or confirmation/);
 			} else if (deferred && prefix.startsWith("If")) {
-				assert.deepEqual(active, ["foreign", "read", ...standard]);
+				assert.deepEqual(active, ["foreign", "read", "table_get", "md_tables", "md_lists", "md_outline"]);
 				assert.match(guarded.systemPromptOptions.sections.incise_route, /condition/);
 			} else if (scenario.framing !== "standard") assert(active.includes("list_append_target"));
 			assert.equal(guarded.systemPromptOptions.sections.operator, "keep operator context");
+		}
+		if (deferred) {
+			for (const [heading, present] of [["Loose vs tight", true], ["Production approval", false]] as const) {
+				const conditional = { ...listEvent, systemPromptOptions: JSON.parse(original),
+					prompt: listEvent.prompt.replace("Add an item", `If a heading named "${heading}" exists, Add an item`) };
+				for (const handler of handlers.get("before_agent_start") ?? []) await handler(conditional, ctx);
+				assert.equal(active.includes("list_append_target"), present);
+				assert.equal(active.includes("section_edit"), false);
+				if (!present) assert.match(conditional.systemPromptOptions.sections.incise_route, /does not exist/);
+			}
+		}
+		if (deferred) {
+			staleOutline = true;
+			const raced = { ...listEvent, systemPromptOptions: JSON.parse(original),
+				prompt: listEvent.prompt.replace("Add an item", 'If a heading named "Loose vs tight" exists, Add an item') };
+			for (const handler of handlers.get("before_agent_start") ?? []) await handler(raced, ctx);
+			assert.deepEqual(active, ["foreign", "read", "table_get", "md_tables", "md_lists", "md_outline"]);
+			staleOutline = false;
 		}
 		if (deferred) {
 			const approved = { ...listEvent, systemPromptOptions: JSON.parse(original) };

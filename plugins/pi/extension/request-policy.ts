@@ -1,14 +1,15 @@
 export interface PreparedRequestPolicy {
-	mode: "read-only" | "standard";
+	mode: "read-only" | "conditional";
+	headingCondition?: { heading: string; prepareWhenPresent: boolean };
 	context: string;
 }
 
 /** Preserve prerequisites outside quoted item/heading/code data before preparing an edit. */
 export function senseNovaRequestPolicy(prompt: string): PreparedRequestPolicy | undefined {
 	const instructions = prompt
-		.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
-		.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
-		.replace(/(^|[\s([:])'[^'\n]*'(?=$|[\s)\],.!?:;])/g, "$1 ");
+		.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, (text) => " ".repeat(text.length))
+		.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, (text) => " ".repeat(text.length))
+		.replace(/(^|[\s([:])'[^'\n]*'(?=$|[\s)\],.!?:;])/g, (text) => " ".repeat(text.length));
 	const permission = instructions
 		.replace(/\b(?:do\s+not|don't|never)\s+(?:ask|wait)\b[^.!?\n]*/gi, " ")
 		.replace(/\b(?:no\s+need|you\s+(?:do\s+not|don't)\s+need|you\s+need\s+not)\s+to\s+(?:ask|wait)\b[^.!?\n]*/gi, " ");
@@ -34,11 +35,18 @@ export function senseNovaRequestPolicy(prompt: string): PreparedRequestPolicy | 
 		context: "The user explicitly requested inspection without editing. Use only inspection tools and answer the requested question. " +
 			"Incise mutation tools are withheld for this request. Do not perform or claim an edit.",
 	};
-	if (/\b(?:if|unless|until|provided|only\s+when)\b/i.test(instructions)) return {
-		mode: "standard",
-		context: "The request has a condition that this preparer has not evaluated. No unconditional edit has been prepared. " +
-			"Inspect as needed and respect the user's condition before considering any mutation. " +
-			"If the condition is false, leave the document unchanged and explain that result.",
-	};
+	const conditions = [...instructions.matchAll(/\b(?:if|unless|until|provided|only\s+when)\b/gi)];
+	if (conditions.length) {
+		// Recognize only one positive structural predicate outside quoted/code data.
+		const predicate = /\b(?:only\s+proceed\s+)?if\s+(?:a|the)\s+heading\s+(?:named\s+)?["“]([^"”\n]+)["”]\s+exists\s*([,;.])/gi;
+		const match = [...prompt.matchAll(predicate)].find((item) =>
+			conditions.length === 1 && conditions[0].index === item.index + item[0].toLowerCase().indexOf("if"));
+		return {
+			mode: "conditional",
+			headingCondition: match ? { heading: match[1], prepareWhenPresent: match[2] === "," } : undefined,
+			context: "The request has a condition that has not been verified. Incise mutation tools are withheld. " +
+				"Inspect as needed and explain whether the condition is satisfied; do not perform or claim an edit.",
+		};
+	}
 	return undefined;
 }
