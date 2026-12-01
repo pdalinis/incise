@@ -35,7 +35,7 @@ export function senseNovaRequestPolicy(prompt: string): PreparedRequestPolicy | 
 		context: "The user requires clarification rather than guessing a target. Ask the requested clarification and wait. " +
 			"Incise mutation tools are withheld for this request. Do not perform or claim an edit.",
 	};
-	if (/\b(?:do\s+not|don't|must\s+not|never)\s+(?:edit|modify|change|alter)\s+(?:the\s+file|this\s+(?:file|document)|anything)\s*(?:[.!?;]|$)/i.test(instructions) ||
+	if (/\b(?:do\s+not|don't|must\s+not|never)\s+(?:edit|modify|change|alter)\s+(?:the\s+file|(?:(?:any|the|these|all)\s+)?files|this\s+(?:file|document)|anything)\s*(?:[.!?;]|$)/i.test(instructions) ||
 		/\b(?:do\s+not|don't)\s+add,?\s*remove\s+or\s+change\s+anything\s*(?:[.!?;]|$)/i.test(instructions) ||
 		/\b(?:do\s+not|don't)\s+(?:edit|modify|change)\s+(?:yet|for\s+now)\b/i.test(instructions)) return {
 		mode: "read-only",

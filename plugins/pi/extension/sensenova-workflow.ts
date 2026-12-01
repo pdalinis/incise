@@ -7,12 +7,17 @@ import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { runIncise } from "./runner.ts";
 
 export function requestFamily(prompt: string): Family | undefined {
-	const words = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
+	const words = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
+		.replace(/(?:^|[.!?]\s+)(?:preserve|keep)\b[^.!?]*/gi, " ");
 	const families = ([
 		["frontmatter", /\bfrontmatter\b/i], ["table", /\btables?\b/i],
 		["list", /\b(?:lists?|tasks?|checkbox(?:es)?)\b/i], ["section", /\b(?:sections?|subsections?|headings?)\b/i],
 	] as const).filter(([, pattern]) => pattern.test(words)).map(([family]) => family);
 	return families.length === 1 ? families[0] : undefined;
+}
+
+export function familyTools(names: readonly string[], family?: Family): string[] {
+	return names.filter(name => !family || !["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(name) || name === `${family}_edit`);
 }
 
 export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary): void {
@@ -34,6 +39,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			if (family === "table" || family === "list" || family === "frontmatter") return { block: true, reason: remedy(family) };
 			return;
 		}
+		if (family) return { block: true, reason: remedy(family) };
 		let before = "", exists = true;
 		try { before = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await readFile(resolve(ctx.cwd, path))); }
 		catch (error) {

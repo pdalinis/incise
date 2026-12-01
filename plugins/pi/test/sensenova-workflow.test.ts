@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { changedFamily, genericChange } from "../extension/markdown-guard.ts";
-import { installSenseNovaWorkflow, requestFamily } from "../extension/sensenova-workflow.ts";
+import { familyTools, installSenseNovaWorkflow, requestFamily } from "../extension/sensenova-workflow.ts";
+import { senseNovaRequestPolicy } from "../extension/request-policy.ts";
 
 test("generic structural writes are classified while paragraph prose and code stay usable", () => {
 	for (const [before, oldText, newText, expected] of [
@@ -31,6 +32,12 @@ test("family hints ignore quoted payload and decline ambiguous compound requests
 	assert.equal(requestFamily('In that table, mark gamma done and change its owner to Rowan.'), "table");
 	assert.equal(requestFamily('Append "a table" to the section.'), "section");
 	assert.equal(requestFamily("Update the table and task list."), undefined);
+	assert.equal(requestFamily('Add an unchecked task "verify local snapshot" at the end of Everyday maintenance > Tasks in README.md. Preserve the existing tasks and other sections.'), "list");
+	const names = ["table_edit", "section_edit", "frontmatter_edit", "list_edit", "md_outline", "table_get", "bash"];
+	assert.deepEqual(familyTools(names, "table"), ["table_edit", "md_outline", "table_get", "bash"]);
+	assert.deepEqual(familyTools(names), names);
+	assert.equal(senseNovaRequestPolicy("Inspect the table. Do not edit any files.")?.mode, "read-only");
+	assert.equal(senseNovaRequestPolicy("Do not modify files.")?.mode, "read-only");
 });
 
 function setup(report: Record<string, unknown>) {
@@ -49,6 +56,7 @@ test("actual hook vetoes table reconstruction and approval writes without blocki
 		const { events, ctx } = setup({});
 		events.get("before_agent_start")({ prompt: "In that table, change one cell." });
 		assert.equal((await events.get("tool_call")({ toolName: "section_edit", input: { path, action: "replace-body" } }, ctx)).block, true);
+		assert.equal((await events.get("tool_call")({ toolName: "edit", input: { path: join(work, "invented.md"), edits: [{ oldText: "missing", newText: "new" }] } }, ctx)).block, true);
 		events.get("before_agent_start")({ prompt: "Correct the wording." });
 		assert.equal(await events.get("tool_call")({ toolName: "edit", input: { path, edits: [{ oldText: "Old", newText: "New" }] } }, ctx), undefined);
 		events.get("before_agent_start")({ prompt: 'Ask me for approval before changing anything.' });

@@ -13,6 +13,7 @@ import {
 	type ListEntry,
 } from "./minicpm-list.ts";
 import { processError, runIncise, type InciseResult } from "./runner.ts";
+import { familyTools, requestFamily } from "./sensenova-workflow.ts";
 import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
 
@@ -1862,7 +1863,7 @@ export function installSafeRoutedProfile(
 		}
 		if (!spec) {
 			options.onRoute?.("standard");
-			activate(options.standardTools);
+			activate(familyTools(options.standardTools, keepForeignRead ? requestFamily(event.prompt) : undefined));
 			return;
 		}
 		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx),
