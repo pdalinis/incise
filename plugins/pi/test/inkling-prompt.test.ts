@@ -257,17 +257,27 @@ test("prepared list insertion offers one complete read-back and restores the rea
 	assert.deepEqual(f.options.selectedTools, f.active());
 	assert.match(f.options.toolSnippets.list_readback_target, /complete edited list/);
 	assert.deepEqual(await readFile(f.path), original);
+	assert.equal(await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx), undefined);
 	await f.tools.get("list_append_target").execute("insert", {}, undefined);
 	await check(f.path);
 	assert.deepEqual(f.active(), ["foreign", "list_readback_target"]);
 	assert.match(await readFile(f.path, "utf8"), /- loose three\n\n- loose four/);
+	const pending = (await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx))
+		.messages[0].sections.incise_route;
+	assert.match(pending, /brief acknowledgement of the requested insertion and its target/);
+	assert.match(pending, /Do not summarize other lists/);
+	assert.match(pending, /Do not claim read-back unless list_readback_target actually succeeded/);
+	assert(!pending.includes("has also been read back"));
 	const inserted = await readFile(f.path);
 	const result = await f.tools.get("list_readback_target").execute("readback", {}, undefined);
 	assert.match(result.content[0].text, /loose four/);
 	assert.deepEqual(await readFile(f.path), inserted);
 	assert.deepEqual(f.active(), ["foreign"]);
-	assert.match((await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx))
-		.messages[0].sections.incise_route, /complete edited list has also been read back/);
+	const finished = (await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx))
+		.messages[0].sections.incise_route;
+	assert.match(finished, /complete edited list has also been read back/);
+	assert.match(finished, /brief acknowledgement of the requested insertion and its target/);
+	assert.match(finished, /Do not summarize other lists/);
 	await assert.rejects(f.tools.get("list_readback_target").execute("again", {}, undefined), /already/);
 
 	await copyFile(join(repository, "corpus/lists/nested-mixed.md"), f.path);
