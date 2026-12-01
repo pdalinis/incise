@@ -161,6 +161,8 @@ The [cross-host report](../../bench/SENSENOVA_CROSS_HOST_20261201.md) records th
 
 Historical result: Incise 0.9's restricted Incise-only `safe-routed` composition passed 144/144 frozen-task workflows, including 18/18 table reads. Its genuine model-written replies differ from the earlier Pi executor endpoint. Those counts do not qualify the 0.10 ordinary-tool composition. The [original audit](../../bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json) and [retained report](../../bench/SENSENOVA_LOOP_9B_Q8_HERMES_20261130.md) preserve source pins, failed candidates and the seed-181 subtree-level narration caveat. Review was one unblinded operator, not independent human adjudication.
 
+Fallback edit receipts distinguish before-edit inspection from the resulting state. After list additions or checkbox updates, the plugin also reads the addressed list with Incise and exposes the actual items only when the reader hash, path and list address match the completed edit. This readback is separate from the structural check; deleting an item does not trigger an ordinal-based readback because list identities can shift. Explicitly adding frontmatter keys can create a missing YAML block while preserving the existing document body.
+
 ## SenseNova setup check
 
 The 0.10 archive includes `sensenova_check.py`, a read-only operator diagnostic. It is not registered as a model tool. It checks the selected configuration, profile/environment and matching CLI version/schema without generating a response or changing configuration. Run it with the installed Hermes Python, including for YAML configuration. Replace the paths:

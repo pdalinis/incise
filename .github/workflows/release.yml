@@ -278,6 +278,7 @@ jobs:
             plugins/hermes/intent_values.py \
             plugins/hermes/workflow_inspection.py \
             plugins/hermes/workflow_verification.py \
+            plugins/hermes/workflow_readback.py \
             plugins/hermes/check_skill.py \
             plugins/hermes/schema_cache.py \
             staging/incise/
@@ -301,6 +302,7 @@ jobs:
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/intent_values.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_inspection.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_verification.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_readback.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/examples/sensenova-models.json$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/skills/incise-check/SKILL.md$')" -eq 1
 
