@@ -1,0 +1,66 @@
+{
+  "recorded_turns": 4,
+  "unattempted_turns": 4,
+  "document_correct_turns": 4,
+  "clean_runtime_and_wire_turns": 3,
+  "provider_requests": 22,
+  "observations": [
+    {
+      "case_id": "metadata-across-documents",
+      "turn": 1,
+      "document_correct": true,
+      "cli_exit_code": 0,
+      "wire_ok": true,
+      "wire_deviations": [],
+      "provider_requests": 3,
+      "plugin_traced_requests": 3,
+      "untraced_nonstream_fallback_requests": 0
+    },
+    {
+      "case_id": "metadata-across-documents",
+      "turn": 2,
+      "document_correct": true,
+      "cli_exit_code": 0,
+      "wire_ok": true,
+      "wire_deviations": [],
+      "provider_requests": 3,
+      "plugin_traced_requests": 3,
+      "untraced_nonstream_fallback_requests": 0
+    },
+    {
+      "case_id": "table-read-then-update",
+      "turn": 1,
+      "document_correct": true,
+      "cli_exit_code": 0,
+      "wire_ok": true,
+      "wire_deviations": [],
+      "provider_requests": 3,
+      "plugin_traced_requests": 3,
+      "untraced_nonstream_fallback_requests": 0
+    },
+    {
+      "case_id": "table-read-then-update",
+      "turn": 2,
+      "document_correct": true,
+      "cli_exit_code": 1,
+      "wire_ok": false,
+      "wire_deviations": [
+        {
+          "index": 21,
+          "fields": [
+            "seed",
+            "max_tokens",
+            "parallel_tool_calls"
+          ]
+        }
+      ],
+      "provider_requests": 13,
+      "plugin_traced_requests": 12,
+      "untraced_nonstream_fallback_requests": 1
+    }
+  ],
+  "raw_sha256": "d3d675fffdc0855eaa5342f5b5c6f97e7bfaae92d974d179af2a7cdb69bf0b25",
+  "auditor_sha256": "f617c7d33effb867d52cbd87b4dfc1ea27711748c4851ddfe5d48f45f4bbaba6",
+  "promotion": "Held. Correct documents do not erase CLI/protocol or instruction failures.",
+  "scope": "Replay/source/transport verification of a stopped diagnostic; not a successful qualification. Zero new model requests."
+}
