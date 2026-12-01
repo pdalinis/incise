@@ -4,7 +4,9 @@ from pathlib import Path
 import random
 import subprocess
 import unittest
-from sensenova_markdown_guard_v1 import generic_change
+from sensenova_test_plugin_v1 import load_helper
+
+generic_change=load_helper('markdown_guard').generic_change
 
 
 class GuardParityTests(unittest.TestCase):

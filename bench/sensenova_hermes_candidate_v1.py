@@ -25,6 +25,7 @@ from sensenova_hermes_everyday_grade_v1 import document_matches
 import hermes_full as host
 
 from sensenova_full56_cpu_v1 import actions as public_cpu_actions
+from sensenova_literal_guard_cpu_v2 import actions as literal_cpu_actions
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,7 +86,8 @@ def cpu_actions(step, project, guard_probe=False):
 
 
 original_cpu_actions=cpu_actions
-cpu_actions=lambda step,project,probe=False: public_cpu_actions(original_cpu_actions,step,project,probe)
+cpu_actions=lambda step,project,probe=False: literal_cpu_actions(
+    lambda s,p,pr: public_cpu_actions(original_cpu_actions,s,p,pr),step,project,probe)
 
 
 def main():
@@ -155,6 +157,7 @@ def main():
                 status, content_type = 412, 'application/json'
                 body = json.dumps({'error':{'message':'Direct native menu prerequisite absent; recorder refused inference', 'missing':sorted(missing)}}).encode()
             elif args.stage == 'live':
+                record['forwarded_to_model']=True
                 request = urllib.request.Request(plan['endpoint'] + '/chat/completions', data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'})
                 try:
                     forward_deadline=min(plan['deadline_unix'],time.time()+plan['timeout_s'])
@@ -193,6 +196,7 @@ def main():
                 if not payload.get('stream'):
                     body = json.dumps({**envelope, 'object':'chat.completion', 'choices':[{'index':0,'message':message,'finish_reason':finish}], 'usage':{'prompt_tokens':1,'completion_tokens':1,'total_tokens':2}}).encode()
                     content_type = 'application/json'
+            record.setdefault('forwarded_to_model',False)
             record['response'] = {'status': status, 'content_type': content_type, 'body': body.decode('utf-8', errors='replace')}
             with (pool / 'responses.jsonl').open('a') as f:
                 f.write(json.dumps(record) + '\n')
@@ -308,7 +312,7 @@ def main():
                     stop='Operator review hold or timeout; no next case';break
     finally:
         server.shutdown();server.server_close()
-        summary={'stage':args.stage,'recorded_turns':len(rows),'actual_provider_requests':len(calls) if args.stage=='live' else 0,
+        summary={'stage':args.stage,'recorded_turns':len(rows),'actual_provider_requests':sum(bool(q.get('forwarded_to_model')) for q in calls),'native_recorded_requests':len(calls),
                  'stopped':stop,'scope':'Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim.'}
         (pool/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
         print(json.dumps(summary),flush=True)

@@ -15,6 +15,7 @@ import {
 import { binaryVersion, processError, runIncise } from "./runner.ts";
 import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { installSenseNovaWorkflow } from "./sensenova-workflow.ts";
+import { inspectBeforeEdit, type Inspection } from "./workflow-inspection.ts";
 import { installSafeRoutedProfile, type SafeRouteKind } from "./safe-routed.ts";
 import { loadMeasuredSchemas, PROMPT_METADATA, STRUCTURAL_READ_SCHEMAS, type ToolSchema } from "./schemas.ts";
 
@@ -84,7 +85,7 @@ function argvFor(name: string, operation: string, path: string, args: ToolArgume
 	return argv;
 }
 
-function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSchema): void {
+function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSchema, workflow: boolean): void {
 	const prompt = PROMPT_METADATA[schema.name];
 	pi.registerTool({
 		name: schema.name,
@@ -95,12 +96,16 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 		parameters: schema.parameters as TSchema,
 		async execute(_toolCallId, params, signal, _onUpdate, ctx) {
 			const invocation = prepareInvocation(schema.name, params as ToolArguments, ctx.cwd);
-			const call = async () => runIncise(
-				pi.exec.bind(pi),
-				binary.path,
-				argvFor(schema.name, invocation.operation, invocation.path, invocation.args),
-				signal,
-			);
+			let inspection: Inspection | undefined;
+			const call = async () => {
+				const argv = argvFor(schema.name, invocation.operation, invocation.path, invocation.args);
+				if (workflow && invocation.write && ctx.model?.id === "sensenova-loop-9b-q8" &&
+					pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name))) {
+					inspection = await inspectBeforeEdit(pi.exec.bind(pi), binary.path, invocation.operation, invocation.path, invocation.args, signal);
+					argv.push("--if-match", inspection.hash);
+				}
+				return runIncise(pi.exec.bind(pi), binary.path, argv, signal);
+			};
 			const result = invocation.write
 				? await withFileMutationQueue(invocation.path, call)
 				: await call();
@@ -108,12 +113,13 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 
 			if (invocation.write) {
 				return {
-					content: [{ type: "text", text: String(result.payload.description ?? "") }],
+					content: [{ type: "text", text: String(result.payload.description ?? "") + (inspection ? `\nIncise inspected ${inspection.readers.join(" and ")} at the edit input hash.` : "") }],
 					details: {
 						exitCode: result.code,
 						hash: result.payload.hash,
 						path: result.payload.path ?? invocation.path,
 						changed: Boolean(result.payload.changed),
+						...(inspection ? { inspection: { ...inspection, guarded: true } } : {}),
 					},
 				};
 			}
@@ -186,17 +192,21 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 	}
 
 	const structural = profile === "safe-small" ? [] : STRUCTURAL_READ_SCHEMAS;
-	if (profile === "auto" || profile === "safe-routed") installSenseNovaWorkflow(pi, binary);
+	const senseNovaWorkflow = profile === "safe-routed" || (profile === "auto" &&
+		(!process.env.INCISE_MODEL_FAMILY || process.env.INCISE_MODEL_FAMILY.toLowerCase() === "sensenova"));
+	let routeControl: ReturnType<typeof installSafeRoutedProfile> | undefined;
+	if (senseNovaWorkflow) installSenseNovaWorkflow(pi, binary, name => routeControl?.markdownMutationRemedy(name));
 	const schemas = [...diagnostics.schemas, ...structural];
 	diagnostics.registeredTools = schemas.map((schema) => schema.name);
 	for (const schema of schemas) {
-		registerTool(pi, binary, schema);
+		registerTool(pi, binary, schema, senseNovaWorkflow);
 	}
 
 	if (profile !== "auto") diagnostics.profileDecision = selectProfile(profile, undefined);
 	if (profile === "auto" || profile === "safe-routed") {
 		let decision = diagnostics.profileDecision;
 		const familyOverride = profile === "auto" ? process.env.INCISE_MODEL_FAMILY : undefined;
+		const senseNovaModel = (ctx: { model?: { id?: string } }) => senseNovaWorkflow && ctx.model?.id === "sensenova-loop-9b-q8";
 		if (profile === "auto" && familyOverride) {
 			try {
 				decision = selectProfile(profile, undefined, familyOverride);
@@ -209,11 +219,11 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 			registerDoctor(pi, diagnostics);
 			return;
 		}
-		installSafeRoutedProfile(pi, binary, {
+		routeControl = installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
-			prepareWholeTableRead(ctx) { return ctx.model?.id === "sensenova-loop-9b-q8"; },
+			prepareWholeTableRead(ctx) { return senseNovaModel(ctx); },
 			nativeCompletion(ctx, kind, prompt) {
-				if (ctx.model?.id !== "sensenova-loop-9b-q8") return false;
+				if (!senseNovaModel(ctx)) return false;
 				if (kind === "condition-result" || kind === "approval-request") return true;
 				const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
 				if (kind === "table-query") return !/\b(?:first\s+(?:read|inspect|show|list)|afterwards?|finally|explain|summari[sz]e|why|then\s+(?:edit|write|change|add|remove|delete|update|read|inspect|verify|check|explain|summari[sz]e))\b/i.test(instructions);
@@ -221,24 +231,24 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				return !/\b(?:then|afterwards?|finally|verify|inspect|read|explain|summari[sz]e|check)\b/i.test(instructions);
 			},
 			useOperationDelta(ctx) {
-				return ctx.model?.id === "sensenova-loop-9b-q8";
+				return senseNovaModel(ctx);
 			},
 			requestPolicy(ctx, prompt) {
-				return ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRequestPolicy(prompt) : undefined;
+				return senseNovaModel(ctx) ? senseNovaRequestPolicy(prompt) : undefined;
 			},
 			useStructuredPrompt(ctx) {
 				return modelFamily(ctx.model, familyOverride) === "inkling" ||
-					ctx.model?.id === "sensenova-loop-9b-q8";
+					senseNovaModel(ctx);
 			},
 			completionPrompt(ctx) {
-				if (ctx.model?.id !== "sensenova-loop-9b-q8") return undefined;
+				if (!senseNovaModel(ctx)) return undefined;
 				return "The bound Incise operation has completed successfully. " +
 					"Report the completed change or requested read result. " +
 					"Do not repeat the completed operation or invent additional work. " +
 					"Follow any remaining user-requested steps using only tools that are currently available.";
 			},
 			boundListReadback(ctx, kind, prompt) {
-				return ctx.model?.id === "sensenova-loop-9b-q8" && kind === "list-append-target" &&
+				return senseNovaModel(ctx) && kind === "list-append-target" &&
 					!/\b(?:read|inspect|show|display|preview|verify|check|examine|look|print|contents|if|unless|when|whether|until|provided|confirm|confirmation|approval|permission|ask|wait)\b/i.test(prompt);
 			},
 			isEnabled(ctx) {

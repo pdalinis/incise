@@ -5,6 +5,8 @@ import type { ResolvedBinary } from "./binary.ts";
 import { genericChange, remedy, type Family } from "./markdown-guard.ts";
 import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { runIncise } from "./runner.ts";
+import { WORKFLOW_GUIDANCE } from "./workflow-inspection.ts";
+import { typedAssignments, mismatch, listText, listMismatch } from "./intent-values.ts";
 
 export function requestFamily(prompt: string): Family | undefined {
 	const words = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
@@ -20,25 +22,45 @@ export function familyTools(names: readonly string[], family?: Family): string[]
 	return names.filter(name => !family || !["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(name) || name === `${family}_edit`);
 }
 
-export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary): void {
+export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary, preparedRemedy?: (name: string) => string | undefined): void {
 	let prompt = "";
 	const enabled = (model?: { id: string }) => model?.id === "sensenova-loop-9b-q8" &&
 		pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name));
-	pi.on("before_agent_start", event => { prompt = "prompt" in event ? event.prompt : ""; });
-	pi.on("tool_call", async (event, ctx) => {
-		if (!enabled(ctx.model) || !["edit", "write", "patch", "write_file", "section_edit"].includes(event.toolName)) return;
-		const args = event.input as Record<string, unknown>;
-		const path = args.path ?? args.file_path;
-		if (typeof path !== "string" || !/\.(?:md|markdown)$/i.test(path)) return;
-		const policy = senseNovaRequestPolicy(prompt);
-		if (policy && (policy.mode === "read-only" || event.toolName !== "section_edit")) return { block: true, reason: policy.context };
-		const family = requestFamily(prompt);
-		// A section replacement can silently reconstruct a table/list. Preserve
-		// those families' narrower operations for an unambiguous current request.
-		if (event.toolName === "section_edit") {
-			if (family === "table" || family === "list" || family === "frontmatter") return { block: true, reason: remedy(family) };
+
+	pi.on("before_agent_start", (event, ctx) => {
+		prompt = "prompt" in event ? event.prompt : "";
+		if (!enabled(ctx?.model) || !("prompt" in event)) return;
+		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
+			event.systemPromptOptions.sections.incise_workflow = WORKFLOW_GUIDANCE;
 			return;
 		}
+		return { systemPrompt: `${event.systemPrompt}\n\n${WORKFLOW_GUIDANCE}` };
+	});
+	pi.on("tool_call", async (event, ctx) => {
+		if (!enabled(ctx.model) || !["edit", "write", "patch", "write_file", "table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName)) return;
+		const args = event.input as Record<string, unknown>;
+		const path = args.path ?? args.file_path;
+		const native = ["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName);
+		const markdown = typeof path === "string" && /\.(?:md|markdown)$/i.test(path);
+		if (!native && !markdown) return;
+		const prepared = preparedRemedy?.(event.toolName);
+		if (prepared) return { block: true, reason: prepared };
+		const policy = senseNovaRequestPolicy(prompt);
+		if (policy) return { block: true, reason: policy.context };
+		if (event.toolName === "frontmatter_edit") {
+			const refusal = mismatch(typedAssignments(prompt), args);
+			if (refusal) return { block: true, reason: refusal };
+		}
+		if (event.toolName === "list_edit") {
+			const refusal = listMismatch(listText(prompt), args);
+			if (refusal) return { block: true, reason: refusal };
+		}
+		const family = requestFamily(prompt);
+		if (native) {
+			if (family && event.toolName !== `${family}_edit`) return { block: true, reason: remedy(family) };
+			return;
+		}
+		if (typeof path !== "string") return;
 		if (family) return { block: true, reason: remedy(family) };
 		let before = "", exists = true;
 		try { before = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await readFile(resolve(ctx.cwd, path))); }
@@ -67,6 +89,6 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			verification = { source: "incise-check", verified: false, error: String(error) };
 			text = "The edit succeeded, but incise check could not run. Do not claim validation.";
 		}
-		return { content: [...event.content, { type: "text", text }], details: { ...details, verification } };
+		return { content: [...event.content, { type: "text", text: "\n" + text }], details: { ...details, verification } };
 	});
 }

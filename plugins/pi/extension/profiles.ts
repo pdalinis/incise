@@ -6,7 +6,7 @@ export type RequestedProfile =
 	| "minicpm-list";
 
 export type EffectiveProfile = Exclude<RequestedProfile, "auto">;
-export type ModelFamily = "gemma" | "minicpm" | "ornith" | "inkling" | "unknown";
+export type ModelFamily = "gemma" | "minicpm" | "ornith" | "inkling" | "sensenova" | "unknown";
 
 export interface ModelIdentity {
 	id?: string;
@@ -39,13 +39,14 @@ export function modelFamily(
 ): ModelFamily {
 	if (override !== undefined && override !== "") {
 		const normalized = override.toLowerCase();
-		if (normalized === "gemma" || normalized === "minicpm" || normalized === "ornith" || normalized === "inkling" || normalized === "unknown") {
+		if (normalized === "gemma" || normalized === "minicpm" || normalized === "ornith" || normalized === "inkling" || normalized === "sensenova" || normalized === "unknown") {
 			return normalized;
 		}
 		throw new Error(
-			`Unknown INCISE_MODEL_FAMILY ${JSON.stringify(override)}. Use gemma, minicpm, ornith, inkling, or unknown.`,
+			`Unknown INCISE_MODEL_FAMILY ${JSON.stringify(override)}. Use gemma, minicpm, ornith, inkling, sensenova, or unknown.`,
 		);
 	}
+	if (model?.id === "sensenova-loop-9b-q8") return "sensenova";
 	const identity = `${model?.provider ?? ""} ${model?.id ?? ""} ${model?.name ?? ""}`.toLowerCase();
 	if (/mini[-_ ]?cpm/.test(identity)) return "minicpm";
 	if (/gemma/.test(identity)) return "gemma";
@@ -75,7 +76,7 @@ export function selectProfile(
 			reason: `explicit INCISE_PROFILE=${requested}`,
 		};
 	}
-	if (family === "gemma" || family === "minicpm" || family === "ornith" || family === "inkling") {
+	if (family === "gemma" || family === "minicpm" || family === "ornith" || family === "inkling" || family === "sensenova") {
 		return {
 			requested,
 			effective: "safe-routed",
@@ -87,7 +88,9 @@ export function selectProfile(
 					? "auto selected the measured MiniCPM routing capabilities"
 					: family === "ornith"
 						? "auto selected the measured Ornith routing capabilities"
-						: "auto selected the measured Inkling 2 Mini routing capabilities",
+						: family === "sensenova"
+							? "auto selected the SenseNova Loop 9B Q8 routing capabilities"
+							: "auto selected the measured Inkling 2 Mini routing capabilities",
 		};
 	}
 	return {

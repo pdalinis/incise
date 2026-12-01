@@ -7,10 +7,9 @@ import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 test('prepared recovery names the active tool and closes completed and read-only mutations', async () => {
-  const root=resolve(import.meta.dirname,'..'), packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE;
-  assert.ok(packagePath);
+  const root=resolve(import.meta.dirname,'..'), packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE??join(root,'plugins/pi');
   const saved={...process.env}, directory=await mkdtemp(join(tmpdir(),'incise-prepared-guard-'));
-  process.env.INCISE_BIN=join(root,'target/release/incise');process.env.INCISE_PROFILE='auto';delete process.env.INCISE_MODEL_FAMILY;
+  process.env.INCISE_BIN=saved.INCISE_BIN??join(root,'target/debug/incise');process.env.INCISE_PROFILE='auto';delete process.env.INCISE_MODEL_FAMILY;
   try {
     const path=join(directory,'table.md');await copyFile(join(root,'corpus/tables/aligned.md'),path);
     const handlers=new Map(),tools=new Map();let active=['read','bash','edit','write'];
@@ -45,6 +44,13 @@ test('prepared recovery names the active tool and closes completed and read-only
     for(const name of ['write','table_edit']) assert.match((await guard(name,{path})).reason,/read-only.*table_query/);
     assert.deepEqual(await readFile(path),final);
     assert.equal(await guard('write',{path:join(directory,'code.ts'),content:'const n=1;'}),undefined);
+    await start(`In ${path}, add frontmatter key title (string "alpha"). Preserve the body.`);
+    assert.match((await guard('frontmatter_edit',{path,action:'set',key:'title',value:'"alpha"'})).reason,/current request explicitly assigns/);
+    assert.equal(await guard('frontmatter_edit',{path,action:'set',key:'title',value:'alpha'}),undefined);
+    await start(`Add an unchecked task "literal task" under Tasks in ${path}. Preserve the body.`);
+    assert.match((await guard('list_edit',{path,action:'add-item',text:'Literal task'})).reason,/exact item content/);
+    assert.equal(await guard('list_edit',{path,action:'add-item',text:'literal task'}),undefined);
+    assert.deepEqual(await readFile(path),final);
   } finally {
     for(const key of ['INCISE_BIN','INCISE_PROFILE','INCISE_MODEL_FAMILY']) {if(saved[key]===undefined)delete process.env[key];else process.env[key]=saved[key];}
     await rm(directory,{recursive:true,force:true});

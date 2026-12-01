@@ -2,7 +2,10 @@ import json
 from pathlib import Path
 import subprocess
 import unittest
-from sensenova_intent_values_v1 import typed_assignments,mismatch
+from sensenova_test_plugin_v1 import load_helper
+
+_values=load_helper('intent_values')
+typed_assignments,mismatch=_values.typed_assignments,_values.mismatch
 
 
 class IntentValueTests(unittest.TestCase):
@@ -39,7 +42,7 @@ class IntentValueTests(unittest.TestCase):
             prompt='In notes.md, add frontmatter key field'+str(index)+' ('+kind+' '+json.dumps(value)+'). Preserve the body.'
             for candidate in [value,None,True,1,'"alpha"']:
                 cases.append({'prompt':prompt,'args':{'action':'set','key':'field'+str(index),'value':candidate}})
-        script="""import {typedAssignments,mismatch} from './bench/sensenova_intent_values_v1.ts';
+        script="""import {typedAssignments,mismatch} from './plugins/pi/extension/intent-values.ts';
 let input='';for await(const part of process.stdin)input+=part;
 console.log(JSON.stringify(JSON.parse(input).map(c=>{const a=typedAssignments(c.prompt);return {assignment:a??null,blocked:!!mismatch(a,c.args)};})));"""
         result=subprocess.run(['node','--experimental-strip-types','--input-type=module','-e',script],

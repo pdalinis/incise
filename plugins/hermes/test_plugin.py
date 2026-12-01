@@ -1111,12 +1111,13 @@ def test_sensenova_discovery_transport():
               '"Nested and mixed lists > Asterisk markers, four-space indent" (list ordinal 0).')
         check("SenseNova native latch also blocks a standard edit after routed success",
               routed.pre_tool_call("list_edit", session_id="sense", task_id="task")["action"] == "block")
+        shutil.copy2(os.path.join(ROOT, "corpus/lists/nested-mixed.md"), path)
         auto = adapter("auto")
-        check("SenseNova auto remains unqualified standard fallback",
-              auto.pre_llm_call(user_message=prompt, **context) is None)
-        check("SenseNova bridge matching excludes other identities and profiles",
+        check("SenseNova exact-ID auto candidate resolves its guarded route",
+              auto.pre_llm_call(user_message=prompt, **context) is not None)
+        check("SenseNova bridge includes exact-ID auto and excludes other identities",
               not routed._uses_discovery_bridge("sensenova-loop-9b-q4")
-              and not auto._uses_discovery_bridge("sensenova-loop-9b-q8")
+              and auto._uses_discovery_bridge("sensenova-loop-9b-q8")
               and not routed._uses_discovery_bridge("ornith-1.5-9b-q8"))
         schema = {**spec.schema, "parameters": {"type": "object", "required": ["body"],
                   "properties": {"body": {"type": "string"}}}}
@@ -1186,8 +1187,11 @@ def test_sensenova_request_policy():
         check("SenseNova restriction cannot leak across sessions",
               adapter.pre_tool_call("list_edit", session_id="other", task_id="task") is None)
         adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + edit, **kw)
-        check("SenseNova later ordinary request retires the prior restriction",
-              adapter.pre_tool_call("list_edit", session_id="policy", task_id="task") is None)
+        current = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova later ordinary request retires approval and selects its prepared tool",
+              current.policy is None and current.spec is not None and
+              adapter.pre_tool_call(current.spec.schema["name"], session_id="policy", task_id="task") is None and
+              current.spec.schema["name"] in adapter.pre_tool_call("list_edit", session_id="policy", task_id="task")["message"])
         adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\nAsk me for approval. ' + edit, **kw)
         adapter.on_session_end(session_id="policy")
         check("SenseNova session end removes the stored policy",
@@ -1406,8 +1410,8 @@ def test_auto_profile_falls_back_to_measured():
               + list(plugin.safe_routed.ROUTED_TOOL_NAMES), str(names))
         check("Hermes auto registers turn planning",
               set(ctx.hooks) == {"pre_llm_call", "pre_tool_call", "on_session_end"}, str(ctx.hooks))
-        check("Hermes auto registers provider narrowing",
-              set(ctx.middleware) == {"llm_request"}, str(ctx.middleware))
+        check("Hermes auto registers narrowing and guarded execution",
+              set(ctx.middleware) == {"llm_request", "tool_execution"}, str(ctx.middleware))
         check("Hermes routing shares the Incise subprocess cwd",
               plugin.safe_routed.SafeRoutedAdapter._cwd() == os.getcwd())
 

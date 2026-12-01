@@ -63,7 +63,7 @@ def classify(prompt: str) -> Optional[RequestPolicy]:
                   if target and instructions[target.start()].isalpha() else None)
     no_edit = (
         r"\b(?:do\s+not|don't|must\s+not|never)\s+(?:edit|modify|change|alter)\s+"
-        r"(?:the\s+file|this\s+(?:file|document)|anything)\s*(?:[.!?;]|$)|"
+        r"(?:the\s+file|(?:(?:any|the|these|all)\s+)?files|this\s+(?:file|document)|anything)\s*(?:[.!?;]|$)|"
         r"\b(?:do\s+not|don't)\s+add,?\s*remove\s+or\s+change\s+anything\s*(?:[.!?;]|$)|"
         r"\b(?:do\s+not|don't)\s+(?:edit|modify|change)\s+(?:yet|for\s+now)\b")
     if re.search(no_edit, instructions, re.I):

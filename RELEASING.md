@@ -62,6 +62,6 @@ After the crates, npm packages, and all archives succeed, the workflow creates a
 - Install from crates.io with `cargo install incise-cli --version X.Y.Z --locked` and run a smoke edit on a disposable Markdown file.
 - Download one GitHub archive and verify it against `SHA256SUMS`.
 - Confirm the crates.io and docs.rs pages link back to the repository.
-- Download and extract the version-matched Hermes plugin archive, then confirm that `hermes plugins doctor --ci incise` reports all eight tools.
+- Download and extract the version-matched Hermes plugin archive, then confirm that `hermes plugins doctor --ci incise` registers the expected selected-profile tools and hooks. For SenseNova ordinary workflows, also run `sensenova_check.py --check-host` with the installed Hermes Python and verify request/tool-execution middleware support.
 - Install the Pi package with `pi install npm:pi-incise` for a stable release or `pi install npm:pi-incise@next` for a prerelease, run `/incise-doctor`, and smoke-test a read and write on each supported platform family.
 - Confirm `npm view pi-incise dist-tags` points `latest` to the stable release or `next` to the prerelease, matching the tag form; verify the four native packages expose the same dist-tag.

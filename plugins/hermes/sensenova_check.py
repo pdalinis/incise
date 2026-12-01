@@ -3,6 +3,7 @@
 Explicit human diagnostic; never registered in ordinary model tool menus.
 """
 import argparse
+from importlib import import_module
 import json
 import math
 import os
@@ -41,8 +42,13 @@ def inspect_recipe(config, environment, *, model=None, provider=None, profile=No
     alias = provider or model_config.get('provider')
     if selected != MODEL:
         add(findings, 'model.identity', 'model.default', f'Select the exact {MODEL} identity; other aliases are not the measured profile.')
-    if (profile or environment.get('INCISE_PROFILE', 'auto')) != 'safe-routed':
-        add(findings, 'profile.explicit', 'INCISE_PROFILE', 'Use explicit safe-routed to select the measured SenseNova profile; auto retains standard tools.', 'warning')
+    selected_profile=profile or environment.get('INCISE_PROFILE','auto')
+    if selected_profile not in {'auto','safe-routed'}:
+        add(findings, 'profile.explicit', 'INCISE_PROFILE', 'Use auto or explicit safe-routed for this SenseNova workflow.', 'warning')
+    if selected_profile=='auto' and environment.get('INCISE_MODEL_FAMILY','').lower() not in {'','sensenova'}:
+        add(findings,'profile.override','INCISE_MODEL_FAMILY','This explicit family override disables the SenseNova workflow. Remove it or select sensenova to reproduce this recipe.','warning')
+    if mapping(mapping(config.get('tools')).get('tool_search')).get('enabled')!='off':
+        add(findings,'tools.eager','tools.tool_search.enabled','Use off for the recorded ordinary-file/terminal tool composition. Other discovery settings need their own evidence.','warning')
     agent = mapping(config.get('agent'))
     if agent.get('reasoning_effort') is not None:
         add(findings, 'reasoning.native', 'agent.reasoning_effort', 'Set native reasoning_effort to null, and do not pass --reasoning none or medium for this server.')
@@ -60,6 +66,18 @@ def inspect_recipe(config, environment, *, model=None, provider=None, profile=No
     if provider_config.get('transport') != 'chat_completions':
         add(findings, 'provider.transport', 'providers.<alias>.transport', 'Use chat_completions for the recorded local server recipe.')
     extra = mapping(provider_config.get('extra_body'))
+    if extra.get('max_tokens')!=4096:
+        add(findings,'output.provider','providers.<alias>.extra_body.max_tokens','Set 4096 in provider extra_body so native iteration summaries retain the output cap.','warning')
+    if extra.get('parallel_tool_calls') is not False:
+        add(findings,'parallel.provider','providers.<alias>.extra_body.parallel_tool_calls','Set false in provider extra_body so native iteration summaries retain this control.','warning')
+    if 'INCISE_HERMES_SEED' in environment:
+        try:
+            seed=int(environment['INCISE_HERMES_SEED'])
+            if not 0<=seed<=2**32-1:raise ValueError
+            if type(extra.get('seed')) is not int or extra.get('seed')!=seed:
+                add(findings,'seed.provider','providers.<alias>.extra_body.seed','For seeded reproduction, use the same seed in provider extra_body and INCISE_HERMES_SEED; native summaries bypass plugin request controls.','warning')
+        except (ValueError,TypeError):
+            add(findings,'seed.invalid','INCISE_HERMES_SEED','Use an integer seed from 0 through 4294967295.')
     if mapping(extra.get('chat_template_kwargs')).get('enable_thinking') is not False:
         add(findings, 'thinking.template', 'providers.<alias>.extra_body.chat_template_kwargs.enable_thinking', 'Send enable_thinking=false explicitly; this is separate from native reasoning-effort control.')
     for key, expected in SAMPLING.items():
@@ -125,6 +143,17 @@ def inspect_binary(binary, expected_version):
     return findings
 
 
+def inspect_host():
+    findings=[]
+    try:
+        kinds=import_module('hermes_cli.middleware').VALID_MIDDLEWARE
+        if not {'llm_request','tool_execution'}<=set(kinds):
+            add(findings,'host.middleware','hermes_cli.middleware','Use a Hermes build supporting both llm_request and tool_execution middleware. This check does not prove live dispatch.')
+    except Exception:
+        add(findings,'host.unavailable','hermes_cli.middleware','Run with the installed Hermes Python and a build supporting request and tool-execution middleware. No host exception details are printed.')
+    return findings
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, request, fp, code, message, headers, new_url):
         return None
@@ -176,6 +205,7 @@ def main(argv=None):
     parser.add_argument('--provider')
     parser.add_argument('--profile')
     parser.add_argument('--check-endpoint', action='store_true', help='Read /models; never send a generation request')
+    parser.add_argument('--check-host', action='store_true', help='Read installed Hermes middleware capabilities; never start an agent')
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args(argv)
     findings, connection = [], None
@@ -195,11 +225,14 @@ def main(argv=None):
         findings += inspect_binary(args.binary or os.environ.get('INCISE_BIN') or shutil.which('incise'), version)
     if args.check_endpoint and connection and connection.get('base_url'):
         findings += inspect_endpoint(connection)
+    if args.check_host:
+        findings += inspect_host()
     errors = sum(f['severity']=='error' for f in findings)
     warnings = sum(f['severity']=='warning' for f in findings)
     report = {'schema_version': 1, 'status': 'needs_attention' if errors else ('ready_with_warnings' if warnings else 'ready'),
               'model': MODEL, 'plugin_version': version, 'errors': errors, 'warnings': warnings,
               'endpoint_checked': bool(args.check_endpoint and connection and connection.get('base_url')),
+              'host_capabilities_checked': args.check_host,
               'generation_requests': 0, 'configuration_changed': False, 'plugin_registration_checked': False,
               'toolset_activation_checked': False, 'findings': findings,
               'scope': 'Checks the selected config file, supplied model/provider/profile, relevant INCISE environment and CLI. Does not verify live plugin registration, CLI toolset activation, other CLI overrides or broader interactive contexts. Warnings identify differences from the measured recipe, not generally invalid configurations.'}

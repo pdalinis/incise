@@ -2,8 +2,12 @@ import json
 from pathlib import Path
 import subprocess
 import unittest
-from sensenova_intent_values_v2 import list_text,list_mismatch,typed_assignments,mismatch
+from sensenova_test_plugin_v1 import load_helper
 from sensenova_intent_values_v1 import typed_assignments as previous_typed,mismatch as previous_mismatch
+
+_values=load_helper('intent_values')
+list_text,list_mismatch=_values.list_text,_values.list_mismatch
+typed_assignments,mismatch=_values.typed_assignments,_values.mismatch
 
 
 class ItemValueTests(unittest.TestCase):
@@ -30,7 +34,7 @@ class ItemValueTests(unittest.TestCase):
             for text in values:
                 prompt='In notes.md, '+verb+' '+json.dumps(text)+' under "Tasks". Preserve the body.'
                 for candidate in [text,text.upper(),'- [ ] '+text]:cases.append({'prompt':prompt,'args':{'action':'add-item','text':candidate}})
-        script="""import {listText,listMismatch} from './bench/sensenova_intent_values_v2.ts';
+        script="""import {listText,listMismatch} from './plugins/pi/extension/intent-values.ts';
 let input='';for await(const part of process.stdin)input+=part;
 console.log(JSON.stringify(JSON.parse(input).map(c=>{const value=listText(c.prompt);return {value:value??null,blocked:!!listMismatch(value,c.args)};})));"""
         run=subprocess.run(['node','--experimental-strip-types','--input-type=module','-e',script],input=json.dumps(cases),

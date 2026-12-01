@@ -25,8 +25,30 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
-from . import request_policy, runner, safety
+from . import intent_values, request_policy, runner, safety
 
+
+MARKER = '[Incise SenseNova workflow guidance]'
+GUIDANCE = '[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: "$INCISE_BIN" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn\'s actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value="alpha", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness.'
+
+def system_guidance(messages):
+    if not messages or messages[0].get('role') != 'system' or not isinstance(messages[0].get('content'), str):
+        raise ValueError('Expected one native leading system message')
+    if MARKER in messages[0]['content']:
+        return list(messages)
+    first = dict(messages[0])
+    first['content'] += '\n\n' + GUIDANCE
+    return [first] + list(messages[1:])
+
+
+def request_family(prompt):
+    words = re.sub(r'`[^`\n]*`|"[^"\n]*"|“[^”\n]*”', ' ', prompt)
+    words = re.sub(r'(?:^|[.!?]\s+)(?:preserve|keep)\b[^.!?]*', ' ', words, flags=re.I)
+    families = [name for name, pattern in [
+        ('frontmatter', r'\bfrontmatter\b'), ('table', r'\btables?\b'),
+        ('list', r'\b(?:lists?|tasks?|checkbox(?:es)?)\b'), ('section', r'\b(?:sections?|subsections?|headings?)\b')]
+        if re.search(pattern, words, re.I)]
+    return families[0] if len(families) == 1 else None
 
 ROUTED_TOOL_NAMES = (
     "section_rename_target",
@@ -128,6 +150,9 @@ class RoutedState:
     completed: bool = False
     policy: Optional[request_policy.RequestPolicy] = None
     sense_nova: bool = False
+    family: Optional[str] = None
+    literal_values: Optional[Dict[str, Any]] = None
+    literal_item: Optional[str] = None
     prepared_reply_only: bool = False
 
 
@@ -1425,9 +1450,11 @@ def inkling_whole_table_route(prompt: str, cwd: str) -> Optional[RouteSpec]:
 def model_family(model: str, override: Optional[str] = None) -> str:
     if override:
         normalized = override.lower()
-        if normalized not in ("gemma", "minicpm", "ornith", "inkling", "unknown"):
-            raise ValueError(f"Unknown INCISE_MODEL_FAMILY {override!r}. Use gemma, minicpm, ornith, inkling, or unknown.")
+        if normalized not in ("gemma", "minicpm", "ornith", "inkling", "sensenova", "unknown"):
+            raise ValueError(f"Unknown INCISE_MODEL_FAMILY {override!r}. Use gemma, minicpm, ornith, inkling, sensenova, or unknown.")
         return normalized
+    if model == "sensenova-loop-9b-q8":
+        return "sensenova"
     identity = (model or "").lower()
     if re.search(r"mini[-_ ]?cpm", identity):
         return "minicpm"
@@ -1559,17 +1586,19 @@ class SafeRoutedAdapter:
         if self.requested_profile != "auto":
             return False
         return model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in (
-            "gemma", "minicpm", "ornith", "inkling",
+            "gemma", "minicpm", "ornith", "inkling", "sensenova",
         )
 
     def _uses_discovery_bridge(self, model: str) -> bool:
         return (
             model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
-            or (self.requested_profile == "safe-routed" and model == "sensenova-loop-9b-q8")
+            or self._sense_nova(model)
         )
 
     def _sense_nova(self, model: str) -> bool:
-        return self.requested_profile == "safe-routed" and model == "sensenova-loop-9b-q8"
+        return (model == "sensenova-loop-9b-q8" and self.requested_profile in {"auto", "safe-routed"}
+                and (self.requested_profile == "safe-routed" or
+                     os.environ.get("INCISE_MODEL_FAMILY", "").lower() in {"", "sensenova"}))
 
     def _resolve_policy(self, policy, spec, prompt, cwd):
         found = extract_markdown_path(prompt)
@@ -1636,9 +1665,88 @@ class SafeRoutedAdapter:
                             + json.dumps(observation, ensure_ascii=False))
         return policy
 
+
+
+    def tool_execution(self, tool_name="", args=None, next_call=None, *, session_id="", task_id="", **_kwargs):
+        with self._lock:
+            state = self._states.get(self._key(session_id, task_id))
+        enabled = bool(state and state.sense_nova and getattr(state, "ordinary_coding", False))
+        inspection = None
+        if enabled and tool_name in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} and isinstance(args, dict):
+            from . import workflow_inspection
+            path = args.get("path") or args.get("file")
+            if isinstance(path, str) and path.strip() and not safety.check_write(os.path.expanduser(path)):
+                try:
+                    inspection = workflow_inspection.inspect_before_edit(tool_name, args, runner.invoke, safety.check_read)
+                except workflow_inspection.InspectionError as error:
+                    return self.tool_error(str(error), exitCode=error.code, stale=error.code == 3)
+        if inspection:
+            with workflow_inspection.input_guard(inspection["path"], inspection["hash"]):
+                result = next_call(args)
+        else:
+            result = next_call(args)
+        if not enabled:
+            return result
+        if tool_name not in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} and tool_name not in ROUTED_TOOL_NAMES:
+            return result
+        try:
+            value = json.loads(result) if isinstance(result, str) else result
+        except (ValueError, TypeError):
+            return result
+        if not isinstance(value, dict) or value.get("error"):
+            return result
+        value = dict(value)
+        if inspection:
+            value["inspection"] = {**inspection, "guarded": True}
+        path, expected = value.get("path"), value.get("hash")
+        if value.get("changed") is True and isinstance(path, str) and isinstance(expected, str) and expected:
+            from . import workflow_verification
+            value["verification"] = workflow_verification.verify(path, expected, runner.invoke, safety.check_read)
+        return json.dumps(value, ensure_ascii=False) if isinstance(result, str) else value
+
+    def _foreign_markdown_guard(self, state, tool_name, args):
+        if not state or not state.sense_nova or tool_name not in {"patch", "write_file", "edit", "write"} or not isinstance(args, dict):
+            return None
+        path = args.get("path") or args.get("file_path")
+        if not isinstance(path, str) or Path(path).suffix.lower() not in {".md", ".markdown"}:
+            return None
+        if state.policy:
+            return {"action": "block", "message": state.policy.context}
+        if state.spec:
+            if state.completed:
+                return {"action": "block", "message": "The requested Incise operation already completed. Report its actual result; no further Markdown mutation is permitted this turn."}
+            name = state.spec.schema["name"]
+            if not state.spec.write:
+                return {"action": "block", "message": "This prepared request is read-only. Use " + name + " to inspect and report; no Markdown edit was requested."}
+            return {"action": "block", "message": "Incise already resolved this edit. Use " + name + " with its advertised arguments for this prepared request."}
+        if state.family:
+            from . import markdown_guard
+            return {"action": "block", "message": markdown_guard.remedy(state.family)}
+        denied = safety.check_read(path)
+        if denied:
+            return {"action": "block", "message": denied}
+        try:
+            with open(path, encoding="utf-8", newline="") as handle:
+                before = handle.read()
+            exists = True
+        except FileNotFoundError:
+            before, exists = "", False
+        except (OSError, UnicodeError):
+            return {"action": "block", "message": "Cannot inspect these Markdown bytes safely. Use the Incise structural readers before editing."}
+        from . import markdown_guard
+        hint = state.family
+        if state.spec and state.spec.write:
+            kind = str(state.spec.kind).replace("_", "-").split("-")[0]
+            hint = kind if kind in {"frontmatter", "table", "list", "section"} else None
+        family = markdown_guard.generic_change(tool_name, args, before, exists, hint)
+        return {"action": "block", "message": markdown_guard.remedy(family)} if family else None
+
     def pre_tool_call(self, tool_name="", *, session_id="", task_id="", **_kwargs):
         with self._lock:
             state = self._states.get(self._key(session_id, task_id))
+        blocked = self._foreign_markdown_guard(state, tool_name, _kwargs.get("args"))
+        if blocked:
+            return blocked
         mutator = tool_name in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} or (
             tool_name in ROUTED_TOOL_NAMES and tool_name != "table_query")
         if state and state.policy and mutator:
@@ -1646,6 +1754,22 @@ class SafeRoutedAdapter:
         if state and state.sense_nova and state.completed and mutator:
             return {"action": "block", "message": "The requested Incise operation already succeeded. "
                     "No further Incise mutation is permitted for this request."}
+        if state and state.sense_nova and state.spec and mutator and tool_name != state.spec.schema["name"]:
+            name = state.spec.schema["name"]
+            if not state.spec.write:
+                return {"action": "block", "message": "This prepared request is read-only. Use " + name + " to inspect and report; no Markdown edit was requested."}
+            return {"action": "block", "message": "Incise already resolved this edit. Use " + name + " with its advertised arguments for this prepared request."}
+        if state and state.sense_nova and tool_name == "frontmatter_edit":
+            refusal = intent_values.mismatch(state.literal_values, _kwargs.get("args"))
+            if refusal:
+                return {"action": "block", "message": refusal}
+        if state and state.sense_nova and tool_name == "list_edit":
+            refusal = intent_values.list_mismatch(state.literal_item, _kwargs.get("args"))
+            if refusal:
+                return {"action": "block", "message": refusal}
+        if state and state.sense_nova and not state.policy and tool_name in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} and state.family and tool_name != state.family + "_edit":
+            from . import markdown_guard
+            return {"action": "block", "message": markdown_guard.remedy(state.family)}
         return None
 
     @staticmethod
@@ -1669,7 +1793,7 @@ class SafeRoutedAdapter:
         key = self._key(session_id, task_id)
         policy = request_policy.classify(str(user_message or "")) if self._sense_nova(model) else None
         with self._lock:
-            self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy, sense_nova=self._sense_nova(model))
+            self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy, sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None)
             if len(self._states) > 256:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
@@ -1689,7 +1813,7 @@ class SafeRoutedAdapter:
             spec = None
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), spec, policy=policy,
-                sense_nova=self._sense_nova(model), prepared_reply_only=bool(
+                sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None, prepared_reply_only=bool(
                     self._sense_nova(model) and spec and not request_policy.continuation_required(
                         str(user_message or ""), write=spec.write)))
         trace_path = os.environ.get("INCISE_HERMES_TRACE")
@@ -1788,6 +1912,10 @@ class SafeRoutedAdapter:
         else:
             narrowed = foreign + standard
             reason = "Incise standard fallback"
+            if state and state.sense_nova and state.family and any(_tool_name(t) == "terminal" for t in foreign):
+                mutators = {"table_edit", "list_edit", "section_edit", "frontmatter_edit"}
+                narrowed = [t for t in narrowed if _tool_name(t) not in mutators or _tool_name(t) == state.family + "_edit"]
+                reason = "Incise current-request family fallback"
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
         updated["tools"] = narrowed
@@ -1795,6 +1923,11 @@ class SafeRoutedAdapter:
             updated.pop("tool_choice", None)
         if guidance:
             updated["messages"] = list(request.get("messages") or []) + [{"role": "user", "content": guidance}]
+            changed = True
+        if self._sense_nova(model) and any(_tool_name(t) == "terminal" for t in tools):
+            if state is not None:
+                state.ordinary_coding = True
+            updated["messages"] = system_guidance(updated.get("messages") or [])
             changed = True
         self._benchmark_request_controls(updated)
         if self.request_filter is not None:

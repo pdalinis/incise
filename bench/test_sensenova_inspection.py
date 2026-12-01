@@ -1,14 +1,14 @@
-import importlib.util
 import json
 import os
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
-from sensenova_inspection_v1 import InspectionError, current_input_hash, input_guard, inspect_before_edit
-from sensenova_hermes_inspection_v1 import build_plugin
+from unittest.mock import patch
+from sensenova_test_plugin_v1 import ROOT,BINARY,load_plugin,load_helper
 
-ROOT=Path(__file__).resolve().parents[1]
+_inspection=load_helper('workflow_inspection')
+InspectionError,current_input_hash,input_guard,inspect_before_edit=(_inspection.InspectionError,_inspection.current_input_hash,_inspection.input_guard,_inspection.inspect_before_edit)
 
 
 class InspectionTests(unittest.TestCase):
@@ -32,13 +32,8 @@ class InspectionTests(unittest.TestCase):
         self.assertIsNone(current_input_hash('a.md'))
 
     def test_real_handler_refuses_external_change_after_inspection(self):
-        with tempfile.TemporaryDirectory(prefix='incise-inspection-race-') as directory:
-            directory=Path(directory);package=directory/'plugin'
-            shutil.copytree(ROOT/'plugins/hermes',package,ignore=shutil.ignore_patterns('__pycache__'));build_plugin(package)
-            spec=importlib.util.spec_from_file_location('inspection_candidate_tests',package/'test_plugin.py')
-            tests=importlib.util.module_from_spec(spec);spec.loader.exec_module(tests);tests.ROOT=str(ROOT)
-            os.environ['INCISE_BIN']=str(ROOT/'target/release/incise')
-            plugin=tests.load();plugin.safety.check_read=lambda _:None;plugin.safety.check_write=lambda _:None
+        with tempfile.TemporaryDirectory(prefix='incise-inspection-race-') as directory, patch.dict(os.environ,{'INCISE_BIN':str(BINARY)}):
+            directory=Path(directory);plugin=load_plugin()
             path=directory/'table.md';shutil.copy2(ROOT/'corpus/tables/aligned.md',path)
             adapter=plugin.safe_routed.SafeRoutedAdapter(requested_profile='auto',standard_tools=['table_edit'],
                 serialize_write=plugin._serialize_write,tool_error=plugin.tool_error,tool_result=plugin.tool_result)
@@ -54,10 +49,10 @@ class InspectionTests(unittest.TestCase):
                     check_code,_,_=original(['check',str(path)]);self.assertEqual(check_code,0)
                     external.append(path.read_bytes())
                 return result
-            plugin.runner.invoke=invoke
             args={'path':str(path),'action':'update-cell','table':{'heading':'Components'},'where':{'Component':'widget'},'column':'Status','value':'paused'}
-            result=json.loads(adapter.tool_execution(tool_name='table_edit',args=args,
-                next_call=lambda value:plugin._handle_edit('table_edit',value),session_id='s',task_id='t'))
+            with patch.object(plugin.runner,'invoke',side_effect=invoke):
+                result=json.loads(adapter.tool_execution(tool_name='table_edit',args=args,
+                    next_call=lambda value:plugin._handle_edit('table_edit',value),session_id='s',task_id='t'))
             self.assertTrue(result.get('stale'),result)
             self.assertIn('--if-match',calls[-1])
             self.assertEqual(path.read_bytes(),external[0])

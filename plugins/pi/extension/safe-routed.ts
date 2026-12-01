@@ -1544,7 +1544,7 @@ export function installSafeRoutedProfile(
 	pi: ExtensionAPI,
 	binary: ResolvedBinary,
 	options: SafeRoutedOptions,
-): void {
+): { markdownMutationRemedy(toolName: string): string | undefined } {
 	const routedNames = new Set([
 		"list_readback_target", "condition_result_target", "approval_request_target", "list_inspection_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
@@ -1912,4 +1912,14 @@ export function installSafeRoutedProfile(
 		}
 		return { systemPrompt: `${event.systemPrompt}\n\n${routePrompt}` };
 	});
+	return {
+		markdownMutationRemedy(toolName) {
+			if (!state) return undefined;
+			if (state.completed) return "The requested Incise operation already completed. Report its actual result; no further Markdown mutation is permitted this turn.";
+			if (!state.spec.write) return `This prepared request is read-only. Use ${state.spec.schema.name} to inspect and report; no Markdown edit was requested.`;
+			if (toolName !== state.spec.schema.name) return `Incise already resolved this edit. Use ${state.spec.schema.name} with its advertised arguments for this prepared request.`;
+			return undefined;
+		},
+	};
+
 }

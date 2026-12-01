@@ -5,10 +5,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { inspectBeforeEdit } from './sensenova_pi_inspection_v1.ts';
+import { inspectBeforeEdit } from '../plugins/pi/extension/workflow-inspection.ts';
+
+const defaultPackage=resolve(import.meta.dirname,'../plugins/pi');
 
 test('auto candidate recognizes only the canonical SenseNova ID and honors overrides', async () => {
-  const packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE;assert.ok(packagePath);
+  const packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE??defaultPackage;
   const {modelFamily,selectProfile}=await import(pathToFileURL(join(packagePath,'extension/profiles.ts')).href);
   const identity={id:'sensenova-loop-9b-q8'};
   assert.equal(modelFamily(identity),'sensenova');
@@ -35,9 +37,9 @@ test('table discovery and current-row inspection must share one input hash', asy
 
 test('explicit unknown override keeps the ordinary standard surface and disables SenseNova workflow hooks', async () => {
   const root=resolve(import.meta.dirname,'..');
-  const packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE;assert.ok(packagePath);
+  const packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE??defaultPackage;
   const saved={binary:process.env.INCISE_BIN,profile:process.env.INCISE_PROFILE,family:process.env.INCISE_MODEL_FAMILY};
-  process.env.INCISE_BIN=join(root,'target/release/incise');process.env.INCISE_PROFILE='auto';process.env.INCISE_MODEL_FAMILY='unknown';
+  process.env.INCISE_BIN=saved.binary??join(root,'target/debug/incise');process.env.INCISE_PROFILE='auto';process.env.INCISE_MODEL_FAMILY='unknown';
   try {
     const handlers=new Map();let active=['read','bash','edit','write'];
     const pi={
@@ -60,11 +62,10 @@ test('explicit unknown override keeps the ordinary standard surface and disables
   }
 });
 
-test('private Pi handler protects external changes and records genuine inspection on success', async () => {
+test('Pi handler protects external changes and records genuine inspection on success', async () => {
   const root=resolve(import.meta.dirname,'..');
-  const packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE;
-  assert.ok(packagePath,'Run with the private candidate package path');
-  const binary=join(root,'target/release/incise');
+  const packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE??defaultPackage;
+  const binary=process.env.INCISE_BIN??join(root,'target/debug/incise');
   const previous={binary:process.env.INCISE_BIN,profile:process.env.INCISE_PROFILE,family:process.env.INCISE_MODEL_FAMILY};
   process.env.INCISE_BIN=binary;process.env.INCISE_PROFILE='auto';
   delete process.env.INCISE_MODEL_FAMILY;
