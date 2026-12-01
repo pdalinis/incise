@@ -45,12 +45,14 @@ After 0.8.0 publication, install with `pi install npm:pi-incise@0.8.0`. Merge th
 ```bash
 INCISE_PROFILE=safe-routed pi -e npm:pi-incise@0.8.0 \
   --provider sensenova-local --model sensenova-loop-9b-q8 \
-  --tools 'read,table_*,list_*,section_*,frontmatter_*,md_*' \
+  --tools 'read,table_*,list_*,section_*,frontmatter_*,md_*,approval_*,condition_*' \
   --no-extensions --no-mcp --no-skills --no-context-files \
   --no-prompt-templates --no-session --thinking off
 ```
 
 Keep the real built-in reader available and all writes through Incise. Native result paths may temporarily defer the reader when the host has resolved the request; it returns for later requests or failure. Benchmark sessions additionally restrict reads and CLI operations to the current fixture and allow six assistant turns. The command above uses Pi's ordinary reader and does not install benchmark-only isolation or turn caps. `auto` retains standard tools for this identity. Automatic-family routing, other SenseNova identities, unrestricted interactive contexts and Hermes remain unqualified. Run `/incise-doctor` to inspect the effective profile and binary.
+
+Native completion reports are tool messages. For non-interactive scripting, use Pi's `--mode json -p` output and read the native tool result. Plain `pi -p` prints assistant messages only and omits the completed native report.
 
 ## Tools
 
