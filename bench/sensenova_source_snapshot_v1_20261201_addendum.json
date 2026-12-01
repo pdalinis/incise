@@ -1,0 +1,8 @@
+{
+  "classification": "No model-facing implementation change from evaluator isolation; the minimatch update still requires fresh Pi measurements.",
+  "purpose": "Freeze the evaluator, actual fixture bytes and entire updated Pi SDK tree before long final collections so unrelated Hermes development cannot change an active Pi run.",
+  "method": "The public source-snapshot builder verifies every committed source/fixture/plan hash and SDK digest, copies bytes without rewriting tools, model messages or tasks, rejects external SDK symlinks, and makes its copy read-only under ignored target/. Plans point to that actual SDK path and absolute original result pools. The unchanged native controller and OS policy execute from the snapshot. No installed/global host code is patched.",
+  "gates": "Original V3 workflow audit and V1 strict full56 gate, exact frozen cases/context, all six final model populations, truthful reviews and inclusive latency rules remain unchanged. Fresh native CPU passes must validate the copied runtime before inference.",
+  "limits": "Do not call a snapshot a new model result. Preserve the original paths and all failed attempts. No result pools are copied or relabeled.",
+  "deadline_unix": 1796226276
+}

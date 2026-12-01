@@ -1,0 +1,24 @@
+{
+  "advisory": "https://github.com/pdalinis/incise/security/dependabot/25",
+  "package": "minimatch",
+  "before": "11.0.3",
+  "minimum_high_fix": "11.0.7",
+  "selected": "11.0.10",
+  "reason": "11.0.7 cleared the high alert but retained two moderate advisories; 11.0.10 clears the complete npm audit.",
+  "override": {
+    "@earendil-works/pi-coding-agent": {
+      "minimatch": "11.0.10"
+    }
+  },
+  "upstream_sdk": "1.7.0 still pins minimatch11.0.3; public development override leaves host source and direct dependency versions unchanged.",
+  "changed_locked_nodes": [
+    "node_modules/minimatch"
+  ],
+  "tests": {
+    "pi": 104,
+    "typecheck": "PASS",
+    "npm_audit_vulnerabilities": 0
+  },
+  "scope": "Root development/benchmark dependency tree only; no global harness install/config/source changed. Overrides in this package do not automatically patch a separately installed host SDK. Pi native qualification must use and pin the new tree. Hermes Python runtime and its package files are unchanged.",
+  "lock_sha256": "85da6352ff76c0ceef6b5bf90956ac8ccb4a9e89b5258059d685b5843542a65b"
+}
