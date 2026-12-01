@@ -34,13 +34,15 @@ LFM3-specific support was abandoned on 25 November 2026 after the evaluation fai
 
 For Inkling 2 Mini, the measured local UD-Q3_K_XL setup used Pi SDK 1.0.4, a 32,768-token context, `maxTokens: 2048`, temperature 0.6, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, and presence penalty 0. Send native `reasoning_effort: "none"`; the model still emitted reasoning in this runtime. Select the local model separately; the plugin does not change decoding settings. Inkling uses Pi’s structured prompt options to keep the prompt’s tool list aligned with the active route, and receives the existing hash-bound inspection for checkbox edits.
 
-## Experimental SenseNova Loop 9B Q8
+## SenseNova Loop 9B Q8
 
-The Incise 0.8.0 candidate targets the exact local model ID `sensenova-loop-9b-q8` with Pi SDK 1.7.0 and explicit `INCISE_PROFILE=safe-routed`. Fully prepared edits and table reads finish with the actual Incise operation result through Pi's native completion API. This reports what the executor changed; it is not a model-written summary. Requests with remaining inspection or explanation steps continue through the model. Supported list inspections and already-satisfied membership checks return exact, hash-guarded item reports. Pending approval keeps edits blocked and returns the permission question. Unverified conditions keep mutation tools unavailable; supported heading prerequisites are checked against the document hash.
+<a id="experimental-sensenova-loop-9b-q8"></a>
 
-Release qualification is pending. The fresh nine-case safety and intent screen passed 9/9, including read-before-write, true/false prerequisites, approval, ambiguity, duplicate prevention, exact item texts, counts and path aliases. Seven outcomes used actual terminating tool events. Full 48-task, three-seed qualification remains required. Incise 0.7.0 remains the published experimental baseline; its failed natural-summary and read-loop evidence remains in the [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md).
+Incise 0.8.0 supports the exact local model ID `sensenova-loop-9b-q8` with Pi SDK 1.7.0 and explicit `INCISE_PROFILE=safe-routed`. Fully prepared edits and table reads finish with the actual Incise operation result through Pi's native completion API. These are executor reports, not model-written summaries. Supported list inspections and already-satisfied membership checks return exact hash-guarded reports. Pending approval keeps edits blocked and returns the permission question; unsupported conditions keep mutation tools unavailable. Explicit additional inspection or explanation steps retain continuation.
 
-After 0.8.0 publication, install with `pi install npm:pi-incise@0.8.0`. Merge the [provider example](../../bench/sensenova_loop_9b_q8_pi_models.example.json) into Pi's `models.json` without replacing other providers. It targets `http://127.0.0.1:8081/v1` and records context, output and sampling settings, including `chat_template_kwargs.enable_thinking=false`; the recorded server template does not support native `reasoning_effort`.
+The three-seed qualification passed **144/144 correct, factual, resolved workflows**, including **18/18 table reads**, with zero incorrectly changed documents or provider/runtime/interface faults. Each seed repeats all 48 frozen tasks. One seed-113 pre-call message proposed an irrelevant Python/XML method; the actual Incise edit and result were correct. Planning narration remains a known limitation. Entry screens additionally passed 9/9 safety/intent cases, 7/7 insertion routes and 6/6 native reads. The [complete audit](../../bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json) and [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md) retain the failed candidates and exact qualification scope.
+
+Install with `pi install npm:pi-incise@0.8.0`. Merge the [recorded seed-79 provider entry](../../bench/sensenova_loop_9b_q8_native_qualification_s79_v2_20261130_models.json) into Pi's `models.json` without replacing other providers. It targets `http://127.0.0.1:8081/v1` and records context, output and sampling settings, including `chat_template_kwargs.enable_thinking=false`; the recorded server template does not support native `reasoning_effort`.
 
 ```bash
 INCISE_PROFILE=safe-routed pi -e npm:pi-incise@0.8.0 \
@@ -50,9 +52,9 @@ INCISE_PROFILE=safe-routed pi -e npm:pi-incise@0.8.0 \
   --no-prompt-templates --no-session --thinking off
 ```
 
-Keep the real built-in reader available and all writes through Incise. Native result paths may temporarily defer the reader when the host has resolved the request; it returns for later requests or failure. Benchmark sessions additionally restrict reads and CLI operations to the current fixture and allow six assistant turns. The command above uses Pi's ordinary reader and does not install benchmark-only isolation or turn caps. `auto` retains standard tools for this identity. Automatic-family routing, other SenseNova identities, unrestricted interactive contexts and Hermes remain unqualified. Run `/incise-doctor` to inspect the effective profile and binary.
+Keep the built-in reader available and all writes through Incise. Native result paths defer the reader after host resolution; it returns for later requests or failure. Native reports are tool messages. For non-interactive scripting use Pi's `--mode json -p` output and read the native tool result; plain `pi -p` prints assistant messages only and omits completed native reports.
 
-Native completion reports are tool messages. For non-interactive scripting, use Pi's `--mode json -p` output and read the native tool result. Plain `pi -p` prints assistant messages only and omits the completed native report.
+The recorded benchmark additionally restricts reads and CLI operations to the current fixture and allows six assistant turns. The launch command uses Pi's ordinary reader and does not install benchmark-only isolation or turn caps. Additional project/skill workflows and unrestricted interactive context remain unqualified. `auto` keeps standard tools for this identity. Other SenseNova identities and Hermes remain unqualified. Run `/incise-doctor` to inspect the effective profile and binary.
 
 ## Tools
 

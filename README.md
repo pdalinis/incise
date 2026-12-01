@@ -18,13 +18,15 @@ Result:        One targeted edit; unrelated bytes stay unchanged.
 
 [Documentation](https://pdalinis.github.io/incise/) · [Install](#quick-start) · [Benchmarks](#measured-with-small-models) · [Releases](https://github.com/pdalinis/incise/releases)
 
-## SenseNova Loop 9B: experimental Pi integration
+## SenseNova Loop 9B: qualified Pi profile
 
-The exact local model ID sensenova-loop-9b-q8 can opt into Pi structured prompt framing and completed-operation context with INCISE_PROFILE=safe-routed. Use Pi SDK 1.7.0, the [thinking-off provider example](bench/sensenova_loop_9b_q8_pi_models.example.json), real read-back verification, and Incise for every Markdown write. Auto remains standard for this unqualified identity.
+<a id="sensenova-loop-9b-experimental-pi-integration"></a>
 
-The selected feasibility screen completed 4/4 edits across tables, lists, sections and frontmatter with correct files and clear completion replies. Median workflow time was 99 seconds on the recorded M4 Mac mini. Earlier configurations exposed completion failures, and the broad single-response Incise arm scored 22/42 edits versus 30/42 direct edits. These are different setups and populations, not an efficacy comparison. The [experiment report](bench/SENSENOVA_LOOP_9B_Q8_20261130.md) records all failures and the full-population release qualification. Unrestricted interactive Pi, automatic-family selection and Hermes remain unqualified.
+Incise 0.8 brings measured Pi support for the exact local model ID `sensenova-loop-9b-q8`. Ask for a Markdown change; Incise resolves the target, preserves surrounding bytes and finishes with the actual operation result. Prepared table reads use the same native completion path. These are executor reports, not model-written summary accuracy.
 
-The broader fresh-seed qualification did not pass: eight of ten attempted tasks completed correctly, then the run stopped after two read loops left their files unchanged. Thirty-eight of the planned 48 tasks remain untested, including all table reads. SenseNova ships as an explicit experimental feature; no qualified automatic profile is claimed.
+The frozen 48-task population passed **144/144 correct, factual, resolved workflows** across three fresh seeds (seed 79: 48/48; seed 97: 48/48; seed 113: 48/48), including **18/18 table reads**, with zero incorrectly changed documents or provider/runtime/interface faults. This repeats the same tasks across seeds; it does not measure unseen tasks. The [three-seed audit](bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json) links the sealed results, and the [experiment report](bench/SENSENOVA_LOOP_9B_Q8_20261130.md) preserves every failed candidate.
+
+Use Pi SDK 1.7.0, explicit `INCISE_PROFILE=safe-routed` and the [recorded thinking-off provider entry](bench/sensenova_loop_9b_q8_native_qualification_s79_v2_20261130_models.json). The [Pi guide](plugins/pi/README.md#sensenova-loop-9b-q8) includes the restricted launch command and native JSON output for scripting. The measured composition uses Incise plus the built-in reader, fixture isolation and no other filesystem tools, skills or external context. `auto`, other SenseNova identities, unrestricted interactive contexts and Hermes remain unqualified.
 
 ## New in 0.6: put Inkling to work on Markdown
 
@@ -211,6 +213,14 @@ Refusals are part of the safety contract. If an operation cannot prove one targe
 ## Measured with small models
 
 Pi has two preregistered 480/480 profiles with zero harmful outcomes: MiniCPM5 2B and Ornith 1.5 9B. Gemma completed 475/479 usable Pi trials (99.2%) with zero harmful outcomes. Hermes `auto` separately completed **480/480 on MiniCPM, 480/480 on Ornith, and 480/480 on Gemma**. The Hermes MiniCPM port matched 47 routed tasks and one standard fallback, retained 51/51 on both Gemma and Ornith across the 17 affected tasks, and passed a final 48/48 `auto` smoke. Results remain scoped to each recorded host, model, runtime, seed range, profile, and inference configuration.
+
+### Current SenseNova/Pi profile
+
+The exact SenseNova Loop 9B Q8 identity with Pi SDK 1.7.0 and explicit `safe-routed` passed **144/144** correct factual resolved workflows: all 48 frozen tasks at fresh seeds 79, 97 and 113, including all 18 table reads. No document was incorrectly changed. Prepared operations finish through actual native Incise results; this is not model-written summary accuracy.
+
+The source and all three plans were frozen before the first full outcome. Entry screens passed 9/9 safety/intent requests, 7/7 insertion routes and 6/6 table reads. The failed seed-23 candidate remains failed; no successful prefix was substituted for a new full run. Existing explicit informational alignment findings were preserved, with no reformatting or repair.
+
+The measured condition omits external context and other filesystem tools and restricts fixture access. Auto and Hermes remain unqualified for SenseNova. See the [complete qualification audit](bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json) and [Pi setup](plugins/pi/README.md#sensenova-loop-9b-q8).
 
 ### Current Ornith/Pi profile
 
