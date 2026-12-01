@@ -2,7 +2,7 @@
 
 ## Status
 
-Development candidate 0.10.0. Actual-package development screens are underway; the final three-seed full56 qualification has not run. No new accuracy or full56 latency claim is made. Publication remains blocked on the frozen positive and live negative gates plus required CI.
+Development candidate 0.10.0 is not yet releasable. The first actual Pi archive screen failed approval wording and the resumed edit; its raw evidence is retained. A separately packaged second candidate adds conservative native approval-action selection in Pi and is undergoing fresh checks. Hermes live development screening continues. The final three-seed full56 qualification has not run, and no new accuracy or full56 latency claim is made. Publication remains blocked on the frozen positive and live negative gates plus required CI.
 
 ## Frozen release gates
 
