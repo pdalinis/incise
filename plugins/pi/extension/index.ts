@@ -14,6 +14,7 @@ import {
 } from "./profiles.ts";
 import { binaryVersion, processError, runIncise } from "./runner.ts";
 import { senseNovaRequestPolicy } from "./request-policy.ts";
+import { installSenseNovaWorkflow } from "./sensenova-workflow.ts";
 import { installSafeRoutedProfile, type SafeRouteKind } from "./safe-routed.ts";
 import { loadMeasuredSchemas, PROMPT_METADATA, STRUCTURAL_READ_SCHEMAS, type ToolSchema } from "./schemas.ts";
 
@@ -185,6 +186,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 	}
 
 	const structural = profile === "safe-small" ? [] : STRUCTURAL_READ_SCHEMAS;
+	if (profile === "auto" || profile === "safe-routed") installSenseNovaWorkflow(pi, binary);
 	const schemas = [...diagnostics.schemas, ...structural];
 	diagnostics.registeredTools = schemas.map((schema) => schema.name);
 	for (const schema of schemas) {

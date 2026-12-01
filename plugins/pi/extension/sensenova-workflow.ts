@@ -1,0 +1,66 @@
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ResolvedBinary } from "./binary.ts";
+import { genericChange, remedy, type Family } from "./markdown-guard.ts";
+import { senseNovaRequestPolicy } from "./request-policy.ts";
+import { runIncise } from "./runner.ts";
+
+export function requestFamily(prompt: string): Family | undefined {
+	const words = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
+	const families = ([
+		["frontmatter", /\bfrontmatter\b/i], ["table", /\btables?\b/i],
+		["list", /\b(?:lists?|tasks?|checkbox(?:es)?)\b/i], ["section", /\b(?:sections?|subsections?|headings?)\b/i],
+	] as const).filter(([, pattern]) => pattern.test(words)).map(([family]) => family);
+	return families.length === 1 ? families[0] : undefined;
+}
+
+export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary): void {
+	let prompt = "";
+	const enabled = (model?: { id: string }) => model?.id === "sensenova-loop-9b-q8" &&
+		pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name));
+	pi.on("before_agent_start", event => { prompt = "prompt" in event ? event.prompt : ""; });
+	pi.on("tool_call", async (event, ctx) => {
+		if (!enabled(ctx.model) || !["edit", "write", "patch", "write_file", "section_edit"].includes(event.toolName)) return;
+		const args = event.input as Record<string, unknown>;
+		const path = args.path ?? args.file_path;
+		if (typeof path !== "string" || !/\.(?:md|markdown)$/i.test(path)) return;
+		const policy = senseNovaRequestPolicy(prompt);
+		if (policy && (policy.mode === "read-only" || event.toolName !== "section_edit")) return { block: true, reason: policy.context };
+		const family = requestFamily(prompt);
+		// A section replacement can silently reconstruct a table/list. Preserve
+		// those families' narrower operations for an unambiguous current request.
+		if (event.toolName === "section_edit") {
+			if (family === "table" || family === "list" || family === "frontmatter") return { block: true, reason: remedy(family) };
+			return;
+		}
+		let before = "", exists = true;
+		try { before = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await readFile(resolve(ctx.cwd, path))); }
+		catch (error) {
+			if ((error as NodeJS.ErrnoException).code === "ENOENT") exists = false;
+			else return { block: true, reason: "Cannot inspect these Markdown bytes safely. Use the Incise structural readers before editing." };
+		}
+		const change = genericChange(event.toolName, args, before, exists, family);
+		if (change) return { block: true, reason: remedy(change) };
+	});
+	pi.on("tool_result", async (event, ctx) => {
+		if (!enabled(ctx.model) || event.isError || !event.details || typeof event.details !== "object") return;
+		const details = event.details as Record<string, unknown>;
+		if (details.changed !== true || typeof details.path !== "string" || typeof details.hash !== "string") return;
+		if (!["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName) && typeof details.route !== "string") return;
+		let verification: Record<string, unknown>, text: string;
+		try {
+			const checked = await runIncise(pi.exec.bind(pi), binary.path, ["check", details.path]);
+			const report = checked.payload;
+			const verified = checked.code === 0 && report.hash === details.hash && report.schema_version === 1 &&
+				["clean", "info", "warning", "error"].includes(String(report.status)) && Array.isArray(report.findings);
+			verification = { source: "incise-check", verified, exitCode: checked.code, report };
+			text = verified ? `Incise checked ${details.path} at the resulting hash: ${report.status}; ${(report.findings as unknown[]).length} finding(s). No repairs applied.` :
+				`The edit succeeded, but its resulting bytes could not be verified by incise check. Inspect the verification report before claiming validation.`;
+		} catch (error) {
+			verification = { source: "incise-check", verified: false, error: String(error) };
+			text = "The edit succeeded, but incise check could not run. Do not claim validation.";
+		}
+		return { content: [...event.content, { type: "text", text }], details: { ...details, verification } };
+	});
+}
