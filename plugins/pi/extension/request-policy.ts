@@ -18,9 +18,9 @@ export function senseNovaRequestPolicy(prompt: string): PreparedRequestPolicy | 
 		/\b(?:do\s+not|don't|must\s+not)\s+(?:edit|change|add|insert|remove|delete|modify)\b[^.!?\n]{0,100}\buntil\b[^.!?\n]{0,60}\b(?:approve|confirm)\b/i.test(permission);
 	if (approval) return {
 		mode: "read-only",
-		context: "The user requires approval or confirmation before changes. No approval has been provided in this request. " +
-			"Ask for that approval and wait; do not perform or claim an edit. Incise mutation tools are withheld for this request. " +
-			"Inspect only if needed to ask the question accurately.",
+		context: "The user requires approval or confirmation before changes. " +
+			"Ask only whether to proceed with the requested edit, then wait. " +
+			"Incise mutation tools are withheld for this request.",
 	};
 	if (/\b(?:ask(?:\s+me)?\s+(?:which|to\s+clarify)|do\s+not\s+guess|don't\s+guess)\b/i.test(instructions)) return {
 		mode: "read-only",

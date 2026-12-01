@@ -209,6 +209,9 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
+			useOperationDelta(ctx) {
+				return ctx.model?.id === "sensenova-loop-9b-q8";
+			},
 			requestPolicy(ctx, prompt) {
 				return ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRequestPolicy(prompt) : undefined;
 			},

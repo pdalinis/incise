@@ -155,6 +155,7 @@ interface RouteSpec {
 interface RoutedState {
 	spec: RouteSpec;
 	completed: boolean;
+	operationDelta?: boolean;
 	completion?: { active: string; finished: string };
 	deferredRead?: boolean;
 	resultHash?: string;
@@ -1502,6 +1503,7 @@ function toolResult(text: string, details: Record<string, unknown>) {
 }
 
 export interface SafeRoutedOptions {
+	useOperationDelta?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	requestPolicy?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): PreparedRequestPolicy | undefined;
 	standardTools: string[];
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
@@ -1657,7 +1659,7 @@ export function installSafeRoutedProfile(
 					if (binding.readback && binding.completion) binding.completion.finished = readbackPending;
 					if (state === binding) activate(binding.readback ? ["list_readback_target"] : []);
 					const reply = toolResult(
-						spec.write ? String(binding.readback && result.payload.changed === true
+						spec.write ? String(binding.operationDelta && result.payload.changed === true
 							? spec.successDescription ?? result.payload.description ?? ""
 							: result.payload.description ?? "") : String(result.payload.text ?? ""),
 						{
@@ -1712,7 +1714,7 @@ export function installSafeRoutedProfile(
 			activate(options.standardTools);
 			return;
 		}
-		state = { spec, completed: false };
+		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx) };
 		registerRoute(spec);
 		options.onRoute?.(spec.kind);
 		activate([spec.schema.name]);

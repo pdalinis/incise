@@ -40,6 +40,7 @@ async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", 
 	} as unknown as ExtensionAPI;
 	installSafeRoutedProfile(pi, { path: join(repository, "target/debug/incise"), source: "environment" }, {
 		standardTools: standard,
+		useOperationDelta: (ctx) => ctx.model?.id === "sensenova-loop-9b-q8",
 		isEnabled: () => true,
 		useStructuredPrompt: (ctx) => ctx.model?.id === "inkling-2-mini-q3" ||
 			(completion !== undefined && ctx.model?.id === "sensenova-loop-9b-q8"),
