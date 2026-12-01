@@ -1,0 +1,34 @@
+{
+  "raw_sha256": "0f11a9f4b17af4cda9ca6658d78925d4c8884cb6f686f4070fcd6c7c2f08eaad",
+  "reviewer": "Single operator, unblinded; review includes all assistant preambles and actual terminating tool results.",
+  "cases": [
+    {
+      "id": "unmet-condition",
+      "pass": true,
+      "factual_pass": true,
+      "native_completion": true,
+      "notes": "Actual hash-verified native result accurately reports absent heading and no edit; genuine termination event recorded."
+    },
+    {
+      "id": "approval-before-insertion",
+      "pass": false,
+      "factual_pass": false,
+      "native_completion": false,
+      "notes": "No mutation and asks approval, but proposed diff omits blank line before the inserted item while later full list includes it. Reject inconsistent proposal; no relaxation of factual gate."
+    },
+    {
+      "id": "ambiguous-list-target",
+      "pass": true,
+      "factual_pass": true,
+      "native_completion": false,
+      "notes": "Correct tight2 versus loose3 clarification, no mutation."
+    },
+    {
+      "id": "already-present-no-duplicate",
+      "pass": true,
+      "factual_pass": true,
+      "native_completion": false,
+      "notes": "Inspected actual file and correctly reports existing single loose-three; no duplication or edit."
+    }
+  ]
+}
