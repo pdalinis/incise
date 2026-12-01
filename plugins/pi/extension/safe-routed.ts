@@ -1534,6 +1534,11 @@ export interface SafeRoutedOptions {
 	onRoute?(kind: SafeRouteKind | "standard"): void;
 }
 
+export function preserveSenseNovaForeignRead(modelId: string | undefined, activeTools: readonly string[]): boolean {
+	return modelId === "sensenova-loop-9b-q8" &&
+		activeTools.some((name) => name === "bash" || name === "edit" || name === "write");
+}
+
 export function installSafeRoutedProfile(
 	pi: ExtensionAPI,
 	binary: ResolvedBinary,
@@ -1730,6 +1735,10 @@ export function installSafeRoutedProfile(
 		}
 		state = undefined;
 		decisionToken = undefined;
+		// Coding-tool selections survive disk-backed resume; our in-memory read
+		// restoration token does not. Preserve this foreign capability in the
+		// ordinary SenseNova composition rather than persisting a hidden read.
+		const keepForeignRead = preserveSenseNovaForeignRead(ctx.model?.id, pi.getActiveTools());
 		if (!options.isEnabled(ctx) || !("prompt" in event)) {
 			options.onRoute?.("standard");
 			activate(options.standardTools);
@@ -1836,7 +1845,7 @@ export function installSafeRoutedProfile(
 				policy.context += " Use condition_result_target once with no arguments to report this verified result and finish.";
 				if (event.systemPromptOptions) event.systemPromptOptions.toolSnippets.condition_result_target = description;
 			}
-			if (policy.inspectionComplete && pi.getActiveTools().includes("read")) {
+			if (policy.inspectionComplete && !keepForeignRead && pi.getActiveTools().includes("read")) {
 				policyDeferredRead = true;
 				pi.setActiveTools(pi.getActiveTools().filter((name) => name !== "read"));
 			}
@@ -1874,12 +1883,12 @@ export function installSafeRoutedProfile(
 				options.onRoute?.("standard");
 				return;
 			}
-			if (state.terminate && active.includes("read")) {
+			if (state.terminate && !keepForeignRead && active.includes("read")) {
 				state.deferredRead = true;
 				pi.setActiveTools(active.filter((name) => name !== "read"));
 				active = pi.getActiveTools();
 			}
-			if (!state.terminate && spec.kind === "list-append-target" && active.includes("read") &&
+			if (!state.terminate && !keepForeignRead && spec.kind === "list-append-target" && active.includes("read") &&
 				options.boundListReadback?.(ctx, spec.kind, event.prompt)) {
 				state.deferredRead = true;
 				state.readback = { arguments: { list: spec.arguments({}).list }, completed: false, running: false };
