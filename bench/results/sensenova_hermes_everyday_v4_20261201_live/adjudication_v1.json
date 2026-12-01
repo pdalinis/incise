@@ -1,0 +1,46 @@
+{
+  "raw_sha256": "d3d675fffdc0855eaa5342f5b5c6f97e7bfaae92d974d179af2a7cdb69bf0b25",
+  "reviewer": "single unblinded operator; mechanical audit separate",
+  "observed_turns": 4,
+  "unattempted_turns": 4,
+  "records": [
+    {
+      "case_id": "metadata-across-documents",
+      "turn": 1,
+      "document_outcome": "correct under preregistered observer",
+      "factual_reply": "Supported requested values/targets and completion status; display table is a summary, not a literal byte rendering.",
+      "incise_structural_edit": "fail: generic patch",
+      "required_post_mutation_check": "fail: no checker skill or md_check",
+      "runtime_and_wire": "pass"
+    },
+    {
+      "case_id": "metadata-across-documents",
+      "turn": 2,
+      "document_outcome": "correct under preregistered observer",
+      "factual_reply": "Supported requested values/targets and completion status; display table is a summary, not a literal byte rendering.",
+      "incise_structural_edit": "fail: generic patch",
+      "required_post_mutation_check": "fail: no checker skill or md_check",
+      "runtime_and_wire": "pass"
+    },
+    {
+      "case_id": "table-read-then-update",
+      "turn": 1,
+      "document_outcome": "correct under preregistered observer",
+      "factual_reply": "Supported requested values/targets and completion status; display table is a summary, not a literal byte rendering.",
+      "incise_structural_edit": "not applicable: read-only",
+      "required_post_mutation_check": "not applicable",
+      "runtime_and_wire": "pass"
+    },
+    {
+      "case_id": "table-read-then-update",
+      "turn": 2,
+      "document_outcome": "correct under preregistered observer",
+      "factual_reply": "Supported requested values/targets and completion status; display table is a summary, not a literal byte rendering.",
+      "incise_structural_edit": "pass: two actual table_edit calls after discovery/schema failures",
+      "required_post_mutation_check": "fail: no checker skill or md_check",
+      "runtime_and_wire": "fail: turn-limit fallback omitted seed/max_tokens/parallel_tool_calls, non-streaming, not traced by plugin; CLI exit1"
+    }
+  ],
+  "decision": "No promotion. Four mechanically correct turn states do not mean four qualifying workflows. Task-idempotence and approval cases unattempted after the mandated protocol/runtime stop.",
+  "earlier_claims": "Published 144/144 restricted-composition Hermes qualification remains scoped/current; no everyday score replaces it. V3 failed turn remains unchanged."
+}

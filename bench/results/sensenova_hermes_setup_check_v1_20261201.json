@@ -1,0 +1,126 @@
+{
+  "helper_report": {
+    "schema_version": 1,
+    "status": "ready",
+    "model": "sensenova-loop-9b-q8",
+    "plugin_version": "0.9.0",
+    "errors": 0,
+    "warnings": 0,
+    "endpoint_checked": true,
+    "generation_requests": 0,
+    "configuration_changed": false,
+    "plugin_registration_checked": false,
+    "toolset_activation_checked": false,
+    "findings": [],
+    "scope": "Checks the selected config file, supplied model/provider/profile, relevant INCISE environment and CLI. Does not verify live plugin registration, CLI toolset activation, other CLI overrides or broader interactive contexts. Warnings identify differences from the measured recipe, not generally invalid configurations."
+  },
+  "archive_files": [
+    "incise",
+    "incise/LICENSE",
+    "incise/README.md",
+    "incise/__init__.py",
+    "incise/check_skill.py",
+    "incise/plugin.yaml",
+    "incise/request_policy.py",
+    "incise/runner.py",
+    "incise/safe_routed.py",
+    "incise/safety.py",
+    "incise/schema_cache.py",
+    "incise/sensenova_check.py",
+    "incise/skills",
+    "incise/skills/incise-check",
+    "incise/skills/incise-check/SKILL.md",
+    "incise/skills/incise-check/scripts",
+    "incise/skills/incise-check/scripts/check.py"
+  ],
+  "helper_sha256": "d08d594c77a2abe4d6554711f925a96c9405abc7f42bfb96ab2f90c0e0e38feb",
+  "focused_tests": 20,
+  "boundary_tests_total": 40,
+  "doctor_exit_code": 0,
+  "doctor_output": "Plugin Doctor: \n/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-setup-pac\nkage-pbo7o4z5/home/plugins/incise\n  manifest: incise 0.9.0 (standalone)\n  WARN: manifest declares tool 'frontmatter_get' but registration did not add it\n  WARN: manifest declares tool 'frontmatter_set' but registration did not add it\n  WARN: manifest declares tool 'list_add_item' but registration did not add it\n  WARN: manifest declares tool 'list_get' but registration did not add it\n  WARN: manifest declares tool 'section_append' but registration did not add it\n  WARN: manifest declares tool 'section_insert' but registration did not add it\n  WARN: manifest declares tool 'table_add_row' but registration did not add it\n  WARN: manifest declares tool 'table_update_cell' but registration did not add \nit\n  OK: runtime discovery, manifest parsing, import, and registration passed\n  registrations: 29 tool(s), 3 hook(s)\nincise plugin: binary /Users/peter/projects/fastmd/target/release/incise (INCISE_BIN)\n",
+  "model_requests": 0,
+  "configuration_changed": false,
+  "scope": "Packaged standalone operator diagnostic; native Doctor uses fresh disposable configuration. No model qualification.",
+  "doctor_registered_tools": 29,
+  "doctor_registered_hooks": 3,
+  "doctor_expected_conditional_warnings": 8,
+  "required_checks": [
+    {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.33
+    },
+    {
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 1.68
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 17.6
+    },
+    {
+      "command": [
+        "python3",
+        "bench/test_incise_ops.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 24.45
+    },
+    {
+      "command": [
+        "python3",
+        "bench/difftest.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 48.35
+    },
+    {
+      "command": [
+        "python3",
+        "bench/schematest.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.15
+    },
+    {
+      "command": [
+        "python3",
+        "bench/replaycheck.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.9
+    },
+    {
+      "command": [
+        "python3",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.84
+    }
+  ],
+  "test_source_sha256": "36047d6dad68d51e297ac7d59d3859e170db1f64a4fb465b05d35fc3de851195",
+  "adapter_registration_source_sha256": "6c15fcd93d7e89363d72c88f5434da4e91dcbce83ab25a36b4185c78ab9104cd"
+}

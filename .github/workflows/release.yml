@@ -133,6 +133,9 @@ jobs:
       - name: Test Hermes plugin adapter
         run: python3 plugins/hermes/test_plugin.py
 
+      - name: Test SenseNova setup diagnostic
+        run: python3 -m unittest discover -s bench -p 'test_sensenova_config_check.py'
+
       - name: Install Pi package development dependencies
         working-directory: plugins/pi
         run: npm ci --omit=optional
@@ -270,6 +273,7 @@ jobs:
             plugins/hermes/safety.py \
             plugins/hermes/safe_routed.py \
             plugins/hermes/request_policy.py \
+            plugins/hermes/sensenova_check.py \
             plugins/hermes/check_skill.py \
             plugins/hermes/schema_cache.py \
             staging/incise/
@@ -286,6 +290,7 @@ jobs:
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/plugin.yaml$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/request_policy.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/sensenova_check.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/skills/incise-check/SKILL.md$')" -eq 1
 
       - name: Upload Hermes plugin archive
