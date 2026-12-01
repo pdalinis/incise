@@ -1,0 +1,43 @@
+{
+  "host": "hermes",
+  "turns": 8,
+  "expected_turns": 8,
+  "requests": 33,
+  "checks": [],
+  "errors": [
+    [
+      "metadata-across-documents",
+      1,
+      "final changed file lacks matching current-turn check",
+      "docs/RELEASE.md"
+    ],
+    [
+      "metadata-across-documents",
+      2,
+      "final changed file lacks matching current-turn check",
+      "docs/HERMES.md"
+    ],
+    [
+      "table-read-then-update",
+      2,
+      "final changed file lacks matching current-turn check",
+      "README.md"
+    ],
+    [
+      "task-idempotence",
+      1,
+      "final changed file lacks matching current-turn check",
+      "README.md"
+    ],
+    [
+      "approval-then-contextual-edit",
+      2,
+      "final changed file lacks matching current-turn check",
+      "docs/HERMES.md"
+    ]
+  ],
+  "raw_sha256": "b81c2ed489c7d30f04946496e6b54742cbe08ed398280e5ad5218ea8b7a170f7",
+  "decision": "FAIL native mechanics",
+  "scope": "Generated factual accuracy, method recovery and inclusive latency require separate review. CPU evidence is not model accuracy.",
+  "observer_failure": "V1 compared synthetic normalized Hermes ids to actual wire ids, so it observed zero checks. Full current-turn wire data contains the reports. No executor fault."
+}
