@@ -1558,6 +1558,12 @@ class SafeRoutedAdapter:
             "gemma", "minicpm", "ornith", "inkling",
         )
 
+    def _uses_discovery_bridge(self, model: str) -> bool:
+        return (
+            model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+            or (self.requested_profile == "safe-routed" and model == "sensenova-loop-9b-q8")
+        )
+
     @staticmethod
     def _cwd() -> str:
         # Incise handlers pass relative paths to a subprocess, which inherits
@@ -1586,10 +1592,10 @@ class SafeRoutedAdapter:
         if (spec is None and self._enabled(model)
                 and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"):
             spec = inkling_whole_table_route(str(user_message or ""), cwd)
-        if (spec and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+        if (spec and self._uses_discovery_bridge(model)
                 and spec.schema.get("parameters", {}).get("required")):
-            # Deferred registry entries have an empty argument schema. Inkling
-            # uses only host-owned routes; authored payloads keep the standard path.
+            # Deferred registry entries have an empty argument schema. Bridge
+            # models use only host-owned routes; authored payloads keep fallback.
             spec = None
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), spec)
@@ -1644,7 +1650,7 @@ class SafeRoutedAdapter:
         foreign = [tool for tool in tools if _tool_name(tool) not in self.owned_tools]
         standard = [tool for tool in tools if _tool_name(tool) in self.standard_tools]
         discovery = (
-            model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+            self._uses_discovery_bridge(model)
             and any(_tool_name(tool) == "tool_call" for tool in foreign)
         )
         guidance = None

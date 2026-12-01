@@ -1067,6 +1067,59 @@ def test_inkling_discovery_transport():
               "already succeeded" in duplicate.get("error", "") and Path(path).read_bytes() == after)
 
 
+def test_sensenova_discovery_transport():
+    from dataclasses import replace
+    from unittest.mock import patch
+
+    path = scratch("corpus/lists/nested-mixed.md")
+    prompt = (f'Lists in `{path}`:\n\nUnder "Asterisk markers, four-space indent", '
+              'add "beta-three" immediately after "beta-two".')
+    bridge = [{"type": "function", "function": {"name": name, "parameters": {}}}
+              for name in ("tool_search", "tool_describe", "tool_call")]
+    request = {"tools": bridge, "messages": [{"role": "user", "content": prompt}]}
+    original = json.dumps(request, sort_keys=True)
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": "", "INCISE_HERMES_MAX_TOKENS": "",
+                                "INCISE_HERMES_SEED": "", "INCISE_HERMES_PARALLEL_TOOL_CALLS": ""}):
+        def adapter(profile):
+            return plugin.safe_routed.SafeRoutedAdapter(
+                requested_profile=profile, standard_tools=["list_edit"],
+                serialize_write=plugin._serialize_write,
+                tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+
+        routed = adapter("safe-routed")
+        context = {"session_id": "sense", "task_id": "task", "turn_id": "turn",
+                   "model": "sensenova-loop-9b-q8"}
+        routed.pre_llm_call(user_message=prompt, **context)
+        updated = routed.llm_request(request=request, **context)["request"]
+        invocation = json.loads(updated["messages"][-1]["content"].split("exactly ", 1)[1].split(". The host", 1)[0])
+        check("SenseNova uses the actual Hermes discovery envelope",
+              updated["tools"] == bridge and invocation == {
+                  "calls": [{"name": "list_append_target", "arguments": {}}]})
+        check("SenseNova discovery leaves input payload untouched", json.dumps(request, sort_keys=True) == original)
+        spec = plugin.safe_routed.route_for_prompt(prompt, os.getcwd())
+        first = json.loads(routed.execute("list_append_target", {}, session_id="sense", task_id="task"))
+        after = Path(path).read_bytes()
+        second = json.loads(routed.execute("list_append_target", {}, session_id="sense", task_id="task"))
+        check("SenseNova native dispatch executes once and refuses duplicate mutation",
+              first.get("validated") is True and "already succeeded" in second.get("error", "")
+              and Path(path).read_bytes() == after)
+        completed = routed.llm_request(request=request, **context)["request"]
+        check("SenseNova completed discovery keeps native bridge and reports success",
+              completed["tools"] == bridge and "already succeeded" in completed["messages"][-1]["content"])
+        auto = adapter("auto")
+        check("SenseNova auto remains unqualified standard fallback",
+              auto.pre_llm_call(user_message=prompt, **context) is None)
+        check("SenseNova bridge matching excludes other identities and profiles",
+              not routed._uses_discovery_bridge("sensenova-loop-9b-q4")
+              and not auto._uses_discovery_bridge("sensenova-loop-9b-q8")
+              and not routed._uses_discovery_bridge("ornith-1.5-9b-q8"))
+        schema = {**spec.schema, "parameters": {"type": "object", "required": ["body"],
+                  "properties": {"body": {"type": "string"}}}}
+        with patch.object(plugin.safe_routed, "route_for_prompt", return_value=replace(spec, schema=schema)):
+            check("SenseNova bridge refuses authored payload routes incompatible with registry",
+                  adapter("safe-routed").pre_llm_call(user_message=prompt, **context) is None)
+
+
 def test_inkling_whole_table_read():
     from unittest.mock import patch
 
@@ -1547,6 +1600,7 @@ def main():
     test_inkling_identity()
     test_route_manifest_declarations()
     test_inkling_discovery_transport()
+    test_sensenova_discovery_transport()
     test_inkling_whole_table_read()
     test_inkling_checkbox_inspection()
     test_auto_profile_falls_back_to_measured()
