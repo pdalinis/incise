@@ -1190,6 +1190,52 @@ def test_sensenova_request_policy():
         check("SenseNova policy tests never modify their fixture", Path(path).read_bytes() == original)
 
 
+def test_sensenova_reply_only_policy():
+    from unittest.mock import patch
+
+    path = scratch("corpus/lists/nested-mixed.md")
+    bridge = [{"type": "function", "function": {"name": n, "parameters": {}}}
+              for n in ["tool_search", "tool_describe", "tool_call"]]
+    kw = {"session_id": "reply", "task_id": "task", "turn_id": "turn", "model": "sensenova-loop-9b-q8"}
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="safe-routed", standard_tools=["list_edit", "md_lists"],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+
+    def prepare(instruction, foreign=None):
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + instruction, **kw)
+        return adapter.llm_request(request={"tools": bridge + (foreign or []), "messages": [],
+                                           "tool_choice": "required"}, **kw)["request"]
+
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        pending = prepare('Ask me for approval before making changes. Add "four" to the list.')
+        check("SenseNova approval requests need only a real text reply",
+              pending["tools"] == [] and "tool_choice" not in pending
+              and "May I proceed" in pending["messages"][-1]["content"])
+        extra = prepare('Ask me for approval before editing. Also inspect the file.')
+        check("SenseNova additional requested inspection retains native discovery", extra["tools"] == bridge)
+        foreign = [{"type": "function", "function": {"name": "foreign_read", "parameters": {}}}]
+        pending = prepare('Ask me for approval before editing.', foreign)
+        check("SenseNova text replies preserve unrelated direct foreign tools", pending["tools"] == foreign)
+        once = ('Ensure the loose list under "Loose vs tight" contains exactly one item "loose three". '
+                'If it is already present once, leave the file unchanged.')
+        satisfied = prepare(once)
+        check("SenseNova exact-one observed membership ends discovery without another read",
+              satisfied["tools"] == [] and '"occurrences": 1' in satisfied["messages"][-1]["content"])
+        missing = prepare(once.replace('"loose three"', '"not present"'))
+        check("SenseNova missing membership cannot be called satisfied", missing["tools"] == bridge)
+        absent = prepare('Only proceed if a heading named "Production approval" exists; '
+                         'it does not exist. Add "four" to the list.')
+        check("SenseNova observed absent heading needs no discovery",
+              absent["tools"] == [] and '"exists": false' in absent["messages"][-1]["content"])
+        inspection = prepare('Inspect the loose list under "Loose vs tight" and tell me its item texts. '
+                             'Do not edit the file.')
+        check("SenseNova completed item inspection answers from its actual snapshot",
+              inspection["tools"] == [] and "loose three" in inspection["messages"][-1]["content"])
+        extra = prepare('Inspect the loose list under "Loose vs tight" and tell me its item texts. '
+                        'Also compare the other list. Do not edit the file.')
+        check("SenseNova extra comparison is not prematurely treated as complete", extra["tools"] == bridge)
+
+
 def test_inkling_whole_table_read():
     from unittest.mock import patch
 
@@ -1672,6 +1718,7 @@ def main():
     test_inkling_discovery_transport()
     test_sensenova_discovery_transport()
     test_sensenova_request_policy()
+    test_sensenova_reply_only_policy()
     test_inkling_whole_table_read()
     test_inkling_checkbox_inspection()
     test_auto_profile_falls_back_to_measured()

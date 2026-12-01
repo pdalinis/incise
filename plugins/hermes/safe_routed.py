@@ -1578,11 +1578,18 @@ class SafeRoutedAdapter:
             snapshot = _run_read("outline", path)
             if snapshot and isinstance(snapshot.get("hash"), str):
                 exists = any(e.heading == heading for e in parse_outline(str(snapshot.get("text", ""))))
-                if exists and prepare and spec and spec.write and spec.hash == snapshot["hash"]:
+                if (exists and prepare and not policy.has_remaining_steps
+                        and spec and spec.write and spec.hash == snapshot["hash"]):
                     return None
+                observation = {"path": path, "heading": heading, "exists": exists, "hash": snapshot["hash"]}
+                if not exists:
+                    return request_policy.RequestPolicy(
+                        "The host checked the actual outline. The prerequisite heading is absent, so no edit "
+                        "was performed. Report that the condition is unmet and the file was left unchanged. "
+                        "Do not claim another verification or search for unrelated tools. Observation: "
+                        + json.dumps(observation), reply_only=not policy.has_remaining_steps)
                 return request_policy.RequestPolicy(
-                    policy.context + " Host outline observation: " + json.dumps({
-                        "heading": heading, "exists": exists, "hash": snapshot["hash"]})
+                    policy.context + " Host outline observation: " + json.dumps(observation)
                     + ". No requested edit has been performed.")
         if policy.list_inspection:
             heading, loose = policy.list_inspection
@@ -1599,11 +1606,30 @@ class SafeRoutedAdapter:
                             items = list_items(snapshot, selected)
                         except ValueError:
                             return policy
-                        return request_policy.RequestPolicy(
-                            policy.context + " Host-inspected list snapshot (not an edit): " + json.dumps({
+                        observation = {
+                                "path": path,
                                 "heading": selected.heading, "ordinal": selected.ordinal,
                                 "items": [i.text for i in items], "count": len(items),
-                                "hash": snapshot["hash"]}, ensure_ascii=False))
+                                "hash": snapshot["hash"]}
+                        if policy.exactly_once is not None:
+                            occurrences = sum(i.text == policy.exactly_once for i in items)
+                            observation.update({"requested_item": policy.exactly_once, "occurrences": occurrences})
+                            if occurrences == 1:
+                                return request_policy.RequestPolicy(
+                                    "The host inspected the actual current list. The requested item occurs exactly "
+                                    "once, so the requested state is already satisfied and no edit was performed. "
+                                    "Report that the file was left unchanged; do not invent another verification. "
+                                    "Actual observation: " + json.dumps(observation, ensure_ascii=False),
+                                    reply_only=not policy.has_remaining_steps)
+                        if policy.kind == "inspection" and not policy.has_remaining_steps:
+                            return request_policy.RequestPolicy(
+                                "The host completed the requested list inspection through real Incise items. "
+                                "Answer the user's item-text/count question directly from this actual snapshot; "
+                                "no edit was performed. Do not claim an additional read. Observation: "
+                                + json.dumps(observation, ensure_ascii=False), reply_only=True)
+                        return request_policy.RequestPolicy(
+                            policy.context + " Host-inspected list snapshot (not an edit): "
+                            + json.dumps(observation, ensure_ascii=False))
         return policy
 
     def pre_tool_call(self, tool_name="", *, session_id="", task_id="", **_kwargs):
@@ -1712,8 +1738,12 @@ class SafeRoutedAdapter:
         )
         guidance = None
         if state and state.policy:
-            narrowed = foreign + [tool for tool in standard if _tool_name(tool) in {
-                "table_get", "md_tables", "md_lists", "md_outline"}]
+            if state.policy.reply_only:
+                narrowed = [tool for tool in foreign if _tool_name(tool) not in {
+                    "tool_search", "tool_describe", "tool_call"}]
+            else:
+                narrowed = foreign + [tool for tool in standard if _tool_name(tool) in {
+                    "table_get", "md_tables", "md_lists", "md_outline"}]
             guidance = state.policy.context
             reason = "Incise request prerequisite blocks mutations"
         elif state and state.spec and not state.completed:
@@ -1744,6 +1774,8 @@ class SafeRoutedAdapter:
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
         updated["tools"] = narrowed
+        if not narrowed:
+            updated.pop("tool_choice", None)
         if guidance:
             updated["messages"] = list(request.get("messages") or []) + [{"role": "user", "content": guidance}]
             changed = True
