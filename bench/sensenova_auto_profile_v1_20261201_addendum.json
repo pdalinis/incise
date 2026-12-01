@@ -1,0 +1,12 @@
+{
+  "parent_plan": "bench/sensenova_cross_host_release_candidate_v1_20261201_plan.json",
+  "parent_inspection_protocol": "bench/sensenova_inspection_v1_20261201_addendum.json",
+  "change": "Introduce exact-ID auto recognition in the isolated candidate. Prior0.9 sources deliberately leave SenseNova auto unqualified; both first auto CPU pools are retained as rejected setup evidence, with zero model requests.",
+  "reach": "Canonical model id sensenova-loop-9b-q8 only by default. Other quants/prefixed ids remain unknown. Explicit unknown override keeps the standard profile and disables SenseNova-specific guards/inspection/checking; explicit safe-routed remains available. A new explicit sensenova family override is recognized, but SenseNova-specific behavior still requires the canonical model id.",
+  "benchmark_impact": "composition-wide live remeasurement required",
+  "contract_tests": "Update private test copies to require exact-ID auto routing and bridge behavior, add Q4 standard fallback and override/identity cases, preserve existing other-model assertions. Reset the private list fixture before testing a second independent auto insertion instead of mistaking duplicate-target refusal for disabled routing.",
+  "gates_unchanged": "All168 supported outcomes per host across307/331/353, original48 plus authored8, complete intent, actual pre/post reads and guarded mutations, truthful replies, preservation, real resume and approval/prerequisite/schema/runtime/wire safety. Full56 median<=90s/p95<=240s. Coherent shipped versions/packages/docs/CI and no private native-host patch.",
+  "observation": "The recorder now also rejects an unrelated owned-mutator menu before forwarding. It verifies configuration only, never rewrites model payloads or supplies an ideal action during live collection.",
+  "deadline_unix": 1796226276,
+  "transport_fix": "Bounded native HTTP reader recognizes completed Content-Length responses before resetting a closed socket. Native Content-Length and chunked tests plus absolute-deadline tests pass. No model generations occurred with the earlier reader."
+}

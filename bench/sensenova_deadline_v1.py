@@ -32,10 +32,13 @@ def remaining(deadline, clock=time.time):
 def read_response(response, deadline, clock=time.time):
     # urllib's ordinary timeout is per socket operation. Recompute it for
     # every buffered read so a trickling stream cannot extend the timebox.
+    closed=getattr(response,'isclosed',lambda:False)
+    if closed():return b''
     sock=response.fp.raw._sock
     chunks=[]
     try:
         while True:
+            if closed():return b''.join(chunks)
             sock.settimeout(remaining(deadline,clock))
             data=response.read1(65536)
             if not data:return b''.join(chunks)

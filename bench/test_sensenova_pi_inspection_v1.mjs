@@ -7,6 +7,20 @@ import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { inspectBeforeEdit } from './sensenova_pi_inspection_v1.ts';
 
+test('auto candidate recognizes only the canonical SenseNova ID and honors overrides', async () => {
+  const packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE;assert.ok(packagePath);
+  const {modelFamily,selectProfile}=await import(pathToFileURL(join(packagePath,'extension/profiles.ts')).href);
+  const identity={id:'sensenova-loop-9b-q8'};
+  assert.equal(modelFamily(identity),'sensenova');
+  assert.equal(selectProfile('auto',identity).effective,'safe-routed');
+  for(const id of ['sensenova-loop-9b-q4','provider/sensenova-loop-9b-q8','sensenova-loop-9b-q8-extra']) {
+    assert.equal(modelFamily({id}),'unknown');assert.equal(selectProfile('auto',{id}).effective,'standard');
+  }
+  assert.equal(selectProfile('auto',identity,'unknown').effective,'standard');
+  assert.equal(selectProfile('auto',identity,'sensenova').effective,'safe-routed');
+  assert.equal(modelFamily({id:'gemma-4-26b'}),'gemma');
+});
+
 test('table discovery and current-row inspection must share one input hash', async () => {
   const calls=[];
   const exec=async (_command,args) => { calls.push(args);return {code:0,stdout:JSON.stringify({ok:true,hash:'a'.repeat(64)}),stderr:'',killed:false}; };
@@ -19,13 +33,41 @@ test('table discovery and current-row inspection must share one input hash', asy
     'incise','table-update-cell','a.md',{table}),/changed during structural inspection/);
 });
 
+test('explicit unknown override keeps the ordinary standard surface and disables SenseNova workflow hooks', async () => {
+  const root=resolve(import.meta.dirname,'..');
+  const packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE;assert.ok(packagePath);
+  const saved={binary:process.env.INCISE_BIN,profile:process.env.INCISE_PROFILE,family:process.env.INCISE_MODEL_FAMILY};
+  process.env.INCISE_BIN=join(root,'target/release/incise');process.env.INCISE_PROFILE='auto';process.env.INCISE_MODEL_FAMILY='unknown';
+  try {
+    const handlers=new Map();let active=['read','bash','edit','write'];
+    const pi={
+      async exec(command,args) {const r=spawnSync(command,args,{encoding:'utf8'});return {code:r.status??1,stdout:r.stdout??'',stderr:r.stderr??'',killed:false};},
+      registerTool(tool) {active.push(tool.name);},registerCommand() {},
+      on(name,handler) {handlers.set(name,[...(handlers.get(name)??[]),handler]);return ()=>{};},
+      getActiveTools() {return [...active];},setActiveTools(names) {active=[...names];},
+    };
+    const {default:extension}=await import(pathToFileURL(join(packagePath,'extension/index.ts')).href);await extension(pi);
+    assert.equal(handlers.has('tool_call'),false);assert.equal(handlers.has('tool_result'),false);
+    const options={selectedTools:[...active],hiddenTools:[],toolSnippets:{},toolGuidelines:{},promptGuidelines:[],sections:{}};
+    const before=JSON.stringify(options);
+    const event={type:'before_agent_start',prompt:`Tables in \`${join(root,'corpus/tables/aligned.md')}\`:\n\nRemove the gadget row from the Components table.`,systemPrompt:'Operator',systemPromptOptions:options};
+    for(const handler of handlers.get('before_agent_start')??[]) await handler(event,{cwd:root,model:{id:'sensenova-loop-9b-q8'}});
+    assert.equal(JSON.stringify(options),before);assert.ok(active.includes('table_edit'));assert.ok(!active.includes('table_delete_row_target'));
+  } finally {
+    for(const [key,value] of [['INCISE_BIN',saved.binary],['INCISE_PROFILE',saved.profile],['INCISE_MODEL_FAMILY',saved.family]]) {
+      if(value===undefined) delete process.env[key];else process.env[key]=value;
+    }
+  }
+});
+
 test('private Pi handler protects external changes and records genuine inspection on success', async () => {
   const root=resolve(import.meta.dirname,'..');
   const packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE;
   assert.ok(packagePath,'Run with the private candidate package path');
   const binary=join(root,'target/release/incise');
-  const previous={binary:process.env.INCISE_BIN,profile:process.env.INCISE_PROFILE};
+  const previous={binary:process.env.INCISE_BIN,profile:process.env.INCISE_PROFILE,family:process.env.INCISE_MODEL_FAMILY};
   process.env.INCISE_BIN=binary;process.env.INCISE_PROFILE='auto';
+  delete process.env.INCISE_MODEL_FAMILY;
   const directory=await mkdtemp(join(tmpdir(),'incise-pi-inspection-race-'));
   try {
     const path=join(directory,'table.md');await copyFile(join(root,'corpus/tables/aligned.md'),path);
@@ -64,6 +106,7 @@ test('private Pi handler protects external changes and records genuine inspectio
   } finally {
     if(previous.binary===undefined) delete process.env.INCISE_BIN;else process.env.INCISE_BIN=previous.binary;
     if(previous.profile===undefined) delete process.env.INCISE_PROFILE;else process.env.INCISE_PROFILE=previous.profile;
+    if(previous.family===undefined) delete process.env.INCISE_MODEL_FAMILY;else process.env.INCISE_MODEL_FAMILY=previous.family;
     await rm(directory,{recursive:true,force:true});
   }
 });
