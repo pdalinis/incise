@@ -239,7 +239,40 @@ jobs:
 
       - name: Install and execute packed native dependency
         working-directory: plugins/pi
-        run: npm run native:check -- ../../target/debug/incise
+        run: |
+          node --experimental-strip-types --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { execFileSync } from "node:child_process";
+          import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+          import { tmpdir } from "node:os";
+          import { join, resolve } from "node:path";
+          import { currentRuntime, nativePackageFor } from "./extension/binary.ts";
+
+          const scope = JSON.parse(readFileSync("../../.github/release-scope.json", "utf8"));
+          const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+          let binary = resolve("../../target/debug/incise");
+          assert.equal(execFileSync(binary, ["--version"], { encoding: "utf8" }).trim(), `incise ${scope.version}`);
+          assert.equal(manifest.version, scope.npmVersion);
+          let retained;
+          try {
+            if (manifest.version !== scope.version) {
+              assert.equal(scope.publishNpm, false, "A published npm release must use the current CLI version");
+              const name = nativePackageFor(currentRuntime());
+              assert(name, "This check requires a supported native-package host");
+              retained = mkdtempSync(join(tmpdir(), "incise-retained-npm-"));
+              const packed = JSON.parse(execFileSync("npm", ["pack", `${name}@${manifest.version}`, "--ignore-scripts", "--json", "--cache", join(retained, "npm-cache"), "--pack-destination", retained], { encoding: "utf8" }));
+              assert.equal(packed.length, 1);
+              execFileSync("tar", ["-xzf", join(retained, packed[0].filename), "-C", retained]);
+              binary = join(retained, "package", "bin", "incise");
+            }
+            // Keep the smoke test's strict package/binary version assertion.
+            // A Hermes-only release tests the retained npm binary, while the
+            // adapter tests above still exercise the newly built CLI.
+            execFileSync("npm", ["run", "native:check", "--", binary], { stdio: "inherit" });
+          } finally {
+            if (retained) rmSync(retained, { recursive: true, force: true });
+          }
+          NODE
 
   # Keep the existing required check name and require every platform result.
   pi-package:
