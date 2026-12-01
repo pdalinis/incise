@@ -57,7 +57,7 @@ The [cross-host report](../../bench/SENSENOVA_CROSS_HOST_20261201.md) records th
 
 Historical result: the 0.8 restricted Pi profile passed 144/144 frozen-task workflows, including 18/18 table reads, under explicit `safe-routed`. Those were native executor results with restricted tools/context, not a qualification of 0.10 ordinary coding sessions. See the [original audit](../../bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json) and [retained report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md).
 
-For a simple approval-only request, Incise selects its already advertised read-only approval action so the question does not invent replacement text. Ordinary file tools remain available. Requests that also ask for inspection, a preview, explanation or other work retain normal model choice, as do explicit provider tool-choice settings and unsupported payload formats. Approval still authorizes only the requested edit; structural validation does not prove that the model preserved its wording.
+For a recognized approval-only request, the provider sees only the existing read-only approval action. Incise also refuses other dispatches for that turn, so this restriction does not depend on a server honoring a named tool-choice hint. Ordinary coding tools stay registered and become visible again for the next non-approval request. Requests that also ask for inspection, a preview, explanation or other work retain normal model choice, as do explicit provider tool-choice settings and unsupported payload formats. Approval still authorizes only the requested edit; structural validation does not prove that the model preserved its wording.
 
 ## Tools
 

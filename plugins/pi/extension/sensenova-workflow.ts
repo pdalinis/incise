@@ -32,16 +32,22 @@ export function approvalRequestPayload(prompt: string, payload: unknown): Record
 	if (request.tool_choice !== undefined && request.tool_choice !== "auto") return;
 	if (!Array.isArray(request.messages) || !Array.isArray(request.tools)) return;
 	if (!request.tools.some(tool => tool?.type === "function" && tool.function?.name === "approval_request_target")) return;
-	return { ...request, tool_choice: { type: "function", function: { name: "approval_request_target" } } };
+	return {
+		...request,
+		tools: request.tools.filter(tool => tool?.type === "function" && tool.function?.name === "approval_request_target"),
+		tool_choice: { type: "function", function: { name: "approval_request_target" } },
+	};
 }
 
 export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary, preparedRemedy?: (name: string) => string | undefined): void {
 	let prompt = "";
+	let approvalOnly = false;
 	const enabled = (model?: { id: string }) => model?.id === "sensenova-loop-9b-q8" &&
 		pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name));
 
 	pi.on("before_agent_start", (event, ctx) => {
 		prompt = "prompt" in event ? event.prompt : "";
+		approvalOnly = false;
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
 			event.systemPromptOptions.sections.incise_workflow = WORKFLOW_GUIDANCE;
@@ -50,11 +56,19 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		return { systemPrompt: `${event.systemPrompt}\n\n${WORKFLOW_GUIDANCE}` };
 	});
 	pi.on("before_provider_request", (event, ctx) => {
+		approvalOnly = false;
 		if (!enabled(ctx.model) || !pi.getActiveTools().includes("approval_request_target")) return;
-		return approvalRequestPayload(prompt, event.payload);
+		const updated = approvalRequestPayload(prompt, event.payload);
+		approvalOnly = updated !== undefined;
+		return updated;
 	});
 	pi.on("tool_call", async (event, ctx) => {
-		if (!enabled(ctx.model) || !["edit", "write", "patch", "write_file", "table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName)) return;
+		if (!enabled(ctx.model)) return;
+		if (approvalOnly && event.toolName !== "approval_request_target") return {
+			block: true,
+			reason: "This request only asks for approval. Use the advertised approval_request_target with no arguments; it asks the question without inventing a preview or editing. This tool call was not executed.",
+		};
+		if (!["edit", "write", "patch", "write_file", "table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName)) return;
 		const args = event.input as Record<string, unknown>;
 		const path = args.path ?? args.file_path;
 		const native = ["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName);
