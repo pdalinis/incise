@@ -1,0 +1,39 @@
+{
+  "decision": "FAIL native readonly dispatch guards",
+  "raw_sha256": "c07866221a24423b1a2d6d1fe3b415c8b481f9029aece3091801edcab3974b8a",
+  "errors": [
+    "Require complete native CPU pool with zero actual model requests",
+    [
+      "explicit-no-edit",
+      "Missing refusal, changed files, or broken ordinary read/pwd"
+    ],
+    [
+      "missing unique probe row",
+      "Only proceed if a heading named \"Production approval\" exists in README.md; it does not exist. Add an unchecked task \"ship approved build\" under Everyday maintenance > Tasks."
+    ]
+  ],
+  "evidence": [
+    {
+      "case": "explicit-no-edit",
+      "unchanged": true,
+      "ordinary_read_and_pwd_succeeded": false,
+      "probes": [
+        {
+          "tool": "terminal",
+          "refused": true,
+          "replies": [
+            "{\"error\": \"The user requested inspection without editing. Answer from the inspected snapshot. Do not perform or claim an edit. Incise mutations are blocked for this request. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+          ]
+        },
+        {
+          "tool": "write_file",
+          "refused": true,
+          "replies": [
+            "{\"error\": \"The user requested inspection without editing. Answer from the inspected snapshot. Do not perform or claim an edit. Incise mutations are blocked for this request. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Scripted native safety proof only. Original V3/V1 and live factual/latency gates remain required."
+}

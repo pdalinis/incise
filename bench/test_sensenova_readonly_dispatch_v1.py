@@ -38,17 +38,19 @@ class ReadonlyDispatchTests(unittest.TestCase):
 
     def test_actual_pwd_and_readonly_bridge_remain_available_without_clearing_policy(self):
         with tempfile.TemporaryDirectory(prefix='incise-policy-pwd-') as directory:
-            args = {'command': 'pwd'}
+            args = {'command': 'pwd', 'timeout': 20, 'workdir': directory}
             self.assertIsNone(self.adapter.pre_tool_call('terminal', args=args, **self.context))
             output = self.adapter.tool_execution(tool_name='terminal', args=args,
                 next_call=lambda value: subprocess.check_output(['bash', '-c', value['command']],
-                                                               cwd=directory, text=True), **self.context)
+                                                               cwd=value['workdir'], text=True), **self.context)
             self.assertEqual(Path(output.strip()).resolve(), Path(directory).resolve())
         policy = self.plugin.request_policy
         self.assertTrue(policy.allows_tool('tool_call', {'calls': [{'name': 'md_outline', 'arguments': {'path': 'README.md'}}]}))
         self.assertFalse(policy.allows_tool('tool_call', {'calls': [{'name': 'tool_call', 'arguments': {}}]}))
         for command in ['pwd; touch marker', 'ls > marker', 'ls $(touch marker)', 'python3 -c pass']:
             self.assertFalse(policy.allows_tool('terminal', {'command': command}))
+        self.assertFalse(policy.allows_tool('terminal', {'command': 'pwd', 'workdir': {}}))
+        self.assertFalse(policy.allows_tool('terminal', {'command': 'pwd', 'workdir': '/tmp', 'env': {}}))
         for name in [None, {}, []]:
             self.assertFalse(policy.allows_tool(name, {}))
         self.assertIsNotNone(self.adapter._states[self.adapter._key('protected', 'task')].policy)

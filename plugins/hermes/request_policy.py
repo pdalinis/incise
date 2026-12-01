@@ -40,7 +40,9 @@ def allows_tool(tool_name, arguments):
                 and isinstance(action, str) and action in {'list', 'poll', 'log', 'wait'})
     if tool_name != 'terminal' or not isinstance(arguments.get('command'), str):
         return False
-    if not set(arguments) <= {'command', 'timeout'}:
+    if not set(arguments) <= {'command', 'timeout', 'workdir'}:
+        return False
+    if 'workdir' in arguments and not isinstance(arguments['workdir'], str):
         return False
     # Opaque shell/program execution is not an inspection capability. Native
     # read tools cover other inspections without guessing shell side effects.
