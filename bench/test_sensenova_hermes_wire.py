@@ -1,7 +1,7 @@
 """Fault injection against the full Hermes qualification wire auditor."""
 import copy
 import json
-from pathlib import Path
+import os
 import unittest
 
 from sensenova_hermes_qualify_audit_v1 import ROOT, audit_row
@@ -11,6 +11,9 @@ class HermesWireAuditTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.plan = json.loads((ROOT / 'bench/sensenova_loop_9b_q8_hermes_qualify_s149_v1_20261130_plan.json').read_text())
+        # Unit tests use the locally built CLI for read-only baseline checks.
+        # The actual qualification plans keep their immutable binary pins.
+        cls.plan['binary'] = os.environ.get('INCISE_BIN', str(ROOT / 'target/debug/incise'))
         pool = ROOT / cls.plan['results']['cpu']
         cls.row = json.loads((pool / 'raw.jsonl').read_text().splitlines()[0])
 
