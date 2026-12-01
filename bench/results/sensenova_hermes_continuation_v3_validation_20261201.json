@@ -1,0 +1,53 @@
+{
+  "earlier_required_checks": "bench/results/sensenova_hermes_continuation_v2_validation_20261201.json",
+  "final_checks": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_sensenova_*.py"
+      ],
+      "tests": 55,
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "bench/replaycheck.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "target/release/incise",
+        "check",
+        "bench/SENSENOVA_HERMES_CONTINUATION_20261201.md",
+        "--json"
+      ],
+      "status": "clean",
+      "findings": 0
+    }
+  ],
+  "no_production_runtime_source_changes": true,
+  "live_audit": "bench/results/sensenova_hermes_continuation_v3_eager_live_20261201/continuation_audit_v2.json",
+  "factual_policy_decision": "bench/results/sensenova_hermes_continuation_v3_eager_live_20261201/adjudication_v2.json",
+  "observer_source_sha256": {
+    "bench/sensenova_hermes_continuation_audit_v2.py": "b1007bb89c64bdf408fc3210f4c49c7c6454dd5e4de7a0247207b9f4ed92ce07",
+    "bench/test_sensenova_hermes_check_observer.py": "5e4e6ff7b9b55cba74cadaf48678101f6a3a199e4d015f6cf11fde99c015c6fb"
+  },
+  "setup_helper_pr75_merge": "230fbcc11dd2fd85e9d7695ae298e5a3a5ac7b23",
+  "release_promotion": false
+}
