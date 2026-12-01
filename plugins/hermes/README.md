@@ -131,6 +131,16 @@ MiniCPM used 470 routed trials and 10 standard fallbacks over seeds 0–9. Befor
 
 The earlier Ornith and Gemma runs each used 360 routed and 120 fallback trials over seeds 40–49. Ornith improved from a paired standard control of 460/480 to 480/480, with 20 treatment-only wins and no control-only wins (exact McNemar `p = 1.907×10⁻⁶`). Results remain scoped to the recorded models, runtime, tasks, seeds, and settings.
 
+## SenseNova Loop 9B Q8 candidate
+
+This is an **unreleased source-checkout candidate**, not SenseNova support in the published 0.8.0 Hermes archive. Use the exact `sensenova-loop-9b-q8` identity with explicit `INCISE_PROFILE=safe-routed`. Auto remains standard, and other SenseNova aliases are not promoted.
+
+The candidate routes host-resolved empty-argument actions through Hermes’s actual discovery `tool_call` envelope. Six selected live workflows passed with correct documents/reads, factual model-written final replies and zero tool errors. This is feasibility, not full qualification. Hermes still generates a final reply after execution; the Pi native-result accuracy claim does not transfer.
+
+The tested host normalizes the custom provider to `custom`. In a dedicated evaluation home, use an unset `agent.reasoning_effort` and set `model_overrides.custom.sensenova-loop-9b-q8.supports_reasoning` to false for the unsupported native reasoning API. Separately send `chat_template_kwargs.enable_thinking=false` in the provider extra body. These are two different controls: a native effort value such as none or medium is rejected by the recorded SenseNova server. The [frozen probe plan](../../bench/sensenova_loop_9b_q8_hermes_probe_v3_20261130_plan.json) records the full sampler, 131072-token context, 4096-token output cap, binary and actual installed-host source hashes. The plugin does not change the server or silently strip provider parameters.
+
+The [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_HERMES_20261130.md) retains the initial discovery refusal, the failed alias-keyed capability override, passing scripted dispatch/configuration checks and all six live sessions. Intent/safety controls and three fresh full-population runs are still required before release qualification.
+
 ## Inkling 2 Mini qualification
 
 Inkling 2 Mini now selects guarded routing with `INCISE_PROFILE=auto`. Generic provider aliases can use `INCISE_MODEL_FAMILY=inkling`; `INCISE_PROFILE=standard` remains an explicit opt-out. The adapter preserves the native discovery bridge, supplies host-owned no-argument calls, and includes the existing checkbox inspection. It also resolves a narrow unfiltered three-column read when the heading is unique and every requested column matches the inspected table. That read checks the returned snapshot hash and refuses a stale address. The shortcut declines constraints and ambiguity; requests outside it retain their existing routed or standard behavior.
