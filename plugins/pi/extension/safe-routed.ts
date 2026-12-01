@@ -1544,7 +1544,7 @@ export function installSafeRoutedProfile(
 	pi: ExtensionAPI,
 	binary: ResolvedBinary,
 	options: SafeRoutedOptions,
-): { markdownMutationRemedy(toolName: string): string | undefined } {
+): { markdownMutationRemedy(toolName: string): string | undefined; requestPolicyState(): { policy: PreparedRequestPolicy | undefined } | undefined } {
 	const routedNames = new Set([
 		"list_readback_target", "condition_result_target", "approval_request_target", "list_inspection_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
@@ -1561,6 +1561,7 @@ export function installSafeRoutedProfile(
 	let completionHookInstalled = false;
 	let policyDeferredRead = false;
 	let decisionToken: object | undefined;
+	let policyState: { policy: PreparedRequestPolicy | undefined } | undefined;
 	const restoreRead = (binding: RoutedState | undefined): void => {
 		if (!binding?.deferredRead) return;
 		binding.deferredRead = false;
@@ -1728,6 +1729,7 @@ export function installSafeRoutedProfile(
 	};
 
 	pi.on("before_agent_start", async (event, ctx) => {
+		policyState = undefined;
 		restoreRead(state);
 		if (policyDeferredRead) {
 			const active = pi.getActiveTools();
@@ -1741,6 +1743,7 @@ export function installSafeRoutedProfile(
 		// ordinary SenseNova composition rather than persisting a hidden read.
 		const keepForeignRead = preserveSenseNovaForeignRead(ctx.model?.id, pi.getActiveTools());
 		if (!options.isEnabled(ctx) || !("prompt" in event)) {
+			policyState = { policy: undefined };
 			options.onRoute?.("standard");
 			activate(options.standardTools);
 			return;
@@ -1768,6 +1771,7 @@ export function installSafeRoutedProfile(
 		const routingPrompt = ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt;
 		const spec = !policy || conditionHash ? await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx)) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
+		policyState = { policy };
 		if (policy) {
 			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
 			activate(policy.inspectionComplete ? [] : options.standardTools.filter((name) => reads.has(name)));
@@ -1852,6 +1856,7 @@ export function installSafeRoutedProfile(
 				pi.setActiveTools(pi.getActiveTools().filter((name) => name !== "read"));
 			}
 			options.onRoute?.("standard");
+			policyState = { policy };
 			if (options.useStructuredPrompt?.(ctx) && event.systemPromptOptions &&
 				event.systemPromptOptions.forceSystemPrompt === undefined) {
 				event.systemPromptOptions.selectedTools = pi.getActiveTools();
@@ -1914,6 +1919,7 @@ export function installSafeRoutedProfile(
 		return { systemPrompt: `${event.systemPrompt}\n\n${routePrompt}` };
 	});
 	return {
+		requestPolicyState() { return policyState; },
 		markdownMutationRemedy(toolName) {
 			if (!state) return undefined;
 			if (state.completed) return "The requested Incise operation already completed. Report its actual result; no further Markdown mutation is permitted this turn.";

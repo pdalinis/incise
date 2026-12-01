@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { ResolvedBinary } from "./binary.ts";
 import { genericChange, remedy, type Family } from "./markdown-guard.ts";
-import { senseNovaRequestPolicy } from "./request-policy.ts";
+import { policyAllowsTool, senseNovaRequestPolicy, type PreparedRequestPolicy } from "./request-policy.ts";
 import { runIncise } from "./runner.ts";
 import { WORKFLOW_GUIDANCE } from "./workflow-inspection.ts";
 import { typedAssignments, mismatch, listText, listMismatch } from "./intent-values.ts";
@@ -41,7 +41,9 @@ export function approvalRequestPayload(prompt: string, payload: unknown): Record
 	return { ...request, tool_choice: { type: "function", function: { name: "approval_request_target" } } };
 }
 
-export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary, preparedRemedy?: (name: string) => string | undefined): void {
+export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary,
+	preparedRemedy?: (name: string) => string | undefined,
+	policyState?: () => { policy: PreparedRequestPolicy | undefined } | undefined): void {
 	let prompt = "";
 	let approvalOnly = false;
 	const enabled = (model?: { id: string }) => model?.id === "sensenova-loop-9b-q8" &&
@@ -70,6 +72,13 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			block: true,
 			reason: "This request only asks for approval. Use the advertised approval_request_target with no arguments; it asks the question without inventing a preview or editing. This tool call was not executed.",
 		};
+		const resolved = policyState?.();
+		const policy = resolved ? resolved.policy : senseNovaRequestPolicy(prompt);
+		if (policy && !policyAllowsTool(event.toolName, event.input)) return {
+			block: true,
+			reason: policy.context + " Only read-only inspection is permitted while this policy is active. " +
+				"Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.",
+		};
 		if (!["edit", "write", "patch", "write_file", "table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName)) return;
 		const args = event.input as Record<string, unknown>;
 		const path = args.path ?? args.file_path;
@@ -78,7 +87,6 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		if (!native && !markdown) return;
 		const prepared = preparedRemedy?.(event.toolName);
 		if (prepared) return { block: true, reason: prepared };
-		const policy = senseNovaRequestPolicy(prompt);
 		if (policy) return { block: true, reason: policy.context };
 		if (event.toolName === "frontmatter_edit") {
 			const refusal = mismatch(typedAssignments(prompt), args);

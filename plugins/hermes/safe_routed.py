@@ -1678,6 +1678,9 @@ class SafeRoutedAdapter:
     def tool_execution(self, tool_name="", args=None, next_call=None, *, session_id="", task_id="", **_kwargs):
         with self._lock:
             state = self._states.get(self._key(session_id, task_id))
+        refused = self._policy_tool_refusal(state, tool_name, args)
+        if refused:
+            return self.tool_error(refused)
         enabled = bool(state and state.sense_nova and getattr(state, "ordinary_coding", False))
         inspection = None
         if enabled and tool_name in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} and isinstance(args, dict):
@@ -1724,6 +1727,16 @@ class SafeRoutedAdapter:
                         path, {"heading": selected.heading, "ordinal": selected.ordinal}, expected,
                         runner.invoke, safety.check_read)
             value["verification"] = workflow_verification.verify(path, expected, runner.invoke, safety.check_read)
+            if inspection and value["verification"].get("verified") is True:
+                value["completion_guidance"] = (
+                    "Finish every requested step before answering. Then use at most two short sentences: "
+                    "name the file and requested outcome, then the literal check status. Add detail only "
+                    "when the user requests it and actual records support it. Omit unrequested reasoning, "
+                    "prior-state assumptions, counts, hashes and tool/search details.")
+                if tool_name == "list_edit" and value.get("readback", {}).get("bound_to_edit") is True:
+                    value["completion_guidance"] += (
+                        " List-inventory checkbox counts describe checkbox items, not checked items. "
+                        "Use the attached after-edit readback for current states; do not guess earlier states.")
         return json.dumps(value, ensure_ascii=False) if isinstance(result, str) else value
 
     def _foreign_markdown_guard(self, state, tool_name, args):
@@ -1763,9 +1776,21 @@ class SafeRoutedAdapter:
         family = markdown_guard.generic_change(tool_name, args, before, exists, hint)
         return {"action": "block", "message": markdown_guard.remedy(family)} if family else None
 
+    @staticmethod
+    def _policy_tool_refusal(state, tool_name, args):
+        if (state and state.sense_nova and state.policy
+                and not request_policy.allows_tool(tool_name, args)):
+            return (state.policy.context + " Only read-only inspection is permitted while this policy is active. "
+                    "Use read_file, search_files or the Incise readers; opaque shell/program execution "
+                    "and file changes are blocked. This call was not executed.")
+        return None
+
     def pre_tool_call(self, tool_name="", *, session_id="", task_id="", **_kwargs):
         with self._lock:
             state = self._states.get(self._key(session_id, task_id))
+        refused = self._policy_tool_refusal(state, tool_name, _kwargs.get("args"))
+        if refused:
+            return {"action": "block", "message": refused}
         blocked = self._foreign_markdown_guard(state, tool_name, _kwargs.get("args"))
         if blocked:
             return blocked

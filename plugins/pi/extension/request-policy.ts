@@ -7,6 +7,20 @@ export interface PreparedRequestPolicy {
 	listInspection?: { heading: string; loose: boolean; exactlyOnce?: string };
 }
 
+/** Narrow inspection capabilities while user-required permission is withheld. */
+export function policyAllowsTool(toolName: string, input: unknown): boolean {
+	if (["read", "grep", "find", "ls", "table_get", "table_query", "frontmatter_get", "list_get", "section_get",
+		"md_tables", "md_lists", "md_outline", "md_check",
+		"approval_request_target", "condition_result_target", "list_inspection_target", "list_readback_target"].includes(toolName)) return true;
+	if (toolName !== "bash" || !input || typeof input !== "object" || Array.isArray(input)) return false;
+	const arguments_ = input as Record<string, unknown>;
+	if (Object.keys(arguments_).some(key => !["command", "timeout"].includes(key))) return false;
+	const command = arguments_.command;
+	// This is deliberately not a general shell parser. Other inspections have
+	// native read tools; opaque shell/program execution cannot prove no writes.
+	return typeof command === "string" && /^(?:pwd(?:[ \t]+-[LP])?|ls(?:[ \t]+-[A-Za-z0-9]+)*)$/.test(command.trim());
+}
+
 /** Preserve prerequisites outside quoted item/heading/code data before preparing an edit. */
 export function senseNovaRequestPolicy(prompt: string): PreparedRequestPolicy | undefined {
 	const instructions = prompt
@@ -57,8 +71,10 @@ export function senseNovaRequestPolicy(prompt: string): PreparedRequestPolicy | 
 			mode: "conditional",
 			listInspection: satisfiedMembership ? { ...listInspection, exactlyOnce: once[1] } : undefined,
 			headingCondition: match ? { heading: match[1], prepareWhenPresent: match[2] === "," } : undefined,
-			context: "The request has a condition that has not been verified. Incise mutation tools are withheld. " +
-				"Inspect as needed and explain whether the condition is satisfied; do not perform or claim an edit.",
+			context: "The request is conditional; file changes are blocked until its prerequisite is resolved. " +
+				"Inspect only as needed. If recorded results already answer whether the condition holds, briefly " +
+				"report that outcome and that no edit was performed, then stop. Otherwise report what remains " +
+				"unverified. Do not invent checks or unrequested search details.",
 		};
 	}
 	return undefined;

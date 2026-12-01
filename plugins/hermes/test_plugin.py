@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # The host, if it is here. Without it `safety` fails closed and every path is
 # refused, which is the right behaviour and an untestable one.
-HERMES = os.path.expanduser("~/.hermes/hermes-agent")
+HERMES = os.path.expanduser(os.environ.get("INCISE_TEST_HERMES_ROOT", "~/.hermes/hermes-agent"))
 HERMES_AVAILABLE = os.path.isdir(HERMES) and os.environ.get("INCISE_TEST_NO_HERMES") != "1"
 if HERMES_AVAILABLE:
     sys.path.insert(0, HERMES)

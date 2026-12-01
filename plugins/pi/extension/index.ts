@@ -195,7 +195,8 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 	const senseNovaWorkflow = profile === "safe-routed" || (profile === "auto" &&
 		(!process.env.INCISE_MODEL_FAMILY || process.env.INCISE_MODEL_FAMILY.toLowerCase() === "sensenova"));
 	let routeControl: ReturnType<typeof installSafeRoutedProfile> | undefined;
-	if (senseNovaWorkflow) installSenseNovaWorkflow(pi, binary, name => routeControl?.markdownMutationRemedy(name));
+	if (senseNovaWorkflow) installSenseNovaWorkflow(pi, binary,
+		name => routeControl?.markdownMutationRemedy(name), () => routeControl?.requestPolicyState());
 	const schemas = [...diagnostics.schemas, ...structural];
 	diagnostics.registeredTools = schemas.map((schema) => schema.name);
 	for (const schema of schemas) {
