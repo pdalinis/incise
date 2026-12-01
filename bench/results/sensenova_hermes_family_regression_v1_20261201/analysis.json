@@ -1,0 +1,10 @@
+{
+  "scope": "Private candidate adapter regressions, no model inference. Installed and source Hermes untouched.",
+  "original_contract": "268 checks pass; one old registration assertion expects only llm_request and intentionally rejects the new execution middleware.",
+  "candidate_contract": "The private test copy requires exactly llm_request plus tool_execution; all other existing assertions unchanged. Six new session/scope/hash/single-dispatch checks;275 total pass.",
+  "source_sha256": {
+    "plugins/hermes/test_plugin.py": "dbcf4c5e5ae49561f752d8fc7ecab3a49589445c3e85635dae745094d28899ec",
+    "bench/sensenova_hermes_family_regression_v1.py": "af8d7731a85d6bd4db5517acf1944c5d3ebbba4f663ba196b65ae0811b41428a",
+    "bench/sensenova_hermes_family_v1.py": "2148f2451f9c44172ec4f05135b0013111365cfee83271a0060fabf1264972b4"
+  }
+}
