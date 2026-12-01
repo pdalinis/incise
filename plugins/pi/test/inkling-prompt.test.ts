@@ -257,7 +257,10 @@ test("prepared list insertion offers one complete read-back and restores the rea
 	assert.deepEqual(f.options.selectedTools, f.active());
 	assert.match(f.options.toolSnippets.list_readback_target, /complete edited list/);
 	assert.deepEqual(await readFile(f.path), original);
-	await f.tools.get("list_append_target").execute("insert", {}, undefined);
+	const insertion = await f.tools.get("list_append_target").execute("insert", {}, undefined);
+	assert.equal(insertion.content[0].text,
+		'Applied: inserted "loose four" at the end of list "Nested and mixed lists > Loose vs tight" (ordinal 1).');
+	assert.equal(insertion.details.resolvedArguments.text, "loose four");
 	await check(f.path);
 	assert.deepEqual(f.active(), ["foreign", "list_readback_target"]);
 	assert.match(await readFile(f.path, "utf8"), /- loose three\n\n- loose four/);
@@ -429,4 +432,27 @@ test("a read-back process failure permits recovery without a false verification 
 	const finished = await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx);
 	assert.match(finished.messages[0].sections.incise_route, /has also been read back/);
 	await assert.rejects(readback.execute("repeat-readback", {}, undefined), /already/);
+});
+
+test("positioned insertion reports the actual bound item and anchor after a genuine edit", async (t) => {
+	for (const entry of [
+		{ source: "corpus/lists/nested-mixed.md", instruction: 'Under "Asterisk markers, four-space indent", add "beta-three" immediately after "beta-two".',
+			text: "beta-three", after: "beta-two", line: "    * beta-three" },
+		{ source: "corpus/lists/ordered-numbering.md", instruction: 'In the list under "Sequential", insert an item "two and a half" between "second" and "third".',
+			text: "two and a half", after: "second", line: "3. two and a half" },
+	]) {
+		await t.test(entry.text, async (t) => {
+			const f = await fixture(false, entry.source, "Completed.", true);
+			t.after(() => rm(f.directory, { recursive: true, force: true }));
+			f.event.prompt = `Lists in \`${f.path}\`:\n\n${entry.instruction}`;
+			await f.hooks.get("before_agent_start")(f.event, { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } });
+			const result = await f.tools.get("list_append_target").execute("insert", {}, undefined);
+			await check(f.path);
+			assert.equal(result.details.changed, true);
+			assert.equal(result.details.resolvedArguments.text, entry.text);
+			assert.equal(result.details.resolvedArguments.after, entry.after);
+			assert(result.content[0].text.includes(`inserted ${JSON.stringify(entry.text)} after ${JSON.stringify(entry.after)} in list`));
+			assert((await readFile(f.path, "utf8")).split("\n").includes(entry.line));
+		});
+	}
 });

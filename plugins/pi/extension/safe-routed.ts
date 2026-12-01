@@ -140,6 +140,7 @@ interface RouteSpec {
 	schema: ToolSchema;
 	operation: string;
 	write: boolean;
+	successDescription?: string;
 	arguments(params: Record<string, unknown>): Record<string, unknown>;
 	followups?(params: Record<string, unknown>): Array<{
 		operation: string;
@@ -1303,6 +1304,8 @@ async function routeForPrompt(
 			schema,
 			operation: "list-add-item",
 			write: true,
+			successDescription: `Applied: inserted ${JSON.stringify(append.text)} ${append.after
+				? `after ${JSON.stringify(append.after)} in` : "at the end of"} list ${JSON.stringify(selected.entry.heading)} (ordinal ${selected.entry.ordinal}).`,
 			arguments: () => ({
 				list: { heading: selected.entry.heading, ordinal: selected.entry.ordinal },
 				text: append.text,
@@ -1652,7 +1655,9 @@ export function installSafeRoutedProfile(
 					if (binding.readback && binding.completion) binding.completion.finished = readbackPending;
 					if (state === binding) activate(binding.readback ? ["list_readback_target"] : []);
 					const reply = toolResult(
-						spec.write ? String(result.payload.description ?? "") : String(result.payload.text ?? ""),
+						spec.write ? String(binding.readback && result.payload.changed === true
+							? spec.successDescription ?? result.payload.description ?? ""
+							: result.payload.description ?? "") : String(result.payload.text ?? ""),
 						{
 							exitCode: result.code,
 							hash: result.payload.hash,
