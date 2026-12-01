@@ -1,0 +1,54 @@
+{
+  "model": {
+    "default": "sensenova-loop-9b-q8",
+    "provider": "sensenova-local",
+    "base_url": "http://127.0.0.1:8081/v1",
+    "api_key": "local-benchmark"
+  },
+  "providers": {
+    "sensenova-local": {
+      "base_url": "http://127.0.0.1:8081/v1",
+      "api_key": "local-benchmark",
+      "default_model": "sensenova-loop-9b-q8",
+      "transport": "chat_completions",
+      "extra_body": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 0,
+        "min_p": 0.0,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    }
+  },
+  "plugins": {
+    "enabled": [
+      "incise"
+    ],
+    "auto_update_check_hours": 0
+  },
+  "agent": {
+    "context_length": 131072,
+    "reasoning_effort": null
+  },
+  "model_overrides": {
+    "custom": {
+      "sensenova-loop-9b-q8": {
+        "context_window": 131072,
+        "supports_tools": true,
+        "supports_reasoning": false
+      }
+    }
+  },
+  "auxiliary": {
+    "title_generation": {
+      "enabled": false
+    }
+  },
+  "auth": {
+    "adopt_external_logins": false
+  }
+}
