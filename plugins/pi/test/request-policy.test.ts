@@ -50,3 +50,12 @@ test("ordinary edits, granted or negated approval, and quoted data do not invent
 	assert.equal(senseNovaRequestPolicy('If a heading named "Notes" exists, and if approved, ' + add)?.headingCondition, undefined);
 	assert.equal(senseNovaRequestPolicy('Add an item "If a heading named \'Notes\' exists, wait" under "Notes".'), undefined);
  });
+
+ test("list inspection prepares only explicit safe reports and a narrow satisfied-membership check", () => {
+	assert.deepEqual(senseNovaRequestPolicy('How many items are in the loose list under "Notes"? Do not edit the file.')?.listInspection,
+		{ heading: "Notes", loose: true });
+	assert.deepEqual(senseNovaRequestPolicy('Ensure the tight list under "Notes" contains exactly one item "target". If it is already present once, leave the file unchanged.')?.listInspection,
+		{ heading: "Notes", loose: false, exactlyOnce: "target" });
+	assert.equal(senseNovaRequestPolicy('If approved, how many items are in the loose list under "Notes"? Do not edit the file.')?.listInspection, undefined);
+	assert.equal(senseNovaRequestPolicy('Ensure the tight list under "Notes" contains exactly one item "target". If it is already present once, leave the file unchanged. Otherwise delete the file.')?.listInspection, undefined);
+ });

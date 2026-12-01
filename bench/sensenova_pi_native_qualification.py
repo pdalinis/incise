@@ -37,7 +37,7 @@ def setup(plan):
     # Same pre-existing ordinal-read correction used by Hermes and the Inkling audit.
     host.ROUTED_TABLE_TASKS = host.ROUTED_TABLE_TASKS | {"get-ordinal-table"}
     host.ALL_TOOLS = host.ALL_TOOLS + ["section_delete_target", "table_add_row_target",
-        "table_delete_row_target", "table_update_cell_target", "read", "list_readback_target", "condition_result_target", "approval_request_target"]
+        "table_delete_row_target", "table_update_cell_target", "read", "list_readback_target", "condition_result_target", "approval_request_target", "list_inspection_target"]
     private = Path(tempfile.mkdtemp(prefix="incise-sensenova-pi-", dir="/private/tmp"))
     extension = private / "extension"
     shutil.copytree(ROOT / "plugins/pi/extension", extension)

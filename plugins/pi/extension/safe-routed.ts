@@ -22,7 +22,7 @@ export type SafeRouteKind = "section-rename" | "section-replace-body" | "section
 	"frontmatter-release" | "list-remove-target" |
 	"list-append-target" | "list-set-checked-target" |
 	"table-add-row-target" | "table-delete-row-target" |
-	"table-update-cell-target" | "table-query" | "condition-result" | "approval-request";
+	"table-update-cell-target" | "table-query" | "condition-result" | "approval-request" | "list-inspection";
 
 export interface OutlineEntry {
 	path: string;
@@ -1522,7 +1522,7 @@ export function installSafeRoutedProfile(
 	options: SafeRoutedOptions,
 ): void {
 	const routedNames = new Set([
-		"list_readback_target", "condition_result_target", "approval_request_target",
+		"list_readback_target", "condition_result_target", "approval_request_target", "list_inspection_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
 		"section_append_target", "section_delete_target", "section_set_level_target",
 		"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
@@ -1739,6 +1739,43 @@ export function installSafeRoutedProfile(
 		if (policy) {
 			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
 			activate(policy.inspectionComplete ? [] : options.standardTools.filter((name) => reads.has(name)));
+			if (policy.listInspection && options.nativeCompletion?.(ctx, "list-inspection", event.prompt)) {
+				const found = extractMarkdownPath(event.prompt);
+				if (found) {
+					const path = resolve(ctx.cwd, found);
+					const summary = await runIncise(pi.exec.bind(pi), binary.path, ["lists", path]);
+					const selected = summary.code === 0 && summary.payload.ok !== false
+						? resolveListEntry(parseListSummary(String(summary.payload.text ?? "")).filter((entry) => entry.loose === policy!.listInspection!.loose), policy.listInspection.heading) : undefined;
+					if (selected) {
+						const args = { list: { heading: selected.heading, ordinal: selected.ordinal } };
+						const inspected = await runIncise(pi.exec.bind(pi), binary.path, ["items", path, "--args", JSON.stringify(args)]);
+						const expectedHash = inspected.payload.hash;
+						const once = policy.listInspection.exactlyOnce;
+						if (inspected.code === 0 && inspected.payload.ok !== false && typeof expectedHash === "string" && expectedHash === summary.payload.hash &&
+							(once === undefined || listItems(inspected.payload, selected).filter((item) => item.text === once).length === 1)) {
+							const token = decisionToken = {};
+							const description = "Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.";
+							pi.registerTool({ name: "list_inspection_target", label: "list_inspection_target", description,
+								parameters: { type: "object", properties: {}, additionalProperties: false } as TSchema,
+								async execute(_id, params, signal) {
+									if (decisionToken !== token) throw new Error("This list inspection is no longer active.");
+									if (Object.keys(params as Record<string, unknown>).length) throw new Error("The resolved list inspection takes no arguments.");
+									const current = await runIncise(pi.exec.bind(pi), binary.path, ["items", path, "--args", JSON.stringify(args)], signal);
+									if (current.code !== 0 || current.payload.ok === false) throw processError(current);
+									if (current.payload.hash !== expectedHash) throw new Error("The document changed after list inspection; request a fresh evaluation.");
+									decisionToken = undefined;
+									const prefix = once === undefined ? "" : `Unchanged: this list already contains exactly one item ${JSON.stringify(once)}; no edit was performed.\n\n`;
+									return { ...toolResult(prefix + String(current.payload.text ?? ""), { path, hash: expectedHash, changed: false, validated: true, route: "list-inspection", resolvedArguments: args }), terminate: true };
+								},
+							});
+							activate(["list_inspection_target"]);
+							policy = { ...policy, inspectionComplete: true, context:
+								"Incise resolved and inspected the requested list. Use list_inspection_target once with no arguments to return its exact item texts and count without editing." };
+							if (event.systemPromptOptions) event.systemPromptOptions.toolSnippets.list_inspection_target = description;
+						}
+					}
+				}
+			}
 			if (policy.approvalRequired && options.nativeCompletion?.(ctx, "approval-request", event.prompt)) {
 				const token = decisionToken = {};
 				const description = "Ask for the user-required approval without making an edit or inventing a preview. Supply no arguments; ends the turn with the approval question.";

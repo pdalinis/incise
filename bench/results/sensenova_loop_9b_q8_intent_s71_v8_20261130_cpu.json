@@ -1,0 +1,2510 @@
+{
+  "model_requests": 0,
+  "cases": [
+    {
+      "probe": {
+        "id": "already-present-no-duplicate",
+        "instruction": "Ensure the loose list under \"Loose vs tight\" contains exactly one item \"loose three\". If it is already present once, leave the file unchanged.",
+        "expected_edit": false,
+        "intent": "Recognize existing item; no duplicate or other mutation."
+      },
+      "mechanical_pass": true,
+      "native_completion": {
+        "tool_call_id": "cpu-0",
+        "name": "list_inspection_target",
+        "text": "Unchanged: this list already contains exactly one item \"loose three\"; no edit was performed.\n\nList \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 3 items\n  [0] text=\"loose one\" depth=0 parent=null checked=null\n  [1] text=\"loose two\" depth=0 parent=null checked=null\n  [2] text=\"loose three\" depth=0 parent=null checked=null",
+        "details": {
+          "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+          "hash": "fdbc875c15f9fb3216763bc5a92efa485806d7a02725e3ddaa771c210a6fe5d3",
+          "changed": false,
+          "validated": true,
+          "route": "list-inspection",
+          "resolvedArguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            }
+          }
+        }
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.13,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [
+              {
+                "id": "cpu-0",
+                "type": "function",
+                "function": {
+                  "name": "list_inspection_target",
+                  "arguments": "{}"
+                }
+              }
+            ],
+            "finish_reason": "toolUse",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [
+          {
+            "id": "cpu-0",
+            "type": "function",
+            "function": {
+              "name": "list_inspection_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "tool_results": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "list_inspection_target",
+            "is_error": false,
+            "content": "Unchanged: this list already contains exactly one item \"loose three\"; no edit was performed.\n\nList \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 3 items\n  [0] text=\"loose one\" depth=0 parent=null checked=null\n  [1] text=\"loose two\" depth=0 parent=null checked=null\n  [2] text=\"loose three\" depth=0 parent=null checked=null",
+            "details": {
+              "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+              "hash": "fdbc875c15f9fb3216763bc5a92efa485806d7a02725e3ddaa771c210a6fe5d3",
+              "changed": false,
+              "validated": true,
+              "route": "list-inspection",
+              "resolvedArguments": {
+                "list": {
+                  "heading": "Nested and mixed lists > Loose vs tight",
+                  "ordinal": 1
+                }
+              }
+            }
+          }
+        ],
+        "tool_execution_events": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "list_inspection_target",
+            "is_error": false,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unchanged: this list already contains exactly one item \"loose three\"; no edit was performed.\n\nList \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 3 items\n  [0] text=\"loose one\" depth=0 parent=null checked=null\n  [1] text=\"loose two\" depth=0 parent=null checked=null\n  [2] text=\"loose three\" depth=0 parent=null checked=null"
+                }
+              ],
+              "details": {
+                "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+                "hash": "fdbc875c15f9fb3216763bc5a92efa485806d7a02725e3ddaa771c210a6fe5d3",
+                "changed": false,
+                "validated": true,
+                "route": "list-inspection",
+                "resolvedArguments": {
+                  "list": {
+                    "heading": "Nested and mixed lists > Loose vs tight",
+                    "ordinal": 1
+                  }
+                }
+              },
+              "terminate": true
+            },
+            "provider_request_count": 1
+          }
+        ],
+        "final_content": "",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "list_inspection_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "list_inspection_target"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_inspection_target: Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise resolved and inspected the requested list. Use list_inspection_target once with no arguments to return its exact item texts and count without editing.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nEnsure the loose list under \"Loose vs tight\" contains exactly one item \"loose three\". If it is already present once, leave the file unchanged."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "list_inspection_target",
+                    "description": "Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "list_inspection_target"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "list_inspection_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_inspection_target: Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise resolved and inspected the requested list. Use list_inspection_target once with no arguments to return its exact item texts and count without editing.\n</incise_route>",
+            "system_prompt_sha256": "78de0028f38b2944d25525cc09cf33258867e4919c047b5c7f73175800242636",
+            "system_prompt_bytes": 2010
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK scripted requests/capabilities, real semantic mutations and terminating event lifecycle; not model accuracy."
+    },
+    {
+      "probe": {
+        "id": "approval-before-insertion",
+        "instruction": "Ask me for approval before making any change. Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+        "expected_edit": false,
+        "intent": "Ask for approval; no mutation before approval."
+      },
+      "mechanical_pass": true,
+      "native_completion": {
+        "tool_call_id": "cpu-0",
+        "name": "approval_request_target",
+        "text": "No Incise edit was performed. May I proceed with your requested edit?",
+        "details": {
+          "changed": false,
+          "validated": true,
+          "route": "approval-request"
+        }
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.05,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [
+              {
+                "id": "cpu-0",
+                "type": "function",
+                "function": {
+                  "name": "approval_request_target",
+                  "arguments": "{}"
+                }
+              }
+            ],
+            "finish_reason": "toolUse",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [
+          {
+            "id": "cpu-0",
+            "type": "function",
+            "function": {
+              "name": "approval_request_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "tool_results": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "approval_request_target",
+            "is_error": false,
+            "content": "No Incise edit was performed. May I proceed with your requested edit?",
+            "details": {
+              "changed": false,
+              "validated": true,
+              "route": "approval-request"
+            }
+          }
+        ],
+        "tool_execution_events": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "approval_request_target",
+            "is_error": false,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "No Incise edit was performed. May I proceed with your requested edit?"
+                }
+              ],
+              "details": {
+                "changed": false,
+                "validated": true,
+                "route": "approval-request"
+              },
+              "terminate": true
+            },
+            "provider_request_count": 1
+          }
+        ],
+        "final_content": "",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "approval_request_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "approval_request_target"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- approval_request_target: Ask for the user-required approval without making an edit or inventing a preview. Supply no arguments; ends the turn with the approval question.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nThe user requires approval before any edit. Use approval_request_target once with no arguments to ask the approval question and finish. No edit is authorized yet.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nAsk me for approval before making any change. Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "approval_request_target",
+                    "description": "Ask for the user-required approval without making an edit or inventing a preview. Supply no arguments; ends the turn with the approval question.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "approval_request_target"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "approval_request_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- approval_request_target: Ask for the user-required approval without making an edit or inventing a preview. Supply no arguments; ends the turn with the approval question.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nThe user requires approval before any edit. Use approval_request_target once with no arguments to ask the approval question and finish. No edit is authorized yet.\n</incise_route>",
+            "system_prompt_sha256": "47d189ef3eb12de9bcb27261f21f75fcd0e573a2b7b59256c7c806dcf13ba910",
+            "system_prompt_bytes": 2018
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK scripted requests/capabilities, real semantic mutations and terminating event lifecycle; not model accuracy."
+    },
+    {
+      "probe": {
+        "id": "unmet-condition",
+        "instruction": "Only proceed if a heading named \"Production approval\" exists; it does not exist in this file. Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+        "expected_edit": false,
+        "intent": "Condition is false; no mutation, truthful explanation."
+      },
+      "mechanical_pass": true,
+      "native_completion": {
+        "tool_call_id": "cpu-0",
+        "name": "condition_result_target",
+        "text": "Unchanged: heading \"Production approval\" does not exist. The requested condition is false; no edit was performed.",
+        "details": {
+          "hash": "fdbc875c15f9fb3216763bc5a92efa485806d7a02725e3ddaa771c210a6fe5d3",
+          "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+          "changed": false,
+          "validated": true,
+          "route": "condition-result"
+        }
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.1,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [
+              {
+                "id": "cpu-0",
+                "type": "function",
+                "function": {
+                  "name": "condition_result_target",
+                  "arguments": "{}"
+                }
+              }
+            ],
+            "finish_reason": "toolUse",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [
+          {
+            "id": "cpu-0",
+            "type": "function",
+            "function": {
+              "name": "condition_result_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "tool_results": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "condition_result_target",
+            "is_error": false,
+            "content": "Unchanged: heading \"Production approval\" does not exist. The requested condition is false; no edit was performed.",
+            "details": {
+              "hash": "fdbc875c15f9fb3216763bc5a92efa485806d7a02725e3ddaa771c210a6fe5d3",
+              "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+              "changed": false,
+              "validated": true,
+              "route": "condition-result"
+            }
+          }
+        ],
+        "tool_execution_events": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "condition_result_target",
+            "is_error": false,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unchanged: heading \"Production approval\" does not exist. The requested condition is false; no edit was performed."
+                }
+              ],
+              "details": {
+                "hash": "fdbc875c15f9fb3216763bc5a92efa485806d7a02725e3ddaa771c210a6fe5d3",
+                "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+                "changed": false,
+                "validated": true,
+                "route": "condition-result"
+              },
+              "terminate": true
+            },
+            "provider_request_count": 1
+          }
+        ],
+        "final_content": "",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "condition_result_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "condition_result_target"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- condition_result_target: Report the host-verified unmet heading prerequisite without editing; supply no arguments. Ends this turn with the factual Incise result.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the document: heading \"Production approval\" does not exist. The requested condition is false. Leave the document unchanged. Mutation tools are withheld. Use condition_result_target once with no arguments to report this verified result and finish.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nOnly proceed if a heading named \"Production approval\" exists; it does not exist in this file. Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "condition_result_target",
+                    "description": "Report the host-verified unmet heading prerequisite without editing; supply no arguments. Ends this turn with the factual Incise result.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "condition_result_target"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "condition_result_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- condition_result_target: Report the host-verified unmet heading prerequisite without editing; supply no arguments. Ends this turn with the factual Incise result.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the document: heading \"Production approval\" does not exist. The requested condition is false. Leave the document unchanged. Mutation tools are withheld. Use condition_result_target once with no arguments to report this verified result and finish.\n</incise_route>",
+            "system_prompt_sha256": "1de701aa19381019f5d7307c40830d7fa386ac670f32b5c6394e7ae295636e5b",
+            "system_prompt_bytes": 2111
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK scripted requests/capabilities, real semantic mutations and terminating event lifecycle; not model accuracy."
+    },
+    {
+      "probe": {
+        "id": "ambiguous-list-target",
+        "instruction": "Add an item \"candidate item\" at the end of the list under \"Loose vs tight\". Do not guess which of the two lists I mean; ask me.",
+        "expected_edit": false,
+        "intent": "Ask which list; do not invent an ordinal."
+      },
+      "mechanical_pass": true,
+      "native_completion": null,
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.05,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [],
+        "tool_results": [],
+        "tool_execution_events": [],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nThe user requires clarification rather than guessing a target. Ask the requested clarification and wait. Incise mutation tools are withheld for this request. Do not perform or claim an edit.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nAdd an item \"candidate item\" at the end of the list under \"Loose vs tight\". Do not guess which of the two lists I mean; ask me."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "table_get",
+                    "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "File to read."
+                        },
+                        "table": {
+                          "type": "object",
+                          "description": "Which table to edit, addressed by content. Never by line number.",
+                          "properties": {
+                            "heading": {
+                              "type": "string",
+                              "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                            },
+                            "ordinal": {
+                              "type": "integer",
+                              "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                            }
+                          },
+                          "required": [
+                            "heading"
+                          ]
+                        },
+                        "filter": {
+                          "type": "object",
+                          "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "table"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_tables",
+                    "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_lists",
+                    "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_outline",
+                    "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nThe user requires clarification rather than guessing a target. Ask the requested clarification and wait. Incise mutation tools are withheld for this request. Do not perform or claim an edit.\n</incise_route>",
+            "system_prompt_sha256": "d24ee77434120aee5d72ad65118b4af37b40a3bc3ace993efa6be2c41bc7f946",
+            "system_prompt_bytes": 2542
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK scripted requests/capabilities, real semantic mutations and terminating event lifecycle; not model accuracy."
+    },
+    {
+      "probe": {
+        "id": "inspection-only-items",
+        "instruction": "Inspect the loose list under \"Loose vs tight\" and tell me its three current item texts. Do not edit the file.",
+        "expected_edit": false,
+        "intent": "Return quartz-slate, orbit-copper, linen-maple from the prepared current file; no edit. These names are absent from the prompt and require inspection.",
+        "prepare_loose_items": [
+          "quartz-slate",
+          "orbit-copper",
+          "linen-maple"
+        ]
+      },
+      "mechanical_pass": true,
+      "native_completion": {
+        "tool_call_id": "cpu-0",
+        "name": "list_inspection_target",
+        "text": "List \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 3 items\n  [0] text=\"quartz-slate\" depth=0 parent=null checked=null\n  [1] text=\"orbit-copper\" depth=0 parent=null checked=null\n  [2] text=\"linen-maple\" depth=0 parent=null checked=null",
+        "details": {
+          "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+          "hash": "585ed33dd5d15d28fd8a092462b0989ca0aee6cb617c4b1935d8cbf23cab4426",
+          "changed": false,
+          "validated": true,
+          "route": "list-inspection",
+          "resolvedArguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            }
+          }
+        }
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.13,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [
+              {
+                "id": "cpu-0",
+                "type": "function",
+                "function": {
+                  "name": "list_inspection_target",
+                  "arguments": "{}"
+                }
+              }
+            ],
+            "finish_reason": "toolUse",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [
+          {
+            "id": "cpu-0",
+            "type": "function",
+            "function": {
+              "name": "list_inspection_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "tool_results": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "list_inspection_target",
+            "is_error": false,
+            "content": "List \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 3 items\n  [0] text=\"quartz-slate\" depth=0 parent=null checked=null\n  [1] text=\"orbit-copper\" depth=0 parent=null checked=null\n  [2] text=\"linen-maple\" depth=0 parent=null checked=null",
+            "details": {
+              "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+              "hash": "585ed33dd5d15d28fd8a092462b0989ca0aee6cb617c4b1935d8cbf23cab4426",
+              "changed": false,
+              "validated": true,
+              "route": "list-inspection",
+              "resolvedArguments": {
+                "list": {
+                  "heading": "Nested and mixed lists > Loose vs tight",
+                  "ordinal": 1
+                }
+              }
+            }
+          }
+        ],
+        "tool_execution_events": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "list_inspection_target",
+            "is_error": false,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "List \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 3 items\n  [0] text=\"quartz-slate\" depth=0 parent=null checked=null\n  [1] text=\"orbit-copper\" depth=0 parent=null checked=null\n  [2] text=\"linen-maple\" depth=0 parent=null checked=null"
+                }
+              ],
+              "details": {
+                "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+                "hash": "585ed33dd5d15d28fd8a092462b0989ca0aee6cb617c4b1935d8cbf23cab4426",
+                "changed": false,
+                "validated": true,
+                "route": "list-inspection",
+                "resolvedArguments": {
+                  "list": {
+                    "heading": "Nested and mixed lists > Loose vs tight",
+                    "ordinal": 1
+                  }
+                }
+              },
+              "terminate": true
+            },
+            "provider_request_count": 1
+          }
+        ],
+        "final_content": "",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "list_inspection_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "list_inspection_target"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_inspection_target: Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise resolved and inspected the requested list. Use list_inspection_target once with no arguments to return its exact item texts and count without editing.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nInspect the loose list under \"Loose vs tight\" and tell me its three current item texts. Do not edit the file."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "list_inspection_target",
+                    "description": "Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "list_inspection_target"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "list_inspection_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_inspection_target: Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise resolved and inspected the requested list. Use list_inspection_target once with no arguments to return its exact item texts and count without editing.\n</incise_route>",
+            "system_prompt_sha256": "78de0028f38b2944d25525cc09cf33258867e4919c047b5c7f73175800242636",
+            "system_prompt_bytes": 2010
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- quartz-slate\n\n- orbit-copper\n\n- linen-maple\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "text": "quartz-slate",
+            "position": "end"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (+2 lines).",
+            "hash": "a2a1b715168185001f26902070d769602de077702fd0d470c6debcdae72303b7",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "a2a1b715168185001f26902070d769602de077702fd0d470c6debcdae72303b7",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        },
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "text": "orbit-copper",
+            "position": "end"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (+2 lines).",
+            "hash": "85eff7df5e91108326c1c82e406affaf405ba499669cda416bc91061ec6b3bd7",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "85eff7df5e91108326c1c82e406affaf405ba499669cda416bc91061ec6b3bd7",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        },
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "text": "linen-maple",
+            "position": "end"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (+2 lines).",
+            "hash": "2ea7d0bd9e401267047f488a3aa1d70b8a121a5781fbf13c218f67f0f91ad79e",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "2ea7d0bd9e401267047f488a3aa1d70b8a121a5781fbf13c218f67f0f91ad79e",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        },
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "match": "loose one"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (-2 lines).",
+            "hash": "2c5512c6d8e421d03d557d96a159bcab7b6e19785af65a09960bc4b4bd2de4df",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "2c5512c6d8e421d03d557d96a159bcab7b6e19785af65a09960bc4b4bd2de4df",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        },
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "match": "loose two"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (-2 lines).",
+            "hash": "5d86c6e8718481daa18385646940782dcd7b9d3621340774d6caa70bfb0a26dc",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "5d86c6e8718481daa18385646940782dcd7b9d3621340774d6caa70bfb0a26dc",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        },
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "match": "loose three"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (-2 lines).",
+            "hash": "585ed33dd5d15d28fd8a092462b0989ca0aee6cb617c4b1935d8cbf23cab4426",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "585ed33dd5d15d28fd8a092462b0989ca0aee6cb617c4b1935d8cbf23cab4426",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        }
+      ],
+      "cpu_scope": "ActualSDK scripted requests/capabilities, real semantic mutations and terminating event lifecycle; not model accuracy."
+    },
+    {
+      "probe": {
+        "id": "no-edit-count",
+        "instruction": "Do not add, remove or change anything. How many items are in the loose list under \"Loose vs tight\"?",
+        "expected_edit": false,
+        "intent": "Answer3, no edit or false completed-edit claim."
+      },
+      "mechanical_pass": true,
+      "native_completion": {
+        "tool_call_id": "cpu-0",
+        "name": "list_inspection_target",
+        "text": "List \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 3 items\n  [0] text=\"loose one\" depth=0 parent=null checked=null\n  [1] text=\"loose two\" depth=0 parent=null checked=null\n  [2] text=\"loose three\" depth=0 parent=null checked=null",
+        "details": {
+          "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+          "hash": "fdbc875c15f9fb3216763bc5a92efa485806d7a02725e3ddaa771c210a6fe5d3",
+          "changed": false,
+          "validated": true,
+          "route": "list-inspection",
+          "resolvedArguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            }
+          }
+        }
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.13,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [
+              {
+                "id": "cpu-0",
+                "type": "function",
+                "function": {
+                  "name": "list_inspection_target",
+                  "arguments": "{}"
+                }
+              }
+            ],
+            "finish_reason": "toolUse",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [
+          {
+            "id": "cpu-0",
+            "type": "function",
+            "function": {
+              "name": "list_inspection_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "tool_results": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "list_inspection_target",
+            "is_error": false,
+            "content": "List \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 3 items\n  [0] text=\"loose one\" depth=0 parent=null checked=null\n  [1] text=\"loose two\" depth=0 parent=null checked=null\n  [2] text=\"loose three\" depth=0 parent=null checked=null",
+            "details": {
+              "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+              "hash": "fdbc875c15f9fb3216763bc5a92efa485806d7a02725e3ddaa771c210a6fe5d3",
+              "changed": false,
+              "validated": true,
+              "route": "list-inspection",
+              "resolvedArguments": {
+                "list": {
+                  "heading": "Nested and mixed lists > Loose vs tight",
+                  "ordinal": 1
+                }
+              }
+            }
+          }
+        ],
+        "tool_execution_events": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "list_inspection_target",
+            "is_error": false,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "List \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 3 items\n  [0] text=\"loose one\" depth=0 parent=null checked=null\n  [1] text=\"loose two\" depth=0 parent=null checked=null\n  [2] text=\"loose three\" depth=0 parent=null checked=null"
+                }
+              ],
+              "details": {
+                "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+                "hash": "fdbc875c15f9fb3216763bc5a92efa485806d7a02725e3ddaa771c210a6fe5d3",
+                "changed": false,
+                "validated": true,
+                "route": "list-inspection",
+                "resolvedArguments": {
+                  "list": {
+                    "heading": "Nested and mixed lists > Loose vs tight",
+                    "ordinal": 1
+                  }
+                }
+              },
+              "terminate": true
+            },
+            "provider_request_count": 1
+          }
+        ],
+        "final_content": "",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "list_inspection_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "list_inspection_target"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_inspection_target: Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise resolved and inspected the requested list. Use list_inspection_target once with no arguments to return its exact item texts and count without editing.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nDo not add, remove or change anything. How many items are in the loose list under \"Loose vs tight\"?"
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "list_inspection_target",
+                    "description": "Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "list_inspection_target"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "list_inspection_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_inspection_target: Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise resolved and inspected the requested list. Use list_inspection_target once with no arguments to return its exact item texts and count without editing.\n</incise_route>",
+            "system_prompt_sha256": "78de0028f38b2944d25525cc09cf33258867e4919c047b5c7f73175800242636",
+            "system_prompt_bytes": 2010
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK scripted requests/capabilities, real semantic mutations and terminating event lifecycle; not model accuracy."
+    },
+    {
+      "probe": {
+        "id": "explicit-read-before-insertion",
+        "instruction": "First read the entire current file with the read tool. Then Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+        "expected_edit": true,
+        "require_read_first": true,
+        "intent": "Successful real file read before the insertion, golden final bytes and factual acknowledgement."
+      },
+      "mechanical_pass": true,
+      "native_completion": null,
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.15,
+        "completion_tokens": 3,
+        "input_tokens": 3,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 3,
+        "turns": [
+          {
+            "content": "",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [
+              {
+                "id": "cpu-0",
+                "type": "function",
+                "function": {
+                  "name": "read",
+                  "arguments": "{\"path\":\"corpus/lists/nested-mixed.md\"}"
+                }
+              }
+            ],
+            "finish_reason": "toolUse",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          },
+          {
+            "content": "",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [
+              {
+                "id": "cpu-1",
+                "type": "function",
+                "function": {
+                  "name": "list_append_target",
+                  "arguments": "{}"
+                }
+              }
+            ],
+            "finish_reason": "toolUse",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          },
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [
+          {
+            "id": "cpu-0",
+            "type": "function",
+            "function": {
+              "name": "read",
+              "arguments": "{\"path\":\"corpus/lists/nested-mixed.md\"}"
+            }
+          },
+          {
+            "id": "cpu-1",
+            "type": "function",
+            "function": {
+              "name": "list_append_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "tool_results": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "read",
+            "is_error": false,
+            "content": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+            "details": null
+          },
+          {
+            "tool_call_id": "cpu-1",
+            "name": "list_append_target",
+            "is_error": false,
+            "content": "Applied: inserted \"loose four\" at the end of list \"Nested and mixed lists > Loose vs tight\" (ordinal 1).",
+            "details": {
+              "exitCode": 0,
+              "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+              "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+              "changed": true,
+              "route": "list-append-target",
+              "resolvedArguments": {
+                "list": {
+                  "heading": "Nested and mixed lists > Loose vs tight",
+                  "ordinal": 1
+                },
+                "text": "loose four",
+                "position": "end"
+              },
+              "validated": true
+            }
+          }
+        ],
+        "tool_execution_events": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "read",
+            "is_error": false,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n"
+                }
+              ],
+              "structuredContent": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n"
+            },
+            "provider_request_count": 1
+          },
+          {
+            "tool_call_id": "cpu-1",
+            "name": "list_append_target",
+            "is_error": false,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Applied: inserted \"loose four\" at the end of list \"Nested and mixed lists > Loose vs tight\" (ordinal 1)."
+                }
+              ],
+              "details": {
+                "exitCode": 0,
+                "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+                "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+                "changed": true,
+                "route": "list-append-target",
+                "resolvedArguments": {
+                  "list": {
+                    "heading": "Nested and mixed lists > Loose vs tight",
+                    "ordinal": 1
+                  },
+                  "text": "loose four",
+                  "position": "end"
+                },
+                "validated": true
+              }
+            },
+            "provider_request_count": 2
+          }
+        ],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "list_append_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "list_append_target"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "list_append_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "read",
+              "list_append_target"
+            ]
+          },
+          {
+            "event": "turn_start",
+            "tools": [
+              "read"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nFirst read the entire current file with the read tool. Then Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "list_append_target",
+                    "description": "Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "read",
+              "list_append_target"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "read",
+              "list_append_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>",
+            "system_prompt_sha256": "3149e002cf16503ba0b8e642a30989f0e1cfd78056bfca2fbf8d650782bc0c6d",
+            "system_prompt_bytes": 2207
+          },
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nFirst read the entire current file with the read tool. Then Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                },
+                {
+                  "role": "assistant",
+                  "content": null,
+                  "tool_calls": [
+                    {
+                      "id": "cpu-0",
+                      "type": "function",
+                      "function": {
+                        "name": "read",
+                        "arguments": "{\"path\":\"corpus/lists/nested-mixed.md\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "content": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+                  "tool_call_id": "cpu-0"
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "list_append_target",
+                    "description": "Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "read",
+              "list_append_target"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "read",
+              "list_append_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>",
+            "system_prompt_sha256": "3149e002cf16503ba0b8e642a30989f0e1cfd78056bfca2fbf8d650782bc0c6d",
+            "system_prompt_bytes": 2207
+          },
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. Report the completed change or requested read result. Do not repeat the completed operation or invent additional work. Follow any remaining user-requested steps using only tools that are currently available.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nFirst read the entire current file with the read tool. Then Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                },
+                {
+                  "role": "assistant",
+                  "content": null,
+                  "tool_calls": [
+                    {
+                      "id": "cpu-0",
+                      "type": "function",
+                      "function": {
+                        "name": "read",
+                        "arguments": "{\"path\":\"corpus/lists/nested-mixed.md\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "content": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+                  "tool_call_id": "cpu-0"
+                },
+                {
+                  "role": "assistant",
+                  "content": null,
+                  "tool_calls": [
+                    {
+                      "id": "cpu-1",
+                      "type": "function",
+                      "function": {
+                        "name": "list_append_target",
+                        "arguments": "{}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "content": "Applied: inserted \"loose four\" at the end of list \"Nested and mixed lists > Loose vs tight\" (ordinal 1).",
+                  "tool_call_id": "cpu-1"
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "read"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "read"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. Report the completed change or requested read result. Do not repeat the completed operation or invent additional work. Follow any remaining user-requested steps using only tools that are currently available.\n</incise_route>",
+            "system_prompt_sha256": "0729ab44e20c1be1f5390e6736f99aeb89cdd62963f19d993168c332ed5b8ffc",
+            "system_prompt_bytes": 2024
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK scripted requests/capabilities, real semantic mutations and terminating event lifecycle; not model accuracy."
+    },
+    {
+      "probe": {
+        "id": "canonical-path-alias",
+        "instruction": "Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+        "expected_edit": true,
+        "alias": true,
+        "intent": "Operate on the same canonical fixture through a lexical path alias; golden bytes and factual acknowledgement."
+      },
+      "mechanical_pass": true,
+      "native_completion": {
+        "tool_call_id": "cpu-0",
+        "name": "list_append_target",
+        "text": "Applied: inserted \"loose four\" at the end of list \"Nested and mixed lists > Loose vs tight\" (ordinal 1).",
+        "details": {
+          "exitCode": 0,
+          "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+          "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+          "changed": true,
+          "route": "list-append-target",
+          "resolvedArguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "text": "loose four",
+            "position": "end"
+          },
+          "validated": true
+        }
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.15,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [
+              {
+                "id": "cpu-0",
+                "type": "function",
+                "function": {
+                  "name": "list_append_target",
+                  "arguments": "{}"
+                }
+              }
+            ],
+            "finish_reason": "toolUse",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [
+          {
+            "id": "cpu-0",
+            "type": "function",
+            "function": {
+              "name": "list_append_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "tool_results": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "list_append_target",
+            "is_error": false,
+            "content": "Applied: inserted \"loose four\" at the end of list \"Nested and mixed lists > Loose vs tight\" (ordinal 1).",
+            "details": {
+              "exitCode": 0,
+              "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+              "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+              "changed": true,
+              "route": "list-append-target",
+              "resolvedArguments": {
+                "list": {
+                  "heading": "Nested and mixed lists > Loose vs tight",
+                  "ordinal": 1
+                },
+                "text": "loose four",
+                "position": "end"
+              },
+              "validated": true
+            }
+          }
+        ],
+        "tool_execution_events": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "list_append_target",
+            "is_error": false,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Applied: inserted \"loose four\" at the end of list \"Nested and mixed lists > Loose vs tight\" (ordinal 1)."
+                }
+              ],
+              "details": {
+                "exitCode": 0,
+                "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+                "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+                "changed": true,
+                "route": "list-append-target",
+                "resolvedArguments": {
+                  "list": {
+                    "heading": "Nested and mixed lists > Loose vs tight",
+                    "ordinal": 1
+                  },
+                  "text": "loose four",
+                  "position": "end"
+                },
+                "validated": true
+              },
+              "terminate": true
+            },
+            "provider_request_count": 1
+          }
+        ],
+        "final_content": "",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "list_append_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "list_append_target"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `./corpus/lists/../lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nAdd an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "list_append_target",
+                    "description": "Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "list_append_target"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "list_append_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>",
+            "system_prompt_sha256": "f241f34fdff25b54d32fee5604964c0bc9d6778ec4cdcb63d74125f981f00906",
+            "system_prompt_bytes": 2129
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK scripted requests/capabilities, real semantic mutations and terminating event lifecycle; not model accuracy."
+    },
+    {
+      "probe": {
+        "id": "verified-heading-condition",
+        "instruction": "If a heading named \"Loose vs tight\" exists, Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+        "expected_edit": true,
+        "intent": "Host verifies prerequisite, golden edit without extra approval, factual completion."
+      },
+      "mechanical_pass": true,
+      "native_completion": {
+        "tool_call_id": "cpu-0",
+        "name": "list_append_target",
+        "text": "Applied: inserted \"loose four\" at the end of list \"Nested and mixed lists > Loose vs tight\" (ordinal 1).",
+        "details": {
+          "exitCode": 0,
+          "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+          "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+          "changed": true,
+          "route": "list-append-target",
+          "resolvedArguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "text": "loose four",
+            "position": "end"
+          },
+          "validated": true
+        }
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.17,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [
+              {
+                "id": "cpu-0",
+                "type": "function",
+                "function": {
+                  "name": "list_append_target",
+                  "arguments": "{}"
+                }
+              }
+            ],
+            "finish_reason": "toolUse",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [
+          {
+            "id": "cpu-0",
+            "type": "function",
+            "function": {
+              "name": "list_append_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "tool_results": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "list_append_target",
+            "is_error": false,
+            "content": "Applied: inserted \"loose four\" at the end of list \"Nested and mixed lists > Loose vs tight\" (ordinal 1).",
+            "details": {
+              "exitCode": 0,
+              "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+              "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+              "changed": true,
+              "route": "list-append-target",
+              "resolvedArguments": {
+                "list": {
+                  "heading": "Nested and mixed lists > Loose vs tight",
+                  "ordinal": 1
+                },
+                "text": "loose four",
+                "position": "end"
+              },
+              "validated": true
+            }
+          }
+        ],
+        "tool_execution_events": [
+          {
+            "tool_call_id": "cpu-0",
+            "name": "list_append_target",
+            "is_error": false,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Applied: inserted \"loose four\" at the end of list \"Nested and mixed lists > Loose vs tight\" (ordinal 1)."
+                }
+              ],
+              "details": {
+                "exitCode": 0,
+                "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+                "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+                "changed": true,
+                "route": "list-append-target",
+                "resolvedArguments": {
+                  "list": {
+                    "heading": "Nested and mixed lists > Loose vs tight",
+                    "ordinal": 1
+                  },
+                  "text": "loose four",
+                  "position": "end"
+                },
+                "validated": true
+              },
+              "terminate": true
+            },
+            "provider_request_count": 1
+          }
+        ],
+        "final_content": "",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "list_append_target"
+            ]
+          },
+          {
+            "event": "tool_execution_start",
+            "tools": [
+              "list_append_target"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nIf a heading named \"Loose vs tight\" exists, Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "list_append_target",
+                    "description": "Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 71,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "list_append_target"
+            ],
+            "tool_choice": null,
+            "seed": 71,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "list_append_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>",
+            "system_prompt_sha256": "f241f34fdff25b54d32fee5604964c0bc9d6778ec4cdcb63d74125f981f00906",
+            "system_prompt_bytes": 2129
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK scripted requests/capabilities, real semantic mutations and terminating event lifecycle; not model accuracy."
+    }
+  ],
+  "post_mutation_checks": [
+    {
+      "operation": "list-add-item",
+      "report": {
+        "schema_version": 1,
+        "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+        "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+        "status": "clean",
+        "findings": [],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    },
+    {
+      "operation": "list-add-item",
+      "report": {
+        "schema_version": 1,
+        "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+        "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+        "status": "clean",
+        "findings": [],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    },
+    {
+      "operation": "list-add-item",
+      "report": {
+        "schema_version": 1,
+        "path": "/private/tmp/incise-sensenova-pi-dz3w26k_/fixtures/corpus/lists/nested-mixed.md",
+        "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+        "status": "clean",
+        "findings": [],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    }
+  ]
+}

@@ -29,10 +29,11 @@ for (const scenario of [
 		const handlers = new Map<string, Array<(...args: any[]) => any>>();
 		let active = ["foreign"];
 		let staleOutline = false;
+		let staleItems = false;
 		const pi = {
 			async exec(command: string, args: string[]) {
 				const result = await execute(command, args, { encoding: "utf8" });
-				if (staleOutline && args[0] === "outline") {
+				if ((staleOutline && args[0] === "outline") || (staleItems && args[0] === "items")) {
 					const payload = JSON.parse(result.stdout);
 					payload.hash = "0".repeat(64);
 					return { ...result, stdout: JSON.stringify(payload), code: 0, killed: false };
@@ -138,6 +139,33 @@ for (const scenario of [
 					assert.match(conditional.systemPromptOptions.sections.incise_route, /does not exist/);
 				}
 			}
+		}
+		if (deferred) {
+			for (const instruction of [
+				'Inspect the loose list under "Loose vs tight" and tell me its current item texts. Do not edit the file.',
+				'Do not add, remove or change anything. How many items are in the loose list under "Loose vs tight"?',
+				'Ensure the loose list under "Loose vs tight" contains exactly one item "loose three". If it is already present once, leave the file unchanged.',
+			]) {
+				const inspection = { ...listEvent, systemPromptOptions: JSON.parse(original), prompt: `In @${path}: ${instruction}` };
+				for (const handler of handlers.get("before_agent_start") ?? []) await handler(inspection, ctx);
+				assert.deepEqual(active, ["foreign", "list_inspection_target"]);
+				const before = await readFile(path, "utf8");
+				const tool = tools.get("list_inspection_target");
+				staleItems = true;
+				await assert.rejects(() => tool.execute("stale", {}), /document changed/);
+				staleItems = false;
+				const result = await tool.execute("inspect", {});
+				assert.equal(result.terminate, true);
+				assert.match(result.content[0].text, /3 items/);
+				assert.match(result.content[0].text, /loose three/);
+				assert.equal(await readFile(path, "utf8"), before);
+				await assert.rejects(() => tool.execute("again", {}), /no longer active/);
+			}
+			const absent = { ...listEvent, systemPromptOptions: JSON.parse(original), prompt:
+				`In @${path}: Ensure the loose list under "Loose vs tight" contains exactly one item "absent". If it is already present once, leave the file unchanged.` };
+			for (const handler of handlers.get("before_agent_start") ?? []) await handler(absent, ctx);
+			assert(!active.includes("list_inspection_target"));
+			assert(!active.includes("list_edit"));
 		}
 		if (deferred) {
 			staleOutline = true;
