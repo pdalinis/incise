@@ -116,7 +116,7 @@ def classify(prompt: str) -> Optional[RequestPolicy]:
     conditions = list(re.finditer(r"\b(?:if|unless|until|provided|only\s+when)\b", instructions, re.I))
     if conditions:
         predicate = None
-        pattern = r'\b(?:only\s+proceed\s+)?if\s+(?:a|the)\s+heading\s+(?:named\s+)?["“]([^"”\n]+)["”]\s+exists\s*([,;.])'
+        pattern = r'\b(?:only\s+proceed\s+)?if\s+(?:a|the)\s+heading\s+(?:named\s+)?["“]([^"”\n]+)["”]\s+exists(?:\s+in\s+(?:`[^`\n]+\.md`|[^\s,;`"\x27<>]+\.md))?\s*([,;.])'
         for match in re.finditer(pattern, prompt, re.I):
             if len(conditions) == 1 and conditions[0].start() == match.start() + match[0].lower().index("if"):
                 predicate = (match[1], match[2] == ",")

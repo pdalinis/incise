@@ -61,7 +61,7 @@ export function senseNovaRequestPolicy(prompt: string): PreparedRequestPolicy | 
 	const conditions = [...instructions.matchAll(/\b(?:if|unless|until|provided|only\s+when)\b/gi)];
 	if (conditions.length) {
 		// Recognize only one positive structural predicate outside quoted/code data.
-		const predicate = /\b(?:only\s+proceed\s+)?if\s+(?:a|the)\s+heading\s+(?:named\s+)?["“]([^"”\n]+)["”]\s+exists\s*([,;.])/gi;
+		const predicate = /\b(?:only\s+proceed\s+)?if\s+(?:a|the)\s+heading\s+(?:named\s+)?["“]([^"”\n]+)["”]\s+exists(?:\s+in\s+(?:`[^`\n]+\.md`|[^\s,;`"'<>]+\.md))?\s*([,;.])/gi;
 		const match = [...prompt.matchAll(predicate)].find((item) =>
 			conditions.length === 1 && conditions[0].index === item.index + item[0].toLowerCase().indexOf("if"));
 		const once = /\bcontains\s+exactly\s+one\s+item\s+["“]([^"”\n]+)["”]/i.exec(prompt);

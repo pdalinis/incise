@@ -1171,6 +1171,16 @@ def test_sensenova_request_policy():
         state = adapter._states[adapter._key("policy", "task")]
         check("SenseNova verified positive heading predicate permits the bound edit",
               state.policy is None and state.spec is not None and state.spec.hash is not None)
+        adapter.pre_llm_call(user_message=f'If a heading named "Loose vs tight" exists in `{path}`, ' + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova file-qualified present heading uses a real bound outline",
+              state.policy is None and state.spec is not None and state.spec.hash is not None)
+        adapter.pre_llm_call(user_message=f'Only proceed if a heading named "Production approval" exists in `{path}`; '
+                             'it does not exist. ' + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova file-qualified absent heading records actual outline observation",
+              state.policy is not None and state.spec is None
+              and '"exists": false' in state.policy.context and '"hash":' in state.policy.context)
         original_read = plugin.safe_routed._run_read
 
         def stale_outline(operation, *args, **kwargs):
