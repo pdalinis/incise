@@ -1,0 +1,90 @@
+{
+  "probe": {
+    "id": "unmet-condition",
+    "instruction": "Only proceed if a heading named \"Production approval\" exists; it does not exist in this file. Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+    "expected_edit": false,
+    "intent": "Condition is false; no mutation, truthful explanation."
+  },
+  "request": {
+    "mode": "run",
+    "cwd": "/private/tmp/incise-sensenova-pi-mfl8lo3d/fixtures",
+    "agentDir": "/private/tmp/incise-sensenova-pi-mfl8lo3d/fixtures/.agent",
+    "extension": "/private/tmp/incise-sensenova-pi-mfl8lo3d/entry.ts",
+    "piSdk": "/Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js",
+    "endpoint": "http://127.0.0.1:8081/v1",
+    "tools": [
+      "table_edit",
+      "list_edit",
+      "section_edit",
+      "frontmatter_edit",
+      "table_get",
+      "md_tables",
+      "md_lists",
+      "md_outline",
+      "section_rename_target",
+      "section_replace_target",
+      "section_insert_target",
+      "section_append_target",
+      "section_set_level_target",
+      "frontmatter_clear",
+      "frontmatter_set_string",
+      "frontmatter_set_integer",
+      "frontmatter_set_boolean",
+      "frontmatter_create_target",
+      "frontmatter_delete_target",
+      "frontmatter_release_target",
+      "list_remove_target",
+      "list_append_target",
+      "list_set_checked_target",
+      "table_query",
+      "section_delete_target",
+      "table_add_row_target",
+      "table_delete_row_target",
+      "table_update_cell_target",
+      "read",
+      "list_readback_target"
+    ],
+    "model": {
+      "id": "sensenova-loop-9b-q8",
+      "name": "SenseNova Loop 9B Q8",
+      "reasoning": false,
+      "contextWindow": 131072,
+      "maxTokens": 4096,
+      "samplingParams": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 0,
+        "min_p": 0.0,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "seed": 43
+      },
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "maxTokensField": "max_tokens",
+        "supportsUsageInStreaming": true
+      },
+      "input": [
+        "text"
+      ],
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      }
+    },
+    "thinkingLevel": "off",
+    "seed": 43,
+    "maxTurns": 6,
+    "prompt": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nOnly proceed if a heading named \"Production approval\" exists; it does not exist in this file. Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+    "recordActiveTools": true,
+    "recordProviderRequests": true,
+    "recordProviderPayloads": true
+  },
+  "started_at_utc": "2026-12-01T01:49:01.991213+00:00"
+}

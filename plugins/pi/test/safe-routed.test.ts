@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+	wholeTableReadIntent,
 	filterColumns,
 	frontmatterCreateIntent,
 	frontmatterDeleteIntent,
@@ -593,3 +594,15 @@ test("table predicates exclude projected columns and retain exact requested valu
 		{ Priority: "high" },
 	);
 });
+
+ test("whole-table preparation accepts a complete positive read and rejects extra predicates or steps", () => {
+	const table = { heading: "Ragged table > Components", ordinal: 0, columns: ["Component", "Status", "Owner"] };
+	assert(wholeTableReadIntent(table, "List every component in the Components table with its status and owner."));
+	assert(wholeTableReadIntent(table, "Show all rows from the Components table."));
+	for (const prompt of [
+		"List every component in the Components table with its status and owner. Then delete a row.",
+		"List every component in the Components table that is active.",
+		"List every component in the Components table with its unknown field.",
+		"List every component in the Other table with its status and owner.",
+	]) assert(!wholeTableReadIntent(table, prompt), prompt);
+ });

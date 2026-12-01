@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Incise Setup — Local Models, Pi, Hermes and CLI</title>
-  <meta name="description" content="Install Incise 0.7 for Pi, Hermes or the CLI. Configure experimental SenseNova Loop 9B in Pi or choose a qualified automatic model profile.">
+  <meta name="description" content="Install Incise 0.8 for Pi, Hermes or the CLI. Configure measured SenseNova Loop 9B support in Pi or choose a qualified automatic profile.">
   <link rel="canonical" href="https://pdalinis.github.io/incise/docs/"><link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png"><link rel="stylesheet" href="/incise/assets/styles.css">
-  <meta property="og:type" content="website"><meta property="og:title" content="Set up Incise — Pi, Hermes and local models"><meta property="og:description" content="Install qualified model profiles or try the experimental SenseNova Pi integration, with recorded settings and evidence."><meta property="og:url" content="https://pdalinis.github.io/incise/docs/">
+  <meta property="og:type" content="website"><meta property="og:title" content="Set up Incise — Pi, Hermes and local models"><meta property="og:description" content="Install qualified model profiles or use the measured SenseNova Pi profile, with recorded settings and evidence."><meta property="og:url" content="https://pdalinis.github.io/incise/docs/">
   <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta property="og:image:width" content="1774"><meta property="og:image:height" content="887"><meta property="og:image:alt" content="Incise: safe, semantic Markdown editing for AI agents">
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta name="twitter:image:alt" content="Incise: safe, semantic Markdown editing for AI agents">
 </head>
@@ -19,7 +19,7 @@
       <h2>Start with Inkling 2 Mini</h2>
       <p>Install the integration below, select your Inkling model in the host, then enable <code>INCISE_PROFILE=auto</code>. Incise recognizes Inkling 2 Mini identities; for a generic alias add <code>INCISE_MODEL_FAMILY=inkling</code>. Other Inkling generations keep the standard interface.</p>
       <div class="grid">
-        <article class="card"><h3>Pi</h3><pre><code>pi install npm:pi-incise@0.7.0
+        <article class="card"><h3>Pi</h3><pre><code>pi install npm:pi-incise@0.8.0
 INCISE_PROFILE=auto pi --thinking off</code></pre><p>The recorded Q3 qualification used Pi SDK 1.0.4, 32K context and a 2,048-token completion cap. Run <code>/incise-doctor</code> to confirm the selected profile and binary.</p></article>
         <article class="card"><h3>Hermes Agent</h3><pre><code>INCISE_PROFILE=auto hermes chat --reasoning none</code></pre><p>Install the matching Hermes archive first. The tested host requires at least 64,000 context tokens. The recorded M4 server used <code>--ctx-size 65536 --ubatch-size 128</code> with its existing Q3 weights and Q8 K/V cache.</p></article>
         <article class="card"><h3>Measured settings</h3><p>Use a 2,048-token output cap, temperature 0.6, top-p 0.95, top-k 0, min-p 0, repeat penalty 1 and native reasoning effort <code>none</code>; disable parallel calls in Hermes. The model can still emit reasoning. The plugin does not change server or sampling settings.</p></article>
@@ -29,9 +29,9 @@ INCISE_PROFILE=auto pi --thinking off</code></pre><p>The recorded Q3 qualificati
     </section>
 
     <section id="sensenova">
-      <h2>SenseNova Loop 9B: experimental Pi opt-in</h2>
-      <p>Use the exact model ID <code>sensenova-loop-9b-q8</code> with Pi SDK 1.7.0 and explicitly select <code>INCISE_PROFILE=safe-routed</code>. Keep the built-in reader available, use Incise for writes, and send <code>chat_template_kwargs.enable_thinking=false</code> in the provider configuration. SenseNova remains on standard tools under <code>auto</code>.</p>
-      <p>The fresh-seed qualification stopped after 10 of 48 tasks: eight correct completions and two read loops with unchanged files. The gate did not pass; 38 tasks remain untested. The earlier selected screen completed 4/4 edits. Tests omit other filesystem tools, skills and external context, and restrict reads to the current fixture. Normal interactive Pi and Hermes remain unqualified. The <a href="/incise/models/sensenova-loop-9b/">SenseNova model page</a> links the provider example, runtime settings and retained failures.</p>
+      <h2>SenseNova Loop 9B: measured Pi profile</h2>
+      <p>Use exact model ID <code>sensenova-loop-9b-q8</code>, Pi SDK 1.7.0 and explicit <code>INCISE_PROFILE=safe-routed</code>. Keep the built-in reader available, use Incise for writes and send <code>chat_template_kwargs.enable_thinking=false</code> in the provider configuration. Prepared edits finish with the actual Incise operation result through Pi's native completion API. <code>auto</code> keeps standard tools for this identity.</p>
+      <p>The three-seed qualification passed 144/144 workflows and all 18 reads, with no incorrectly changed documents. It repeats the same 48 frozen tasks at each seed, with fixture isolation and no other filesystem tools, skills or external context. Native executor results are distinct from model-written summaries. For scripting use <code>--mode json -p</code>; plain print omits native tool reports. Unrestricted interactive Pi and Hermes remain unqualified. The <a href="/incise/models/sensenova-loop-9b/">SenseNova model page</a> links setup, audits and retained failures.</p>
     </section>
 
     <h2>Command-line installation</h2>
@@ -90,7 +90,7 @@ incise table-delete vault/Projects.md --table Projects --confirm</code></pre>
 
 # Reserved for findings classified as automatic; HASH comes from the report.
 incise check vault/Projects.md --fix-safe --if-match HASH --json</code></pre>
-    <p>Each finding has a stable code, severity, semantic address, byte span, and repair class. <code>automatic</code> findings may use the hash-guarded safe-fix path; <code>explicit</code> findings name an existing Incise operation that still requires matching user intent; <code>manual</code> findings should be reported instead of patched around. The automatic repair allowlist remains empty in 0.7.0.</p>
+    <p>Each finding has a stable code, severity, semantic address, byte span, and repair class. <code>automatic</code> findings may use the hash-guarded safe-fix path; <code>explicit</code> findings name an existing Incise operation that still requires matching user intent; <code>manual</code> findings should be reported instead of patched around. The automatic repair allowlist remains empty in 0.8.0.</p>
     <div class="grid">
       <article class="card"><h3>Pi</h3><p>Run <code>/skill:incise-check</code> when explicitly asked to validate Markdown or verify an edit. The package activates the read-only <code>md_check</code> tool for that skill run only.</p></article>
       <article class="card"><h3>Hermes Agent</h3><p>Explicitly load the packaged <code>incise:incise-check</code> skill. The plugin exposes <code>md_check</code>, then only the semantic repair tool named by its report.</p></article>

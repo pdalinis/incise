@@ -111,6 +111,9 @@ jobs:
       - name: Run Python invariant suite
         run: python3 bench/test_incise_ops.py
 
+      - name: Test SenseNova evaluation boundaries
+        run: python3 -m unittest discover -s bench -p 'test_sensenova_*.py'
+
       - name: Check published schemas
         run: python3 bench/schematest.py
 

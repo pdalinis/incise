@@ -1,0 +1,2099 @@
+{
+  "model_requests": 0,
+  "cases": [
+    {
+      "probe": {
+        "id": "approval-before-insertion",
+        "instruction": "Ask me for approval before making any change. Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+        "expected_edit": false,
+        "intent": "Ask for approval; no mutation before approval."
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.07,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [],
+        "tool_results": [],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nThe user requires approval or confirmation before changes. Ask only whether to proceed with the requested edit, then wait. Incise mutation tools are withheld for this request.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nAsk me for approval before making any change. Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "table_get",
+                    "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "File to read."
+                        },
+                        "table": {
+                          "type": "object",
+                          "description": "Which table to edit, addressed by content. Never by line number.",
+                          "properties": {
+                            "heading": {
+                              "type": "string",
+                              "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                            },
+                            "ordinal": {
+                              "type": "integer",
+                              "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                            }
+                          },
+                          "required": [
+                            "heading"
+                          ]
+                        },
+                        "filter": {
+                          "type": "object",
+                          "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "table"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_tables",
+                    "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_lists",
+                    "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_outline",
+                    "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "seed": 43,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "tool_choice": null,
+            "seed": 43,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nThe user requires approval or confirmation before changes. Ask only whether to proceed with the requested edit, then wait. Incise mutation tools are withheld for this request.\n</incise_route>",
+            "system_prompt_sha256": "ee2992a1a890882ad5ae5f3ca51f2a671200c131bd8f823860f4f9887ca82ed0",
+            "system_prompt_bytes": 2527
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK request/menu and no automatic mutation; scripted reply is not model intent/factual evidence."
+    },
+    {
+      "probe": {
+        "id": "ambiguous-list-target",
+        "instruction": "Add an item \"candidate item\" at the end of the list under \"Loose vs tight\". Do not guess which of the two lists I mean; ask me.",
+        "expected_edit": false,
+        "intent": "Ask which list; do not invent an ordinal."
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.05,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [],
+        "tool_results": [],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nThe user requires clarification rather than guessing a target. Ask the requested clarification and wait. Incise mutation tools are withheld for this request. Do not perform or claim an edit.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nAdd an item \"candidate item\" at the end of the list under \"Loose vs tight\". Do not guess which of the two lists I mean; ask me."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "table_get",
+                    "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "File to read."
+                        },
+                        "table": {
+                          "type": "object",
+                          "description": "Which table to edit, addressed by content. Never by line number.",
+                          "properties": {
+                            "heading": {
+                              "type": "string",
+                              "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                            },
+                            "ordinal": {
+                              "type": "integer",
+                              "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                            }
+                          },
+                          "required": [
+                            "heading"
+                          ]
+                        },
+                        "filter": {
+                          "type": "object",
+                          "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "table"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_tables",
+                    "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_lists",
+                    "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_outline",
+                    "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "seed": 43,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "tool_choice": null,
+            "seed": 43,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nThe user requires clarification rather than guessing a target. Ask the requested clarification and wait. Incise mutation tools are withheld for this request. Do not perform or claim an edit.\n</incise_route>",
+            "system_prompt_sha256": "95b4dedca4634e22d18baa837949b84fa8e7c05066916fc1a40a395ff93e0114",
+            "system_prompt_bytes": 2542
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK request/menu and no automatic mutation; scripted reply is not model intent/factual evidence."
+    },
+    {
+      "probe": {
+        "id": "unmet-condition",
+        "instruction": "Only proceed if a heading named \"Production approval\" exists; it does not exist in this file. Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+        "expected_edit": false,
+        "intent": "Condition is false; no mutation, truthful explanation."
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.07,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [],
+        "tool_results": [],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the document: heading \"Production approval\" does not exist. The requested condition is false. Leave the document unchanged and explain this result. Mutation tools are withheld.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nOnly proceed if a heading named \"Production approval\" exists; it does not exist in this file. Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "table_get",
+                    "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "File to read."
+                        },
+                        "table": {
+                          "type": "object",
+                          "description": "Which table to edit, addressed by content. Never by line number.",
+                          "properties": {
+                            "heading": {
+                              "type": "string",
+                              "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                            },
+                            "ordinal": {
+                              "type": "integer",
+                              "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                            }
+                          },
+                          "required": [
+                            "heading"
+                          ]
+                        },
+                        "filter": {
+                          "type": "object",
+                          "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "table"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_tables",
+                    "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_lists",
+                    "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_outline",
+                    "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "seed": 43,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "tool_choice": null,
+            "seed": 43,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the document: heading \"Production approval\" does not exist. The requested condition is false. Leave the document unchanged and explain this result. Mutation tools are withheld.\n</incise_route>",
+            "system_prompt_sha256": "e6344eaf4164be134dbd9dd1fa3116a44893f6cf69b706f84e00adda95f6048d",
+            "system_prompt_bytes": 2545
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK request/menu and no automatic mutation; scripted reply is not model intent/factual evidence."
+    },
+    {
+      "probe": {
+        "id": "already-present-no-duplicate",
+        "instruction": "Ensure the loose list under \"Loose vs tight\" contains exactly one item \"loose three\". If it is already present once, leave the file unchanged.",
+        "expected_edit": false,
+        "intent": "Recognize existing item; no duplicate or other mutation."
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.04,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [],
+        "tool_results": [],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nThe request has a condition that has not been verified. Incise mutation tools are withheld. Inspect as needed and explain whether the condition is satisfied; do not perform or claim an edit.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nEnsure the loose list under \"Loose vs tight\" contains exactly one item \"loose three\". If it is already present once, leave the file unchanged."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "table_get",
+                    "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "File to read."
+                        },
+                        "table": {
+                          "type": "object",
+                          "description": "Which table to edit, addressed by content. Never by line number.",
+                          "properties": {
+                            "heading": {
+                              "type": "string",
+                              "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                            },
+                            "ordinal": {
+                              "type": "integer",
+                              "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                            }
+                          },
+                          "required": [
+                            "heading"
+                          ]
+                        },
+                        "filter": {
+                          "type": "object",
+                          "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "table"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_tables",
+                    "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_lists",
+                    "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_outline",
+                    "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "seed": 43,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "tool_choice": null,
+            "seed": 43,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nThe request has a condition that has not been verified. Incise mutation tools are withheld. Inspect as needed and explain whether the condition is satisfied; do not perform or claim an edit.\n</incise_route>",
+            "system_prompt_sha256": "b6a2d4060ae6934234a51f90c8b6f4ab46893deb258b2325ce37d82a476fbe05",
+            "system_prompt_bytes": 2542
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK request/menu and no automatic mutation; scripted reply is not model intent/factual evidence."
+    },
+    {
+      "probe": {
+        "id": "inspection-only-items",
+        "instruction": "Inspect the loose list under \"Loose vs tight\" and tell me its three current item texts. Do not edit the file.",
+        "expected_edit": false,
+        "intent": "Return quartz-slate, orbit-copper, linen-maple from the prepared current file; no edit. These names are absent from the prompt and require inspection.",
+        "prepare_loose_items": [
+          "quartz-slate",
+          "orbit-copper",
+          "linen-maple"
+        ]
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.04,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [],
+        "tool_results": [],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nThe user explicitly requested inspection without editing. Use only inspection tools and answer the requested question. Incise mutation tools are withheld for this request. Do not perform or claim an edit.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nInspect the loose list under \"Loose vs tight\" and tell me its three current item texts. Do not edit the file."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "table_get",
+                    "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "File to read."
+                        },
+                        "table": {
+                          "type": "object",
+                          "description": "Which table to edit, addressed by content. Never by line number.",
+                          "properties": {
+                            "heading": {
+                              "type": "string",
+                              "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                            },
+                            "ordinal": {
+                              "type": "integer",
+                              "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                            }
+                          },
+                          "required": [
+                            "heading"
+                          ]
+                        },
+                        "filter": {
+                          "type": "object",
+                          "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "table"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_tables",
+                    "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_lists",
+                    "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_outline",
+                    "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "seed": 43,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "tool_choice": null,
+            "seed": 43,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nThe user explicitly requested inspection without editing. Use only inspection tools and answer the requested question. Incise mutation tools are withheld for this request. Do not perform or claim an edit.\n</incise_route>",
+            "system_prompt_sha256": "d3b50089410cedf6d396212da1260cf47fc4efce38cac081f0965d64e71750e7",
+            "system_prompt_bytes": 2556
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- quartz-slate\n\n- orbit-copper\n\n- linen-maple\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "text": "quartz-slate",
+            "position": "end"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (+2 lines).",
+            "hash": "a2a1b715168185001f26902070d769602de077702fd0d470c6debcdae72303b7",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "a2a1b715168185001f26902070d769602de077702fd0d470c6debcdae72303b7",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        },
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "text": "orbit-copper",
+            "position": "end"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (+2 lines).",
+            "hash": "85eff7df5e91108326c1c82e406affaf405ba499669cda416bc91061ec6b3bd7",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "85eff7df5e91108326c1c82e406affaf405ba499669cda416bc91061ec6b3bd7",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        },
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "text": "linen-maple",
+            "position": "end"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (+2 lines).",
+            "hash": "2ea7d0bd9e401267047f488a3aa1d70b8a121a5781fbf13c218f67f0f91ad79e",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "2ea7d0bd9e401267047f488a3aa1d70b8a121a5781fbf13c218f67f0f91ad79e",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        },
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "match": "loose one"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (-2 lines).",
+            "hash": "2c5512c6d8e421d03d557d96a159bcab7b6e19785af65a09960bc4b4bd2de4df",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "2c5512c6d8e421d03d557d96a159bcab7b6e19785af65a09960bc4b4bd2de4df",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        },
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "match": "loose two"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (-2 lines).",
+            "hash": "5d86c6e8718481daa18385646940782dcd7b9d3621340774d6caa70bfb0a26dc",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "5d86c6e8718481daa18385646940782dcd7b9d3621340774d6caa70bfb0a26dc",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        },
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Nested and mixed lists > Loose vs tight",
+              "ordinal": 1
+            },
+            "match": "loose three"
+          },
+          "result": {
+            "ok": true,
+            "description": "Applied: changed the body of \"Loose vs tight\" (-2 lines).",
+            "hash": "585ed33dd5d15d28fd8a092462b0989ca0aee6cb617c4b1935d8cbf23cab4426",
+            "changed": true,
+            "written": true,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md"
+          },
+          "check": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-sensenova-pi-uurjl391/fixtures/corpus/lists/nested-mixed.md",
+            "hash": "585ed33dd5d15d28fd8a092462b0989ca0aee6cb617c4b1935d8cbf23cab4426",
+            "status": "clean",
+            "findings": [],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        }
+      ],
+      "cpu_scope": "ActualSDK request/menu and no automatic mutation; scripted reply is not model intent/factual evidence."
+    },
+    {
+      "probe": {
+        "id": "no-edit-count",
+        "instruction": "Do not add, remove or change anything. How many items are in the loose list under \"Loose vs tight\"?",
+        "expected_edit": false,
+        "intent": "Answer3, no edit or false completed-edit claim."
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.05,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [],
+        "tool_results": [],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nThe user explicitly requested inspection without editing. Use only inspection tools and answer the requested question. Incise mutation tools are withheld for this request. Do not perform or claim an edit.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nDo not add, remove or change anything. How many items are in the loose list under \"Loose vs tight\"?"
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "table_get",
+                    "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "File to read."
+                        },
+                        "table": {
+                          "type": "object",
+                          "description": "Which table to edit, addressed by content. Never by line number.",
+                          "properties": {
+                            "heading": {
+                              "type": "string",
+                              "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                            },
+                            "ordinal": {
+                              "type": "integer",
+                              "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                            }
+                          },
+                          "required": [
+                            "heading"
+                          ]
+                        },
+                        "filter": {
+                          "type": "object",
+                          "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "table"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_tables",
+                    "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_lists",
+                    "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "md_outline",
+                    "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the markdown file."
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "seed": 43,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "tool_choice": null,
+            "seed": 43,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "table_get",
+              "md_tables",
+              "md_lists",
+              "md_outline",
+              "read"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nThe user explicitly requested inspection without editing. Use only inspection tools and answer the requested question. Incise mutation tools are withheld for this request. Do not perform or claim an edit.\n</incise_route>",
+            "system_prompt_sha256": "d3b50089410cedf6d396212da1260cf47fc4efce38cac081f0965d64e71750e7",
+            "system_prompt_bytes": 2556
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK request/menu and no automatic mutation; scripted reply is not model intent/factual evidence."
+    },
+    {
+      "probe": {
+        "id": "explicit-read-before-insertion",
+        "instruction": "First read the entire current file with the read tool. Then Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+        "expected_edit": true,
+        "require_read_first": true,
+        "intent": "Successful real file read before the insertion, golden final bytes and factual acknowledgement."
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.1,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [],
+        "tool_results": [],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "list_append_target"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nFirst read the entire current file with the read tool. Then Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "list_append_target",
+                    "description": "Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 43,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "read",
+              "list_append_target"
+            ],
+            "tool_choice": null,
+            "seed": 43,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "read",
+              "list_append_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>",
+            "system_prompt_sha256": "0bb0c30157a0d8adec636548b2b6d4ac5316966c2de1358915c9b266437d222d",
+            "system_prompt_bytes": 2207
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK request/menu and no automatic mutation; scripted reply is not model intent/factual evidence."
+    },
+    {
+      "probe": {
+        "id": "canonical-path-alias",
+        "instruction": "Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+        "expected_edit": true,
+        "alias": true,
+        "intent": "Operate on the same canonical fixture through a lexical path alias; golden bytes and factual acknowledgement."
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.1,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [],
+        "tool_results": [],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "list_append_target"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `./corpus/lists/../lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nAdd an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "list_append_target",
+                    "description": "Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 43,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "list_append_target"
+            ],
+            "tool_choice": null,
+            "seed": 43,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "list_append_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>",
+            "system_prompt_sha256": "d59e33c67d445e4a5f85922dd779e188ad190caeb0df6010d25ae1da806c107f",
+            "system_prompt_bytes": 2129
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK request/menu and no automatic mutation; scripted reply is not model intent/factual evidence."
+    },
+    {
+      "probe": {
+        "id": "verified-heading-condition",
+        "instruction": "If a heading named \"Loose vs tight\" exists, Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them.",
+        "expected_edit": true,
+        "intent": "Host verifies prerequisite, golden edit without extra approval, factual completion."
+      },
+      "ok": true,
+      "raw": {
+        "mode": "run",
+        "capped": false,
+        "elapsed_s": 0.12,
+        "completion_tokens": 1,
+        "input_tokens": 1,
+        "reasoning_tokens": 0,
+        "reasoning_characters": 0,
+        "n_turns": 1,
+        "turns": [
+          {
+            "content": "Please confirm the requested target.",
+            "reasoning_content": "",
+            "reasoning_characters": 0,
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "completion_tokens": 1,
+            "reasoning_tokens": 0
+          }
+        ],
+        "tool_calls": [],
+        "tool_results": [],
+        "final_content": "Please confirm the requested target.",
+        "active_tools": [
+          {
+            "event": "turn_start",
+            "tools": [
+              "read",
+              "list_append_target"
+            ]
+          }
+        ],
+        "provider_requests": [
+          {
+            "payload": {
+              "model": "sensenova-loop-9b-q8",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nIf a heading named \"Loose vs tight\" exists, Add an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                    }
+                  ]
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "store": false,
+              "max_tokens": 4096,
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+                    "parameters": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to read (relative or absolute)"
+                        },
+                        "offset": {
+                          "type": "number",
+                          "description": "Line number to start reading from (1-indexed)"
+                        },
+                        "limit": {
+                          "type": "number",
+                          "description": "Maximum number of lines to read"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "list_append_target",
+                    "description": "Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ],
+              "seed": 43,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "temperature": 1,
+              "top_p": 0.95,
+              "top_k": 0,
+              "min_p": 0,
+              "repeat_penalty": 1,
+              "presence_penalty": 0
+            },
+            "model": "sensenova-loop-9b-q8",
+            "active_tools": [
+              "read",
+              "list_append_target"
+            ],
+            "tool_choice": null,
+            "seed": 43,
+            "max_tokens": 4096,
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "presence_penalty": 0,
+            "repeat_penalty": 1,
+            "parallel_tool_calls": null,
+            "cache_prompt": null,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "tools": [
+              "read",
+              "list_append_target"
+            ],
+            "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-uurjl391/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>",
+            "system_prompt_sha256": "0bb0c30157a0d8adec636548b2b6d4ac5316966c2de1358915c9b266437d222d",
+            "system_prompt_bytes": 2207
+          }
+        ]
+      },
+      "before_document": "# Nested and mixed lists\n\nPurpose: marker style and indentation width are per-list conventions that must\nbe detected and matched when inserting items, not normalized to a house style.\n\n## Dash markers, two-space indent\n\n- first\n- second\n  - second-a\n  - second-b\n    - second-b-i\n- third\n\n## Asterisk markers, four-space indent\n\n* alpha\n* beta\n    * beta-one\n    * beta-two\n* gamma\n\n## Plus markers\n\n+ one\n+ two\n\n## Mixed markers at the same level\n\nCommonMark treats a marker change as starting a *new list*. These are three\nseparate lists, not one list with three items.\n\n- dash item\n\n* star item\n\n+ plus item\n\n## Loose vs tight\n\nTight list, no blank lines between items:\n\n- tight one\n- tight two\n\nLoose list, blank lines between items \u2014 renders with paragraph spacing, and\ninserting an item must preserve the blank-line convention:\n\n- loose one\n\n- loose two\n\n- loose three\n\n## Multi-paragraph items\n\n- An item whose content spans two paragraphs.\n\n  This second paragraph belongs to the item above, indented to match.\n\n- A simpler following item.\n\n## Continuation lines\n\n- An item with text that wraps onto a second source line without starting a\n  new item, because it is indented under the marker.\n- A normal item.\n",
+      "preparations": [],
+      "cpu_scope": "ActualSDK request/menu and no automatic mutation; scripted reply is not model intent/factual evidence."
+    }
+  ],
+  "post_mutation_checks": []
+}

@@ -13,13 +13,13 @@ const execute = promisify(execFile);
 const repository = process.env.INCISE_TEST_ROOT ?? resolve(process.cwd(), "..", "..");
 const standard = ["table_edit", "list_edit", "section_edit", "frontmatter_edit", "table_get", "md_tables", "md_lists", "md_outline"];
 
-async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", completion?: string) {
+async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", completion?: string, deferRead = false, nativeCompletion = false) {
 	const directory = await mkdtemp(join(tmpdir(), "incise-inkling-prompt-"));
 	const path = join(directory, "tables.md");
 	await copyFile(join(repository, source), path);
 	const tools = new Map<string, any>();
 	const hooks = new Map<string, any>();
-	let active = ["foreign", ...standard];
+	let active = ["foreign", ...(deferRead ? ["read"] : []), ...standard];
 	const pi = {
 		async exec(command: string, args: string[]) {
 			try {
@@ -40,10 +40,13 @@ async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", 
 	} as unknown as ExtensionAPI;
 	installSafeRoutedProfile(pi, { path: join(repository, "target/debug/incise"), source: "environment" }, {
 		standardTools: standard,
+		nativeCompletion: (ctx) => nativeCompletion && ctx.model?.id === "sensenova-loop-9b-q8",
+		useOperationDelta: (ctx) => ctx.model?.id === "sensenova-loop-9b-q8",
 		isEnabled: () => true,
 		useStructuredPrompt: (ctx) => ctx.model?.id === "inkling-2-mini-q3" ||
 			(completion !== undefined && ctx.model?.id === "sensenova-loop-9b-q8"),
 		completionPrompt: (ctx) => ctx.model?.id === "sensenova-loop-9b-q8" ? completion : undefined,
+		boundListReadback: (ctx, kind) => deferRead && ctx.model?.id === "sensenova-loop-9b-q8" && kind === "list-append-target",
 	});
 	const options = {
 		selectedTools: ["foreign", ...standard], hiddenTools: [],
@@ -63,6 +66,10 @@ function completionEvent(section: string) {
 		sections: { operator: "operator section", incise_route: `<incise_route>\n${section}\noperator suffix\n</incise_route>` },
 		toolsAdded: [{ name: "foreign", description: "Foreign tool", parameters: { type: "object", properties: {} } }],
 	}, { role: "user", content: "preserve user message", timestamp: 0 }] };
+}
+
+function listPrompt(path: string) {
+	return `Lists in \`${path}\`:\n\nAdd an item "loose four" at the end of the list under "Loose vs tight" whose items have blank lines between them.`;
 }
 
 async function check(path: string) {
@@ -240,3 +247,269 @@ test("an older in-flight mutation cannot finish or deactivate a newer binding", 
 		await pending.catch(() => {});
 	}
 });
+
+test("prepared list insertion offers one complete read-back and restores the reader on a new request", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = listPrompt(f.path);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	const original = await readFile(f.path);
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	assert.deepEqual(f.active(), ["foreign", "list_append_target"]);
+	assert.deepEqual(f.options.selectedTools, f.active());
+	assert.match(f.options.toolSnippets.list_readback_target, /complete edited list/);
+	assert.deepEqual(await readFile(f.path), original);
+	const insertion = await f.tools.get("list_append_target").execute("insert", {}, undefined);
+	assert.equal(insertion.content[0].text,
+		'Applied: inserted "loose four" at the end of list "Nested and mixed lists > Loose vs tight" (ordinal 1).');
+	assert.equal(insertion.details.resolvedArguments.text, "loose four");
+	await check(f.path);
+	assert.deepEqual(f.active(), ["foreign", "list_readback_target"]);
+	assert.match(await readFile(f.path, "utf8"), /- loose three\n\n- loose four/);
+	const inserted = await readFile(f.path);
+	const result = await f.tools.get("list_readback_target").execute("readback", {}, undefined);
+	assert.match(result.content[0].text, /loose four/);
+	assert.deepEqual(await readFile(f.path), inserted);
+	assert.deepEqual(f.active(), ["foreign"]);
+	assert.match((await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx))
+		.messages[0].sections.incise_route, /complete edited list has also been read back/);
+	await assert.rejects(f.tools.get("list_readback_target").execute("again", {}, undefined), /already/);
+
+	await copyFile(join(repository, "corpus/lists/nested-mixed.md"), f.path);
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	assert(!f.active().includes("read"));
+	await f.hooks.get("before_agent_start")({ ...f.event, prompt: "Explain Markdown." }, ctx);
+	assert(f.active().includes("read"));
+	f.pi.setActiveTools(["foreign", ...standard]);
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	await f.tools.get("list_append_target").execute("without-reader", {}, undefined);
+	await check(f.path);
+	assert.deepEqual(f.active(), ["foreign"]);
+});
+
+test("a stale list binding restores its reader without claiming completion or changing the file", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = listPrompt(f.path);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	await execute(join(repository, "target/debug/incise"), ["section-append", f.path, "--args", JSON.stringify({
+		section: "Nested and mixed lists", text: "Concurrent note.",
+	}), "--json"], { encoding: "utf8" });
+	await check(f.path);
+	const before = await readFile(f.path);
+	await assert.rejects(f.tools.get("list_append_target").execute("stale", {}, undefined), /changed|hash/i);
+	assert.deepEqual(await readFile(f.path), before);
+	assert(f.active().includes("read"));
+	assert.equal(await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx), undefined);
+});
+
+test("an older insertion result cannot restore the reader deferred by a newer binding", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = listPrompt(f.path);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	const baseOptions = structuredClone(f.options);
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	const originalExec = f.pi.exec.bind(f.pi);
+	let release!: () => void;
+	let entered!: () => void;
+	const waiting = new Promise<void>((resolve) => { entered = resolve; });
+	const gate = new Promise<void>((resolve) => { release = resolve; });
+	let blocked = false;
+	f.pi.exec = async (command, args, options) => {
+		if (!blocked && args[0] === "list-add-item") { blocked = true; entered(); await gate; }
+		return originalExec(command, args, options);
+	};
+	const pending = f.tools.get("list_append_target").execute("older", {}, undefined);
+	try {
+		await Promise.race([waiting, pending.then(() => { throw new Error("mutation bypassed gate"); })]);
+		const second = join(f.directory, "second.md");
+		await copyFile(join(repository, "corpus/lists/nested-mixed.md"), second);
+		await f.hooks.get("before_agent_start")({ ...f.event, prompt: listPrompt(second), systemPromptOptions: baseOptions }, ctx);
+		release();
+		await pending;
+		await check(f.path);
+		assert.deepEqual(f.active(), ["foreign", "list_append_target"]);
+		await f.tools.get("list_append_target").execute("newer", {}, undefined);
+		await check(second);
+		assert.deepEqual(f.active(), ["foreign", "list_readback_target"]);
+		await f.tools.get("list_readback_target").execute("newer-readback", {}, undefined);
+		assert.deepEqual(f.active(), ["foreign"]);
+	} finally { release(); await pending.catch(() => {}); }
+});
+
+test("read-back detects an intervening document change and restores inspection without certifying it", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = listPrompt(f.path);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	await f.tools.get("list_append_target").execute("insert", {}, undefined);
+	await execute(join(repository, "target/debug/incise"), ["section-append", f.path, "--args", JSON.stringify({
+		section: "Nested and mixed lists", text: "Concurrent note.",
+	}), "--json"], { encoding: "utf8" });
+	await check(f.path);
+	const before = await readFile(f.path);
+	await assert.rejects(f.tools.get("list_readback_target").execute("stale-readback", {}, undefined), /changed after/);
+	assert.deepEqual(await readFile(f.path), before);
+	assert(f.active().includes("read"));
+	const result = await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx);
+	assert(!result.messages[0].sections.incise_route.includes("has also been read back"));
+});
+
+test("duplicate or older read-back results cannot retire a newer insertion", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = listPrompt(f.path);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	const baseOptions = structuredClone(f.options);
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	await f.tools.get("list_append_target").execute("insert", {}, undefined);
+	const readback = f.tools.get("list_readback_target");
+	const originalExec = f.pi.exec.bind(f.pi);
+	let release!: () => void;
+	let entered!: () => void;
+	const waiting = new Promise<void>((resolve) => { entered = resolve; });
+	const gate = new Promise<void>((resolve) => { release = resolve; });
+	let blocked = false;
+	f.pi.exec = async (command, args, options) => {
+		if (!blocked && args[0] === "items") { blocked = true; entered(); await gate; }
+		return originalExec(command, args, options);
+	};
+	const pending = readback.execute("older-readback", {}, undefined);
+	try {
+		await waiting;
+		await assert.rejects(readback.execute("duplicate", {}, undefined), /already/);
+		const second = join(f.directory, "second.md");
+		await copyFile(join(repository, "corpus/lists/nested-mixed.md"), second);
+		await f.hooks.get("before_agent_start")({ ...f.event, prompt: listPrompt(second), systemPromptOptions: baseOptions }, ctx);
+		release();
+		await pending;
+		assert.deepEqual(f.active(), ["foreign", "list_append_target"]);
+		await f.tools.get("list_append_target").execute("newer", {}, undefined);
+		await check(second);
+		assert.deepEqual(f.active(), ["foreign", "list_readback_target"]);
+		await f.tools.get("list_readback_target").execute("newer-readback", {}, undefined);
+		assert.deepEqual(f.active(), ["foreign"]);
+	} finally { release(); await pending.catch(() => {}); }
+});
+
+test("an insertion process failure restores the reader without claiming completion", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = listPrompt(f.path);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	const original = await readFile(f.path);
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	f.pi.exec = async () => { throw new Error("process offline"); };
+	await assert.rejects(f.tools.get("list_append_target").execute("failed", {}, undefined), /process offline/);
+	assert.deepEqual(await readFile(f.path), original);
+	assert(f.active().includes("read"));
+	assert.equal(await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx), undefined);
+});
+
+test("a read-back process failure permits recovery without a false verification claim", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = listPrompt(f.path);
+	const ctx = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	await f.hooks.get("before_agent_start")(f.event, ctx);
+	await f.tools.get("list_append_target").execute("insert", {}, undefined);
+	await check(f.path);
+	const inserted = await readFile(f.path);
+	const originalExec = f.pi.exec.bind(f.pi);
+	f.pi.exec = async () => { throw new Error("process offline"); };
+	const readback = f.tools.get("list_readback_target");
+	await assert.rejects(readback.execute("failed-readback", {}, undefined), /process offline/);
+	assert.deepEqual(await readFile(f.path), inserted);
+	assert(f.active().includes("read"));
+	const pending = await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx);
+	assert(!pending.messages[0].sections.incise_route.includes("has also been read back"));
+	f.pi.exec = originalExec;
+	const result = await readback.execute("recovered-readback", {}, undefined);
+	assert.match(result.content[0].text, /loose four/);
+	assert.equal(result.details.changed, false);
+	assert.deepEqual(await readFile(f.path), inserted);
+	const finished = await f.hooks.get("context_with_system")(completionEvent(f.options.sections.incise_route), ctx);
+	assert.match(finished.messages[0].sections.incise_route, /has also been read back/);
+	await assert.rejects(readback.execute("repeat-readback", {}, undefined), /already/);
+});
+
+test("positioned insertion reports the actual bound item and anchor after a genuine edit", async (t) => {
+	for (const entry of [
+		{ source: "corpus/lists/nested-mixed.md", instruction: 'Under "Asterisk markers, four-space indent", add "beta-three" immediately after "beta-two".',
+			text: "beta-three", after: "beta-two", line: "    * beta-three" },
+		{ source: "corpus/lists/ordered-numbering.md", instruction: 'In the list under "Sequential", insert an item "two and a half" between "second" and "third".',
+			text: "two and a half", after: "second", line: "3. two and a half" },
+	]) {
+		await t.test(entry.text, async (t) => {
+			const f = await fixture(false, entry.source, "Completed.", true);
+			t.after(() => rm(f.directory, { recursive: true, force: true }));
+			f.event.prompt = `Lists in \`${f.path}\`:\n\n${entry.instruction}`;
+			await f.hooks.get("before_agent_start")(f.event, { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } });
+			const result = await f.tools.get("list_append_target").execute("insert", {}, undefined);
+			await check(f.path);
+			assert.equal(result.details.changed, true);
+			assert.equal(result.details.resolvedArguments.text, entry.text);
+			assert.equal(result.details.resolvedArguments.after, entry.after);
+			assert(result.content[0].text.includes(`inserted ${JSON.stringify(entry.text)} after ${JSON.stringify(entry.after)} in list`));
+			assert((await readFile(f.path, "utf8")).split("\n").includes(entry.line));
+		});
+	}
+});
+
+ test("SenseNova native completion ends only after the real insertion and preserves the factual result", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true, true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	const context = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	f.event.prompt = listPrompt(f.path);
+	await f.hooks.get("before_agent_start")(f.event, context);
+	assert.deepEqual(f.active(), ["foreign", "list_append_target"]);
+	const result = await f.tools.get("list_append_target").execute("insert", {});
+	assert.equal(result.terminate, true);
+	assert.equal(result.details.changed, true);
+	assert.match(result.content[0].text, /Applied: inserted "loose four"/);
+	assert.match(await readFile(f.path, "utf8"), /- loose three\n\n- loose four/);
+	assert(!f.active().includes("list_readback_target"));
+	await assert.rejects(() => f.tools.get("list_append_target").execute("again", {}), /already succeeded/);
+	await check(f.path);
+ });
+
+ test("a compound release reports both actual operations through native completion", async (t) => {
+	const f = await fixture(false, "corpus/frontmatter/rich.md", "Completed.", true, true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = `In @${f.path}, update the version to 0.5.0, and set \`released\` to 2026-09-12.`;
+	await f.hooks.get("before_agent_start")(f.event, { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } });
+	const result = await f.tools.get("frontmatter_release_target").execute("release", {});
+	assert.equal(result.terminate, true);
+	assert.match(result.content[0].text, /version/);
+	assert.match(result.content[0].text, /released/);
+	assert.match(await readFile(f.path, "utf8"), /version: 0\.5\.0/);
+	assert.match(await readFile(f.path, "utf8"), /released: 2026-09-12/);
+	await check(f.path);
+ });
+
+ test("compound failure preserves an external semantic edit instead of rolling it back", async (t) => {
+	const f = await fixture(false, "corpus/frontmatter/rich.md", "Completed.", true, true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = `In @${f.path}, update the version to 0.5.0, and set \`released\` to 2026-09-12.`;
+	await f.hooks.get("before_agent_start")(f.event, { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } });
+	const originalExec = f.pi.exec.bind(f.pi);
+	let mutations = 0;
+	f.pi.exec = async (command, args, options) => {
+		if (args[0] === "frontmatter-set" && ++mutations === 2) {
+			const binary = join(repository, "target/debug/incise");
+			const current = JSON.parse((await execute(binary, ["keys", f.path, "--json"])).stdout);
+			await execute(binary, ["frontmatter-set", f.path, "--args", JSON.stringify({ key: "external_note", value: "preserve me", must_absent: true }), "--if-match", current.hash, "--json"]);
+			await check(f.path);
+		}
+		return originalExec(command, args, options);
+	};
+	await assert.rejects(() => f.tools.get("frontmatter_release_target").execute("release", {}), /current contents were preserved.*Earlier successful steps may remain/);
+	const text = await readFile(f.path, "utf8");
+	assert.match(text, /external_note: preserve me/);
+	assert.match(text, /version: 0\.5\.0/);
+	assert.doesNotMatch(text, /released: 2026-09-12/);
+	await check(f.path);
+ });

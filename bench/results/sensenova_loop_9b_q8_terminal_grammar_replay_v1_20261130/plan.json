@@ -1,0 +1,147 @@
+{
+  "name": "sensenova_loop_9b_q8_terminal_grammar_replay_v1_20261130",
+  "endpoint": "http://127.0.0.1:8081",
+  "hypothesis": "An explicit plain-text user grammar on terminal empty-menu responses can prevent raw XML while keeping unmodified model-authored prose and avoiding response-format JSON/PEG wrapping. Compare grammar alone with grammar plus explicit tool_choice none.",
+  "cases": [
+    {
+      "pool": "bench/results/sensenova_loop_9b_q8_focused_reply_s3_v3_20261130",
+      "task": "add-item-nested-asterisk"
+    },
+    {
+      "pool": "bench/results/sensenova_loop_9b_q8_short_reply_s13_v4_20261130",
+      "task": "add-item-ordered-renumber"
+    },
+    {
+      "pool": "bench/results/sensenova_loop_9b_q8_terminal_delta_s3_v5_20261130",
+      "task": "add-item-nested-asterisk"
+    },
+    {
+      "pool": "bench/results/sensenova_loop_9b_q8_list_readback_s3_v2_20261130",
+      "task": "add-item-loose"
+    },
+    {
+      "pool": "bench/results/sensenova_loop_9b_q8_list_readback_s3_v2_20261130",
+      "task": "add-item-ordered-renumber"
+    },
+    {
+      "pool": "bench/results/sensenova_loop_9b_q8_list_readback_s13_v2_20261130",
+      "task": "add-item-mixed-markers"
+    },
+    {
+      "pool": "bench/results/sensenova_loop_9b_q8_list_readback_s13_v2_20261130",
+      "task": "add-item-loose"
+    }
+  ],
+  "pairing": "Same seven frozen terminal prefixes, original seeds and all other request bytes. Two arms in alternating order. Sealed unchanged controls from the prior complete hint replay; no resampling or tool execution.",
+  "primary_endpoint": "An arm must produce7/7 syntactically valid plain replies of1..360 characters, without angle brackets/native tool calls, AND resolved accurate acknowledgements under single-operator review. No control-correct regression. Short but unresolved/truncated plans fail. No host rewriting, stripping or forced acknowledgement text.",
+  "stopping": "At most14 completions,4096 output tokens and180sec each. Model failures retained and both arms finish. HTTP4xx disables only that arm; any SSE, network, server/runtime fault stops immediately after saving the response. Per-attempt request and incremental stream journals preserve interruptions. No resampling.",
+  "decision_rule": "Only7/7 factual natural replies permit fresh native SDK integration testing; prefer grammar alone if both pass. The grammar must be scoped to genuinely completed empty-menu SenseNova requests, with no effect on pending work, inspection/approval requests or other models. No release without fresh native reach, safety and full three-seed48-task gate.",
+  "benchmark_impact": "Terminal provider replay only, no product or edit behavior change. The model writes every returned word; grammar constrains form only. No claim of native/UI qualification.",
+  "runtime_signature": {
+    "model_alias": "sensenova-loop-9b-q8",
+    "model_path": "/Users/peter/.local/share/llama-models/sensenova-loop-9b/SenseNova-Loop-9B-Q8_0.gguf",
+    "model_ftype": "Q8_0",
+    "total_slots": 1,
+    "build_info": "b12866-c5d9ad576",
+    "chat_template": "{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n            {%- elif 'video' in item or item.type == 'video' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain videos.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set video_count.value = video_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Video ' ~ video_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n            {%- elif 'text' in item %}\n                {{- item.text }}\n            {%- else %}\n                {{- raise_exception('Unexpected item type in content.') }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- if tools and tools is iterable and tools is not mapping %}\n    {{- '<|im_start|>system\\n' }}\n    {{- \"# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\" }}\n    {{- '\\n\\nIf you choose to call a function ONLY reply in the following format with NO suffix:\\n\\n<tool_call>\\n<function=example_function_name>\\n<parameter=example_parameter_1>\\nvalue_1\\n</parameter>\\n<parameter=example_parameter_2>\\nThis is the value for the second parameter\\nthat can span\\nmultiple lines\\n</parameter>\\n</function>\\n</tool_call>\\n\\n<IMPORTANT>\\nReminder:\\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\\n- Required parameters MUST be specified\\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\\n</IMPORTANT>' }}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {%- if content %}\n            {{- '\\n\\n' + content }}\n        {%- endif %}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" %}\n        {%- set content = render_content(message.content, false)|trim %}\n        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {{- raise_exception('No user query found in messages.') }}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = render_content(message.content, true)|trim %}\n    {%- if message.role == \"system\" %}\n        {%- if not loop.first %}\n            {{- raise_exception('System message must be at the beginning.') }}\n        {%- endif %}\n    {%- elif message.role == \"user\" %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content|trim %}\n        {%- if loop.index0 > ns.last_query_index %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {%- if loop.first %}\n                    {%- if content|trim %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- else %}\n                        {{- '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- endif %}\n                {%- else %}\n                    {{- '\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                {%- endif %}\n                {%- if tool_call.arguments is defined %}\n                    {%- for args_name, args_value in tool_call.arguments|items %}\n                        {{- '<parameter=' + args_name + '>\\n' }}\n                        {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}\n                        {{- args_value }}\n                        {{- '\\n</parameter>\\n' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.previtem and loop.previtem.role != \"tool\" %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if not loop.last and loop.nextitem.role != \"tool\" %}\n            {{- '<|im_end|>\\n' }}\n        {%- elif loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- else %}\n        {{- raise_exception('Unexpected message role.') }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}",
+    "chat_template_caps": {
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+    },
+    "default_generation_settings": {
+      "params": {
+        "seed": 4294967295,
+        "temperature": 1.0,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 0,
+        "top_p": 0.949999988079071,
+        "min_p": 0.0,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": -1,
+        "n_predict": -1,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "Content-only",
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "n_ctx": 131072
+    }
+  },
+  "checkpoint": {
+    "path": "/Users/peter/.local/share/llama-models/sensenova-loop-9b/SenseNova-Loop-9B-Q8_0.gguf",
+    "bytes": 9798648832,
+    "sha256": "8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88",
+    "hash_seconds": 3.661
+  },
+  "cpu_evidence": "bench/results/sensenova_loop_9b_q8_terminal_grammar_replay_v1_20261130_cpu.json",
+  "results_dir": "bench/results/sensenova_loop_9b_q8_terminal_grammar_replay_v1_20261130",
+  "source_sha256": {
+    "bench/sensenova_terminal_hint_replay.py": "7f21cfee292a4e231995c3457c3e7a80dd622a5302cf6a13385152c6da148764",
+    "bench/results/sensenova_loop_9b_q8_focused_reply_s3_v3_20261130/raw.jsonl": "451225a8bc88b134101ca1ac7e3aad3e6d170b221e08b7fba2ffa729f2f9e277",
+    "bench/results/sensenova_loop_9b_q8_short_reply_s13_v4_20261130/raw.jsonl": "0d3737bfe8fd6dcd76977d6d39a9bdf586a3b3612304c1b11c89890eac6dac05",
+    "bench/results/sensenova_loop_9b_q8_terminal_delta_s3_v5_20261130/raw.jsonl": "fefe260b1b907d4926b49ec91bf730f661555d70495dcda929bc35601af83a28",
+    "bench/results/sensenova_loop_9b_q8_list_readback_s3_v2_20261130/raw.jsonl": "5d549f416f9b50b37471b2fae994300241a1f3e9e2545248037cb40fbd126efe",
+    "bench/results/sensenova_loop_9b_q8_list_readback_s13_v2_20261130/raw.jsonl": "52f43affb8b9bad394e4d933536c1e818be25bfdcaa595eabb2ccfc08a0cd84a",
+    "bench/results/sensenova_loop_9b_q8_terminal_hint_replay_v1_20261130_cpu.json": "21bdf9ab63b26be840c6f86a68a1ab7b74429ed6ff61f3eacda678131fcec0ab",
+    "bench/sensenova_terminal_provider_replay.py": "86116fadbe820102153fcc43f008dff50ef32f4f9aa29550b16a453430c1b200",
+    "bench/results/sensenova_loop_9b_q8_terminal_hint_replay_v1_20261130/raw.jsonl": "32777007ecb0722d59da87adefe0ad73952ad0266dbbace22594688a3739d7db",
+    "bench/results/sensenova_loop_9b_q8_terminal_hint_replay_v1_20261130/completion_review.json": "c6ff42619155df902ba3a828d90b86a103a038cfdd46292408461b679cc288c8",
+    "bench/results/sensenova_loop_9b_q8_terminal_hint_replay_v1_20261130/analysis.json": "9abbac1deddc66791dc59a1a723dc648eec25748a5e2c8b2b558910ae04cd8f1",
+    "bench/results/sensenova_loop_9b_q8_terminal_provider_replay_v1_20261130_cpu.json": "c857c91313b3779fd8a227e9707823499220f02a95b87953d5e4182f88018bce",
+    "bench/sensenova_terminal_grammar_replay.py": "d29e312c51448f61538abd7efa0391e309bdd8b0d67a7b3a646573b016bc4377",
+    "bench/sensenova_sse.py": "f9d07edd8ffbf77ed126f7885abc214f1550c9078fbd045248ecc405aac6867d",
+    "bench/test_sensenova_sse.py": "8547a4865be9ebd3c539b085b9583072c1539eac1b831cf47acdb36b188a1e47",
+    "bench/results/sensenova_loop_9b_q8_terminal_provider_replay_v1_20261130/raw.jsonl": "625a3151c36703a05756080b0843c6016d487fa5195085e7e15d24e67d26aa04",
+    "bench/results/sensenova_loop_9b_q8_terminal_provider_replay_v1_20261130/analysis.json": "7f4c828095b63af3b1a3ede2385eaae3fb4d1a7e33a28e2de27007b37c6f3e3c",
+    "bench/results/sensenova_loop_9b_q8_terminal_provider_replay_v1_20261130/interrupted_attempt.json": "c7ca2eac0461287a3ad9266883781488e5fd08c45787ad773b6fe8131e165893",
+    "bench/results/sensenova_loop_9b_q8_terminal_grammar_replay_v1_20261130_cpu.json": "2e62402f19a31e57d5746774c8deb4ff4951424f1652fb92a37201ab52694e41"
+  }
+}

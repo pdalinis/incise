@@ -13,6 +13,7 @@ import {
 	type RequestedProfile,
 } from "./profiles.ts";
 import { binaryVersion, processError, runIncise } from "./runner.ts";
+import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { installSafeRoutedProfile, type SafeRouteKind } from "./safe-routed.ts";
 import { loadMeasuredSchemas, PROMPT_METADATA, STRUCTURAL_READ_SCHEMAS, type ToolSchema } from "./schemas.ts";
 
@@ -208,6 +209,21 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
+			prepareWholeTableRead(ctx) { return ctx.model?.id === "sensenova-loop-9b-q8"; },
+			nativeCompletion(ctx, kind, prompt) {
+				if (ctx.model?.id !== "sensenova-loop-9b-q8") return false;
+				if (kind === "condition-result" || kind === "approval-request") return true;
+				const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
+				if (kind === "table-query") return !/\b(?:first\s+(?:read|inspect|show|list)|afterwards?|finally|explain|summari[sz]e|why|then\s+(?:edit|write|change|add|remove|delete|update|read|inspect|verify|check|explain|summari[sz]e))\b/i.test(instructions);
+				if (kind === "list-inspection") return !/\b(?:then|afterwards?|finally|explain|summari[sz]e|why)\b/i.test(instructions);
+				return !/\b(?:then|afterwards?|finally|verify|inspect|read|explain|summari[sz]e|check)\b/i.test(instructions);
+			},
+			useOperationDelta(ctx) {
+				return ctx.model?.id === "sensenova-loop-9b-q8";
+			},
+			requestPolicy(ctx, prompt) {
+				return ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRequestPolicy(prompt) : undefined;
+			},
 			useStructuredPrompt(ctx) {
 				return modelFamily(ctx.model, familyOverride) === "inkling" ||
 					ctx.model?.id === "sensenova-loop-9b-q8";
@@ -218,6 +234,10 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 					"Report the completed change or requested read result. " +
 					"Do not repeat the completed operation or invent additional work. " +
 					"Follow any remaining user-requested steps using only tools that are currently available.";
+			},
+			boundListReadback(ctx, kind, prompt) {
+				return ctx.model?.id === "sensenova-loop-9b-q8" && kind === "list-append-target" &&
+					!/\b(?:read|inspect|show|display|preview|verify|check|examine|look|print|contents|if|unless|when|whether|until|provided|confirm|confirmation|approval|permission|ask|wait)\b/i.test(prompt);
 			},
 			isEnabled(ctx) {
 				if (!decision && ctx.model) {

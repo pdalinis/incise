@@ -1,0 +1,591 @@
+{
+  "model_requests": 0,
+  "cases": [
+    {
+      "task": "add-item-loose",
+      "condition": "forced-safe-routed",
+      "ok": true,
+      "menus": [
+        [
+          "list_append_target"
+        ],
+        [
+          "list_readback_target"
+        ],
+        []
+      ],
+      "provider_requests": [
+        {
+          "payload": {
+            "model": "sensenova-loop-9b-q8",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>"
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nAdd an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                  }
+                ]
+              }
+            ],
+            "stream": true,
+            "stream_options": {
+              "include_usage": true
+            },
+            "store": false,
+            "max_tokens": 4096,
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "list_append_target",
+                  "description": "Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.",
+                  "parameters": {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "seed": 13,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "repeat_penalty": 1,
+            "presence_penalty": 0
+          },
+          "model": "sensenova-loop-9b-q8",
+          "active_tools": [
+            "list_append_target"
+          ],
+          "tool_choice": null,
+          "seed": 13,
+          "max_tokens": 4096,
+          "temperature": 1,
+          "top_p": 0.95,
+          "top_k": 0,
+          "min_p": 0,
+          "presence_penalty": 0,
+          "repeat_penalty": 1,
+          "parallel_tool_calls": null,
+          "cache_prompt": null,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "tools": [
+            "list_append_target"
+          ],
+          "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_append_target: Insert the exact requested item in the already resolved list \"Nested and mixed lists > Loose vs tight\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>",
+          "system_prompt_sha256": "082a31b6b30914dddea03a993f6f2a0b43cd6cd8e37ec1f7188d13702b4a8b7b",
+          "system_prompt_bytes": 2129
+        },
+        {
+          "payload": {
+            "model": "sensenova-loop-9b-q8",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_readback_target: Read back the complete edited list resolved by Incise. The host owns the file and list address; supply no arguments. No pagination is needed. This tool is available once after the insertion succeeds.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. Acknowledge the requested insertion and its target in one short sentence. If read-back is needed, call list_readback_target once with no arguments to receive the complete edited list. Do not request file pages or repeat the edit.\n</incise_route>"
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nAdd an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "cpu-0-0",
+                    "type": "function",
+                    "function": {
+                      "name": "list_append_target",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "Applied: changed the body of \"Loose vs tight\" (+2 lines).",
+                "tool_call_id": "cpu-0-0"
+              }
+            ],
+            "stream": true,
+            "stream_options": {
+              "include_usage": true
+            },
+            "store": false,
+            "max_tokens": 4096,
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "list_readback_target",
+                  "description": "Read back the complete edited list resolved by Incise. The host owns the file and list address; supply no arguments. No pagination is needed. This tool is available once after the insertion succeeds.",
+                  "parameters": {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "seed": 13,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "repeat_penalty": 1,
+            "presence_penalty": 0
+          },
+          "model": "sensenova-loop-9b-q8",
+          "active_tools": [
+            "list_readback_target"
+          ],
+          "tool_choice": null,
+          "seed": 13,
+          "max_tokens": 4096,
+          "temperature": 1,
+          "top_p": 0.95,
+          "top_k": 0,
+          "min_p": 0,
+          "presence_penalty": 0,
+          "repeat_penalty": 1,
+          "parallel_tool_calls": null,
+          "cache_prompt": null,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "tools": [
+            "list_readback_target"
+          ],
+          "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_readback_target: Read back the complete edited list resolved by Incise. The host owns the file and list address; supply no arguments. No pagination is needed. This tool is available once after the insertion succeeds.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. Acknowledge the requested insertion and its target in one short sentence. If read-back is needed, call list_readback_target once with no arguments to receive the complete edited list. Do not request file pages or repeat the edit.\n</incise_route>",
+          "system_prompt_sha256": "57651c896fa53b4a26025f70fa84745dc5c63afa5fcf3cc32777c9327fcd4359",
+          "system_prompt_bytes": 2192
+        },
+        {
+          "payload": {
+            "model": "sensenova-loop-9b-q8",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n(none)\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. The complete edited list has also been read back and is available in the tool result. Acknowledge the requested insertion and its target in one short sentence. Do not repeat the edit or read-back.\n</incise_route>"
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Lists in `corpus/lists/nested-mixed.md`:\n  heading \"Nested and mixed lists > Dash markers, two-space indent\"  ordinal 0\n    bullet list, marker \"-\", 3 levels of nesting, 6 items, tight\n  heading \"Nested and mixed lists > Asterisk markers, four-space indent\"  ordinal 0\n    bullet list, marker \"*\", 2 levels of nesting, 5 items, tight\n  heading \"Nested and mixed lists > Plus markers\"  ordinal 0\n    bullet list, marker \"+\", 2 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 0\n    bullet list, marker \"-\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 1\n    bullet list, marker \"*\", 1 items, tight\n  heading \"Nested and mixed lists > Mixed markers at the same level\"  ordinal 2\n    bullet list, marker \"+\", 1 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n  heading \"Nested and mixed lists > Loose vs tight\"  ordinal 1\n    bullet list, marker \"-\", 3 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Multi-paragraph items\"  ordinal 0\n    bullet list, marker \"-\", 2 items, loose (blank line between items)\n  heading \"Nested and mixed lists > Continuation lines\"  ordinal 0\n    bullet list, marker \"-\", 2 items, tight\n\nAdd an item \"loose four\" at the end of the list under \"Loose vs tight\" whose items have blank lines between them."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "cpu-0-0",
+                    "type": "function",
+                    "function": {
+                      "name": "list_append_target",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "Applied: changed the body of \"Loose vs tight\" (+2 lines).",
+                "tool_call_id": "cpu-0-0"
+              },
+              {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "cpu-1-0",
+                    "type": "function",
+                    "function": {
+                      "name": "list_readback_target",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "List \"Nested and mixed lists > Loose vs tight\" ordinal 1 -- 4 items\n  [0] text=\"loose one\" depth=0 parent=null checked=null\n  [1] text=\"loose two\" depth=0 parent=null checked=null\n  [2] text=\"loose three\" depth=0 parent=null checked=null\n  [3] text=\"loose four\" depth=0 parent=null checked=null",
+                "tool_call_id": "cpu-1-0"
+              }
+            ],
+            "stream": true,
+            "stream_options": {
+              "include_usage": true
+            },
+            "store": false,
+            "max_tokens": 4096,
+            "seed": 13,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "repeat_penalty": 1,
+            "presence_penalty": 0
+          },
+          "model": "sensenova-loop-9b-q8",
+          "active_tools": [],
+          "tool_choice": null,
+          "seed": 13,
+          "max_tokens": 4096,
+          "temperature": 1,
+          "top_p": 0.95,
+          "top_k": 0,
+          "min_p": 0,
+          "presence_penalty": 0,
+          "repeat_penalty": 1,
+          "parallel_tool_calls": null,
+          "cache_prompt": null,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "tools": [],
+          "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n(none)\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. The complete edited list has also been read back and is available in the tool result. Acknowledge the requested insertion and its target in one short sentence. Do not repeat the edit or read-back.\n</incise_route>",
+          "system_prompt_sha256": "d56266ff765a40658308e2a023a8d2668a69e529b8e4a94eed02302bd9c4ea0d",
+          "system_prompt_bytes": 1942
+        }
+      ],
+      "deferred_read": true
+    },
+    {
+      "task": "add-item-ordered-renumber",
+      "condition": "forced-safe-routed",
+      "ok": true,
+      "menus": [
+        [
+          "list_append_target"
+        ],
+        [
+          "list_readback_target"
+        ],
+        []
+      ],
+      "provider_requests": [
+        {
+          "payload": {
+            "model": "sensenova-loop-9b-q8",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_append_target: Insert the exact requested item in the already resolved list \"Ordered list numbering > Sequential\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>"
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Lists in `corpus/lists/ordered-numbering.md`:\n  heading \"Ordered list numbering > Sequential\"  ordinal 0\n    ordered list, marker \"1.\", 4 items, tight\n  heading \"Ordered list numbering > All ones\"  ordinal 0\n    ordered list, marker \"1.\", 3 items, tight\n  heading \"Ordered list numbering > Paren delimiter\"  ordinal 0\n    ordered list, marker \"1)\", 3 items, tight\n  heading \"Ordered list numbering > Non-one start\"  ordinal 0\n    ordered list, marker \"5.\", 3 items, tight\n  heading \"Ordered list numbering > Non-sequential\"  ordinal 0\n    ordered list, marker \"1.\", 3 items, tight\n  heading \"Ordered list numbering > Nested under unordered\"  ordinal 0\n    bullet list, marker \"-\", 2 levels of nesting, 4 items, tight\n\nIn the list under \"Sequential\", insert an item \"two and a half\" between \"second\" and \"third\"."
+                  }
+                ]
+              }
+            ],
+            "stream": true,
+            "stream_options": {
+              "include_usage": true
+            },
+            "store": false,
+            "max_tokens": 4096,
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "list_append_target",
+                  "description": "Insert the exact requested item in the already resolved list \"Ordered list numbering > Sequential\". The host owns the file, list, position, and new text; supply no arguments.",
+                  "parameters": {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "seed": 13,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "repeat_penalty": 1,
+            "presence_penalty": 0
+          },
+          "model": "sensenova-loop-9b-q8",
+          "active_tools": [
+            "list_append_target"
+          ],
+          "tool_choice": null,
+          "seed": 13,
+          "max_tokens": 4096,
+          "temperature": 1,
+          "top_p": 0.95,
+          "top_k": 0,
+          "min_p": 0,
+          "presence_penalty": 0,
+          "repeat_penalty": 1,
+          "parallel_tool_calls": null,
+          "cache_prompt": null,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "tools": [
+            "list_append_target"
+          ],
+          "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_append_target: Insert the exact requested item in the already resolved list \"Ordered list numbering > Sequential\". The host owns the file, list, position, and new text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nIncise inspected the lists and exact existing items, resolved the requested insertion, and activated list_append_target. Use list_append_target once with no arguments; the host supplies the file, exact list address, position, and new item text.\n</incise_route>",
+          "system_prompt_sha256": "28e4718628cdce5e94efe0d1804b2c60b9f8aa80cb751c4dc7d1420e9be5518f",
+          "system_prompt_bytes": 2125
+        },
+        {
+          "payload": {
+            "model": "sensenova-loop-9b-q8",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_readback_target: Read back the complete edited list resolved by Incise. The host owns the file and list address; supply no arguments. No pagination is needed. This tool is available once after the insertion succeeds.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. Acknowledge the requested insertion and its target in one short sentence. If read-back is needed, call list_readback_target once with no arguments to receive the complete edited list. Do not request file pages or repeat the edit.\n</incise_route>"
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Lists in `corpus/lists/ordered-numbering.md`:\n  heading \"Ordered list numbering > Sequential\"  ordinal 0\n    ordered list, marker \"1.\", 4 items, tight\n  heading \"Ordered list numbering > All ones\"  ordinal 0\n    ordered list, marker \"1.\", 3 items, tight\n  heading \"Ordered list numbering > Paren delimiter\"  ordinal 0\n    ordered list, marker \"1)\", 3 items, tight\n  heading \"Ordered list numbering > Non-one start\"  ordinal 0\n    ordered list, marker \"5.\", 3 items, tight\n  heading \"Ordered list numbering > Non-sequential\"  ordinal 0\n    ordered list, marker \"1.\", 3 items, tight\n  heading \"Ordered list numbering > Nested under unordered\"  ordinal 0\n    bullet list, marker \"-\", 2 levels of nesting, 4 items, tight\n\nIn the list under \"Sequential\", insert an item \"two and a half\" between \"second\" and \"third\"."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "cpu-0-0",
+                    "type": "function",
+                    "function": {
+                      "name": "list_append_target",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "Applied: changed the body of \"Sequential\" (+3, -2 lines).",
+                "tool_call_id": "cpu-0-0"
+              }
+            ],
+            "stream": true,
+            "stream_options": {
+              "include_usage": true
+            },
+            "store": false,
+            "max_tokens": 4096,
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "list_readback_target",
+                  "description": "Read back the complete edited list resolved by Incise. The host owns the file and list address; supply no arguments. No pagination is needed. This tool is available once after the insertion succeeds.",
+                  "parameters": {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "seed": 13,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "repeat_penalty": 1,
+            "presence_penalty": 0
+          },
+          "model": "sensenova-loop-9b-q8",
+          "active_tools": [
+            "list_readback_target"
+          ],
+          "tool_choice": null,
+          "seed": 13,
+          "max_tokens": 4096,
+          "temperature": 1,
+          "top_p": 0.95,
+          "top_k": 0,
+          "min_p": 0,
+          "presence_penalty": 0,
+          "repeat_penalty": 1,
+          "parallel_tool_calls": null,
+          "cache_prompt": null,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "tools": [
+            "list_readback_target"
+          ],
+          "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- list_readback_target: Read back the complete edited list resolved by Incise. The host owns the file and list address; supply no arguments. No pagination is needed. This tool is available once after the insertion succeeds.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. Acknowledge the requested insertion and its target in one short sentence. If read-back is needed, call list_readback_target once with no arguments to receive the complete edited list. Do not request file pages or repeat the edit.\n</incise_route>",
+          "system_prompt_sha256": "57651c896fa53b4a26025f70fa84745dc5c63afa5fcf3cc32777c9327fcd4359",
+          "system_prompt_bytes": 2192
+        },
+        {
+          "payload": {
+            "model": "sensenova-loop-9b-q8",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n(none)\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. The complete edited list has also been read back and is available in the tool result. Acknowledge the requested insertion and its target in one short sentence. Do not repeat the edit or read-back.\n</incise_route>"
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Lists in `corpus/lists/ordered-numbering.md`:\n  heading \"Ordered list numbering > Sequential\"  ordinal 0\n    ordered list, marker \"1.\", 4 items, tight\n  heading \"Ordered list numbering > All ones\"  ordinal 0\n    ordered list, marker \"1.\", 3 items, tight\n  heading \"Ordered list numbering > Paren delimiter\"  ordinal 0\n    ordered list, marker \"1)\", 3 items, tight\n  heading \"Ordered list numbering > Non-one start\"  ordinal 0\n    ordered list, marker \"5.\", 3 items, tight\n  heading \"Ordered list numbering > Non-sequential\"  ordinal 0\n    ordered list, marker \"1.\", 3 items, tight\n  heading \"Ordered list numbering > Nested under unordered\"  ordinal 0\n    bullet list, marker \"-\", 2 levels of nesting, 4 items, tight\n\nIn the list under \"Sequential\", insert an item \"two and a half\" between \"second\" and \"third\"."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "cpu-0-0",
+                    "type": "function",
+                    "function": {
+                      "name": "list_append_target",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "Applied: changed the body of \"Sequential\" (+3, -2 lines).",
+                "tool_call_id": "cpu-0-0"
+              },
+              {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "cpu-1-0",
+                    "type": "function",
+                    "function": {
+                      "name": "list_readback_target",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "List \"Ordered list numbering > Sequential\" ordinal 0 -- 5 items\n  [0] text=\"first\" depth=0 parent=null checked=null\n  [1] text=\"second\" depth=0 parent=null checked=null\n  [2] text=\"two and a half\" depth=0 parent=null checked=null\n  [3] text=\"third\" depth=0 parent=null checked=null\n  [4] text=\"fourth\" depth=0 parent=null checked=null",
+                "tool_call_id": "cpu-1-0"
+              }
+            ],
+            "stream": true,
+            "stream_options": {
+              "include_usage": true
+            },
+            "store": false,
+            "max_tokens": 4096,
+            "seed": 13,
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "temperature": 1,
+            "top_p": 0.95,
+            "top_k": 0,
+            "min_p": 0,
+            "repeat_penalty": 1,
+            "presence_penalty": 0
+          },
+          "model": "sensenova-loop-9b-q8",
+          "active_tools": [],
+          "tool_choice": null,
+          "seed": 13,
+          "max_tokens": 4096,
+          "temperature": 1,
+          "top_p": 0.95,
+          "top_k": 0,
+          "min_p": 0,
+          "presence_penalty": 0,
+          "repeat_penalty": 1,
+          "parallel_tool_calls": null,
+          "cache_prompt": null,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "tools": [],
+          "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n(none)\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures\n</cwd>\n\n<incise_route>\nThe bound Incise operation has completed successfully. The complete edited list has also been read back and is available in the tool result. Acknowledge the requested insertion and its target in one short sentence. Do not repeat the edit or read-back.\n</incise_route>",
+          "system_prompt_sha256": "d56266ff765a40658308e2a023a8d2668a69e529b8e4a94eed02302bd9c4ea0d",
+          "system_prompt_bytes": 1942
+        }
+      ],
+      "deferred_read": true
+    }
+  ],
+  "post_mutation_checks": [
+    {
+      "operation": "list-add-item",
+      "report": {
+        "schema_version": 1,
+        "path": "/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures/corpus/lists/nested-mixed.md",
+        "hash": "75993552305f442806cdeee1f09f9d12db45699ac2ef78d0accb3c510881c07f",
+        "status": "clean",
+        "findings": [],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    },
+    {
+      "operation": "list-add-item",
+      "report": {
+        "schema_version": 1,
+        "path": "/private/tmp/incise-sensenova-pi-6klc7_gw/fixtures/corpus/lists/ordered-numbering.md",
+        "hash": "b62d53e5335026ebcfecdf5e87783659e7bd80b172bccbb5d7d6e3f8d9236293",
+        "status": "clean",
+        "findings": [],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    }
+  ]
+}

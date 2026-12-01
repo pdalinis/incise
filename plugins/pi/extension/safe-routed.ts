@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
@@ -12,6 +13,7 @@ import {
 	type ListEntry,
 } from "./minicpm-list.ts";
 import { processError, runIncise, type InciseResult } from "./runner.ts";
+import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
@@ -20,7 +22,7 @@ export type SafeRouteKind = "section-rename" | "section-replace-body" | "section
 	"frontmatter-release" | "list-remove-target" |
 	"list-append-target" | "list-set-checked-target" |
 	"table-add-row-target" | "table-delete-row-target" |
-	"table-update-cell-target" | "table-query";
+	"table-update-cell-target" | "table-query" | "condition-result" | "approval-request" | "list-inspection";
 
 export interface OutlineEntry {
 	path: string;
@@ -137,9 +139,11 @@ interface RouteSpec {
 	kind: SafeRouteKind;
 	path: string;
 	hash?: string;
+	readHash?: string;
 	schema: ToolSchema;
 	operation: string;
 	write: boolean;
+	successDescription?: string;
 	arguments(params: Record<string, unknown>): Record<string, unknown>;
 	followups?(params: Record<string, unknown>): Array<{
 		operation: string;
@@ -153,7 +157,12 @@ interface RouteSpec {
 interface RoutedState {
 	spec: RouteSpec;
 	completed: boolean;
+	operationDelta?: boolean;
+	terminate?: boolean;
 	completion?: { active: string; finished: string };
+	deferredRead?: boolean;
+	resultHash?: string;
+	readback?: { arguments: Record<string, unknown>; completed: boolean; running: boolean };
 }
 
 export function sectionIntent(prompt: string): { kind: "section-rename"; target: string; heading: string } |
@@ -802,6 +811,17 @@ function resolveListEntry(entries: ListEntry[], requested: string): ListEntry | 
 	return matches.length === 1 ? matches[0] : undefined;
 }
 
+export function wholeTableReadIntent(table: TableEntry, prompt: string): boolean {
+	const match = /\b(?:list|show|return|read|display)\s+(?:every|all)\s+([a-z][a-z-]*)\s+(?:in|from)\s+(?:the\s+)?([^\n.!?]+?)\s+table(?:\s+with\s+(?:its|their)\s+([^\n.!?]+))?\s*[.!]?$/i.exec(prompt);
+	if (!match) return false;
+	const heading = match[2].replace(/^["“]|["”]$/g, "").trim();
+	if (heading.toLowerCase() !== (table.heading.split(" > ").at(-1) ?? table.heading).toLowerCase()) return false;
+	if (!match[3]) return /^(?:rows?|entries|records?)$/i.test(match[1]) ||
+		match[1].toLowerCase().replace(/s$/, "") === table.columns[0]?.toLowerCase().replace(/s$/, "");
+	const columns = [match[1], ...match[3].split(/\s*,\s*|\s+and\s+/i)].map((column) => column.trim().toLowerCase().replace(/s$/, ""));
+	return columns.length === table.columns.length && table.columns.every((column, index) => column.toLowerCase().replace(/s$/, "") === columns[index]);
+}
+
 function looksLikeTableRead(prompt: string): boolean {
 	if (/\b(?:add|append|insert|update|change|delete|remove|sort|realign)\b/i.test(prompt)) return false;
 	return /\b(?:find|which|what|show|list|query|look up)\b/i.test(prompt);
@@ -983,6 +1003,7 @@ async function routeForPrompt(
 	binary: ResolvedBinary,
 	prompt: string,
 	cwd: string,
+	wholeTableRead = false,
 ): Promise<RouteSpec | undefined> {
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
@@ -1300,6 +1321,8 @@ async function routeForPrompt(
 			schema,
 			operation: "list-add-item",
 			write: true,
+			successDescription: `Applied: inserted ${JSON.stringify(append.text)} ${append.after
+				? `after ${JSON.stringify(append.after)} in` : "at the end of"} list ${JSON.stringify(selected.entry.heading)} (ordinal ${selected.entry.ordinal}).`,
 			arguments: () => ({
 				list: { heading: selected.entry.heading, ordinal: selected.entry.ordinal },
 				text: append.text,
@@ -1447,7 +1470,7 @@ async function routeForPrompt(
 	const ordinalRead = ordinalTableReadIntent(prompt);
 	if (ordinalRead) {
 		const result = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);
-		if (result.code !== 0 || result.payload.ok === false) return undefined;
+		if (result.code !== 0 || result.payload.ok === false || (wholeTableRead && typeof result.payload.hash !== "string")) return undefined;
 		const tables = parseTableSummary(String(result.payload.text ?? "")).filter((table) => {
 			const leaf = table.heading.split(" > ").at(-1) ?? table.heading;
 			return leaf.toLowerCase() === ordinalRead.heading.toLowerCase();
@@ -1464,6 +1487,7 @@ async function routeForPrompt(
 		return {
 			kind: "table-query",
 			path,
+			readHash: wholeTableRead && typeof result.payload.hash === "string" ? result.payload.hash : undefined,
 			schema,
 			operation: "rows",
 			write: false,
@@ -1473,20 +1497,23 @@ async function routeForPrompt(
 	}
 	if (!looksLikeTableRead(prompt)) return undefined;
 	const result = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);
-	if (result.code !== 0 || result.payload.ok === false) return undefined;
+	if (result.code !== 0 || result.payload.ok === false || (wholeTableRead && typeof result.payload.hash !== "string")) return undefined;
 	const table = requestedTable(parseTableSummary(String(result.payload.text ?? "")), prompt);
 	if (!table) return undefined;
 	const filters = tablePredicates(table.columns, prompt);
-	if (!filters || Object.keys(filters).length === 0) return undefined;
+	if (!filters || (Object.keys(filters).length === 0 && !(wholeTableRead && wholeTableReadIntent(table, prompt)))) return undefined;
 	const schema = tableSchema(table, filters);
 	return {
 		kind: "table-query",
 		path,
+		readHash: wholeTableRead && typeof result.payload.hash === "string" ? result.payload.hash : undefined,
 		schema,
 		operation: "rows",
 		write: false,
-		arguments: () => ({ table: { heading: table.heading, ordinal: table.ordinal }, filter: filters }),
-		systemPrompt: `Incise resolved the requested table and exact filter values. Use table_query once with no arguments, then answer only from its returned rows.`,
+		arguments: () => ({ table: { heading: table.heading, ordinal: table.ordinal }, ...(Object.keys(filters).length ? { filter: filters } : {}) }),
+		systemPrompt: Object.keys(filters).length
+			? `Incise resolved the requested table and exact filter values. Use table_query once with no arguments, then answer only from its returned rows.`
+			: `Incise resolved the requested whole table. Use table_query once with no arguments to return every row.`,
 	};
 }
 
@@ -1495,10 +1522,15 @@ function toolResult(text: string, details: Record<string, unknown>) {
 }
 
 export interface SafeRoutedOptions {
+	prepareWholeTableRead?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	nativeCompletion?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string): boolean;
+	useOperationDelta?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	requestPolicy?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): PreparedRequestPolicy | undefined;
 	standardTools: string[];
 	isEnabled(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	useStructuredPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	completionPrompt?(ctx: { model?: { id?: string; name?: string; provider?: string } }): string | undefined;
+	boundListReadback?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string): boolean;
 	onRoute?(kind: SafeRouteKind | "standard"): void;
 }
 
@@ -1508,6 +1540,7 @@ export function installSafeRoutedProfile(
 	options: SafeRoutedOptions,
 ): void {
 	const routedNames = new Set([
+		"list_readback_target", "condition_result_target", "approval_request_target", "list_inspection_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
 		"section_append_target", "section_delete_target", "section_set_level_target",
 		"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
@@ -1520,6 +1553,14 @@ export function installSafeRoutedProfile(
 	const ownedNames = new Set([...options.standardTools, ...routedNames]);
 	let state: RoutedState | undefined;
 	let completionHookInstalled = false;
+	let policyDeferredRead = false;
+	let decisionToken: object | undefined;
+	const restoreRead = (binding: RoutedState | undefined): void => {
+		if (!binding?.deferredRead) return;
+		binding.deferredRead = false;
+		const active = pi.getActiveTools();
+		if (!active.includes("read")) pi.setActiveTools([...active, "read"]);
+	};
 
 	const installCompletionHook = (): void => {
 		if (completionHookInstalled) return;
@@ -1552,6 +1593,48 @@ export function installSafeRoutedProfile(
 		const foreign = pi.getActiveTools().filter((name) => !ownedNames.has(name));
 		pi.setActiveTools([...foreign, ...names]);
 	};
+	const readbackPending = "The bound Incise operation has completed successfully. " +
+		"Report the completed change. If read-back is needed, call list_readback_target once with no arguments " +
+		"to receive the complete edited list. Do not request file pages or repeat the edit.";
+	const readbackFinished = "The bound Incise operation has completed successfully. " +
+		"The complete edited list has also been read back and is available in the tool result. " +
+		"Report the completed change using that result. Do not repeat the edit or read-back.";
+	const readbackDescription = "Read back the complete edited list resolved by Incise. " +
+		"The host owns the file and list address; supply no arguments. No pagination is needed. " +
+		"This tool is available once after the insertion succeeds.";
+	const registerReadback = (binding: RoutedState): void => {
+		pi.registerTool({
+			name: "list_readback_target",
+			label: "list_readback_target",
+			description: readbackDescription,
+			parameters: { type: "object", properties: {}, additionalProperties: false } as TSchema,
+			async execute(_toolCallId, params, signal) {
+				const readback = binding.readback;
+				if (state !== binding || !binding.completed || !readback) throw new Error("No completed list insertion is awaiting read-back.");
+				if (readback.completed || readback.running) throw new Error("This list read-back has already been requested.");
+				if (Object.keys(params as Record<string, unknown>).length) throw new Error("The resolved list read-back takes no arguments.");
+				readback.running = true;
+				try {
+					const result = await runIncise(pi.exec.bind(pi), binary.path,
+						["items", binding.spec.path, "--args", JSON.stringify(readback.arguments)], signal);
+					if (result.code !== 0 || result.payload.ok === false) throw processError(result);
+					if (!binding.resultHash || result.payload.hash !== binding.resultHash) {
+						throw new Error("The document changed after the insertion; inspect the current file before continuing.");
+					}
+					readback.completed = true;
+					if (binding.completion) binding.completion.finished = readbackFinished;
+					if (state === binding) activate([]);
+					return toolResult(String(result.payload.text ?? ""), {
+						exitCode: result.code, hash: result.payload.hash, path: binding.spec.path,
+						changed: false, route: "list-readback", validated: true,
+					});
+				} catch (error) {
+					if (state === binding) restoreRead(binding);
+					throw error;
+				} finally { readback.running = false; }
+			},
+		});
+	};
 
 	const registerRoute = (spec: RouteSpec): void => {
 		pi.registerTool({
@@ -1563,84 +1646,247 @@ export function installSafeRoutedProfile(
 				if (!state || state.spec !== spec) throw new Error("No matching routed Incise request is active.");
 				if (state.completed) throw new Error("The requested Incise operation already succeeded.");
 				const binding = state;
-				const args = spec.arguments(params as Record<string, unknown>);
-				const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
-				const operations = [{ operation: spec.operation, arguments: args }, ...followups];
-				const invoke = async () => {
-					const original = followups.length > 0 ? await readFile(spec.path) : undefined;
-					let expectedHash = spec.hash;
-					let result: InciseResult | undefined;
-					for (let index = 0; index < operations.length; index += 1) {
-						const operation = operations[index];
-						const argv = [
-							operation.operation, spec.path,
-							"--args", JSON.stringify(operation.arguments),
-						];
-						if (expectedHash) argv.push("--if-match", expectedHash);
-						result = await runIncise(pi.exec.bind(pi), binary.path, argv, signal);
-						if (result.code !== 0 || result.payload.ok === false) {
-							if (original && index > 0) await writeFile(spec.path, original);
-							return result;
+				let succeeded = false;
+				try {
+					const args = spec.arguments(params as Record<string, unknown>);
+					const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
+					const operations = [{ operation: spec.operation, arguments: args }, ...followups];
+					const invoke = async () => {
+						const original = followups.length > 0 ? await readFile(spec.path) : undefined;
+						let expectedHash = spec.hash;
+						let result: InciseResult | undefined;
+						const descriptions: string[] = [];
+						for (let index = 0; index < operations.length; index += 1) {
+							const operation = operations[index];
+							const argv = [
+								operation.operation, spec.path,
+								"--args", JSON.stringify(operation.arguments),
+							];
+							if (expectedHash) argv.push("--if-match", expectedHash);
+							result = await runIncise(pi.exec.bind(pi), binary.path, argv, signal);
+							if (result.code !== 0 || result.payload.ok === false) {
+								if (original && index > 0) {
+									const current = await readFile(spec.path).catch(() => undefined);
+									if (current && expectedHash && createHash("sha256").update(current).digest("hex") === expectedHash) {
+										await writeFile(spec.path, original);
+									} else {
+										result.payload.error = `${result.payload.error ?? "The follow-up operation failed."} ` +
+											"The document changed outside this operation; current contents were preserved. Earlier successful steps may remain.";
+									}
+								}
+								return result;
+							}
+							if (typeof result.payload.description === "string") descriptions.push(result.payload.description);
+							expectedHash = typeof result.payload.hash === "string"
+								? result.payload.hash : undefined;
 						}
-						expectedHash = typeof result.payload.hash === "string"
-							? result.payload.hash : undefined;
+						if (!result) throw new Error("Routed Incise request had no operations.");
+						if (binding.terminate && descriptions.length > 1) result.payload.description = descriptions.join("\n");
+						return result;
+					};
+					const result = spec.write
+						? await withFileMutationQueue(spec.path, invoke)
+						: await invoke();
+					if (result.code !== 0 || result.payload.ok === false) throw processError(result);
+					if (spec.readHash && result.payload.hash !== spec.readHash) {
+						throw new Error("The document changed after table resolution; request a fresh inspection before reporting rows.");
 					}
-					if (!result) throw new Error("Routed Incise request had no operations.");
-					return result;
-				};
-				const result = spec.write
-					? await withFileMutationQueue(spec.path, invoke)
-					: await invoke();
-				if (result.code !== 0 || result.payload.ok === false) throw processError(result);
-				binding.completed = true;
-				if (state === binding) activate([]);
-				return toolResult(
-					spec.write ? String(result.payload.description ?? "") : String(result.payload.text ?? ""),
-					{
-						exitCode: result.code,
-						hash: result.payload.hash,
-						path: result.payload.path ?? spec.path,
-						changed: Boolean(result.payload.changed),
-						rows: result.payload.rows,
-						route: spec.kind,
-						resolvedArguments: spec.resolvedArguments?.(
-							params as Record<string, unknown>,
-						) ?? args,
-						validated: true,
-					},
-				);
+					binding.completed = true;
+					binding.resultHash = typeof result.payload.hash === "string" ? result.payload.hash : undefined;
+					if (binding.readback && binding.completion) binding.completion.finished = readbackPending;
+					if (state === binding) activate(binding.readback ? ["list_readback_target"] : []);
+					const reply = toolResult(
+						spec.write ? String(binding.operationDelta && result.payload.changed === true
+							? spec.successDescription ?? result.payload.description ?? ""
+							: result.payload.description ?? "") : String(result.payload.text ?? ""),
+						{
+							exitCode: result.code,
+							hash: result.payload.hash,
+							path: result.payload.path ?? spec.path,
+							changed: Boolean(result.payload.changed),
+							rows: result.payload.rows,
+							route: spec.kind,
+							resolvedArguments: spec.resolvedArguments?.(
+								params as Record<string, unknown>,
+							) ?? args,
+							validated: true,
+						},
+					);
+					succeeded = true;
+					return binding.terminate ? { ...reply, terminate: true } : reply;
+				} finally {
+					if (state === binding && (!succeeded || !binding.readback)) restoreRead(binding);
+				}
 			},
 		});
 	};
 
 	pi.on("before_agent_start", async (event, ctx) => {
+		restoreRead(state);
+		if (policyDeferredRead) {
+			const active = pi.getActiveTools();
+			if (!active.includes("read")) pi.setActiveTools([...active, "read"]);
+			policyDeferredRead = false;
+		}
 		state = undefined;
+		decisionToken = undefined;
 		if (!options.isEnabled(ctx) || !("prompt" in event)) {
 			options.onRoute?.("standard");
 			activate(options.standardTools);
 			return;
 		}
-		const spec = await routeForPrompt(pi, binary, event.prompt, ctx.cwd);
+		let policy = options.requestPolicy?.(ctx, event.prompt);
+		let conditionHash: string | undefined;
+		let falseCondition: { path: string; hash: string; heading: string } | undefined;
+		if (policy?.mode === "conditional" && policy.headingCondition) {
+			const found = extractMarkdownPath(event.prompt);
+			if (found) {
+				const result = await runIncise(pi.exec.bind(pi), binary.path, ["outline", resolve(ctx.cwd, found)]);
+				if (result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string") {
+					const heading = policy.headingCondition.heading;
+					const present = parseOutline(String(result.payload.text ?? "")).some((entry) => entry.heading === heading || entry.path === heading);
+					if (present && policy.headingCondition.prepareWhenPresent) conditionHash = result.payload.hash;
+					else if (!present) {
+						falseCondition = { path: resolve(ctx.cwd, found), hash: result.payload.hash, heading };
+						policy = { mode: "read-only", inspectionComplete: true, context:
+							`Incise inspected the document: heading ${JSON.stringify(heading)} does not exist. ` +
+							"The requested condition is false. Leave the document unchanged. Mutation tools are withheld." };
+					}
+				}
+			}
+		}
+		const spec = !policy || conditionHash ? await routeForPrompt(pi, binary, event.prompt, ctx.cwd, options.prepareWholeTableRead?.(ctx)) : undefined;
+		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
+		if (policy) {
+			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
+			activate(policy.inspectionComplete ? [] : options.standardTools.filter((name) => reads.has(name)));
+			if (policy.listInspection && options.nativeCompletion?.(ctx, "list-inspection", event.prompt)) {
+				const found = extractMarkdownPath(event.prompt);
+				if (found) {
+					const path = resolve(ctx.cwd, found);
+					const summary = await runIncise(pi.exec.bind(pi), binary.path, ["lists", path]);
+					const selected = summary.code === 0 && summary.payload.ok !== false
+						? resolveListEntry(parseListSummary(String(summary.payload.text ?? "")).filter((entry) => entry.loose === policy!.listInspection!.loose), policy.listInspection.heading) : undefined;
+					if (selected) {
+						const args = { list: { heading: selected.heading, ordinal: selected.ordinal } };
+						const inspected = await runIncise(pi.exec.bind(pi), binary.path, ["items", path, "--args", JSON.stringify(args)]);
+						const expectedHash = inspected.payload.hash;
+						const once = policy.listInspection.exactlyOnce;
+						if (inspected.code === 0 && inspected.payload.ok !== false && typeof expectedHash === "string" && expectedHash === summary.payload.hash &&
+							(once === undefined || listItems(inspected.payload, selected).filter((item) => item.text === once).length === 1)) {
+							const token = decisionToken = {};
+							const description = "Return the complete host-resolved list item texts and count without editing; supply no arguments. Ends the turn with the actual Incise report.";
+							pi.registerTool({ name: "list_inspection_target", label: "list_inspection_target", description,
+								parameters: { type: "object", properties: {}, additionalProperties: false } as TSchema,
+								async execute(_id, params, signal) {
+									if (decisionToken !== token) throw new Error("This list inspection is no longer active.");
+									if (Object.keys(params as Record<string, unknown>).length) throw new Error("The resolved list inspection takes no arguments.");
+									const current = await runIncise(pi.exec.bind(pi), binary.path, ["items", path, "--args", JSON.stringify(args)], signal);
+									if (current.code !== 0 || current.payload.ok === false) throw processError(current);
+									if (current.payload.hash !== expectedHash) throw new Error("The document changed after list inspection; request a fresh evaluation.");
+									decisionToken = undefined;
+									const prefix = once === undefined ? "" : `Unchanged: this list already contains exactly one item ${JSON.stringify(once)}; no edit was performed.\n\n`;
+									return { ...toolResult(prefix + String(current.payload.text ?? ""), { path, hash: expectedHash, changed: false, validated: true, route: "list-inspection", resolvedArguments: args }), terminate: true };
+								},
+							});
+							activate(["list_inspection_target"]);
+							policy = { ...policy, inspectionComplete: true, context:
+								"Incise resolved and inspected the requested list. Use list_inspection_target once with no arguments to return its exact item texts and count without editing." };
+							if (event.systemPromptOptions) event.systemPromptOptions.toolSnippets.list_inspection_target = description;
+						}
+					}
+				}
+			}
+			if (policy.approvalRequired && options.nativeCompletion?.(ctx, "approval-request", event.prompt)) {
+				const token = decisionToken = {};
+				const description = "Ask for the user-required approval without making an edit or inventing a preview. Supply no arguments; ends the turn with the approval question.";
+				pi.registerTool({ name: "approval_request_target", label: "approval_request_target", description,
+					parameters: { type: "object", properties: {}, additionalProperties: false } as TSchema,
+					async execute(_id, params) {
+						if (decisionToken !== token) throw new Error("This approval request is no longer active.");
+						if (Object.keys(params as Record<string, unknown>).length) throw new Error("The approval request takes no arguments.");
+						decisionToken = undefined;
+						return { ...toolResult("No Incise edit was performed. May I proceed with your requested edit?",
+							{ changed: false, validated: true, route: "approval-request" }), terminate: true };
+					},
+				});
+				activate(["approval_request_target"]);
+				policy = { ...policy, inspectionComplete: true, context:
+					"The user requires approval before any edit. Use approval_request_target once with no arguments to ask the approval question and finish. No edit is authorized yet." };
+				if (event.systemPromptOptions) event.systemPromptOptions.toolSnippets.approval_request_target = description;
+			}
+			if (falseCondition && options.nativeCompletion?.(ctx, "condition-result", event.prompt)) {
+				const decision = falseCondition;
+				const token = decisionToken = {};
+				const description = "Report the host-verified unmet heading prerequisite without editing; supply no arguments. Ends this turn with the factual Incise result.";
+				pi.registerTool({ name: "condition_result_target", label: "condition_result_target", description,
+					parameters: { type: "object", properties: {}, additionalProperties: false } as TSchema,
+					async execute(_id, params, signal) {
+						if (decisionToken !== token) throw new Error("This condition report is no longer active.");
+						if (Object.keys(params as Record<string, unknown>).length) throw new Error("The resolved condition report takes no arguments.");
+						const checked = await runIncise(pi.exec.bind(pi), binary.path, ["outline", decision.path], signal);
+						if (checked.code !== 0 || checked.payload.ok === false) throw processError(checked);
+						if (checked.payload.hash !== decision.hash) throw new Error("The document changed after condition inspection; request a fresh evaluation.");
+						decisionToken = undefined;
+						return { ...toolResult(`Unchanged: heading ${JSON.stringify(decision.heading)} does not exist. The requested condition is false; no edit was performed.`,
+							{ hash: decision.hash, path: decision.path, changed: false, validated: true, route: "condition-result" }), terminate: true };
+					},
+				});
+				activate(["condition_result_target"]);
+				policy.context += " Use condition_result_target once with no arguments to report this verified result and finish.";
+				if (event.systemPromptOptions) event.systemPromptOptions.toolSnippets.condition_result_target = description;
+			}
+			if (policy.inspectionComplete && pi.getActiveTools().includes("read")) {
+				policyDeferredRead = true;
+				pi.setActiveTools(pi.getActiveTools().filter((name) => name !== "read"));
+			}
+			options.onRoute?.("standard");
+			if (options.useStructuredPrompt?.(ctx) && event.systemPromptOptions &&
+				event.systemPromptOptions.forceSystemPrompt === undefined) {
+				event.systemPromptOptions.selectedTools = pi.getActiveTools();
+				const previous = event.systemPromptOptions.sections.incise_route;
+				event.systemPromptOptions.sections.incise_route = previous
+					? `${previous}\n\n${policy.context}` : policy.context;
+				return;
+			}
+			return { systemPrompt: `${event.systemPrompt}\n\n${policy.context}` };
+		}
 		if (!spec) {
 			options.onRoute?.("standard");
 			activate(options.standardTools);
 			return;
 		}
-		state = { spec, completed: false };
+		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx),
+			terminate: options.nativeCompletion?.(ctx, spec.kind, event.prompt) };
 		registerRoute(spec);
 		options.onRoute?.(spec.kind);
 		activate([spec.schema.name]);
 		const structured = options.useStructuredPrompt?.(ctx);
-		const routePrompt = structured && spec.inspection
+		let routePrompt = structured && spec.inspection
 			? `${spec.inspection}\n\n${spec.systemPrompt}` : spec.systemPrompt;
+		if (state.terminate && !spec.write) routePrompt += "\n\nThis prepared read ends the turn with the actual Incise table report; no additional summary is needed.";
 		if (structured && event.systemPromptOptions &&
 			event.systemPromptOptions.forceSystemPrompt === undefined) {
-			const active = pi.getActiveTools();
+			let active = pi.getActiveTools();
 			if (!active.includes(spec.schema.name)) {
 				state = undefined;
 				activate(options.standardTools);
 				options.onRoute?.("standard");
 				return;
+			}
+			if (state.terminate && active.includes("read")) {
+				state.deferredRead = true;
+				pi.setActiveTools(active.filter((name) => name !== "read"));
+				active = pi.getActiveTools();
+			}
+			if (!state.terminate && spec.kind === "list-append-target" && active.includes("read") &&
+				options.boundListReadback?.(ctx, spec.kind, event.prompt)) {
+				state.deferredRead = true;
+				state.readback = { arguments: { list: spec.arguments({}).list }, completed: false, running: false };
+				registerReadback(state);
+				event.systemPromptOptions.toolSnippets.list_readback_target = readbackDescription;
+				pi.setActiveTools(active.filter((name) => name !== "read"));
+				active = pi.getActiveTools();
 			}
 			event.systemPromptOptions.selectedTools = active;
 			event.systemPromptOptions.toolSnippets[spec.schema.name] = spec.schema.description;
