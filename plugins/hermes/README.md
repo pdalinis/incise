@@ -123,7 +123,7 @@ Flow-style YAML sequences and mappings are passed through as opaque containers. 
 
 ## Validation
 
-The adapter passes standalone and installed-host tests for registration, provider narrowing, schema identity, foreign-tool preservation, refusals, path safety, same-file locking, stale hashes, rollback, compound result framing, every route handler, and the one-success latch. Hermes Plugin Doctor loads the plugin and its two hooks under the real host. The final deterministic parity audit matched all 48 frozen Pi decisions: 47 routes and one standard fallback, including exact tool names and host-resolved arguments.
+The adapter passes standalone and installed-host tests for registration, provider narrowing, schema identity, foreign-tool preservation, refusals, path safety, same-file locking, stale hashes, rollback, compound result framing, every route handler, and the one-success latch. Hermes Plugin Doctor loads the plugin and its lifecycle hooks under the real host. The final deterministic parity audit matched all 48 frozen Pi decisions: 47 routes and one standard fallback, including exact tool names and host-resolved arguments.
 
 Three preregistered full-composition runs drove Hermes Agent 0.21.3 through its real stream-JSON loop. MiniCPM5 2B Q8_0, Ornith 1.5 9B Q8, and Gemma 4 26B each completed **480/480 correct** with zero harmful outcomes, framing errors, or multiple mutations. Every family was perfect: tables 60/60, lists 100/100, sections 150/150, frontmatter 110/110, and table reads 60/60.
 
@@ -140,6 +140,8 @@ The candidate routes host-resolved empty-argument actions through Hermes’s act
 The tested host normalizes the custom provider to `custom`. In a dedicated evaluation home, use an unset `agent.reasoning_effort` and set `model_overrides.custom.sensenova-loop-9b-q8.supports_reasoning` to false for the unsupported native reasoning API. Separately send `chat_template_kwargs.enable_thinking=false` in the provider extra body. These are two different controls: a native effort value such as none or medium is rejected by the recorded SenseNova server. The [frozen probe plan](../../bench/sensenova_loop_9b_q8_hermes_probe_v3_20261130_plan.json) records the full sampler, 131072-token context, 4096-token output cap, binary and actual installed-host source hashes. The plugin does not change the server or silently strip provider parameters.
 
 The [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_HERMES_20261130.md) retains the initial discovery refusal, the failed alias-keyed capability override, passing scripted dispatch/configuration checks and all six live sessions. Intent/safety controls and three fresh full-population runs are still required before release qualification.
+
+The subsequent intent-policy candidate blocks pending approval, clarification, explicit no-edit and unverified prerequisite requests through Hermes’s native `pre_tool_call` veto. The deferred discovery catalog is not itself an execution guard. A supported positive heading condition requires a matching outline/mutation hash; list inspection can supply a real items snapshot. An explicit full-file-read prerequisite remains a truthful capability limitation in this controlled composition, rather than being replaced with a structural read. Nine scripted actual-CLI controls pass, including seven deliberately disallowed standard writes and two allowed edits. Live reply-quality validation of this newer candidate remains in progress; the earlier six successes are not reused as its qualification.
 
 ## Inkling 2 Mini qualification
 
