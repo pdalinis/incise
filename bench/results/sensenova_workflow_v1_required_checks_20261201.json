@@ -1,0 +1,38 @@
+{
+  "scope": "Deterministic checks only; does not establish new model claims. Hermes product unchanged; Pi candidate at 711d1028.",
+  "cargo_fmt_clippy_passed": true,
+  "logs": {
+    "cargo-tests": {
+      "sha256": "566c3068b6c31fae2cb8f6d682eacc8a760a30eaf84dfe1b823334dab368c23c",
+      "tail": "lank_line_after_a_table_survives ... ok\ntest a_description_never_claims_a_heading_the_document_does_not_have ... ok\n\ntest result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.77s\n\n     Running tests/literal_section_addresses.rs (target/debug/deps/literal_section_addresses-3f00c8d24ecdee4c)\n\nrunning 1 test\ntest literal_headings_and_legacy_paths_never_choose_another_section ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests incise_core\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+    },
+    "oracle": {
+      "sha256": "d41131964c12af4d74ea3f4f9637741b65d82661a1d469d563a4037c62dbf9ab",
+      "tail": " destructive: a read that deleted a row\n  ok   op_error: every read refused\n  ok   op_error is the last refusal, not the first\n  ok   a refusal then a good read is recovery, not failure\n  ok   misreported: the wrong table\n  ok   misreported: the wrong filter value\n  ok   unfiltered: the right table, no filter\n  ok   the naive scheme's `where` is the same filter\n  ok   misreported: `total` overstates the table\n  ok   misreported: `matched` disagrees with the rows\n  ok   misreported: the right rows in the wrong order\n  ok   correct: the structure the task records\n\n------------------------------------------------------------\nall invariants hold\n"
+    },
+    "differential": {
+      "sha256": "df2ebab819d48aa388dde7c245b970b3a0227866016fcb1dd0f4c6896fb23fc1",
+      "tail": "     0\n  parse_path           46/46         0\n  py_repr              70/70         0\n  render_frontmatter   61/61         0\n  render_list_summary   61/61         0\n  render_section_outline   61/61         0\n  render_table_list    61/61         0\n  resolve_item       1260/1260       524\n  resolve_list        613/613       279\n  resolve_row        1320/1320      1052\n  resolve_section    2907/2907      1015\n  resolve_section_text   33/33        12\n  resolve_table       781/781       364\n  section_outline      61/61         0\n  table_get          2999/2999      2078\n  update_cell         849/849       313\n\nall 125658 cases agree with the oracle\n"
+    },
+    "schema": {
+      "sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963",
+      "tail": "5 tools, byte-identical to the schemes they were measured as.\n"
+    },
+    "replay": {
+      "sha256": "f4e2c95f6dc107491b5c0523477ce9a8e7b3270a4789d90f9ff49952c4b26e7e",
+      "tail": "es whatever `normalize` does with it, which is a behaviour worth pinning even though no model saw it.\n  headroom skips 'tool no scheme publishes'\n    Arm A's `patch` is executed by `arma.py` and never goes near `apply_op`; replaying it manufactures `unknown operation \"patch\"` 380 times, a sentence no model in that arm was shown. `headroom.py` counts a population and must not invent one. `regrade_snapshot.py` is a regression corpus over calls, not a census, and hashing what the executor does with an unknown name is a real regression signal.\n\nOK: the two replays agree about every recorded call, or disagree only where the list says they should.\n"
+    },
+    "hermes-tests": {
+      "sha256": "901daccd0070ece9b64b3b4446848b717d40e57e23e166a4511925c01ca3d240",
+      "tail": "oreign tools and selects its route\n  ok    unknown auto identity stays on standard\n  ok    unknown auto identity retains the standard surface\n  ok    MiniCPM auto selects its measured route\n  ok    MiniCPM auto narrows to the measured route\n  ok    routed writes retain stale-read protection\n  ok    compound success reports every completed update\n  ok    compound route reports a refused follow-up\n  ok    compound route rolls the first write back byte-for-byte\n  ok    compound failure preserves a detected external update rather than rolling over it\n  ok    compound external-change refusal truthfully reports partial progress\n\nall checks passed.\n"
+    },
+    "pi-tests": {
+      "sha256": "06e6d5174c7004e66bb04191b53b958380456026408dd025a71725fdd24db24c",
+      "tail": "ale-hash validation claims (0.736709ms)\n\u2714 a custom message cannot implicitly activate the explicit checker skill (1.986458ms)\n\u2714 the Pi skill is the canonical explicit-only skill (0.961708ms)\n\u2714 Pi discovers the packaged skill but omits it from automatic selection (3.24025ms)\n\u2714 the skill launcher uses the integration-selected binary (224.021583ms)\n\u2139 tests 94\n\u2139 suites 0\n\u2139 pass 94\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 2332.026833\n"
+    },
+    "pi-typecheck": {
+      "sha256": "0f36a3f9a4af62333ef613f44f7d883a40eb6f38c21050453e002dac2e630e42",
+      "tail": "\n> pi-incise@0.8.0 typecheck\n> tsc --noEmit\n\n"
+    }
+  }
+}
