@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { mkdtemp, copyFile, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+test('prepared recovery names the active tool and closes completed and read-only mutations', async () => {
+  const root=resolve(import.meta.dirname,'..'), packagePath=process.env.INCISE_PI_INSPECTION_PACKAGE;
+  assert.ok(packagePath);
+  const saved={...process.env}, directory=await mkdtemp(join(tmpdir(),'incise-prepared-guard-'));
+  process.env.INCISE_BIN=join(root,'target/release/incise');process.env.INCISE_PROFILE='auto';delete process.env.INCISE_MODEL_FAMILY;
+  try {
+    const path=join(directory,'table.md');await copyFile(join(root,'corpus/tables/aligned.md'),path);
+    const handlers=new Map(),tools=new Map();let active=['read','bash','edit','write'];
+    const pi={
+      async exec(command,args) {const r=spawnSync(command,args,{encoding:'utf8'});return {code:r.status??1,stdout:r.stdout??'',stderr:r.stderr??'',killed:false};},
+      registerTool(tool) {tools.set(tool.name,tool);active.push(tool.name);},registerCommand() {},
+      on(name,fn) {handlers.set(name,[...(handlers.get(name)??[]),fn]);return ()=>{};},
+      getActiveTools() {return [...active];},setActiveTools(names) {active=[...names];},
+    };
+    const {default:extension}=await import(pathToFileURL(join(packagePath,'extension/index.ts')).href);await extension(pi);
+    const ctx={cwd:directory,model:{id:'sensenova-loop-9b-q8'}};
+    async function start(prompt) {
+      const options={selectedTools:[...active],hiddenTools:[],toolSnippets:{},toolGuidelines:{},promptGuidelines:[],sections:{}};
+      for(const fn of handlers.get('before_agent_start')??[]) await fn({type:'before_agent_start',prompt,systemPrompt:'Operator',systemPromptOptions:options},ctx);
+    }
+    async function guard(name,input) {
+      for(const fn of handlers.get('tool_call')??[]) {const result=await fn({toolName:name,input},ctx);if(result?.block)return result;}
+    }
+    await start(`Tables in \`${path}\`:\n\nRemove the gadget row from the Components table.`);
+    assert.ok(active.includes('table_delete_row_target'));
+    for(const name of ['edit','table_edit','list_edit']) assert.match((await guard(name,{path})).reason,/table_delete_row_target/);
+    assert.equal(await guard('table_delete_row_target',{}),undefined);
+    const result=await tools.get('table_delete_row_target').execute('prepared',{},undefined,undefined,ctx);
+    assert.equal(result.details.changed,true);
+    let checked;
+    for(const fn of handlers.get('tool_result')??[]) checked=await fn({toolName:'table_delete_row_target',content:result.content,details:result.details,isError:false},ctx)??checked;
+    assert.equal(checked.details.verification.verified,true);
+    assert.match((await guard('edit',{path})).reason,/already completed/);
+    const final=await readFile(path);
+    await start(`Tables in \`${path}\`:\n\nShow all rows from the Components table.`);
+    assert.ok(active.includes('table_query'));
+    for(const name of ['write','table_edit']) assert.match((await guard(name,{path})).reason,/read-only.*table_query/);
+    assert.deepEqual(await readFile(path),final);
+    assert.equal(await guard('write',{path:join(directory,'code.ts'),content:'const n=1;'}),undefined);
+  } finally {
+    for(const key of ['INCISE_BIN','INCISE_PROFILE','INCISE_MODEL_FAMILY']) {if(saved[key]===undefined)delete process.env[key];else process.env[key]=saved[key];}
+    await rm(directory,{recursive:true,force:true});
+  }
+});
