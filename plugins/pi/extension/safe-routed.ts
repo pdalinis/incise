@@ -1563,15 +1563,14 @@ export function installSafeRoutedProfile(
 		const foreign = pi.getActiveTools().filter((name) => !ownedNames.has(name));
 		pi.setActiveTools([...foreign, ...names]);
 	};
-	const insertionReply = "Keep the final reply to a brief acknowledgement of the requested insertion and its target. " +
-		"Do not summarize other lists or describe spacing, indentation, markers, numbering, or unchanged content. " +
-		"Do not claim read-back unless list_readback_target actually succeeded.";
 	const readbackPending = "The bound Incise operation has completed successfully. " +
-		"Report the completed change. If read-back is needed, call list_readback_target once with no arguments " +
-		"to receive the complete edited list. Do not request file pages or repeat the edit. " + insertionReply;
+		"Acknowledge the requested insertion and its target in one short sentence. " +
+		"If read-back is needed, call list_readback_target once with no arguments " +
+		"to receive the complete edited list. Do not request file pages or repeat the edit.";
 	const readbackFinished = "The bound Incise operation has completed successfully. " +
 		"The complete edited list has also been read back and is available in the tool result. " +
-		"Report the completed change using that result. Do not repeat the edit or read-back. " + insertionReply;
+		"Acknowledge the requested insertion and its target in one short sentence. " +
+		"Do not repeat the edit or read-back.";
 	const readbackDescription = "Read back the complete edited list resolved by Incise. " +
 		"The host owns the file and list address; supply no arguments. No pagination is needed. " +
 		"This tool is available once after the insertion succeeds.";
