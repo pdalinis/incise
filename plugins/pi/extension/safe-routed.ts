@@ -13,7 +13,7 @@ import {
 	type ListEntry,
 } from "./minicpm-list.ts";
 import { processError, runIncise, type InciseResult } from "./runner.ts";
-import { familyTools, requestFamily } from "./sensenova-workflow.ts";
+import { familyTools, requestFamily, senseNovaRoutingPrompt } from "./sensenova-workflow.ts";
 import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
 
@@ -1765,7 +1765,8 @@ export function installSafeRoutedProfile(
 				}
 			}
 		}
-		const spec = !policy || conditionHash ? await routeForPrompt(pi, binary, event.prompt, ctx.cwd, options.prepareWholeTableRead?.(ctx)) : undefined;
+		const routingPrompt = ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt;
+		const spec = !policy || conditionHash ? await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx)) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		if (policy) {
 			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);

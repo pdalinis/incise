@@ -41,6 +41,14 @@ def system_guidance(messages):
     return [first] + list(messages[1:])
 
 
+def sensenova_routing_prompt(prompt: str) -> str:
+    """Normalize explicit file context internally; keep the actual user turn intact."""
+    return re.sub(
+        r"^in[ \t]+(@?(?:`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md))\.[ \t]*\r?\n[ \t]*\r?\n",
+        lambda match: "In " + match.group(1) + ", ", prompt, count=1, flags=re.IGNORECASE,
+    )
+
+
 def request_family(prompt):
     words = re.sub(r'`[^`\n]*`|"[^"\n]*"|“[^”\n]*”', ' ', prompt)
     words = re.sub(r'(?:^|[.!?]\s+)(?:preserve|keep)\b[^.!?]*', ' ', words, flags=re.I)
@@ -1811,7 +1819,8 @@ class SafeRoutedAdapter:
             if len(self._states) > 256:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
-        spec = route_for_prompt(str(user_message or ""), cwd) if (
+        routing_prompt = sensenova_routing_prompt(str(user_message or "")) if self._sense_nova(model) else str(user_message or "")
+        spec = route_for_prompt(routing_prompt, cwd) if (
             self._enabled(model) and (policy is None or policy.heading_condition is not None)) else None
         if policy is not None:
             policy = self._resolve_policy(policy, spec, str(user_message or ""), cwd)

@@ -8,6 +8,12 @@ import { runIncise } from "./runner.ts";
 import { WORKFLOW_GUIDANCE } from "./workflow-inspection.ts";
 import { typedAssignments, mismatch, listText, listMismatch } from "./intent-values.ts";
 
+/** Normalize only an explicit standalone Markdown file context for internal routing. */
+export function senseNovaRoutingPrompt(prompt: string): string {
+	return prompt.replace(/^in[ \t]+(@?(?:`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md))\.[ \t]*\r?\n[ \t]*\r?\n/i,
+		(_frame, path: string) => `In ${path}, `);
+}
+
 export function requestFamily(prompt: string): Family | undefined {
 	const words = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
 		.replace(/(?:^|[.!?]\s+)(?:preserve|keep)\b[^.!?]*/gi, " ");
