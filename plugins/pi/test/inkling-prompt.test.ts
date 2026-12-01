@@ -13,7 +13,7 @@ const execute = promisify(execFile);
 const repository = process.env.INCISE_TEST_ROOT ?? resolve(process.cwd(), "..", "..");
 const standard = ["table_edit", "list_edit", "section_edit", "frontmatter_edit", "table_get", "md_tables", "md_lists", "md_outline"];
 
-async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", completion?: string, deferRead = false) {
+async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", completion?: string, deferRead = false, nativeCompletion = false) {
 	const directory = await mkdtemp(join(tmpdir(), "incise-inkling-prompt-"));
 	const path = join(directory, "tables.md");
 	await copyFile(join(repository, source), path);
@@ -40,6 +40,7 @@ async function fixture(blockRoute = false, source = "corpus/tables/aligned.md", 
 	} as unknown as ExtensionAPI;
 	installSafeRoutedProfile(pi, { path: join(repository, "target/debug/incise"), source: "environment" }, {
 		standardTools: standard,
+		nativeCompletion: (ctx) => nativeCompletion && ctx.model?.id === "sensenova-loop-9b-q8",
 		useOperationDelta: (ctx) => ctx.model?.id === "sensenova-loop-9b-q8",
 		isEnabled: () => true,
 		useStructuredPrompt: (ctx) => ctx.model?.id === "inkling-2-mini-q3" ||
@@ -457,3 +458,58 @@ test("positioned insertion reports the actual bound item and anchor after a genu
 		});
 	}
 });
+
+ test("SenseNova native completion ends only after the real insertion and preserves the factual result", async (t) => {
+	const f = await fixture(false, "corpus/lists/nested-mixed.md", "Completed.", true, true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	const context = { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } };
+	f.event.prompt = listPrompt(f.path);
+	await f.hooks.get("before_agent_start")(f.event, context);
+	assert.deepEqual(f.active(), ["foreign", "list_append_target"]);
+	const result = await f.tools.get("list_append_target").execute("insert", {});
+	assert.equal(result.terminate, true);
+	assert.equal(result.details.changed, true);
+	assert.match(result.content[0].text, /Applied: inserted "loose four"/);
+	assert.match(await readFile(f.path, "utf8"), /- loose three\n\n- loose four/);
+	assert(!f.active().includes("list_readback_target"));
+	await assert.rejects(() => f.tools.get("list_append_target").execute("again", {}), /already succeeded/);
+	await check(f.path);
+ });
+
+ test("a compound release reports both actual operations through native completion", async (t) => {
+	const f = await fixture(false, "corpus/frontmatter/rich.md", "Completed.", true, true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = `In @${f.path}, update the version to 0.5.0, and set \`released\` to 2026-09-12.`;
+	await f.hooks.get("before_agent_start")(f.event, { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } });
+	const result = await f.tools.get("frontmatter_release_target").execute("release", {});
+	assert.equal(result.terminate, true);
+	assert.match(result.content[0].text, /version/);
+	assert.match(result.content[0].text, /released/);
+	assert.match(await readFile(f.path, "utf8"), /version: 0\.5\.0/);
+	assert.match(await readFile(f.path, "utf8"), /released: 2026-09-12/);
+	await check(f.path);
+ });
+
+ test("compound failure preserves an external semantic edit instead of rolling it back", async (t) => {
+	const f = await fixture(false, "corpus/frontmatter/rich.md", "Completed.", true, true);
+	t.after(() => rm(f.directory, { recursive: true, force: true }));
+	f.event.prompt = `In @${f.path}, update the version to 0.5.0, and set \`released\` to 2026-09-12.`;
+	await f.hooks.get("before_agent_start")(f.event, { cwd: f.directory, model: { id: "sensenova-loop-9b-q8" } });
+	const originalExec = f.pi.exec.bind(f.pi);
+	let mutations = 0;
+	f.pi.exec = async (command, args, options) => {
+		if (args[0] === "frontmatter-set" && ++mutations === 2) {
+			const binary = join(repository, "target/debug/incise");
+			const current = JSON.parse((await execute(binary, ["keys", f.path, "--json"])).stdout);
+			await execute(binary, ["frontmatter-set", f.path, "--args", JSON.stringify({ key: "external_note", value: "preserve me", must_absent: true }), "--if-match", current.hash, "--json"]);
+			await check(f.path);
+		}
+		return originalExec(command, args, options);
+	};
+	await assert.rejects(() => f.tools.get("frontmatter_release_target").execute("release", {}), /current contents were preserved.*Earlier successful steps may remain/);
+	const text = await readFile(f.path, "utf8");
+	assert.match(text, /external_note: preserve me/);
+	assert.match(text, /version: 0\.5\.0/);
+	assert.doesNotMatch(text, /released: 2026-09-12/);
+	await check(f.path);
+ });

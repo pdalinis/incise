@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -25,6 +25,7 @@ for (const scenario of [
 		t.after(() => rm(directory, { recursive: true, force: true }));
 		const path = join(directory, "tables.md");
 		await copyFile(join(repository, "corpus/tables/aligned.md"), path);
+		const tools = new Map<string, any>();
 		const handlers = new Map<string, Array<(...args: any[]) => any>>();
 		let active = ["foreign"];
 		let staleOutline = false;
@@ -38,7 +39,7 @@ for (const scenario of [
 				}
 				return { ...result, code: 0, killed: false };
 			},
-			registerTool(tool: any) { active.push(tool.name); },
+			registerTool(tool: any) { tools.set(tool.name, tool); active.push(tool.name); },
 			registerCommand() {},
 			on(name: string, handler: (...args: any[]) => any) {
 				handlers.set(name, [...(handlers.get(name) ?? []), handler]);
@@ -120,7 +121,13 @@ for (const scenario of [
 				assert.equal(active.includes("list_append_target"), present);
 				assert.equal(active.includes("section_edit"), false);
 				if (!present) {
-					assert.deepEqual(active, ["foreign"]);
+					assert.deepEqual(active, ["foreign", "condition_result_target"]);
+					const before = await readFile(path, "utf8");
+					const report = await tools.get("condition_result_target").execute("condition", {});
+					assert.equal(report.terminate, true);
+					assert.match(report.content[0].text, /no edit was performed/);
+					assert.equal(await readFile(path, "utf8"), before);
+					await assert.rejects(() => tools.get("condition_result_target").execute("again", {}), /no longer active/);
 					assert.match(conditional.systemPromptOptions.sections.incise_route, /does not exist/);
 				}
 			}

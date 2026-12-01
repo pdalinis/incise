@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
@@ -21,7 +22,7 @@ export type SafeRouteKind = "section-rename" | "section-replace-body" | "section
 	"frontmatter-release" | "list-remove-target" |
 	"list-append-target" | "list-set-checked-target" |
 	"table-add-row-target" | "table-delete-row-target" |
-	"table-update-cell-target" | "table-query";
+	"table-update-cell-target" | "table-query" | "condition-result";
 
 export interface OutlineEntry {
 	path: string;
@@ -156,6 +157,7 @@ interface RoutedState {
 	spec: RouteSpec;
 	completed: boolean;
 	operationDelta?: boolean;
+	terminate?: boolean;
 	completion?: { active: string; finished: string };
 	deferredRead?: boolean;
 	resultHash?: string;
@@ -1503,6 +1505,7 @@ function toolResult(text: string, details: Record<string, unknown>) {
 }
 
 export interface SafeRoutedOptions {
+	nativeCompletion?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string): boolean;
 	useOperationDelta?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	requestPolicy?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): PreparedRequestPolicy | undefined;
 	standardTools: string[];
@@ -1519,7 +1522,7 @@ export function installSafeRoutedProfile(
 	options: SafeRoutedOptions,
 ): void {
 	const routedNames = new Set([
-		"list_readback_target",
+		"list_readback_target", "condition_result_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
 		"section_append_target", "section_delete_target", "section_set_level_target",
 		"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
@@ -1533,6 +1536,7 @@ export function installSafeRoutedProfile(
 	let state: RoutedState | undefined;
 	let completionHookInstalled = false;
 	let policyDeferredRead = false;
+	let decisionToken: object | undefined;
 	const restoreRead = (binding: RoutedState | undefined): void => {
 		if (!binding?.deferredRead) return;
 		binding.deferredRead = false;
@@ -1633,6 +1637,7 @@ export function installSafeRoutedProfile(
 						const original = followups.length > 0 ? await readFile(spec.path) : undefined;
 						let expectedHash = spec.hash;
 						let result: InciseResult | undefined;
+						const descriptions: string[] = [];
 						for (let index = 0; index < operations.length; index += 1) {
 							const operation = operations[index];
 							const argv = [
@@ -1642,13 +1647,23 @@ export function installSafeRoutedProfile(
 							if (expectedHash) argv.push("--if-match", expectedHash);
 							result = await runIncise(pi.exec.bind(pi), binary.path, argv, signal);
 							if (result.code !== 0 || result.payload.ok === false) {
-								if (original && index > 0) await writeFile(spec.path, original);
+								if (original && index > 0) {
+									const current = await readFile(spec.path).catch(() => undefined);
+									if (current && expectedHash && createHash("sha256").update(current).digest("hex") === expectedHash) {
+										await writeFile(spec.path, original);
+									} else {
+										result.payload.error = `${result.payload.error ?? "The follow-up operation failed."} ` +
+											"The document changed outside this operation; current contents were preserved. Earlier successful steps may remain.";
+									}
+								}
 								return result;
 							}
+							if (typeof result.payload.description === "string") descriptions.push(result.payload.description);
 							expectedHash = typeof result.payload.hash === "string"
 								? result.payload.hash : undefined;
 						}
 						if (!result) throw new Error("Routed Incise request had no operations.");
+						if (binding.terminate && descriptions.length > 1) result.payload.description = descriptions.join("\n");
 						return result;
 					};
 					const result = spec.write
@@ -1677,7 +1692,7 @@ export function installSafeRoutedProfile(
 						},
 					);
 					succeeded = true;
-					return reply;
+					return binding.terminate ? { ...reply, terminate: true } : reply;
 				} finally {
 					if (state === binding && (!succeeded || !binding.readback)) restoreRead(binding);
 				}
@@ -1693,6 +1708,7 @@ export function installSafeRoutedProfile(
 			policyDeferredRead = false;
 		}
 		state = undefined;
+		decisionToken = undefined;
 		if (!options.isEnabled(ctx) || !("prompt" in event)) {
 			options.onRoute?.("standard");
 			activate(options.standardTools);
@@ -1700,6 +1716,7 @@ export function installSafeRoutedProfile(
 		}
 		let policy = options.requestPolicy?.(ctx, event.prompt);
 		let conditionHash: string | undefined;
+		let falseCondition: { path: string; hash: string; heading: string } | undefined;
 		if (policy?.mode === "conditional" && policy.headingCondition) {
 			const found = extractMarkdownPath(event.prompt);
 			if (found) {
@@ -1708,9 +1725,12 @@ export function installSafeRoutedProfile(
 					const heading = policy.headingCondition.heading;
 					const present = parseOutline(String(result.payload.text ?? "")).some((entry) => entry.heading === heading || entry.path === heading);
 					if (present && policy.headingCondition.prepareWhenPresent) conditionHash = result.payload.hash;
-					else if (!present) policy = { mode: "read-only", inspectionComplete: true, context:
-						`Incise inspected the document: heading ${JSON.stringify(heading)} does not exist. ` +
-						"The requested condition is false. Leave the document unchanged and explain this result. Mutation tools are withheld." };
+					else if (!present) {
+						falseCondition = { path: resolve(ctx.cwd, found), hash: result.payload.hash, heading };
+						policy = { mode: "read-only", inspectionComplete: true, context:
+							`Incise inspected the document: heading ${JSON.stringify(heading)} does not exist. ` +
+							"The requested condition is false. Leave the document unchanged. Mutation tools are withheld." };
+					}
 				}
 			}
 		}
@@ -1719,6 +1739,27 @@ export function installSafeRoutedProfile(
 		if (policy) {
 			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
 			activate(policy.inspectionComplete ? [] : options.standardTools.filter((name) => reads.has(name)));
+			if (falseCondition && options.nativeCompletion?.(ctx, "condition-result", event.prompt)) {
+				const decision = falseCondition;
+				const token = decisionToken = {};
+				const description = "Report the host-verified unmet heading prerequisite without editing; supply no arguments. Ends this turn with the factual Incise result.";
+				pi.registerTool({ name: "condition_result_target", label: "condition_result_target", description,
+					parameters: { type: "object", properties: {}, additionalProperties: false } as TSchema,
+					async execute(_id, params, signal) {
+						if (decisionToken !== token) throw new Error("This condition report is no longer active.");
+						if (Object.keys(params as Record<string, unknown>).length) throw new Error("The resolved condition report takes no arguments.");
+						const checked = await runIncise(pi.exec.bind(pi), binary.path, ["outline", decision.path], signal);
+						if (checked.code !== 0 || checked.payload.ok === false) throw processError(checked);
+						if (checked.payload.hash !== decision.hash) throw new Error("The document changed after condition inspection; request a fresh evaluation.");
+						decisionToken = undefined;
+						return { ...toolResult(`Unchanged: heading ${JSON.stringify(decision.heading)} does not exist. The requested condition is false; no edit was performed.`,
+							{ hash: decision.hash, path: decision.path, changed: false, validated: true, route: "condition-result" }), terminate: true };
+					},
+				});
+				activate(["condition_result_target"]);
+				policy.context += " Use condition_result_target once with no arguments to report this verified result and finish.";
+				if (event.systemPromptOptions) event.systemPromptOptions.toolSnippets.condition_result_target = description;
+			}
 			if (policy.inspectionComplete && pi.getActiveTools().includes("read")) {
 				policyDeferredRead = true;
 				pi.setActiveTools(pi.getActiveTools().filter((name) => name !== "read"));
@@ -1739,7 +1780,8 @@ export function installSafeRoutedProfile(
 			activate(options.standardTools);
 			return;
 		}
-		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx) };
+		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx),
+			terminate: options.nativeCompletion?.(ctx, spec.kind, event.prompt) };
 		registerRoute(spec);
 		options.onRoute?.(spec.kind);
 		activate([spec.schema.name]);
@@ -1755,7 +1797,12 @@ export function installSafeRoutedProfile(
 				options.onRoute?.("standard");
 				return;
 			}
-			if (spec.kind === "list-append-target" && active.includes("read") &&
+			if (state.terminate && active.includes("read")) {
+				state.deferredRead = true;
+				pi.setActiveTools(active.filter((name) => name !== "read"));
+				active = pi.getActiveTools();
+			}
+			if (!state.terminate && spec.kind === "list-append-target" && active.includes("read") &&
 				options.boundListReadback?.(ctx, spec.kind, event.prompt)) {
 				state.deferredRead = true;
 				state.readback = { arguments: { list: spec.arguments({}).list }, completed: false, running: false };
