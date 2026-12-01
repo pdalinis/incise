@@ -2,7 +2,7 @@
 
 ## Status
 
-Development candidate 0.10.0 is not yet releasable. The first actual Pi archive screen failed approval wording and the resumed edit; its raw evidence is retained. A separately packaged second candidate adds conservative native approval-action selection in Pi and is undergoing fresh checks. Hermes live development screening continues. The final three-seed full56 qualification has not run, and no new accuracy or full56 latency claim is made. Publication remains blocked on the frozen positive and live negative gates plus required CI.
+Development candidate 0.10.0 is not yet releasable. The current r6 archives clarify creation of absent frontmatter while preserving body bytes; Hermes also distinguishes input inspections from genuine hash-bound after-edit list readbacks. Earlier Pi failures include approval wording and an unnecessary metadata clarification; Hermes preserved the latest pilot documents but made false before/after claims. All evidence is retained. Final three-seed full56 model qualification remains unattempted, and no new accuracy or full56 latency claim is made. Publication requires the unchanged positive and live negative gates plus required CI.
 
 ## Frozen release gates
 
@@ -25,6 +25,14 @@ The [Hermes V2 screen](results/sensenova_hermes_inspection_v2_all8_20261201_live
 The refusal guards then passed actual native malformed-call CPU proofs in [Pi](results/sensenova_pi_literal_guard_v2_all8_20261201_cpu/literal_guard_proof_v2.json) and [Hermes](results/sensenova_hermes_literal_guard_v2_all8_20261201_cpu/literal_guard_proof_v2.json): deliberately wrong values were refused before mutation, and valid retries inspected the untouched original hash. Both completed all eight scripted turns. This is integration evidence, not model accuracy.
 
 The actual [0.10.0 r1 Pi archive screen](results/sensenova_pi_candidate010_screen20_v1_20261201_live/adjudication_v1.json), seed 547, passed the first six metadata/table/task turns, then failed the approval pair. Its question restyled the exact requested sentence; the resumed edit appended that altered wording through Incise. Seven file states matched, but the approval proposal and eighth intended outcome failed. A clean check did not prove intended content. All twelve public cases in that screen remained unattempted. The [approval-choice addendum](sensenova_approval_choice_v1_20261201_addendum.json) requires fresh archives and measurements for the next candidate; r1 is not releasable.
+
+The actual Pi r4 focused approval pair passed with ordinary tools advertised and a native dispatch guard; a named provider tool-choice hint alone had not enforced approval-only dispatch. The hidden-menu r3 experiment failed the original CPU audit and was withdrawn without model calls. The unchanged V3/V1 release audits remain required.
+
+The [Pi v6 screen](results/sensenova_pi_candidate010_screen20_v6_20261201_live/adjudication_v1.json), seed739, stopped after reading the correct file and asking unnecessary clarification about adding absent frontmatter while preserving the body. No edit occurred; the remaining nineteen turns were unattempted. Its separate twenty-turn CPU screen passed. This safe but incomplete response fails positive completion.
+
+The [Hermes r4 reporting diagnostic](results/sensenova_hermes_candidate010_reporting4_v4_20261201_live/adjudication_v1.json), seed727, produced the correct two task states but falsely described the genuine before-edit two-item inventory as an under-count after adding the third item. It stopped at factual review; the approval pair was unattempted. The new [readback and frontmatter addendum](sensenova_after_edit_readback_v1_20261201_addendum.json) requires fresh actual archives and measurements.
+
+The [security evidence](results/sensenova_minimatch_security_v1_20261201/review.json) retains dependency scans and the secure qualification SDK dependency tree. The tested SDK remains version1.7.0, with minimatch11.0.10 supplied by the public SDK-child override. This does not update separately installed host SDKs. Frozen source/SDK snapshots prevent later workspace edits from changing active Pi trials.
 
 ## Runtime and scope
 
