@@ -24,6 +24,8 @@ The [Hermes V2 screen](results/sensenova_hermes_inspection_v2_all8_20261201_live
 
 The refusal guards then passed actual native malformed-call CPU proofs in [Pi](results/sensenova_pi_literal_guard_v2_all8_20261201_cpu/literal_guard_proof_v2.json) and [Hermes](results/sensenova_hermes_literal_guard_v2_all8_20261201_cpu/literal_guard_proof_v2.json): deliberately wrong values were refused before mutation, and valid retries inspected the untouched original hash. Both completed all eight scripted turns. This is integration evidence, not model accuracy.
 
+The actual [0.10.0 r1 Pi archive screen](results/sensenova_pi_candidate010_screen20_v1_20261201_live/adjudication_v1.json), seed 547, passed the first six metadata/table/task turns, then failed the approval pair. Its question restyled the exact requested sentence; the resumed edit appended that altered wording through Incise. Seven file states matched, but the approval proposal and eighth intended outcome failed. A clean check did not prove intended content. All twelve public cases in that screen remained unattempted. The [approval-choice addendum](sensenova_approval_choice_v1_20261201_addendum.json) requires fresh archives and measurements for the next candidate; r1 is not releasable.
+
 ## Runtime and scope
 
 The recorded local model is sensenova-loop-9b-q8, Q8_0, checkpoint SHA256 8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88, with 131072 context tokens and 4096 output tokens. Temperature is 1, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, presence penalty 0, parallel calls false and template thinking false. Native reasoning-effort values are not sent.

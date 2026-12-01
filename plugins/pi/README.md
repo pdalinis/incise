@@ -57,6 +57,8 @@ The [cross-host report](../../bench/SENSENOVA_CROSS_HOST_20261201.md) records th
 
 Historical result: the 0.8 restricted Pi profile passed 144/144 frozen-task workflows, including 18/18 table reads, under explicit `safe-routed`. Those were native executor results with restricted tools/context, not a qualification of 0.10 ordinary coding sessions. See the [original audit](../../bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json) and [retained report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md).
 
+For a simple approval-only request, Incise selects its already advertised read-only approval action so the question does not invent replacement text. Ordinary file tools remain available. Requests that also ask for inspection, a preview, explanation or other work retain normal model choice, as do explicit provider tool-choice settings and unsupported payload formats. Approval still authorizes only the requested edit; structural validation does not prove that the model preserved its wording.
+
 ## Tools
 
 The default `standard` profile registers `table_edit`, `list_edit`, `section_edit`, `frontmatter_edit`, `table_get`, `md_tables`, `md_lists`, and `md_outline`. Inspect document structure with the relevant read tool before editing, and follow the remedy in any Incise refusal. The former `measured` profile name remains an alias for `standard`.

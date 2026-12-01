@@ -22,6 +22,19 @@ export function familyTools(names: readonly string[], family?: Family): string[]
 	return names.filter(name => !family || !["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(name) || name === `${family}_edit`);
 }
 
+/** Select an existing read-only approval action only for a simple approval turn. */
+export function approvalRequestPayload(prompt: string, payload: unknown): Record<string, unknown> | undefined {
+	if (!senseNovaRequestPolicy(prompt)?.approvalRequired || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
+	const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
+	// Compound requests must retain their inspection, preview and explanation work.
+	if (/\b(?:read|inspect|show|display|preview|verify|check|examine|look|print|explain|describe|summari[sz]e|compare|search|find|count|calculate|report|tell|identify|list|first|then|also)\b/i.test(instructions)) return;
+	const request = payload as Record<string, unknown>;
+	if (request.tool_choice !== undefined && request.tool_choice !== "auto") return;
+	if (!Array.isArray(request.messages) || !Array.isArray(request.tools)) return;
+	if (!request.tools.some(tool => tool?.type === "function" && tool.function?.name === "approval_request_target")) return;
+	return { ...request, tool_choice: { type: "function", function: { name: "approval_request_target" } } };
+}
+
 export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary, preparedRemedy?: (name: string) => string | undefined): void {
 	let prompt = "";
 	const enabled = (model?: { id: string }) => model?.id === "sensenova-loop-9b-q8" &&
@@ -35,6 +48,10 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			return;
 		}
 		return { systemPrompt: `${event.systemPrompt}\n\n${WORKFLOW_GUIDANCE}` };
+	});
+	pi.on("before_provider_request", (event, ctx) => {
+		if (!enabled(ctx.model) || !pi.getActiveTools().includes("approval_request_target")) return;
+		return approvalRequestPayload(prompt, event.payload);
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx.model) || !["edit", "write", "patch", "write_file", "table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName)) return;
