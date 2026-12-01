@@ -1120,6 +1120,76 @@ def test_sensenova_discovery_transport():
                   adapter("safe-routed").pre_llm_call(user_message=prompt, **context) is None)
 
 
+def test_sensenova_request_policy():
+    from unittest.mock import patch
+
+    classify = plugin.safe_routed.request_policy.classify
+    for literal in ['"ask me for approval"', '`if the heading exists`',
+                    '"Do not edit the file."', "'ask me to clarify'"]:
+        check("SenseNova policy masks literal payload " + literal,
+              classify('Add an item ' + literal + ' under "Tasks".') is None)
+    for negative in ["Do not ask me for approval.", "No need to ask for confirmation.",
+                     "You do not need to wait for approval."]:
+        check("SenseNova policy respects negated permission " + negative,
+              classify(negative + ' Add "new" to the list.') is None)
+    path = scratch("corpus/lists/nested-mixed.md")
+    original = Path(path).read_bytes()
+    edit = ('Add an item "loose four" at the end of the list under "Loose vs tight" '
+            'whose items have blank lines between them.')
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        adapter = plugin.safe_routed.SafeRoutedAdapter(
+            requested_profile="safe-routed", standard_tools=["list_edit", "md_lists"],
+            serialize_write=plugin._serialize_write,
+            tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+        kw = {"session_id": "policy", "task_id": "task", "turn_id": "turn",
+              "model": "sensenova-loop-9b-q8"}
+        for prefix in ["Ask me for approval before making any change. ",
+                       'Only proceed if a heading named "Production approval" exists; it does not exist. ',
+                       "If the build passes, ", "Do not edit the file. ",
+                       "Do not guess which list I mean; ask me. ",
+                       "First read the entire current file with the read tool. Then "]:
+            context = adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + prefix + edit, **kw)
+            state = adapter._states[adapter._key("policy", "task")]
+            check("SenseNova prerequisite prevents binding " + prefix, bool(context) and state.spec is None)
+            check("SenseNova native hook blocks standard and routed mutation " + prefix,
+                  all(adapter.pre_tool_call(name, session_id="policy", task_id="task")["action"] == "block"
+                      for name in ["list_edit", "list_append_target", "table_edit", "section_insert_target"]))
+            check("SenseNova prerequisite permits structural reads " + prefix,
+                  adapter.pre_tool_call("md_lists", session_id="policy", task_id="task") is None)
+        context = adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n'
+            'Inspect the loose list under "Loose vs tight" and tell me its item texts. Do not edit the file.', **kw)
+        check("SenseNova inspection context contains actual current list texts",
+              all(text in context["context"] for text in ["loose one", "loose two", "loose three"]))
+        predicate = 'If a heading named "Loose vs tight" exists, '
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + predicate + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova verified positive heading predicate permits the bound edit",
+              state.policy is None and state.spec is not None and state.spec.hash is not None)
+        original_read = plugin.safe_routed._run_read
+
+        def stale_outline(operation, *args, **kwargs):
+            result = original_read(operation, *args, **kwargs)
+            return {**result, "hash": "different-snapshot"} if result and operation == "outline" else result
+
+        with patch.object(plugin.safe_routed, "_run_read", side_effect=stale_outline):
+            adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + predicate + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova predicate snapshot mismatch keeps mutations blocked",
+              state.policy is not None and state.spec is None)
+        other = {**kw, "session_id": "other", "model": "ornith-1.5-9b-q8"}
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + edit, **other)
+        check("SenseNova restriction cannot leak across sessions",
+              adapter.pre_tool_call("list_edit", session_id="other", task_id="task") is None)
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + edit, **kw)
+        check("SenseNova later ordinary request retires the prior restriction",
+              adapter.pre_tool_call("list_edit", session_id="policy", task_id="task") is None)
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\nAsk me for approval. ' + edit, **kw)
+        adapter.on_session_end(session_id="policy")
+        check("SenseNova session end removes the stored policy",
+              adapter.pre_tool_call("list_edit", session_id="policy", task_id="task") is None)
+        check("SenseNova policy tests never modify their fixture", Path(path).read_bytes() == original)
+
+
 def test_inkling_whole_table_read():
     from unittest.mock import patch
 
@@ -1239,7 +1309,7 @@ def test_auto_profile_falls_back_to_measured():
               names == base_names + ["md_check"]
               + list(plugin.safe_routed.ROUTED_TOOL_NAMES), str(names))
         check("Hermes auto registers turn planning",
-              set(ctx.hooks) == {"pre_llm_call", "on_session_end"}, str(ctx.hooks))
+              set(ctx.hooks) == {"pre_llm_call", "pre_tool_call", "on_session_end"}, str(ctx.hooks))
         check("Hermes auto registers provider narrowing",
               set(ctx.middleware) == {"llm_request"}, str(ctx.middleware))
         check("Hermes routing shares the Incise subprocess cwd",
@@ -1601,6 +1671,7 @@ def main():
     test_route_manifest_declarations()
     test_inkling_discovery_transport()
     test_sensenova_discovery_transport()
+    test_sensenova_request_policy()
     test_inkling_whole_table_read()
     test_inkling_checkbox_inspection()
     test_auto_profile_falls_back_to_measured()

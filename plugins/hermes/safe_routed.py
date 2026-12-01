@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
-from . import runner, safety
+from . import request_policy, runner, safety
 
 
 ROUTED_TOOL_NAMES = (
@@ -125,6 +125,7 @@ class RoutedState:
     turn_id: str
     spec: Optional[RouteSpec]
     completed: bool = False
+    policy: Optional[request_policy.RequestPolicy] = None
 
 
 def _last_request(prompt: str) -> str:
@@ -1564,6 +1565,56 @@ class SafeRoutedAdapter:
             or (self.requested_profile == "safe-routed" and model == "sensenova-loop-9b-q8")
         )
 
+    def _sense_nova(self, model: str) -> bool:
+        return self.requested_profile == "safe-routed" and model == "sensenova-loop-9b-q8"
+
+    def _resolve_policy(self, policy, spec, prompt, cwd):
+        found = extract_markdown_path(prompt)
+        path = str((Path(cwd) / found).resolve()) if found else None
+        if not path or safety.check_read(path):
+            return policy
+        if policy.heading_condition:
+            heading, prepare = policy.heading_condition
+            snapshot = _run_read("outline", path)
+            if snapshot and isinstance(snapshot.get("hash"), str):
+                exists = any(e.heading == heading for e in parse_outline(str(snapshot.get("text", ""))))
+                if exists and prepare and spec and spec.write and spec.hash == snapshot["hash"]:
+                    return None
+                return request_policy.RequestPolicy(
+                    policy.context + " Host outline observation: " + json.dumps({
+                        "heading": heading, "exists": exists, "hash": snapshot["hash"]})
+                    + ". No requested edit has been performed.")
+        if policy.list_inspection:
+            heading, loose = policy.list_inspection
+            summary = _run_read("lists", path)
+            if summary and isinstance(summary.get("hash"), str):
+                matches = [e for e in matching_list_entries(
+                    parse_list_summary(str(summary.get("text", ""))), heading) if e.loose == loose]
+                if len(matches) == 1:
+                    selected = matches[0]
+                    snapshot = _run_read("items", path, {"list": {
+                        "heading": selected.heading, "ordinal": selected.ordinal}})
+                    if snapshot and snapshot.get("hash") == summary["hash"]:
+                        try:
+                            items = list_items(snapshot, selected)
+                        except ValueError:
+                            return policy
+                        return request_policy.RequestPolicy(
+                            policy.context + " Host-inspected list snapshot (not an edit): " + json.dumps({
+                                "heading": selected.heading, "ordinal": selected.ordinal,
+                                "items": [i.text for i in items], "count": len(items),
+                                "hash": snapshot["hash"]}, ensure_ascii=False))
+        return policy
+
+    def pre_tool_call(self, tool_name="", *, session_id="", task_id="", **_kwargs):
+        with self._lock:
+            state = self._states.get(self._key(session_id, task_id))
+        mutator = tool_name in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} or (
+            tool_name in ROUTED_TOOL_NAMES and tool_name != "table_query")
+        if state and state.policy and mutator:
+            return {"action": "block", "message": state.policy.context}
+        return None
+
     @staticmethod
     def _cwd() -> str:
         # Incise handlers pass relative paths to a subprocess, which inherits
@@ -1583,12 +1634,18 @@ class SafeRoutedAdapter:
         **_kwargs: Any,
     ) -> Optional[Dict[str, str]]:
         key = self._key(session_id, task_id)
+        policy = request_policy.classify(str(user_message or "")) if self._sense_nova(model) else None
         with self._lock:
-            self._states[key] = RoutedState(str(turn_id or ""), None)
+            self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy)
             if len(self._states) > 256:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
-        spec = route_for_prompt(str(user_message or ""), cwd) if self._enabled(model) else None
+        spec = route_for_prompt(str(user_message or ""), cwd) if (
+            self._enabled(model) and (policy is None or policy.heading_condition is not None)) else None
+        if policy is not None:
+            policy = self._resolve_policy(policy, spec, str(user_message or ""), cwd)
+            if policy is not None:
+                spec = None
         if (spec is None and self._enabled(model)
                 and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"):
             spec = inkling_whole_table_route(str(user_message or ""), cwd)
@@ -1598,7 +1655,7 @@ class SafeRoutedAdapter:
             # models use only host-owned routes; authored payloads keep fallback.
             spec = None
         with self._lock:
-            self._states[key] = RoutedState(str(turn_id or ""), spec)
+            self._states[key] = RoutedState(str(turn_id or ""), spec, policy=policy)
         trace_path = os.environ.get("INCISE_HERMES_TRACE")
         if trace_path:
             record = {
@@ -1617,7 +1674,7 @@ class SafeRoutedAdapter:
                 with open(trace_path, "a", encoding="utf-8") as handle:
                     handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
         if spec is None:
-            return None
+            return {"context": policy.context} if policy is not None else None
         context = spec.system_prompt
         if model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" and spec.inspection:
             context = f"{spec.inspection}\n\n{context}"
@@ -1654,7 +1711,12 @@ class SafeRoutedAdapter:
             and any(_tool_name(tool) == "tool_call" for tool in foreign)
         )
         guidance = None
-        if state and state.spec and not state.completed:
+        if state and state.policy:
+            narrowed = foreign + [tool for tool in standard if _tool_name(tool) in {
+                "table_get", "md_tables", "md_lists", "md_outline"}]
+            guidance = state.policy.context
+            reason = "Incise request prerequisite blocks mutations"
+        elif state and state.spec and not state.completed:
             function = {
                 "name": state.spec.schema["name"],
                 "description": state.spec.schema["description"],

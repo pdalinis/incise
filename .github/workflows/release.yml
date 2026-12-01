@@ -269,6 +269,7 @@ jobs:
             plugins/hermes/runner.py \
             plugins/hermes/safety.py \
             plugins/hermes/safe_routed.py \
+            plugins/hermes/request_policy.py \
             plugins/hermes/check_skill.py \
             plugins/hermes/schema_cache.py \
             staging/incise/
@@ -284,6 +285,7 @@ jobs:
           tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz"
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/plugin.yaml$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/request_policy.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/skills/incise-check/SKILL.md$')" -eq 1
 
       - name: Upload Hermes plugin archive

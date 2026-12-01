@@ -450,6 +450,7 @@ def register(ctx) -> None:
                 emoji=EMOJI[name],
             )
         ctx.register_hook("pre_llm_call", adapter.pre_llm_call)
+        ctx.register_hook("pre_tool_call", adapter.pre_tool_call)
         def session_end(**kwargs):
             adapter.on_session_end(**kwargs)
             check_adapter.on_session_end(**kwargs)

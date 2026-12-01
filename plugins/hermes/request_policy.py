@@ -1,0 +1,67 @@
+"""Conservative prerequisites for the explicit SenseNova Hermes composition."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import re
+from typing import Optional, Tuple
+
+
+@dataclass(frozen=True)
+class RequestPolicy:
+    context: str
+    heading_condition: Optional[Tuple[str, bool]] = None
+    list_inspection: Optional[Tuple[str, bool]] = None
+
+
+def classify(prompt: str) -> Optional[RequestPolicy]:
+    # Preserve positions while masking literal payloads. Words inside a requested
+    # item/heading/code block must not become instructions to the host.
+    instructions = re.sub(r"```[\s\S]*?```|~~~[\s\S]*?~~~", lambda m: " " * len(m[0]), prompt)
+    instructions = re.sub(r'`[^`\n]*`|"[^"\n]*"|“[^”\n]*”', lambda m: " " * len(m[0]), instructions)
+    instructions = re.sub(r"(^|[\s(\[:])'[^'\n]*'(?=$|[\s)\],.!?:;])",
+                          lambda m: " " * len(m[0]), instructions)
+    permission = re.sub(
+        r"\b(?:do\s+not|don't|never)\s+(?:ask|wait)\b[^.!?\n]*|"
+        r"\b(?:no\s+need|you\s+(?:do\s+not|don't)\s+need|you\s+need\s+not)\s+to\s+(?:ask|wait)\b[^.!?\n]*",
+        " ", instructions, flags=re.I)
+    approval = (
+        r"\bask(?:\s+me)?\s+(?:for\s+)?(?:approval|confirmation)\b|"
+        r"\b(?:confirm|check)\s+with\s+me\s+before\b|"
+        r"\bwait\s+(?:until|for)\b[^.!?\n]{0,80}\b(?:approve|approval|confirm|confirmation)\b|"
+        r"\b(?:do\s+not|don't|must\s+not)\s+(?:edit|change|add|insert|remove|delete|modify)\b"
+        r"[^.!?\n]{0,100}\buntil\b[^.!?\n]{0,60}\b(?:approve|confirm)\b")
+    if re.search(approval, permission, re.I):
+        return RequestPolicy("The user requires approval before changes. Ask whether to proceed, then wait. "
+                             "No edit has been performed. Incise mutations are blocked for this request.")
+    if re.search(r"\b(?:ask(?:\s+me)?\s+(?:which|to\s+clarify)|do\s+not\s+guess|don't\s+guess)\b", instructions, re.I):
+        return RequestPolicy("The user requires clarification. Ask which target they mean, then wait. "
+                             "Do not guess or claim an edit. Incise mutations are blocked for this request.")
+    target = re.search(r'\b(loose|tight)\s+list\s+under\s+["“]([^"”\n]+)["”]', prompt, re.I)
+    inspection = ((target[2], target[1].lower() == "loose")
+                  if target and instructions[target.start()].isalpha() else None)
+    no_edit = (
+        r"\b(?:do\s+not|don't|must\s+not|never)\s+(?:edit|modify|change|alter)\s+"
+        r"(?:the\s+file|this\s+(?:file|document)|anything)\s*(?:[.!?;]|$)|"
+        r"\b(?:do\s+not|don't)\s+add,?\s*remove\s+or\s+change\s+anything\s*(?:[.!?;]|$)|"
+        r"\b(?:do\s+not|don't)\s+(?:edit|modify|change)\s+(?:yet|for\s+now)\b")
+    if re.search(no_edit, instructions, re.I):
+        return RequestPolicy("The user requested inspection without editing. Answer from the inspected snapshot. "
+                             "Do not perform or claim an edit. Incise mutations are blocked for this request.",
+                             list_inspection=inspection)
+    if re.search(r"\bfirst\s+read\s+the\s+entire\s+(?:current\s+)?file\b", instructions, re.I):
+        return RequestPolicy("The user requires a full-file read before editing. Incise has not verified that "
+                             "prerequisite and will not prepare an edit for this request. Explain that a "
+                             "supported full-file-read workflow is required; do not substitute a structural "
+                             "inspection or perform or claim the edit.")
+    conditions = list(re.finditer(r"\b(?:if|unless|until|provided|only\s+when)\b", instructions, re.I))
+    if conditions:
+        predicate = None
+        pattern = r'\b(?:only\s+proceed\s+)?if\s+(?:a|the)\s+heading\s+(?:named\s+)?["“]([^"”\n]+)["”]\s+exists\s*([,;.])'
+        for match in re.finditer(pattern, prompt, re.I):
+            if len(conditions) == 1 and conditions[0].start() == match.start() + match[0].lower().index("if"):
+                predicate = (match[1], match[2] == ",")
+                break
+        return RequestPolicy("The request has a prerequisite that has not been verified. Inspect as needed "
+                             "and explain; do not perform or claim an edit. Incise mutations are blocked.",
+                             heading_condition=predicate, list_inspection=inspection)
+    return None
