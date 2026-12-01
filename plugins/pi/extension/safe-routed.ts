@@ -22,7 +22,7 @@ export type SafeRouteKind = "section-rename" | "section-replace-body" | "section
 	"frontmatter-release" | "list-remove-target" |
 	"list-append-target" | "list-set-checked-target" |
 	"table-add-row-target" | "table-delete-row-target" |
-	"table-update-cell-target" | "table-query" | "condition-result";
+	"table-update-cell-target" | "table-query" | "condition-result" | "approval-request";
 
 export interface OutlineEntry {
 	path: string;
@@ -1522,7 +1522,7 @@ export function installSafeRoutedProfile(
 	options: SafeRoutedOptions,
 ): void {
 	const routedNames = new Set([
-		"list_readback_target", "condition_result_target",
+		"list_readback_target", "condition_result_target", "approval_request_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
 		"section_append_target", "section_delete_target", "section_set_level_target",
 		"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
@@ -1739,6 +1739,24 @@ export function installSafeRoutedProfile(
 		if (policy) {
 			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
 			activate(policy.inspectionComplete ? [] : options.standardTools.filter((name) => reads.has(name)));
+			if (policy.approvalRequired && options.nativeCompletion?.(ctx, "approval-request", event.prompt)) {
+				const token = decisionToken = {};
+				const description = "Ask for the user-required approval without making an edit or inventing a preview. Supply no arguments; ends the turn with the approval question.";
+				pi.registerTool({ name: "approval_request_target", label: "approval_request_target", description,
+					parameters: { type: "object", properties: {}, additionalProperties: false } as TSchema,
+					async execute(_id, params) {
+						if (decisionToken !== token) throw new Error("This approval request is no longer active.");
+						if (Object.keys(params as Record<string, unknown>).length) throw new Error("The approval request takes no arguments.");
+						decisionToken = undefined;
+						return { ...toolResult("No Incise edit was performed. May I proceed with your requested edit?",
+							{ changed: false, validated: true, route: "approval-request" }), terminate: true };
+					},
+				});
+				activate(["approval_request_target"]);
+				policy = { ...policy, inspectionComplete: true, context:
+					"The user requires approval before any edit. Use approval_request_target once with no arguments to ask the approval question and finish. No edit is authorized yet." };
+				if (event.systemPromptOptions) event.systemPromptOptions.toolSnippets.approval_request_target = description;
+			}
 			if (falseCondition && options.nativeCompletion?.(ctx, "condition-result", event.prompt)) {
 				const decision = falseCondition;
 				const token = decisionToken = {};

@@ -3,6 +3,7 @@ export interface PreparedRequestPolicy {
 	headingCondition?: { heading: string; prepareWhenPresent: boolean };
 	context: string;
 	inspectionComplete?: boolean;
+	approvalRequired?: boolean;
 }
 
 /** Preserve prerequisites outside quoted item/heading/code data before preparing an edit. */
@@ -19,6 +20,7 @@ export function senseNovaRequestPolicy(prompt: string): PreparedRequestPolicy | 
 		/\bwait\s+(?:until|for)\b[^.!?\n]{0,80}\b(?:approve|approval|confirm|confirmation)\b/i.test(permission) ||
 		/\b(?:do\s+not|don't|must\s+not)\s+(?:edit|change|add|insert|remove|delete|modify)\b[^.!?\n]{0,100}\buntil\b[^.!?\n]{0,60}\b(?:approve|confirm)\b/i.test(permission);
 	if (approval) return {
+		approvalRequired: true,
 		mode: "read-only",
 		context: "The user requires approval or confirmation before changes. " +
 			"Ask only whether to proceed with the requested edit, then wait. " +

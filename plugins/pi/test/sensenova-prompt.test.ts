@@ -103,10 +103,17 @@ for (const scenario of [
 			const guarded = { ...listEvent, systemPromptOptions: JSON.parse(original),
 				prompt: listEvent.prompt.replace("Add an item", prefix + "Add an item") };
 			for (const handler of handlers.get("before_agent_start") ?? []) await handler(guarded, ctx);
-			assert(active.includes("read"));
+			assert.equal(active.includes("read"), !(deferred && prefix.startsWith("Ask")));
 			if (deferred && prefix.startsWith("Ask")) {
-				assert.deepEqual(active, ["foreign", "read", "table_get", "md_tables", "md_lists", "md_outline"]);
-				assert.match(guarded.systemPromptOptions.sections.incise_route, /approval or confirmation/);
+				assert.deepEqual(active, ["foreign", "approval_request_target"]);
+				const before = await readFile(path, "utf8");
+				const question = await tools.get("approval_request_target").execute("approval", {});
+				assert.equal(question.terminate, true);
+				assert.equal(question.details.changed, false);
+				assert.match(question.content[0].text, /May I proceed/);
+				assert.equal(await readFile(path, "utf8"), before);
+				await assert.rejects(() => tools.get("approval_request_target").execute("again", {}), /no longer active/);
+				assert.match(guarded.systemPromptOptions.sections.incise_route, /approval before any edit/);
 			} else if (deferred && prefix.startsWith("If")) {
 				assert.deepEqual(active, ["foreign", "read", "table_get", "md_tables", "md_lists", "md_outline"]);
 				assert.match(guarded.systemPromptOptions.sections.incise_route, /condition/);
