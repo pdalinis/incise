@@ -209,11 +209,12 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
+			prepareWholeTableRead(ctx) { return ctx.model?.id === "sensenova-loop-9b-q8"; },
 			nativeCompletion(ctx, kind, prompt) {
 				if (ctx.model?.id !== "sensenova-loop-9b-q8") return false;
 				if (kind === "condition-result" || kind === "approval-request") return true;
-				if (kind === "table-query") return false;
 				const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
+				if (kind === "table-query") return !/\b(?:first\s+(?:read|inspect|show|list)|afterwards?|finally|explain|summari[sz]e|why|then\s+(?:edit|write|change|add|remove|delete|update|read|inspect|verify|check|explain|summari[sz]e))\b/i.test(instructions);
 				if (kind === "list-inspection") return !/\b(?:then|afterwards?|finally|explain|summari[sz]e|why)\b/i.test(instructions);
 				return !/\b(?:then|afterwards?|finally|verify|inspect|read|explain|summari[sz]e|check)\b/i.test(instructions);
 			},

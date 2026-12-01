@@ -139,6 +139,7 @@ interface RouteSpec {
 	kind: SafeRouteKind;
 	path: string;
 	hash?: string;
+	readHash?: string;
 	schema: ToolSchema;
 	operation: string;
 	write: boolean;
@@ -810,6 +811,17 @@ function resolveListEntry(entries: ListEntry[], requested: string): ListEntry | 
 	return matches.length === 1 ? matches[0] : undefined;
 }
 
+export function wholeTableReadIntent(table: TableEntry, prompt: string): boolean {
+	const match = /\b(?:list|show|return|read|display)\s+(?:every|all)\s+([a-z][a-z-]*)\s+(?:in|from)\s+(?:the\s+)?([^\n.!?]+?)\s+table(?:\s+with\s+(?:its|their)\s+([^\n.!?]+))?\s*[.!]?$/i.exec(prompt);
+	if (!match) return false;
+	const heading = match[2].replace(/^["“]|["”]$/g, "").trim();
+	if (heading.toLowerCase() !== (table.heading.split(" > ").at(-1) ?? table.heading).toLowerCase()) return false;
+	if (!match[3]) return /^(?:rows?|entries|records?)$/i.test(match[1]) ||
+		match[1].toLowerCase().replace(/s$/, "") === table.columns[0]?.toLowerCase().replace(/s$/, "");
+	const columns = [match[1], ...match[3].split(/\s*,\s*|\s+and\s+/i)].map((column) => column.trim().toLowerCase().replace(/s$/, ""));
+	return columns.length === table.columns.length && table.columns.every((column, index) => column.toLowerCase().replace(/s$/, "") === columns[index]);
+}
+
 function looksLikeTableRead(prompt: string): boolean {
 	if (/\b(?:add|append|insert|update|change|delete|remove|sort|realign)\b/i.test(prompt)) return false;
 	return /\b(?:find|which|what|show|list|query|look up)\b/i.test(prompt);
@@ -991,6 +1003,7 @@ async function routeForPrompt(
 	binary: ResolvedBinary,
 	prompt: string,
 	cwd: string,
+	wholeTableRead = false,
 ): Promise<RouteSpec | undefined> {
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
@@ -1457,7 +1470,7 @@ async function routeForPrompt(
 	const ordinalRead = ordinalTableReadIntent(prompt);
 	if (ordinalRead) {
 		const result = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);
-		if (result.code !== 0 || result.payload.ok === false) return undefined;
+		if (result.code !== 0 || result.payload.ok === false || (wholeTableRead && typeof result.payload.hash !== "string")) return undefined;
 		const tables = parseTableSummary(String(result.payload.text ?? "")).filter((table) => {
 			const leaf = table.heading.split(" > ").at(-1) ?? table.heading;
 			return leaf.toLowerCase() === ordinalRead.heading.toLowerCase();
@@ -1474,6 +1487,7 @@ async function routeForPrompt(
 		return {
 			kind: "table-query",
 			path,
+			readHash: wholeTableRead && typeof result.payload.hash === "string" ? result.payload.hash : undefined,
 			schema,
 			operation: "rows",
 			write: false,
@@ -1483,20 +1497,23 @@ async function routeForPrompt(
 	}
 	if (!looksLikeTableRead(prompt)) return undefined;
 	const result = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);
-	if (result.code !== 0 || result.payload.ok === false) return undefined;
+	if (result.code !== 0 || result.payload.ok === false || (wholeTableRead && typeof result.payload.hash !== "string")) return undefined;
 	const table = requestedTable(parseTableSummary(String(result.payload.text ?? "")), prompt);
 	if (!table) return undefined;
 	const filters = tablePredicates(table.columns, prompt);
-	if (!filters || Object.keys(filters).length === 0) return undefined;
+	if (!filters || (Object.keys(filters).length === 0 && !(wholeTableRead && wholeTableReadIntent(table, prompt)))) return undefined;
 	const schema = tableSchema(table, filters);
 	return {
 		kind: "table-query",
 		path,
+		readHash: wholeTableRead && typeof result.payload.hash === "string" ? result.payload.hash : undefined,
 		schema,
 		operation: "rows",
 		write: false,
-		arguments: () => ({ table: { heading: table.heading, ordinal: table.ordinal }, filter: filters }),
-		systemPrompt: `Incise resolved the requested table and exact filter values. Use table_query once with no arguments, then answer only from its returned rows.`,
+		arguments: () => ({ table: { heading: table.heading, ordinal: table.ordinal }, ...(Object.keys(filters).length ? { filter: filters } : {}) }),
+		systemPrompt: Object.keys(filters).length
+			? `Incise resolved the requested table and exact filter values. Use table_query once with no arguments, then answer only from its returned rows.`
+			: `Incise resolved the requested whole table. Use table_query once with no arguments to return every row.`,
 	};
 }
 
@@ -1505,6 +1522,7 @@ function toolResult(text: string, details: Record<string, unknown>) {
 }
 
 export interface SafeRoutedOptions {
+	prepareWholeTableRead?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	nativeCompletion?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string): boolean;
 	useOperationDelta?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	requestPolicy?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): PreparedRequestPolicy | undefined;
@@ -1670,6 +1688,9 @@ export function installSafeRoutedProfile(
 						? await withFileMutationQueue(spec.path, invoke)
 						: await invoke();
 					if (result.code !== 0 || result.payload.ok === false) throw processError(result);
+					if (spec.readHash && result.payload.hash !== spec.readHash) {
+						throw new Error("The document changed after table resolution; request a fresh inspection before reporting rows.");
+					}
 					binding.completed = true;
 					binding.resultHash = typeof result.payload.hash === "string" ? result.payload.hash : undefined;
 					if (binding.readback && binding.completion) binding.completion.finished = readbackPending;
@@ -1734,7 +1755,7 @@ export function installSafeRoutedProfile(
 				}
 			}
 		}
-		const spec = !policy || conditionHash ? await routeForPrompt(pi, binary, event.prompt, ctx.cwd) : undefined;
+		const spec = !policy || conditionHash ? await routeForPrompt(pi, binary, event.prompt, ctx.cwd, options.prepareWholeTableRead?.(ctx)) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		if (policy) {
 			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
@@ -1841,8 +1862,9 @@ export function installSafeRoutedProfile(
 		options.onRoute?.(spec.kind);
 		activate([spec.schema.name]);
 		const structured = options.useStructuredPrompt?.(ctx);
-		const routePrompt = structured && spec.inspection
+		let routePrompt = structured && spec.inspection
 			? `${spec.inspection}\n\n${spec.systemPrompt}` : spec.systemPrompt;
+		if (state.terminate && !spec.write) routePrompt += "\n\nThis prepared read ends the turn with the actual Incise table report; no additional summary is needed.";
 		if (structured && event.systemPromptOptions &&
 			event.systemPromptOptions.forceSystemPrompt === undefined) {
 			let active = pi.getActiveTools();

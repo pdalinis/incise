@@ -30,10 +30,11 @@ for (const scenario of [
 		let active = ["foreign"];
 		let staleOutline = false;
 		let staleItems = false;
+		let staleRows = false;
 		const pi = {
 			async exec(command: string, args: string[]) {
 				const result = await execute(command, args, { encoding: "utf8" });
-				if ((staleOutline && args[0] === "outline") || (staleItems && args[0] === "items")) {
+				if ((staleOutline && args[0] === "outline") || (staleItems && args[0] === "items") || (staleRows && args[0] === "rows")) {
 					const payload = JSON.parse(result.stdout);
 					payload.hash = "0".repeat(64);
 					return { ...result, stdout: JSON.stringify(payload), code: 0, killed: false };
@@ -88,6 +89,46 @@ for (const scenario of [
 				assert.equal(JSON.stringify(options), original);
 				assert(results.some((result) => result?.systemPrompt?.startsWith("operator prompt\n\n")));
 			}
+		}
+		await copyFile(join(repository, "corpus/tables/ragged.md"), path);
+		active = ["foreign", "read", ...standard];
+		const nativeReads = scenario.profile === "safe-routed" && scenario.model === "sensenova-loop-9b-q8";
+		const whole = { ...event, systemPromptOptions: JSON.parse(original), prompt:
+			`Tables in \`${path}\`:\n\nList every component in the Components table with its status and owner.` };
+		const readContext = { cwd: directory, model: { id: scenario.model } };
+		for (const handler of handlers.get("before_agent_start") ?? []) await handler(whole, readContext);
+		assert.deepEqual(active, nativeReads ? ["foreign", "table_query"] : ["foreign", "read", ...standard]);
+		if (nativeReads) {
+			const before = await readFile(path, "utf8");
+			staleRows = true;
+			await assert.rejects(() => tools.get("table_query").execute("stale", {}), /document changed after table resolution/);
+			staleRows = false;
+			for (const handler of handlers.get("before_agent_start") ?? []) await handler(whole, readContext);
+			const result = await tools.get("table_query").execute("whole", {});
+			assert.equal(result.terminate, true);
+			assert.equal(result.details.rows.matched, 3);
+			assert.match(result.content[0].text, /widget-core/);
+			assert.equal(await readFile(path, "utf8"), before);
+			for (const [source, instruction, count] of [
+				["corpus/tables/sortable.md", "Which packages in the Packages table are priority high? Give their names and versions.", 2],
+				["corpus/tables/multiple-per-section.md", "The Environments heading has three tables: production hosts first, then staging hosts, then scratch hosts. What host is in the staging table, and what region and size is it?", 1],
+			] as const) {
+				await copyFile(join(repository, source), path);
+				const query = { ...whole, systemPromptOptions: JSON.parse(original), prompt: `Tables in \`${path}\`:\n\n${instruction}` };
+				for (const handler of handlers.get("before_agent_start") ?? []) await handler(query, readContext);
+				assert.deepEqual(active, ["foreign", "table_query"]);
+				const answer = await tools.get("table_query").execute("query", {});
+				assert.equal(answer.terminate, true);
+				assert.equal(answer.details.rows.matched, count);
+			}
+			await copyFile(join(repository, "corpus/tables/sortable.md"), path);
+			const followup = { ...whole, systemPromptOptions: JSON.parse(original), prompt:
+				`Tables in \`${path}\`:\n\nWhich packages in the Packages table are priority high? Then explain why they match.` };
+			for (const handler of handlers.get("before_agent_start") ?? []) await handler(followup, readContext);
+			assert(active.includes("read"));
+			assert(active.includes("table_query"));
+			const continued = await tools.get("table_query").execute("continue", {});
+			assert.equal(continued.terminate, undefined);
 		}
 		await copyFile(join(repository, "corpus/lists/nested-mixed.md"), path);
 		active = ["foreign", "read", ...standard];
@@ -146,7 +187,7 @@ for (const scenario of [
 				'Do not add, remove or change anything. How many items are in the loose list under "Loose vs tight"?',
 				'Ensure the loose list under "Loose vs tight" contains exactly one item "loose three". If it is already present once, leave the file unchanged.',
 			]) {
-				const inspection = { ...listEvent, systemPromptOptions: JSON.parse(original), prompt: `In @${path}: ${instruction}` };
+				const inspection = { ...listEvent, systemPromptOptions: JSON.parse(original), prompt: `Tables in \`${path}\`:\n\n${instruction}` };
 				for (const handler of handlers.get("before_agent_start") ?? []) await handler(inspection, ctx);
 				assert.deepEqual(active, ["foreign", "list_inspection_target"]);
 				const before = await readFile(path, "utf8");
