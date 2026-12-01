@@ -164,6 +164,25 @@ Review is one unblinded operator plus mechanical/wire audits, not independent hu
 
 The [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_HERMES_20261130.md) retains all failed candidates, source pins, 269 standalone checks, scripted all48/nine-intent checks, live entry screens and the extra direct-endpoint smoke. The actual installed Hermes snapshot reports version 0.0.0 and is identified by source hashes. Plugin Doctor registers 29 tools including the opt-in checker and three hooks, with eight expected conditional safe-small warnings. The version-only 0.9 release is checked separately against the qualified 0.8 CLI/source history; Pi npm remains 0.8.0.
 
+## SenseNova setup check (unreleased)
+
+This source checkout adds `sensenova_check.py`; the published 0.9.0 archive predates the helper. It is a read-only operator diagnostic and is not registered as a model tool. It checks the selected configuration, explicit profile/environment settings, and matching CLI version/schema without generating a model response or changing configuration.
+
+Run it with the installed Hermes Python when your configuration is YAML. Replace these paths:
+
+```bash
+INCISE_PROFILE=safe-routed \
+INCISE_HERMES_MAX_TOKENS=4096 \
+INCISE_HERMES_PARALLEL_TOOL_CALLS=false \
+/path/to/hermes-python /path/to/incise-plugin/sensenova_check.py \
+  --config /path/to/evaluation-home/config.yaml \
+  --binary /path/to/incise --check-endpoint --json
+```
+
+`--check-endpoint` optionally reads only `/models`; redirects are refused. Reports omit credentials and parser input values. Errors identify invalid settings; warnings identify implicit choices or differences from the recorded recipe. `ready` means the inspected recipe and binary checks passed. Live plugin registration, CLI toolset activation, other launch overrides and broader interactive qualification remain outside the check: also use the installation commands above to verify actual tools and hooks. A zero-exit Doctor reporting zero registrations is not a working install.
+
+The [everyday diagnostic](../../bench/SENSENOVA_HERMES_EVERYDAY_20261201.md) retains the broader-context failures. Its four observed turn states were document-correct, but structural patches bypassed Incise, required checks were omitted, and a Hermes turn-limit fallback lost pinned request controls and exited with code 1. Four later turns were unattempted. This does not extend the restricted qualification above.
+
 ## Inkling 2 Mini qualification
 
 Inkling 2 Mini now selects guarded routing with `INCISE_PROFILE=auto`. Generic provider aliases can use `INCISE_MODEL_FAMILY=inkling`; `INCISE_PROFILE=standard` remains an explicit opt-out. The adapter preserves the native discovery bridge, supplies host-owned no-argument calls, and includes the existing checkbox inspection. It also resolves a narrow unfiltered three-column read when the heading is unique and every requested column matches the inspected table. That read checks the returned snapshot hash and refuses a stale address. The shortcut declines constraints and ambiguity; requests outside it retain their existing routed or standard behavior.
