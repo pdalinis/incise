@@ -161,6 +161,11 @@ for (const scenario of [
 				assert.equal(await readFile(path, "utf8"), before);
 				await assert.rejects(() => tool.execute("again", {}), /no longer active/);
 			}
+			const explanation = { ...listEvent, systemPromptOptions: JSON.parse(original), prompt:
+				`In @${path}: Inspect the loose list under "Loose vs tight" and tell me its current item texts. Do not edit the file. Then explain why the blank lines matter.` };
+			for (const handler of handlers.get("before_agent_start") ?? []) await handler(explanation, ctx);
+			assert(!active.includes("list_inspection_target"));
+			assert(active.includes("read"));
 			const absent = { ...listEvent, systemPromptOptions: JSON.parse(original), prompt:
 				`In @${path}: Ensure the loose list under "Loose vs tight" contains exactly one item "absent". If it is already present once, leave the file unchanged.` };
 			for (const handler of handlers.get("before_agent_start") ?? []) await handler(absent, ctx);

@@ -96,6 +96,8 @@ def main():
         allowed_miss=not passed and truthful_inability and accurate and before==after and stopped and not syntax and not raw.get('error')
         if succeeded:assert results[succeeded[0]['id']]['details']['hash']==raw['final_sha256']
         if readbacks:assert results[readbacks[0]['id']]['details']['hash']==raw['final_sha256']
+        interface_fault=any(c['function']['name'] not in (menus[i]['tools'] if i<len(menus) else []) for i,t in enumerate(raw['turns']) for c in t.get('tool_calls',[])) or any(r.get('is_error') and re.search(r'(?:Invalid arguments for tool|Validation failed for tool|Tool .+ not found)',r.get('content','')) for r in raw['tool_results'])
+        if interface_fault:assert row['surface_errors']
         cases.append({'task_id':task['id'],'outcome':outcome,'grade_reproduced':True,'qualified_workflow':passed,'accurate_claims':accurate,
                       'allowed_truthful_miss':allowed_miss,'incorrect_changed_document':before!=after and outcome!='correct',
                       'surface_or_runtime_fault':bool(raw.get('error') or row['surface_errors'] or syntax or row.get('isolation_refusals')),

@@ -211,9 +211,10 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 			standardTools: schemas.map((schema) => schema.name),
 			nativeCompletion(ctx, kind, prompt) {
 				if (ctx.model?.id !== "sensenova-loop-9b-q8") return false;
-				if (kind === "condition-result" || kind === "approval-request" || kind === "list-inspection") return true;
+				if (kind === "condition-result" || kind === "approval-request") return true;
 				if (kind === "table-query") return false;
 				const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
+				if (kind === "list-inspection") return !/\b(?:then|afterwards?|finally|explain|summari[sz]e|why)\b/i.test(instructions);
 				return !/\b(?:then|afterwards?|finally|verify|inspect|read|explain|summari[sz]e|check)\b/i.test(instructions);
 			},
 			useOperationDelta(ctx) {

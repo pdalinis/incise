@@ -102,6 +102,12 @@ def main():
     rows = []
     output = Path(plan["results_dir"])
     if options.mode == "run":
+        for key, gate, count in [("entry_intent_pool", "intent_gate", 9), ("entry_native_pool", "family_gate", 7)]:
+            if plan.get(key):
+                entry = ROOT / plan[key]
+                verified = json.loads((entry / "verification.json").read_text())
+                assert verified[gate] and verified["completed"] == count
+                assert digest(entry / "raw.jsonl") == verified["raw_sha256"]
         if plan.get("entry_pool"):
             entry = Path(plan["entry_pool"])
             prior = json.loads((entry / "analysis.json").read_text())
@@ -288,6 +294,14 @@ def main():
                         errors.append("Provider mismatch: " + key)
                 if payload.get("chat_template_kwargs", {}).get("enable_thinking") is not thinking:
                     errors.append("Template thinking setting mismatch")
+            for index, turn in enumerate(row.get("turns", [])):
+                menu = requests[index]["tools"] if index < len(requests) else []
+                for call in turn.get("tool_calls", []):
+                    if call["function"]["name"] not in menu:
+                        errors.append("Requested inactive tool: " + call["function"]["name"])
+            for tool_result in row.get("tool_results", []):
+                if tool_result.get("is_error") and re.search(r'(?:Invalid arguments for tool|Validation failed for tool|Tool .+ not found)', tool_result.get("content", "")):
+                    errors.append("SDK tool interface fault")
             results = {result["tool_call_id"]: result for result in row.get("tool_results", [])}
             for call in row.get("tool_calls", []):
                 if call.get("function", {}).get("name") != "read" or call.get("id") not in results:
@@ -349,6 +363,9 @@ def main():
             with (output / "raw.jsonl").open("a") as handle:
                 handle.write(json.dumps(result) + "\n")
             print(name, graded["outcome"], "clean completion", clean, "seconds", row.get("elapsed_s"), flush=True)
+            if plan.get("purpose") == "native-insertion-reach" and not clean:
+                stop_reason = "Insertion reach requires every native workflow; first incomplete case"
+                break
             if row.get("error") or errors or graded.get("document_outcome") not in (None, "correct"):
                 stop_reason = "Host, surface or changed-document failure"
                 break
@@ -377,7 +394,7 @@ def main():
             "workflows": sum(row["workflow"] for row in rows),
             "clean_mechanical_completions": sum(row["clean_mechanical_completion"] for row in rows),
             "stop": stop_reason,
-            "scope": "Complete frozen population; manual factual review and independent release-gate verification required"}
+            "scope": f"Preregistered {len(work)}-task population; manual factual review and independent gate verification required"}
         (output / "analysis.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(json.dumps(summary, indent=2))
 
