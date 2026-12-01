@@ -163,6 +163,8 @@ Historical result: Incise 0.9's restricted Incise-only `safe-routed` composition
 
 Fallback edit receipts distinguish before-edit inspection from the resulting state. After list additions or checkbox updates, the plugin also reads the addressed list with Incise and exposes the actual items only when the reader hash, path and list address match the completed edit. This readback is separate from the structural check; deleting an item does not trigger an ordinal-based readback because list identities can shift. Explicitly adding frontmatter keys can create a missing YAML block while preserving the existing document body.
 
+With ordinary native file and terminal tools, a completed simple prepared write retains its declaration for the final reply to allow prompt-prefix reuse. The binding remains closed for execution within that turn: repeat calls are refused before the CLI runs. Missing or failed verification still requires a real check; retaining a declaration never marks verification successful.
+
 ## SenseNova setup check
 
 The 0.10 archive includes `sensenova_check.py`, a read-only operator diagnostic. It is not registered as a model tool. It checks the selected configuration, profile/environment and matching CLI version/schema without generating a response or changing configuration. Run it with the installed Hermes Python, including for YAML configuration. Replace the paths:

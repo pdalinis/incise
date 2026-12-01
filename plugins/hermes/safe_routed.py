@@ -1923,6 +1923,18 @@ class SafeRoutedAdapter:
         elif state and state.spec and state.completed:
             narrowed = foreign
             reason = "Incise routed mutation already completed"
+            if (state.sense_nova and state.spec.write and state.prepared_reply_only and not discovery
+                    and {"read_file", "terminal"}.issubset({_tool_name(tool) for tool in foreign})):
+                # Keep the prompt prefix stable; execution remains closed by both
+                # pre_tool_call and execute's completed-state guard.
+                function = {"name": state.spec.schema["name"],
+                            "description": state.spec.schema["description"],
+                            "parameters": state.spec.schema["parameters"]}
+                narrowed = foreign + [{"type": "function", "function": function}]
+                guidance = ("The requested Incise edit already succeeded; never repeat it. "
+                    "If its verification is missing or false, follow the checking instructions above. "
+                    "Otherwise briefly report the file, change and actual check status. "
+                    "Omit unrequested hashes and counts.")
             if discovery:
                 guidance = "The requested Incise operation already succeeded. Report its result; do not invoke another edit."
                 if state.prepared_reply_only:
@@ -1986,7 +1998,8 @@ class SafeRoutedAdapter:
         choice = updated.get("tool_choice")
         if isinstance(choice, dict):
             chosen = _tool_name(choice)
-            if chosen and chosen not in {_tool_name(tool) for tool in updated.get("tools", [])}:
+            if chosen and (chosen not in {_tool_name(tool) for tool in updated.get("tools", [])}
+                    or (state and state.spec and state.completed and chosen == state.spec.schema["name"])):
                 updated["tool_choice"] = "auto"
         return {"request": updated, "source": "incise", "reason": reason}
 

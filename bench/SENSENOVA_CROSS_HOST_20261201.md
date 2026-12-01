@@ -2,7 +2,7 @@
 
 ## Status
 
-Development candidate 0.10.0 is not yet releasable. The current r6 archives clarify creation of absent frontmatter while preserving body bytes; Hermes also distinguishes input inspections from genuine hash-bound after-edit list readbacks. Earlier Pi failures include approval wording and an unnecessary metadata clarification; Hermes preserved the latest pilot documents but made false before/after claims. All evidence is retained. Final three-seed full56 model qualification remains unattempted, and no new accuracy or full56 latency claim is made. Publication requires the unchanged positive and live negative gates plus required CI.
+Development candidate 0.10.0 is not yet releasable. The r7 standalone-file-context fix passed actual targeted append tests in both hosts and Pi is running a fresh twenty-turn screen. Hermes is testing retained completed-write declarations with unchanged native execution guards and a concise verification-aware handoff after a read-only cache diagnostic. No final seed307/331/353 model calls have run. Publication still requires every original full56 positive/factual/latency gate in both hosts, separate live negatives, coherent installable packages, documentation/site checks and required CI. Earlier failures and restricted claims retain their recorded scopes.
 
 ## Frozen release gates
 
