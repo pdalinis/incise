@@ -17,6 +17,7 @@ session/task identity so concurrent sessions cannot borrow one another's plan.
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import re
 import threading
@@ -24,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
-from . import runner, safety
+from . import request_policy, runner, safety
 
 
 ROUTED_TOOL_NAMES = (
@@ -125,6 +126,9 @@ class RoutedState:
     turn_id: str
     spec: Optional[RouteSpec]
     completed: bool = False
+    policy: Optional[request_policy.RequestPolicy] = None
+    sense_nova: bool = False
+    prepared_reply_only: bool = False
 
 
 def _last_request(prompt: str) -> str:
@@ -1558,6 +1562,92 @@ class SafeRoutedAdapter:
             "gemma", "minicpm", "ornith", "inkling",
         )
 
+    def _uses_discovery_bridge(self, model: str) -> bool:
+        return (
+            model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+            or (self.requested_profile == "safe-routed" and model == "sensenova-loop-9b-q8")
+        )
+
+    def _sense_nova(self, model: str) -> bool:
+        return self.requested_profile == "safe-routed" and model == "sensenova-loop-9b-q8"
+
+    def _resolve_policy(self, policy, spec, prompt, cwd):
+        found = extract_markdown_path(prompt)
+        path = str((Path(cwd) / found).resolve()) if found else None
+        if not path or safety.check_read(path):
+            return policy
+        if policy.heading_condition:
+            heading, prepare = policy.heading_condition
+            snapshot = _run_read("outline", path)
+            if snapshot and isinstance(snapshot.get("hash"), str):
+                exists = any(e.heading == heading for e in parse_outline(str(snapshot.get("text", ""))))
+                if (exists and prepare and not policy.has_remaining_steps
+                        and spec and spec.write and spec.hash == snapshot["hash"]):
+                    return None
+                observation = {"path": path, "heading": heading, "exists": exists, "hash": snapshot["hash"]}
+                if not exists:
+                    return request_policy.RequestPolicy(
+                        "The host checked the actual outline. The prerequisite heading is absent, so no edit "
+                        "was performed. Report that the condition is unmet and the file was left unchanged. "
+                        "Do not claim another verification or search for unrelated tools. Observation: "
+                        + json.dumps(observation), reply_only=not policy.has_remaining_steps)
+                return request_policy.RequestPolicy(
+                    policy.context + " Host outline observation: " + json.dumps(observation)
+                    + ". No requested edit has been performed.")
+        if policy.list_inspection:
+            heading, loose = policy.list_inspection
+            summary = _run_read("lists", path)
+            if summary and isinstance(summary.get("hash"), str):
+                matches = [e for e in matching_list_entries(
+                    parse_list_summary(str(summary.get("text", ""))), heading) if e.loose == loose]
+                if len(matches) == 1:
+                    selected = matches[0]
+                    snapshot = _run_read("items", path, {"list": {
+                        "heading": selected.heading, "ordinal": selected.ordinal}})
+                    if snapshot and snapshot.get("hash") == summary["hash"]:
+                        try:
+                            items = list_items(snapshot, selected)
+                        except ValueError:
+                            return policy
+                        observation = {
+                                "path": path,
+                                "list_heading": selected.heading, "list_ordinal": selected.ordinal,
+                                "items": [i.text for i in items], "count": len(items),
+                                "hash": snapshot["hash"]}
+                        if policy.exactly_once is not None:
+                            occurrences = sum(i.text == policy.exactly_once for i in items)
+                            observation.update({"requested_item": policy.exactly_once, "occurrences": occurrences})
+                            if occurrences == 1:
+                                return request_policy.RequestPolicy(
+                                    "The host inspected the actual current list. The requested item occurs exactly "
+                                    "once, so the requested state is already satisfied and no edit was performed. "
+                                    "Reply briefly that the requested item appears once and the file was left unchanged. "
+                                    "Do not include ordinals, hashes, or unrelated file facts. "
+                                    "Actual observation: " + json.dumps(observation, ensure_ascii=False),
+                                    reply_only=not policy.has_remaining_steps)
+                        if policy.kind == "inspection" and not policy.has_remaining_steps:
+                            return request_policy.RequestPolicy(
+                                "The host completed the requested list inspection through real Incise items. "
+                                "Answer the user's item-text/count question directly from this actual snapshot; "
+                                "no edit was performed. Do not add ordinals, hashes, or another read claim. Observation: "
+                                + json.dumps(observation, ensure_ascii=False), reply_only=True)
+                        return request_policy.RequestPolicy(
+                            policy.context + " Host-inspected list snapshot (not an edit): "
+                            + json.dumps(observation, ensure_ascii=False))
+        return policy
+
+    def pre_tool_call(self, tool_name="", *, session_id="", task_id="", **_kwargs):
+        with self._lock:
+            state = self._states.get(self._key(session_id, task_id))
+        mutator = tool_name in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} or (
+            tool_name in ROUTED_TOOL_NAMES and tool_name != "table_query")
+        if state and state.policy and mutator:
+            return {"action": "block", "message": state.policy.context}
+        if state and state.sense_nova and state.completed and mutator:
+            return {"action": "block", "message": "The requested Incise operation already succeeded. "
+                    "No further Incise mutation is permitted for this request."}
+        return None
+
     @staticmethod
     def _cwd() -> str:
         # Incise handlers pass relative paths to a subprocess, which inherits
@@ -1577,22 +1667,31 @@ class SafeRoutedAdapter:
         **_kwargs: Any,
     ) -> Optional[Dict[str, str]]:
         key = self._key(session_id, task_id)
+        policy = request_policy.classify(str(user_message or "")) if self._sense_nova(model) else None
         with self._lock:
-            self._states[key] = RoutedState(str(turn_id or ""), None)
+            self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy, sense_nova=self._sense_nova(model))
             if len(self._states) > 256:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
-        spec = route_for_prompt(str(user_message or ""), cwd) if self._enabled(model) else None
-        if (spec is None and self._enabled(model)
-                and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"):
+        spec = route_for_prompt(str(user_message or ""), cwd) if (
+            self._enabled(model) and (policy is None or policy.heading_condition is not None)) else None
+        if policy is not None:
+            policy = self._resolve_policy(policy, spec, str(user_message or ""), cwd)
+            if policy is not None:
+                spec = None
+        if (spec is None and policy is None and self._enabled(model)
+                and (model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" or self._sense_nova(model))):
             spec = inkling_whole_table_route(str(user_message or ""), cwd)
-        if (spec and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+        if (spec and self._uses_discovery_bridge(model)
                 and spec.schema.get("parameters", {}).get("required")):
-            # Deferred registry entries have an empty argument schema. Inkling
-            # uses only host-owned routes; authored payloads keep the standard path.
+            # Deferred registry entries have an empty argument schema. Bridge
+            # models use only host-owned routes; authored payloads keep fallback.
             spec = None
         with self._lock:
-            self._states[key] = RoutedState(str(turn_id or ""), spec)
+            self._states[key] = RoutedState(str(turn_id or ""), spec, policy=policy,
+                sense_nova=self._sense_nova(model), prepared_reply_only=bool(
+                    self._sense_nova(model) and spec and not request_policy.continuation_required(
+                        str(user_message or ""), write=spec.write)))
         trace_path = os.environ.get("INCISE_HERMES_TRACE")
         if trace_path:
             record = {
@@ -1611,7 +1710,7 @@ class SafeRoutedAdapter:
                 with open(trace_path, "a", encoding="utf-8") as handle:
                     handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
         if spec is None:
-            return None
+            return {"context": policy.context} if policy is not None else None
         context = spec.system_prompt
         if model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" and spec.inspection:
             context = f"{spec.inspection}\n\n{context}"
@@ -1644,11 +1743,20 @@ class SafeRoutedAdapter:
         foreign = [tool for tool in tools if _tool_name(tool) not in self.owned_tools]
         standard = [tool for tool in tools if _tool_name(tool) in self.standard_tools]
         discovery = (
-            model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+            self._uses_discovery_bridge(model)
             and any(_tool_name(tool) == "tool_call" for tool in foreign)
         )
         guidance = None
-        if state and state.spec and not state.completed:
+        if state and state.policy:
+            if state.policy.reply_only:
+                narrowed = [tool for tool in foreign if _tool_name(tool) not in {
+                    "tool_search", "tool_describe", "tool_call"}]
+            else:
+                narrowed = foreign + [tool for tool in standard if _tool_name(tool) in {
+                    "table_get", "md_tables", "md_lists", "md_outline"}]
+            guidance = state.policy.context
+            reason = "Incise request prerequisite blocks mutations"
+        elif state and state.spec and not state.completed:
             function = {
                 "name": state.spec.schema["name"],
                 "description": state.spec.schema["description"],
@@ -1670,12 +1778,21 @@ class SafeRoutedAdapter:
             reason = "Incise routed mutation already completed"
             if discovery:
                 guidance = "The requested Incise operation already succeeded. Report its result; do not invoke another edit."
+                if state.prepared_reply_only:
+                    narrowed = [tool for tool in foreign if _tool_name(tool) not in {
+                        "tool_search", "tool_describe", "tool_call"}]
+                    guidance = ("The requested Incise operation already succeeded. For the final reply, use only "
+                        "its actual description for an edit, or its actual text/selected rows for a read. "
+                        "Do not add counts, addresses, verification, or file facts absent from that report. "
+                        "No further tool call is needed.")
         else:
             narrowed = foreign + standard
             reason = "Incise standard fallback"
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
         updated["tools"] = narrowed
+        if not narrowed:
+            updated.pop("tool_choice", None)
         if guidance:
             updated["messages"] = list(request.get("messages") or []) + [{"role": "user", "content": guidance}]
             changed = True
@@ -1767,7 +1884,14 @@ class SafeRoutedAdapter:
                 result = code, payload
                 if code != runner.EXIT_OK or payload.get("ok") is False:
                     if original is not None and index > 0:
-                        Path(spec.path).write_bytes(original)
+                        current = Path(spec.path).read_bytes()
+                        if expected_hash and hashlib.sha256(current).hexdigest() == expected_hash:
+                            Path(spec.path).write_bytes(original)
+                        else:
+                            result = code, {**payload, "partialProgress": True, "error":
+                                str(payload.get("error") or f"incise exited {code}")
+                                + " An earlier step succeeded, but the document changed afterward. "
+                                "Rollback was not applied; the current document was preserved."}
                     break
                 if isinstance(payload.get("description"), str) and payload["description"].strip():
                     descriptions.append(payload["description"].strip())
@@ -1788,6 +1912,8 @@ class SafeRoutedAdapter:
                 extra["usage"] = True
             if isinstance(payload.get("repair"), dict):
                 extra["repair"] = payload["repair"]
+            if payload.get("partialProgress") is True:
+                extra["partialProgress"] = True
             return self.tool_error(message, **extra)
         with self._lock:
             state.completed = True
@@ -1804,6 +1930,12 @@ class SafeRoutedAdapter:
             details["rows"] = payload["rows"]
         if spec.write:
             description = str(payload.get("description", ""))
+            if state.sense_nova and spec.kind == "list-append-target":
+                quoted = lambda value: json.dumps(value, ensure_ascii=False)
+                position = "after " + quoted(args["after"]) + " in" if "after" in args else "at the end of"
+                description = ("Applied: inserted " + quoted(args["text"]) + " " + position
+                    + " list " + quoted(args["list"]["heading"])
+                    + " (list ordinal " + str(args["list"]["ordinal"]) + ").")
             if len(operations) > 1:
                 summaries = []
                 for item in descriptions:

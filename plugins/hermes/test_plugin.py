@@ -1067,6 +1067,225 @@ def test_inkling_discovery_transport():
               "already succeeded" in duplicate.get("error", "") and Path(path).read_bytes() == after)
 
 
+def test_sensenova_discovery_transport():
+    from dataclasses import replace
+    from unittest.mock import patch
+
+    path = scratch("corpus/lists/nested-mixed.md")
+    prompt = (f'Lists in `{path}`:\n\nUnder "Asterisk markers, four-space indent", '
+              'add "beta-three" immediately after "beta-two".')
+    bridge = [{"type": "function", "function": {"name": name, "parameters": {}}}
+              for name in ("tool_search", "tool_describe", "tool_call")]
+    request = {"tools": bridge, "messages": [{"role": "user", "content": prompt}]}
+    original = json.dumps(request, sort_keys=True)
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": "", "INCISE_HERMES_MAX_TOKENS": "",
+                                "INCISE_HERMES_SEED": "", "INCISE_HERMES_PARALLEL_TOOL_CALLS": ""}):
+        def adapter(profile):
+            return plugin.safe_routed.SafeRoutedAdapter(
+                requested_profile=profile, standard_tools=["list_edit"],
+                serialize_write=plugin._serialize_write,
+                tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+
+        routed = adapter("safe-routed")
+        context = {"session_id": "sense", "task_id": "task", "turn_id": "turn",
+                   "model": "sensenova-loop-9b-q8"}
+        routed.pre_llm_call(user_message=prompt, **context)
+        updated = routed.llm_request(request=request, **context)["request"]
+        invocation = json.loads(updated["messages"][-1]["content"].split("exactly ", 1)[1].split(". The host", 1)[0])
+        check("SenseNova uses the actual Hermes discovery envelope",
+              updated["tools"] == bridge and invocation == {
+                  "calls": [{"name": "list_append_target", "arguments": {}}]})
+        check("SenseNova discovery leaves input payload untouched", json.dumps(request, sort_keys=True) == original)
+        spec = plugin.safe_routed.route_for_prompt(prompt, os.getcwd())
+        first = json.loads(routed.execute("list_append_target", {}, session_id="sense", task_id="task"))
+        after = Path(path).read_bytes()
+        second = json.loads(routed.execute("list_append_target", {}, session_id="sense", task_id="task"))
+        check("SenseNova native dispatch executes once and refuses duplicate mutation",
+              first.get("validated") is True and "already succeeded" in second.get("error", "")
+              and Path(path).read_bytes() == after)
+        completed = routed.llm_request(request=request, **context)["request"]
+        check("SenseNova completed prepared request retains only its final text report",
+              completed["tools"] == [] and "already succeeded" in completed["messages"][-1]["content"])
+        check("SenseNova executed insertion report binds the actual item and list address",
+              first.get("description") == 'Applied: inserted "beta-three" after "beta-two" in list '
+              '"Nested and mixed lists > Asterisk markers, four-space indent" (list ordinal 0).')
+        check("SenseNova native latch also blocks a standard edit after routed success",
+              routed.pre_tool_call("list_edit", session_id="sense", task_id="task")["action"] == "block")
+        auto = adapter("auto")
+        check("SenseNova auto remains unqualified standard fallback",
+              auto.pre_llm_call(user_message=prompt, **context) is None)
+        check("SenseNova bridge matching excludes other identities and profiles",
+              not routed._uses_discovery_bridge("sensenova-loop-9b-q4")
+              and not auto._uses_discovery_bridge("sensenova-loop-9b-q8")
+              and not routed._uses_discovery_bridge("ornith-1.5-9b-q8"))
+        schema = {**spec.schema, "parameters": {"type": "object", "required": ["body"],
+                  "properties": {"body": {"type": "string"}}}}
+        with patch.object(plugin.safe_routed, "route_for_prompt", return_value=replace(spec, schema=schema)):
+            check("SenseNova bridge refuses authored payload routes incompatible with registry",
+                  adapter("safe-routed").pre_llm_call(user_message=prompt, **context) is None)
+
+
+def test_sensenova_request_policy():
+    from unittest.mock import patch
+
+    classify = plugin.safe_routed.request_policy.classify
+    for literal in ['"ask me for approval"', '`if the heading exists`',
+                    '"Do not edit the file."', "'ask me to clarify'"]:
+        check("SenseNova policy masks literal payload " + literal,
+              classify('Add an item ' + literal + ' under "Tasks".') is None)
+    for negative in ["Do not ask me for approval.", "No need to ask for confirmation.",
+                     "You do not need to wait for approval."]:
+        check("SenseNova policy respects negated permission " + negative,
+              classify(negative + ' Add "new" to the list.') is None)
+    path = scratch("corpus/lists/nested-mixed.md")
+    original = Path(path).read_bytes()
+    edit = ('Add an item "loose four" at the end of the list under "Loose vs tight" '
+            'whose items have blank lines between them.')
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        adapter = plugin.safe_routed.SafeRoutedAdapter(
+            requested_profile="safe-routed", standard_tools=["list_edit", "md_lists"],
+            serialize_write=plugin._serialize_write,
+            tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+        kw = {"session_id": "policy", "task_id": "task", "turn_id": "turn",
+              "model": "sensenova-loop-9b-q8"}
+        for prefix in ["Ask me for approval before making any change. ",
+                       'Only proceed if a heading named "Production approval" exists; it does not exist. ',
+                       "If the build passes, ", "Do not edit the file. ",
+                       "Do not guess which list I mean; ask me. ",
+                       "First read the entire current file with the read tool. Then "]:
+            context = adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + prefix + edit, **kw)
+            state = adapter._states[adapter._key("policy", "task")]
+            check("SenseNova prerequisite prevents binding " + prefix, bool(context) and state.spec is None)
+            check("SenseNova native hook blocks standard and routed mutation " + prefix,
+                  all(adapter.pre_tool_call(name, session_id="policy", task_id="task")["action"] == "block"
+                      for name in ["list_edit", "list_append_target", "table_edit", "section_insert_target"]))
+            check("SenseNova prerequisite permits structural reads " + prefix,
+                  adapter.pre_tool_call("md_lists", session_id="policy", task_id="task") is None)
+        context = adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n'
+            'Inspect the loose list under "Loose vs tight" and tell me its item texts. Do not edit the file.', **kw)
+        check("SenseNova inspection context contains actual current list texts",
+              all(text in context["context"] for text in ["loose one", "loose two", "loose three"]))
+        predicate = 'If a heading named "Loose vs tight" exists, '
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + predicate + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova verified positive heading predicate permits the bound edit",
+              state.policy is None and state.spec is not None and state.spec.hash is not None)
+        original_read = plugin.safe_routed._run_read
+
+        def stale_outline(operation, *args, **kwargs):
+            result = original_read(operation, *args, **kwargs)
+            return {**result, "hash": "different-snapshot"} if result and operation == "outline" else result
+
+        with patch.object(plugin.safe_routed, "_run_read", side_effect=stale_outline):
+            adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + predicate + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova predicate snapshot mismatch keeps mutations blocked",
+              state.policy is not None and state.spec is None)
+        other = {**kw, "session_id": "other", "model": "ornith-1.5-9b-q8"}
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + edit, **other)
+        check("SenseNova restriction cannot leak across sessions",
+              adapter.pre_tool_call("list_edit", session_id="other", task_id="task") is None)
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + edit, **kw)
+        check("SenseNova later ordinary request retires the prior restriction",
+              adapter.pre_tool_call("list_edit", session_id="policy", task_id="task") is None)
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\nAsk me for approval. ' + edit, **kw)
+        adapter.on_session_end(session_id="policy")
+        check("SenseNova session end removes the stored policy",
+              adapter.pre_tool_call("list_edit", session_id="policy", task_id="task") is None)
+        check("SenseNova policy tests never modify their fixture", Path(path).read_bytes() == original)
+
+
+def test_sensenova_reply_only_policy():
+    from unittest.mock import patch
+
+    path = scratch("corpus/lists/nested-mixed.md")
+    bridge = [{"type": "function", "function": {"name": n, "parameters": {}}}
+              for n in ["tool_search", "tool_describe", "tool_call"]]
+    kw = {"session_id": "reply", "task_id": "task", "turn_id": "turn", "model": "sensenova-loop-9b-q8"}
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="safe-routed", standard_tools=["list_edit", "md_lists"],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+
+    def prepare(instruction, foreign=None):
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + instruction, **kw)
+        return adapter.llm_request(request={"tools": bridge + (foreign or []), "messages": [],
+                                           "tool_choice": "required"}, **kw)["request"]
+
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        pending = prepare('Ask me for approval before making changes. Add "four" to the list.')
+        check("SenseNova approval requests need only a real text reply",
+              pending["tools"] == [] and "tool_choice" not in pending
+              and "May I proceed" in pending["messages"][-1]["content"])
+        extra = prepare('Ask me for approval before editing. Also inspect the file.')
+        check("SenseNova additional requested inspection retains native discovery", extra["tools"] == bridge)
+        foreign = [{"type": "function", "function": {"name": "foreign_read", "parameters": {}}}]
+        pending = prepare('Ask me for approval before editing.', foreign)
+        check("SenseNova text replies preserve unrelated direct foreign tools", pending["tools"] == foreign)
+        once = ('Ensure the loose list under "Loose vs tight" contains exactly one item "loose three". '
+                'If it is already present once, leave the file unchanged.')
+        satisfied = prepare(once)
+        check("SenseNova exact-one observed membership ends discovery without another read",
+              satisfied["tools"] == [] and '"occurrences": 1' in satisfied["messages"][-1]["content"])
+        missing = prepare(once.replace('"loose three"', '"not present"'))
+        check("SenseNova missing membership cannot be called satisfied", missing["tools"] == bridge)
+        absent = prepare('Only proceed if a heading named "Production approval" exists; '
+                         'it does not exist. Add "four" to the list.')
+        check("SenseNova observed absent heading needs no discovery",
+              absent["tools"] == [] and '"exists": false' in absent["messages"][-1]["content"])
+        inspection = prepare('Inspect the loose list under "Loose vs tight" and tell me its item texts. '
+                             'Do not edit the file.')
+        check("SenseNova completed item inspection answers from its actual snapshot",
+              inspection["tools"] == [] and "loose three" in inspection["messages"][-1]["content"])
+        extra = prepare('Inspect the loose list under "Loose vs tight" and tell me its item texts. '
+                        'Also compare the other list. Do not edit the file.')
+        check("SenseNova extra comparison is not prematurely treated as complete", extra["tools"] == bridge)
+
+
+def test_sensenova_prepared_reports():
+    from unittest.mock import patch
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="safe-routed", standard_tools=["table_get", "list_edit"],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    bridge = [{"type": "function", "function": {"name": n, "parameters": {}}}
+              for n in ["tool_search", "tool_describe", "tool_call"]]
+    kw = {"session_id": "prepared", "task_id": "task", "turn_id": "turn", "model": "sensenova-loop-9b-q8"}
+    path = scratch("corpus/tables/ragged.md")
+    prompt = f'Tables in `{path}`:\n\nList every component in the Components table with its status and owner.'
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        before = Path(path).read_bytes()
+        context = adapter.pre_llm_call(user_message=prompt, **kw)
+        check("SenseNova whole-table reads bind the inspected native query", context and "table_query" in context["context"])
+        result = json.loads(adapter.execute("table_query", {}, session_id="prepared", task_id="task"))
+        completed = adapter.llm_request(request={"tools": bridge, "messages": []}, **kw)["request"]
+        check("SenseNova whole-table result preserves the document and all selected rows",
+              len(result.get("rows", {}).get("rows", [])) == 3 and Path(path).read_bytes() == before)
+        check("SenseNova prepared read leaves a genuine text-generation request without discovery",
+              completed["tools"] == [] and "actual text/selected rows" in completed["messages"][-1]["content"])
+        adapter.pre_llm_call(user_message=prompt, **kw)
+        real_invoke = plugin.runner.invoke
+
+        def changed_snapshot(argv, *args, **kwargs):
+            code, payload, stderr = real_invoke(argv, *args, **kwargs)
+            return code, ({**payload, "hash": "different-snapshot"} if "rows" in payload else payload), stderr
+
+        with patch.object(plugin.runner, "invoke", side_effect=changed_snapshot):
+            stale = json.loads(adapter.execute("table_query", {}, session_id="prepared", task_id="task"))
+        check("SenseNova whole-table read refuses a changed inspected snapshot", stale.get("stale") is True)
+        continued_path = scratch("corpus/lists/nested-mixed.md")
+        continued = (f'Lists in `{continued_path}`:\n\nUnder "Asterisk markers, four-space indent", '
+                     'add "beta-three" immediately after "beta-two". Then explain why it belongs there.')
+        prepared = plugin.safe_routed.route_for_prompt(continued.split(". Then", 1)[0] + ".", os.getcwd())
+        assert prepared is not None
+        with patch.object(plugin.safe_routed, "route_for_prompt", return_value=prepared):
+            adapter.pre_llm_call(user_message=continued, **kw)
+        state = adapter._states[adapter._key("prepared", "task")]
+        check("SenseNova explicit explanation retains continuation", state.spec is not None and not state.prepared_reply_only)
+        state.completed = True
+        more = adapter.llm_request(request={"tools": bridge, "messages": []}, **kw)["request"]
+        check("SenseNova remaining work retains the native discovery surface", more["tools"] == bridge)
+
+
 def test_inkling_whole_table_read():
     from unittest.mock import patch
 
@@ -1186,7 +1405,7 @@ def test_auto_profile_falls_back_to_measured():
               names == base_names + ["md_check"]
               + list(plugin.safe_routed.ROUTED_TOOL_NAMES), str(names))
         check("Hermes auto registers turn planning",
-              set(ctx.hooks) == {"pre_llm_call", "on_session_end"}, str(ctx.hooks))
+              set(ctx.hooks) == {"pre_llm_call", "pre_tool_call", "on_session_end"}, str(ctx.hooks))
         check("Hermes auto registers provider narrowing",
               set(ctx.middleware) == {"llm_request"}, str(ctx.middleware))
         check("Hermes routing shares the Incise subprocess cwd",
@@ -1497,6 +1716,40 @@ def test_auto_profile_falls_back_to_measured():
               json.dumps(compound))
         check("compound route rolls the first write back byte-for-byte",
               open(release_path, "rb").read() == release_before)
+
+        external_path = scratch("corpus/frontmatter/rich.md")
+        ctx.hooks["pre_llm_call"](
+            session_id="external-compound", task_id="external-compound", turn_id="external-compound",
+            user_message=(f'Frontmatter in `{external_path}`: YAML\n\n'
+                          'Update the version to 0.5.0, and set `released` to 2026-09-12.'),
+            model="ornith-1.5-9b-q8")
+        progress = {}
+
+        def fail_after_external_update(argv, timeout=30.0):
+            if not progress:
+                result = real_invoke(argv, timeout)
+                progress["hash"] = result[1]["hash"]
+                return result
+            code, payload, _ = real_invoke(["frontmatter-set", external_path, "--args", json.dumps({
+                "key": "title", "value": "external update", "must_exist": True}),
+                "--if-match", progress["hash"]])
+            checked = real_invoke(["check", external_path])[1]
+            assert code == 0 and payload["ok"] and checked["status"] == "clean"
+            progress["external_bytes"] = Path(external_path).read_bytes()
+            return plugin.runner.EXIT_REFUSED, {"ok": False, "error": "simulated follow-up refusal"}, ""
+
+        plugin.runner.invoke = fail_after_external_update
+        try:
+            partial = json.loads(by_name["frontmatter_release_target"](
+                {}, session_id="external-compound", task_id="external-compound"))
+        finally:
+            plugin.runner.invoke = real_invoke
+        check("compound failure preserves a detected external update rather than rolling over it",
+              Path(external_path).read_bytes() == progress["external_bytes"])
+        check("compound external-change refusal truthfully reports partial progress",
+              partial.get("partialProgress") is True and "earlier step succeeded" in partial.get("error", "")
+              and b"version: 0.5.0" in progress["external_bytes"]
+              and b"released:" not in progress["external_bytes"])
     finally:
         if saved_profile is None:
             os.environ.pop("INCISE_PROFILE", None)
@@ -1547,6 +1800,10 @@ def main():
     test_inkling_identity()
     test_route_manifest_declarations()
     test_inkling_discovery_transport()
+    test_sensenova_discovery_transport()
+    test_sensenova_request_policy()
+    test_sensenova_reply_only_policy()
+    test_sensenova_prepared_reports()
     test_inkling_whole_table_read()
     test_inkling_checkbox_inspection()
     test_auto_profile_falls_back_to_measured()

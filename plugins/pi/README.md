@@ -54,7 +54,7 @@ INCISE_PROFILE=safe-routed pi -e npm:pi-incise@0.8.0 \
 
 Keep the built-in reader available and all writes through Incise. Native result paths defer the reader after host resolution; it returns for later requests or failure. Native reports are tool messages. For non-interactive scripting use Pi's `--mode json -p` output and read the native tool result; plain `pi -p` prints assistant messages only and omits completed native reports.
 
-The recorded benchmark additionally restricts reads and CLI operations to the current fixture and allows six assistant turns. The launch command uses Pi's ordinary reader and does not install benchmark-only isolation or turn caps. Additional project/skill workflows and unrestricted interactive context remain unqualified. `auto` keeps standard tools for this identity. Other SenseNova identities and Hermes remain unqualified. Run `/incise-doctor` to inspect the effective profile and binary.
+The recorded benchmark additionally restricts reads and CLI operations to the current fixture and allows six assistant turns. The launch command uses Pi's ordinary reader and does not install benchmark-only isolation or turn caps. Additional project/skill workflows and unrestricted interactive context remain unqualified. `auto` keeps standard tools for this identity. Other SenseNova identities remain unqualified; the separate [Hermes 0.9 profile](../hermes/README.md#sensenova-loop-9b-q8-qualification) has its own recorded scope and model-written completion endpoint. Run `/incise-doctor` to inspect the effective profile and binary.
 
 ## Tools
 

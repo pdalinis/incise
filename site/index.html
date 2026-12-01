@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/incise/assets/styles.css">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Precise Markdown for your local model — Incise 0.7">
-  <meta property="og:description" content="Use SenseNova Loop 9B in Pi with factual native operation results, or explore measured profiles for Inkling, Gemma, MiniCPM and Ornith.">
+  <meta property="og:description" content="Use SenseNova Loop 9B in Pi and Hermes with qualified explicit profiles, or explore Inkling, Gemma, MiniCPM and Ornith.">
   <meta property="og:url" content="https://pdalinis.github.io/incise/">
   <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png">
   <meta property="og:image:width" content="1774">
@@ -28,7 +28,7 @@
     "description": "Semantic, byte-preserving Markdown editing for AI agents and automation.",
     "url": "https://pdalinis.github.io/incise/",
     "downloadUrl": "https://github.com/pdalinis/incise/releases",
-    "softwareVersion": "0.8.0",
+    "softwareVersion": "0.9.0",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS",
     "license": "https://opensource.org/license/mit",
@@ -41,31 +41,31 @@
   <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">New in 0.8 · SenseNova Loop 9B for Pi</div>
+      <div class="eyebrow">New in 0.9 · SenseNova Loop 9B for Hermes</div>
       <h1>Precise Markdown for your local model.</h1>
-      <p class="lede">Give your agent exact operations for tables, task lists, sections and YAML frontmatter. The model requests the change. Incise resolves the target and edits the document without reconstructing the surrounding text. SenseNova now has measured Pi support with factual native operation results.</p>
-      <div class="actions"><a class="button" href="/incise/models/sensenova-loop-9b/">Try SenseNova in Pi</a><a class="button secondary" href="#models">Browse model profiles</a><a class="button secondary" href="/incise/benchmarks/">Inspect the results</a></div>
+      <p class="lede">Give your agent exact operations for tables, task lists, sections and YAML frontmatter. The model requests the change. Incise resolves the target and edits the document without reconstructing the surrounding text. SenseNova now has measured profiles in both Pi and Hermes.</p>
+      <div class="actions"><a class="button" href="/incise/models/sensenova-loop-9b/">Choose your SenseNova setup</a><a class="button secondary" href="#models">Browse model profiles</a><a class="button secondary" href="/incise/benchmarks/">Inspect the results</a></div>
     </section>
 
-    <h2>SenseNova Loop 9B, across three fresh seeds</h2>
+    <h2>SenseNova Loop 9B, qualified separately in both hosts</h2>
     <section class="grid metrics" aria-label="Recorded SenseNova qualification">
-      <article class="card"><div class="metric">144/144</div><h3>Pi workflows passed</h3><p>The same 48 frozen tasks at three fresh seeds, covering edits and reads.</p></article>
-      <article class="card"><div class="metric">18/18</div><h3>Table reads passed</h3><p>Whole tables, filtered columns, ordinal tables and escaped cells.</p></article>
+      <article class="card"><div class="metric">144/144</div><h3>Workflows passed per host</h3><p>Separate Pi and Hermes runs: the same 48 tasks at three fresh seeds in each host.</p></article>
+      <article class="card"><div class="metric">18/18</div><h3>Table reads passed per host</h3><p>Whole tables, filtered columns, ordinal tables and escaped cells.</p></article>
       <article class="card"><div class="metric">0</div><h3>Incorrect file changes</h3><p>No harmful changed documents in the recorded qualification.</p></article>
     </section>
-    <p class="fineprint">SenseNova Loop 9B Q8_0, Pi SDK 1.7.0, explicit safe-routed and recorded local llama.cpp settings. Prepared edits complete with the actual Incise result; this is not model-written summary accuracy. Trials restrict the tool surface and fixture access. Auto, unrestricted interactive use and Hermes remain unqualified. <a href="/incise/benchmarks/#sensenova">Read the scope and audits.</a></p>
+    <p class="fineprint">SenseNova Loop 9B Q8_0, explicit safe-routed and recorded restricted compositions. Pi uses native executor results; Hermes uses genuine model-written replies. One contextual Hermes promotion-summary wording caveat remains documented. Auto and unrestricted interactive use remain unqualified. <a href="/incise/benchmarks/#sensenova">Read the scope and audits.</a></p>
 
     <section id="models" aria-labelledby="models-heading">
       <div class="eyebrow">Find your model</div>
       <h2 id="models-heading">Find the right setup for your local model.</h2>
-      <p class="lede">Choose a model to inspect its host support, setup, recorded results and limitations. Four model profiles use <code>INCISE_PROFILE=auto</code>; SenseNova uses an explicitly selected, measured Pi profile.</p>
+      <p class="lede">Choose a model to inspect its host support, setup, recorded results and limitations. Four model profiles use <code>INCISE_PROFILE=auto</code>; SenseNova uses explicitly selected, measured Pi and Hermes profiles.</p>
       <div class="grid model-grid">
         <a class="card model-card" href="/incise/models/sensenova-loop-9b/" aria-labelledby="model-sensenova">
-          <div class="model-card-top"><span class="badge">Three-seed qualification</span><span class="muted">Pi</span></div>
+          <div class="model-card-top"><span class="badge">Three seeds per host</span><span class="muted">Pi · Hermes</span></div>
           <h3 id="model-sensenova">SenseNova Loop 9B</h3>
-          <p>Precise Markdown edits with factual native operation results for the local Q8 checkpoint.</p>
-          <dl class="model-results"><div><dt>Pi</dt><dd>144/144 workflows</dd></div><div><dt>Profile</dt><dd>Explicit safe-routed</dd></div></dl>
-          <p class="fineprint">All 48 tasks at three fresh seeds; zero incorrect file changes. Pi 1.7.0 and the recorded isolated composition.</p>
+          <p>Prepared Markdown edits and reads for the local Q8 checkpoint, with separate host qualifications.</p>
+          <dl class="model-results"><div><dt>Pi</dt><dd>144/144 workflows</dd></div><div><dt>Hermes</dt><dd>144/144 workflows</dd></div></dl>
+          <p class="fineprint">Explicit safe-routed; 48 tasks at three fresh seeds per host. Zero incorrect file changes in the recorded restricted compositions; narration caveats remain documented.</p>
           <span class="model-card-link">Setup, results &amp; scope</span>
         </a>
         <a class="card model-card" href="/incise/models/inkling-2-mini/" aria-labelledby="model-inkling">
@@ -143,7 +143,7 @@
       <div class="grid host-grid">
         <article class="card"><h3>Pi</h3><pre><code>pi install npm:pi-incise@0.8.0
 INCISE_PROFILE=auto pi</code></pre><p>Select your model, then follow its settings above. <a href="/incise/docs/#pi">Install and verify the Pi extension.</a></p></article>
-        <article class="card"><h3>Hermes Agent</h3><pre><code>cargo install incise-cli --version 0.8.0 --locked
+        <article class="card"><h3>Hermes Agent</h3><pre><code>cargo install incise-cli --version 0.9.0 --locked
 INCISE_PROFILE=auto hermes chat</code></pre><p>Install the version-matched plugin and enable the Incise toolset before starting. <a href="/incise/docs/#hermes">Install and verify the Hermes plugin.</a></p></article>
       </div>
     </section>

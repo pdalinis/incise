@@ -1,0 +1,16 @@
+{
+  "issue": 71,
+  "benchmark_impact": "Composition-wide live remeasurement required; no released Hermes SenseNova accuracy claim.",
+  "prior_attempt": "bench/results/sensenova_loop_9b_q8_hermes_probe_v1_20261130_cpu",
+  "observed": "Scripted direct table_add_row_target rejected by Hermes native discovery; no actual tool event or document change. Provider emitted unsupported reasoning_effort none. Zero model requests.",
+  "hypothesis": "Use the existing native tool_call envelope for exact SenseNova ID under explicit safe-routed, declining authored-argument routes incompatible with deferred schemas. Keep auto and other model payloads unchanged. Configure host supports_reasoning false and unset reasoning effort while explicitly disabling thinking through the server template.",
+  "implementation_scope": [
+    "plugins/hermes/safe_routed.py",
+    "plugins/hermes/test_plugin.py",
+    "new versioned benchmark controller and plans"
+  ],
+  "non_goals": "No synthetic model response, monkeypatch of installed host, silent provider sampler alteration, new tool schema or Hermes termination claim. Natural final replies must be reviewed separately.",
+  "cpu_gate": "Actual CLI scripted table/list routes must execute once with empty bound arguments through native tool_call, preserve bridge schemas, finish without interface errors, and send exact model/sampler with no reasoning_effort and enable_thinking false. Deterministic tests cover auto/other identities/other models/input immutability/duplicate and authored-argument refusal.",
+  "live_gate": "Freeze final actor/controller/config and a named bounded feasibility plan before six real tasks; stop on first failed workflow or interface fault; no model calls until exact CPU payload audit passes.",
+  "qualification": "Future full qualification still requires intent/safety and three fresh 48-task populations. Pi remains qualified; Hermes remains unqualified until that separate gate."
+}
