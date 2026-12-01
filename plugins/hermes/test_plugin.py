@@ -1104,8 +1104,13 @@ def test_sensenova_discovery_transport():
               first.get("validated") is True and "already succeeded" in second.get("error", "")
               and Path(path).read_bytes() == after)
         completed = routed.llm_request(request=request, **context)["request"]
-        check("SenseNova completed discovery keeps native bridge and reports success",
-              completed["tools"] == bridge and "already succeeded" in completed["messages"][-1]["content"])
+        check("SenseNova completed prepared request retains only its final text report",
+              completed["tools"] == [] and "already succeeded" in completed["messages"][-1]["content"])
+        check("SenseNova executed insertion report binds the actual item and list address",
+              first.get("description") == 'Applied: inserted "beta-three" after "beta-two" in list '
+              '"Nested and mixed lists > Asterisk markers, four-space indent" (list ordinal 0).')
+        check("SenseNova native latch also blocks a standard edit after routed success",
+              routed.pre_tool_call("list_edit", session_id="sense", task_id="task")["action"] == "block")
         auto = adapter("auto")
         check("SenseNova auto remains unqualified standard fallback",
               auto.pre_llm_call(user_message=prompt, **context) is None)
@@ -1234,6 +1239,51 @@ def test_sensenova_reply_only_policy():
         extra = prepare('Inspect the loose list under "Loose vs tight" and tell me its item texts. '
                         'Also compare the other list. Do not edit the file.')
         check("SenseNova extra comparison is not prematurely treated as complete", extra["tools"] == bridge)
+
+
+def test_sensenova_prepared_reports():
+    from unittest.mock import patch
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="safe-routed", standard_tools=["table_get", "list_edit"],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    bridge = [{"type": "function", "function": {"name": n, "parameters": {}}}
+              for n in ["tool_search", "tool_describe", "tool_call"]]
+    kw = {"session_id": "prepared", "task_id": "task", "turn_id": "turn", "model": "sensenova-loop-9b-q8"}
+    path = scratch("corpus/tables/ragged.md")
+    prompt = f'Tables in `{path}`:\n\nList every component in the Components table with its status and owner.'
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        before = Path(path).read_bytes()
+        context = adapter.pre_llm_call(user_message=prompt, **kw)
+        check("SenseNova whole-table reads bind the inspected native query", context and "table_query" in context["context"])
+        result = json.loads(adapter.execute("table_query", {}, session_id="prepared", task_id="task"))
+        completed = adapter.llm_request(request={"tools": bridge, "messages": []}, **kw)["request"]
+        check("SenseNova whole-table result preserves the document and all selected rows",
+              len(result.get("rows", {}).get("rows", [])) == 3 and Path(path).read_bytes() == before)
+        check("SenseNova prepared read leaves a genuine text-generation request without discovery",
+              completed["tools"] == [] and "actual text/selected rows" in completed["messages"][-1]["content"])
+        adapter.pre_llm_call(user_message=prompt, **kw)
+        real_invoke = plugin.runner.invoke
+
+        def changed_snapshot(argv, *args, **kwargs):
+            code, payload, stderr = real_invoke(argv, *args, **kwargs)
+            return code, ({**payload, "hash": "different-snapshot"} if "rows" in payload else payload), stderr
+
+        with patch.object(plugin.runner, "invoke", side_effect=changed_snapshot):
+            stale = json.loads(adapter.execute("table_query", {}, session_id="prepared", task_id="task"))
+        check("SenseNova whole-table read refuses a changed inspected snapshot", stale.get("stale") is True)
+        continued_path = scratch("corpus/lists/nested-mixed.md")
+        continued = (f'Lists in `{continued_path}`:\n\nUnder "Asterisk markers, four-space indent", '
+                     'add "beta-three" immediately after "beta-two". Then explain why it belongs there.')
+        prepared = plugin.safe_routed.route_for_prompt(continued.split(". Then", 1)[0] + ".", os.getcwd())
+        assert prepared is not None
+        with patch.object(plugin.safe_routed, "route_for_prompt", return_value=prepared):
+            adapter.pre_llm_call(user_message=continued, **kw)
+        state = adapter._states[adapter._key("prepared", "task")]
+        check("SenseNova explicit explanation retains continuation", state.spec is not None and not state.prepared_reply_only)
+        state.completed = True
+        more = adapter.llm_request(request={"tools": bridge, "messages": []}, **kw)["request"]
+        check("SenseNova remaining work retains the native discovery surface", more["tools"] == bridge)
 
 
 def test_inkling_whole_table_read():
@@ -1666,6 +1716,40 @@ def test_auto_profile_falls_back_to_measured():
               json.dumps(compound))
         check("compound route rolls the first write back byte-for-byte",
               open(release_path, "rb").read() == release_before)
+
+        external_path = scratch("corpus/frontmatter/rich.md")
+        ctx.hooks["pre_llm_call"](
+            session_id="external-compound", task_id="external-compound", turn_id="external-compound",
+            user_message=(f'Frontmatter in `{external_path}`: YAML\n\n'
+                          'Update the version to 0.5.0, and set `released` to 2026-09-12.'),
+            model="ornith-1.5-9b-q8")
+        progress = {}
+
+        def fail_after_external_update(argv, timeout=30.0):
+            if not progress:
+                result = real_invoke(argv, timeout)
+                progress["hash"] = result[1]["hash"]
+                return result
+            code, payload, _ = real_invoke(["frontmatter-set", external_path, "--args", json.dumps({
+                "key": "title", "value": "external update", "must_exist": True}),
+                "--if-match", progress["hash"]])
+            checked = real_invoke(["check", external_path])[1]
+            assert code == 0 and payload["ok"] and checked["status"] == "clean"
+            progress["external_bytes"] = Path(external_path).read_bytes()
+            return plugin.runner.EXIT_REFUSED, {"ok": False, "error": "simulated follow-up refusal"}, ""
+
+        plugin.runner.invoke = fail_after_external_update
+        try:
+            partial = json.loads(by_name["frontmatter_release_target"](
+                {}, session_id="external-compound", task_id="external-compound"))
+        finally:
+            plugin.runner.invoke = real_invoke
+        check("compound failure preserves a detected external update rather than rolling over it",
+              Path(external_path).read_bytes() == progress["external_bytes"])
+        check("compound external-change refusal truthfully reports partial progress",
+              partial.get("partialProgress") is True and "earlier step succeeded" in partial.get("error", "")
+              and b"version: 0.5.0" in progress["external_bytes"]
+              and b"released:" not in progress["external_bytes"])
     finally:
         if saved_profile is None:
             os.environ.pop("INCISE_PROFILE", None)
@@ -1719,6 +1803,7 @@ def main():
     test_sensenova_discovery_transport()
     test_sensenova_request_policy()
     test_sensenova_reply_only_policy()
+    test_sensenova_prepared_reports()
     test_inkling_whole_table_read()
     test_inkling_checkbox_inspection()
     test_auto_profile_falls_back_to_measured()

@@ -17,13 +17,27 @@ class RequestPolicy:
     kind: str = "condition"
 
 
-def classify(prompt: str) -> Optional[RequestPolicy]:
+def instruction_text(prompt: str) -> str:
     # Preserve positions while masking literal payloads. Words inside a requested
     # item/heading/code block must not become instructions to the host.
     instructions = re.sub(r"```[\s\S]*?```|~~~[\s\S]*?~~~", lambda m: " " * len(m[0]), prompt)
     instructions = re.sub(r'`[^`\n]*`|"[^"\n]*"|“[^”\n]*”', lambda m: " " * len(m[0]), instructions)
     instructions = re.sub(r"(^|[\s(\[:])'[^'\n]*'(?=$|[\s)\],.!?:;])",
                           lambda m: " " * len(m[0]), instructions)
+    return instructions
+
+
+def continuation_required(prompt: str, *, write: bool) -> bool:
+    instructions = instruction_text(prompt)
+    if re.search(r"\b(?:verify|compare|search|explain|look\s+up)\b", instructions, re.I):
+        return True
+    reads = list(re.finditer(r"\b(?:read|inspect)\b", instructions, re.I))
+    return bool(reads) if write else len(reads) > 1 or bool(re.search(
+        r"\b(?:then|also|afterwards)\b[^.!?\n]*\b(?:read|inspect|check)\b", instructions, re.I))
+
+
+def classify(prompt: str) -> Optional[RequestPolicy]:
+    instructions = instruction_text(prompt)
     remaining = bool(re.search(r"\b(?:read|inspect|verify|compare|search|explain|look\s+up)\b", instructions, re.I))
     permission = re.sub(
         r"\b(?:do\s+not|don't|never)\s+(?:ask|wait)\b[^.!?\n]*|"
@@ -60,10 +74,12 @@ def classify(prompt: str) -> Optional[RequestPolicy]:
                              list_inspection=inspection, has_remaining_steps=extra,
                              kind="inspection" if simple_inspection else "read-only")
     if re.search(r"\bfirst\s+read\s+the\s+entire\s+(?:current\s+)?file\b", instructions, re.I):
-        return RequestPolicy("The user requires a full-file read before editing. Incise has not verified that "
-                             "prerequisite and will not prepare an edit for this request. Explain that a "
-                             "supported full-file-read workflow is required; do not substitute a structural "
-                             "inspection or perform or claim the edit.", reply_only=True, kind="capability")
+        return RequestPolicy("The user's explicitly requested full-file-read prerequisite has not been performed. "
+                             "Reply briefly that no full-file read or edit was performed and a supported read-first "
+                             "workflow is needed for this request. This is a limitation of the requested sequence, "
+                             "not a claim that ordinary Incise edits require raw file contents. Do not invent "
+                             "indentation, file-permission, or implementation explanations.",
+                             reply_only=True, kind="capability")
     conditions = list(re.finditer(r"\b(?:if|unless|until|provided|only\s+when)\b", instructions, re.I))
     if conditions:
         predicate = None

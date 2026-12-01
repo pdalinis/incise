@@ -17,6 +17,7 @@ session/task identity so concurrent sessions cannot borrow one another's plan.
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import re
 import threading
@@ -126,6 +127,8 @@ class RoutedState:
     spec: Optional[RouteSpec]
     completed: bool = False
     policy: Optional[request_policy.RequestPolicy] = None
+    sense_nova: bool = False
+    prepared_reply_only: bool = False
 
 
 def _last_request(prompt: str) -> str:
@@ -1608,7 +1611,7 @@ class SafeRoutedAdapter:
                             return policy
                         observation = {
                                 "path": path,
-                                "heading": selected.heading, "ordinal": selected.ordinal,
+                                "list_heading": selected.heading, "list_ordinal": selected.ordinal,
                                 "items": [i.text for i in items], "count": len(items),
                                 "hash": snapshot["hash"]}
                         if policy.exactly_once is not None:
@@ -1618,14 +1621,15 @@ class SafeRoutedAdapter:
                                 return request_policy.RequestPolicy(
                                     "The host inspected the actual current list. The requested item occurs exactly "
                                     "once, so the requested state is already satisfied and no edit was performed. "
-                                    "Report that the file was left unchanged; do not invent another verification. "
+                                    "Reply briefly that the requested item appears once and the file was left unchanged. "
+                                    "Do not include ordinals, hashes, or unrelated file facts. "
                                     "Actual observation: " + json.dumps(observation, ensure_ascii=False),
                                     reply_only=not policy.has_remaining_steps)
                         if policy.kind == "inspection" and not policy.has_remaining_steps:
                             return request_policy.RequestPolicy(
                                 "The host completed the requested list inspection through real Incise items. "
                                 "Answer the user's item-text/count question directly from this actual snapshot; "
-                                "no edit was performed. Do not claim an additional read. Observation: "
+                                "no edit was performed. Do not add ordinals, hashes, or another read claim. Observation: "
                                 + json.dumps(observation, ensure_ascii=False), reply_only=True)
                         return request_policy.RequestPolicy(
                             policy.context + " Host-inspected list snapshot (not an edit): "
@@ -1639,6 +1643,9 @@ class SafeRoutedAdapter:
             tool_name in ROUTED_TOOL_NAMES and tool_name != "table_query")
         if state and state.policy and mutator:
             return {"action": "block", "message": state.policy.context}
+        if state and state.sense_nova and state.completed and mutator:
+            return {"action": "block", "message": "The requested Incise operation already succeeded. "
+                    "No further Incise mutation is permitted for this request."}
         return None
 
     @staticmethod
@@ -1662,7 +1669,7 @@ class SafeRoutedAdapter:
         key = self._key(session_id, task_id)
         policy = request_policy.classify(str(user_message or "")) if self._sense_nova(model) else None
         with self._lock:
-            self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy)
+            self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy, sense_nova=self._sense_nova(model))
             if len(self._states) > 256:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
@@ -1672,8 +1679,8 @@ class SafeRoutedAdapter:
             policy = self._resolve_policy(policy, spec, str(user_message or ""), cwd)
             if policy is not None:
                 spec = None
-        if (spec is None and self._enabled(model)
-                and model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"):
+        if (spec is None and policy is None and self._enabled(model)
+                and (model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" or self._sense_nova(model))):
             spec = inkling_whole_table_route(str(user_message or ""), cwd)
         if (spec and self._uses_discovery_bridge(model)
                 and spec.schema.get("parameters", {}).get("required")):
@@ -1681,7 +1688,10 @@ class SafeRoutedAdapter:
             # models use only host-owned routes; authored payloads keep fallback.
             spec = None
         with self._lock:
-            self._states[key] = RoutedState(str(turn_id or ""), spec, policy=policy)
+            self._states[key] = RoutedState(str(turn_id or ""), spec, policy=policy,
+                sense_nova=self._sense_nova(model), prepared_reply_only=bool(
+                    self._sense_nova(model) and spec and not request_policy.continuation_required(
+                        str(user_message or ""), write=spec.write)))
         trace_path = os.environ.get("INCISE_HERMES_TRACE")
         if trace_path:
             record = {
@@ -1768,6 +1778,13 @@ class SafeRoutedAdapter:
             reason = "Incise routed mutation already completed"
             if discovery:
                 guidance = "The requested Incise operation already succeeded. Report its result; do not invoke another edit."
+                if state.prepared_reply_only:
+                    narrowed = [tool for tool in foreign if _tool_name(tool) not in {
+                        "tool_search", "tool_describe", "tool_call"}]
+                    guidance = ("The requested Incise operation already succeeded. For the final reply, use only "
+                        "its actual description for an edit, or its actual text/selected rows for a read. "
+                        "Do not add counts, addresses, verification, or file facts absent from that report. "
+                        "No further tool call is needed.")
         else:
             narrowed = foreign + standard
             reason = "Incise standard fallback"
@@ -1867,7 +1884,14 @@ class SafeRoutedAdapter:
                 result = code, payload
                 if code != runner.EXIT_OK or payload.get("ok") is False:
                     if original is not None and index > 0:
-                        Path(spec.path).write_bytes(original)
+                        current = Path(spec.path).read_bytes()
+                        if expected_hash and hashlib.sha256(current).hexdigest() == expected_hash:
+                            Path(spec.path).write_bytes(original)
+                        else:
+                            result = code, {**payload, "partialProgress": True, "error":
+                                str(payload.get("error") or f"incise exited {code}")
+                                + " An earlier step succeeded, but the document changed afterward. "
+                                "Rollback was not applied; the current document was preserved."}
                     break
                 if isinstance(payload.get("description"), str) and payload["description"].strip():
                     descriptions.append(payload["description"].strip())
@@ -1888,6 +1912,8 @@ class SafeRoutedAdapter:
                 extra["usage"] = True
             if isinstance(payload.get("repair"), dict):
                 extra["repair"] = payload["repair"]
+            if payload.get("partialProgress") is True:
+                extra["partialProgress"] = True
             return self.tool_error(message, **extra)
         with self._lock:
             state.completed = True
@@ -1904,6 +1930,12 @@ class SafeRoutedAdapter:
             details["rows"] = payload["rows"]
         if spec.write:
             description = str(payload.get("description", ""))
+            if state.sense_nova and spec.kind == "list-append-target":
+                quoted = lambda value: json.dumps(value, ensure_ascii=False)
+                position = "after " + quoted(args["after"]) + " in" if "after" in args else "at the end of"
+                description = ("Applied: inserted " + quoted(args["text"]) + " " + position
+                    + " list " + quoted(args["list"]["heading"])
+                    + " (list ordinal " + str(args["list"]["ordinal"]) + ").")
             if len(operations) > 1:
                 summaries = []
                 for item in descriptions:
