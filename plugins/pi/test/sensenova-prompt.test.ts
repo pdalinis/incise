@@ -119,7 +119,10 @@ for (const scenario of [
 				for (const handler of handlers.get("before_agent_start") ?? []) await handler(conditional, ctx);
 				assert.equal(active.includes("list_append_target"), present);
 				assert.equal(active.includes("section_edit"), false);
-				if (!present) assert.match(conditional.systemPromptOptions.sections.incise_route, /does not exist/);
+				if (!present) {
+					assert.deepEqual(active, ["foreign"]);
+					assert.match(conditional.systemPromptOptions.sections.incise_route, /does not exist/);
+				}
 			}
 		}
 		if (deferred) {

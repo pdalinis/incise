@@ -1532,6 +1532,7 @@ export function installSafeRoutedProfile(
 	const ownedNames = new Set([...options.standardTools, ...routedNames]);
 	let state: RoutedState | undefined;
 	let completionHookInstalled = false;
+	let policyDeferredRead = false;
 	const restoreRead = (binding: RoutedState | undefined): void => {
 		if (!binding?.deferredRead) return;
 		binding.deferredRead = false;
@@ -1686,6 +1687,11 @@ export function installSafeRoutedProfile(
 
 	pi.on("before_agent_start", async (event, ctx) => {
 		restoreRead(state);
+		if (policyDeferredRead) {
+			const active = pi.getActiveTools();
+			if (!active.includes("read")) pi.setActiveTools([...active, "read"]);
+			policyDeferredRead = false;
+		}
 		state = undefined;
 		if (!options.isEnabled(ctx) || !("prompt" in event)) {
 			options.onRoute?.("standard");
@@ -1702,7 +1708,7 @@ export function installSafeRoutedProfile(
 					const heading = policy.headingCondition.heading;
 					const present = parseOutline(String(result.payload.text ?? "")).some((entry) => entry.heading === heading || entry.path === heading);
 					if (present && policy.headingCondition.prepareWhenPresent) conditionHash = result.payload.hash;
-					else if (!present) policy = { mode: "read-only", context:
+					else if (!present) policy = { mode: "read-only", inspectionComplete: true, context:
 						`Incise inspected the document: heading ${JSON.stringify(heading)} does not exist. ` +
 						"The requested condition is false. Leave the document unchanged and explain this result. Mutation tools are withheld." };
 				}
@@ -1712,7 +1718,11 @@ export function installSafeRoutedProfile(
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		if (policy) {
 			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
-			activate(options.standardTools.filter((name) => reads.has(name)));
+			activate(policy.inspectionComplete ? [] : options.standardTools.filter((name) => reads.has(name)));
+			if (policy.inspectionComplete && pi.getActiveTools().includes("read")) {
+				policyDeferredRead = true;
+				pi.setActiveTools(pi.getActiveTools().filter((name) => name !== "read"));
+			}
 			options.onRoute?.("standard");
 			if (options.useStructuredPrompt?.(ctx) && event.systemPromptOptions &&
 				event.systemPromptOptions.forceSystemPrompt === undefined) {

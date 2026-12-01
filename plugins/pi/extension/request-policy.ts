@@ -2,6 +2,7 @@ export interface PreparedRequestPolicy {
 	mode: "read-only" | "conditional";
 	headingCondition?: { heading: string; prepareWhenPresent: boolean };
 	context: string;
+	inspectionComplete?: boolean;
 }
 
 /** Preserve prerequisites outside quoted item/heading/code data before preparing an edit. */
