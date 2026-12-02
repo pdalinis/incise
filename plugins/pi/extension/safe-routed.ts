@@ -16,6 +16,7 @@ import { processError, runIncise, type InciseResult } from "./runner.ts";
 import { familyTools, requestFamily, senseNovaRoutingPrompt } from "./sensenova-workflow.ts";
 import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
+import { approvedSectionAppendPrompt } from "./approved-followup.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
@@ -1750,6 +1751,8 @@ export function installSafeRoutedProfile(
 			activate(options.standardTools);
 			return;
 		}
+		const approvedPrompt = keepForeignRead && ctx.sessionManager?.getCwd() === ctx.cwd
+			? approvedSectionAppendPrompt(event.prompt, ctx.sessionManager?.getBranch() ?? []) : undefined;
 		let policy = options.requestPolicy?.(ctx, event.prompt);
 		let conditionHash: string | undefined;
 		let falseCondition: { path: string; hash: string; heading: string } | undefined;
@@ -1770,7 +1773,7 @@ export function installSafeRoutedProfile(
 				}
 			}
 		}
-		const routingPrompt = ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt;
+		const routingPrompt = approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
 		const spec = !policy || conditionHash ? await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx)) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		policyState = { policy };
