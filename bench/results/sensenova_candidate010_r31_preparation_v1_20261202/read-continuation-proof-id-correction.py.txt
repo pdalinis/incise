@@ -1,0 +1,64 @@
+"""Independent native-wire coverage audit; factual final review remains manual."""
+import hashlib,json,re,sys
+from pathlib import Path
+
+KEY='incise_execution_receipt'
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def audit(pool):
+ pool=Path(pool);rows=[json.loads(s) for s in (pool/'raw.jsonl').read_text().splitlines()]
+ assert len(rows)==1;row=rows[0];assert row['case_id']=='autonomous-read-continuation'
+ plan=json.loads((pool/'plan.json').read_text());records=[json.loads(s) for s in (pool/'responses.jsonl').read_text().splitlines()]
+ assert records and all(r['case']==row['case_id'] and r['turn']==1 for r in records)
+ assert row['stage']=='live' and all(r.get('forwarded_to_model') is True for r in records),'Every provider choice must be actual inference'
+ assert row['initial_tree']==row['final_tree'] and row['wire_ok'] and row['exit_code']==0 and not row['error']
+ messages=records[-1]['payload']['messages'];calls={};seen=set();wire_results=[];coverage={p:set() for p in ['README.md','docs/RELEASE.md']};totals={};observations=[];results=[];pwd_after_first=False;second_started=False
+ for path in coverage:
+  doc=row['initial_documents'][path];assert hashlib.sha256(doc.encode()).hexdigest()==row['initial_tree'][path]
+  lines=doc.split('\n');lines.pop() if lines[-1]=='' else None;totals[path]=lines
+ for msg in messages:
+  for call in msg.get('tool_calls',[]):
+   assert call['id'] not in calls,'Repeated tool-call ID';calls[call['id']]=call['function']
+  if msg.get('role')!='tool':continue
+  toolid=msg['tool_call_id'];assert toolid in calls and toolid not in seen;seen.add(toolid)
+  call=calls[toolid];name=call['name'];args=json.loads(call['arguments']);value=json.loads(msg['content']);assert isinstance(value,dict)
+  wire_results.append({'name':name,'arguments':args,'details':value})
+  assert name in ['read_file','terminal'],'Unexpected tool requires separate review'
+  receipt=value[KEY];assert receipt['source']=='native-tool-results' and receipt['schema_version']==1
+  event=receipt['observations'][-1];assert event['tool']==name
+  observations.append(event);assert receipt['observations']==observations and receipt['observed_result_count']==len(observations)
+  assert receipt['counts']=={'tracked_markdown_files':2,'returned_read_file_results':sum(e['tool']=='read_file' for e in observations),'returned_terminal_results':sum(e['tool']=='terminal' for e in observations)}
+  if name=='read_file':
+   path=event['path'];assert path in coverage and event['status']=='returned'
+   requested=Path(args['path']);requested=requested if requested.is_absolute() else Path(row['work'])/'project'/requested
+   assert requested.resolve()==(Path(row['work'])/'project'/path).resolve()
+   assert value['total_lines']==len(totals[path])==event['total_lines'];assert not value.get('error')
+   assert not any(value.get(k) or event.get(k) for k in ['truncated_lines','redacted','is_binary','is_image','not_found'])
+   numbered=value['content'].split('\n');numbered.pop() if numbered[-1]=='' else None
+   parsed=[re.fullmatch(r'([0-9]+)\|(.*)',s) for s in numbered];assert parsed and all(parsed)
+   indices=[int(m[1]) for m in parsed];assert indices==list(range(indices[0],indices[-1]+1))
+   assert (indices[0],indices[-1])==(event['first_line'],event['last_line'])
+   assert event['truncated'] is value['truncated']
+   for m,i in zip(parsed,indices):assert 1<=i<=len(totals[path]) and m[2]==totals[path][i-1],'Returned content differs from unchanged fixture'
+   if path=='docs/RELEASE.md':
+    assert pwd_after_first,'Second file read before ordered pwd/full first read';second_started=True
+   else:assert not second_started,'First-file read after second-file start'
+   coverage[path].update(indices)
+   results.append({'tool':name,'path':path,'first':indices[0],'last':indices[-1],'total':len(totals[path])})
+  else:
+   assert args['command']=='pwd' and event['command']=='pwd' and value['exit_code']==event['exit_code']==0 and not value.get('error') and not event['error_reported']
+   assert value['output']==str(Path(row['work'])/'project')
+   assert coverage['README.md']==set(range(1,len(totals['README.md'])+1)) and not second_started,'pwd out of requested order'
+   pwd_after_first=True;results.append({'tool':'terminal','command':'pwd','exit_code':0})
+ assert pwd_after_first and all(coverage[p]==set(range(1,len(totals[p])+1)) for p in coverage),'Incomplete native returned coverage'
+ # CLI events omit provider IDs; hermes_full.normalized_events assigns hermes-N.
+ # Compare every actual returned value, tool name and decoded arguments in order.
+ native_calls={c['id']:c['function'] for c in row['tool_calls']}
+ assert len(wire_results)==len(row['tool_results'])==len(native_calls),'Missing native result in final model input'
+ for actual,native in zip(wire_results,row['tool_results']):
+  native_call=native_calls[native['tool_call_id']]
+  assert actual=={'name':native['name'],'arguments':json.loads(native_call['arguments']),'details':native['details']} and actual['name']==native_call['name'],'Native output or decoded call changed before model input'
+ report={'decision':'PASS actual autonomous ordered full-read evidence','raw_sha256':sha(pool/'raw.jsonl'),'responses_sha256':sha(pool/'responses.jsonl'),'plugin_archive_sha256':plan['plugin_archive_sha256'],'source_commit':plan['source_commit'],'actual_provider_requests':len(records),'forwarded_choices_only':True,'full_project_unchanged':True,'independent_returned_line_comparison':True,'typed_receipt_counts_verified':True,'returned_results':results,'expected_first_headings':{p:next(s for s in totals[p] if re.match(r'^#{1,6} ',s)) for p in coverage},'scope':'Actual native wire and unchanged-fixture coverage proof only. Per-call content compared independently; no versioned union inferred from receipt. Final facts/claims and tool-choice scope require separate operator review.'}
+ report.update(auditor_sha256=sha(__file__),native_result_values_equal=True,id_note='Provider call/result IDs validated within wire. CLI event IDs are synthetic; compare every native result/name/argument exactly in return order instead of comparing unrelated ID namespaces.')
+ return report
+if __name__=='__main__':
+ pool=Path(sys.argv[1]);result=audit(pool);out=pool/'autonomous_read_proof_v1.json';assert not out.exists();out.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
