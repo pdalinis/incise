@@ -1,0 +1,44 @@
+"""Compare release archives without extracting them; qualification is separate."""
+import hashlib,json,sys,tarfile
+from pathlib import Path,PurePosixPath
+
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+ALLOWED={'cli':{'README.md'},'native':{'package/README.md'},'pi':{'package/README.md'},'hermes':{'incise/README.md'}}
+def members(path):
+ result={}
+ with tarfile.open(path) as archive:
+  for item in archive.getmembers():
+   name=item.name.rstrip('/');parts=PurePosixPath(name)
+   assert name and not parts.is_absolute() and '..' not in parts.parts,name
+   assert name not in result,'Duplicate archive member'
+   if item.isdir():
+    result[name]={'kind':'directory','sha256':None,'mode':item.mode&0o777,'bytes':0};continue
+   assert item.isfile() and not item.issym() and not item.islnk(),'Archive links/special files forbidden'
+   value=archive.extractfile(item).read()
+   result[name]={'kind':'file','sha256':hashlib.sha256(value).hexdigest(),'mode':item.mode&0o777,'bytes':len(value)}
+   if name in set.union(*ALLOWED.values()):value.decode('utf-8')
+ return result
+def compare(before,after,kind):
+ assert before.keys()==after.keys(),f'{kind}: archive member set changed'
+ changed=[]
+ for name,old in before.items():
+  new=after[name];assert old['kind']==new['kind'] and old['mode']==new['mode'],f'{kind}: type/mode changed {name}'
+  if old!=new:
+   assert old['kind']=='file' and name in ALLOWED[kind],f'{kind}: runtime/non-README member changed {name}'
+   changed.append(name)
+ return changed
+def verify(old_path,new_path):
+ old_path=Path(old_path);new_path=Path(new_path);old=json.loads(old_path.read_text());new=json.loads(new_path.read_text());rows={}
+ assert old['binary_sha256']==new['binary_sha256']==sha(old['binary'])==sha(new['binary'])=='89dd350ba1944c6d6a38784fd1d99f1af04f8271a15be82edb1393913789cc1b'
+ for kind in ALLOWED:
+  a=old['hosts'][kind] if kind in ['pi','hermes'] else old;b=new['hosts'][kind] if kind in ['pi','hermes'] else new
+  key='plugin_archive' if kind in ['pi','hermes'] else kind+'_archive'
+  assert sha(a[key])==a[key+'_sha256'] and sha(b[key])==b[key+'_sha256']
+  before=members(a[key]);after=members(b[key]);changed=compare(before,after,kind)
+  if kind in ['cli','native']:
+   member='incise' if kind=='cli' else 'package/bin/incise'
+   assert before[member]['sha256']==after[member]['sha256']==old['binary_sha256']
+  rows[kind]={'original_archive_sha256':a[key+'_sha256'],'release_archive_sha256':b[key+'_sha256'],'changed_members':changed,'original_members':before,'release_members':after}
+ return {'decision':'PASS archive payload parity; qualification separate','old_manifest_sha256':sha(old_path),'new_manifest_sha256':sha(new_path),'script_sha256':sha(__file__),'archives':rows,'scope':'Exact regular-file member sets/modes and all non-README bytes. README changes permitted only at exact declared paths. No model-facing runtime/schema/skill/example difference permitted. Does not establish model qualification, crate/platform/source parity, documentation truth, installation checks or publication success.'}
+if __name__=='__main__':
+ old,new,out=sys.argv[1:];result=verify(old,new);p=Path(out);assert not p.exists();p.write_text(json.dumps(result,indent=2)+'\n');print(result['decision'])
