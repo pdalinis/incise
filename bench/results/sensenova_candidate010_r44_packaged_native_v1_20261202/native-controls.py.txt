@@ -1,0 +1,22 @@
+import hashlib,json,os,shutil,subprocess,sys
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');snap=root/'target/sensenova-cross-host-qualification-v44-20261202';candidate=Path('/private/tmp/incise-010-candidate-r44');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+out=root/'bench/results/sensenova_candidate010_r44_packaged_native_v1_20261202';out.mkdir();shutil.copyfile(__file__,out/'native-controls.py.txt');shutil.copyfile('/private/tmp/incise-r44-packaged-native-probes.log',out/'attempt1-missing-peer.log')
+work=root/'target/sensenova-r44-packaged-native-probe-20261202';assert not work.exists();work.mkdir();shutil.copytree(candidate/'pi/package',work/'package');(work/'node_modules').symlink_to(snap/'plugins/pi/node_modules',target_is_directory=True)
+def tree(base):return {str(p.relative_to(base)):sha(p) for p in base.rglob('*') if p.is_file()}
+m=json.loads((candidate/'manifest.json').read_text());assert tree(work/'package')==m['hosts']['pi']['package_sha256']
+env={**os.environ,'INCISE_BIN':str(candidate/'cli/incise'),'INCISE_PI_INSPECTION_PACKAGE':str(work/'package')}
+with (out/'packaged-native.log').open('x') as log:
+ p=subprocess.run(['/Users/peter/.hermes/node/bin/node','--test','--experimental-strip-types','bench/test_sensenova_pi_inspection_v1.mjs','bench/test_sensenova_prepared_guard_v1.mjs'],cwd=root,env=env,stdout=log,stderr=subprocess.STDOUT)
+assert p.returncode==0,(out/'packaged-native.log').read_text()
+assert tree(work/'package')==m['hosts']['pi']['package_sha256']
+for kind in ['delete1paired','delete1fresh','screen20']:
+ p=snap/f'bench/sensenova_pi_candidate010_{kind}_v44_20261202_plan.json';v=json.loads(p.read_text());assert not Path(v['results']['cpu']).exists()
+ print('START current44 native',kind,flush=True)
+ with (out/(kind+'-cpu.log')).open('x') as log:subprocess.run([sys.executable,'/private/tmp/incise-run-frozen-plan.py','cpu',str(p),sha(p)],cwd=root,stdout=log,stderr=subprocess.STDOUT,check=True)
+ pool=Path(v['results']['cpu']);summary=json.loads((pool/'summary.json').read_text());assert summary['recorded_turns']==sum(len(c['turns']) for c in v['cases']) and summary['stopped'] is None and summary['actual_provider_requests']==0,summary
+ with (out/(kind+'-v3.log')).open('x') as log:subprocess.run([sys.executable,str(snap/'bench/sensenova_workflow_audit_v3.py'),str(pool)],cwd=root,stdout=log,stderr=subprocess.STDOUT,check=True)
+ a=json.loads((pool/'workflow_audit_v3.json').read_text());assert a['errors']==[] and a['raw_sha256']==sha(pool/'raw.jsonl'),a
+ print('PASS current44 native',kind,flush=True)
+v={'decision':'PASS packaged candidate44 native integration and22 scripted native turns','integration_checks':5,'scripted_native_turns':22,'actual_provider_requests':0,'pi_archive_sha256':m['hosts']['pi']['plugin_archive_sha256'],'peer_resolution':'First package probe failed3imports before native execution because bare extraction intentionally omits peer dependencies. Preserved original log. Independent installed-layout probe uses exact package bytes and symlink to pinned unmodified SDK; all5checks pass. No model retry or runtime overlay.','scope':'Current44 native probes plus original V3/exact documents/runtime controls; scripted replies are not model accuracy or release qualification.'}
+(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v),flush=True)
