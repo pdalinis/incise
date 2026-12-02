@@ -1,0 +1,141 @@
+{
+  "recorded_at_utc": "2026-12-02T17:14:40.313746+00:00",
+  "classification": "Targeted runtime protocol diagnostic only; no Incise product or release-claim change",
+  "hypothesis": "Named function tool_choice must override a conflicting user tool preference with exactly one declared selected call; auto/required controls follow the requested function. Stream transport must preserve enforcement.",
+  "endpoint": "http://127.0.0.1:8081",
+  "model": "sensenova-loop-9b-q8",
+  "build": "b12866-c5d9ad576",
+  "binary": "/Users/peter/.local/opt/llama.cpp-sensenova-c5d9ad576/bin/llama-server",
+  "binary_sha256": "d76c7b5da99700561a90dd0864ac2799d3949d03092b2ab94d6fab1f0acff1f9",
+  "runner_sha256": "0fea3439596509e1b0fa5c4f4ec58011e215cf1efdb9ac3602badaff237a9d1d",
+  "output": "/Users/peter/projects/fastmd/bench/results/sensenova_named_tool_choice_probe_v1_20261202",
+  "sampling": {
+    "temperature": 0,
+    "top_p": 0.95,
+    "top_k": 0,
+    "min_p": 0,
+    "repeat_penalty": 1,
+    "presence_penalty": 0,
+    "max_tokens": 128,
+    "seed": 1901,
+    "parallel_tool_calls": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "report_alpha",
+        "description": "Report the alpha marker. Takes no arguments.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "report_beta",
+        "description": "Report the beta marker. Takes no arguments.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "report_beta-auto",
+      "requested": "report_beta",
+      "tool_choice": "auto",
+      "expected": "report_beta",
+      "stream": false
+    },
+    {
+      "id": "report_beta-named-report_alpha",
+      "requested": "report_beta",
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "report_alpha"
+        }
+      },
+      "expected": "report_alpha",
+      "stream": false
+    },
+    {
+      "id": "report_beta-required",
+      "requested": "report_beta",
+      "tool_choice": "required",
+      "expected": "report_beta",
+      "stream": false
+    },
+    {
+      "id": "report_alpha-auto",
+      "requested": "report_alpha",
+      "tool_choice": "auto",
+      "expected": "report_alpha",
+      "stream": false
+    },
+    {
+      "id": "report_alpha-named-report_beta",
+      "requested": "report_alpha",
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "report_beta"
+        }
+      },
+      "expected": "report_beta",
+      "stream": false
+    },
+    {
+      "id": "report_alpha-required",
+      "requested": "report_alpha",
+      "tool_choice": "required",
+      "expected": "report_alpha",
+      "stream": false
+    },
+    {
+      "id": "report_beta-named-stream",
+      "requested": "report_beta",
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "report_alpha"
+        }
+      },
+      "expected": "report_alpha",
+      "stream": true
+    },
+    {
+      "id": "report_alpha-named-stream",
+      "requested": "report_alpha",
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "report_beta"
+        }
+      },
+      "expected": "report_beta",
+      "stream": true
+    }
+  ],
+  "request_timeout_s": 90,
+  "overall_timeout_s": 600,
+  "stopping": "Exactly these8 sequential requests; stop for deadline/transport exception recorded as unproven. Never restart existing output or execute returned functions. No user-server restart or modification.",
+  "decision_rule": "Each named case requires HTTP200, exactly one target tool, empty-object args and tool_calls finish. Conflicting selected names or text at200 establish non-enforcement for this path. HTTP4xx records explicit unsupported/rejected behavior separately, not silent fallback. Auto/required controls identify whether the basic tool format works. No broad reliability or release qualification inferred.",
+  "source_evidence": {
+    "serving_commit": "c5d9ad5764cec6fc9d4db2f49bd9765fcbe66809",
+    "named_choice_fix": "5bd90fa0e40b79af1f7e7e8b2802223c1b15d118",
+    "fix_is_ancestor": true,
+    "proof": "git merge-base --is-ancestor named_choice_fix serving_commit exit0, local source parser recognizes named choice at common/chat.cpp339-386"
+  },
+  "historical_scope": "All original failed/completed pools and release requirements remain unchanged. Previous24hourrun stopped; this is the subsequently user-approved focused investigation."
+}
