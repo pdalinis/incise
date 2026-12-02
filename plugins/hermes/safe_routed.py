@@ -1851,7 +1851,11 @@ class SafeRoutedAdapter:
                 "calls and unperformed reads from the actual results; do not invent progress, source "
                 "text or versions for unread files. Keep the report to requested filenames and answers, "
                 "and whether each requested read completed, was partial or was not performed. Omit "
-                "unrequested absolute paths and tool-output quotations instead of reconstructing them.")
+                "unrequested absolute paths and tool-output quotations instead of reconstructing them. "
+                "A request to run a command is not a request to display its output. When answering a "
+                "document question, mention ancillary commands only as completed or incomplete, without "
+                "quoting their outputs. Quote output only if explicitly asked to display it, copying "
+                "the actual returned text exactly; otherwise omit it. Never reconstruct a path.")
         found = extract_markdown_path(prompt)
         path = str((Path(cwd) / found).resolve()) if found else None
         if not path or safety.check_read(path):
