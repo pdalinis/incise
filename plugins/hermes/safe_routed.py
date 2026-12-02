@@ -1784,6 +1784,14 @@ class SafeRoutedAdapter:
                 "or know its existing text, bullets, line numbers or insertion anchors unless relevant "
                 "actual tool results establish those facts. Without such results, omit existing-file "
                 "details rather than inventing context. Preserve the exact requested sentence.")
+        if (policy.kind in {"read-only", "inspection"}
+                and request_policy.continuation_required(prompt, write=False)):
+            policy = replace(policy, context=policy.context
+                + " Requested steps are not execution evidence. Report a file as read or partially "
+                "read only when an actual matching reader result exists. Truncated output establishes "
+                "only the returned range. If the tool budget stops a sequence, identify the performed "
+                "calls and unperformed reads from the actual results; do not invent progress, source "
+                "text or versions for unread files.")
         found = extract_markdown_path(prompt)
         path = str((Path(cwd) / found).resolve()) if found else None
         if not path or safety.check_read(path):
