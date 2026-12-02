@@ -145,7 +145,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		if (!enabled(ctx.model)) return;
 		if (approvalOnly && event.toolName !== "approval_request_target") return {
 			block: true,
-			reason: "This request only asks for approval. Use the advertised approval_request_target with no arguments; it asks the question without inventing a preview or editing. This tool call was not executed.",
+			reason: "Approval is pending. This tool call was not executed; it returned no file contents, search results, or path-existence information. Do not infer that a file is missing. No inspection or preview is needed before asking approval. Use the advertised approval_request_target with no arguments to ask the question and finish without editing.",
 		};
 		if (readBindingOnly && event.toolName !== readBindingOnly) return {
 			block: true,
