@@ -1,0 +1,178 @@
+"""Model-selected table inspection can bind explicit compound intent safely."""
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import incise_ops
+from sensenova_test_plugin_v1 import BINARY, load_plugin
+
+
+class ObservedTableBindingTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix='incise-observed-table-')
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name) / 'handbook.md'
+        self.body = ('# Operations — café\n\nKeep escaped \\| and trailing spaces.  \n\n## Jobs\n\n'
+                     '| Key | Owner | State |\n| --- | --- | --- |\n'
+                     '| atlas | Mira | queued |\n| boreal | Noah | ready |\n\nTail.\n')
+        self.path.write_bytes(self.body.encode())
+        self.plugin = load_plugin()
+        self.adapter = self.plugin.safe_routed.SafeRoutedAdapter(
+            requested_profile='auto', standard_tools=['table_edit', 'md_tables'],
+            serialize_write=self.plugin._serialize_write,
+            tool_error=self.plugin.tool_error, tool_result=self.plugin.tool_result)
+        self.ctx = dict(session_id='observed', task_id='task', turn_id='one', model='sensenova-loop-9b-q8')
+        env = patch.dict(os.environ, {'INCISE_BIN': str(BINARY), 'INCISE_MODEL_FAMILY': ''})
+        env.start(); self.addCleanup(env.stop)
+        self.prompt = 'In that table, mark atlas shipped and change its owner to `Zoë Q`. Preserve every other cell and document.'
+        self.prepare()
+
+    def request(self):
+        return self.adapter.llm_request(request={
+            'messages': [{'role': 'system', 'content': 'Operator'}],
+            'tools': [{'type': 'function', 'function': {'name': name, 'parameters': {}}}
+                      for name in ['terminal', 'read_file', 'md_tables', 'table_edit']]}, **self.ctx)['request']
+
+    def prepare(self, prompt=None, **extra):
+        with patch.object(self.adapter, '_cwd', return_value=self.tmp.name):
+            self.adapter.pre_llm_call(user_message=prompt or self.prompt, **{**self.ctx, **extra})
+        self.request()
+        self.state = self.adapter._states[self.adapter._key('observed', 'task')]
+
+    def summary(self):
+        code, result, _ = self.plugin.runner.invoke(['tables', str(self.path)])
+        self.assertEqual(code, 0)
+        return result
+
+    def observe(self, summary=None, after=None, **extra):
+        original = self.summary() if summary is None else summary
+        calls = []
+        def native(args):
+            calls.append(copy.deepcopy(args))
+            if after: after()
+            return json.dumps(original, ensure_ascii=False)
+        result = self.adapter.tool_execution('md_tables', args={'path': str(self.path)},
+            next_call=native, **{**self.ctx, **extra})
+        self.assertEqual(calls, [{'path': str(self.path)}])
+        decoded = json.loads(result)
+        for key, value in original.items():
+            self.assertEqual(decoded[key], value)
+        return decoded
+
+    def execute(self):
+        name = 'table_update_cell_target'
+        return json.loads(self.adapter.tool_execution(name, args={},
+            next_call=lambda args: self.adapter.execute(name, args, **self.ctx), **self.ctx))
+
+    def test_real_inspection_compound_oracle_preservation_and_completion(self):
+        for newline in ['\n', '\r\n']:
+            original = self.body.replace('\n', newline)
+            self.path.write_bytes(original.encode()); self.prepare()
+            self.assertIsNone(self.state.spec)
+            receipt = self.observe()['incise_prepared_target']
+            self.assertEqual(self.path.read_bytes(), original.encode(), 'Inspection must not edit')
+            self.assertEqual(receipt['hash'], hashlib.sha256(original.encode()).hexdigest())
+            self.assertEqual(receipt['readers'], ['tables', 'rows'])
+            self.assertEqual(receipt['requested_values'], {'State': 'shipped', 'Owner': 'Zoë Q'})
+            request = self.request()
+            self.assertEqual([t['function']['name'] for t in request['tools']],
+                             ['terminal', 'read_file', 'table_update_cell_target'])
+            self.assertIn('Call table_update_cell_target once', request['messages'][-1]['content'])
+            expected = original
+            for column, value in receipt['requested_values'].items():
+                expected, error = incise_ops.apply_op(expected, 'table-update-cell',
+                    {'table': receipt['table'], 'where': receipt['where'], 'column': column, 'value': value})
+                self.assertIsNone(error)
+            result = self.execute()
+            self.assertEqual(self.path.read_bytes(), expected.encode())
+            self.assertEqual(len(result['resolvedArguments']['updates']), 2)
+            self.assertTrue(result['verification']['verified'])
+            self.assertEqual(result['verification']['report']['hash'], hashlib.sha256(expected.encode()).hexdigest())
+            self.assertTrue(self.state.completed)
+            self.assertIn('already', self.execute()['error'])
+            self.assertIsNotNone(self.adapter.pre_tool_call('table_edit', args={}, **self.ctx))
+            self.assertEqual(self.path.read_bytes(), expected.encode())
+
+    def test_ambiguous_tables_rows_and_status_columns_do_not_bind(self):
+        extra_table = '\n## More jobs\n\n| Key | Owner | State |\n| --- | --- | --- |\n| extra | Kai | ready |\n'
+        cases = [self.body + extra_table,
+                 self.body.replace('| boreal | Noah | ready |', '| atlas | Noah | ready |'),
+                 self.body.replace('| Key | Owner | State |', '| Key | Owner | Status | State |')
+                 .replace('| --- | --- | --- |', '| --- | --- | --- | --- |')
+                 .replace('| atlas | Mira | queued |', '| atlas | Mira | queued | queued |')
+                 .replace('| boreal | Noah | ready |', '| boreal | Noah | ready | ready |')]
+        for body in cases:
+            self.path.write_bytes(body.encode()); self.prepare()
+            self.assertNotIn('incise_prepared_target', self.observe())
+            self.assertIsNone(self.state.spec)
+            self.assertEqual(self.path.read_bytes(), body.encode())
+
+    def test_invalid_summary_or_reserved_key_cannot_activate(self):
+        for kind in ['path', 'hash', 'oversize', 'error', 'collision']:
+            self.prepare(); value = self.summary()
+            if kind == 'path': value['path'] = str(self.path.with_name('other.md'))
+            if kind == 'hash': value['hash'] = '0' * 64
+            if kind == 'oversize': value['opaque'] = 'x' * 65537
+            if kind == 'error': value['error'] = 'Refused'
+            if kind == 'collision': value['incise_prepared_target'] = {'native': True}
+            self.observe(value)
+            self.assertIsNone(self.state.spec)
+
+    def test_bad_readback_keeps_original_result_and_no_route(self):
+        real = self.plugin.safe_routed._run_read
+        for kind in ['none', 'hash', 'path', 'columns', 'count', 'bool', 'exception']:
+            self.prepare()
+            def corrupt(*args, **kwargs):
+                if kind == 'none': return None
+                if kind == 'exception': raise OSError('Synthetic read failure')
+                result = copy.deepcopy(real(*args, **kwargs))
+                if kind == 'hash': result['hash'] = '0' * 64
+                if kind == 'path': result['path'] = str(self.path.with_name('other.md'))
+                if kind == 'columns': result['rows']['columns'][0] = 'Other'
+                if kind == 'count': result['rows']['total'] = 3
+                if kind == 'bool': result['rows']['matched'] = True
+                return result
+            with patch.object(self.plugin.safe_routed, '_run_read', side_effect=corrupt):
+                self.assertNotIn('incise_prepared_target', self.observe())
+            self.assertIsNone(self.state.spec)
+
+    def test_other_models_extra_steps_policies_and_stale_turns_do_not_bind(self):
+        for prompt, ctx in [(self.prompt, {'model': 'another-model'}),
+                            (self.prompt + ' Also run pwd.', {}),
+                            ('Do not edit any files. ' + self.prompt, {})]:
+            self.prepare(prompt, **ctx)
+            with patch.object(self.plugin.safe_routed, '_run_read', side_effect=AssertionError('Unexpected read')):
+                self.assertNotIn('incise_prepared_target', self.observe())
+            self.assertIsNone(self.state.spec)
+        self.prepare()
+        self.assertNotIn('incise_prepared_target', self.observe(turn_id='different'))
+        self.assertIsNone(self.state.spec)
+        self.prepare()
+        self.assertNotIn('incise_prepared_target', self.observe(after=lambda: self.prepare('Just inspect nothing.')))
+        self.assertIsNone(self.state.spec)
+
+    def test_stale_execution_and_second_step_failure_preserve_original(self):
+        self.observe(); original = self.path.read_bytes()
+        self.path.write_bytes(original + b'Concurrent update\n')
+        result = self.execute()
+        self.assertTrue(result['stale']); self.assertFalse(self.state.completed)
+        self.assertEqual(self.path.read_bytes(), original + b'Concurrent update\n')
+        self.path.write_bytes(original); self.prepare(); self.observe()
+        real = self.plugin.runner.invoke
+        def refuse_owner(argv):
+            if argv[0] == 'table-update-cell' and json.loads(argv[argv.index('--args') + 1])['column'] == 'Owner':
+                return 1, {'ok': False, 'error': 'Synthetic second-step refusal'}, ''
+            return real(argv)
+        with patch.object(self.plugin.runner, 'invoke', side_effect=refuse_owner):
+            self.assertIn('Synthetic second-step refusal', self.execute()['error'])
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertFalse(self.state.completed)
+
+
+if __name__ == '__main__':
+    unittest.main()
