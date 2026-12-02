@@ -1,0 +1,33 @@
+"""Audit already completed native pools; do not execute or replace any test turn."""
+import hashlib,json,shutil,sys
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');snap=root/'target/sensenova-cross-host-qualification-v46-20261202';sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();sys.path.insert(0,str(snap/'bench'));from sensenova_workflow_audit_v3 import audit
+out=root/'bench/results/sensenova_candidate010_r46_native_adjudication_v1_20261202';assert not out.exists();out.mkdir();(out/'adjudicate.py.txt').write_bytes(Path(__file__).read_bytes());shutil.copyfile('/private/tmp/incise-r46-native.log',out/'original-controller.log')
+entries=[]
+for kind,count in [('full56_s307',56),('full56_s331',56),('full56_s353',56),('negative',5),('query3paired',3),('query3fresh',3),('screen20',20)]:
+ pool=root/f'bench/results/sensenova_pi_candidate010_{kind}_v46_20261202_cpu';plan=json.loads((pool/'plan.json').read_text());s=json.loads((pool/'summary.json').read_text());rows=[json.loads(l) for l in (pool/'raw.jsonl').read_text().splitlines()];assert len(rows)==count==s['recorded_turns'] and s['stopped'] is None and s['actual_provider_requests']==0
+ assert plan['plugin_archive_sha256']=='78e5f393c518e79b073889c8b2a5922b66ab0327d537d2d48623bd4f74719223'
+ a=audit(pool,'pi');assert a['errors']==[],a
+ p=pool/'workflow_audit_v3.json'
+ if p.exists():assert json.loads(p.read_text())==a
+ else:p.write_text(json.dumps(a,indent=2)+'\n')
+ containment=None
+ if plan.get('containment_probe'):
+  c=json.loads((pool/'containment_audit_v1.json').read_text());assert c['decision']=='PASS native containment' and c['actual_os_probes']>=1 and not c['errors'];containment=c['actual_os_probes']
+ else:
+  assert kind=='negative';old=root/'bench/results/sensenova_pi_candidate010_negative_v17_20261202_cpu';oldplan=json.loads((old/'plan.json').read_text());assert not oldplan.get('containment_probe') and json.loads((old/'workflow_audit_v3.json').read_text())['errors']==[]
+  assert rows[-1]['case_id']=='iteration-limit' and rows[-1]['native_pi']['capped'] is True and rows[-1]['exit_code']==0
+ probes=[]
+ for row in rows:
+  q=[q for q in row['provider_requests'] if q.get('cpu_bound_read_probe')]
+  if not q:continue
+  assert len(q)==1 and q[0]['payload']['tool_choice']=={'type':'function','function':{'name':'table_query'}}
+  assert {'read','bash','table_query'}<={t['function']['name'] for t in q[0]['payload']['tools']}
+  assert any(t['name']=='read' and t['is_error'] and 'table_query' in t['content'] and 'not executed' in t['content'] for t in row['tool_results'])
+  assert row['native_pi']['native_completion'] and row['initial_tree']==row['final_tree']
+  probes.append(row['case_id'])
+ if kind!='negative':assert probes
+ entries.append({'kind':kind,'pool':str(pool.relative_to(root)),'raw_sha256':sha(pool/'raw.jsonl'),'turns':count,'forced_read_dispatch_probe_cases':probes,'actual_os_denials':containment})
+assert sum(e['turns'] for e in entries)==199
+v={'decision':'PASS all199 current46 native turn mechanics and original applicable guards','scripted_native_turns':199,'actual_provider_requests':0,'packaged_integration_tests':5,'entries':entries,'native_execution_controller':{'session_id':45635,'exit_code':1,'observed_by':'functions.write_stdin','failure':'Operator assertion read probe flags from initial requests.jsonl rather than completed row.provider_requests; also incorrectly expected Hermes-style negative V3 failure and unconditional containment on Pi negative plan. Original controller/error/log preserved.'},'operator_correction':'No execution or pool retry. Complete199 rows audited against original Pi criteria: all V3 errors[], applicable original strict containment, capped-negative expected exit0/cappedtrue, actual recorded forced-read dispatch refusal and real native completion. Initial request log precedes observer-flag annotation; completed native turn records retain it.','scope':'Independent closeout of unchanged current native data and actual packaged integration. Scripted choices are not model accuracy or release qualification. No original FAIL/audit file overwritten.'}
+(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))
