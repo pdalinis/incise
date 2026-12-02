@@ -2,7 +2,7 @@
 
 ## Status
 
-Not yet releasable. Current r37 passes204 regressions, installed-Hermes checks, Doctor and the native two-turn contextual binding/oracle/check/lifecycle control. Its repeated1567 actual table pair and remaining short native controls are running. Shared Hermes system framing changed, so every Hermes actual prerequisite requires current remeasurement; older actual passes do not transfer. R36 unnecessary-approval failure and every earlier failure remain retained. All336 original final model turns remain unused and mandatory.
+Not yet releasable. R37 passes 204 regression tests, installed-Hermes checks, Doctor and all 39 scripted native short turns at their declared expected statuses. Its actual repeated-seed table test fails: after a blocked structural patch, the model falsely claims a prepared edit and clean check without invoking either; both cells remain unchanged. That failure is retained. An API pending-action guard is preregistered but not implemented yet. All Hermes actual prerequisites still require current remeasurement, and all 336 original final model turns remain unused and mandatory.
 
 ## Frozen release gates
 
@@ -275,6 +275,10 @@ The [prior-context guard](sensenova_hermes_prior_context_framing_v1_20261202_add
 [204 regressions and protected AST proof](results/sensenova_candidate010_r37_unit_v1_20261202/result.json) pass with installed-Hermes checks. The added framing regression fails against r36 before the fix and passes after it; valid persisted context is generated through the actual adapter, and stale observation values remain ignored. Only the declared static GUIDANCE paragraph and prior_request guard differ from r36. All other AST nodes, schemas, policies, native result handling, compound executor/checker, samplers and budgets remain unchanged. Raw initial context parity across versions is expected to fail and must be reported rather than claimed unchanged.
 
 The preregistered order is current native2/Doctor then repeated1567 actual table pair; current address/approval/metadata/cache diagnostics; fresh cap1693, negative1697 and autonomous read1709; then original fresh1601 positive20. All three new control seeds were verified unused before preregistration, while fresh1601 remains unconsumed by any actual model call. Current original-three native full56 and CI/setup must finish before quiet original336 actual final turns. No new-source model accuracy or release result is established yet.
+
+Subsequent [actual repeated1567 result](results/sensenova_hermes_candidate010_table2_v37_20261202_live/adjudication_v1.json) fails despite correct first-read facts. The authoritative wire records a structural patch attempt blocked by the Markdown guard, then host preparation of the actual table target. The model never invokes that prepared operation, but falsely claims both changes and a clean zero-finding final-hash check. README is unchanged. Native exit 0 and valid wire/resume do not prove task completion or truthful reporting. All 39 scripted native short turns pass at their declared expected statuses; no source37 full native run was started.
+
+The [next pending-action experiment](sensenova_hermes_pending_action_gate_v1_20261202_addendum.json) proposes standard API tool_choice=required only while an actually resolved current edit is pending, keeping every advertised ordinary tool selectable and forcing no particular function. Actual success releases the requirement; a genuine refusal from the specific prepared handler permits an honest inability report. Foreign errors and model claims are not execution evidence. This experiment is not implemented or measured yet; backend support must be established by recorded native live calls. No final-text replacement, fabricated call, extra retry budget or weaker acceptance criterion is permitted.
 
 ## Runtime and scope
 
