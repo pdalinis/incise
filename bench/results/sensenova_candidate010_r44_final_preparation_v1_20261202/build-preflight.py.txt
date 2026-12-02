@@ -1,0 +1,57 @@
+from pathlib import Path
+s=Path('/private/tmp/incise-prepare-quiet-final-v31.py').read_text()
+def replace(old,new):
+ global s
+ assert old in s,old
+ s=s.replace(old,new)
+replace("collection_order_v31_20261202_addendum.json';collection=load(collection_path);m=load('/private/tmp/incise-010-candidate-r43/manifest.json');old41=", "collection_order_v33_20261202_addendum.json';collection=load(collection_path);m=load('/private/tmp/incise-010-candidate-r44/manifest.json');old43=load('/private/tmp/incise-010-candidate-r43/manifest.json');old41=")
+replace("collection['candidate_runtime_source']['hermes']==m['source_commit']", "collection['candidate_runtime_source']['hermes']==old43['source_commit']")
+replace("reach['source_commits']==[old41['source_commit'],m['source_commit']]", "reach['source_commits']==[old41['source_commit'],old43['source_commit']]")
+replace("# Every original final population remains unused. Native retention is explicit source41 evidence only.", """# Every new current primary pool must be unused; known307 old-runtime failure is retained.
+assert collection['candidate_runtime_source']['pi']==m['source_commit']
+assert m['hosts']['hermes']['plugin_archive_sha256']==old43['hosts']['hermes']['plugin_archive_sha256']
+assert m['hosts']['hermes']['package_sha256']==old43['hosts']['hermes']['package_sha256']
+for key in ['binary_sha256','cli_archive_sha256','native_archive_sha256']:assert m[key]==old43[key]
+pi_reach=load(root/'bench/results/sensenova_pi_cli_guard_reach_v1_20261202/analysis.json')
+assert pi_reach['decision']=='PASS protected AST and recorded literal-command reach'
+assert pi_reach['source_sha256']==m['hosts']['pi']['package_sha256']['extension/sensenova-workflow.ts']
+assert pi_reach['old_sha256']==old43['hosts']['pi']['package_sha256']['extension/sensenova-workflow.ts']
+assert m['unchanged_artifact_proof']['pi_changed_files']==['extension/sensenova-workflow.ts']
+assert m['unchanged_artifact_proof']['exact_archive_reuse']==['cli','native','hermes']
+oldfail=root/'bench/results/sensenova_pi_candidate010_full56_s307_v17_20261202_live'
+assert sha(pin(oldfail/'raw.jsonl'))=='833b48b79a82dfad9075152f2d441ab5e7b46c61fbc2a52aa09356b06212b243'
+assert load(oldfail/'adjudication_v1.json')['decision'].startswith('FAIL')
+assert load(oldfail/'workflow_audit_v3.json')['errors']
+""")
+replace(" else:assert pin(q/'plan.json').read_bytes()==f.read_bytes()", """ else:
+  entry=next(e for e in pi_reach['entries'] if e['pool']==str(q.relative_to(root)))
+  assert not entry['possibly_affected'] and entry['turns']==56 and entry['raw_sha256']==sha(pin(q/'raw.jsonl'))
+  assert nativeplan['plugin_archive_sha256']==p['retained_native_component']['plugin_archive_sha256']==old43['hosts']['pi']['plugin_archive_sha256']
+  for key in ['cases','fixture_sha256','sampling','runtime','model_definition','profile','binary_sha256','pi_dependencies_sha256']:assert nativeplan[key]==p[key],key
+""")
+replace("# Exact unchanged Pi artifacts retain only their original-scoped prerequisites.", "# Pi component retention is explicit old archive plus zero recorded branch reach; current fresh screen mandatory.")
+replace("p['plugin_archive_sha256']==m['hosts']['pi']['plugin_archive_sha256']", "p['plugin_archive_sha256']==old43['hosts']['pi']['plugin_archive_sha256']")
+replace("# Only the explicitly preregistered source38 table diagnostic", """for name in ['notes3_v18_20261202_live','screen20_v17_20261202_live','negative_v17_20261202_live']:
+ q=root/'bench/results'/('sensenova_pi_candidate010_'+name);entry=next(e for e in pi_reach['entries'] if e['pool']==str(q.relative_to(root)))
+ assert not entry['possibly_affected'] and entry['raw_sha256']==sha(pin(q/'raw.jsonl'))
+native44=load(root/'bench/results/sensenova_candidate010_r44_e45_native_closeout_v1_20261202/result.json')
+assert native44['decision']=='PASS current44 native22 and packaged integration5' and native44['scripted_native_turns']==22 and native44['actual_provider_requests']==0
+for entry in native44['entries']:
+ q=root/entry['pool'];assert sha(pin(q/'raw.jsonl'))==entry['raw_sha256']
+ assert not workflow(q,'pi')['errors'] and load(q/'containment_audit_v1.json')['decision']=='PASS native containment'
+ p=load(q/'plan.json');assert p['plugin_archive_sha256']==m['hosts']['pi']['plugin_archive_sha256']
+for kind,count,seed in [('delete1paired',1,307),('delete1fresh',1,1753),('screen20',20,1759)]:
+ q=root/f'bench/results/sensenova_pi_candidate010_{kind}_v45_20261202_live';p,s,r=reviewed(q,count,'pi',True)
+ assert p['seed']==seed and s['stopped'] is None and not workflow(q,'pi')['errors']
+ assert all(row['mechanical_outcome']=='correct' and not row['exact_oracle_mismatches'] for row in r)
+for name in ['bench/sensenova_pi_cli_binding_guard_v1_20261202_addendum.json','bench/sensenova_pi_containment_recording_v1_20261202_addendum.json']:pin(root/name)
+# Only the explicitly preregistered source38 table diagnostic""")
+replace("ci=load(root/'bench/results/sensenova_candidate010_r43_ci_v1_20261202/result.json');assert ci['checks']==10 and ci['runtime_sha256']==m['hosts']['hermes']['package_sha256']['safe_routed.py']", "ci=load(root/'bench/results/sensenova_candidate010_r44_e45_ci_v1_20261202/result.json');assert ci['checks']==10 and ci['pi_runtime_sha256']==m['hosts']['pi']['package_sha256']['extension/sensenova-workflow.ts'] and ci['hermes_runtime_sha256']==m['hosts']['hermes']['package_sha256']['safe_routed.py']")
+replace("archive_install_r16_20261202/result.json", "archive_install_r44_20261202/result.json")
+replace("terminal=load(root/'bench/results/sensenova_candidate010_r43_terminal_processes_v1_20261202/result.json')", "terminal=load(root/'bench/results/sensenova_candidate010_r44_e45_terminal_processes_v1_20261202/result.json')")
+replace("for name in ['current43_native_reporting','current43_actual_prerequisites','current43_doctor','current41_native_short','current41_native_full','old38_native_full','old40_native_short']:", "for name in ['current44_native22','current44_actual22','current44_archive_install']:")
+replace("quiet_ready_v31_20261202", "quiet_ready_v33_20261202")
+compile(s,'preflight-v33','exec');Path('/private/tmp/incise-prepare-quiet-final-v33.py').write_text(s)
+supervisor=Path('/private/tmp/incise-quiet-final-v31.py').read_text().replace('collection_order_v31_','collection_order_v33_').replace('final_collection_v31_','final_collection_v33_')
+compile(supervisor,'supervisor-v33','exec');Path('/private/tmp/incise-quiet-final-v33.py').write_text(supervisor)
+print('Prepared strict V33 preflight/supervisor; not executed. All current diagnostic/CI/terminal requirements remain enforced.')

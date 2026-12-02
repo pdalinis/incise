@@ -1,0 +1,28 @@
+"""Require direct controller terminal evidence before the original quiet full collection."""
+import hashlib,json,os,subprocess
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+receipt_path=Path('/private/tmp/incise-r44-e45-actual-terminal.json');receipt=json.loads(receipt_path.read_text());assert receipt['session_id']==50446 and receipt['exit_code']==0 and receipt['observed_by']=='functions.write_stdin'
+log=Path('/private/tmp/incise-r44-e45-actual.log');assert 'COMPLETE targeted prerequisites only' in log.read_text()
+native=root/'bench/results/sensenova_candidate010_r44_e45_native_closeout_v1_20261202/result.json';v=json.loads(native.read_text());assert v['decision']=='PASS current44 native22 and packaged integration5' and v['scripted_native_turns']==22
+installation=root/'bench/results/sensenova_candidate010_archive_install_r44_20261202/result.json';v=json.loads(installation.read_text());assert v['decision'].startswith('PASS') and v['all_installed_pi_file_bytes_match']
+legacy=root/'bench/results/sensenova_candidate010_r43_terminal_processes_v1_20261202/result.json';v=json.loads(legacy.read_text());assert v['decision']=='PASS our setup and qualification controllers terminal' and not v['pending']
+controllers={
+ 'current44_native22':{'session_id':78231,'exit_code':0,'evidence':str(native.relative_to(root)),'evidence_sha256':sha(native),'parent_terminal_observation':'Actual functions.write_stdin(78231) returned exit0 before actual50446 launched.'},
+ 'current44_actual22':{'session_id':50446,'exit_code':0,'terminal_receipt_sha256':sha(receipt_path),'completed_log_sha256':sha(log)},
+ 'current44_archive_install':{'session_id':None,'exit_code':0,'evidence':str(installation.relative_to(root)),'evidence_sha256':sha(installation),'parent_terminal_observation':'Actual exec_command python3 /private/tmp/incise-r44-archive-install.py returned exit0 synchronously (chunk fc1af0).'},
+}
+for kind,count in [('delete1paired',1),('delete1fresh',1),('screen20',20)]:
+ pool=root/f'bench/results/sensenova_pi_candidate010_{kind}_v45_20261202_live';s=json.loads((pool/'summary.json').read_text());a=json.loads((pool/'adjudication_v1.json').read_text());assert s['recorded_turns']==count and s['stopped'] is None and a['decision'].startswith('PASS') and a['raw_sha256']==sha(pool/'raw.jsonl')
+pending=[]
+for line in subprocess.check_output(['ps','-axo','pid=,command='],text=True).splitlines():
+ parts=line.strip().split(None,1)
+ if len(parts)!=2 or int(parts[0])==os.getpid():continue
+ command=parts[1]
+ controller=('/private/tmp/incise-' in command and any(n in command for n in ['hermes-native-matrix.py','actual-prerequisites.py','actual-report-prerequisites.py','native-report-controls.py','doctor.py','freeze-prepare.py','initial-replay.py','bytecache-cleanup-','incise-r44-e45-actual.py','incise-r44-e45-native.py','incise-r44-native-controls.py','incise-r44-native-controls2.py','incise-r44-archive-install.py','incise-quiet-final-v31.py']))
+ worker=('/target/sensenova-cross-host-qualification-' in command and (' cpu ' in command or ' live ' in command)) or ('incise-hermes-everyday-' in command and '/bin/worker.mjs' in command)
+ if controller or worker:pending.append({'pid':int(parts[0]),'command':command})
+assert not pending,pending
+out=root/'bench/results/sensenova_candidate010_r44_e45_terminal_processes_v1_20261202';assert not out.exists();out.mkdir();(out/'script.py.txt').write_bytes(Path(__file__).read_bytes());(out/'actual-controller-terminal.json').write_bytes(receipt_path.read_bytes())
+v={'decision':'PASS our setup and qualification controllers terminal','controllers':controllers,'legacy_hermes43_terminal_proof':str(legacy.relative_to(root)),'legacy_hermes43_terminal_proof_sha256':sha(legacy),'pending':pending,'scope':'Current actual22 controller terminal0 directly observed, all three current diagnostic pools complete/sealed PASS, native22 and exact archive install terminal0, legacy unchanged Hermes43 prerequisites explicitly retained. Fresh PS confirms no matching task-owned setup/native/actual workers; no server/user process stopped. Original336 primary and all release gates still required.'}
+(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(v['decision'])
