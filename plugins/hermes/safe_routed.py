@@ -364,9 +364,13 @@ class TableProgress:
                       if c not in [owner, status] and row[i] == self.row]
         if len(identities) != 1:
             return None
+        selected = next(row for row in rows if row[columns.index(identities[0])] == self.row)
         updates = [{"table": dict(address), "where": {identities[0]: self.row},
                     "column": column, "value": value}
-                   for column, value in [(status, self.status), (owner, self.owner)]]
+                   for column, value in [(status, self.status), (owner, self.owner)]
+                   if selected[columns.index(column)] != value]
+        if not updates:
+            return None
         schema = _schema("table_update_cell_target",
             "Apply both explicitly requested cell values to the inspected unique row as one guarded request. "
             "The host owns the file, complete table address, row and both values; supply no arguments.")

@@ -114,6 +114,28 @@ class ObservedTableBindingTests(unittest.TestCase):
             self.assertIsNone(self.state.spec)
             self.assertEqual(self.path.read_bytes(), body.encode())
 
+    def test_already_correct_values_do_not_end_compound_with_unchecked_noop(self):
+        for column, old, desired in [('Owner', 'Mira', 'Zoë Q'), ('State', 'queued', 'shipped')]:
+            original = self.body.replace(old, desired)
+            self.path.write_bytes(original.encode()); self.prepare()
+            evidence = self.observe()['incise_prepared_target']
+            self.assertEqual(evidence['requested_values'], {'State': 'shipped', 'Owner': 'Zoë Q'})
+            result = self.execute()
+            self.assertTrue(result['changed'])
+            self.assertEqual(len(result['resolvedArguments']['updates']), 1)
+            self.assertNotEqual(result['resolvedArguments']['updates'][0]['column'], column)
+            self.assertTrue(result['verification']['verified'])
+            self.assertEqual(result['verification']['report']['hash'], hashlib.sha256(self.path.read_bytes()).hexdigest())
+            expected, error = incise_ops.apply_op(original, 'table-update-cell',
+                result['resolvedArguments']['updates'][0])
+            self.assertIsNone(error)
+            self.assertEqual(self.path.read_bytes(), expected.encode())
+        self.prepare()
+        before = self.path.read_bytes()
+        self.assertNotIn('incise_prepared_target', self.observe())
+        self.assertIsNone(self.state.spec)
+        self.assertEqual(self.path.read_bytes(), before)
+
     def test_invalid_summary_or_reserved_key_cannot_activate(self):
         for kind in ['path', 'hash', 'oversize', 'error', 'collision']:
             self.prepare(); value = self.summary()
