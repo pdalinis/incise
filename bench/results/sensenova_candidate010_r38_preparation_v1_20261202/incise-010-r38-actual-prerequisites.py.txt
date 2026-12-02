@@ -1,0 +1,26 @@
+"""Run fixed current-source components, waiting for sealed operator reviews."""
+import hashlib,json,subprocess,sys,time
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');snap=root/'target/sensenova-cross-host-qualification-v38-20261202';deadline=1796226276
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def approved(pool,count,plan):
+ summary=json.loads((pool/'summary.json').read_text());proof=json.loads((pool/'adjudication_v1.json').read_text());actual=json.loads((pool/'plan.json').read_text())
+ assert summary['stage']=='live' and summary['recorded_turns']==count and summary['stopped'] is None
+ assert proof['decision'].startswith('PASS') and proof['raw_sha256']==sha(pool/'raw.jsonl')
+ assert actual['plugin_archive_sha256']==plan['plugin_archive_sha256'] and actual['seed']==plan['seed']
+p=json.loads((snap/'bench/sensenova_hermes_candidate010_table2_v38_20261202_plan.json').read_text());approved(Path(p['results']['live']),2,p)
+for kind,count in [('address2',2),('approval2',2),('metadata2',2),('cache4',4),('cap1',1),('negative',5),('readseq1',1),('screen20',20)]:
+ assert time.time()<deadline
+ path=snap/f'bench/sensenova_hermes_candidate010_{kind}_v38_20261202_plan.json';plan=json.loads(path.read_text());pool=Path(plan['results']['live']);assert not pool.exists(),'Never restart an existing pool'
+ cpu=Path(plan['results']['cpu']);assert (cpu/'summary.json').exists();summary=json.loads((cpu/'summary.json').read_text());assert summary['recorded_turns']==count and summary['stopped'] is None and summary['actual_provider_requests']==0
+ print('START',kind,'seed',plan['seed'],flush=True)
+ log=Path('/private/tmp')/f'incise-010-r38-hermes-{kind}-live.log'
+ with log.open('x') as stream:
+  subprocess.run([sys.executable,'/private/tmp/incise-run-frozen-plan.py','live',str(path),sha(path)],cwd=root,stdout=stream,stderr=subprocess.STDOUT,check=True)
+ print('AWAIT sealed pool adjudication',kind,flush=True)
+ while not (pool/'adjudication_v1.json').exists():
+  assert time.time()<deadline
+  time.sleep(1)
+ approved(pool,count,plan)
+ print('PASS reviewed',kind,flush=True)
+print('COMPLETE actual current-source prerequisites; original336 final qualification still required',flush=True)
