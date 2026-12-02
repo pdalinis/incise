@@ -63,7 +63,8 @@ class ConditionalReportTests(unittest.TestCase):
                 {'role': 'tool', 'tool_call_id': 'actual-read', 'content': observed}]
             final = adapter.llm_request(request=resumed, **context)['request']
             self.assertEqual(final['tools'], first['tools'])
-            self.assertNotIn('list_edit', [t['function']['name'] for t in final['tools']])
+            # The declaration stays stable while the execution veto below remains active.
+            self.assertIn('list_edit', [t['function']['name'] for t in final['tools']])
             self.assertEqual(final['messages'][-2], resumed['messages'][-1])
             self.assertNotIn('has not been verified', final['messages'][-1]['content'])
             self.assertIn('If recorded results', final['messages'][-1]['content'])
