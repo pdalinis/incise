@@ -1855,7 +1855,10 @@ class SafeRoutedAdapter:
                 "A request to run a command is not a request to display its output. When answering a "
                 "document question, mention ancillary commands only as completed or incomplete, without "
                 "quoting their outputs. Quote output only if explicitly asked to display it, copying "
-                "the actual returned text exactly; otherwise omit it. Never reconstruct a path.")
+                "the actual returned text exactly; otherwise omit it. Never reconstruct a path. "
+                "Unless explicitly asked to report partial contents, describe a partial read only by "
+                "its coverage; do not add content summaries or claims that a value was not found. "
+                "If a requested value depends on an unread source document, report it as unknown.")
         found = extract_markdown_path(prompt)
         path = str((Path(cwd) / found).resolve()) if found else None
         if not path or safety.check_read(path):
