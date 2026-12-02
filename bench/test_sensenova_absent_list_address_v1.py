@@ -91,7 +91,7 @@ class AbsentListAddressTests(unittest.TestCase):
             self.assertIn('not executed', json.loads(result)['error'])
         self.assertEqual(self.path.read_text(), self.original)
 
-    def test_terminal_absence_requests_actual_final_without_suffix_tools(self):
+    def test_terminal_absence_requests_actual_final_with_foreign_tools_retained(self):
         prompt = self.prompt.replace('Ops > Queue', 'Unknown > Ops > Queue')
         policy = self.prepare(prompt)
         schemas = self.plugin.schema_cache.edit_tools() + self.plugin.schema_cache.structural_tools()
@@ -100,13 +100,29 @@ class AbsentListAddressTests(unittest.TestCase):
                   for name in ['read_file', 'terminal', 'search_files']]
         request = {'messages': [{'role': 'system', 'content': 'Native Hermes system'},
                                 {'role': 'user', 'content': prompt}], 'tools': tools,
-                   'tool_choice': 'required'}
+                   'tool_choice': 'auto'}
         result = self.adapter.llm_request(request=request, **self.context)['request']
-        self.assertEqual(result['tools'], [])
-        self.assertNotIn('tool_choice', result)
+        self.assertEqual([tool['function']['name'] for tool in result['tools']],
+                         ['read_file', 'terminal', 'search_files'])
+        self.assertEqual(result['tool_choice'], 'none')
         self.assertEqual(result['messages'][-1]['content'], policy.context)
         self.assertNotIn('Handbook > Ops > Queue', policy.context)
         self.assertEqual(self.path.read_text(), self.original)
+        for choice in ['none', 'required', {'type': 'function', 'function': {'name': 'read_file'}}]:
+            with self.subTest(choice=choice):
+                request['tool_choice'] = choice
+                output = self.adapter.llm_request(request=request, **self.context)['request']
+                self.assertEqual(output['tool_choice'], choice)
+        request.pop('tool_choice')
+        output = self.adapter.llm_request(request=request, **self.context)['request']
+        self.assertEqual(output['tool_choice'], 'none')
+
+    def test_stale_turn_cannot_select_absence_final_mode(self):
+        self.prepare(self.prompt.replace('Ops > Queue', 'Unknown > Ops > Queue'))
+        request = {'messages': [{'role': 'system', 'content': 'Native Hermes system'}],
+                   'tools': [{'type': 'function', 'function': {'name': 'read_file', 'parameters': {}}}]}
+        result = self.adapter.llm_request(request=request, **{**self.context, 'turn_id': 'stale'})
+        self.assertNotEqual((result['request'] if result else request).get('tool_choice'), 'none')
 
     def test_additional_inspection_retains_tools_and_write_veto(self):
         prompt = self.prompt.replace('Ops > Queue', 'Unknown > Ops > Queue')
@@ -122,6 +138,7 @@ class AbsentListAddressTests(unittest.TestCase):
                                    {'role': 'user', 'content': prompt}], 'tools': tools},
             **self.context)['request']
         self.assertEqual(result['tools'], tools)
+        self.assertNotEqual(result.get('tool_choice'), 'none')
         self.assertEqual(self.adapter.pre_tool_call(
             'list_edit', args={'path': str(self.path), 'action': 'add-item'},
             **self.context)['action'], 'block')

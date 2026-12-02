@@ -2704,11 +2704,7 @@ class SafeRoutedAdapter:
         )
         guidance = None
         if state and state.policy:
-            if state.policy.reply_only and state.policy.kind == "absent-list":
-                # Actual complete inspection resolved this request. Keep the
-                # model's final answer, but do not invite unrelated suffix reads.
-                narrowed = []
-            elif state.policy.reply_only:
+            if state.policy.reply_only:
                 narrowed = [tool for tool in foreign if _tool_name(tool) not in {
                     "tool_search", "tool_describe", "tool_call"}]
             else:
@@ -2785,6 +2781,15 @@ class SafeRoutedAdapter:
             updated["messages"] = system_guidance(updated.get("messages") or [])
             changed = True
         self._benchmark_request_controls(updated)
+        if (state and state.sense_nova and state.policy
+                and state.policy.kind == "absent-list" and state.policy.reply_only
+                and not state.policy.has_remaining_steps and updated.get("tools")
+                and updated.get("tool_choice", "auto") == "auto"
+                and (not turn_id or state.turn_id == str(turn_id))):
+            # A complete actual observation answered this request. Preserve the
+            # ordinary tool declarations and let the model generate its final.
+            updated["tool_choice"] = "none"
+            changed = True
         changed = self._pending_table_tool_choice(state, updated, session_id, task_id, turn_id) or changed
         if self.request_filter is not None:
             filtered = self.request_filter(
