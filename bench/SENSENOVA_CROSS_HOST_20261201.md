@@ -2,7 +2,7 @@
 
 ## Status
 
-Not yet releasable. The r29 working treatment extends one continued-read instruction to report partial-read coverage without unsolicited content or not-found claims. All 172 SenseNova regressions and installed-Hermes checks pass; archive/native/live qualification is next. The r28 repeated cap summary correctly omits the pwd output, but adds an unsupported no-release-version-found claim about an excerpt containing Incise 0.9. Its failure is retained. Fresh1499 negative5, fresh1423 positive20 and all336 original final model turns remain unused.
+Not yet releasable. R29 passes 172 deterministic regressions, installed-Hermes checks, Doctor and all 36 short native control turns, but its repeated1373 actual cap summary fails: it invents a project path and twice claims no version in a README excerpt that mentions Incise 0.9. The real final model input contains the correct path and excerpt. Prose-only refinements are insufficient. A grounded execution-receipt approach is preregistered for the existing tool_execution middleware, with no implementation or new model pass yet. Fresh1499 negative5, fresh1423 positive20 and all336 original final model turns remain unused.
 
 ## Frozen release gates
 
@@ -199,6 +199,10 @@ The completed repeated1373 actual cap summary fails a different factual claim. I
 The [preregistered change](sensenova_hermes_partial_report_v1_20261202_addendum.json) extends only the continued-read context constant. Unless the user explicitly requests partial contents, describe partial reads by coverage and omit content summaries or not-found claims. Values depending on unread source documents remain unknown. All 172 regressions, installed-Hermes checks and the strict one-constant AST proof pass. Packaging and actual remeasurement are next; no r29 model pass is claimed.
 
 Repeated1373 cap1 precedes still-unused fresh1499 negative5, then still-unused fresh1423 positive20. Matching native short controls run first; defer the new three full native controls until the repeated cap and fresh negative pass, then overlap them only with development positive20. Finish all CPU/setup before quiet original final qualification. This changes scheduling, without removing any required native controls or changing a model input/gate. All336 original final turns and every original factual, preservation, resume and latency gate remain required.
+
+The actual repeated1373 cap summary fails both source facts: an invented /private/var/facts/<UUID>/project path replaces the real folders/.../tn8hbkel/project path, and it twice states that no version appears in the excerpt containing Incise0.9/0.8 at line25. The final forwarded payload includes both correct raw tool results, ruling out missing input. The original nativecap exit1/V3 flag is retained separately; correct partial coverage and unknown versions in the two unread documents do not excuse supporting false claims. The complete short native group passes applicable controls (36 scripted turns, zero inference); the gated full group was never launched. No fresh model screen or final pool was consumed.
+
+The [next preregistration](sensenova_hermes_execution_receipt_v1_20261202_addendum.json) uses the existing tool_execution middleware after next_call returns to attach compact genuine execution observations while preserving every original foreign-result field. No new hook, tool, private host patch or final-answer replacement is proposed. Meaningful result-preservation, coverage, error, callback-once and session/turn-isolation controls plus an actual native-summary-input proof are required before another model test. All original release gates remain unchanged.
 
 ## Runtime and scope
 
