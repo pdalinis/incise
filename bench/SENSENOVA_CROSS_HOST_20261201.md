@@ -2,7 +2,7 @@
 
 ## Status
 
-Development candidate 0.10.0 r18 is not yet releasable. The exact reused Pi artifacts retain their targeted, negative and fresh twenty-turn results. Hermes r16 failed a factual table read, and r17 later stopped at incomplete section-specific list verification despite accurate global count and unchanged files. The current Hermes repair provides complete actual table and named-list snapshots while preserving ordinary tools and write guards. Current native controls and live screening are collecting. CLI, Pi and native npm archives remain byte-identical. Every final seed 307/331/353 model turn remains unused; the original factual, preservation and inclusive latency gates and final release checks remain mandatory.
+Development candidate 0.10.0 r19 is not yet releasable. Exact reused Pi artifacts retain their targeted, negative and fresh twenty-turn results. Hermes r16 failed a factual table read, and r17 stopped at incomplete section-specific list verification. Current Hermes supplies complete actual table and named-list snapshots and resolves the entire requested heading path. Native controls and live prerequisites remain in progress. CLI, Pi and native npm archives remain byte-identical. Every final seed 307/331/353 model turn remains unused; original factual, preservation and inclusive latency gates and final release checks remain mandatory.
 
 ## Frozen release gates
 
@@ -87,6 +87,16 @@ The [r17 fresh negative run](results/sensenova_hermes_candidate010_negative_v18_
 The [named-list observation plan](sensenova_hermes_list_observation_v1_20261202_addendum.json) resolves an explicit unambiguous heading path through actual Incise lists/items at one hash. The snapshot includes the full list address, item texts and checkbox states, with exact requested task/item occurrences scoped to that list. A task count excludes ordinary non-checkbox items; other lists do not contribute. Partial, stale, ambiguous, malformed or oversized observations retain the previous fallback. Approval and unrelated external prerequisites keep their original policies. Tool declarations, policy fields and both native write vetoes are preserved.
 
 The [r18 unit and reach evidence](results/sensenova_hermes_list_observation_unit_v1_20261202/result.json) passes 155 SenseNova tests and 271 installed-Hermes checks. Seven new CLI-backed list tests include alternate headings/values, duplicate text in another list, checkbox versus item counts, quoted decoys, stale/partial reads and both write guards. Three regression checks fail against the isolated r17 source. The actual-CLI probe emits no new list observations for the frozen 56 positive prompts and identifies two affected negative prompts. This is deterministic reach evidence, not new model accuracy or permission to relabel older archive results. Current-archive native controls, repeated cache 907 and fresh negative 1093/screen 1091 measurements remain required.
+
+## r19 complete-path boundaries
+
+The [boundary addendum](sensenova_hermes_list_address_boundary_v1_20261202_addendum.json) preregisters a resolver-only repair. A new regression reproduced three cases where an absent descendant, extra ancestor or unrelated background path could select an existing interior list. The [unit evidence](results/sensenova_candidate010_r19_unit_v1_20261202/result.json) passes 156 SenseNova and 271 installed-Hermes checks. This is an Incise defect, not an observed model error.
+
+The [deterministic replay](results/sensenova_hermes_list_boundary_replay_v1_20261202/result.json) compares actual CLI-backed serialized hooks for four diagnostic, 56 positive and five negative turns. Only the resolver function AST changes; it is not reached by the four diagnostic or 56 positive prompt shapes. Any reuse of the complete old-r18 cache diagnostic remains conditional on all four actual factual/cache results and retains its original source scope. New current-archive native controls, fresh invalid-address/negative/screening calls and all 336 final calls remain required by [collection V8](sensenova_final_collection_order_v8_20261202_addendum.json).
+
+Our replay import inadvertently generated Python bytecode files in the extracted r18 candidate. The [restoration proof](results/sensenova_candidate010_r18_bytecode_restore_v1_20261202/result.json) verifies all pinned source/archive bytes were unchanged and the exact file tree was restored. The package guard correctly stopped the native seed307 control after 44 of 56 turns; that [incomplete setup control](results/sensenova_candidate010_r18_native_interruption_v1_20261202/result.json) receives no PASS credit despite its original stopped:null summary. Current r19 artifacts are read-only, and external probe imports disable bytecode writes. Historical pools remain unchanged.
+
+The current exact r19 archive passes [Hermes Doctor and setup](results/sensenova_candidate010_hermes_doctor_r19_20261202/result.json): 29 registered tools, three hooks, eight retained legacy warnings and ready endpoint/host checks, without generation calls. This does not establish model accuracy or release qualification.
 
 ## Runtime and scope
 
