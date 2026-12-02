@@ -1,0 +1,65 @@
+   Compiling incise-cli v0.10.0 (/Users/peter/projects/fastmd/crates/incise-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.93s
+     Running unittests src/main.rs (target/debug/deps/incise-8c9dfab49f861ec8)
+
+running 18 tests
+test io::tests::crlf_and_a_missing_final_newline_both_survive_to_text ... ok
+test io::tests::the_hash_is_the_one_everything_else_agrees_with ... ok
+test io::tests::a_bom_is_refused_by_name ... ok
+test opargs::tests::keys_come_out_in_the_declared_order_not_the_argv_order ... ok
+test opargs::tests::a_present_flag_is_true_and_an_absent_one_is_not_a_key ... ok
+test opargs::tests::an_ordinal_with_nothing_to_qualify_is_a_usage_fault_not_a_refusal ... ok
+test opargs::tests::an_ordinal_nests_into_whichever_address_is_there ... ok
+test opargs::tests::values_json_reaches_the_ordered_shape_that_pairs_cannot ... ok
+test opargs::tests::a_pair_without_an_equals_says_how_to_quote_it ... ok
+test schema::tests::every_published_tool_can_be_sliced_out_on_its_own ... ok
+test schema::tests::the_section_address_is_spelled_heading_and_path_is_the_file ... ok
+test schema::tests::safe_small_is_opt_in_and_contains_only_narrow_writes ... ok
+test tests::every_op_the_core_has_is_a_subcommand ... ok
+test tests::an_unknown_op_reaches_the_core_rather_than_clap ... ok
+test io::tests::replacement_preserves_the_original_mode ... ok
+test io::tests::a_symlink_stays_a_symlink_and_its_target_changes ... ok
+test io::tests::a_concurrent_change_is_not_overwritten ... ok
+test tests::the_command_tree_is_well_formed ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/cli.rs (target/debug/deps/cli-f6e3ff8410058cfa)
+
+running 33 tests
+test a_home_relative_path_is_expanded_without_a_shell ... ok
+test a_no_op_says_so_and_leaves_the_file_alone ... ok
+test a_byte_order_mark_is_refused_by_name_rather_than_silently_absorbed ... ok
+test an_unknown_op_gets_the_core_s_list_not_clap_s_apology ... ok
+test a_frontmatter_existence_guard_refuses_with_structured_repair ... ok
+test a_refusal_is_the_library_s_sentence_verbatim_on_stderr ... ok
+test a_frontmatter_edit_gets_the_frontmatter_description ... ok
+test a_success_prints_the_description_and_nothing_else ... ok
+test a_missing_file_is_incise_s_sentence_and_names_path ... ok
+test a_dry_run_describes_the_edit_and_writes_nothing ... ok
+test check_reports_findings_successfully_without_touching_the_file ... ok
+test fix_safe_requires_an_if_match_guard ... ok
+test args_that_are_json_but_not_an_object_are_the_core_s_to_refuse ... ok
+test clean_check_json_has_a_frozen_envelope ... ok
+test fix_safe_is_hash_guarded_and_v1_is_a_no_op ... ok
+test flow_collection_set_refuses_with_structured_repair ... ok
+test json_refusals_keep_the_message_and_add_copyable_repair_data ... ok
+test crlf_survives_a_round_trip_through_the_front_end ... ok
+test items_json_carries_copyable_text_nesting_and_checkbox_state ... ok
+test a_read_prints_the_renderer_s_string_with_nothing_appended ... ok
+test mutation_ordinal_without_an_address_is_a_usage_error ... ok
+test keys_json_carries_the_structure_the_text_was_rendered_from ... ok
+test rows_json_carries_the_structure_the_text_was_rendered_from ... ok
+test rows_addresses_a_table_the_same_way_an_edit_does ... ok
+test rows_takes_the_whole_argument_object_as_json ... ok
+test schema_publishes_the_five_measured_tools ... ok
+test the_edit_is_a_splice_and_the_rest_of_the_file_is_byte_identical ... ok
+test mutation_level_flags_match_json_and_move_descendants ... ok
+test the_four_outcomes_have_four_codes ... ok
+test if_match_takes_any_prefix_of_the_hash_and_names_both_on_a_miss ... ok
+test mutation_ordinal_flags_match_json_and_preserve_dry_run_bytes ... ok
+test whole_table_delete_previews_then_accepts_cli_confirmation ... ok
+test the_hash_the_cli_reports_is_the_hash_of_the_file_on_disk ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+

@@ -1,0 +1,56 @@
+warning: output of `xcrun` while finding MacOSX.sdk
+  |
+  = note: 2026-12-01 10:32:13.791 xcodebuild[68449:468840]  DVTFilePathFSEvents: Failed to start fs event stream.
+          2026-12-01 10:32:14.300 xcodebuild[68454:468877]  DVTFilePathFSEvents: Failed to start fs event stream.
+
+   Compiling incise-cli v0.10.0 (/Users/peter/projects/fastmd/crates/incise-cli)
+warning: `incise-cli` (bin "incise") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.87s
+     Running tests/cli.rs (target/debug/deps/cli-f6e3ff8410058cfa)
+
+running 3 tests
+
+thread 'mutation_ordinal_flags_match_json_and_preserve_dry_run_bytes' (1770941) panicked at crates/incise-cli/tests/cli.rs:693:5:
+assertion `left == right` failed: 
+thread 'main' (1770945) panicked at crates/incise-cli/src/main.rs:664:16:
+Mismatch between definition and access of `ordinal`. Could not downcast to alloc::string::String, need to downcast to i64
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  left: 101
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'mutation_ordinal_without_an_address_is_a_usage_error' (1770942) panicked at crates/incise-cli/tests/cli.rs:730:5:
+assertion `left == right` failed: 
+thread 'main' (1770944) panicked at crates/incise-cli/src/main.rs:664:16:
+Mismatch between definition and access of `ordinal`. Could not downcast to alloc::string::String, need to downcast to i64
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  left: 101
+ right: 2
+
+thread 'mutation_level_flags_match_json_and_move_descendants' (1770940) panicked at crates/incise-cli/tests/cli.rs:714:5:
+assertion `left == right` failed: 
+thread 'main' (1770943) panicked at crates/incise-cli/src/main.rs:664:16:
+Mismatch between definition and access of `level`. Could not downcast to alloc::string::String, need to downcast to i64
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  left: 101
+ right: 0
+test mutation_level_flags_match_json_and_move_descendants ... FAILED
+test mutation_ordinal_without_an_address_is_a_usage_error ... FAILED
+test mutation_ordinal_flags_match_json_and_preserve_dry_run_bytes ... FAILED
+
+failures:
+
+failures:
+    mutation_level_flags_match_json_and_move_descendants
+    mutation_ordinal_flags_match_json_and_preserve_dry_run_bytes
+    mutation_ordinal_without_an_address_is_a_usage_error
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.19s
+
+error: test failed, to rerun pass `-p incise-cli --test cli`
