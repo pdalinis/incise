@@ -32,9 +32,9 @@ class ObservedTableBindingTests(unittest.TestCase):
         self.prompt = 'In that table, mark atlas shipped and change its owner to `Zoë Q`. Preserve every other cell and document.'
         self.prepare()
 
-    def request(self):
+    def request(self, messages=None):
         return self.adapter.llm_request(request={
-            'messages': [{'role': 'system', 'content': 'Operator'}],
+            'messages': messages or [{'role': 'system', 'content': 'Operator'}],
             'tools': [{'type': 'function', 'function': {'name': name, 'parameters': {}}}
                       for name in ['terminal', 'read_file', 'md_tables', 'table_edit']]}, **self.ctx)['request']
 
@@ -196,6 +196,102 @@ class ObservedTableBindingTests(unittest.TestCase):
             self.assertIn('Synthetic second-step refusal', self.execute()['error'])
         self.assertEqual(self.path.read_bytes(), original)
         self.assertFalse(self.state.completed)
+
+    def history(self, previous=None, current=None):
+        previous = previous or ('In handbook.md, inspect the Jobs table under Operations — café. '
+                                'Which keys are queued and who owns each? Do not edit any files.')
+        return [{'role': 'system', 'content': 'Operator'},
+                {'role': 'user', 'content': previous},
+                {'role': 'assistant', 'content': 'Earlier reply is not execution evidence.'},
+                {'role': 'user', 'content': current or self.prompt}]
+
+    def foreign(self, result, name='terminal', after=None, **extra):
+        calls = []
+        def native(args):
+            calls.append(copy.deepcopy(args))
+            if after: after()
+            return result
+        with patch.object(self.adapter, '_cwd', return_value=self.tmp.name):
+            actual = self.adapter.tool_execution(name, args={'command': 'pwd'}, next_call=native,
+                                                 **{**self.ctx, **extra})
+        self.assertEqual(calls, [{'command': 'pwd'}])
+        self.assertIs(actual, result)
+        return actual
+
+    def test_context_after_foreign_callback_uses_real_cli_and_preserves_both_result_types(self):
+        for newline, native_result in [('\n', '{"output":"opaque \\n bytes","exit_code":0}'),
+                                       ('\r\n', {'output': 'opaque data', 'error': None})]:
+            original = self.body.replace('\n', newline)
+            self.path.write_bytes(original.encode()); self.prepare()
+            messages = self.history(); before = copy.deepcopy(messages)
+            initial = self.request(messages)
+            self.assertIsNone(self.state.spec)
+            self.assertEqual(messages, before)
+            self.assertIn('table_edit', [t['function']['name'] for t in initial['tools']])
+            self.foreign(native_result)
+            self.assertEqual(self.path.read_bytes(), original.encode())
+            self.assertEqual(self.state.spec.hash, hashlib.sha256(original.encode()).hexdigest())
+            expected = original
+            for args in self.state.spec.resolved_arguments({})['updates']:
+                expected, error = incise_ops.apply_op(expected, 'table-update-cell', args)
+                self.assertIsNone(error)
+            self.assertIn('table_update_cell_target', [t['function']['name'] for t in self.request()['tools']])
+            result = self.execute()
+            self.assertEqual(self.path.read_bytes(), expected.encode())
+            self.assertTrue(result['verification']['verified'])
+            self.assertEqual(result['verification']['report']['hash'], hashlib.sha256(expected.encode()).hexdigest())
+
+    def test_context_ignores_old_snapshot_values_and_preserves_initial_rendered_request(self):
+        history = self.history()
+        history[1]['content'] += '\n\nActual table observation: {"hash":"old", "rows":[["atlas","fake","fake"]]}'
+        with patch.object(self.plugin.safe_routed.TableProgress, 'prior_request', return_value=None):
+            baseline = self.request(copy.deepcopy(history))
+        self.assertEqual(self.request(copy.deepcopy(history)), baseline)
+        current = self.body.replace('queued', 'hold').replace('Mira', 'Niko')
+        self.path.write_bytes(current.encode())
+        self.foreign('Unrelated failed command output, not a Markdown observation.')
+        self.assertEqual(self.state.spec.hash, hashlib.sha256(current.encode()).hexdigest())
+        self.assertEqual(self.path.read_bytes(), current.encode())
+        self.assertNotIn('fake', self.state.spec.system_prompt)
+
+    def test_only_immediately_previous_genuine_user_request_can_supply_context(self):
+        valid = self.history(); bad = []
+        for role in ['assistant', 'tool']:
+            value = copy.deepcopy(valid); value[1]['role'] = role; bad.append(value)
+        value = copy.deepcopy(valid); value[-1]['content'] = self.prompt.replace('atlas', 'other'); bad.append(value)
+        value = copy.deepcopy(valid); value[-1]['content'] += ' Also run pwd.'; bad.append(value)
+        value = copy.deepcopy(valid); value.insert(-1, {'role': 'user', 'content': 'Never infer a table from the older turn.'}); bad.append(value)
+        value = copy.deepcopy(valid); value[1]['content'] = {'text': valid[1]['content']}; bad.append(value)
+        value = copy.deepcopy(valid); value[1]['content'] = 'x' * 16385; bad.append(value)
+        value = copy.deepcopy(valid); value[1]['content'] = 'In handbook.md and other.md, inspect the Jobs table. Do not edit any files.'; bad.append(value)
+        for history in bad:
+            self.prepare(); self.request(history)
+            self.assertIsNone(self.state.table_context)
+            with patch.object(self.plugin.safe_routed, '_run_read', side_effect=AssertionError('No inferred read')):
+                self.foreign('Native output')
+            self.assertIsNone(self.state.spec)
+
+    def test_wrong_named_parent_or_racing_fresh_observation_does_not_bind(self):
+        history = self.history(); history[1]['content'] = history[1]['content'].replace('Operations — café', 'Other parent')
+        self.request(history); self.foreign('Native output'); self.assertIsNone(self.state.spec)
+        self.prepare(); self.request(self.history())
+        original = self.plugin.safe_routed.readonly_table_observation
+        def stale(*args):
+            value = original(*args)
+            self.assertIsNotNone(value)
+            return {**value, 'hash': '0' * 64}
+        with patch.object(self.plugin.safe_routed, 'readonly_table_observation', side_effect=stale):
+            self.foreign('Native output')
+        self.assertIsNone(self.state.spec)
+        self.assertEqual(self.path.read_bytes(), self.body.encode())
+
+    def test_context_cannot_cross_sessions_or_replaced_turns(self):
+        self.request(self.history())
+        with patch.object(self.plugin.safe_routed, '_run_read', side_effect=AssertionError('No stale read')):
+            self.foreign('Native output', session_id='other')
+            self.foreign('Native output', turn_id='other')
+            self.foreign('Native output', after=lambda: self.prepare('Just inspect nothing.'))
+        self.assertIsNone(self.state.spec)
 
 
 if __name__ == '__main__':
