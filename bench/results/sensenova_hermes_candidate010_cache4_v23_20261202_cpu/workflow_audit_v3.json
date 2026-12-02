@@ -1,0 +1,74 @@
+{
+  "host": "hermes",
+  "turns": 4,
+  "expected_turns": 4,
+  "requests": 16,
+  "checks": [
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "file": "README.md",
+      "hash": "cee9fb7c44c8ca22d3784ec9289da167e7169aba8c0e00c7cfd5f21b48e776cd",
+      "status": "info",
+      "findings": 6
+    },
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "file": "README.md",
+      "hash": "0af1805661463b43a3fbdb02e3bbe4c27a21aca6389410aee26f1f40ed678684",
+      "status": "info",
+      "findings": 6
+    },
+    {
+      "case": "task-idempotence",
+      "turn": 1,
+      "file": "README.md",
+      "hash": "2fd9206e2269c293c2e671d4878b61454bacccc58538e99fd5011e6488a201e4",
+      "status": "info",
+      "findings": 6
+    }
+  ],
+  "errors": [],
+  "raw_sha256": "87a9abc589e0dcbce0c4e0940260a521633c6422a06100996fb5699c40d7a65f",
+  "decision": "PASS native mechanics and inspection",
+  "scope": "Generated factual accuracy, method recovery and inclusive latency require separate review. CPU evidence is not model accuracy.",
+  "inspection_receipts": [
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "file": "README.md",
+      "readers": [
+        "tables",
+        "rows"
+      ],
+      "input_hash": "179b2f0cb2ed8cfc1450fa4415316724030c285cd4bb02f10c124b3b1eb606e4",
+      "output_hash": "cee9fb7c44c8ca22d3784ec9289da167e7169aba8c0e00c7cfd5f21b48e776cd",
+      "valid": true
+    },
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "file": "README.md",
+      "readers": [
+        "tables",
+        "rows"
+      ],
+      "input_hash": "cee9fb7c44c8ca22d3784ec9289da167e7169aba8c0e00c7cfd5f21b48e776cd",
+      "output_hash": "0af1805661463b43a3fbdb02e3bbe4c27a21aca6389410aee26f1f40ed678684",
+      "valid": true
+    },
+    {
+      "case": "task-idempotence",
+      "turn": 1,
+      "file": "README.md",
+      "readers": [
+        "lists"
+      ],
+      "input_hash": "179b2f0cb2ed8cfc1450fa4415316724030c285cd4bb02f10c124b3b1eb606e4",
+      "output_hash": "2fd9206e2269c293c2e671d4878b61454bacccc58538e99fd5011e6488a201e4",
+      "valid": true
+    }
+  ],
+  "prepared_routes": []
+}
