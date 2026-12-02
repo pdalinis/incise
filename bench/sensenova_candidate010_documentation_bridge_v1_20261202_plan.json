@@ -1,0 +1,46 @@
+{
+  "classification": "Documentation-only artifact bridge, conditional on complete original live qualification; not a replacement measurement or relaxed release gate.",
+  "objective": "Publish accurate qualified documentation while retaining proof that every shipped runtime payload matches the qualified candidate.",
+  "candidate_runtime_source": "651a1021acecaf167debc5afc073ee96f12ba8db",
+  "candidate_manifest_sha256": "c4bd888d157ec4ce180a95206f561fa8f357c69ea9e93c7a1efe63a639b1a29f",
+  "tested_archives": {
+    "cli": "a9895472240c4f4f6a90e4e6f148bc2b643abec70a6d67cda5c22a55305d4106",
+    "native": "7bdb5b308b3cc9695529f02859af07f65844188ac72c082a2517591aedb6e113",
+    "pi": "9c7be91ce95dfe2399825a923388c24134e2454b8ee3ae4750d0579b6273efe1",
+    "hermes": "c82002f7fcdafb042878aff01c0ca936f025aa1ec9632edbde13aa6ad21f900e"
+  },
+  "prerequisite": "All six original full56 pools pass unchanged V3/V1, raw-prefix factual reviews and inclusive latency gates, plus every current prerequisite. No qualified documentation claims or publication before this.",
+  "documentation_updates": [
+    "README.md",
+    "plugins/hermes/README.md",
+    "plugins/pi/README.md",
+    "site/ SenseNova/docs/home pages as warranted by actual qualified scope",
+    ".github/release-notes/v0.10.0.md",
+    "bench/SENSENOVA_CROSS_HOST_20261201.md"
+  ],
+  "allowed_member_differences": {
+    "cli": [
+      "README.md"
+    ],
+    "native": [
+      "package/README.md"
+    ],
+    "pi": [
+      "package/README.md"
+    ],
+    "hermes": [
+      "incise/README.md"
+    ]
+  },
+  "bridge": [
+    "Retain original tested archives and add a new named release-packaging manifest; never overwrite historical candidates or results.",
+    "Compare exact tar member sets, regular file bytes and executable modes; reject symlinks, added/removed members and changes outside the exact README allowlist. No stripping/normalizing runtime bytes, schemas, examples, skills, errors, values or results.",
+    "Pin each original and rebuilt archive hash plus all member hashes, source commit and exact changed README members. Rebuilt local Darwin arm64 CLI/native binary bytes must equal tested candidate SHA25689dd350ba1944c6d6a38784fd1d99f1af04f8271a15be82edb1393913789cc1b.",
+    "Confirm package README files are documentation only, not imported as host prompts/instructions; all manifest descriptions, runtime code, skills, schemas and examples remain exact. Frozen benchmark source/context/fixtures remain unchanged.",
+    "Crate package lists must include README.md/LICENSE. Compare Rust/CLI source, Cargo metadata/locks and license exactly; record README and generated .cargo_vcs_info.json differences separately. No new core/CLI runtime changes permitted under this bridge.",
+    "Run installed rebuilt archive/package Doctor/setup checks and disposable read/write/check smokes. Run required deterministic/package checks and static links. Wait for publication-head/default-branch CI before stable tag.",
+    "Release-workflow platform binaries are independent builds of the same reviewed source; verify platform archive/native-package binary identity, hashes and supported-platform checks. Do not claim byte identity across architectures/toolchains or extend Mac model-performance results to other hardware.",
+    "Any difference affecting a model-visible prompt, description, schema, skill, result or runtime fails this bridge and requires appropriate preregistered remeasurement before release."
+  ],
+  "scope": "No bridge performed or release qualification claimed by this plan. A successful documentation bridge is separate from model accuracy, latency, primary final gates and publication success."
+}
