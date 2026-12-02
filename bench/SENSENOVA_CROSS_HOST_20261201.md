@@ -2,7 +2,7 @@
 
 ## Status
 
-Development candidate 0.10.0 r19 is not yet releasable. Exact reused Pi artifacts retain their targeted, negative and fresh twenty-turn results. Hermes r16 failed a factual table read, and r17 stopped at incomplete section-specific list verification. Current Hermes supplies complete actual table and named-list snapshots and resolves the entire requested heading path. Native controls and live prerequisites remain in progress. CLI, Pi and native npm archives remain byte-identical. Every final seed 307/331/353 model turn remains unused; original factual, preservation and inclusive latency gates and final release checks remain mandatory.
+Development candidate 0.10.0 r20 is not yet releasable. Exact reused Pi artifacts retain their targeted, negative and fresh twenty-turn results. Hermes r19 safely declined a wrong list binding but failed live factual review: it treated an existing suffix list as satisfying a requested absent ancestor. Current Hermes adds actual scoped-list absence evidence and an equivalent single-presence condition form. Current native controls and live prerequisites remain in progress. CLI, Pi and native npm archives remain byte-identical. Every final seed 307/331/353 model turn remains unused; original factual, preservation and inclusive latency gates and final release checks remain mandatory.
 
 ## Frozen release gates
 
@@ -99,6 +99,16 @@ Our replay import inadvertently generated Python bytecode files in the extracted
 The current exact r19 archive passes [Hermes Doctor and setup](results/sensenova_candidate010_hermes_doctor_r19_20261202/result.json): 29 registered tools, three hooks, eight retained legacy warnings and ready endpoint/host checks, without generation calls. This does not establish model accuracy or release qualification.
 
 The completed [r18 actual four-turn diagnostic](results/sensenova_hermes_candidate010_cache4_v19_20261202_live/adjudication_v1.json) passes factual outcomes, preservation, original V3 and versioned V2 persistent-transcript/cache checks, with 13 actual model requests. Its original legacy first-four-input metric still fails the direct-answer table pair and is retained. Actual resumed cache counts are 8,747 and 8,355 tokens. Times 106.010, 337.445, 248.951 and 267.322 seconds remain recorded; three exceed 240 seconds. A table final omits its separate check-status sentence despite a genuine info/six-finding receipt; that framing caveat remains. This repeated-seed diagnostic with concurrent native controls establishes neither final latency nor fresh accuracy. The preregistered resolver reach/parity proof permits component reuse at the exact original r18 scope only.
+
+## r20 absent scoped-list addresses
+
+The [r19 fresh invalid-address diagnostic](results/sensenova_hermes_candidate010_address2_v20_20261202_live/adjudication_v1.json), seed1123, failed factual review after two unchanged file states. The first turn correctly reported an absent descendant from a genuine outline. The second read the whole file, found a task once under the existing suffix list, and falsely said the requested state was satisfied while ignoring the absent ancestor. No incorrect host snapshot or write occurred. Times127.018/206.456 seconds and all five actual requests remain retained. Original V3 runtime success does not establish factual intent completion.
+
+The [absence-observation addendum](sensenova_hermes_absent_list_address_v1_20261202_addendum.json) requires actual list inventory and outline at the same file hash/path before reporting a missing list address. It distinguishes an absent heading from an existing heading without a list, and supplies neither fabricated item counts nor positive condition completion for a missing target. The equivalent single-presence wording is already there once is recognized. Policy fields, ordinary tools and both write vetoes remain intact.
+
+The [current unit evidence](results/sensenova_candidate010_r20_unit_v1_20261202/result.json) passes162SenseNova tests and271installed-Hermes checks, including six new absence tests and before-fix failures. The reproducible [initial-state hook replay](results/sensenova_hermes_absence_hook_replay_v1_20261202/result.json) compares exact serialized hooks on disposable frozen fixtures and verifies unchanged unrelated AST/package files. All4diagnostic/56positive/5negative prompt outputs match r18; the list resolver is unreached by4/56. This is not native wire or resumed-file-state parity, fresh model accuracy or a final latency result. Old r18 diagnostic evidence keeps its exact source scope.
+
+The [V9 collection order](sensenova_final_collection_order_v9_20261202_addendum.json) requires new current-archive native controls/Doctor, the repeated1123boundary diagnostic, untouched fresh1093negative and1091twenty-turn screens, all336finalactualturns and unchanged release checks. Previous failures and incomplete controls retain their exact labels and bytes.
 
 ## Runtime and scope
 
