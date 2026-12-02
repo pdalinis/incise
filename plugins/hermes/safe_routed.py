@@ -1791,7 +1791,9 @@ class SafeRoutedAdapter:
                 "read only when an actual matching reader result exists. Truncated output establishes "
                 "only the returned range. If the tool budget stops a sequence, identify the performed "
                 "calls and unperformed reads from the actual results; do not invent progress, source "
-                "text or versions for unread files.")
+                "text or versions for unread files. Keep the report to requested filenames and answers, "
+                "and whether each requested read completed, was partial or was not performed. Omit "
+                "unrequested absolute paths and tool-output quotations instead of reconstructing them.")
         found = extract_markdown_path(prompt)
         path = str((Path(cwd) / found).resolve()) if found else None
         if not path or safety.check_read(path):
