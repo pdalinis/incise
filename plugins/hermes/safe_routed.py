@@ -267,8 +267,13 @@ class ReadProgress:
             "scope": "As of this returned call: tracked read_file and terminal results this turn. Coverage is per call, not a versioned merged snapshot.",
             "observed_result_count": len(observations),
             "observations": json.loads(json.dumps(observations)),
+            "counts": {
+                "tracked_markdown_files": len(self.targets),
+                "returned_read_file_results": sum(e["tool"] == "read_file" for e in observations),
+                "returned_terminal_results": sum(e["tool"] == "terminal" for e in observations),
+            },
             "files_without_read_file_result": [label for label in self.targets.values() if label not in seen],
-            "reporting_guidance": "Report observed read coverage, command completion and requested answers only. Values from unread source documents remain unknown. Omit unrequested paths, outputs and partial-content absence claims.",
+            "reporting_guidance": "Report file-read results separately from command results, with each named file's observed coverage. Counts distinguish tracked files, returned file-read results and returned terminal results; they do not count completed full-file reads. Omit unrequested aggregate counts, paths, outputs and partial-content absence claims. Values from unread source documents remain unknown.",
         }
         try:
             oversized = len(json.dumps(receipt, ensure_ascii=False).encode("utf-8")) > 16384

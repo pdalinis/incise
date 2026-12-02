@@ -76,12 +76,16 @@ class ExecutionReceiptTests(unittest.TestCase):
         self.assertEqual((event['first_line'], event['last_line'], event['total_lines'], event['truncated']),
                          (1, 2, 5, True))
         self.assertEqual(receipt['files_without_read_file_result'], ['handbook.md', 'appendix.md'])
+        self.assertEqual(receipt['counts'], {'tracked_markdown_files': 3,
+                         'returned_read_file_results': 1, 'returned_terminal_results': 0})
         self.assertNotIn('café', json.dumps(receipt, ensure_ascii=False))
         pwd = {'output': '/real/native/path', 'exit_code': 0, 'error': None}
         out = self.run_tool('terminal', {'command': 'pwd'}, pwd)
         self.assertIsInstance(out, dict)
         self.assertEqual({k: v for k, v in out.items() if k != KEY}, pwd)
         self.assertEqual(out[KEY]['observed_result_count'], 2)
+        self.assertEqual(out[KEY]['counts'], {'tracked_markdown_files': 3,
+                         'returned_read_file_results': 1, 'returned_terminal_results': 1})
         self.assertEqual(out[KEY]['observations'][-1],
                          {'tool': 'terminal', 'command': 'pwd', 'exit_code': 0, 'error_reported': False})
         self.assertNotIn('/real/native/path', json.dumps(out[KEY]))
@@ -99,6 +103,7 @@ class ExecutionReceiptTests(unittest.TestCase):
         self.assertNotIn('verified', out[KEY])
         self.assertNotIn('complete', events[-1])
         self.assertIn('per call', out[KEY]['scope'])
+        self.assertEqual(out[KEY]['counts']['returned_read_file_results'], 2)
 
     def test_errors_nontext_and_nonzero_command_remain_actual_observations(self):
         self.prepare()
@@ -112,6 +117,8 @@ class ExecutionReceiptTests(unittest.TestCase):
         out = self.run_tool('terminal', {'command': 'pwd'}, value)
         self.assertEqual(out[KEY]['observations'][-1]['exit_code'], 7)
         self.assertTrue(out[KEY]['observations'][-1]['error_reported'])
+        self.assertEqual(out[KEY]['counts'], {'tracked_markdown_files': 3,
+                         'returned_read_file_results': 2, 'returned_terminal_results': 1})
 
     def test_malformed_or_unsupported_results_disable_uncertain_tracking(self):
         invalid = ['not JSON', '[]', {'content': '1|x', 'total_lines': True, 'truncated': False},
