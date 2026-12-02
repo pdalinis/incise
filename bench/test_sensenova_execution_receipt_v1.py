@@ -104,6 +104,52 @@ class ExecutionReceiptTests(unittest.TestCase):
         self.assertNotIn('complete', events[-1])
         self.assertIn('per call', out[KEY]['scope'])
         self.assertEqual(out[KEY]['counts']['returned_read_file_results'], 2)
+        self.assertIn('incomplete_reply_contract', out[KEY])
+
+    def test_incomplete_contract_preserves_content_and_does_not_supply_answers(self):
+        self.prepare()
+        original = self.read_result(start=1, stop=2, total=5)
+        original['content'] = '1|Package 7.2 adds a feature.\n2|The earlier release was 7.1.'
+        result = self.run_tool('read_file', {'path': 'guide one.md', 'limit': 2}, original)
+        self.assertEqual({k: v for k, v in result.items() if k != KEY}, original)
+        contract = result[KEY]['incomplete_reply_contract']
+        self.assertIn('user requested another format', contract['style'])
+        self.assertIn('not a stop instruction', contract['continuation'])
+        self.assertIn('otherwise unknown', contract['include'][1])
+        self.assertIn('partially read', contract['omit'][1])
+        self.assertNotIn('7.2', json.dumps(result[KEY]))
+        self.assertNotIn('7.1', json.dumps(result[KEY]))
+        self.assertEqual(result[KEY]['files_without_read_file_result'], ['handbook.md', 'appendix.md'])
+
+    def test_last_complete_read_per_source_clears_contract_without_merging_slices(self):
+        self.prepare()
+        self.run_tool('read_file', {'path': 'guide one.md'}, self.read_result())
+        for name in ['guide one.md', 'handbook.md', 'appendix.md']:
+            result = self.run_tool('read_file', {'path': name}, self.read_result(1, 5, 5))
+        self.assertNotIn('incomplete_reply_contract', result[KEY])
+        self.assertEqual(result[KEY]['files_without_read_file_result'], [])
+        self.assertEqual(result[KEY]['counts']['returned_read_file_results'], 4)
+        self.assertTrue(result[KEY]['observations'][0]['truncated'])
+        self.assertNotIn('verified', result[KEY])
+        empty = {'content': '', 'total_lines': 0, 'file_size': 0, 'truncated': False,
+                 'is_binary': False, 'is_image': False}
+        result = self.run_tool('read_file', {'path': 'appendix.md'}, empty)
+        self.assertNotIn('incomplete_reply_contract', result[KEY])
+        self.assertIsNone(result[KEY]['observations'][-1]['first_line'])
+
+    def test_error_redaction_and_offset_reads_keep_incomplete_contract(self):
+        for original, args in [({'error': 'not found', 'not_found': True}, {}),
+                               ({'is_binary': True, 'content': ''}, {}),
+                               (self.read_result(1, 5, 5, redacted=True), {}),
+                               (self.read_result(3, 5, 5), {'offset': 3})]:
+            with self.subTest(original=original):
+                self.prepare()
+                for name in ['guide one.md', 'handbook.md']:
+                    self.run_tool('read_file', {'path': name}, self.read_result(1, 5, 5))
+                result = self.run_tool('read_file', {'path': 'appendix.md', **args}, original)
+                self.assertEqual(result[KEY]['files_without_read_file_result'], [])
+                self.assertIn('incomplete_reply_contract', result[KEY])
+                self.assertEqual({k: v for k, v in result.items() if k != KEY}, original)
 
     def test_errors_nontext_and_nonzero_command_remain_actual_observations(self):
         self.prepare()

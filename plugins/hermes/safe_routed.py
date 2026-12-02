@@ -275,6 +275,27 @@ class ReadProgress:
             "files_without_read_file_result": [label for label in self.targets.values() if label not in seen],
             "reporting_guidance": "Report file-read results separately from command results, with each named file's observed coverage. Counts distinguish tracked files, returned file-read results and returned terminal results; they do not count completed full-file reads. Omit unrequested aggregate counts, paths, outputs and partial-content absence claims. Values from unread source documents remain unknown.",
         }
+        latest_reads = {e["path"]: e for e in observations if e["tool"] == "read_file"}
+        if (receipt["files_without_read_file_result"] or any(
+                e.get("status") != "returned" or e.get("truncated")
+                or e.get("truncated_lines") or e.get("redacted")
+                or e.get("first_line") not in (None, 1)
+                or e.get("last_line") != (e.get("total_lines") or None)
+                for e in latest_reads.values())):
+            receipt["incomplete_reply_contract"] = {
+                "activation": "Only when replying while requested work remains incomplete.",
+                "style": "Use two short sentences unless the user requested another format.",
+                "include": [
+                    "Actual returned calls and per-file read coverage.",
+                    "Only requested answers supported by actual source reads; otherwise unknown.",
+                ],
+                "omit": [
+                    "Unrequested summaries, examples or classifications of file contents.",
+                    "Claims that partially read content contains no version or value.",
+                ],
+                "continuation": "This receipt is not a stop instruction. Continue remaining requested "
+                                "steps while native tools and budget permit.",
+            }
         try:
             oversized = len(json.dumps(receipt, ensure_ascii=False).encode("utf-8")) > 16384
         except UnicodeError:
