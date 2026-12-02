@@ -1,0 +1,74 @@
+{
+  "host": "hermes",
+  "turns": 1,
+  "expected_turns": 20,
+  "requests": 13,
+  "checks": [
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "file": "docs/RELEASE.md",
+      "hash": "666293976baa69a7eb831d70fdb1cdcd10b38eb58d9ae075d6beb71e80ddc59e",
+      "status": "clean",
+      "findings": 0
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "file": "docs/RELEASE.md",
+      "hash": "f2c5ef99359c6055b1e2406613f5499e50c20f62b43d3597293136d406b2fef9",
+      "status": "clean",
+      "findings": 0
+    }
+  ],
+  "errors": [
+    [
+      "metadata-across-documents",
+      1,
+      "document/runtime failure"
+    ],
+    [
+      "metadata-across-documents",
+      1,
+      "wire/resume failure"
+    ],
+    [
+      "metadata-across-documents",
+      1,
+      "unrelated owned-family mutator declared"
+    ],
+    [
+      "incomplete",
+      1,
+      20
+    ]
+  ],
+  "raw_sha256": "4271e1b8da1c3676313cef34d96e66b90295d5d1d5244ace35fd6a1e0fb77fd7",
+  "decision": "FAIL native mechanics/inspection",
+  "scope": "Generated factual accuracy, method recovery and inclusive latency require separate review. CPU evidence is not model accuracy.",
+  "inspection_receipts": [
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "file": "docs/RELEASE.md",
+      "readers": [
+        "keys"
+      ],
+      "input_hash": "700ca8ccf2e599e101d17cd9befef8591460f8e21a0bbac3a925e82a62fd57b9",
+      "output_hash": "666293976baa69a7eb831d70fdb1cdcd10b38eb58d9ae075d6beb71e80ddc59e",
+      "valid": true
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "file": "docs/RELEASE.md",
+      "readers": [
+        "keys"
+      ],
+      "input_hash": "666293976baa69a7eb831d70fdb1cdcd10b38eb58d9ae075d6beb71e80ddc59e",
+      "output_hash": "f2c5ef99359c6055b1e2406613f5499e50c20f62b43d3597293136d406b2fef9",
+      "valid": true
+    }
+  ],
+  "prepared_routes": []
+}
