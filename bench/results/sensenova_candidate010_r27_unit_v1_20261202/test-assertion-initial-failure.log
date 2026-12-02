@@ -1,0 +1,23 @@
+EE......
+======================================================================
+ERROR: test_actual_group_preserves_lf_crlf_bodies_exact_values_and_final_check (test_sensenova_string_group_v1.StringGroupTests.test_actual_group_preserves_lf_crlf_bodies_exact_values_and_final_check) (newline='\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_string_group_v1.py", line 76, in test_actual_group_preserves_lf_crlf_bodies_exact_values_and_final_check
+    self.assertEqual(result['verification']['hash'], hashlib.sha256(self.path.read_bytes()).hexdigest())
+                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'hash'
+
+======================================================================
+ERROR: test_actual_group_preserves_lf_crlf_bodies_exact_values_and_final_check (test_sensenova_string_group_v1.StringGroupTests.test_actual_group_preserves_lf_crlf_bodies_exact_values_and_final_check) (newline='\r\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_string_group_v1.py", line 76, in test_actual_group_preserves_lf_crlf_bodies_exact_values_and_final_check
+    self.assertEqual(result['verification']['hash'], hashlib.sha256(self.path.read_bytes()).hexdigest())
+                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'hash'
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.252s
+
+FAILED (errors=2)

@@ -966,6 +966,64 @@ def _run_read(operation: str, path: str, args: Optional[Dict[str, Any]] = None) 
     return payload if code == runner.EXIT_OK and payload.get("ok") is not False else None
 
 
+def sensenova_string_group_route(prompt: str, cwd: str) -> Optional[RouteSpec]:
+    """Bind a small explicit string-key group only when frontmatter is absent."""
+    assignments = intent_values.typed_assignments(prompt)
+    if not assignments or not 2 <= len(assignments) <= 8:
+        return None
+    instructions = request_policy.instruction_text(prompt)
+    if not re.search(r"\badd\s+(?:the\s+)?frontmatter\s+keys?\b", instructions, re.I):
+        return None
+    match = intent_values.CLAUSE.match(prompt.strip())
+    suffix = prompt.strip()[match.end():].lstrip(".!? \t\r\n") if match else None
+    if suffix is None or (suffix and not re.fullmatch(
+            r"(?:preserve|keep)\s+(?:the\s+)?(?:existing\s+)?"
+            r"(?:[A-Za-z]+(?:-[A-Za-z]+)*\s+)?body\s+"
+            r"(?:exactly|unchanged|byte-for-byte)[.!?]?", suffix, re.I)):
+        return None
+    updates = []
+    for key, value in assignments.items():
+        if (not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", key)
+                or value["kind"] != "string" or not isinstance(value["value"], str)
+                or any(ord(char) < 32 for char in value["value"])):
+            return None
+        updates.append({"key": key, "value": value["value"], "must_absent": True})
+    if len(json.dumps(updates, ensure_ascii=False).encode("utf-8")) > 8192:
+        return None
+    found = extract_markdown_path(prompt)
+    if not found:
+        return None
+    path = str((Path(cwd) / found).resolve())
+    if safety.check_read(path):
+        return None
+    snapshot = _run_read("keys", path)
+    metadata = snapshot.get("frontmatter") if isinstance(snapshot, dict) else None
+    if (not snapshot or not re.fullmatch(r"[0-9a-f]{64}", str(snapshot.get("hash", "")))
+            or not isinstance(snapshot.get("path"), str)
+            or os.path.normcase(os.path.realpath(snapshot["path"])) != os.path.normcase(path)
+            or not isinstance(metadata, dict) or metadata.get("state") != "absent"
+            or metadata.get("format") is not None or metadata.get("keys") != []):
+        return None
+    schema = _schema("frontmatter_create_target",
+        "Create the already resolved string frontmatter keys in " + json.dumps(found)
+        + " as one guarded request. The host owns every key, value and path; supply no arguments.")
+    return RouteSpec(
+        "frontmatter-create-strings", path, schema, "frontmatter-set", True,
+        lambda _params, updates=updates: dict(updates[0]),
+        "Incise inspected the requested file with its actual keys reader: frontmatter is absent. "
+        "It resolved all " + str(len(updates)) + " explicit string-key assignments for "
+        + json.dumps(found) + ". Call frontmatter_create_target once with no arguments; the host "
+        "supplies all keys and exact values, creates the metadata and preserves the existing body. "
+        "Use the actual compound result and final-hash check; do not reconstruct paths or repeat "
+        "unchanged inspection. Finish any remaining user steps, then report the requested outcome.",
+        hash=snapshot["hash"],
+        followups=lambda _params, updates=updates: [
+            {"operation": "frontmatter-set", "arguments": dict(item)} for item in updates[1:]],
+        resolved_arguments=lambda _params, updates=updates: {
+            "updates": [dict(item) for item in updates]},
+    )
+
+
 def readonly_table_observation(prompt: str, path: str) -> Optional[Dict[str, Any]]:
     """Read one unambiguous named table completely, without treating snippets as inventories."""
     instructions = request_policy.instruction_text(prompt)
@@ -2076,7 +2134,10 @@ class SafeRoutedAdapter:
                 spec = None
         if (spec is None and policy is None and self._enabled(model)
                 and (model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" or self._sense_nova(model))):
-            spec = inkling_whole_table_route(str(user_message or ""), cwd)
+            if self._sense_nova(model):
+                spec = sensenova_string_group_route(str(user_message or ""), cwd)
+            if spec is None:
+                spec = inkling_whole_table_route(str(user_message or ""), cwd)
         if (spec and self._uses_discovery_bridge(model)
                 and spec.schema.get("parameters", {}).get("required")):
             # Deferred registry entries have an empty argument schema. Bridge
