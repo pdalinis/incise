@@ -2315,7 +2315,10 @@ class SafeRoutedAdapter:
             except (ValueError, TypeError, KeyError, OSError, RecursionError, UnicodeError):
                 return result
             state.spec = spec
-            state.prepared_reply_only = True
+            # This binding was discovered mid-turn, so it cannot retain the
+            # initial declarations after completion. Remove it on success;
+            # both existing completed-state execution guards still apply.
+            state.prepared_reply_only = False
             return encoded
 
     def tool_execution(self, tool_name="", args=None, next_call=None, *, session_id="", task_id="", **_kwargs):

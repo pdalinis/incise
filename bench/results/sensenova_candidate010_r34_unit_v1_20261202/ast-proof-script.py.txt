@@ -1,0 +1,26 @@
+import ast,hashlib,json,shutil
+from pathlib import Path
+old=Path('/private/tmp/incise-010-candidate-r32/hermes/incise/safe_routed.py');new=Path('plugins/hermes/safe_routed.py')
+counts={'binding_method':0,'observer_method':0,'observer_call':0,'guidance_branch':0}
+call=ast.parse('result = self._observed_table_binding(state, tool_name, args, result, session_id, task_id, _kwargs.get("turn_id"))').body[0]
+branch=ast.parse('if state.spec.kind == "table-update-values-target":\n guidance = state.spec.system_prompt').body[0]
+class Normalize(ast.NodeTransformer):
+ def visit_FunctionDef(self,n):
+  if n.name=='bind_observed_table':counts['binding_method']+=1;return None
+  if n.name=='_observed_table_binding':counts['observer_method']+=1;return None
+  return self.generic_visit(n)
+ def visit_Assign(self,n):
+  if ast.dump(n)==ast.dump(call):counts['observer_call']+=1;return None
+  return self.generic_visit(n)
+ def visit_If(self,n):
+  if ast.dump(n)==ast.dump(branch):counts['guidance_branch']+=1;return None
+  return self.generic_visit(n)
+normalized=Normalize().visit(ast.parse(new.read_text()))
+assert counts==dict.fromkeys(counts,1),counts
+assert ast.dump(normalized)==ast.dump(ast.parse(old.read_text()))
+out=Path('bench/results/sensenova_candidate010_r34_unit_v1_20261202');assert not out.exists();out.mkdir()
+for source,name in [('/private/tmp/incise-010-r34-unit.log','sensenova-tests.log'),('/private/tmp/incise-010-r34-hermes-tests.log','hermes-tests.log'),(__file__,'ast-proof-script.py.txt')]:shutil.copyfile(source,out/name)
+assert 'Ran 197 tests' in (out/'sensenova-tests.log').read_text() and (out/'sensenova-tests.log').read_text().rstrip().endswith('OK')
+assert (out/'hermes-tests.log').read_text().rstrip().endswith('all checks passed.')
+r={'decision':'PASS observed-table binding with completion removal and protected original AST','old_runtime_sha256':hashlib.sha256(old.read_bytes()).hexdigest(),'runtime_sha256':hashlib.sha256(new.read_bytes()).hexdigest(),'normalized_ast_equal':True,'declared_nodes':counts,'sensenova_tests':197,'installed_hermes':'all checks passed','scope':'Only binding builder/observer, one post-native md_tables observer call, and dynamic route guidance branch added. Existing parser, initial hooks, read/edit receipts, guards, schemas, compound executor/rollback/checking and budgets unchanged. Native route coverage and actual remeasurement remain required; no release qualification.'}
+(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))

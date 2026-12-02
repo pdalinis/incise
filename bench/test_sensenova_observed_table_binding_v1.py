@@ -94,6 +94,8 @@ class ObservedTableBindingTests(unittest.TestCase):
             self.assertTrue(result['verification']['verified'])
             self.assertEqual(result['verification']['report']['hash'], hashlib.sha256(expected.encode()).hexdigest())
             self.assertTrue(self.state.completed)
+            self.assertNotIn('table_update_cell_target',
+                             [t['function']['name'] for t in self.request()['tools']])
             self.assertIn('already', self.execute()['error'])
             self.assertIsNotNone(self.adapter.pre_tool_call('table_edit', args={}, **self.ctx))
             self.assertEqual(self.path.read_bytes(), expected.encode())
