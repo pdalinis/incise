@@ -1,0 +1,39 @@
+import hashlib,json,shutil,subprocess
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');r=Path('/private/tmp/incise-010-candidate-r44');mp=r/'manifest.json';m=json.loads(mp.read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+backup=root/'target/sensenova-candidate-r44-backup-20261202';assert not backup.exists();files={str(p.relative_to(r)):sha(p) for p in r.rglob('*') if p.is_file()};shutil.copytree(r,backup);assert files=={str(p.relative_to(backup)):sha(p) for p in backup.rglob('*') if p.is_file()}
+for base in [r,backup]:
+ for p in sorted(base.rglob('*'),reverse=True):p.chmod(0o555 if p.is_dir() or p.stat().st_mode&0o111 else 0o444)
+ base.chmod(0o555)
+out=root/'bench/results/sensenova_candidate010_r44_preparation_v1_20261202';out.mkdir();shutil.copyfile(mp,out/'manifest.json');shutil.copyfile(__file__,out/'prepare.py.txt')
+(out/'backup-proof.json').write_text(json.dumps({'decision':'PASS exact persistent candidate44 backup','files':len(files),'backup_root':str(backup),'manifest_sha256':sha(mp)},indent=2)+'\n')
+snap=root/'target/sensenova-cross-host-qualification-v44-20261202'
+base=json.loads((root/'bench/sensenova_pi_candidate010_screen20_v17_20261202_plan.json').read_text())
+sources={k:sha(root/k) for k in base['source_sha256'] if not Path(k).is_absolute()}
+for k in subprocess.check_output(['git','ls-files','--','bench/*.py','bench/*.ts','bench/*.mjs','plugins/pi/extension/*.ts'],cwd=root,text=True).splitlines():sources[k]=sha(root/k)
+for k in ['bench/sensenova_pi_cli_binding_guard_v1_20261202_addendum.json','bench/results/sensenova_pi_cli_guard_reach_v1_20261202/analysis.json','bench/results/sensenova_candidate010_r44_unit_v1_20261202/result.json']:sources[k]=sha(root/k)
+config=m['hosts']['pi']['plugin_package']+'/examples/sensenova-models.json';sources[config]=sha(config)
+full=json.loads((root/'bench/sensenova_pi_candidate010_full56_s307_v17_20261202_plan.json').read_text());case=next(c for c in full['cases'] if c['id']=='public--delete-row-aligned');paths=[]
+for kind,seed in [('delete1paired',307),('delete1fresh',1753),('screen20',1759),('full56_s307',307),('full56_s331',331),('full56_s353',353)]:
+ parent='screen20' if kind=='screen20' else (kind if kind.startswith('full56') else 'full56_s307')
+ p=json.loads((root/f'bench/sensenova_pi_candidate010_{parent}_v17_20261202_plan.json').read_text());prior_cpu=p['results']['cpu'];p.update(m['hosts']['pi'])
+ for key in ['binary','binary_sha256','cli_archive','cli_archive_sha256','source_commit','native_archive','native_archive_sha256']:p[key]=m[key]
+ p.update(seed=seed,executor_commit=m['source_commit'],candidate_manifest=str(mp),candidate_manifest_sha256=sha(mp),source_sha256=sources,source_snapshot_root=str(snap),pi_sdk=str(snap/'plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js'),configuration=config,cli_binding_guard_addendum='bench/sensenova_pi_cli_binding_guard_v1_20261202_addendum.json')
+ p['model_definition']['samplingParams']['seed']=seed
+ p['objective']='Close recognized CLI-write bypass using actual advertised native bindings; preserve original cross-host release gates.'
+ p['benchmark_impact']='Targeted Pi tool_call guard change with exact initial framing/protected AST, exact other Pi package members and exact CLI/native/Hermes archive reuse. All original336 current primary actual turns required.'
+ p['control']='Original Pi307 missing-check FAIL retained.307 paired rerun is a repeated seed/new runtime, not unseen task or unused seed. No fabricated receipts/finals, observer/oracle relaxation or runtime/sampler/cap changes.'
+ stem=f'sensenova_pi_candidate010_{kind}_v44_20261202';p['results']={k:str(root/'bench/results'/(stem+'_'+k)) for k in ['cpu','live']}
+ if kind.startswith('delete1'):p['cases']=[case];p['scope']='Single deletion targeted diagnostic;307 paired/repeated or independent fresh1753 as named. Original56 primary/latency gates not replaced.'
+ if kind.startswith('full56'):
+  p['results']['cpu']=prior_cpu;p['retained_native_component']={'pool':prior_cpu,'source_commit':full['source_commit'],'plugin_archive_sha256':full['plugin_archive_sha256'],'scope_proof':'bench/results/sensenova_pi_cli_guard_reach_v1_20261202/analysis.json','scope_proof_sha256':sources['bench/results/sensenova_pi_cli_guard_reach_v1_20261202/analysis.json'],'scope':'Original56 native execution retained at historical source/archive: no recorded literal CLI mutation and every preexisting AST node unchanged. Not a current44 archive native-full launch.'}
+ path=root/'bench'/f'{stem}_plan.json';assert not path.exists();path.write_text(json.dumps(p,indent=2)+'\n');paths.append(str(path))
+collection=json.loads((root/'bench/sensenova_final_collection_order_v31_20261202_addendum.json').read_text());collection['candidate_runtime_source']['pi']=m['source_commit'];collection['archives']=str(mp);collection['source_snapshot']['pi']=str(snap.relative_to(root))
+for item in collection['order']:
+ if item['host']=='pi':item['plan']=item['plan'].replace('_v17_','_v44_')
+collection['classification']='Pi-only literal CLI-write guard; initial frames/protected AST exact and CLI/native/Hermes archives unchanged. Original336 actual turns still mandatory.'
+collection['prerequisites']='Current Pi tests/typecheck/package and native CLI-guard integration, protected AST/recorded reach, current CI. Paired307 actual deletion followed by independentfresh1753 and freshscreen20seed1759, manually reviewed with original V3/exact oracle/checker/factual gates. Hermes43 scoped prerequisites retained with original labels. All controllers terminal before quiet original336/full56 median90p95240.'
+collection['supersedes']='V31 first Pi307 primary5th turn FAIL: correct CLI edit but missing current-turn final-hash checker. Preserve all five raw turns and terminal1; no successful primary or latency qualification. New307 repeated known seed/current44 runtime; other old5 primary pools unattempted.'
+collection['cli_binding_guard_addendum']='bench/sensenova_pi_cli_binding_guard_v1_20261202_addendum.json'
+path=root/'bench/sensenova_final_collection_order_v32_20261202_addendum.json';assert not path.exists();path.write_text(json.dumps(collection,indent=2)+'\n')
+(out/'plans.json').write_text(json.dumps({'plans':paths,'snapshot':str(snap)},indent=2)+'\n');print(json.dumps({'plans':len(paths),'snapshot':str(snap),'archive':m['hosts']['pi']['plugin_archive_sha256']}))

@@ -1,0 +1,44 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import assert from 'node:assert/strict';
+import ts from '/Users/peter/projects/fastmd/plugins/pi/node_modules/typescript/lib/typescript.js';
+import { inciseCliMutations } from '/Users/peter/projects/fastmd/plugins/pi/extension/sensenova-workflow.ts';
+const root='/Users/peter/projects/fastmd', old='/private/tmp/incise-010-candidate-r43/pi/package/extension/sensenova-workflow.ts';
+const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const printer=ts.createPrinter({removeComments:true});
+let helpers=0,branches=0;
+function parsed(file){return ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TS);}
+const before=parsed(old),after=parsed(path.join(root,'plugins/pi/extension/sensenova-workflow.ts'));
+const stripped=ts.transform(after,[context=>{
+ const visit=node=>{
+  if(ts.isFunctionDeclaration(node)&&node.name?.text==='inciseCliMutations'){helpers++;return undefined;}
+  if(ts.isIfStatement(node)&&node.expression.getText(after)==='event.toolName === "bash"'){branches++;return undefined;}
+  return ts.visitEachChild(node,visit,context);
+ };return node=>ts.visitNode(node,visit);
+}]);
+assert.equal(helpers,1);assert.equal(branches,1);
+assert.equal(printer.printFile(before),printer.printFile(stripped.transformed[0]));
+const entries=[];
+for(const name of [
+ 'full56_s307_v17_20261202_cpu','full56_s331_v17_20261202_cpu','full56_s353_v17_20261202_cpu',
+ 'negative_v17_20261202_cpu','negative_v17_20261202_live',
+ 'notes3_v18_20261202_cpu','notes3_v18_20261202_live',
+ 'screen20_v17_20261202_cpu','screen20_v17_20261202_live',
+ 'full56_s307_v17_20261202_live',
+]){
+ const pool=path.join(root,'bench/results/sensenova_pi_candidate010_'+name), raw=path.join(pool,'raw.jsonl');
+ const rows=fs.readFileSync(raw,'utf8').trim().split('\n').map(JSON.parse), calls=[];
+ for(const row of rows)for(const call of row.tool_calls??[]){
+  if(call.function.name!=='bash')continue;
+  const args=typeof call.function.arguments==='string'?JSON.parse(call.function.arguments):call.function.arguments;
+  const actions=inciseCliMutations(args.command);
+  calls.push({case_id:row.case_id,turn:row.turn,command:args.command,actions});
+ }
+ entries.push({pool:path.relative(root,pool),raw_sha256:sha(raw),turns:rows.length,bash_calls:calls.length,possibly_affected:calls.filter(c=>c.actions.length),scope:'Original archive and pool retained with historical labels; only literal CLI-write branch reach tested here. No new model or native execution inferred.'});
+}
+const out=path.join(root,'bench/results/sensenova_pi_cli_guard_reach_v1_20261202');fs.mkdirSync(out);
+fs.copyFileSync(import.meta.filename,path.join(out,'reach.mjs.txt'));
+const result={decision:'PASS protected AST and recorded literal-command reach',source_sha256:sha(path.join(root,'plugins/pi/extension/sensenova-workflow.ts')),old_sha256:sha(old),protected_ast:'Exact previous file after removing precisely one new pure helper and one bash tool_call branch. All initial guidance/declarations/hooks and result/inspection/check code unchanged.',entries,qualification:'Hermes runtime/archive exact43 retained at its original prerequisite scope. All original336 current primary turns and original full gates remain required. Known Pi307 failure remains FAIL; new307 is repeated seed on new runtime.'};
+fs.writeFileSync(path.join(out,'analysis.json'),JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify(entries.map(e=>({pool:e.pool,turns:e.turns,affected:e.possibly_affected.length})),null,2));
