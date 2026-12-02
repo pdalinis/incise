@@ -2,7 +2,7 @@
 
 ## Status
 
-Not yet releasable. The current r27 Hermes candidate binds explicit groups of 2–8 string frontmatter assignments through one guarded compound operation after an actual absent-frontmatter inspection. All 172 SenseNova regressions and installed-Hermes checks pass; Doctor is ready and the matching native metadata pair passes. The actual repeated seed1161 metadata pair is running. Fresh positive seed1423 remains unused. The r26 fresh1307 negative screen passed at its original source, but its fresh1161 positive screen failed on a path loop despite correct edits. All 336 original final model turns remain unused.
+Not yet releasable. The current r27 Hermes candidate binds explicit groups of 2–8 string frontmatter assignments through one guarded compound operation. All 172 SenseNova regressions, installed-Hermes checks, Doctor and the native metadata pair pass. The actual repeated1161 metadata pair passes both resumed turns: twelve actual requests total, with recovery and a 341.547-second second-turn latency caveat. Fresh1373 negative5 is now running; fresh1423 positive20 remains unused. Remaining current native full56 controls and CI are collecting. All 336 original final model turns remain unused.
 
 ## Frozen release gates
 
@@ -179,6 +179,8 @@ The [preregistered route](sensenova_hermes_string_group_v1_20261202_addendum.jso
 All 172 SenseNova tests and installed-Hermes checks pass. The [strict reach proof](results/sensenova_hermes_string_group_reach_v1_20261202/declared_reach.json) confirms only the new helper and exact pre-call fallback differ; initial hooks change only the intended first metadata turn. Global parity failure remains retained. The [archive](results/sensenova_candidate010_r27_persistent_backup_v1_20261202/manifest.json) and [snapshot](results/sensenova_cross_host_source_snapshot_v27_20261202/snapshot.json) are pinned. Doctor is ready with 29 tools, three hooks and eight legacy warnings; the native two-turn metadata control passes. Both actual resumed turns still require validation.
 
 The all23-request [negative-wire comparison failed](results/sensenova_hermes_string_group_negative_wire_v1_20261202/result.json) on real disposable Git commit IDs and filesystem timestamps exposed by Hermes. No new normalization is allowed, so fresh1373 negative5 is mandatory instead of transferring r26 live results. Repeated1161 metadata2 precedes the current-source negative screen and fresh1423 positive20. Collection V16 retains all336 original final turns and every original factual, preservation, resume and latency gate. No final model pool has started.
+
+The completed repeated1161 actual metadata pair passes both turns with exact values, preserved bodies/README, real disk resume, guarded semantic mutations and truthful clean0 final-hash reports. The first turn uses one prepared compound call and two actual requests; the second uses ten actual requests after recovering from a missing leading slash and an intercepted raw Markdown patch, then two semantic writes and a real CLI check. The full history and original V3 PASS are retained in its adjudication. Times96.952/341.547s are descriptive concurrent-CPU development results; the slow second turn is not a final latency pass. Fresh1373 negative5 now runs before fresh1423 positive20.
 
 ## Runtime and scope
 
