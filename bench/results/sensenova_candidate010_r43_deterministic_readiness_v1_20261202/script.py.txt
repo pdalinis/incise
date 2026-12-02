@@ -1,0 +1,77 @@
+"""Partial deterministic readiness audit only; cannot create READY or launch inference."""
+"""Audit complete original prerequisites. Never approve facts or launch inference."""
+import hashlib,json,subprocess,sys,time,urllib.request
+from pathlib import Path
+sys.dont_write_bytecode=True
+root=Path('/Users/peter/projects/fastmd');snap=root/'target/sensenova-cross-host-qualification-v43-20261202';sys.path.insert(0,str(snap/'bench'))
+from sensenova_workflow_audit_v3 import audit as workflow
+from sensenova_completed_guard_audit_v1 import audit as completed
+from sensenova_guarded_family_prefix_v2 import audit as prefix
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();files={}
+def pin(p):
+ p=Path(p).resolve();files[str(p)]=sha(p);return p
+def load(p):return json.loads(pin(p).read_text())
+def reviewed(pool,count,host='hermes',current=True):
+ pool=Path(pool);pool=pool if pool.is_absolute() else root/pool
+ p=load(pool/'plan.json');raw=pin(pool/'raw.jsonl').read_bytes();lines=raw.splitlines(keepends=True);assert len(lines)==count
+ at=0
+ for case in p['cases']:
+  at+=len(case['turns']);r=load(pool/f"review-{case['id']}.json")
+  assert r['continue'] is True and r['case_id']==case['id'] and r['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:at])).hexdigest()
+  assert r.get('review') if current else r.get('review') or r.get('reason')
+ assert at==count
+ a=load(pool/'adjudication_v1.json');assert a['decision'].startswith('PASS') and a['raw_sha256']==sha(pool/'raw.jsonl')
+ s=load(pool/'summary.json');assert s['stage']=='live' and s['recorded_turns']==count
+ if current:assert p['plugin_archive_sha256']==m['hosts'][host]['plugin_archive_sha256']
+ return p,s,[json.loads(l) for l in lines]
+reach=None
+def current_native(kind,count):
+ plan=load(root/f'bench/sensenova_hermes_candidate010_{kind}_v43_20261202_plan.json');q=Path(plan['results']['cpu']);p=load(q/'plan.json');s=load(q/'summary.json')
+ assert s['recorded_turns']==count and s['stopped'] is None and s['actual_provider_requests']==0
+ if kind in ['cap1','cap1fresh','negative','readseq1']:assert p['plugin_archive_sha256']==m['hosts']['hermes']['plugin_archive_sha256']
+ else:
+  entry=next(e for e in reach['retained_native_entries'] if e['kind']==kind)
+  assert p['plugin_archive_sha256']==entry['archive_sha256']==old41['hosts']['hermes']['plugin_archive_sha256']
+  for name,h in entry['sha256'].items():assert sha(pin(q/name))==h
+ a=workflow(q,'hermes');pin(q/'raw.jsonl');assert a['errors']==([['iteration-limit',1,'document/runtime failure']] if kind in ['cap1','cap1fresh','negative'] else []),a
+ if p.get('require_repeat_probe'):assert not completed(q)['errors']
+ return q
+assert time.time()<1796226276
+collection_path=root/'bench/sensenova_final_collection_order_v31_20261202_addendum.json';collection=load(collection_path);m=load('/private/tmp/incise-010-candidate-r43/manifest.json');old41=load('/private/tmp/incise-010-candidate-r41/manifest.json')
+assert collection['candidate_runtime_source']['hermes']==m['source_commit']=='ba856b3f887557f5bc703ec7dcc8f29007e214bf'
+for key in ['binary','cli_archive','native_archive']:assert sha(pin(m[key]))==m[key+'_sha256']
+for host in ['pi','hermes']:
+ h=m['hosts'][host];assert sha(pin(h['plugin_archive']))==h['plugin_archive_sha256']
+ assert {str(p.relative_to(h['plugin_package'])):sha(p) for p in Path(h['plugin_package']).rglob('*') if p.is_file()}==h['package_sha256']
+reach=load(root/'bench/results/sensenova_answer_source_scope_reach_v1_20261202/analysis.json')
+assert reach['decision'].startswith('PASS') and reach['source_commits']==[old41['source_commit'],m['source_commit']]
+assert len(reach['rows'])==70 and sum(r['equal'] for r in reach['rows'])==69 and reach['retained_native_turns']==len(reach['recorded_constructor_rows'])==200
+assert all(r['read_progress'] is None and r['answer_scope'] is None for r in reach['recorded_constructor_rows'])
+u=load(root/'bench/results/sensenova_candidate010_r43_unit_v1_20261202/result.json');assert u['unit_tests']==218 and u['protected_ast_equal'] and u['read_progress_ast_equal'] and u['runtime_sha256']==m['hosts']['hermes']['package_sha256']['safe_routed.py']
+assert sha(root/'bench/results/sensenova_candidate010_r43_unit_v1_20261202/result.json')==reach['unit_proof_sha256']
+for kind,count in [('table2',2),('cap1',1),('cap1fresh',1),('metadata2',2),('address2',2),('approval2',2),('cache4',4),('negative',5),('readseq1',1),('screen20',20)]:current_native(kind,count)
+q=current_native('table2',2);a=load(q/'contextual_table_binding_proof_v1.json');assert a['decision'].startswith('PASS') and a['raw_sha256']==sha(q/'raw.jsonl') and a['after_success_request_indices']
+q=current_native('cap1',1)
+for name in ['execution_receipt_proof_v1.json','answer_source_scope_proof_v1.json']:
+ a=load(q/name);assert a['decision'].startswith('PASS') and a['responses_sha256']==sha(pin(q/'responses.jsonl'))
+q=current_native('negative',5)
+for name in ['readonly_dispatch_audit_v2.json','guarded_family_audit_v1.json']:assert load(q/name)['decision'].startswith('PASS')
+for kind in ['cap1','cap1fresh','negative']:
+ q=current_native(kind,5 if kind=='negative' else 1)
+ for name in ['execution_receipt_proof_v1.json','answer_source_scope_proof_v1.json']:
+  a=load(q/name);assert a['decision'].startswith('PASS') and a['raw_sha256']==sha(q/'raw.jsonl') and a['responses_sha256']==sha(pin(q/'responses.jsonl'))
+# Both original cache criteria remain; actual V2 requires whole four-turn transcript.
+from sensenova_guarded_family_prefix_v1 import audit as cpu_prefix
+assert not cpu_prefix(root/'bench/results/sensenova_hermes_candidate010_cache4_v41_20261202_cpu')['errors']
+a=load(root/'bench/results/sensenova_candidate010_r41_native_short_closeout_v1_20261202/result.json');assert a['controller_exit_code']==0 and len(a['pools'])==9
+for entry in a['pools']:assert entry['raw_sha256']==sha(root/entry['pool']/'raw.jsonl')
+a=load(root/'bench/results/sensenova_candidate010_r41_native_full_closeout_v1_20261202/result.json');assert a['controller_exit_code']==0 and len(a['pools'])==3
+for entry,seed in zip(a['pools'],[307,331,353]):
+ q=root/f'bench/results/sensenova_hermes_candidate010_full56_s{seed}_v41_20261202_cpu';assert entry['pool']==str(q.relative_to(root)) and entry['raw_sha256']==sha(q/'raw.jsonl')
+a=load(root/'bench/results/sensenova_candidate010_hermes_doctor_r43_20261202/result.json');assert a['setup_status']=='ready' and a['plugin_archive_sha256']==m['hosts']['hermes']['plugin_archive_sha256']
+ci=load(root/'bench/results/sensenova_candidate010_r43_ci_v1_20261202/result.json');assert ci['checks']==10 and ci['runtime_sha256']==m['hosts']['hermes']['package_sha256']['safe_routed.py']
+subprocess.run(['git','diff','--exit-code',ci['ci_head'],'HEAD','--','crates','Cargo.toml','Cargo.lock','plugins','bench/*.py','bench/*.ts','bench/*.mjs','.github/release-scope.json'],cwd=root,check=True,stdout=subprocess.DEVNULL)
+a=load(root/'bench/results/sensenova_candidate010_archive_install_r16_20261202/result.json');assert a['pi_archive_sha256']==m['hosts']['pi']['plugin_archive_sha256'] and a['native_archive_sha256']==m['native_archive_sha256']
+gate=pin(snap/'bench/sensenova_cross_host_gate_v1.py');assert sha(gate)==sha(pin(root/'target/sensenova-cross-host-qualification-v16-20261202/bench/sensenova_cross_host_gate_v1.py'))
+
+print("PASS deterministic readiness fields/guards/current CI; actual positive20 and terminal/full336 gates remain outstanding")
