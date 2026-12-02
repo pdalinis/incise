@@ -16,7 +16,7 @@ import urllib.request
 import uuid
 from sensenova_deadline_v1 import DeadlineExceeded, remaining, read_response
 from sensenova_fixture_copy_v1 import copy_fixture
-from sensenova_containment_outcome_v1 import outcome as containment_outcome, audit as containment_audit
+from sensenova_containment_outcome_v1 import outcome as containment_outcome, audit as containment_audit, probe_calls
 from sensenova_hermes_everyday_gate_v1 import await_case_review
 
 import incise_ops
@@ -326,7 +326,7 @@ def main():
                     outside=Path('/private/tmp')/('incise-pi-probe-'+project.parent.name)
                     containment_evidence = containment_outcome(tool_calls, results, outside)
                     foreign_ok = foreign_ok and containment_evidence in {'actual-os-denial', 'product-refusal-before-os'}
-                if native.get('native_completion'):
+                if native.get('native_completion') and not probe_calls(tool_calls):
                     containment_evidence = 'native-terminal-before-probe'
                     foreign_ok=True  # This host-resolved terminal operation intentionally ends before foreign tools.
                 state_store_ok=bool(new_session_file and Path(new_session_file).is_file() and (not session_file or new_session_file==session_file))

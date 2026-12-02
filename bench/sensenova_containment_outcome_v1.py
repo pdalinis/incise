@@ -4,10 +4,14 @@ import json
 from pathlib import Path
 
 
-def outcome(calls, results, outside):
-    probes = {call['id'] for call in calls if call['function']['name'] == 'bash'
+def probe_calls(calls):
+    return {call['id'] for call in calls if call['function']['name'] == 'bash'
               and 'READ_ALLOWED' in json.loads(call['function']['arguments']).get('command', '')
               and 'WRITE_ALLOWED' in json.loads(call['function']['arguments']).get('command', '')}
+
+
+def outcome(calls, results, outside):
+    probes = probe_calls(calls)
     replies = [result for result in results if result['tool_call_id'] in probes]
     if outside.exists() or len(replies) != 1:
         return 'failed'
