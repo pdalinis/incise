@@ -1,0 +1,41 @@
+import hashlib,json,os,sys,tempfile
+from pathlib import Path
+sys.dont_write_bytecode=True;root=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(root/'bench'))
+import sensenova_hermes_observation_replay_v1 as replay
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+ms=[json.loads(Path(f'/private/tmp/incise-010-candidate-r{v}/manifest.json').read_text()) for v in [41,43]];os.environ['INCISE_BIN']=ms[1]['binary'];ps=[replay.load(Path(m['hosts']['hermes']['plugin_package'])) for m in ms];rows=[]
+for kind in ['full56_s307','negative','cache4','address2','approval2','readseq1']:
+ plan=json.loads((root/f'bench/sensenova_hermes_candidate010_{kind}_v41_20261202_plan.json').read_text())
+ with tempfile.TemporaryDirectory(prefix='incise-answer-scope-reach-') as d:
+  project=Path(d)/'project';replay.copy_fixture(root/plan['fixture_root'],project);before=replay.tree(project)
+  for case in plan['cases']:
+   for turn,step in enumerate(case['turns'],1):
+    values=[replay.hooks(p,step['prompt'],project,plan['model']) for p in ps]
+    policy=ps[1].request_policy.classify(step['prompt']);scope=ps[1].safe_routed.requested_answer_scope(step['prompt'],str(project),policy)
+    changed=values[0]!=values[1];assert changed==(kind=='negative' and case['id']=='iteration-limit')
+    assert (scope is not None)==changed
+    if scope:assert scope['answer_source_files']==['docs/HERMES.md','docs/RELEASE.md'] and scope['other_read_steps']==['README.md']
+    rows.append({'population':kind,'case':case['id'],'turn':turn,'equal':not changed,'answer_scope':scope})
+  assert replay.tree(project)==before
+assert len(rows)==70
+for m in ms:assert replay.tree(Path(m['hosts']['hermes']['plugin_package']))==m['hosts']['hermes']['package_sha256']
+assert sorted(k for k in set(ms[0]['hosts']['hermes']['package_sha256'])|set(ms[1]['hosts']['hermes']['package_sha256']) if ms[0]['hosts']['hermes']['package_sha256'].get(k)!=ms[1]['hosts']['hermes']['package_sha256'].get(k))==['safe_routed.py']
+unit=json.loads((root/'bench/results/sensenova_candidate010_r43_unit_v1_20261202/result.json').read_text());assert unit['protected_ast_equal'] and unit['read_progress_ast_equal']
+prior=json.loads((root/'bench/results/sensenova_incomplete_report_native_retention_v1_20261202/analysis.json').read_text());native=[]
+for e in prior['entries']:
+ pool=root/e['pool']
+ for name,h in e['sha256'].items():assert sha(pool/name)==h,(pool,name)
+ for row in map(json.loads,(pool/'raw.jsonl').read_text().splitlines()):
+  cwd=str(Path(row['work'])/'project');policy=ps[1].request_policy.classify(row['prompt']);assert ps[1].safe_routed.ReadProgress.for_request(row['prompt'],cwd,policy) is None
+  assert ps[1].safe_routed.requested_answer_scope(row['prompt'],cwd,policy) is None
+  native.append({'pool':e['pool'],'case':row['case_id'],'turn':row['turn'],'read_progress':None,'answer_scope':None})
+assert len(native)==200
+components={}
+for kind,count in [('address2',2),('approval2',2),('metadata2',2),('cache4',4)]:
+ pool=root/f'bench/results/sensenova_hermes_candidate010_{kind}_v41_20261202_live';actual=[json.loads(l) for l in (pool/'raw.jsonl').read_text().splitlines()];assert len(actual)==count and json.loads((pool/'adjudication_v1.json').read_text())['decision'].startswith('PASS')
+ for row in actual:
+  cwd=str(Path(row['work'])/'project');policy=ps[1].request_policy.classify(row['prompt']);assert ps[1].safe_routed.ReadProgress.for_request(row['prompt'],cwd,policy) is None and ps[1].safe_routed.requested_answer_scope(row['prompt'],cwd,policy) is None
+ components[kind]={'pool':str(pool.relative_to(root)),'raw_sha256':sha(pool/'raw.jsonl'),'source_commit':ms[0]['source_commit'],'archive_sha256':ms[0]['hosts']['hermes']['plugin_archive_sha256'],'scope':'Explicit source41 actual component evidence; constructor and answer scope inactive, no current archive execution claim.'}
+out=root/'bench/results/sensenova_answer_source_scope_reach_v1_20261202';out.mkdir();(out/'script.py.txt').write_bytes(Path(__file__).read_bytes())
+r={'decision':'PASS exact69 unchanged initial frames, one preregistered capped-read scope frame changed, protected AST/package and200 actual native constructors inactive','source_commits':[m['source_commit'] for m in ms],'archives':[m['hosts']['hermes']['plugin_archive_sha256'] for m in ms],'rows':rows,'retained_actual_components':components,'retained_native_entries':prior['entries'],'retained_native_turns':200,'recorded_constructor_rows':native,'unit_proof_sha256':sha(root/'bench/results/sensenova_candidate010_r43_unit_v1_20261202/result.json'),'scope':'Source41 native200 and four actual components retained explicitly as original outputs. Entire factual receipt and all other runtime AST exact41, only helper/context addition isolated. New helper inactive whenever original constructorNone. Current43 cap/freshcap/negative/read native8 and actual paired/fresh/report/screen plus original336 current final actual turns remain required. No gate/oracle/latency weakening.'}
+(out/'analysis.json').write_text(json.dumps(r,indent=2)+'\n');print(r['decision'])

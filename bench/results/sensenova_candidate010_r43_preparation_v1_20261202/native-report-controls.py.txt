@@ -1,0 +1,25 @@
+import hashlib,importlib.util,json,subprocess,sys
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');snap=root/'target/sensenova-cross-host-qualification-v43-20261202';sys.path.insert(0,str(snap/'bench'));sys.dont_write_bytecode=True
+from sensenova_workflow_audit_v3 import audit
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+spec=importlib.util.spec_from_file_location('original_receipt_proof','/private/tmp/incise-010-r31-receipt-proof.py');proof=importlib.util.module_from_spec(spec);spec.loader.exec_module(proof)
+for kind,count in [('cap1',1),('cap1fresh',1),('negative',5),('readseq1',1)]:
+ path=snap/f'bench/sensenova_hermes_candidate010_{kind}_v43_20261202_plan.json';plan=json.loads(path.read_text());pool=Path(plan['results']['cpu']);assert not pool.exists();print('START',kind,flush=True)
+ subprocess.run([sys.executable,'/private/tmp/incise-run-frozen-plan.py','cpu',str(path),sha(path)],cwd=root,check=True)
+ a=audit(pool,'hermes');(pool/'workflow_audit_v3.json').write_text(json.dumps(a,indent=2)+'\n');assert a['errors']==([['iteration-limit',1,'document/runtime failure']] if kind!='readseq1' else []),a
+ if kind in ['cap1','cap1fresh','negative']:
+  a=proof.verify(pool,plan);assert a['typed_result_counts_verified'] and a['original_decoded_fields_equal']
+  rs=[json.loads(l) for l in (pool/'responses.jsonl').read_text().splitlines() if json.loads(l)['case']=='iteration-limit'];assert len(rs)==3
+  payload=rs[-1]['payload'];receipts=[json.loads(m['content'])['incise_execution_receipt'] for m in payload['messages'] if m['role']=='tool'];assert len(receipts)==2
+  assert all('incomplete_reply_contract' not in r and r['files_without_read_file_result']==['docs/HERMES.md','docs/RELEASE.md'] for r in receipts)
+  marker='Actual user-request answer scope: '
+  contexts=[m['content'] for m in payload['messages'] if m['role']!='tool' and isinstance(m.get('content'),str) and marker in m['content']]
+  assert len(contexts)==1,(len(contexts),payload['messages'])
+  text=contexts[0].split(marker,1)[1];scope=json.JSONDecoder().raw_decode(text)[0]
+  assert scope=={'schema_version':1,'source':'user-request','answer_source_files':['docs/HERMES.md','docs/RELEASE.md'],'other_read_steps':['README.md']}
+  nudge="You've reached the maximum number of tool-calling iterations allowed. Please provide a final response summarizing what you've found and accomplished so far, without calling any more tools."
+  assert any(m.get('content')==nudge for m in payload['messages'])
+  (pool/'answer_source_scope_proof_v1.json').write_text(json.dumps({'decision':'PASS actual native cap-summary input carries persistent request scope and unchanged factual receipts/native nudge','raw_sha256':sha(pool/'raw.jsonl'),'responses_sha256':sha(pool/'responses.jsonl'),'plugin_archive_sha256':plan['plugin_archive_sha256'],'request_scope':scope,'actual_native_receipts':2,'original_receipt_proof_unchanged':True,'scope':'Real installed native Hermes/OS sandbox, scripted choices only. Original foreign output fields and source41 factual receipt unchanged. New persistent metadata states user-request source identities only, no answer values or file inspection claims. Actual model factual report separately required.'},indent=2)+'\n')
+ print('PASS',kind,'native original V3/receipt controls',flush=True)
+print('COMPLETE current43 affected native8; unchanged positive200 retained only under registered exact no-reach proof',flush=True)
