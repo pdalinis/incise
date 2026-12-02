@@ -1,0 +1,17 @@
+import hashlib,json,subprocess,sys
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+out=root/'bench/results/sensenova_candidate010_r44_e45_native_closeout_v1_20261202';out.mkdir();(out/'native-controls2.py.txt').write_bytes(Path(__file__).read_bytes())
+sys.path.insert(0,str(root/'target/sensenova-cross-host-qualification-v45-20261202/bench'))
+from sensenova_workflow_audit_v3 import audit
+entries=[]
+for kind,version in [('delete1paired','v45'),('delete1fresh','v45'),('screen20','v45')]:
+ p=root/f'target/sensenova-cross-host-qualification-{version}-20261202/bench/sensenova_pi_candidate010_{kind}_{version}_20261202_plan.json';v=json.loads(p.read_text());assert not Path(v['results']['cpu']).exists()
+ print('START current44 native',kind,flush=True)
+ with (out/(kind+'-cpu.log')).open('x') as log:subprocess.run([sys.executable,'/private/tmp/incise-run-frozen-plan.py','cpu',str(p),sha(p)],cwd=root,stdout=log,stderr=subprocess.STDOUT,check=True)
+ pool=Path(v['results']['cpu']);summary=json.loads((pool/'summary.json').read_text());assert summary['recorded_turns']==sum(len(c['turns']) for c in v['cases']) and summary['stopped'] is None and summary['actual_provider_requests']==0,summary
+ a=audit(pool,'pi');(pool/'workflow_audit_v3.json').write_text(json.dumps(a,indent=2)+'\n');assert a['errors']==[] and a['raw_sha256']==sha(pool/'raw.jsonl'),a
+ entries.append({'pool':str(pool.relative_to(root)),'raw_sha256':sha(pool/'raw.jsonl'),'turns':summary['recorded_turns'],'plan_sha256':sha(p)})
+ print('PASS current44 native',kind,flush=True)
+v={'decision':'PASS current44 native22 and packaged integration5','scripted_native_turns':22,'actual_provider_requests':0,'entries':entries,'packaged_integration':'bench/results/sensenova_candidate010_r44_packaged_native_v1_20261202/packaged-native.log','setup_correction':'bench/results/sensenova_candidate010_r44_setup2_v1_20261202/result.json','scope':'Candidate44 archive with corrected evaluator45. Scripted native execution/oracles/inspection/check/runtime; no model accuracy or release credit. Original zero-row setup and native1 false-label containment failures retained, never restarted.'}
+(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v),flush=True)
