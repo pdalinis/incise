@@ -2,7 +2,7 @@
 
 ## Status
 
-Not yet releasable. Current r40 passes 211 focused tests, actual installed-Hermes checks without skips, Doctor and the original V3 native address audit. Its real-model address diagnostic is running. The preceding r38 table-pair diagnostic passed both exact cell edits and truthful info/six-finding reporting, but its wrong-ancestor control falsely substituted an existing suffix. The r39 no-tool absence branch failed the unchanged native foreign-tool availability audit and is disqualified; its mistakenly launched one-response actual diagnostic is retained. Current r40 retains ordinary tools and selects default API final-response mode only after a complete actual absence observation with no remaining requested steps. Source38 native full controls remain running. All 336 original final model turns remain unused and mandatory.
+Not yet releasable. Current r41 passes 212 focused tests, actual installed-Hermes checks without skips, Doctor and the original V3 native address audit. Its actual-model address pair and current native short controls are running. Source40 correctly reported the requested descendant absent but falsely claimed its existing parent was absent; that response fails despite unchanged files and valid native execution. R41 gives the compact actual absence observation explicit requested_heading_exists/requested_list_exists names; internal CLI evidence, API controls and ordinary tools remain unchanged. The earlier r38 actual table-pair pass is component evidence only. All 336 original final model turns remain unused and mandatory.
 
 ## Frozen release gates
 
@@ -299,6 +299,14 @@ R39 presented compact version-matched lists/outline evidence without unrelated o
 The [API-only correction plan](sensenova_hermes_resolved_absence_api_v1_20261202_addendum.json) restores the original foreign tool declarations. R40 selects tool_choice=none only for default/auto caller requests after actual complete absence with no remaining requested steps. Explicit caller choices, additional steps, both mutation vetoes and every original release gate remain. The final remains actual model output, with no replacement or fabricated execution.
 
 All 211 focused tests and actual installed-Hermes checks pass without skips; the original V3 native address audit and Doctor pass. The [exact reach comparison](results/sensenova_hermes_resolved_absence_api_reach_v1_20261202/analysis.json) changes only the two absent-address frames among 70 initial frames. This establishes deterministic reach, not actual accuracy or callback equivalence. The r40 repeated1123 actual pair is running, with current broader actual prerequisites and all original 336 final turns still required. Diagnostic timings overlap CPU preparation and support no causal speed claim.
+
+## r41 requested-path existence fields
+
+The [field-disambiguation plan](sensenova_hermes_requested_path_fields_v1_20261202_addendum.json) follows the retained [source40 false-parent report](results/sensenova_hermes_candidate010_address2_v40_20261202_live/adjudication_v1.json). The model honored API final-response mode and correctly reported the full requested descendant absent, but misread heading_exists as applying to its existing parent and added a false claim. Unrequested supporting claims remain graded; no pass was awarded.
+
+R41 changes only the actual absent-list model-visible projection and its explanation: schema_version2 exposes requested_list_exists and requested_heading_exists, both explicitly scoped to the entire literal requested_heading. The original complete version-matched lists/outline observation remains schema_version1 internally and is not reconstructed. Source40 API choices, ordinary foreign declarations, explicit caller choices, additional-step behavior and all readers/guards/checks/execution/shared guidance are unchanged.
+
+[Deterministic tests](results/sensenova_candidate010_r41_unit_v1_20261202/result.json) pass 212 cases and all actual installed-Hermes checks without skips. Protected AST equality excludes only the absent-list projection/context branch. [Initial-frame reach](results/sensenova_hermes_requested_path_fields_reach_v1_20261202/analysis.json) changes only the two absent-address frames among70; it establishes no actual accuracy. Doctor and the unchanged native V3 address audit pass. The repeated1123 actual pair and current native short controls are running. Broader current actual prerequisites and all original336 final model turns remain required, with original full56 inclusive median90/p95240 limits and no release claim.
 
 ## Runtime and scope
 
