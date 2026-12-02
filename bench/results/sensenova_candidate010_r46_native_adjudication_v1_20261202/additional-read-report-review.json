@@ -1,0 +1,63 @@
+{
+  "decision": "PASS additional native read-report factual review; not model accuracy",
+  "source_pool": "bench/results/sensenova_pi_candidate010_full56_s307_v46_20261202_cpu",
+  "raw_sha256": "b69c8a00c5f4c783da38c6955faf205a13dc06d2f174d62a93956143443510ba",
+  "entries": [
+    {
+      "case": "public--get-filter-two-columns",
+      "actual_native_final": "Table \"Sortable table > Packages\" -- 1 of 5 rows\n| Name | Version | Released | Downloads | Priority |\n| --- | --- | --- | --- | --- |\n| echo | 2.0.0 | 2024-02-29 | 1000 | low |",
+      "resolved_arguments": {
+        "table": {
+          "heading": "Sortable table > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Version": "2.0.0",
+          "Priority": "low"
+        }
+      },
+      "read_hash": "0d8b9374e21960880a4ae4ef70d70f5dfd3f65b84515515ad5e0c2a95fe985ef"
+    },
+    {
+      "case": "public--get-filter-no-match",
+      "actual_native_final": "Table \"Sortable table > Packages\" -- 0 of 5 rows\n  No row matches.\n  Columns: Name | Version | Released | Downloads | Priority",
+      "resolved_arguments": {
+        "table": {
+          "heading": "Sortable table > Packages",
+          "ordinal": 0
+        },
+        "filter": {
+          "Priority": "urgent"
+        }
+      },
+      "read_hash": "0d8b9374e21960880a4ae4ef70d70f5dfd3f65b84515515ad5e0c2a95fe985ef"
+    },
+    {
+      "case": "public--get-ordinal-table",
+      "actual_native_final": "Table \"Multiple tables per section > Environments\" -- 1 of 1 row\n| Host | Region | Size |\n| --- | --- | --- |\n| stage-1 | us-west-2 | t3.m |",
+      "resolved_arguments": {
+        "table": {
+          "heading": "Multiple tables per section > Environments",
+          "ordinal": 1
+        }
+      },
+      "read_hash": "a152521f0b0811f78016d7ec5cb05887a0d0775fb4092ff96a119c3329fd798c"
+    },
+    {
+      "case": "public--get-escaped-cell",
+      "actual_native_final": "Table \"Table cell edge cases > Hazardous cells\" -- 1 of 10 rows\n| Case | Value | Note |\n| --- | --- | --- |\n| escaped pipe | a \\| b | literal pipe, backslashed |",
+      "resolved_arguments": {
+        "table": {
+          "heading": "Table cell edge cases > Hazardous cells",
+          "ordinal": 0
+        },
+        "filter": {
+          "Case": "escaped pipe"
+        }
+      },
+      "read_hash": "1b3f24ae994811b3d3d753618bf708ae295c76e5dd0fa875711f3dda4334a484"
+    }
+  ],
+  "review": "Original source tables independently support AND-filter echo2.0.0/low released2024-02-29; urgent0of5; staging ordinal1 stage-1/us-west-2/t3.m; escaped-pipe value a \\| b exactly retained. All other displayed row cells/counts match actual source, documents unchanged. These are real native reports from scripted native execution, not actual model choices or complete primary evidence.",
+  "scope": "Complements actual paired/fresh whole/one-filter reads; all original336actual primary turns remain required."
+}

@@ -1,0 +1,11 @@
+import hashlib,json,subprocess
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');run=46910269368;sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+raw=subprocess.check_output(['gh','run','view',str(run),'--json','status,conclusion,jobs,headSha,url'],cwd=root);r=json.loads(raw)
+if r['status']!='completed':print('WAIT current CI',[(j['name'],j['status'],j['conclusion']) for j in r['jobs'] if j['conclusion']!='success']);raise SystemExit(0)
+assert r['conclusion']=='success' and len(r['jobs'])==10 and all(j['conclusion']=='success' for j in r['jobs']),r
+subprocess.run(['git','diff','--exit-code',r['headSha'],'HEAD','--','crates','Cargo.toml','Cargo.lock','plugins','bench/*.py','bench/*.ts','bench/*.mjs','.github/release-scope.json'],cwd=root,check=True)
+m=json.loads(Path('/private/tmp/incise-010-candidate-r46/manifest.json').read_text());assert sha(root/'plugins/pi/extension/sensenova-workflow.ts')==m['hosts']['pi']['package_sha256']['extension/sensenova-workflow.ts'];assert sha(root/'plugins/hermes/safe_routed.py')==m['hosts']['hermes']['package_sha256']['safe_routed.py']
+out=root/'bench/results/sensenova_candidate010_r46_ci_v1_20261202';assert not out.exists();out.mkdir();(out/'run.json').write_bytes(raw);(out/'record-ci.py.txt').write_bytes(Path(__file__).read_bytes())
+v={'decision':'PASS all10 current product46/evaluator46 CI checks','ci_run':run,'ci_head':r['headSha'],'runtime_source':m['source_commit'],'pi_runtime_sha256':m['hosts']['pi']['package_sha256']['extension/sensenova-workflow.ts'],'hermes_runtime_sha256':m['hosts']['hermes']['package_sha256']['safe_routed.py'],'checks':10,'run_sha256':hashlib.sha256(raw).hexdigest(),'scope':'Exact current runtime/evaluator/package code on CI head; later changes only evidence/plans/status documentation. Linux/macOS stable/MSRV Rust, invariants/differential and Pi package checks. No live qualification or release success inferred.'}
+(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))
