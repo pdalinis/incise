@@ -31,6 +31,9 @@ test('prepared recovery names the active tool and closes completed and read-only
     await start(`Tables in \`${path}\`:\n\nRemove the gadget row from the Components table.`);
     assert.ok(active.includes('table_delete_row_target'));
     for(const name of ['edit','table_edit','list_edit']) assert.match((await guard(name,{path})).reason,/table_delete_row_target/);
+    assert.match((await guard('bash',{command:`incise table-delete-row '${path}' --table Components --where Component=gadget`})).reason,/table_delete_row_target/);
+    assert.equal(await guard('bash',{command:`incise table-delete-row '${path}' --help`}),undefined);
+    assert.equal(await guard('bash',{command:`incise table-delete-row '${path}' --table Components --where Component=gadget --dry-run`}),undefined);
     assert.equal(await guard('table_delete_row_target',{}),undefined);
     const result=await tools.get('table_delete_row_target').execute('prepared',{},undefined,undefined,ctx);
     assert.equal(result.details.changed,true);
@@ -38,6 +41,7 @@ test('prepared recovery names the active tool and closes completed and read-only
     for(const fn of handlers.get('tool_result')??[]) checked=await fn({toolName:'table_delete_row_target',content:result.content,details:result.details,isError:false},ctx)??checked;
     assert.equal(checked.details.verification.verified,true);
     assert.match((await guard('edit',{path})).reason,/already completed/);
+    assert.match((await guard('bash',{command:`incise table-delete-row '${path}' --table Components --where Component=widget`})).reason,/already completed/);
     const final=await readFile(path);
     await start(`Tables in \`${path}\`:\n\nShow all rows from the Components table.`);
     assert.ok(active.includes('table_query'));

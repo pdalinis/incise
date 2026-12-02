@@ -41,6 +41,62 @@ export function approvalRequestPayload(prompt: string, payload: unknown): Record
 	return { ...request, tool_choice: { type: "function", function: { name: "approval_request_target" } } };
 }
 
+/** Classify literal CLI invocations only; this is a workflow guard, not a shell sandbox. */
+export function inciseCliMutations(command: unknown): string[] {
+	if (typeof command !== "string") return [];
+	const segments: string[][] = [[]];
+	let word = "", started = false, quote = "";
+	const flush = () => { if (started) segments.at(-1)!.push(word); word = ""; started = false; };
+	for (let i = 0; i < command.length; i++) {
+		const char = command[i];
+		if (char === "\\" && quote !== "'") {
+			const next = command[i + 1];
+			if (next === undefined) return [];
+			// In double quotes, a backslash only escapes these shell characters.
+			if (!quote || '$`"\\\n'.includes(next)) {
+				i++; if (next !== "\n") { word += next; started = true; } continue;
+			}
+		}
+		if (quote) { if (char === quote) quote = ""; else word += char; started = true; continue; }
+		if (char === "'" || char === '"') { quote = char; started = true; continue; }
+		// Here-documents contain non-command lines; leave opaque shell programs alone.
+		if (char === "<" && command[i + 1] === "<") return [];
+		if (char === "#" && !started) { while (i < command.length && command[i] !== "\n") i++; flush(); segments.push([]); continue; }
+		if (";&|()\n".includes(char)) { flush(); segments.push([]); continue; }
+		if (/\s/.test(char)) { flush(); continue; }
+		word += char; started = true;
+	}
+	if (quote) return [];
+	flush();
+	const mutations = new Set([
+		"table-add-row", "table-update-cell", "table-delete-row", "table-delete", "table-realign",
+		"list-add-item", "list-remove-item", "list-set-checked",
+		"section-append", "section-replace-body", "section-insert", "section-delete", "section-rename", "section-set-level",
+		"frontmatter-set", "frontmatter-delete",
+	]);
+	return segments.flatMap(tokens => {
+		let i = 0;
+		while (/^[A-Za-z_][A-Za-z_0-9]*=/.test(tokens[i] ?? "")) i++;
+		if (tokens[i] === "env") {
+			i++; if (tokens[i] === "--") i++;
+			while (/^[A-Za-z_][A-Za-z_0-9]*=/.test(tokens[i] ?? "")) i++;
+		}
+		if (["command", "exec"].includes(tokens[i])) { i++; if (tokens[i] === "--") i++; }
+		const executable = tokens[i++];
+		if (!executable || !(executable.split("/").at(-1) === "incise" || ["$INCISE_BIN", "${INCISE_BIN}"].includes(executable))) return [];
+		const action = tokens[i++];
+		if (!mutations.has(action)) return [];
+		for (; i < tokens.length; i++) {
+			const arg = tokens[i];
+			if (["--help", "-h", "--dry-run"].includes(arg)) return [];
+			if (arg === "--") break;
+			// All other long options take a value except the CLI's boolean switches.
+			if (arg.startsWith("--") && !arg.includes("=") && !["--confirm", "--overwrite", "--quiet", "--json"].includes(arg)) i++;
+		}
+		return [action];
+	});
+}
+
 export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary,
 	preparedRemedy?: (name: string) => string | undefined,
 	policyState?: () => { policy: PreparedRequestPolicy | undefined } | undefined): void {
@@ -79,6 +135,20 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			reason: policy.context + " Only read-only inspection is permitted while this policy is active. " +
 				"Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.",
 		};
+		if (event.toolName === "bash") {
+			const actions = inciseCliMutations((event.input as Record<string, unknown>)?.command);
+			if (!actions.length) return;
+			const prepared = preparedRemedy?.("bash");
+			if (prepared) return { block: true, reason: prepared };
+			for (const action of actions) {
+				// Whole-table deletion has no published table_edit action; retain its CLI path.
+				if (action === "table-delete") continue;
+				const tool = `${action.split("-")[0]}_edit`;
+				if (!pi.getActiveTools().includes(tool)) continue;
+				return { block: true, reason: `This Incise command changes Markdown. Use ${tool} from the advertised tools so the host can attach its input-hash inspection and final-hash checker receipt. CLI help, reads and dry-runs remain available. This command was not executed.` };
+			}
+			return;
+		}
 		if (!["edit", "write", "patch", "write_file", "table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName)) return;
 		const args = event.input as Record<string, unknown>;
 		const path = args.path ?? args.file_path;
