@@ -29,8 +29,8 @@ class AbsentListAddressTests(unittest.TestCase):
                 policy = self.prepare(prompt)
                 observation = self.absent(policy)
                 self.assertEqual(observation['requested_heading'], target)
-                self.assertIs(observation['exists'], False)
-                self.assertIs(observation['heading_exists'], False)
+                self.assertIs(observation['requested_list_exists'], False)
+                self.assertIs(observation['requested_heading_exists'], False)
                 self.assertEqual(observation['readers'], ['lists', 'outline'])
                 self.assertEqual(observation['hash'], hashlib.sha256(self.original.encode()).hexdigest())
                 self.assertNotIn('occurrences', observation)
@@ -43,8 +43,29 @@ class AbsentListAddressTests(unittest.TestCase):
     def test_existing_heading_without_list_is_not_a_missing_heading_claim(self):
         self.path.write_text(self.original + '\n### Empty\n\nNo list yet.\n')
         observation = self.absent(self.prepare(self.prompt.replace('Ops > Queue', 'Ops > Empty')))
-        self.assertTrue(observation['heading_exists'])
-        self.assertFalse(observation['exists'])
+        self.assertTrue(observation['requested_heading_exists'])
+        self.assertFalse(observation['requested_list_exists'])
+
+    def test_projection_flags_cannot_name_the_existing_parent(self):
+        prompt = self.prompt.replace('Ops > Queue', 'Ops > Queue > Archived')
+        policy = self.prepare(prompt)
+        value = self.absent(policy)
+        self.assertEqual(value['schema_version'], 2)
+        self.assertEqual(value['requested_heading'], 'Ops > Queue > Archived')
+        self.assertNotIn('exists', value)
+        self.assertNotIn('heading_exists', value)
+        self.assertFalse(value['requested_list_exists'])
+        self.assertFalse(value['requested_heading_exists'])
+        self.assertIn('These fields say nothing about whether shorter parent paths exist.', policy.context)
+        summary = self.plugin.safe_routed._run_read('lists', str(self.path))
+        source = self.plugin.safe_routed.absent_list_observation(
+            str(self.path), value['requested_heading'], summary)
+        self.assertEqual(source['schema_version'], 1)
+        self.assertIn('Queue', source['outline'])
+        self.assertEqual(source['hash'], value['hash'])
+        self.assertFalse(source['exists'])
+        self.assertFalse(source['heading_exists'])
+        self.assertNotIn('outline', value)
 
     def test_absent_observation_requires_complete_matching_outline_and_inventory(self):
         read = self.plugin.safe_routed._run_read

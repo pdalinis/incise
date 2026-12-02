@@ -2328,12 +2328,17 @@ class SafeRoutedAdapter:
             if observation is not None:
                 if observation.get("exists") is False:
                     evidence = {key: value for key, value in observation.items() if key != "outline"}
+                    evidence["schema_version"] = 2
+                    evidence["requested_list_exists"] = evidence.pop("exists")
+                    evidence["requested_heading_exists"] = evidence.pop("heading_exists")
                     return replace(policy, kind="absent-list", reply_only=not policy.has_remaining_steps,
                         context="The host completed actual Incise lists and outline inspection at one file hash. "
                         "The full requested list address is absent. The requested condition is NOT satisfied. "
                         "No edit was performed. Report the requested_heading verbatim and its absence; "
-                        "do not replace it with a parent or suffix. heading_exists distinguishes an absent "
-                        "heading path from an existing heading without the requested list. Do not claim "
+                        "do not replace it with a parent or suffix. requested_heading_exists and "
+                        "requested_list_exists refer only to the ENTIRE requested_heading. These fields "
+                        "say nothing about whether shorter parent paths exist. Do not infer parent absence. "
+                        "Report only the requested full path's absence and no edit. Do not claim "
                         "item counts, item presence, a successful edit or a structural check. "
                         "If additional requested steps remain, perform those permitted inspections separately. "
                         "Actual absent-list address observation: "
