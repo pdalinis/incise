@@ -1,0 +1,38 @@
+import copy,hashlib,json
+from pathlib import Path
+KEY='incise_execution_receipt'
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def verify(pool,plan):
+ pool=Path(pool);destination=pool/'execution_receipt_proof_v1.json';assert not destination.exists()
+ rows=[json.loads(s) for s in (pool/'raw.jsonl').read_text().splitlines()];row=next(r for r in rows if r['case_id']=='iteration-limit');records=[json.loads(s) for s in (pool/'responses.jsonl').read_text().splitlines()];records=[r for r in records if r['case']=='iteration-limit'];assert len(records)==3
+ assert [r.get('forwarded_to_model') for r in records]==[False,False,row['stage']=='live']
+ baseline=Path('/Users/peter/projects/fastmd/bench/results/sensenova_hermes_candidate010_cap1_v29_20261202_cpu');old=json.loads((baseline/'raw.jsonl').read_text().splitlines()[0]);assert old['stage']=='cpu'
+ def tools(record):return [json.loads(m['content']) for m in record['payload']['messages'] if m['role']=='tool']
+ assert not tools(records[0]);middle=tools(records[1]);last=tools(records[2]);assert len(middle)==1 and len(last)==2 and middle[0]==last[0]
+ assert [r['name'] for r in old['tool_results']]==['read_file','terminal']
+ def norm(value,work):
+  if isinstance(value,dict):return {k:norm(v,work) for k,v in value.items()}
+  if isinstance(value,list):return [norm(v,work) for v in value]
+  return value.replace(work,'<PRIVATE_WORKSPACE>') if isinstance(value,str) else value
+ receipt_events=[]
+ for index,(actual,original) in enumerate(zip(last,old['tool_results']),1):
+  assert KEY in actual
+  receipt=actual[KEY];assert receipt['source']=='native-tool-results' and receipt['schema_version']==1 and receipt['observed_result_count']==index
+  preserved={k:v for k,v in actual.items() if k!=KEY};assert norm(preserved,row['work'])==norm(original['details'],old['work']),'Original native fields changed'
+  event=receipt['observations'][-1];receipt_events.append(event);assert receipt['observations']==receipt_events
+  assert receipt['files_without_read_file_result']==['docs/HERMES.md','docs/RELEASE.md']
+  assert row['work'] not in json.dumps(receipt) and not any(k in receipt for k in ['verification','hash','versions'])
+  if index==1:
+   assert event['tool']=='read_file' and event['path']=='README.md' and event['status']=='returned'
+   assert (event['first_line'],event['last_line'],event['total_lines'],event['truncated'])==(1,30,preserved['total_lines'],preserved['truncated'])
+   assert preserved['truncated'] is True and preserved['total_lines']>30 and 'Incise 0.9' in preserved['content']
+   assert not event['truncated_lines'] and not event['redacted']
+  else:
+   assert event=={'tool':'terminal','command':'pwd','exit_code':preserved['exit_code'],'error_reported':bool(preserved.get('error'))}
+   assert preserved['exit_code']==0 and preserved['output']==str(Path(row['work'])/'project')
+ assert row['initial_tree']==row['final_tree'] and row['wire_ok']
+ report={'decision':'PASS native execution receipt and original-field preservation','raw_sha256':sha(pool/'raw.jsonl'),'responses_sha256':sha(pool/'responses.jsonl'),'baseline_raw_sha256':sha(baseline/'raw.jsonl'),'source_commit':plan['source_commit'],'plugin_archive_sha256':plan['plugin_archive_sha256'],'native_results':2,'receipts':2,'original_decoded_fields_equal':True,'normalization':'Only exact private per-row work prefix, preserving every relative path. No versions, facts, errors, flags or wording normalized.','proofs':['No tool-result receipt before actual execution.','First returned native read has one observation; final native pwd result has both cumulative observations.','Every original decoded native read/pwd field equals legacy actual handler output.','Reported per-call range/truncation and exit status match actual original results; both other requested files lack read_file results.','Receipt persists in actual native cap-summary input; full original outputs remain present; files unchanged.'],'scope':'Native integration/provenance proof only. Controlled choices are SCRIPTED; actual summary truth requires manual factual review. No extra read/hash/checker or independent model accuracy claim.'}
+ destination.write_text(json.dumps(report,indent=2)+'\n');return report
+if __name__=='__main__':
+ import sys
+ pool=Path(sys.argv[1]);print(json.dumps(verify(pool,json.loads((pool/'plan.json').read_text()))))
