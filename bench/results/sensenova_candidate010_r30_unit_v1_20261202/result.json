@@ -1,0 +1,21 @@
+{
+  "decision": "PASS execution-receipt invariants and protected AST controls",
+  "old_runtime_sha256": "a80e623f9b7bcc5bf2a725bc4077fce309da3a1a1167bc3b8e6f670cd7b9820a",
+  "runtime_sha256": "835238415bfeef012283d354f946b519a1b146ade4fc45859a03fda2c6e96106",
+  "old_context": " Requested steps are not execution evidence. Report a file as read or partially read only when an actual matching reader result exists. Truncated output establishes only the returned range. If the tool budget stops a sequence, identify the performed calls and unperformed reads from the actual results; do not invent progress, source text or versions for unread files. Keep the report to requested filenames and answers, and whether each requested read completed, was partial or was not performed. Omit unrequested absolute paths and tool-output quotations instead of reconstructing them. A request to run a command is not a request to display its output. When answering a document question, mention ancillary commands only as completed or incomplete, without quoting their outputs. Quote output only if explicitly asked to display it, copying the actual returned text exactly; otherwise omit it. Never reconstruct a path. Unless explicitly asked to report partial contents, describe a partial read only by its coverage; do not add content summaries or claims that a value was not found. If a requested value depends on an unread source document, report it as unknown.",
+  "new_context": " Requested steps are not execution evidence. Use actual matching tool results and any attached incise_execution_receipt to report performed calls, per-call read coverage and remaining requested answers. The receipt records returned native calls, not file contents or a structural check. Truncated reads establish only their returned range; values from unread source documents remain unknown. Briefly report execution status and the requested answers. Omit unrequested paths, command outputs and partial-content absence claims; do not reconstruct them.",
+  "added_guidance": " Requested steps are not execution evidence. Use actual matching tool results and any attached incise_execution_receipt to report performed calls, per-call read coverage and remaining requested answers. The receipt records returned native calls, not file contents or a structural check. Truncated reads establish only their returned range; values from unread source documents remain unknown. Briefly report execution status and the requested answers. Omit unrequested paths, command outputs and partial-content absence claims; do not reconstruct them.",
+  "normalized_ast_equal": true,
+  "allowed_new_nodes": {
+    "field": 1,
+    "keyword": 1,
+    "helper": 1,
+    "observer": 1,
+    "progress": 1
+  },
+  "scope": "Actual-return-only execution tracking, original decoded JSON fields and return types preserved, unsupported results unchanged/disabled, per-call coverage without merged snapshot claims, bounded data and session/task/turn isolation. All protected original AST matches r29 after explicitly declared additions/context. No native/model accuracy claim before new archive tests.",
+  "sensenova_tests": 184,
+  "new_receipt_tests": 12,
+  "installed_hermes": "all checks passed",
+  "strict_receipt_ast_delta": true
+}

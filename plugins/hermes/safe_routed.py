@@ -152,6 +152,143 @@ class RouteSpec:
 
 
 @dataclass
+class ReadProgress:
+    """Observations of returned native calls, never inferred file contents."""
+    cwd: str
+    targets: Dict[str, str]
+    observations: List[Dict[str, Any]] = field(default_factory=list)
+    disabled: bool = False
+
+    @classmethod
+    def for_request(cls, prompt, cwd, policy):
+        if (policy is None or policy.kind not in {"read-only", "inspection"}
+                or not request_policy.continuation_required(prompt, write=False)):
+            return None
+        token = r"(?:`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)"
+        clause = (r"\bread\s+(" + token
+                  + r"(?:\s*(?:,\s*(?:and\s+)?|\band\s+)" + token
+                  + r")*)(?![A-Za-z0-9_/-]|\.[A-Za-z0-9_])")
+        instructions = request_policy.instruction_text(prompt)
+        targets = {}
+        try:
+            for match in re.finditer(clause, prompt, re.I):
+                if instructions[match.start():match.start() + 4].lower() != "read":
+                    continue
+                for path_match in re.finditer(token, match[1], re.I):
+                    label = path_match[0].strip("`")
+                    if len(label) > 2048 or any(ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF for c in label):
+                        return None
+                    resolved = os.path.normcase(str((Path(cwd) / label).resolve()))
+                    targets.setdefault(resolved, label)
+                    if len(targets) > 8:
+                        return None
+        except (OSError, ValueError, RuntimeError):
+            return None
+        return cls(cwd, targets) if 2 <= len(targets) <= 8 else None
+
+    @staticmethod
+    def _read_observation(label, args, value):
+        event = {"tool": "read_file", "path": label}
+        if value.get("error") or value.get("not_found") is True:
+            return {**event, "status": "error"}
+        if any(type(value.get(key, False)) is not bool for key in ("is_binary", "is_image")):
+            return None
+        if value.get("is_binary") is True or value.get("is_image") is True:
+            return {**event, "status": "non-text"}
+        total, truncated, content = (value.get(k) for k in ("total_lines", "truncated", "content"))
+        offset = args.get("offset", 1)
+        if (type(total) is not int or total < 0 or type(truncated) is not bool
+                or not isinstance(content, str) or type(offset) is not int or offset < 1):
+            return None
+        flags = {}
+        for key in ("truncated_lines", "redacted"):
+            flag = value.get(key, False)
+            if type(flag) is not bool:
+                return None
+            flags[key] = flag
+        if not content:
+            if total != 0 or value.get("file_size") != 0 or offset != 1 or truncated:
+                return None
+            first, last = None, None
+        else:
+            matches = [re.match(r"^([0-9]{1,20})\|", line) for line in content.split("\n")]
+            if not matches or any(m is None for m in matches):
+                return None
+            numbers = [int(m[1]) for m in matches]
+            if (numbers[0] != offset or numbers[-1] > total
+                    or numbers != list(range(offset, offset + len(numbers)))
+                    or (numbers[-1] < total and not truncated)):
+                return None
+            first, last = numbers[0], numbers[-1]
+        return {**event, "status": "returned", "first_line": first, "last_line": last,
+                "total_lines": total, "truncated": truncated, **flags}
+
+    def annotate(self, tool_name, args, result):
+        if self.disabled or tool_name not in {"read_file", "terminal"} or not isinstance(args, dict):
+            return None
+        label = None
+        if tool_name == "read_file":
+            path = args.get("path")
+            if not isinstance(path, str):
+                return None
+            try:
+                label = self.targets.get(os.path.normcase(str((Path(self.cwd) / path).resolve())))
+            except (OSError, ValueError, RuntimeError):
+                self.disabled = True
+                return None
+            if label is None:
+                self.disabled = True
+                return None
+        try:
+            value = json.loads(result) if isinstance(result, str) else result
+            if (type(value) is not dict or json.loads(json.dumps(value, allow_nan=False)) != value):
+                self.disabled = True
+                return None
+        except (ValueError, TypeError, OverflowError, RecursionError):
+            self.disabled = True
+            return None
+        if not isinstance(value, dict) or "incise_execution_receipt" in value:
+            self.disabled = True
+            return None
+        if tool_name == "read_file":
+            event = self._read_observation(label, args, value)
+        else:
+            command, code = args.get("command"), value.get("exit_code")
+            event = ({"tool": "terminal", "command": command, "exit_code": code,
+                      "error_reported": bool(value.get("error"))}
+                     if isinstance(command, str) and len(command) <= 512 and type(code) is int else None)
+        if event is None or len(self.observations) >= 32:
+            self.disabled = True
+            return None
+        observations = self.observations + [event]
+        seen = {e["path"] for e in observations if e["tool"] == "read_file"}
+        receipt = {
+            "schema_version": 1, "source": "native-tool-results",
+            "scope": "As of this returned call: tracked read_file and terminal results this turn. Coverage is per call, not a versioned merged snapshot.",
+            "observed_result_count": len(observations),
+            "observations": json.loads(json.dumps(observations)),
+            "files_without_read_file_result": [label for label in self.targets.values() if label not in seen],
+            "reporting_guidance": "Report observed read coverage, command completion and requested answers only. Values from unread source documents remain unknown. Omit unrequested paths, outputs and partial-content absence claims.",
+        }
+        try:
+            oversized = len(json.dumps(receipt, ensure_ascii=False).encode("utf-8")) > 16384
+        except UnicodeError:
+            oversized = True
+        if oversized:
+            self.disabled = True
+            return None
+        value = {**value, "incise_execution_receipt": receipt}
+        try:
+            encoded = json.dumps(value, ensure_ascii=False)
+            encoded.encode("utf-8")
+        except UnicodeError:
+            self.disabled = True
+            return None
+        self.observations = observations
+        return encoded if isinstance(result, str) else value
+
+
+@dataclass
 class RoutedState:
     turn_id: str
     spec: Optional[RouteSpec]
@@ -162,6 +299,7 @@ class RoutedState:
     literal_values: Optional[Dict[str, Any]] = None
     literal_item: Optional[str] = None
     prepared_reply_only: bool = False
+    read_progress: Optional[ReadProgress] = None
 
 
 def _last_request(prompt: str) -> str:
@@ -1845,20 +1983,13 @@ class SafeRoutedAdapter:
         if (policy.kind in {"read-only", "inspection"}
                 and request_policy.continuation_required(prompt, write=False)):
             policy = replace(policy, context=policy.context
-                + " Requested steps are not execution evidence. Report a file as read or partially "
-                "read only when an actual matching reader result exists. Truncated output establishes "
-                "only the returned range. If the tool budget stops a sequence, identify the performed "
-                "calls and unperformed reads from the actual results; do not invent progress, source "
-                "text or versions for unread files. Keep the report to requested filenames and answers, "
-                "and whether each requested read completed, was partial or was not performed. Omit "
-                "unrequested absolute paths and tool-output quotations instead of reconstructing them. "
-                "A request to run a command is not a request to display its output. When answering a "
-                "document question, mention ancillary commands only as completed or incomplete, without "
-                "quoting their outputs. Quote output only if explicitly asked to display it, copying "
-                "the actual returned text exactly; otherwise omit it. Never reconstruct a path. "
-                "Unless explicitly asked to report partial contents, describe a partial read only by "
-                "its coverage; do not add content summaries or claims that a value was not found. "
-                "If a requested value depends on an unread source document, report it as unknown.")
+                + " Requested steps are not execution evidence. Use actual matching tool results and "
+                "any attached incise_execution_receipt to report performed calls, per-call read coverage "
+                "and remaining requested answers. The receipt records returned native calls, not file "
+                "contents or a structural check. Truncated reads establish only their returned range; "
+                "values from unread source documents remain unknown. Briefly report execution status "
+                "and the requested answers. Omit unrequested paths, command outputs and partial-content "
+                "absence claims; do not reconstruct them.")
         found = extract_markdown_path(prompt)
         path = str((Path(cwd) / found).resolve()) if found else None
         if not path or safety.check_read(path):
@@ -1961,7 +2092,14 @@ class SafeRoutedAdapter:
                     + json.dumps(observation, ensure_ascii=False))
         return policy
 
-
+    def _execution_receipt(self, state, tool_name, args, result, session_id, task_id, turn_id):
+        with self._lock:
+            if (state is None or self._states.get(self._key(session_id, task_id)) is not state
+                    or not state.sense_nova or state.read_progress is None
+                    or (turn_id and state.turn_id != str(turn_id))):
+                return result
+            annotated = state.read_progress.annotate(tool_name, args, result)
+        return result if annotated is None else annotated
 
     def tool_execution(self, tool_name="", args=None, next_call=None, *, session_id="", task_id="", **_kwargs):
         with self._lock:
@@ -1984,6 +2122,8 @@ class SafeRoutedAdapter:
                 result = next_call(args)
         else:
             result = next_call(args)
+        result = self._execution_receipt(state, tool_name, args, result,
+                                         session_id, task_id, _kwargs.get("turn_id"))
         if not enabled:
             return result
         if tool_name not in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} and tool_name not in ROUTED_TOOL_NAMES:
@@ -2152,6 +2292,7 @@ class SafeRoutedAdapter:
             spec = None
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), spec, policy=policy,
+                read_progress=ReadProgress.for_request(str(user_message or ""), cwd, policy) if self._sense_nova(model) else None,
                 sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None, prepared_reply_only=bool(
                     self._sense_nova(model) and spec and not request_policy.continuation_required(
                         str(user_message or ""), write=spec.write)))
