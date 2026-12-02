@@ -553,6 +553,8 @@ class RoutedState:
     read_progress: Optional[ReadProgress] = None
     table_progress: Optional[TableProgress] = None
     table_context: Optional[str] = None
+    table_action_refused: bool = False
+    table_choice_owned: bool = False
 
 
 def _last_request(prompt: str) -> str:
@@ -2400,9 +2402,49 @@ class SafeRoutedAdapter:
             state.prepared_reply_only = False
             return encoded
 
+    def _observe_table_action_refusal(self, state, spec, tool_name, result, session_id, task_id, turn_id):
+        with self._lock:
+            if (not state or not spec or self._states.get(self._key(session_id, task_id)) is not state
+                    or state.spec is not spec or not state.sense_nova or state.policy is not None
+                    or spec.kind != "table-update-values-target" or tool_name != spec.schema["name"]
+                    or (turn_id and state.turn_id and state.turn_id != str(turn_id))):
+                return
+            try:
+                value = json.loads(result) if isinstance(result, str) else result
+            except (ValueError, TypeError):
+                return
+            if isinstance(value, dict) and isinstance(value.get("error"), str) and value["error"].strip():
+                state.table_action_refused = True
+
+    def _pending_table_tool_choice(self, state, updated, session_id, task_id, turn_id):
+        with self._lock:
+            if (not state or self._states.get(self._key(session_id, task_id)) is not state
+                    or (turn_id and state.turn_id and state.turn_id != str(turn_id))):
+                return False
+            names = {_tool_name(tool) for tool in updated.get("tools", [])}
+            pending = (state.sense_nova and getattr(state, "ordinary_coding", False)
+                and state.table_progress is not None and state.policy is None
+                and state.spec is not None and state.spec.kind == "table-update-values-target"
+                and state.spec.write and not state.completed and not state.table_action_refused
+                and state.spec.schema["name"] in names and {"read_file", "terminal"}.issubset(names))
+            choice = updated.get("tool_choice")
+            if pending and (choice is None or choice == "auto"):
+                updated["tool_choice"] = "required"
+                state.table_choice_owned = True
+                return True
+            if pending and choice == "required" and state.table_choice_owned:
+                return False
+            if not pending and choice == "required" and state.table_choice_owned:
+                updated["tool_choice"] = "auto"
+                state.table_choice_owned = False
+                return True
+            state.table_choice_owned = False
+            return False
+
     def tool_execution(self, tool_name="", args=None, next_call=None, *, session_id="", task_id="", **_kwargs):
         with self._lock:
             state = self._states.get(self._key(session_id, task_id))
+            table_action_spec = state.spec if state else None
         refused = self._policy_tool_refusal(state, tool_name, args)
         if refused:
             return self.tool_error(refused)
@@ -2427,6 +2469,8 @@ class SafeRoutedAdapter:
             return result
         result = self._observed_table_binding(state, tool_name, args, result,
                                               session_id, task_id, _kwargs.get("turn_id"))
+        self._observe_table_action_refusal(state, table_action_spec, tool_name, result,
+                                           session_id, task_id, _kwargs.get("turn_id"))
         if tool_name not in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} and tool_name not in ROUTED_TOOL_NAMES:
             return result
         try:
@@ -2737,6 +2781,7 @@ class SafeRoutedAdapter:
             updated["messages"] = system_guidance(updated.get("messages") or [])
             changed = True
         self._benchmark_request_controls(updated)
+        changed = self._pending_table_tool_choice(state, updated, session_id, task_id, turn_id) or changed
         if self.request_filter is not None:
             filtered = self.request_filter(
                 request=updated,

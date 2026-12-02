@@ -1,0 +1,27 @@
+import ast,hashlib,json,shutil
+from pathlib import Path
+old=Path('/private/tmp/incise-010-candidate-r37/hermes/incise/safe_routed.py');new=Path('plugins/hermes/safe_routed.py');counts={'fields':0,'helpers':0,'capture':0,'observe':0,'selection':0}
+field_names={'table_action_refused','table_choice_owned'}
+expected_capture=ast.parse('table_action_spec = state.spec if state else None').body[0]
+expected_observe=ast.parse('self._observe_table_action_refusal(state, table_action_spec, tool_name, result, session_id, task_id, _kwargs.get("turn_id"))').body[0]
+expected_selection=ast.parse('changed = self._pending_table_tool_choice(state, updated, session_id, task_id, turn_id) or changed').body[0]
+class Normalize(ast.NodeTransformer):
+ def visit_AnnAssign(self,n):
+  if isinstance(n.target,ast.Name) and n.target.id in field_names:
+   assert ast.dump(n)==ast.dump(ast.parse(n.target.id+': bool = False').body[0]);counts['fields']+=1;return None
+  return self.generic_visit(n)
+ def visit_FunctionDef(self,n):
+  if n.name in ['_observe_table_action_refusal','_pending_table_tool_choice']:counts['helpers']+=1;return None
+  return self.generic_visit(n)
+ def visit_Assign(self,n):
+  if ast.dump(n)==ast.dump(expected_capture):counts['capture']+=1;return None
+  if ast.dump(n)==ast.dump(expected_selection):counts['selection']+=1;return None
+  return self.generic_visit(n)
+ def visit_Expr(self,n):
+  if ast.dump(n)==ast.dump(expected_observe):counts['observe']+=1;return None
+  return self.generic_visit(n)
+normalized=Normalize().visit(ast.parse(new.read_text()));assert counts=={'fields':2,'helpers':2,'capture':1,'observe':1,'selection':1};assert ast.dump(normalized)==ast.dump(ast.parse(old.read_text()))
+log=Path('/private/tmp/incise-010-r38-unit.log');host=Path('/private/tmp/incise-010-r38-hermes-tests.log');assert 'Ran 208 tests' in log.read_text() and log.read_text().rstrip().endswith('OK') and host.read_text().rstrip().endswith('all checks passed.')
+out=Path('bench/results/sensenova_candidate010_r38_unit_v1_20261202');assert not out.exists();out.mkdir()
+for src,name in [(log,'sensenova-tests.log'),(host,'hermes-tests.log'),(Path('/private/tmp/incise-010-r38-focused.log'),'focused-first.log'),(Path(__file__),'ast-proof-script.py.txt')]:shutil.copyfile(src,out/name)
+v={'decision':'PASS pending-action API gate deterministic controls','old_runtime_sha256':hashlib.sha256(old.read_bytes()).hexdigest(),'runtime_sha256':hashlib.sha256(new.read_bytes()).hexdigest(),'normalized_ast_equal':True,'declared_nodes':counts,'sensenova_tests':208,'installed_hermes':'all checks passed','scope':'Only two flags, two helpers, entry-spec capture/refusal observer/API-choice call added. Every other runtime AST node including GUIDANCE, schema/foreign declarations, actual operation/rollback/checks, policies, result wrapping, samplers and budgets unchanged. Required mode permits any advertised tool, not a forced function. Actual backend support/compliance and all current Hermes prerequisite/model/final qualification remain unverified.'};(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

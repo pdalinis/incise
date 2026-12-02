@@ -32,11 +32,12 @@ class ObservedTableBindingTests(unittest.TestCase):
         self.prompt = 'In that table, mark atlas shipped and change its owner to `Zoë Q`. Preserve every other cell and document.'
         self.prepare()
 
-    def request(self, messages=None):
+    def request(self, messages=None, **options):
         return self.adapter.llm_request(request={
             'messages': messages or [{'role': 'system', 'content': 'Operator'}],
             'tools': [{'type': 'function', 'function': {'name': name, 'parameters': {}}}
-                      for name in ['terminal', 'read_file', 'md_tables', 'table_edit']]}, **self.ctx)['request']
+                      for name in ['terminal', 'read_file', 'md_tables', 'table_edit']],
+            **options}, **self.ctx)['request']
 
     def prepare(self, prompt=None, **extra):
         with patch.object(self.adapter, '_cwd', return_value=self.tmp.name):
@@ -323,6 +324,64 @@ class ObservedTableBindingTests(unittest.TestCase):
             self.foreign('Native output', turn_id='other')
             self.foreign('Native output', after=lambda: self.prepare('Just inspect nothing.'))
         self.assertIsNone(self.state.spec)
+
+    def test_blocked_patch_requires_real_action_then_actual_completion_releases_choice(self):
+        self.request(self.persisted_history())
+        refused = self.adapter.pre_tool_call('patch', args={
+            'path': str(self.path), 'old_string': 'atlas', 'new_string': 'wrong'}, **self.ctx)
+        self.assertEqual(refused['action'], 'block')
+        original = self.path.read_bytes()
+        self.foreign(json.dumps({'error': refused['message']}), name='patch')
+        with patch.object(self.adapter, '_pending_table_tool_choice', return_value=False):
+            baseline = self.request()
+        required = self.request()
+        self.assertEqual(required['tool_choice'], 'required')
+        self.assertEqual({k: v for k, v in required.items() if k != 'tool_choice'}, baseline)
+        self.assertTrue({'terminal', 'read_file', 'table_update_cell_target'}.issubset(
+            {t['function']['name'] for t in required['tools']}))
+        self.assertEqual(self.path.read_bytes(), original)
+        result = self.execute()
+        self.assertTrue(result['verification']['verified'])
+        replayed = self.adapter.llm_request(request=required, **self.ctx)['request']
+        self.assertEqual(replayed['tool_choice'], 'auto')
+        self.assertNotEqual(self.request().get('tool_choice'), 'required')
+
+    def test_only_real_active_prepared_refusal_releases_action_requirement(self):
+        self.observe(); self.assertEqual(self.request()['tool_choice'], 'required')
+        self.foreign('{"error":"Unrelated failure"}')
+        self.assertEqual(self.request()['tool_choice'], 'required')
+        self.path.write_bytes(self.path.read_bytes() + b'Concurrent change\n')
+        refused = self.execute()
+        self.assertTrue(refused['stale'])
+        self.assertNotEqual(self.request().get('tool_choice'), 'required')
+        self.assertFalse(self.state.completed)
+        self.path.write_bytes(self.body.encode()); self.prepare()
+        self.request(self.persisted_history())
+        self.foreign('{"error":"No matching routed request"}', name='table_update_cell_target')
+        self.assertEqual(self.request()['tool_choice'], 'required',
+                         'A call before binding was active is not a real prepared refusal')
+
+    def test_pending_action_preserves_explicit_caller_choices(self):
+        for choice in ['none', 'required', {'type': 'function', 'function': {'name': 'terminal'}}]:
+            self.prepare(); self.observe()
+            self.assertEqual(self.request(tool_choice=choice)['tool_choice'], choice)
+        for choice in [None, 'auto']:
+            self.prepare(); self.observe()
+            self.assertEqual(self.request(tool_choice=choice)['tool_choice'], 'required')
+
+    def test_action_requirement_cannot_borrow_other_models_policies_or_turns(self):
+        for prompt, extra in [(self.prompt, {'model': 'another-model'}),
+                              ('Do not edit any files. ' + self.prompt, {}),
+                              (self.prompt + ' Also run pwd.', {})]:
+            self.prepare(prompt, **extra)
+            self.assertNotEqual(self.request().get('tool_choice'), 'required')
+        self.prepare(); self.observe()
+        request = {'messages': [{'role': 'system', 'content': 'Operator'}], 'tools': [
+            {'type': 'function', 'function': {'name': n, 'parameters': {}}}
+            for n in ['terminal', 'read_file', 'table_edit', 'md_tables']]}
+        for extra in [{'turn_id': 'stale'}, {'session_id': 'other'}]:
+            result = self.adapter.llm_request(request=copy.deepcopy(request), **{**self.ctx, **extra})
+            self.assertNotEqual(result['request'].get('tool_choice'), 'required')
 
 
 if __name__ == '__main__':
