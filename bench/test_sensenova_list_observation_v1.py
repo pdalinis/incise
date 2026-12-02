@@ -122,6 +122,19 @@ class ListObservationTests(unittest.TestCase):
         self.assertIn('"exists": false', absent.context)
         self.assertIsNone(self.prepare(model='unrecognized-local-model'))
 
+    def test_entire_requested_path_must_resolve_instead_of_an_existing_subpath(self):
+        for target in ['Ops > Queue > Archive', 'Missing > Ops > Queue']:
+            with self.subTest(target=target):
+                self.assertNotIn('Actual list observation:',
+                                 self.prepare(self.prompt.replace('Ops > Queue', target)).context)
+        background = 'The list Ops > Queue exists. ' + self.prompt.replace('Ops > Queue', 'Other > Queue')
+        self.assertNotIn('Actual list observation:', self.prepare(background).context)
+        multiple = (f'Read the list under Ops > Queue in `{self.path}` and the list under '
+                    f'Other > Queue in `{self.path}`. Do not edit any files.')
+        self.assertNotIn('Actual list observation:', self.prepare(multiple).context)
+        qualified = self.observation(self.prepare(self.prompt.replace('Ops > Queue', 'Handbook > Ops > Queue')))
+        self.assertEqual(qualified['list_heading'], 'Handbook > Ops > Queue')
+
     def test_policy_fields_native_menus_and_both_write_guards_are_preserved(self):
         before = self.plugin.request_policy.classify(self.prompt)
         policy = self.prepare()

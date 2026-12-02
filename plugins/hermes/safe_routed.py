@@ -1019,14 +1019,26 @@ def named_list_membership(prompt: str) -> Optional[Tuple[str, str]]:
 def readonly_list_observation(prompt: str, path: str) -> Optional[Dict[str, Any]]:
     """Resolve an explicit heading path and read every item at the inventory hash."""
     instructions = request_policy.instruction_text(prompt)
+    found = extract_markdown_path(prompt)
+    if not found:
+        return None
+    file_pattern = r'(?:`' + re.escape(found) + r'`|@?' + re.escape(found) + r')(?=$|[\s,.;:!?])'
+    requested_paths = []
+    pattern = (r'\b(?:under|ensure(?:\s+the\s+(?:list|tasks)\s+under)?)\s+'
+               r'([^\n.!?]+?\s*>\s*[^\n.!?]+?)\s+in\s+' + file_pattern)
+    for match in re.finditer(pattern, prompt, re.IGNORECASE):
+        if (instructions[match.start():match.start() + 1].isalpha()
+                and instructions[match.start(1):match.end(1)] == match[1]):
+            requested_paths.append([part.strip().casefold() for part in match[1].split('>')])
+    if len(requested_paths) != 1 or any(not part for part in requested_paths[0]):
+        return None
     summary = _run_read("lists", path)
     if not summary or not re.fullmatch(r"[0-9a-f]{64}", str(summary.get("hash", ""))):
         return None
     entries = []
     for entry in parse_list_summary(str(summary.get("text", ""))):
-        parts = entry.heading.split(" > ")
-        if any(re.search(r"(?<!\w)" + r"\s*>\s*".join(re.escape(p) for p in parts[start:])
-                         + r"(?!\w)", instructions, re.IGNORECASE) for start in range(len(parts) - 1)):
+        parts = [part.casefold() for part in entry.heading.split(" > ")]
+        if len(parts) >= len(requested_paths[0]) and parts[-len(requested_paths[0]):] == requested_paths[0]:
             entries.append(entry)
     if len(entries) != 1:
         return None

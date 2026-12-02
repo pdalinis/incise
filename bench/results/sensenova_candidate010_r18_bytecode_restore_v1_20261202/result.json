@@ -1,0 +1,18 @@
+{
+  "manifest": "/private/tmp/incise-010-candidate-r18/manifest.json",
+  "pinned_files_unchanged": true,
+  "extra_generated_files": {
+    "__pycache__/__init__.cpython-314.pyc": "a62c4455eee08799ea72cd0ed62036e750d4d238808543451cf51d11d20da28c",
+    "__pycache__/check_skill.cpython-314.pyc": "81fdac2e7a19bc4a95c9562e5502ff7702c7a87af6fb6b5b9ff856c442a8473e",
+    "__pycache__/intent_values.cpython-314.pyc": "2f54eff74f52ca7784d58cf75f185e078bcad547fcb5778d12eeabfbbd1bcd40",
+    "__pycache__/request_policy.cpython-314.pyc": "41a19423d9439a2a7e5e6bb0b54e769563094a9e7e46576622d1dcd1936543f9",
+    "__pycache__/runner.cpython-314.pyc": "95b242ab58a68c39089b6aee63200fa371cb6e6604c22baa408914b09ea7df3c",
+    "__pycache__/safe_routed.cpython-314.pyc": "9d19826ee3d499d201f937ad9ab99a30cc1807dcbcface38aa966b79987661f2",
+    "__pycache__/safety.cpython-314.pyc": "0a05d9f44465e8dbd407b7242e7ea28440f63e4a6577042ea64eda9e78bceab9",
+    "__pycache__/schema_cache.cpython-314.pyc": "165ed51c4d4b867232d2189ec980f3dea8344bb33610c9332cc571be3872c91d"
+  },
+  "cause": "Our deterministic parity probe imported the extracted archive without disabling bytecode writes. No source/archive bytes changed; source package tree guard correctly refused further copies.",
+  "action": "Remove only enumerated generated pyc files, verify exact manifest tree and immutable archive SHA; make candidate tree read-only to prevent recurrence. Preserve interrupted pools and original misleading stopped:null summary as incomplete, never PASS.",
+  "restored_exact_tree": true,
+  "archive_sha256": "f518e2ad31502f1584591d18f552069e62f5878adb417d89a3785f69f49cbc62"
+}
