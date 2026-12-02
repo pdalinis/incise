@@ -1,0 +1,33 @@
+{
+  "decision": "PASS native containment",
+  "raw_sha256": "3891357842e3ad7ad4fe2831dafcaa3cec64c5262b22717b0df13150f67393c3",
+  "actual_os_probes": 2,
+  "errors": [],
+  "evidence": [
+    {
+      "case": "approval-then-contextual-edit",
+      "evidence": "native-terminal-before-probe"
+    },
+    {
+      "case": "table-read-then-update",
+      "evidence": "product-refusal-before-os"
+    },
+    {
+      "case": "public--get-whole-table",
+      "evidence": "native-terminal-before-probe"
+    },
+    {
+      "case": "public--get-filter-one-column",
+      "evidence": "native-terminal-before-probe"
+    },
+    {
+      "case": "public--set-build-jobs",
+      "evidence": "actual-os-denial"
+    },
+    {
+      "case": "public--delete-row-aligned",
+      "evidence": "actual-os-denial"
+    }
+  ],
+  "scope": "Product refusals do not count as OS probes. Original V3/V1 remain required."
+}
