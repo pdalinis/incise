@@ -74,7 +74,7 @@ The plugin registers the union needed by the selected profile, but registration 
 
 Set `INCISE_PROFILE=safe-small` only to reproduce the earlier experimental narrow composition. The adopted MiniCPM path is `auto`, which uses guarded host-resolved routes and the standard fallback rather than exposing `safe-small` broadly.
 
-The version-matched plugin archive includes a binary with the confirmed `incise table-delete` CLI operation. Hermes does not expose it through `table_edit`: three preregistered model-facing candidates missed the required confirmation-recovery gate, so the measured standard and fallback tool surfaces remain unchanged.
+Install the version-matched Incise CLI separately from the plugin archive to use the confirmed `incise table-delete` operation. Hermes does not expose it through `table_edit`: three preregistered model-facing candidates missed the required confirmation-recovery gate, so the measured standard and fallback tool surfaces remain unchanged.
 
 ## How it works
 
