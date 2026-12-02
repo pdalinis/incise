@@ -35,7 +35,9 @@ class AbsentListAddressTests(unittest.TestCase):
                 self.assertEqual(observation['hash'], hashlib.sha256(self.original.encode()).hexdigest())
                 self.assertNotIn('occurrences', observation)
                 self.assertNotIn('items', observation)
-                self.assertFalse(policy.reply_only)
+                self.assertTrue(policy.reply_only)
+                self.assertEqual(policy.kind, 'absent-list')
+                self.assertNotIn('outline', observation)
                 self.assertEqual(self.path.read_text(), self.original)
 
     def test_existing_heading_without_list_is_not_a_missing_heading_claim(self):
@@ -77,7 +79,8 @@ class AbsentListAddressTests(unittest.TestCase):
         prompt = self.prompt.replace('Ops > Queue', 'Unknown > Ops > Queue')
         before = asdict(self.plugin.request_policy.classify(prompt))
         after = asdict(self.prepare(prompt))
-        before.pop('context'); after.pop('context')
+        for field in ['context', 'kind', 'reply_only']:
+            before.pop(field); after.pop(field)
         self.assertEqual(before, after)
         for name, args in [('list_edit', {'path': str(self.path), 'action': 'add-item'}),
                            ('terminal', {'command': 'touch forbidden'})]:
@@ -87,6 +90,41 @@ class AbsentListAddressTests(unittest.TestCase):
             result = self.adapter.tool_execution(tool_name=name, args=args, next_call=forbidden, **self.context)
             self.assertIn('not executed', json.loads(result)['error'])
         self.assertEqual(self.path.read_text(), self.original)
+
+    def test_terminal_absence_requests_actual_final_without_suffix_tools(self):
+        prompt = self.prompt.replace('Ops > Queue', 'Unknown > Ops > Queue')
+        policy = self.prepare(prompt)
+        schemas = self.plugin.schema_cache.edit_tools() + self.plugin.schema_cache.structural_tools()
+        tools = [{'type': 'function', 'function': schema} for schema in schemas]
+        tools += [{'type': 'function', 'function': {'name': name, 'parameters': {}}}
+                  for name in ['read_file', 'terminal', 'search_files']]
+        request = {'messages': [{'role': 'system', 'content': 'Native Hermes system'},
+                                {'role': 'user', 'content': prompt}], 'tools': tools,
+                   'tool_choice': 'required'}
+        result = self.adapter.llm_request(request=request, **self.context)['request']
+        self.assertEqual(result['tools'], [])
+        self.assertNotIn('tool_choice', result)
+        self.assertEqual(result['messages'][-1]['content'], policy.context)
+        self.assertNotIn('Handbook > Ops > Queue', policy.context)
+        self.assertEqual(self.path.read_text(), self.original)
+
+    def test_additional_inspection_retains_tools_and_write_veto(self):
+        prompt = self.prompt.replace('Ops > Queue', 'Unknown > Ops > Queue')
+        prompt = 'Read the release notes. ' + prompt
+        policy = self.prepare(prompt)
+        self.assertTrue(policy.has_remaining_steps)
+        self.assertFalse(policy.reply_only)
+        self.assertEqual(policy.kind, 'absent-list')
+        tools = [{'type': 'function', 'function': {'name': name, 'parameters': {}}}
+                 for name in ['read_file', 'terminal', 'search_files', 'md_lists']]
+        result = self.adapter.llm_request(
+            request={'messages': [{'role': 'system', 'content': 'Native Hermes system'},
+                                   {'role': 'user', 'content': prompt}], 'tools': tools},
+            **self.context)['request']
+        self.assertEqual(result['tools'], tools)
+        self.assertEqual(self.adapter.pre_tool_call(
+            'list_edit', args={'path': str(self.path), 'action': 'add-item'},
+            **self.context)['action'], 'block')
 
     def test_external_predicates_and_quoted_decoys_do_not_gain_absence_claims(self):
         prompt = self.prompt.replace('Ops > Queue', 'Unknown > Ops > Queue')
