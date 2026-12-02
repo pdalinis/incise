@@ -1,0 +1,23 @@
+"""Require actual controller completion and no task-owned setup workers before READY."""
+import hashlib,json,os,subprocess
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+receipt_path=Path('/private/tmp/incise-010-r43-actual-controller-terminal.json');receipt=json.loads(receipt_path.read_text());assert receipt['session_id']==22741 and receipt['exit_code']==0 and receipt['observed_by']=='functions.write_stdin'
+log=Path('/private/tmp/incise-010-r43-actual-report-prerequisites.log');assert 'COMPLETE changed-path/current fresh diagnostics' in log.read_text()
+controllers={}
+for key,name,session in [('current43_native_reporting','sensenova_candidate010_r43_native_reporting_closeout_v1_20261202',82130),('current41_native_short','sensenova_candidate010_r41_native_short_closeout_v1_20261202',56649),('current41_native_full','sensenova_candidate010_r41_native_full_closeout_v1_20261202',85202),('old38_native_full','sensenova_candidate010_r38_native_full_closeout_v1_20261202',35069),('old40_native_short','sensenova_candidate010_r40_native_short_closeout_v1_20261202',90871)]:
+ p=root/'bench/results'/name/'result.json';v=json.loads(p.read_text());assert v['controller_exit_code']==0;controllers[key]={'session_id':session,'exit_code':0,'evidence':str(p.relative_to(root)),'evidence_sha256':sha(p)}
+p=root/'bench/results/sensenova_candidate010_hermes_doctor_r43_20261202/result.json';d=json.loads(p.read_text());assert d['doctor_exit']==0 and d['setup_status']=='ready';controllers['current43_doctor']={'session_id':45000,'exit_code':0,'evidence':str(p.relative_to(root)),'evidence_sha256':sha(p),'parent_terminal_observation':'Actual functions.write_stdin(45000) returned exit0 during candidate43 preparation.'}
+controllers['current43_actual_prerequisites']={'session_id':22741,'exit_code':0,'terminal_receipt_sha256':sha(receipt_path),'completed_log_sha256':sha(log)}
+for kind,count in [('cap1',1),('cap1fresh',1),('negative',5),('readseq1',1),('screen20',20)]:
+ pool=root/f'bench/results/sensenova_hermes_candidate010_{kind}_v43_20261202_live';s=json.loads((pool/'summary.json').read_text());a=json.loads((pool/'adjudication_v1.json').read_text());assert s['recorded_turns']==count and s['stopped'] is None and a['decision'].startswith('PASS') and a['raw_sha256']==sha(pool/'raw.jsonl')
+pending=[];checked=[]
+for line in subprocess.check_output(['ps','-axo','pid=,command='],text=True).splitlines():
+ parts=line.strip().split(None,1)
+ if len(parts)!=2 or int(parts[0])==os.getpid():continue
+ command=parts[1]
+ controller=('/private/tmp/incise-' in command and any(n in command for n in ['hermes-native-matrix.py','actual-prerequisites.py','actual-report-prerequisites.py','native-report-controls.py','doctor.py','freeze-prepare.py','initial-replay.py','bytecache-cleanup-']))
+ cpu=('/target/sensenova-cross-host-qualification-' in command and ' cpu ' in command)
+ if controller or cpu:pending.append({'pid':int(parts[0]),'command':command})
+assert not pending,pending
+out=root/'bench/results/sensenova_candidate010_r43_terminal_processes_v1_20261202';out.mkdir();(out/'script.py.txt').write_bytes(Path(__file__).read_bytes());(out/'actual-controller-terminal.json').write_bytes(receipt_path.read_bytes());v={'decision':'PASS our setup and qualification controllers terminal','controllers':controllers,'pending':pending,'scope':'Current actual controller exit0 directly observed, all five actual diagnostic pools sealed PASS and complete, current native/Doctor plus retained native controllers have authoritative terminal proofs. Fresh process read finds no matching task-owned native/CPU/setup controllers. Model server and unrelated user processes remain running. No final model pool or release qualification inferred.'};(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(v['decision'])
