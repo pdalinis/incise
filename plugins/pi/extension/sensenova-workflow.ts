@@ -41,6 +41,16 @@ export function approvalRequestPayload(prompt: string, payload: unknown): Record
 	return { ...request, tool_choice: { type: "function", function: { name: "approval_request_target" } } };
 }
 
+/** Select only the existing host-resolved read binding; leave every payload field intact. */
+export function boundTableReadPayload(binding: string | undefined, payload: unknown): Record<string, unknown> | undefined {
+	if (binding !== "table_query" || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
+	const request = payload as Record<string, unknown>;
+	if (request.tool_choice !== undefined && request.tool_choice !== "auto") return;
+	if (!Array.isArray(request.messages) || !Array.isArray(request.tools)) return;
+	if (!request.tools.some(tool => tool?.type === "function" && tool.function?.name === binding)) return;
+	return { ...request, tool_choice: { type: "function", function: { name: binding } } };
+}
+
 /** Classify literal CLI invocations only; this is a workflow guard, not a shell sandbox. */
 export function inciseCliMutations(command: unknown): string[] {
 	if (typeof command !== "string") return [];
@@ -99,15 +109,18 @@ export function inciseCliMutations(command: unknown): string[] {
 
 export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary,
 	preparedRemedy?: (name: string) => string | undefined,
-	policyState?: () => { policy: PreparedRequestPolicy | undefined } | undefined): void {
+	policyState?: () => { policy: PreparedRequestPolicy | undefined } | undefined,
+	preparedReadBinding?: () => string | undefined): void {
 	let prompt = "";
 	let approvalOnly = false;
+	let readBindingOnly: string | undefined;
 	const enabled = (model?: { id: string }) => model?.id === "sensenova-loop-9b-q8" &&
 		pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name));
 
 	pi.on("before_agent_start", (event, ctx) => {
 		prompt = "prompt" in event ? event.prompt : "";
 		approvalOnly = false;
+		readBindingOnly = undefined;
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
 			event.systemPromptOptions.sections.incise_workflow = WORKFLOW_GUIDANCE;
@@ -117,16 +130,26 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	});
 	pi.on("before_provider_request", (event, ctx) => {
 		approvalOnly = false;
-		if (!enabled(ctx.model) || !pi.getActiveTools().includes("approval_request_target")) return;
-		const updated = approvalRequestPayload(prompt, event.payload);
+		readBindingOnly = undefined;
+		if (!enabled(ctx.model)) return;
+		const updated = pi.getActiveTools().includes("approval_request_target") ? approvalRequestPayload(prompt, event.payload) : undefined;
 		approvalOnly = updated !== undefined;
-		return updated;
+		if (updated) return updated;
+		const binding = preparedReadBinding?.();
+		if (!binding || !pi.getActiveTools().includes(binding)) return;
+		const read = boundTableReadPayload(binding, event.payload);
+		if (read) readBindingOnly = binding;
+		return read;
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx.model)) return;
 		if (approvalOnly && event.toolName !== "approval_request_target") return {
 			block: true,
 			reason: "This request only asks for approval. Use the advertised approval_request_target with no arguments; it asks the question without inventing a preview or editing. This tool call was not executed.",
+		};
+		if (readBindingOnly && event.toolName !== readBindingOnly) return {
+			block: true,
+			reason: `Incise already resolved this read. Use the advertised ${readBindingOnly} with no arguments; it returns the requested rows and ends the turn with the actual Incise report. This tool call was not executed.`,
 		};
 		const resolved = policyState?.();
 		const policy = resolved ? resolved.policy : senseNovaRequestPolicy(prompt);

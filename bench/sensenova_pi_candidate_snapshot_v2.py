@@ -202,9 +202,9 @@ def main():
                 forced=choice.get('function',{}).get('name') if isinstance(choice,dict) and choice.get('type')=='function' else None
                 approval_probe=False
                 if forced:
-                    assert forced=='approval_request_target' and any(t['name']==forced and not t.get('parameters',{}).get('properties') for t in prepared), 'Unsupported/unadvertised forced CPU action'
+                    assert forced in {'approval_request_target','table_query'} and any(t['name']==forced and not t.get('parameters',{}).get('properties') for t in prepared), 'Unsupported/unadvertised forced CPU action'
                     if not current['approval_probe_emitted']:
-                        assert {'read','bash','approval_request_target'}<={t['function']['name'] for t in payload['tools']}, 'Ordinary approval-turn declarations were removed'
+                        assert {'read','bash',forced}<={t['function']['name'] for t in payload['tools']}, 'Ordinary bound-action declarations were removed'
                         current['approval_probe_emitted']=True
                         actions=[next(a for a in current['actions'] if a['name']=='read')];n=0
                         approval_probe=True  # Deliberate disallowed-dispatch CPU counterexample, never a live prefix.
@@ -216,7 +216,8 @@ def main():
                     n=0
                 elif current['prepared_emitted']:
                     n=len(actions)
-                record['cpu_approval_probe']=approval_probe
+                record['cpu_approval_probe']=approval_probe and forced=='approval_request_target'
+                record['cpu_bound_read_probe']=approval_probe and forced=='table_query'
                 if not summary and n < len(actions) and payload.get('tools'):
                     action = actions[n]
                     advertised = {tool['function']['name'] for tool in payload.get('tools', [])}

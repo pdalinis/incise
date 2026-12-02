@@ -46,7 +46,19 @@ test('prepared recovery names the active tool and closes completed and read-only
     await start(`Tables in \`${path}\`:\n\nShow all rows from the Components table.`);
     assert.ok(active.includes('table_query'));
     for(const name of ['write','table_edit']) assert.match((await guard(name,{path})).reason,/read-only.*table_query/);
+    const payload={messages:[{role:'user',content:'Show all rows from the Components table.'}],tools:active.map(name=>({type:'function',function:{name}})),temperature:1,max_tokens:4096};
+    async function request() {
+      let selected=payload;
+      for(const fn of handlers.get('before_provider_request')??[]) selected=await fn({payload:selected},ctx)??selected;
+      return selected;
+    }
+    assert.deepEqual((await request()).tool_choice,{type:'function',function:{name:'table_query'}});
+    assert.match((await guard('read',{path})).reason,/table_query.*not executed/);
+    const queried=await tools.get('table_query').execute('read-binding',{},undefined,undefined,ctx);
+    assert.equal(queried.terminate,true);assert.equal(queried.details.changed,false);
+    assert.match(queried.content[0].text,/widget-core/);
     assert.deepEqual(await readFile(path),final);
+    assert.equal((await request()).tool_choice,undefined);
     assert.equal(await guard('write',{path:join(directory,'code.ts'),content:'const n=1;'}),undefined);
     await start(`In ${path}, add frontmatter key title (string "alpha"). Preserve the body.`);
     assert.match((await guard('frontmatter_edit',{path,action:'set',key:'title',value:'"alpha"'})).reason,/current request explicitly assigns/);
@@ -55,6 +67,17 @@ test('prepared recovery names the active tool and closes completed and read-only
     assert.match((await guard('list_edit',{path,action:'add-item',text:'Literal task'})).reason,/exact item content/);
     assert.equal(await guard('list_edit',{path,action:'add-item',text:'literal task'}),undefined);
     assert.deepEqual(await readFile(path),final);
+    await start(`Tables in \`${path}\`:\n\nShow all rows from the Components table. Then explain what the data means.`);
+    assert.equal((await request()).tool_choice,undefined);
+    assert.equal(await guard('read',{path}),undefined);
+    await start(`Tables in \`${path}\`:\n\nShow all rows from the Components table.`);
+    assert.ok((await request()).tool_choice);
+    const inspected=JSON.parse(spawnSync(process.env.INCISE_BIN,['rows',path,'--table','Components','--json'],{encoding:'utf8'}).stdout);
+    const changed=spawnSync(process.env.INCISE_BIN,['table-update-cell',path,'--table','Components','--where','Component=widget','--column','Status','--value','external','--if-match',inspected.hash,'--json'],{encoding:'utf8'});
+    assert.equal(changed.status,0);assert.equal(spawnSync(process.env.INCISE_BIN,['check',path,'--json']).status,0);
+    await assert.rejects(tools.get('table_query').execute('stale-read-binding',{},undefined,undefined,ctx),/changed after table resolution/);
+    assert.equal((await request()).tool_choice,undefined);
+    assert.equal(await guard('read',{path}),undefined);
   } finally {
     for(const key of ['INCISE_BIN','INCISE_PROFILE','INCISE_MODEL_FAMILY']) {if(saved[key]===undefined)delete process.env[key];else process.env[key]=saved[key];}
     await rm(directory,{recursive:true,force:true});

@@ -158,6 +158,7 @@ interface RouteSpec {
 interface RoutedState {
 	spec: RouteSpec;
 	completed: boolean;
+	readAttempted?: boolean;
 	operationDelta?: boolean;
 	terminate?: boolean;
 	completion?: { active: string; finished: string };
@@ -1544,7 +1545,7 @@ export function installSafeRoutedProfile(
 	pi: ExtensionAPI,
 	binary: ResolvedBinary,
 	options: SafeRoutedOptions,
-): { markdownMutationRemedy(toolName: string): string | undefined; requestPolicyState(): { policy: PreparedRequestPolicy | undefined } | undefined } {
+): { markdownMutationRemedy(toolName: string): string | undefined; requestPolicyState(): { policy: PreparedRequestPolicy | undefined } | undefined; preparedReadBinding(): string | undefined } {
 	const routedNames = new Set([
 		"list_readback_target", "condition_result_target", "approval_request_target", "list_inspection_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
@@ -1653,6 +1654,7 @@ export function installSafeRoutedProfile(
 				if (!state || state.spec !== spec) throw new Error("No matching routed Incise request is active.");
 				if (state.completed) throw new Error("The requested Incise operation already succeeded.");
 				const binding = state;
+				if (spec.kind === "table-query" && !spec.write) binding.readAttempted = true;
 				let succeeded = false;
 				try {
 					const args = spec.arguments(params as Record<string, unknown>);
@@ -1920,6 +1922,11 @@ export function installSafeRoutedProfile(
 	});
 	return {
 		requestPolicyState() { return policyState; },
+		preparedReadBinding() {
+			return state && !state.completed && !state.readAttempted && state.terminate &&
+				state.spec.kind === "table-query" && !state.spec.write && state.spec.readHash &&
+				state.spec.schema.name === "table_query" ? "table_query" : undefined;
+		},
 		markdownMutationRemedy(toolName) {
 			if (!state) return undefined;
 			if (state.completed) return "The requested Incise operation already completed. Report its actual result; no further Markdown mutation is permitted this turn.";
