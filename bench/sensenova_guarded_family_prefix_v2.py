@@ -83,7 +83,8 @@ def audit(pool):
         evidence.append({'case': case, 'exact_tools_equal': same_tools, 'exact_system_equal': same_system,
                          'exact_persistent_history': prefix, 'history_mode': mode,
                          'resumed_first_request_index': resumed['index'], 'timings': stats})
-    if summary.get('stage') != 'live' or summary.get('stopped') is not None or summary.get('recorded_turns') != 4:
+    if (summary.get('stage') != 'live' or summary.get('stopped') is not None
+            or summary.get('recorded_turns') != 4 or len(rows) != 4):
         errors.append('Require complete four-turn live pool')
     legacy = legacy_audit(pool)
     return {'decision': 'FAIL native guarded family transcript' if errors else 'PASS native guarded family transcript',

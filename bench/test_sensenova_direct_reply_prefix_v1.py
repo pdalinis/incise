@@ -112,6 +112,13 @@ class DirectReplyHistoryTests(unittest.TestCase):
                 result = audit(self.fixture_pool(directory, mutate=mutate))
                 self.assertTrue(result['errors'])
 
+    def test_extra_raw_turn_is_rejected_even_if_summary_claims_four(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pool = self.fixture_pool(directory)
+            with (pool / 'raw.jsonl').open('a') as output:
+                output.write(json.dumps({'case_id': 'unexpected', 'turn': 1}) + '\n')
+            self.assertIn('Require complete four-turn live pool', audit(pool)['errors'])
+
 
 if __name__ == '__main__':
     unittest.main()
