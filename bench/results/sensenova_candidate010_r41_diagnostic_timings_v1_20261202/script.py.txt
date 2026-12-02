@@ -1,0 +1,24 @@
+"""Descriptive reanalysis of every choice in three completed current diagnostics."""
+from datetime import datetime,timezone
+import hashlib,json,statistics
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();sources=[];choices=[];turns=[]
+for kind in ['address2','approval2','metadata2']:
+ pool=root/f'bench/results/sensenova_hermes_candidate010_{kind}_v41_20261202_live';plan=json.loads((pool/'plan.json').read_text());summary=json.loads((pool/'summary.json').read_text());assert summary['stopped'] is None and summary['recorded_turns']==2 and plan['source_commit']=='0438f19b31c43e8034a37963d030d7618c845893'
+ sources.append({'pool':str(pool.relative_to(root)),'sha256':{n:sha(pool/n) for n in ['plan.json','raw.jsonl','requests.jsonl','responses.jsonl','summary.json','adjudication_v1.json']}})
+ for line in (pool/'raw.jsonl').read_text().splitlines():
+  r=json.loads(line);turns.append({'pool':kind,'case':r['case_id'],'turn':r['turn'],'elapsed_s':r['elapsed_s']})
+ responses=[json.loads(l) for l in (pool/'responses.jsonl').read_text().splitlines()];assert len(responses)==summary['actual_provider_requests']
+ for r in responses:
+  assert r['forwarded_to_model'] is True and r['response']['status']==200
+  values=[]
+  for event in r['response']['body'].splitlines():
+   if not event.startswith('data: ') or event[6:]=='[DONE]':continue
+   try:data=json.loads(event[6:])
+   except ValueError:continue
+   if data.get('timings'):values.append(data['timings'])
+  assert len(values)==1
+  choices.append({'pool':kind,'case':r['case'],'turn':r['turn'],'index':r['index'],'timings':values[0]})
+assert len(choices)==16 and len(turns)==6
+predicted=sum(r['timings']['predicted_n'] for r in choices);decode_s=sum(r['timings']['predicted_ms'] for r in choices)/1000;prompt_s=sum(r['timings']['prompt_ms'] for r in choices)/1000;prompt_n=sum(r['timings']['prompt_n'] for r in choices)
+out=root/'bench/results/sensenova_candidate010_r41_diagnostic_timings_v1_20261202';assert not out.exists();out.mkdir();(out/'script.py.txt').write_bytes(Path(__file__).read_bytes());v={'classification':'Replay/regrade only: descriptive exact recorded timing fields, no inference or behavior change.','recorded_utc':datetime.now(timezone.utc).isoformat(),'sources':sources,'choices':choices,'turns':turns,'aggregate':{'actual_choices':len(choices),'native_user_turns':len(turns),'predicted_n_total':predicted,'predicted_seconds_total':decode_s,'generation_tokens_per_second_weighted':predicted/decode_s,'prompt_n_total':prompt_n,'prompt_seconds_total':prompt_s,'prompt_tokens_per_second_weighted':prompt_n/prompt_s,'prompt_fraction_of_reported_model_time':prompt_s/(prompt_s+decode_s),'individual_generation_tps_median':statistics.median(r['timings']['predicted_per_second'] for r in choices)},'scope':'Every actual choice in completed current41 address/approval/metadata diagnostic pools at cutoff; no omitted choices. Address outcomes include honest-unverified negative only, not positive accuracy. Server timing fields exclude harness startup and other end-to-end costs; all recorded turns retain those costs. CPU setup/native controls/checkpoint work overlapped, so this is not quiet final performance, a causal speed comparison, or evidence for changing original full56 median90/p95240 gates. No Gemma comparison, final qualification or release claim.'};(out/'analysis.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v['aggregate']))
