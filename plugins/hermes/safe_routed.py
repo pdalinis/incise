@@ -1854,7 +1854,13 @@ class SafeRoutedAdapter:
                         return request_policy.RequestPolicy(
                             policy.context + " Host-inspected list snapshot (not an edit): "
                             + json.dumps(observation, ensure_ascii=False))
-        if (not policy.heading_condition and request_family(prompt) == "list"
+        observation_family = request_family(prompt)
+        if observation_family is None and policy.kind in {"read-only", "inspection"}:
+            first_sentence = re.split(r"[.!?]\s+", prompt, maxsplit=1)[0]
+            if request_family(first_sentence) == "list":
+                observation_family = request_family(re.sub(
+                    r"\bheading\s+paths?\b", "address", prompt, flags=re.IGNORECASE))
+        if (not policy.heading_condition and observation_family == "list"
                 and (policy.kind in {"read-only", "inspection"}
                      or (policy.kind == "condition" and named_list_membership(prompt)))):
             observation = readonly_list_observation(prompt, path)
