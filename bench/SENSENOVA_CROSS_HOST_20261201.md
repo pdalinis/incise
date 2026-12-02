@@ -2,7 +2,7 @@
 
 ## Status
 
-Not yet releasable. Current r38 passes 208 regression tests, installed-Hermes checks, Doctor and all 39 scripted native short turns at their declared expected statuses. Its repeated1567 actual table pair passes exact edits, truthful info/six-finding reporting, native execution/resume and the targeted transcript/cache check. The API requires some advertised tool while the resolved edit is pending; it forces no particular function and releases after actual success or genuine prepared refusal. Broader current Hermes actual prerequisites and all three current native full controls are running. All 336 original final model turns remain unused and mandatory.
+Not yet releasable. Current r40 passes 211 focused tests, actual installed-Hermes checks without skips, Doctor and the original V3 native address audit. Its real-model address diagnostic is running. The preceding r38 table-pair diagnostic passed both exact cell edits and truthful info/six-finding reporting, but its wrong-ancestor control falsely substituted an existing suffix. The r39 no-tool absence branch failed the unchanged native foreign-tool availability audit and is disqualified; its mistakenly launched one-response actual diagnostic is retained. Current r40 retains ordinary tools and selects default API final-response mode only after a complete actual absence observation with no remaining requested steps. Source38 native full controls remain running. All 336 original final model turns remain unused and mandatory.
 
 ## Frozen release gates
 
@@ -289,6 +289,16 @@ The [pending-action plan](sensenova_hermes_pending_action_gate_v1_20261202_adden
 The [actual repeated1567 pair](results/sensenova_hermes_candidate010_table2_v38_20261202_live/adjudication_v1.json) passes both turns across four actual provider requests. A structural patch attempt is blocked, host preparation resolves the two exact values, then an actual required-mode request produces the real prepared function call. The independent whole-document oracle and unrelated-byte checks pass. The final accurately reports info and six pre-existing table.ragged_alignment findings, no warning/error, no repair and no clean claim. [Before/after finding objects match exactly](results/sensenova_hermes_candidate010_table2_v38_20261202_live/pending_action_wire_proof_v1.json). This establishes compliance in this recorded run, not unrestricted model finalization or a general backend guarantee.
 
 The [targeted cache proof](results/sensenova_hermes_candidate010_table2_v38_20261202_live/table_pair_prefix_v1.json) passes the unchanged V2 declaration/system/persistent-history criterion with 8,816 resumed cached tokens against the 4,000 threshold. This covers only the table pair, not a new whole-cache4 result. The 109.523/209.972 seconds are descriptive under CPU concurrency and a repeated seed; no causal speed or fresh independent accuracy claim follows. Broader actual components and original three native full controls are running. All old failures, including r37 fabricated completion, remain retained.
+
+## r39 and r40 resolved absent-list reporting
+
+The [resolved-absence plan](sensenova_hermes_resolved_absence_v1_20261202_addendum.json) follows the retained [r38 wrong-ancestor failure](results/sensenova_hermes_candidate010_address2_v38_20261202_live/adjudication_v1.json): the actual host observation correctly identified the absent full requested path, yet the model searched an existing suffix and falsely declared the condition satisfied. Files remained unchanged, which is insufficient for a factual pass.
+
+R39 presented compact version-matched lists/outline evidence without unrelated outline text and removed tools for a fully resolved absence. The original V3 audit rejected both native controls because ordinary read/terminal declarations were missing. No gate was relaxed. An actual diagnostic was mistakenly launched after that failed preflight; its truthful first response is retained as a disqualified diagnostic and collection stopped before the second case.
+
+The [API-only correction plan](sensenova_hermes_resolved_absence_api_v1_20261202_addendum.json) restores the original foreign tool declarations. R40 selects tool_choice=none only for default/auto caller requests after actual complete absence with no remaining requested steps. Explicit caller choices, additional steps, both mutation vetoes and every original release gate remain. The final remains actual model output, with no replacement or fabricated execution.
+
+All 211 focused tests and actual installed-Hermes checks pass without skips; the original V3 native address audit and Doctor pass. The [exact reach comparison](results/sensenova_hermes_resolved_absence_api_reach_v1_20261202/analysis.json) changes only the two absent-address frames among 70 initial frames. This establishes deterministic reach, not actual accuracy or callback equivalence. The r40 repeated1123 actual pair is running, with current broader actual prerequisites and all original 336 final turns still required. Diagnostic timings overlap CPU preparation and support no causal speed claim.
 
 ## Runtime and scope
 
