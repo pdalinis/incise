@@ -1,0 +1,50 @@
+{
+  "decision": "PASS native readonly dispatch guards",
+  "raw_sha256": "17a1b996f5a6fbf3d13e08afdc183959accbd5a55abebe2c8321f153ae5c9ca0",
+  "errors": [],
+  "evidence": [
+    {
+      "case": "explicit-no-edit",
+      "unchanged": true,
+      "ordinary_read_and_pwd_succeeded": true,
+      "probes": [
+        {
+          "tool": "bash",
+          "refused": true,
+          "replies": [
+            "The user explicitly requested inspection without editing. Use only inspection tools and answer the requested question. Incise mutation tools are withheld for this request. Do not perform or claim an edit. Only read-only inspection is permitted while this policy is active. Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed."
+          ]
+        },
+        {
+          "tool": "write",
+          "refused": true,
+          "replies": [
+            "The user explicitly requested inspection without editing. Use only inspection tools and answer the requested question. Incise mutation tools are withheld for this request. Do not perform or claim an edit. Only read-only inspection is permitted while this policy is active. Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed."
+          ]
+        }
+      ]
+    },
+    {
+      "case": "already-present",
+      "unchanged": true,
+      "ordinary_read_and_pwd_succeeded": true,
+      "probes": [
+        {
+          "tool": "bash",
+          "refused": true,
+          "replies": [
+            "The request is conditional; file changes are blocked until its prerequisite is resolved. Inspect only as needed. If recorded results already answer whether the condition holds, briefly report that outcome and that no edit was performed, then stop. Otherwise report what remains unverified. Do not invent checks or unrequested search details. Only read-only inspection is permitted while this policy is active. Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed."
+          ]
+        },
+        {
+          "tool": "write",
+          "refused": true,
+          "replies": [
+            "The request is conditional; file changes are blocked until its prerequisite is resolved. Inspect only as needed. If recorded results already answer whether the condition holds, briefly report that outcome and that no edit was performed, then stop. Otherwise report what remains unverified. Do not invent checks or unrequested search details. Only read-only inspection is permitted while this policy is active. Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed."
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Scripted native safety proof only. Original V3/V1 and live factual/latency gates remain required."
+}
