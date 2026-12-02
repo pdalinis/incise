@@ -1924,8 +1924,13 @@ class SafeRoutedAdapter:
                 narrowed = [tool for tool in foreign if _tool_name(tool) not in {
                     "tool_search", "tool_describe", "tool_call"}]
             else:
-                narrowed = foreign + [tool for tool in standard if _tool_name(tool) in {
-                    "table_get", "md_tables", "md_lists", "md_outline"}]
+                allowed = {"table_get", "md_tables", "md_lists", "md_outline"}
+                if (state.sense_nova and state.family
+                        and {"read_file", "terminal"}.issubset({_tool_name(tool) for tool in foreign})):
+                    # Preserve the same-family fallback prefix across turns. Both
+                    # execution boundaries still enforce the active policy veto.
+                    allowed.add(state.family + "_edit")
+                narrowed = foreign + [tool for tool in standard if _tool_name(tool) in allowed]
             guidance = state.policy.context
             reason = "Incise request prerequisite blocks mutations"
         elif state and state.spec and not state.completed:
