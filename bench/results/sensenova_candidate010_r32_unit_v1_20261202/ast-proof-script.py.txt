@@ -1,0 +1,34 @@
+import ast,hashlib,json
+from pathlib import Path
+old=Path('/private/tmp/incise-010-candidate-r31/hermes/incise/safe_routed.py');new=Path('plugins/hermes/safe_routed.py')
+tree=ast.parse(new.read_text());counts={'class':0,'field':0,'factory':0,'helper':0,'call':0}
+expected_factory=ast.parse('TableProgress.for_request(str(user_message or "")) if self._sense_nova(model) and policy is None and spec is None else None',mode='eval').body
+expected_call=ast.parse('value = self._table_progress_receipt(state, tool_name, args, value, inspection, session_id, task_id, _kwargs.get("turn_id"))').body[0]
+class Normalize(ast.NodeTransformer):
+ def visit_ClassDef(self,n):
+  if n.name=='TableProgress':counts['class']+=1;return None
+  if n.name=='RoutedState':
+   fields=[x for x in n.body if isinstance(x,ast.AnnAssign) and isinstance(x.target,ast.Name) and x.target.id=='table_progress'];assert len(fields)==1
+   assert ast.dump(fields[0])==ast.dump(ast.parse('table_progress: Optional[TableProgress] = None').body[0]);n.body.remove(fields[0]);counts['field']+=1
+  return self.generic_visit(n)
+ def visit_FunctionDef(self,n):
+  if n.name=='_table_progress_receipt':counts['helper']+=1;return None
+  return self.generic_visit(n)
+ def visit_Call(self,n):
+  if isinstance(n.func,ast.Name) and n.func.id=='RoutedState':
+   extra=[k for k in n.keywords if k.arg=='table_progress']
+   for k in extra:
+    assert ast.dump(k.value)==ast.dump(expected_factory);n.keywords.remove(k);counts['factory']+=1
+  return self.generic_visit(n)
+ def visit_Assign(self,n):
+  if ast.dump(n)==ast.dump(expected_call):counts['call']+=1;return None
+  return self.generic_visit(n)
+normalized=Normalize().visit(tree)
+assert counts==dict.fromkeys(counts,1),counts
+assert ast.dump(ast.parse(old.read_text()),include_attributes=False)==ast.dump(normalized,include_attributes=False)
+out=Path('bench/results/sensenova_candidate010_r32_unit_v1_20261202');assert out.is_dir();assert not (out/'result.json').exists()
+(out/'ast-proof-script.py.txt').write_bytes(Path(__file__).read_bytes())
+result={'decision':'PASS table progress addition and protected AST controls','old_runtime_sha256':hashlib.sha256(old.read_bytes()).hexdigest(),'runtime_sha256':hashlib.sha256(new.read_bytes()).hexdigest(),'strict_table_progress_ast_delta':True,'normalized_ast_equal':True,'declared_nodes':counts,'initial_context_unchanged':True,'read_receipt_class_unchanged':True,'sensenova_tests':191,'installed_hermes':'all checks passed','scope':'Only new TableProgress class, new state field/factory, observer helper and one post-success observer call differ. All original runtime AST nodes including read receipts, policies, schemas, route resolution, caps and guards remain identical. Initial hook parity/native observation proof and actual model remeasurement remain separately required.'}
+assert 'Ran 191 tests' in (out/'sensenova-tests.log').read_text() and (out/'sensenova-tests.log').read_text().rstrip().endswith('OK')
+assert (out/'hermes-tests.log').read_text().rstrip().endswith('all checks passed.')
+(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
