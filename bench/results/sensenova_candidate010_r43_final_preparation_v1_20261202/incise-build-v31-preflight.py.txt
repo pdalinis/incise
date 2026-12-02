@@ -1,0 +1,72 @@
+from pathlib import Path
+s=Path('/private/tmp/incise-prepare-quiet-final-v29.py').read_text()
+s=s.replace("snap=root/'target/sensenova-cross-host-qualification-v41-20261202'", "snap=root/'target/sensenova-cross-host-qualification-v43-20261202'")
+s=s.replace('sensenova_final_collection_order_v29_', 'sensenova_final_collection_order_v31_').replace("m=load('/private/tmp/incise-010-candidate-r41/manifest.json')", "m=load('/private/tmp/incise-010-candidate-r43/manifest.json');old41=load('/private/tmp/incise-010-candidate-r41/manifest.json')")
+s=s.replace("m['source_commit']=='0438f19b31c43e8034a37963d030d7618c845893'", "m['source_commit']=='ba856b3f887557f5bc703ec7dcc8f29007e214bf'")
+a=s.index('def current_native(');b=s.index('assert time.time()',a)
+s=s[:a]+'''reach=None
+def current_native(kind,count):
+ plan=load(root/f'bench/sensenova_hermes_candidate010_{kind}_v43_20261202_plan.json');q=Path(plan['results']['cpu']);p=load(q/'plan.json');s=load(q/'summary.json')
+ assert s['recorded_turns']==count and s['stopped'] is None and s['actual_provider_requests']==0
+ if kind in ['cap1','cap1fresh','negative','readseq1']:assert p['plugin_archive_sha256']==m['hosts']['hermes']['plugin_archive_sha256']
+ else:
+  entry=next(e for e in reach['retained_native_entries'] if e['kind']==kind)
+  assert p['plugin_archive_sha256']==entry['archive_sha256']==old41['hosts']['hermes']['plugin_archive_sha256']
+  for name,h in entry['sha256'].items():assert sha(pin(q/name))==h
+ a=workflow(q,'hermes');pin(q/'raw.jsonl');assert a['errors']==([['iteration-limit',1,'document/runtime failure']] if kind in ['cap1','cap1fresh','negative'] else []),a
+ if p.get('require_repeat_probe'):assert not completed(q)['errors']
+ return q
+''' + s[b:]
+a=s.index('# Every original final population');b=s.index('# Exact unchanged Pi',a)
+s=s[:a]+'''reach=load(root/'bench/results/sensenova_answer_source_scope_reach_v1_20261202/analysis.json')
+assert reach['decision'].startswith('PASS') and reach['source_commits']==[old41['source_commit'],m['source_commit']]
+assert len(reach['rows'])==70 and sum(r['equal'] for r in reach['rows'])==69 and reach['retained_native_turns']==len(reach['recorded_constructor_rows'])==200
+assert all(r['read_progress'] is None and r['answer_scope'] is None for r in reach['recorded_constructor_rows'])
+u=load(root/'bench/results/sensenova_candidate010_r43_unit_v1_20261202/result.json');assert u['unit_tests']==218 and u['protected_ast_equal'] and u['read_progress_ast_equal'] and u['runtime_sha256']==m['hosts']['hermes']['package_sha256']['safe_routed.py']
+assert sha(root/'bench/results/sensenova_candidate010_r43_unit_v1_20261202/result.json')==reach['unit_proof_sha256']
+# Every original final population remains unused. Native retention is explicit source41 evidence only.
+for item in collection['order']:
+ p=load(root/item['plan']);f=pin(Path(p['source_snapshot_root'])/item['plan']);assert f.read_bytes()==(root/item['plan']).read_bytes();assert not Path(p['results']['live']).exists(),'Never restart an existing final pool'
+ assert p['seed']==item['seed'] and len(p['cases'])==52 and sum(len(c['turns']) for c in p['cases'])==56
+ assert p['binary_sha256']==m['binary_sha256'] and p['plugin_archive_sha256']==m['hosts'][item['host']]['plugin_archive_sha256']
+ q=Path(p['results']['cpu']);nativeplan=load(q/'plan.json');s=load(q/'summary.json');assert s['recorded_turns']==56 and s['stopped'] is None and s['actual_provider_requests']==0
+ if item['host']=='hermes':
+  current_native(f"full56_s{item['seed']}",56);assert p['retained_native_component']['pool']==str(q)
+ else:assert pin(q/'plan.json').read_bytes()==f.read_bytes()
+ assert not workflow(q,item['host'])['errors'];pin(q/'raw.jsonl')
+ if p.get('require_repeat_probe'):assert not completed(q)['errors']
+ if item['host']=='pi':
+  a=load(q/'containment_audit_v1.json');assert a['decision']=='PASS native containment' and a['actual_os_probes']==2 and not a['errors'] and a['raw_sha256']==sha(q/'raw.jsonl')
+''' + s[b:]
+s=s.replace("(old40,m,'sensenova_hermes_requested_path_fields_reach_v1_20261202')", "(old40,old41,'sensenova_hermes_requested_path_fields_reach_v1_20261202')")
+s=s.replace("a['runtime_sha256']==m['hosts']['hermes']['package_sha256']['safe_routed.py'] and a['previous_runtime_sha256']==old40", "a['runtime_sha256']==old41['hosts']['hermes']['package_sha256']['safe_routed.py'] and a['previous_runtime_sha256']==old40")
+a=s.index('# Every other Hermes actual prerequisite');b=s.index(" if kind not in ['cap1','negative']",a)
+s=s[:a]+'''# Original source41 components retain their labels; all changed reporting and fresh screening must be current43.
+for kind,count,seed in [('address2',2,1123),('approval2',2,None),('metadata2',2,None),('cache4',4,None),('cap1',1,1693),('cap1fresh',1,1723),('negative',5,1697),('readseq1',1,1709),('screen20',20,1601)]:
+ retained=kind in ['address2','approval2','metadata2','cache4'];version=41 if retained else 43
+ q=root/f'bench/results/sensenova_hermes_candidate010_{kind}_v{version}_20261202_live';p,s,rows=reviewed(q,count,current=not retained);assert s['stopped'] is None
+ if retained:
+  entry=reach['retained_actual_components'][kind];assert entry['pool']==str(q.relative_to(root)) and entry['raw_sha256']==sha(q/'raw.jsonl') and p['plugin_archive_sha256']==entry['archive_sha256']==old41['hosts']['hermes']['plugin_archive_sha256']
+ if seed is not None:assert p['seed']==seed
+ a=workflow(q,'hermes');assert a['errors']==([['iteration-limit',1,'document/runtime failure']] if kind in ['cap1','cap1fresh','negative'] else []),a
+''' + s[b:]
+s=s.replace("if kind not in ['cap1','negative']", "if kind not in ['cap1','cap1fresh','negative']").replace("if kind in ['cap1','negative']", "if kind in ['cap1','cap1fresh','negative']")
+s=s.replace("('cap1',1),('metadata2'", "('cap1',1),('cap1fresh',1),('metadata2'")
+s=s.replace("for name in ['execution_receipt_proof_v1.json','persistent_provenance_v1.json']:", "for name in ['execution_receipt_proof_v1.json','answer_source_scope_proof_v1.json']:")
+s=s.replace("sensenova_candidate010_hermes_doctor_r41_", "sensenova_candidate010_hermes_doctor_r43_").replace("sensenova_candidate010_r41_ci_", "sensenova_candidate010_r43_ci_").replace("sensenova_candidate010_r41_terminal_processes_", "sensenova_candidate010_r43_terminal_processes_")
+s=s.replace("['current41_native_short','current41_native_full','current41_actual_prerequisites','old38_native_full','old40_native_short']", "['current43_native_reporting','current43_actual_prerequisites','current43_doctor','current41_native_short','current41_native_full','old38_native_full','old40_native_short']")
+s=s.replace('sensenova_candidate010_quiet_ready_v29_', 'sensenova_candidate010_quiet_ready_v31_')
+# Always require current native metadata and unchanged receipt proofs for both caps and negative sibling.
+a=s.index('# Both original cache criteria')
+s=s[:a]+'''for kind in ['cap1','cap1fresh','negative']:
+ q=current_native(kind,5 if kind=='negative' else 1)
+ for name in ['execution_receipt_proof_v1.json','answer_source_scope_proof_v1.json']:
+  a=load(q/name);assert a['decision'].startswith('PASS') and a['raw_sha256']==sha(q/'raw.jsonl') and a['responses_sha256']==sha(pin(q/'responses.jsonl'))
+''' + s[a:]
+# Scope metadata must also be verified in the actual recorded cap input before any final launch.
+a=s.index("  records=[json.loads(l)")
+s=s[:a]+"  a=load(q/'answer_source_scope_proof_v1.json');assert a['decision'].startswith('PASS') and a['raw_sha256']==sha(q/'raw.jsonl') and a['responses_sha256']==sha(pin(q/'responses.jsonl'))\n"+s[a:]
+Path('/private/tmp/incise-prepare-quiet-final-v31.py').write_text(s);compile(s,'preflight31','exec')
+s=Path('/private/tmp/incise-quiet-final-v29.py').read_text().replace('_v29_','_v31_').replace('-v41-','-v43-')
+s=s.replace("'actual-prerequisites.py','doctor.py'", "'actual-prerequisites.py','actual-report-prerequisites.py','native-report-controls.py','doctor.py'")
+Path('/private/tmp/incise-quiet-final-v31.py').write_text(s);compile(s,'final31','exec')

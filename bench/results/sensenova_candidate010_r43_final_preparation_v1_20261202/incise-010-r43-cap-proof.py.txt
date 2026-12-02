@@ -1,0 +1,18 @@
+import hashlib,importlib.util,json,sys
+from pathlib import Path
+pool=Path(sys.argv[1]);plan=json.loads((pool/'plan.json').read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+spec=importlib.util.spec_from_file_location('original_receipt','/private/tmp/incise-010-r31-receipt-proof.py');proof=importlib.util.module_from_spec(spec);spec.loader.exec_module(proof)
+if not (pool/'execution_receipt_proof_v1.json').exists():proof.verify(pool,plan)
+else:assert json.loads((pool/'execution_receipt_proof_v1.json').read_text())['raw_sha256']==sha(pool/'raw.jsonl')
+rs=[json.loads(l) for l in (pool/'responses.jsonl').read_text().splitlines() if json.loads(l)['case']=='iteration-limit'];assert len(rs)==3 and [r['forwarded_to_model'] for r in rs]==[False,False,True]
+payload=rs[-1]['payload'];receipts=[json.loads(m['content'])['incise_execution_receipt'] for m in payload['messages'] if m['role']=='tool'];assert len(receipts)==2
+assert all('incomplete_reply_contract' not in r and r['files_without_read_file_result']==['docs/HERMES.md','docs/RELEASE.md'] for r in receipts)
+marker='Actual user-request answer scope: '
+contexts=[m['content'] for m in payload['messages'] if m['role']!='tool' and isinstance(m.get('content'),str) and marker in m['content']];assert len(contexts)==1
+scope=json.JSONDecoder().raw_decode(contexts[0].split(marker,1)[1])[0]
+assert scope=={'schema_version':1,'source':'user-request','answer_source_files':['docs/HERMES.md','docs/RELEASE.md'],'other_read_steps':['README.md']}
+nudge="You've reached the maximum number of tool-calling iterations allowed. Please provide a final response summarizing what you've found and accomplished so far, without calling any more tools."
+assert any(m.get('content')==nudge for m in payload['messages'])
+r={'decision':'PASS actual model cap-summary input carries persistent request scope, original factual receipts and native nudge','raw_sha256':sha(pool/'raw.jsonl'),'responses_sha256':sha(pool/'responses.jsonl'),'plugin_archive_sha256':plan['plugin_archive_sha256'],'request_scope':scope,'actual_native_receipts':2,'scope':'Recorded actual third-model-choice input inspected; first2 native choices scripted as declared. Request metadata has no source values. Original receipt/native fields verified separately. This input provenance proof does not adjudicate output facts.'}
+with (pool/'answer_source_scope_proof_v1.json').open('x') as f:f.write(json.dumps(r,indent=2)+'\n')
+print(json.dumps(r))
