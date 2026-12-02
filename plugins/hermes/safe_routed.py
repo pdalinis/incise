@@ -1777,6 +1777,13 @@ class SafeRoutedAdapter:
                      os.environ.get("INCISE_MODEL_FAMILY", "").lower() in {"", "sensenova"}))
 
     def _resolve_policy(self, policy, spec, prompt, cwd):
+        if policy.kind == "approval":
+            return replace(policy, context=policy.context
+                + " An approval proposal describes the user's requested target and change; it is not "
+                "a source inspection. Ask about that proposed edit. Do not claim you inspected the file "
+                "or know its existing text, bullets, line numbers or insertion anchors unless relevant "
+                "actual tool results establish those facts. Without such results, omit existing-file "
+                "details rather than inventing context. Preserve the exact requested sentence.")
         found = extract_markdown_path(prompt)
         path = str((Path(cwd) / found).resolve()) if found else None
         if not path or safety.check_read(path):
