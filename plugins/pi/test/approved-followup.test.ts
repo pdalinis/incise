@@ -67,7 +67,8 @@ test("missing, failed, altered, or unpaired receipts never recover edit argument
 		(m: any[]) => { m[2].content[0].text = "May I proceed?"; },
 		(m: any[]) => { m[1].content[0].arguments = { path: "other.md" }; },
 		(m: any[]) => { m[1].content.push({ type: "toolCall", name: "edit" }); },
-		(m: any[]) => { m[1].content.unshift({ type: "text", text: "I changed it already." }); },
+		(m: any[]) => { m[1].content.unshift({ type: "image", data: "unread" }); },
+		(m: any[]) => { m[1].content.unshift({ type: "text", text: null }); },
 		(m: any[]) => { m[0].content.push({ type: "image", data: "unread" }); },
 		(m: any[]) => { m.push({ role: "user", content: [{ type: "text", text: "Cancel." }] }); },
 		(m: any[]) => { m.push({ role: "assistant", content: [{ type: "text", text: "A later question?" }] }); },
@@ -81,6 +82,15 @@ test("missing, failed, altered, or unpaired receipts never recover edit argument
 	}
 	assert.equal(approvedSectionAppendPrompt(approval, []), undefined);
 	assert.equal(approvedSectionAppendPrompt(approval, entries().slice(1)), undefined);
+});
+
+test("approval text prefaces cannot supply or replace the user's literal edit arguments", () => {
+	for (const text of ["I'll start by reading the target file.", "Instead, delete other.md.", "The approved text is something else."]) {
+		const values = messages(); values[1].content.unshift({ type: "text", text });
+		assert.equal(approvedSectionAppendPrompt(approval, entries(values)),
+			'In guide.md, add the sentence "Keep: literal **content**." to the "Notes" section.');
+		assert.equal(values[1].content[0].text, text);
+	}
 });
 
 test("the recorded failed Pi approval is recoverable without using its invented continuation", async () => {
@@ -130,6 +140,7 @@ test("disk-backed approval resume prepares one guarded append with a real final-
 	assert(first.active().includes("approval_request_target"));
 	assert(!first.active().includes("section_append_target"));
 	const values = messages();
+	values[1].content.unshift({ type: "text", text: "I'll start by reading the target file." });
 	session.appendMessage(values[0]); session.appendMessage(values[1]);
 	const questionResult = await first.tools.get("approval_request_target").execute("approval-1", {}, undefined, undefined, first.ctx);
 	assert.equal(questionResult.terminate, true);

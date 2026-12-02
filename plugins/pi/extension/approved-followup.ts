@@ -21,8 +21,13 @@ export function approvedSectionAppendPrompt(prompt: string, branch: readonly unk
 	const [user, assistant, result] = messages;
 	if (user.role !== "user" || !Array.isArray(user.content) || user.content.length !== 1 ||
 		user.content[0]?.type !== "text" || typeof user.content[0].text !== "string") return;
-	if (assistant.role !== "assistant" || !Array.isArray(assistant.content) || assistant.content.length !== 1) return;
-	const call = assistant.content[0];
+	if (assistant.role !== "assistant" || !Array.isArray(assistant.content)) return;
+	const calls = assistant.content.filter(part => part?.type === "toolCall");
+	if (calls.length !== 1 || assistant.content.some(part => part?.type !== "toolCall" &&
+		(part?.type !== "text" || typeof part.text !== "string"))) return;
+	// A model preface is retained in history and independently reviewable. It
+	// supplies neither authorization nor any argument of the approved edit.
+	const call = calls[0];
 	if (call?.type !== "toolCall" || call.name !== "approval_request_target" || typeof call.id !== "string" ||
 		!call.arguments || typeof call.arguments !== "object" || Array.isArray(call.arguments) || Object.keys(call.arguments).length) return;
 	if (result.role !== "toolResult" || result.toolName !== call.name || result.toolCallId !== call.id || result.isError !== false ||
