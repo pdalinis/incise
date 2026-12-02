@@ -1,0 +1,29 @@
+import hashlib,json,os,signal,subprocess,sys,time
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');parent=58362;child=73813
+out=root/'bench/results/sensenova_candidate010_r27_native_closeout_v1_20261202';out.mkdir()
+(out/'script.py.txt').write_text(Path(__file__).read_text())
+(out/'intent.json').write_text(json.dumps({'supervisor_pid':parent,'child_pid':child,'action':'Supervisor stopped only, current frozen331 child uninterrupted; wait for terminal child, audit complete pools, terminate obsolete stopped supervisor before353.','source':'afe281f5631a95c41ba6471e65e8a6977114f768','scope':'Superseded historical CPU only, zero actual inference. No live model/server process touched.'},indent=2)+'\n')
+while True:
+ p=subprocess.run(['ps','-p',str(child),'-o','stat='],capture_output=True,text=True)
+ if p.returncode or 'Z' in p.stdout:break
+ assert time.time()<1796226276
+ time.sleep(1)
+sys.path.insert(0,str(root/'target/sensenova-cross-host-qualification-v27-20261202/bench'))
+from sensenova_workflow_audit_v3 import audit as workflow
+from sensenova_completed_guard_audit_v1 import audit as completed
+rows=[]
+for seed in [307,331]:
+ pool=root/f'bench/results/sensenova_hermes_candidate010_full56_s{seed}_v27_20261202_cpu';s=json.loads((pool/'summary.json').read_text());assert s['recorded_turns']==56 and s['actual_provider_requests']==0 and s['stopped'] is None
+ for name,a in [('workflow_audit_v3.json',workflow(pool,'hermes')),('completed_guard_audit_v1.json',completed(pool))]:
+  assert not a['errors'],a
+  f=pool/name
+  if f.exists():assert json.loads(f.read_text())==a
+  else:f.write_text(json.dumps(a,indent=2)+'\n')
+ rows.append({'pool':str(pool.relative_to(root)),'turns':56,'actual_inference':0,'raw_sha256':hashlib.sha256((pool/'raw.jsonl').read_bytes()).hexdigest()})
+assert not (root/'bench/results/sensenova_hermes_candidate010_full56_s353_v27_20261202_cpu').exists()
+cmd=subprocess.check_output(['ps','-p',str(parent),'-o','command='],text=True);assert '/private/tmp/incise-010-r27-hermes-native-matrix.py' in cmd
+assert 'T' in subprocess.check_output(['ps','-p',str(parent),'-o','stat='],text=True)
+os.kill(parent,signal.SIGKILL)
+r={'decision':'PASS retained completed native pools; obsolete supervisor terminated','supervisor_pid':parent,'supervisor_termination':'SIGKILL only after current331 child terminal; outer controller expected137, not normal matrix completion.','child_pid':child,'child_terminal':'Confirmed missing/zombie via ps; wait status not collected by this non-parent watcher. Complete56 summary and original audits establish retained control scope.','pools':rows,'unrun_seed':353,'scope':'r27 historical native controls only. Current child was not interrupted; no actual inference/server/user process touched. r27 failed fresh negative factual endpoint and is superseded. New candidate still needs all3 matching native controls and every model gate.'}
+(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))
