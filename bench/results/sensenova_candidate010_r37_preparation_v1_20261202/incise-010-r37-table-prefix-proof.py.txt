@@ -1,0 +1,22 @@
+"""Apply unchanged V2 transcript/cache criteria to the affected table pair only."""
+import hashlib,json,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+snap=Path('/Users/peter/projects/fastmd/target/sensenova-cross-host-qualification-v37-20261202');sys.path.insert(0,str(snap/'bench'))
+from sensenova_guarded_family_prefix_v2 import direct_reply_history
+from sensenova_guarded_family_prefix_v1 import timings
+def audit(pool):
+ pool=Path(pool);records=[json.loads(s) for s in (pool/'responses.jsonl').read_text().splitlines()];rows=[json.loads(s) for s in (pool/'raw.jsonl').read_text().splitlines()];summary=json.loads((pool/'summary.json').read_text())
+ case='table-read-then-update';turns=[[r for r in records if r['case']==case and r['turn']==n] for n in [1,2]];case_rows=[r for r in rows if r['case_id']==case];assert all(turns) and len(case_rows)==2
+ first,resumed=turns[0][0],turns[1][0];same_tools=first['payload']['tools']==resumed['payload']['tools'];system=lambda r:[m for m in r['payload']['messages'] if m['role']=='system'];same_system=system(first)==system(resumed)
+ initial=turns[0][-1]['payload']['messages'];prefix=len(initial)>=4 and initial[:4]==resumed['payload']['messages'][:4];mode='original first-four input messages'
+ if not prefix and len(turns[0])==1 and not case_rows[0]['tool_calls']:
+  prefix=direct_reply_history(first,resumed,case_rows[0]['final_content'],case_rows[1]['prompt']);mode='entire persistent direct-reply transcript, duplicated ephemeral context excluded'
+ stats=timings(resumed);cached=stats.get('cache_n',0);errors=[]
+ if not same_tools or not same_system or not prefix:errors.append('Native declarations/system/persistent transcript differ')
+ if not first.get('forwarded_to_model') or not resumed.get('forwarded_to_model') or type(cached) is not int or cached<4000:errors.append('Require actual first/resumed requests and >=4000 cached tokens')
+ if summary['stage']!='live' or summary['stopped'] is not None or summary['recorded_turns']!=2 or len(rows)!=2:errors.append('Require complete two-turn actual target pool')
+ result={'decision':'FAIL targeted native table transcript' if errors else 'PASS targeted native table transcript','errors':errors,'raw_sha256':hashlib.sha256((pool/'raw.jsonl').read_bytes()).hexdigest(),'responses_sha256':hashlib.sha256((pool/'responses.jsonl').read_bytes()).hexdigest(),'evidence':{'exact_tools_equal':same_tools,'exact_system_equal':same_system,'exact_persistent_history':prefix,'history_mode':mode,'timings':stats},'criterion_source_sha256':hashlib.sha256((snap/'bench/sensenova_guarded_family_prefix_v2.py').read_bytes()).hexdigest(),'script_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'scope':'Same original V2 transcript and >=4000 cache criterion applied only to the affected identical table pair. Separate additional component evidence, not a new whole-cache4 pass, causal speed effect, factual/intent pass or primary final qualification.'}
+ return result
+if __name__=='__main__':
+ p=Path(sys.argv[1]);r=audit(p);out=p/'table_pair_prefix_v1.json';assert not out.exists();out.write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r));raise SystemExit(bool(r['errors']))

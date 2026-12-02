@@ -1,0 +1,18 @@
+import ast,hashlib,json,shutil
+from pathlib import Path
+old=Path('/private/tmp/incise-010-candidate-r36/hermes/incise/safe_routed.py');new=Path('plugins/hermes/safe_routed.py');a=ast.parse(old.read_text());b=ast.parse(new.read_text())
+cls=next(n for n in a.body if isinstance(n,ast.ClassDef) and n.name=='TableProgress');prior=next(n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name=='prior_request');added=json.loads(Path('/private/tmp/incise-010-r37-added-guidance.json').read_text())['added_guidance'];counts={'prior_framing_guard':0,'guidance_constant':0}
+class Normalize(ast.NodeTransformer):
+ def visit_FunctionDef(self,n):
+  if n.name=='prior_request':counts['prior_framing_guard']+=1;return prior
+  return self.generic_visit(n)
+ def visit_Constant(self,n):
+  if isinstance(n.value,str) and added in n.value:
+   assert n.value.count(added)==1;n.value=n.value.replace(added+'\n','',1);counts['guidance_constant']+=1
+  return n
+assert ast.dump(Normalize().visit(b))==ast.dump(a);assert counts==dict.fromkeys(counts,1)
+log=Path('/private/tmp/incise-010-r37-unit-final.log');host=Path('/private/tmp/incise-010-r37-hermes-final.log');before=Path('/private/tmp/incise-010-r37-before-fix-recheck.log')
+assert 'Ran 204 tests' in log.read_text() and log.read_text().rstrip().endswith('OK') and host.read_text().rstrip().endswith('all checks passed.') and 'FAILED (failures=1)' in before.read_text()
+out=Path('bench/results/sensenova_candidate010_r37_unit_v1_20261202');assert not out.exists();out.mkdir()
+for src,name in [(log,'sensenova-tests.log'),(host,'hermes-tests.log'),(before,'before-fix-framing.log'),(Path('/private/tmp/incise-010-r37-before-fix.log'),'before-fix-initial.log'),(Path('/private/tmp/incise-010-r37-unit.log'),'first204-tests.log'),(Path(__file__),'ast-proof-script.py.txt')]:shutil.copyfile(src,out/name)
+v={'decision':'PASS deterministic current-edit framing and strict prior-context guard','old_runtime_sha256':hashlib.sha256(old.read_bytes()).hexdigest(),'runtime_sha256':hashlib.sha256(new.read_bytes()).hexdigest(),'normalized_ast_equal':True,'declared_nodes':counts,'added_guidance':added,'sensenova_tests':204,'installed_hermes':'all checks passed','before_fix_framing_test_exit_code':1,'initial_context_unchanged':False,'scope':'Shared SenseNova Hermes system framing changed: all Hermes actual prerequisite components require current remeasurement; prior initial parity/actual accuracy not transferable. Strict prior-context guard rejects ordinary later paragraphs/malformed/trailing framing while accepting actual adapter-generated context as data and rereading current files. All remaining runtime AST nodes, including tool schemas, policies, foreign/read/edit result handling, compound executor/checker and budgets, are exactly unchanged. No release or model accuracy claim.'};(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

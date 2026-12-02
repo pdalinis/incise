@@ -2,7 +2,7 @@
 
 ## Status
 
-Not yet releasable. R36 repeated1567 fails because the model makes no edit or tool call and invents approval/alternative-status prerequisites. Current r37 adds a stable explicit-current-edit rule and stricter prior-context framing;204 regressions and installed-Hermes checks pass. This shared Hermes framing change requires current actual prerequisite remeasurement; older Hermes passes do not transfer. Current archive/native/Doctor/live stages remain pending. All336 original final model turns remain unused and mandatory.
+Not yet releasable. Current r37 passes204 regressions, installed-Hermes checks, Doctor and the native two-turn contextual binding/oracle/check/lifecycle control. Its repeated1567 actual table pair and remaining short native controls are running. Shared Hermes system framing changed, so every Hermes actual prerequisite requires current remeasurement; older actual passes do not transfer. R36 unnecessary-approval failure and every earlier failure remain retained. All336 original final model turns remain unused and mandatory.
 
 ## Frozen release gates
 
