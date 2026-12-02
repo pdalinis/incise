@@ -98,6 +98,8 @@ Our replay import inadvertently generated Python bytecode files in the extracted
 
 The current exact r19 archive passes [Hermes Doctor and setup](results/sensenova_candidate010_hermes_doctor_r19_20261202/result.json): 29 registered tools, three hooks, eight retained legacy warnings and ready endpoint/host checks, without generation calls. This does not establish model accuracy or release qualification.
 
+The completed [r18 actual four-turn diagnostic](results/sensenova_hermes_candidate010_cache4_v19_20261202_live/adjudication_v1.json) passes factual outcomes, preservation, original V3 and versioned V2 persistent-transcript/cache checks, with 13 actual model requests. Its original legacy first-four-input metric still fails the direct-answer table pair and is retained. Actual resumed cache counts are 8,747 and 8,355 tokens. Times 106.010, 337.445, 248.951 and 267.322 seconds remain recorded; three exceed 240 seconds. A table final omits its separate check-status sentence despite a genuine info/six-finding receipt; that framing caveat remains. This repeated-seed diagnostic with concurrent native controls establishes neither final latency nor fresh accuracy. The preregistered resolver reach/parity proof permits component reuse at the exact original r18 scope only.
+
 ## Runtime and scope
 
 The recorded local model is sensenova-loop-9b-q8, Q8_0, checkpoint SHA256 8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88, with 131072 context tokens and 4096 output tokens. Temperature is 1, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, presence penalty 0, parallel calls false and template thinking false. Native reasoning-effort values are not sent.
