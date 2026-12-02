@@ -1,0 +1,34 @@
+{
+  "base_source_commit": "c5d9ad5764cec6fc9d4db2f49bd9765fcbe66809",
+  "source_archive_paths": [
+    "common",
+    "include",
+    "ggml/include",
+    "vendor"
+  ],
+  "patch": "../sensenova_named_tool_choice_probe_v1_20261202/qwen3-coder-named-tool-choice.patch",
+  "isolation": "Extract source into a new empty directory. Apply one-line patch, then rename only the patched function definition common_chat_params_init_qwen3_coder to incise_probe_qwen3_coder_patched. Link original installed common library as control; never replace installed libraries.",
+  "compiler": "clang++",
+  "flags": [
+    "-std=c++17",
+    "-O0"
+  ],
+  "include_paths_relative_to_source": [
+    "common",
+    "include",
+    "ggml/include",
+    "vendor"
+  ],
+  "translation_units": [
+    "compare.cpp",
+    "common/parsers/qwen3-coder.cpp (patched/renamed isolated copy)"
+  ],
+  "linked_original_library": "/Users/peter/.local/opt/llama.cpp-sensenova-c5d9ad576/bin/libllama-common.1.1.0.dylib",
+  "rpath": "/Users/peter/.local/opt/llama.cpp-sensenova-c5d9ad576/bin",
+  "arguments": [
+    "../sensenova_named_tool_choice_probe_v1_20261202/props.json",
+    "../../sensenova_named_tool_choice_v1_20261202_plan.json",
+    "NEW_EMPTY_OUTPUT_DIRECTORY"
+  ],
+  "expected": "Exit0 and five rows pass=true; original names both admitted under named choice, patched named-only; auto/required/none original and patched grammars byte-identical. No patched-server execution."
+}

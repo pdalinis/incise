@@ -344,6 +344,18 @@ Current r43 passes 218 regression tests, installed-Hermes checks without skips, 
 
 The paired1693 actual summary passes factual review: README partial coverage1-30/417, actual pwd output, observed0.9/0.8 mentions and both unread answer-source versions unknown. Original foreign fields, factual receipts and native stop message remain intact; request-scope metadata is present in the actual summary input. This is a repeated diagnostic with the first two choices scripted and only the summary model-generated, not independent fresh confirmation or positive task completion. Fresh1723 cap,1697 negative,1709 autonomous read and1601 screen precede the original336 primary actual turns. All336 remain unused.
 
+## Post-timebox named-tool-choice investigation
+
+This follow-up was separately authorized after the 24-hour run closed. It changes neither the historical timebox outcomes nor any release gate. No Incise product code or serving-process configuration changed.
+
+A preregistered, host-free protocol probe sent eight sequential requests to the unchanged b12866-c5d9ad576 server: two auto controls, two required controls and four named-function tests, including streaming in both directions. Each request exposed two inert zero-argument functions; no returned function was executed. All four controls selected the requested function. All four named choices returned HTTP 200 and selected the opposite function requested by the user prompt, instead of the function explicitly forced by tool_choice. This establishes named-selection non-enforcement in this server/model/template condition independently of Pi or Hermes. Diagnostic temperature 0 and 128-token caps are distinct from the original release sampler and do not refresh its accuracy or latency claims.
+
+The serving commit already contains upstream named-choice commit 5bd90fa0e40b79af1f7e7e8b2802223c1b15d118. Source inspection identifies the remaining defect: the template selects the specialized Qwen3-Coder XML parser; its foreach_function loop includes every supplied function and ignores tool_choice.allowed. The OpenAI request parser does populate that allowed-name list. A one-line proposed runtime patch uses the existing common_chat_foreach_tool filter instead.
+
+An isolated CPU comparison linked the exact installed runtime library and separately compiled the corrected parser under a new symbol. Both named choices changed from grammars containing both function names to grammars containing only the selected name. Auto, required and none grammars remained byte-identical; all five comparisons passed. An initial harness compile error from using stream extraction with common_json is preserved, followed by the corrected successful compilation. The patch has not been loaded into a live model server. End-to-end sampling, MTP integration and fresh Pi/Hermes workflows remain unverified.
+
+The recorded live probe, exact requests/responses, source excerpts and proposed upstream patch are in bench/results/sensenova_named_tool_choice_probe_v1_20261202. CPU source, generated grammars, logs and scoped results are in bench/results/sensenova_named_tool_choice_cpu_v1_20261202. The next step is a patched compatible runtime build and the same protocol probe, followed by fresh host diagnostics. Model grounding/narration defects remain separate; no beta or stable qualification is inferred.
+
 ## Runtime and scope
 
 The recorded local model is sensenova-loop-9b-q8, Q8_0, checkpoint SHA256 8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88, with 131072 context tokens and 4096 output tokens. Temperature is 1, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, presence penalty 0, parallel calls false and template thinking false. Native reasoning-effort values are not sent.
