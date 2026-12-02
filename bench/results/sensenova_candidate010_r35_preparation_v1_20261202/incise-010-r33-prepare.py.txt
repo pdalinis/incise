@@ -1,0 +1,32 @@
+import hashlib,json,subprocess
+from pathlib import Path
+root=Path.cwd();mp=Path('/private/tmp/incise-010-candidate-r33/manifest.json');m=json.loads(mp.read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();snap=root/'target/sensenova-cross-host-qualification-v33-20261202'
+used=[]
+for f in Path('bench').rglob('*plan.json'):
+ try:p=json.loads(f.read_text())
+ except (ValueError,OSError):continue
+ if p.get('seed')==1601 or 1601 in p.get('seeds',[]):used.append(str(f))
+assert not used,used
+base=json.loads(Path('bench/sensenova_hermes_candidate010_screen20_v32_20261202_plan.json').read_text());sources={k:sha(k) for k in base['source_sha256'] if not Path(k).is_absolute()}
+for k in subprocess.check_output(['git','ls-files','--','bench/*.py','bench/*.ts','bench/*.mjs','plugins/hermes/*.py','plugins/pi/extension/*.ts','crates/incise-cli/src/*.rs','crates/incise-cli/tests/*.rs'],text=True).splitlines():sources[k]=sha(k)
+for k in ['bench/sensenova_hermes_observed_table_binding_v1_20261202_addendum.json','bench/results/sensenova_candidate010_r33_unit_v1_20261202/result.json','bench/results/sensenova_hermes_observed_table_binding_reach_v1_20261202/analysis.json']:sources[k]=sha(k)
+config=m['hosts']['hermes']['plugin_package']+'/examples/sensenova-models.json';sources[config]=sha(config)
+kinds=['table2','cap1','metadata2','address2','approval2','cache4','negative','readseq1','screen20','full56_s307','full56_s331','full56_s353']
+for kind in kinds:
+ p=json.loads(Path(f"bench/sensenova_hermes_candidate010_{'screen20' if kind=='table2' else kind}_v32_20261202_plan.json").read_text());p.update(m['hosts']['hermes'])
+ for k in ['binary','binary_sha256','cli_archive','cli_archive_sha256','source_commit','native_archive','native_archive_sha256']:p[k]=m[k]
+ p.update(executor_commit=m['source_commit'],candidate_manifest=str(mp),candidate_manifest_sha256=sha(mp),source_sha256=sources,source_snapshot_root=str(snap),pi_sdk=str(snap/'plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js'),configuration=config,observed_table_binding_addendum='bench/sensenova_hermes_observed_table_binding_v1_20261202_addendum.json')
+ p['objective']='Measure actual observed-table compound binding without address re-emission, retaining all original full release gates.'
+ p['benchmark_impact']='Targeted contextual compound table route; exact initial hooks/protected original AST unchanged. Native binding coverage plus original composition-wide final qualification.'
+ p['control']='Retain r32 fresh1567 FAIL: correct files but native step exhaustion and wire failure. No budget/sampling/core/refusal/checker/oracle/latency changes.'
+ p['cpu_reference']='Current native controls; targeted table2 adds real md_tables before existing scripted cell operations, allowing existing controller to discover and probe existing prepared tool. Live main is unchanged.'
+ if kind=='table2':
+  p['cases']=[c for c in p['cases'] if c['id']=='table-read-then-update'];assert len(p['cases'])==1;p['seed']=1567;p['require_repeat_probe']=True;p['executor_script']='bench/sensenova_observed_table_native_v1.py';p['scope']='Repeated failed seed1567 real two-turn diagnostic; CPU-only inspection sequence wrapper with original native main and all actual model forwarding/recording/budgets/grading unchanged. Both turns actual. Not independent accuracy or full qualification.'
+ elif kind=='screen20':p['seed']=1601;p['scope']='Fresh1601 unchanged authored/public20 after repeated1567 actual pair passes. Stop first required state/report/runtime failure; retain all history. No release qualification from screen alone.'
+ else:p['scope']='Current-source native controls and original full56 release population/seed. Prior components retain original-source scope only where proven unreachable; all original actual full56 requirements unchanged.'
+ stem=f'sensenova_hermes_candidate010_{kind}_v33_20261202';p['results']={k:str(root/'bench/results'/(stem+'_'+k)) for k in ['cpu','live']};path=Path('bench/'+stem+'_plan.json');assert not path.exists();path.write_text(json.dumps(p,indent=2)+'\n')
+p=json.loads(Path('bench/sensenova_final_collection_order_v21_20261202_addendum.json').read_text());p['classification']='Hermes actual observed-table binding; unchanged original final order/population/gates.';p['candidate_runtime_source']['hermes']=m['source_commit'];p['archives']=str(mp);p['source_snapshot']['hermes']=str(snap.relative_to(root))
+for row in p['order']:
+ if row['host']=='hermes':row['plan']=row['plan'].replace('_v32_','_v33_')
+p['prerequisites']='Current r33 tests/archive/Doctor/CI/native short and3full56, current native observed-table compound+repeat guard proof; repeated1567 actual tablepair PASS then fresh1601 actual20 PASS; affected real prefix audit. All original336 final turns and inclusive median90/p95240 gates unchanged. Prior unaffected components keep original-source scope under unchanged AST/initial hooks and current native input proofs. Finish all our CPU/setup work before quiet finals.'
+p['supersedes']='V21 Hermes runtime/archive and failed fresh1567 screen. Pi source/archive/plans unchanged; all prior failures retained.';p['observed_table_binding_addendum']='bench/sensenova_hermes_observed_table_binding_v1_20261202_addendum.json';path=Path('bench/sensenova_final_collection_order_v22_20261202_addendum.json');assert not path.exists();path.write_text(json.dumps(p,indent=2)+'\n');print(json.dumps({'source':m['source_commit'],'hermes_archive':m['hosts']['hermes']['plugin_archive_sha256'],'plans':len(kinds),'fresh_seed1601_previously_used':used}))

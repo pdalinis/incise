@@ -1,0 +1,14 @@
+from pathlib import Path
+import hashlib,json,shutil
+r=Path('/private/tmp/incise-010-candidate-r35');backup=Path('target/sensenova-candidate-r35-backup-20261202');assert not backup.exists();sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+files={str(p.relative_to(r)):sha(p) for p in r.rglob('*') if p.is_file()};shutil.copytree(r,backup);assert files=={str(p.relative_to(backup)):sha(p) for p in backup.rglob('*') if p.is_file()}
+for base in [r,backup]:
+ for p in sorted(base.rglob('*'),reverse=True):p.chmod(0o555 if p.is_dir() or p.stat().st_mode&0o111 else 0o444)
+ base.chmod(0o555)
+out=Path('bench/results/sensenova_candidate010_r35_persistent_backup_v1_20261202');out.mkdir();shutil.copyfile(r/'manifest.json',out/'manifest.json');(out/'backup-proof.json').write_text(json.dumps({'decision':'PASS exact persistent candidate backup','backup_root':str(backup),'files':len(files),'manifest_sha256':sha(r/'manifest.json'),'scope':'Exact candidate and unchanged CLI/native/Pi archive reuse; no actual model qualification.'},indent=2)+'\n')
+s=Path('/private/tmp/incise-010-r33-context-proof.py').read_text().replace('[32,33]','[32,35]').replace('candidate010_r33_unit_v1','candidate010_r35_unit_v2').replace('observed_table_binding_reach_v1','observed_table_binding_reach_v35');Path('/private/tmp/incise-010-r35-context-proof.py').write_text(s)
+s=Path('/private/tmp/incise-010-r33-prepare.py').read_text().replace('candidate-r33','candidate-r35').replace('qualification-v33','qualification-v35').replace('candidate010_r33_unit_v1','candidate010_r35_unit_v2').replace('observed_table_binding_reach_v1','observed_table_binding_reach_v35').replace('_v33_','_v35_').replace('collection_order_v22','collection_order_v23').replace('Current r33','Current r35').replace("p['require_repeat_probe']=True;p['executor_script']", "p['require_repeat_probe']=False;p['late_binding_completion_addendum']='bench/sensenova_hermes_late_binding_completion_v1_20261202_addendum.json';p['executor_script']")
+s=s.replace('assert not used,used', "assert used==['bench/sensenova_hermes_candidate010_screen20_v33_20261202_plan.json'],used\nfor prior in used:\n for value in json.loads(Path(prior).read_text())['results'].values():assert not Path(value).exists(),value")
+s=s.replace("'bench/sensenova_hermes_observed_table_binding_v1_20261202_addendum.json','bench/results", "'bench/sensenova_hermes_observed_table_binding_v1_20261202_addendum.json','bench/sensenova_hermes_late_binding_completion_v1_20261202_addendum.json','bench/sensenova_hermes_observed_table_noop_v1_20261202_addendum.json','bench/results")
+s=s.replace('existing controller to discover and probe existing prepared tool','existing controller to discover the late prepared tool; its removal after success is separately proven').replace('tablepair PASS then','tablepair PASS then')
+Path('/private/tmp/incise-010-r35-prepare.py').write_text(s)
