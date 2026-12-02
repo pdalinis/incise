@@ -1,0 +1,26 @@
+import hashlib,json,shutil,subprocess
+from pathlib import Path
+root=Path.cwd();r=Path('/private/tmp/incise-010-candidate-r41');backup=root/'target/sensenova-candidate-r41-backup-20261202';assert not backup.exists();sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+files={str(p.relative_to(r)):sha(p) for p in r.rglob('*') if p.is_file()};shutil.copytree(r,backup);assert files=={str(p.relative_to(backup)):sha(p) for p in backup.rglob('*') if p.is_file()}
+for base in [r,backup]:
+ for p in sorted(base.rglob('*'),reverse=True):p.chmod(0o555 if p.is_dir() or p.stat().st_mode&0o111 else 0o444)
+ base.chmod(0o555)
+out=root/'bench/results/sensenova_candidate010_r41_persistent_backup_v1_20261202';out.mkdir();shutil.copyfile(r/'manifest.json',out/'manifest.json');(out/'backup-proof.json').write_text(json.dumps({'decision':'PASS exact persistent candidate backup','backup_root':str(backup.relative_to(root)),'files':len(files),'manifest_sha256':sha(r/'manifest.json'),'scope':'Exact source39 artifact; unchanged CLI/native/Pi reuse, no model qualification.'},indent=2)+'\n')
+mp=r/'manifest.json';m=json.loads(mp.read_text());snap=root/'target/sensenova-cross-host-qualification-v41-20261202'
+base=json.loads((root/'bench/sensenova_hermes_candidate010_screen20_v40_20261202_plan.json').read_text());sources={k:sha(root/k) for k in base['source_sha256'] if not Path(k).is_absolute()}
+for k in subprocess.check_output(['git','ls-files','--','bench/*.py','bench/*.ts','bench/*.mjs','plugins/hermes/*.py','plugins/pi/extension/*.ts','crates/incise-cli/src/*.rs','crates/incise-cli/tests/*.rs'],text=True).splitlines():sources[k]=sha(root/k)
+for k in ['bench/sensenova_hermes_resolved_absence_v1_20261202_addendum.json','bench/results/sensenova_candidate010_r41_unit_v1_20261202/result.json','bench/sensenova_hermes_requested_path_fields_v1_20261202_addendum.json']:sources[k]=sha(root/k)
+config=m['hosts']['hermes']['plugin_package']+'/examples/sensenova-models.json';sources[config]=sha(config)
+kinds=['table2','cap1','metadata2','address2','approval2','cache4','negative','readseq1','screen20','full56_s307','full56_s331','full56_s353']
+for kind in kinds:
+ p=json.loads((root/f'bench/sensenova_hermes_candidate010_{kind}_v40_20261202_plan.json').read_text());p.update(m['hosts']['hermes'])
+ for key in ['binary','binary_sha256','cli_archive','cli_archive_sha256','source_commit','native_archive','native_archive_sha256']:p[key]=m[key]
+ p.update(executor_commit=m['source_commit'],candidate_manifest=str(mp),candidate_manifest_sha256=sha(mp),source_sha256=sources,source_snapshot_root=str(snap),pi_sdk=str(snap/'plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js'),configuration=config,resolved_absence_addendum='bench/sensenova_hermes_resolved_absence_v1_20261202_addendum.json')
+ p['objective']='Resolve verified absent full list addresses truthfully; preserve all original release qualification scope.'
+ p['benchmark_impact']='Targeted requested_heading_exists/requested_list_exists field disambiguation only within actual compact absent-list observation. All API/foreign declarations/readers/execution/shared guidance unchanged from40. All original336 final turns required.'
+ p['control']='Retain source40 false parent absence and earlier38 suffix substitution. No changes to sampler/caps/native host/schema/oracle/factual/latency gates, other requests or foreign result bytes.'
+ stem=f'sensenova_hermes_candidate010_{kind}_v41_20261202';p['results']={k:str(root/'bench/results'/(stem+'_'+k)) for k in ['cpu','live']};path=root/'bench'/f'{stem}_plan.json';assert not path.exists();path.write_text(json.dumps(p,indent=2)+'\n')
+p=json.loads((root/'bench/sensenova_final_collection_order_v28_20261202_addendum.json').read_text());p['classification']='Hermes resolved absence API final response with original foreign tools, unchanged original full scope/population/gates.';p['candidate_runtime_source']['hermes']=m['source_commit'];p['archives']=str(mp);p['source_snapshot']['hermes']=str(snap.relative_to(root))
+for item in p['order']:
+ if item['host']=='hermes':item['plan']=item['plan'].replace('_v40_','_v41_')
+p['prerequisites']='Current212tests/actual installed Hermes without skips/archive/Doctor/CI; explicit exact reach evidence and current native controls. Actual repeated1123 address pair; then current approval/metadata/cache, original unused cap1693/negative1697/read1709/screen1601. Source38 table2 actual pass retained only as component evidence after exact no-reach proof; never substitutes primary finals. All CPU/setup terminal before original quiet336 and inclusive90/240 full56 gates.';p['resolved_absence_addendum']='bench/sensenova_hermes_requested_path_fields_v1_20261202_addendum.json';p['supersedes']='V28 Hermes failed40 false-parent reporting; originalV3 unchanged. Pi archives/source/plans unchanged; every prior failure retained.';path=root/'bench/sensenova_final_collection_order_v29_20261202_addendum.json';assert not path.exists();path.write_text(json.dumps(p,indent=2)+'\n');print(json.dumps({'source':m['source_commit'],'hermes_archive':m['hosts']['hermes']['plugin_archive_sha256'],'plans':12}))
