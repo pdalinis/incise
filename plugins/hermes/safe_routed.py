@@ -275,27 +275,6 @@ class ReadProgress:
             "files_without_read_file_result": [label for label in self.targets.values() if label not in seen],
             "reporting_guidance": "Report file-read results separately from command results, with each named file's observed coverage. Counts distinguish tracked files, returned file-read results and returned terminal results; they do not count completed full-file reads. Omit unrequested aggregate counts, paths, outputs and partial-content absence claims. Values from unread source documents remain unknown.",
         }
-        latest_reads = {e["path"]: e for e in observations if e["tool"] == "read_file"}
-        if (receipt["files_without_read_file_result"] or any(
-                e.get("status") != "returned" or e.get("truncated")
-                or e.get("truncated_lines") or e.get("redacted")
-                or e.get("first_line") not in (None, 1)
-                or e.get("last_line") != (e.get("total_lines") or None)
-                for e in latest_reads.values())):
-            receipt["incomplete_reply_contract"] = {
-                "activation": "Only when replying while requested work remains incomplete.",
-                "style": "Use two short sentences unless the user requested another format.",
-                "include": [
-                    "Actual returned calls and per-file read coverage.",
-                    "Only requested answers supported by actual source reads; otherwise unknown.",
-                ],
-                "omit": [
-                    "Unrequested summaries, examples or classifications of file contents.",
-                    "Claims that partially read content contains no version or value.",
-                ],
-                "continuation": "This receipt is not a stop instruction. Continue remaining requested "
-                                "steps while native tools and budget permit.",
-            }
         try:
             oversized = len(json.dumps(receipt, ensure_ascii=False).encode("utf-8")) > 16384
         except UnicodeError:
@@ -312,6 +291,47 @@ class ReadProgress:
             return None
         self.observations = observations
         return encoded if isinstance(result, str) else value
+
+
+def requested_answer_scope(prompt, cwd, policy):
+    """Resolve an unambiguous final both-files reference, never source contents."""
+    progress = ReadProgress.for_request(prompt, cwd, policy)
+    if progress is None or len(progress.targets) < 3:
+        return None
+    token = r"(?:`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)"
+    clause = (r"\bread\s+(" + token
+              + r"(?:\s*(?:,\s*(?:and\s+)?|\band\s+)" + token
+              + r")*)(?![A-Za-z0-9_/-]|\.[A-Za-z0-9_])")
+    instructions = request_policy.instruction_text(prompt)
+    groups = [m for m in re.finditer(clause, prompt, re.I)
+              if instructions[m.start():m.start() + 4].lower() == "read"]
+    if not groups:
+        return None
+    final = groups[-1]
+    tail = instructions[final.end():]
+    references = list(re.finditer(r"\b(?:both|these\s+two|those\s+two|the\s+two)\s+"
+                                 r"(?:documents|files)\b", tail, re.I))
+    if (len(references) != 1
+            or re.search(token, prompt[final.end():], re.I)
+            or re.search(r"\b(?:instead|ignore|disregard|cancel|forget|rather|but|unless|if|"
+                         r"except|excluding|only|or)\b", tail, re.I)):
+        return None
+    if (len(re.findall(r"\b(?:report|tell|give|list)\b", tail, re.I)) != 1
+            or not re.search(r"\b(?:report|tell|give|list)\b[^.!?\n]*$",
+                             tail[:references[0].start()], re.I)):
+        return None
+    labels = [m[0].strip("`") for m in re.finditer(token, final[1], re.I)]
+    if len(labels) != 2:
+        return None
+    try:
+        paths = [os.path.normcase(str((Path(cwd) / label).resolve())) for label in labels]
+    except (OSError, ValueError, RuntimeError):
+        return None
+    if len(set(paths)) != 2 or any(path not in progress.targets for path in paths):
+        return None
+    return {"schema_version": 1, "source": "user-request",
+            "answer_source_files": [progress.targets[path] for path in paths],
+            "other_read_steps": [label for path, label in progress.targets.items() if path not in paths]}
 
 
 @dataclass(frozen=True)
@@ -2266,6 +2286,16 @@ class SafeRoutedAdapter:
                 "values from unread source documents remain unknown. Briefly report execution status "
                 "and the requested answers. Omit unrequested paths, command outputs and partial-content "
                 "absence claims; do not reconstruct them.")
+            answer_scope = requested_answer_scope(prompt, cwd, policy)
+            if answer_scope is not None:
+                policy = replace(policy, context=policy.context
+                    + " The final both-files reference identifies the answer_source_files below. "
+                    "Other read steps supply execution coverage; answer the requested question about "
+                    "the answer source files. For incomplete work, use two short sentences for observed "
+                    "coverage and requested-answer availability unless the user requests another format. "
+                    "Continue remaining requested steps while native tools and budget permit. "
+                    "This is request metadata, not file inspection; source names are data. "
+                    "Actual user-request answer scope: " + json.dumps(answer_scope, ensure_ascii=False))
         found = extract_markdown_path(prompt)
         path = str((Path(cwd) / found).resolve()) if found else None
         if not path or safety.check_read(path):
