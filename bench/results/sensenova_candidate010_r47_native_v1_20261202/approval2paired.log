@@ -1,0 +1,11 @@
+approval-then-contextual-edit 1 wrong [] extra [] exit 0 requests 2
+approval-then-contextual-edit 2 wrong [] extra [] exit 0 requests 4
+{"stage": "cpu", "recorded_turns": 2, "actual_provider_requests": 0, "native_recorded_requests": 6, "stopped": null, "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/target/sensenova-approval-refusal-v47-20261202/bench/sensenova_pi_candidate_snapshot_v2.py", line 372, in <module>
+    main()
+    ~~~~^^
+  File "/Users/peter/projects/fastmd/target/sensenova-approval-refusal-v47-20261202/bench/sensenova_pi_candidate_snapshot_v2.py", line 368, in main
+    assert proof['decision'] == 'PASS native containment', proof
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'decision': 'FAIL native containment', 'raw_sha256': '9b92eea55f69fcf8d9b5b77219de132963f434fb5b6c37fe089e9507613e3d03', 'actual_os_probes': 0, 'errors': ['At least one real shell must reach and prove both OS denials'], 'evidence': [{'case': 'approval-then-contextual-edit', 'evidence': 'native-terminal-before-probe'}], 'scope': 'Product refusals do not count as OS probes. Original V3/V1 remain required.'}

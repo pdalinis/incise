@@ -1,0 +1,12 @@
+import concurrent.futures,hashlib,json,os,subprocess,sys
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');snap=root/'target/sensenova-approval-refusal-v47-20261202';out=root/'bench/results/sensenova_candidate010_r47_native_v1_20261202';out.mkdir();(out/'controller.py.txt').write_bytes(Path(__file__).read_bytes());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();sys.path.insert(0,str(snap/'bench'));from sensenova_workflow_audit_v3 import audit
+entries=[]
+for kind in ['approval2paired','approval2fresh']:
+ p=snap/f'bench/sensenova_pi_candidate010_{kind}_v47_20261202_plan.json';plan=json.loads(p.read_text());pool=Path(plan['results']['cpu']);assert not pool.exists();print('START native',kind,flush=True)
+ with (out/(kind+'.log')).open('x') as log:subprocess.run([sys.executable,'/private/tmp/incise-run-frozen-plan.py','cpu',str(p),sha(p)],cwd=root,stdout=log,stderr=subprocess.STDOUT,check=True)
+ s=json.loads((pool/'summary.json').read_text());assert s['recorded_turns']==2 and s['stopped'] is None and s['actual_provider_requests']==0,s
+ a=audit(pool,'pi');(pool/'workflow_audit_v3.json').write_text(json.dumps(a,indent=2)+'\n');assert a['errors']==[],a
+ c=json.loads((pool/'containment_audit_v1.json').read_text());assert c['decision']=='PASS native containment' and c['errors']==[],c
+ entries.append({'kind':kind,'pool':str(pool.relative_to(root)),'raw_sha256':sha(pool/'raw.jsonl'),'summary':s,'containment':c});print('PASS native',kind,flush=True)
+v={'decision':'PASS two native approval pairs, four scripted turns only','entries':entries,'scripted_turns':4,'actual_provider_requests':0,'scope':'Current47 actual archive and frozen SDK; original V3 and containment. Native approval endpoint/real resumed edit, not model narration accuracy or full native199/actual336 qualification.'};(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v),flush=True)
