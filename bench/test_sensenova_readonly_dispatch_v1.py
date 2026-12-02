@@ -44,11 +44,24 @@ class ReadonlyDispatchTests(unittest.TestCase):
                 next_call=lambda value: subprocess.check_output(['bash', '-c', value['command']],
                                                                cwd=value['workdir'], text=True), **self.context)
             self.assertEqual(Path(output.strip()).resolve(), Path(directory).resolve())
+            (Path(directory) / 'readable.md').write_text('unchanged')
+            args['command'] = 'ls -la ' + directory
+            self.assertIsNone(self.adapter.pre_tool_call('terminal', args=args, **self.context))
+            output = self.adapter.tool_execution(tool_name='terminal', args=args,
+                next_call=lambda value: subprocess.check_output(['bash', '-c', value['command']],
+                                                               cwd=value['workdir'], text=True), **self.context)
+            self.assertIn('readable.md', output)
+            self.assertEqual((Path(directory) / 'readable.md').read_text(), 'unchanged')
         policy = self.plugin.request_policy
         self.assertTrue(policy.allows_tool('tool_call', {'calls': [{'name': 'md_outline', 'arguments': {'path': 'README.md'}}]}))
         self.assertFalse(policy.allows_tool('tool_call', {'calls': [{'name': 'tool_call', 'arguments': {}}]}))
-        for command in ['pwd; touch marker', 'ls > marker', 'ls $(touch marker)', 'python3 -c pass']:
+        for command in ['pwd; touch marker', 'ls > marker', 'ls $(touch marker)', 'python3 -c pass',
+                        'ls "$(touch marker)"', "ls 'docs'; touch marker", 'ls "docs" > marker',
+                        'ls docs/\ntouch marker', 'ls \\"docs\\"', 'ls ${PATH}']:
             self.assertFalse(policy.allows_tool('terminal', {'command': command}))
+        for command in ['ls /private/tmp/project/', 'ls -la "docs/Release notes"',
+                        "ls -la '../Release notes'", 'ls -- README.md docs/']:
+            self.assertTrue(policy.allows_tool('terminal', {'command': command}), command)
         self.assertFalse(policy.allows_tool('terminal', {'command': 'pwd', 'workdir': {}}))
         self.assertFalse(policy.allows_tool('terminal', {'command': 'pwd', 'workdir': '/tmp', 'env': {}}))
         for name in [None, {}, []]:

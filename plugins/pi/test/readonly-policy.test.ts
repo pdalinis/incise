@@ -9,10 +9,12 @@ import { installSenseNovaWorkflow } from "../extension/sensenova-workflow.ts";
 
 test("protected turns allow inspection capabilities, not opaque execution or shell escapes", () => {
 	for (const name of ["read", "grep", "find", "ls", "md_outline", "table_get", "md_check"]) assert(policyAllowsTool(name, {}));
-	for (const command of ["pwd", " pwd -P ", "ls", "ls -la"]) assert(policyAllowsTool("bash", { command }));
+	for (const command of ["pwd", " pwd -P ", "ls", "ls -la", "ls /private/tmp/project/", 'ls -la "docs/Release notes"',
+		"ls -la '../Release notes'", "ls -- README.md docs/"]) assert(policyAllowsTool("bash", { command }), command);
 	for (const command of ["sed -i '' 's/open/changed/' README.md", "pwd; touch marker", "pwd\nrm marker",
 		"ls > marker", "ls $(touch marker)", "ls `touch marker`", "python3 -c pass", "echo x >> README.md",
-		"env BASH_ENV=script pwd", "cat README.md | sh"]) assert.equal(policyAllowsTool("bash", { command }), false, command);
+		"env BASH_ENV=script pwd", "cat README.md | sh", 'ls "$(touch marker)"', "ls 'docs'; touch marker",
+		'ls "docs" > marker', 'ls docs/\ntouch marker', 'ls \\"docs\\"', 'ls ${PATH}']) assert.equal(policyAllowsTool("bash", { command }), false, command);
 	assert.equal(policyAllowsTool("bash", { command: "pwd", env: { BASH_ENV: "script" } }), false);
 	for (const name of ["edit", "write", "list_edit", "python_exec", "unknown_tool"]) assert.equal(policyAllowsTool(name, {}), false);
 });
@@ -52,6 +54,8 @@ test("native dispatch rejects the actual sed bypass before I/O and restores norm
 		const inspected = await dispatch("bash", { command: "pwd" }) as ReturnType<typeof spawnSync>;
 		assert.equal(inspected.status, 0); assert.match(String(inspected.stdout), /incise-readonly-dispatch-/);
 		assert.equal(executions, 1); assert.deepEqual(pi.getActiveTools(), active);
+		const listing = await dispatch("bash", { command: `ls -la ${directory}/` }) as ReturnType<typeof spawnSync>;
+		assert.equal(listing.status, 0); assert.match(String(listing.stdout), /README\.md/);
 		policy = undefined;
 		await handlers.get("before_agent_start")!({ prompt: "Approved. Write the requested code file.", systemPrompt: "" }, context);
 		await dispatch("write", { path: code, content: "authorized" });

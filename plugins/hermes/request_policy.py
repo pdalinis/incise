@@ -46,7 +46,7 @@ def allows_tool(tool_name, arguments):
         return False
     # Opaque shell/program execution is not an inspection capability. Native
     # read tools cover other inspections without guessing shell side effects.
-    return re.fullmatch(r'(?:pwd(?:[ \t]+-[LP])?|ls(?:[ \t]+-[A-Za-z0-9]+)*)',
+    return re.fullmatch(r'''(?:pwd(?:[ \t]+-[LP])?|ls(?:[ \t]+(?:[A-Za-z0-9_./-]+|"[A-Za-z0-9_./ -]+"|'[A-Za-z0-9_./ -]+'))*)''',
                         arguments['command'].strip()) is not None
 
 
