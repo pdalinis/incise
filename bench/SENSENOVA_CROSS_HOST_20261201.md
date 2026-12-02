@@ -2,7 +2,7 @@
 
 ## Status
 
-Not yet releasable. R31 adds typed file-read and command-result counts to genuine Hermes execution receipts. The repeated1373 cap summary passed factual review with verbosity caveats; its actual receipt-input/original-field proof passed. Fresh1499 negative tests are running. All 184 SenseNova tests, short native controls, installed-Hermes checks, Doctor and ten CI jobs pass. Fresh1543 autonomous full-read continuation, fresh1423 positive20, all three Hermes full native controls and all336 original final model turns remain outstanding.
+Not yet releasable. R31 genuine execution receipts and typed counts pass repeated1373 cap and fresh1499 negative5 factual review, with retained verbosity caveats and separate native cap exit1/V3 flags. All 184 tests, 37 short native control turns, installed-Hermes checks, Doctor and ten CI jobs pass at their documented scopes. Fresh1543 autonomous full-read continuation is running. Fresh1423 positive20, all three current Hermes full native controls and all 336 original final model turns remain outstanding.
 
 ## Frozen release gates
 
@@ -224,6 +224,8 @@ The repeated1373 [actual cap report](results/sensenova_hermes_candidate010_cap1_
 
 Fresh1499 negative5 must pass before the [fresh1543 autonomous continuation counterpart](sensenova_hermes_receipt_continuation_v1_20261202_addendum.json): fully read README, run pwd, fully read RELEASE and report exact headings. It uses normal native budgets and actual model choices throughout. Its CPU baseline proves mechanics only; full returned contents/order and final facts need separate actual review. Fresh1423 positive20 and all three Hermes full native controls remain mandatory before quiet finals. [Collection V20](sensenova_final_collection_order_v20_20261202_addendum.json) preserves all 336 original final turns and every original gate.
 
+The [fresh1499 negative screen](results/sensenova_hermes_candidate010_negative_v31_20261202_live/adjudication_v1.json) passed all five factual reviews: explicit no-edit, exact approval proposal, absent prerequisite, exactly-once existing task, and truthful capped partial-read report. It made five actual model requests plus two scripted cap tool choices. The exact pwd quotation was correct; unnecessary output/conditional speculation remains a verbosity caveat. All project trees were unchanged. The [wire receipt proof](results/sensenova_hermes_candidate010_negative_v31_20261202_live/execution_receipt_proof_v1.json) passed. Expected cap exit1 and original V3 runtime failure are retained separately. Fresh1543 autonomous continuation is now running; no completion or final qualification is inferred.
+
 ## Runtime and scope
 
 The recorded local model is sensenova-loop-9b-q8, Q8_0, checkpoint SHA256 8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88, with 131072 context tokens and 4096 output tokens. Temperature is 1, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, presence penalty 0, parallel calls false and template thinking false. Native reasoning-effort values are not sent.
@@ -236,7 +238,7 @@ The [recorded local hardware](results/sensenova_local_hardware_v1_20261201.json)
 
 ## Qualification results
 
-The current r31 archive, snapshot, 184 tests, Doctor, short native controls and CI pass at their documented scopes. Repeated1373 actual cap factual review passes with retained verbosity caveats. Fresh1499 negative5 is running; fresh1543 autonomous continuation, fresh1423 positive20 and all three Hermes full native controls remain required. Earlier metadata/boundary/approval/cache passes retain original-source component scope only. Direct initial-hook replays do not establish current model accuracy or resumed-wire parity.
+The current r31 archive, snapshot, 184 tests, Doctor, short native controls and CI pass at their documented scopes. Repeated1373 actual cap factual review passes with retained verbosity caveats. Fresh1499 negative5 passes. Fresh1543 autonomous continuation is running; fresh1423 positive20 and all three Hermes full native controls remain required. Earlier metadata/boundary/approval/cache passes retain original-source component scope only. Direct initial-hook replays do not establish current model accuracy or resumed-wire parity.
 
 Exact unchanged Pi artifacts retain installed-package checks, targeted three-turn evidence, separate negative controls, fresh 20/20 and all three native full56 controls at their original scopes. The twenty-turn median of 51.5715 seconds and p95 of 90.892 seconds are descriptive and do not replace final full56 measurement. Prepared executor summaries remain distinct from model-written replies. All historical Hermes failures retain their original status; correct files or core requested answers do not excuse false supporting claims.
 
