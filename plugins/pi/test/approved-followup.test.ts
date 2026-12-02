@@ -8,7 +8,7 @@ import test from "node:test";
 import { SessionManager, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { approvedSectionAppendPrompt } from "../extension/approved-followup.ts";
 import { installSafeRoutedProfile } from "../extension/safe-routed.ts";
-import { installSenseNovaWorkflow } from "../extension/sensenova-workflow.ts";
+import { approvedAppendPayload, installSenseNovaWorkflow } from "../extension/sensenova-workflow.ts";
 import { senseNovaRequestPolicy } from "../extension/request-policy.ts";
 
 const request = 'I want to append "Keep: literal **content**." to Notes in guide.md. Ask me for approval before changing anything.';
@@ -23,6 +23,25 @@ function messages(prompt = request): any[] {
 	];
 }
 const entries = (values = messages()) => values.map(message => ({ type: "message", message }));
+
+test("approved append choice preserves complete payloads and explicit caller choices", () => {
+	const payload = { model: "local", messages: [{ role: "user", content: approval }],
+		tools: [{ type: "function", function: { name: "section_append_target", parameters: { type: "object", properties: {}, additionalProperties: false } } }],
+		temperature: 1, max_tokens: 4096, parallel_tool_calls: false };
+	const selected = approvedAppendPayload("section_append_target", payload);
+	assert.deepEqual(selected, { ...payload, tool_choice: { type: "function", function: { name: "section_append_target" } } });
+	assert.equal(selected?.messages, payload.messages); assert.equal(selected?.tools, payload.tools);
+	assert.equal(Object.hasOwn(payload, "tool_choice"), false);
+	for (const choice of ["none", "required", { type: "function", function: { name: "read" } }]) {
+		assert.equal(approvedAppendPayload("section_append_target", { ...payload, tool_choice: choice }), undefined);
+	}
+	for (const value of [null, [], {}, { ...payload, tools: [] }, { ...payload, messages: undefined },
+		{ ...payload, tools: [{ type: "function", function: { name: "section_append_target", parameters: { type: "object", properties: { text: {} }, additionalProperties: false } } }] }]) {
+		assert.equal(approvedAppendPayload("section_append_target", value), undefined);
+	}
+	assert.equal(approvedAppendPayload(undefined, payload), undefined);
+	assert.equal(approvedAppendPayload("section_edit", payload), undefined);
+});
 
 test("recover a literal pending append only from its paired native question", () => {
 	for (const prompt of [approval, "Approved.", "Yes", "Yes, proceed.", "Yes. Make that edit."]) {
@@ -94,7 +113,8 @@ test("disk-backed approval resume prepares one guarded append with a real final-
 			getActiveTools() { return [...active]; }, setActiveTools(names: string[]) { active = [...names]; },
 		} as unknown as ExtensionAPI;
 		let routing: ReturnType<typeof installSafeRoutedProfile>;
-		installSenseNovaWorkflow(pi, binary, name => routing.markdownMutationRemedy(name), () => routing.requestPolicyState());
+		installSenseNovaWorkflow(pi, binary, name => routing.markdownMutationRemedy(name), () => routing.requestPolicyState(), undefined,
+			() => routing.approvedFollowupBinding());
 		routing = installSafeRoutedProfile(pi, binary, { standardTools: standard, isEnabled: () => true,
 			requestPolicy: (_ctx, prompt) => senseNovaRequestPolicy(prompt), nativeCompletion: (_ctx, kind) => kind === "approval-request" });
 		const ctx = { cwd: directory, model: { id: model }, sessionManager: session };
@@ -130,6 +150,15 @@ test("disk-backed approval resume prepares one guarded append with a real final-
 	assert(second.active().includes("section_append_target"));
 	assert(!second.active().includes("section_edit"));
 	assert(second.active().includes("read") && second.active().includes("bash"));
+	const providerPayload = { messages: [{ role: "user", content: approval }], tools: second.active().map(name => ({
+		type: "function", function: { name, parameters: second.tools.get(name)?.parameters },
+	})) };
+	const selected = await second.emit("before_provider_request", { payload: providerPayload });
+	assert.equal(selected.tool_choice.function.name, "section_append_target");
+	assert.equal(selected.tools, providerPayload.tools);
+	const refused = await second.emit("tool_call", { toolName: "read", input: { path } });
+	assert.equal(refused.block, true); assert.match(refused.reason, /not executed/);
+	assert.equal(await second.emit("tool_call", { toolName: "section_append_target", input: {} }), undefined);
 	reopened.appendMessage({ role: "user", content: [{ type: "text", text: approval }], timestamp: 4 });
 	const edited = await second.tools.get("section_append_target").execute("append", {}, undefined, undefined, second.ctx);
 	assert.equal(await readFile(path, "utf8"), before.replace("Existing text.\n", "Existing text.\n\nKeep: literal **content**.\n"));
@@ -137,6 +166,8 @@ test("disk-backed approval resume prepares one guarded append with a real final-
 	assert.equal(checked.details.verification.verified, true);
 	assert.equal(checked.details.verification.report.hash, edited.details.hash);
 	assert.equal(checked.details.verification.report.status, "clean");
+	assert.equal(await second.emit("before_provider_request", { payload: providerPayload }), undefined);
+	assert.equal(await second.emit("tool_call", { toolName: "read", input: { path } }), undefined);
 	await assert.rejects(() => second.tools.get("section_append_target").execute("repeat", {}, undefined, undefined, second.ctx), /already succeeded/);
 	const third = harness(SessionManager.open(reopened.getSessionFile()!));
 	await third.emit("before_agent_start", { prompt: approval, systemPrompt: "Operator" });
@@ -155,6 +186,7 @@ test("disk-backed approval resume prepares one guarded append with a real final-
 	const changed = (await readFile(path, "utf8")).replace("Existing text.", "Externally changed paragraph.");
 	await writeFile(path, changed);
 	await assert.rejects(() => stale.tools.get("section_append_target").execute("stale", {}, undefined, undefined, stale.ctx), /hash|changed|match/i);
+	assert.equal(await stale.emit("before_provider_request", { payload: providerPayload }), undefined);
 	assert.equal(await readFile(path, "utf8"), changed);
 	const final = JSON.parse((await execute(binary.path, ["check", path, "--json"])).stdout);
 	assert.equal(final.status, "clean");

@@ -51,6 +51,18 @@ export function boundTableReadPayload(binding: string | undefined, payload: unkn
 	return { ...request, tool_choice: { type: "function", function: { name: binding } } };
 }
 
+/** Select only a current, explicitly approved, argument-free append binding. */
+export function approvedAppendPayload(binding: string | undefined, payload: unknown): Record<string, unknown> | undefined {
+	if (binding !== "section_append_target" || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
+	const request = payload as Record<string, unknown>;
+	if (request.tool_choice !== undefined && request.tool_choice !== "auto") return;
+	if (!Array.isArray(request.messages) || !Array.isArray(request.tools)) return;
+	const tool = request.tools.find(tool => tool?.type === "function" && tool.function?.name === binding)?.function;
+	if (tool?.parameters?.type !== "object" || !tool.parameters.properties ||
+		Object.keys(tool.parameters.properties).length || tool.parameters.additionalProperties !== false) return;
+	return { ...request, tool_choice: { type: "function", function: { name: binding } } };
+}
+
 /** Classify literal CLI invocations only; this is a workflow guard, not a shell sandbox. */
 export function inciseCliMutations(command: unknown): string[] {
 	if (typeof command !== "string") return [];
@@ -110,10 +122,12 @@ export function inciseCliMutations(command: unknown): string[] {
 export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinary,
 	preparedRemedy?: (name: string) => string | undefined,
 	policyState?: () => { policy: PreparedRequestPolicy | undefined } | undefined,
-	preparedReadBinding?: () => string | undefined): void {
+	preparedReadBinding?: () => string | undefined,
+	approvedFollowupBinding?: () => string | undefined): void {
 	let prompt = "";
 	let approvalOnly = false;
 	let readBindingOnly: string | undefined;
+	let approvedBindingOnly: string | undefined;
 	const enabled = (model?: { id: string }) => model?.id === "sensenova-loop-9b-q8" &&
 		pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name));
 
@@ -121,6 +135,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		prompt = "prompt" in event ? event.prompt : "";
 		approvalOnly = false;
 		readBindingOnly = undefined;
+		approvedBindingOnly = undefined;
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
 			event.systemPromptOptions.sections.incise_workflow = WORKFLOW_GUIDANCE;
@@ -131,10 +146,16 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	pi.on("before_provider_request", (event, ctx) => {
 		approvalOnly = false;
 		readBindingOnly = undefined;
+		approvedBindingOnly = undefined;
 		if (!enabled(ctx.model)) return;
 		const updated = pi.getActiveTools().includes("approval_request_target") ? approvalRequestPayload(prompt, event.payload) : undefined;
 		approvalOnly = updated !== undefined;
 		if (updated) return updated;
+		const approvedBinding = approvedFollowupBinding?.();
+		if (approvedBinding && pi.getActiveTools().includes(approvedBinding)) {
+			const selected = approvedAppendPayload(approvedBinding, event.payload);
+			if (selected) { approvedBindingOnly = approvedBinding; return selected; }
+		}
 		const binding = preparedReadBinding?.();
 		if (!binding || !pi.getActiveTools().includes(binding)) return;
 		const read = boundTableReadPayload(binding, event.payload);
@@ -143,6 +164,10 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx.model)) return;
+		if (approvedBindingOnly && event.toolName !== approvedBindingOnly) return {
+			block: true,
+			reason: `The user approved the exact pending edit, and Incise resolved its current file, section and literal text. Use ${approvedBindingOnly} with no arguments. This call was not executed and returned no inspection results.`,
+		};
 		if (approvalOnly && event.toolName !== "approval_request_target") return {
 			block: true,
 			reason: "Approval is pending. This tool call was not executed; it returned no file contents, search results, or path-existence information. Do not infer that a file is missing. No inspection or preview is needed before asking approval. Use the advertised approval_request_target with no arguments to ask the question and finish without editing.",

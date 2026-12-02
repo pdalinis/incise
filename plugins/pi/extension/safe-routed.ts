@@ -1546,7 +1546,7 @@ export function installSafeRoutedProfile(
 	pi: ExtensionAPI,
 	binary: ResolvedBinary,
 	options: SafeRoutedOptions,
-): { markdownMutationRemedy(toolName: string): string | undefined; requestPolicyState(): { policy: PreparedRequestPolicy | undefined } | undefined; preparedReadBinding(): string | undefined } {
+): { markdownMutationRemedy(toolName: string): string | undefined; requestPolicyState(): { policy: PreparedRequestPolicy | undefined } | undefined; preparedReadBinding(): string | undefined; approvedFollowupBinding(): string | undefined } {
 	const routedNames = new Set([
 		"list_readback_target", "condition_result_target", "approval_request_target", "list_inspection_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
@@ -1564,6 +1564,7 @@ export function installSafeRoutedProfile(
 	let policyDeferredRead = false;
 	let decisionToken: object | undefined;
 	let policyState: { policy: PreparedRequestPolicy | undefined } | undefined;
+	let approvedFollowup = false;
 	const restoreRead = (binding: RoutedState | undefined): void => {
 		if (!binding?.deferredRead) return;
 		binding.deferredRead = false;
@@ -1655,6 +1656,7 @@ export function installSafeRoutedProfile(
 				if (!state || state.spec !== spec) throw new Error("No matching routed Incise request is active.");
 				if (state.completed) throw new Error("The requested Incise operation already succeeded.");
 				const binding = state;
+				approvedFollowup = false; // One genuine attempt releases provider selection, including on failure.
 				if (spec.kind === "table-query" && !spec.write) binding.readAttempted = true;
 				let succeeded = false;
 				try {
@@ -1733,6 +1735,7 @@ export function installSafeRoutedProfile(
 
 	pi.on("before_agent_start", async (event, ctx) => {
 		policyState = undefined;
+		approvedFollowup = false;
 		restoreRead(state);
 		if (policyDeferredRead) {
 			const active = pi.getActiveTools();
@@ -1879,6 +1882,7 @@ export function installSafeRoutedProfile(
 		}
 		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx),
 			terminate: options.nativeCompletion?.(ctx, spec.kind, event.prompt) };
+		approvedFollowup = approvedPrompt !== undefined && spec.kind === "section-append" && spec.write;
 		registerRoute(spec);
 		options.onRoute?.(spec.kind);
 		activate([spec.schema.name]);
@@ -1925,6 +1929,10 @@ export function installSafeRoutedProfile(
 	});
 	return {
 		requestPolicyState() { return policyState; },
+		approvedFollowupBinding() {
+			return approvedFollowup && state && !state.completed && state.spec.schema.name === "section_append_target"
+				? "section_append_target" : undefined;
+		},
 		preparedReadBinding() {
 			return state && !state.completed && !state.readAttempted && state.terminate &&
 				state.spec.kind === "table-query" && !state.spec.write && state.spec.readHash &&
