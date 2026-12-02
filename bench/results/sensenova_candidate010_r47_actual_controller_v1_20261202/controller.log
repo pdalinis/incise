@@ -1,0 +1,13 @@
+START approval3paired seed 1783 product47
+AWAIT sealed adjudication approval3paired
+PASS reviewed approval3paired
+START approval3fresh seed 1811 product47
+AWAIT sealed adjudication approval3fresh
+Traceback (most recent call last):
+  File "/private/tmp/incise-r47-actual.py", line 24, in <module>
+    print('AWAIT sealed adjudication',kind,flush=True);approved(pool,count);print('PASS reviewed',kind,flush=True)
+                                                       ~~~~~~~~^^^^^^^^^^^^
+  File "/private/tmp/incise-r47-actual.py", line 10, in approved
+    assert time.time()<deadline;time.sleep(1)
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError
