@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { extractMarkdownPath } from "./minicpm-list.ts";
-import { senseNovaRequestPolicy } from "./request-policy.ts";
+import { policyAllowsTool, policyToolRefusal, senseNovaRequestPolicy } from "./request-policy.ts";
 
 export interface ContextualTableRequest {
 	previousPrompt: string;
@@ -48,7 +48,7 @@ export function contextualTableRequest(prompt: string, branch: readonly unknown[
 	if (!found || !paths.length || new Set(paths).size !== 1 || paths[0] !== resolve(cwd, found)) return;
 	if (!final || final.role !== "assistant" || final.stopReason !== "stop" ||
 		!Array.isArray(final.content) || !final.content.length || final.content.some((part: any) => part?.type !== "text" || typeof part.text !== "string")) return;
-	const calls = new Map<string, { name: string; path: string }>();
+	const calls = new Map<string, { name: string; shellAllowed: boolean }>();
 	const completed = new Set<string>();
 	let actualRead = false;
 	for (const message of messages.slice(1)) {
@@ -56,16 +56,24 @@ export function contextualTableRequest(prompt: string, branch: readonly unknown[
 		if (message.role === "assistant") {
 			for (const part of message.content) {
 				if (part?.type === "text" && typeof part.text === "string") continue;
-				if (part?.type !== "toolCall" || !["read", "grep", "md_tables", "table_get"].includes(part.name) ||
+				if (part?.type !== "toolCall" || !["read", "grep", "md_tables", "table_get", "bash"].includes(part.name) ||
 					typeof part.id !== "string" || calls.has(part.id) || !part.arguments || typeof part.arguments !== "object" ||
-					Array.isArray(part.arguments) || typeof part.arguments.path !== "string" || resolve(cwd, part.arguments.path) !== paths[0]) return;
-				calls.set(part.id, { name: part.name, path: paths[0] });
+					Array.isArray(part.arguments)) return;
+				if (part.name === "bash") {
+					if (typeof part.arguments.command !== "string") return;
+				} else if (typeof part.arguments.path !== "string" || resolve(cwd, part.arguments.path) !== paths[0]) return;
+				calls.set(part.id, { name: part.name, shellAllowed: part.name === "bash" && policyAllowsTool("bash", part.arguments) });
 			}
 		} else if (message.role === "toolResult") {
 			const call = calls.get(message.toolCallId);
-			if (!call || completed.has(message.toolCallId) || message.toolName !== call.name || message.isError !== false ||
-				message.details?.error || message.details?.success === false ||
+			if (!call || completed.has(message.toolCallId) || message.toolName !== call.name ||
 				message.content.some((part: any) => part?.type !== "text" || typeof part.text !== "string")) return;
+			const refusedShell = call.name === "bash" && !call.shellAllowed && message.isError === true &&
+				message.content.length === 1 && message.content[0].text === policyToolRefusal(policy);
+			if (!refusedShell && (message.isError !== false || message.details?.error || message.details?.success === false ||
+				(call.name === "bash" && !call.shellAllowed))) return;
+			// Only the exact native pre-execution veto is tolerated. It supplies no
+			// file observation, and a separate successful target read is still required.
 			completed.add(message.toolCallId);
 			if (call.name === "read" || call.name === "table_get") actualRead = true;
 		} else return;

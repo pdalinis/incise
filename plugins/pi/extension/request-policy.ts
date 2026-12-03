@@ -7,6 +7,12 @@ export interface PreparedRequestPolicy {
 	listInspection?: { heading: string; loose: boolean; exactlyOnce?: string };
 }
 
+/** The native refusal returns no file or shell result and certifies no execution. */
+export function policyToolRefusal(policy: PreparedRequestPolicy): string {
+	return policy.context + " Only read-only inspection is permitted while this policy is active. " +
+		"Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.";
+}
+
 /** Narrow inspection capabilities while user-required permission is withheld. */
 export function policyAllowsTool(toolName: string, input: unknown): boolean {
 	if (["read", "grep", "find", "ls", "table_get", "table_query", "frontmatter_get", "list_get", "section_get",

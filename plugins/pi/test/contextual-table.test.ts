@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import test from "node:test";
 import { contextualTableRequest } from "../extension/contextual-table.ts";
+import { policyToolRefusal, senseNovaRequestPolicy } from "../extension/request-policy.ts";
 
 const previous = "In README.md, inspect the Services table under Everyday maintenance. Which services are pending and who owns each? Do not edit any files.";
 const prompt = "In that table, mark gamma done and change its owner to Rowan. Preserve every other cell and document.";
@@ -57,4 +58,21 @@ test("the recorded failing native branch supplies context without any generated 
 	assert.deepEqual(contextualTableRequest(rows[3].prompt, entries, currentCwd), {
 		previousPrompt: rows[2].prompt, path: resolve(currentCwd, "README.md"), row: "gamma", status: "done", owner: "Rowan",
 	});
+});
+
+test("native read-only shell work and exact guard refusals cannot supply or redirect target data", async () => {
+	const root = resolve(process.cwd(), "../..");
+	const rows = (await readFile(resolve(root, "bench/results/sensenova_pi_candidate010_tool_only_broader_v51_v1_20261203_cpu/raw.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
+	const row = rows.find(value => value.case_id === "table-read-then-update" && value.turn === 1);
+	const entries = row.events.filter((event: any) => event.type === "message_end").map((event: any) => ({ type: "message", message: event.message }));
+	const blocked = entries.find((entry: any) => entry.message.role === "toolResult" && entry.message.isError);
+	assert.equal(blocked.message.content[0].text, policyToolRefusal(senseNovaRequestPolicy(row.prompt)!));
+	const directory = resolve(row.work, "project");
+	assert.equal(contextualTableRequest(prompt, entries, directory)?.path, resolve(directory, "README.md"));
+	const wrong = structuredClone(entries);
+	wrong.find((entry: any) => entry.message.role === "toolResult" && entry.message.isError).message.content[0].text = "The shell failed after changing a file.";
+	assert.equal(contextualTableRequest(prompt, wrong, directory), undefined);
+	const unguarded = structuredClone(entries);
+	unguarded.find((entry: any) => entry.message.role === "toolResult" && entry.message.isError).message.isError = false;
+	assert.equal(contextualTableRequest(prompt, unguarded, directory), undefined);
 });

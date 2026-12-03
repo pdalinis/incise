@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { ResolvedBinary } from "./binary.ts";
 import { genericChange, remedy, type Family } from "./markdown-guard.ts";
-import { policyAllowsTool, senseNovaRequestPolicy, type PreparedRequestPolicy } from "./request-policy.ts";
+import { policyAllowsTool, policyToolRefusal, senseNovaRequestPolicy, type PreparedRequestPolicy } from "./request-policy.ts";
 import { runIncise } from "./runner.ts";
 import { WORKFLOW_GUIDANCE } from "./workflow-inspection.ts";
 import { typedAssignments, mismatch, listText, listMismatch } from "./intent-values.ts";
@@ -233,8 +233,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		const policy = resolved ? resolved.policy : senseNovaRequestPolicy(prompt);
 		if (policy && !policyAllowsTool(event.toolName, event.input)) return {
 			block: true,
-			reason: policy.context + " Only read-only inspection is permitted while this policy is active. " +
-				"Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.",
+			reason: policyToolRefusal(policy),
 		};
 		if (event.toolName === "bash") {
 			const actions = inciseCliMutations((event.input as Record<string, unknown>)?.command);

@@ -60,7 +60,7 @@ def build(previous_manifest, output):
     current = tree(output / 'pi/package')
     old = previous['hosts']['pi']['package_sha256']
     changed = sorted(k for k in set(current) | set(old) if current.get(k) != old.get(k))
-    assert changed == ['extension/contextual-table.ts', 'extension/index.ts', 'extension/safe-routed.ts'], changed
+    assert changed == ['extension/contextual-table.ts', 'extension/index.ts', 'extension/request-policy.ts', 'extension/safe-routed.ts', 'extension/sensenova-workflow.ts'], changed
     result['hosts']['pi'] = {'plugin_package': str(output / 'pi/package'),
         'package_sha256': current, 'plugin_archive': str(archive), 'plugin_archive_sha256': sha(archive)}
     result['unchanged_artifact_proof'] = {'previous_manifest': str(previous_manifest),
