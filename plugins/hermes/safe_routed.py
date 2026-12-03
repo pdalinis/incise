@@ -3088,6 +3088,16 @@ class SafeRoutedAdapter:
         constrained = self._verified_report_constraint(state, updated, session_id, task_id, turn_id,
             model, _kwargs.get("base_url"), _kwargs.get("api_mode"))
         if constrained is not None:
+            # Preserve the preceding prepared declaration in this closed final
+            # request. Removing it changes the template's tool preamble and can
+            # invalidate a long prompt prefix. The eager literal grammar and
+            # tool_choice=none permit only the verified report; both native
+            # completed-write guards still refuse any attempted repeat.
+            name = state.spec.schema["name"]
+            if not any(_tool_name(tool) == name for tool in constrained.get("tools", [])):
+                constrained["tools"] = list(constrained.get("tools", [])) + [{
+                    "type": "function", "function": {key: state.spec.schema[key]
+                        for key in ("name", "description", "parameters")}}]
             updated = constrained
             changed = True
             reason += "; opt-in verified observation report grammar"

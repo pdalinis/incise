@@ -57,7 +57,8 @@ class VerifiedReportTests(unittest.TestCase):
                 self.assertEqual(sum(f['count'] for f in report['structural_check']['findings']), len(native['findings']))
                 self.assertEqual(forwarded['tool_choice'], 'none')
                 self.assertIs(forwarded['extra_body']['grammar_lazy'], False)
-                self.assertEqual([t['function']['name'] for t in forwarded['tools']], ['terminal', 'read_file'])
+                self.assertEqual([t['function']['name'] for t in forwarded['tools']],
+                                 ['terminal', 'read_file', 'table_update_cell_target'])
                 for key, expected in [('max_tokens', 4096), ('parallel_tool_calls', False),
                                       ('temperature', .42), ('seed', 73)]:
                     self.assertEqual(forwarded[key], expected)
