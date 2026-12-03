@@ -1,0 +1,51 @@
+"""Prepare qualified native195 identity after closed65 setup; no service change."""
+import copy,hashlib,importlib.util,json,time,urllib.request,sys
+sys.dont_write_bytecode=True
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text())
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def module(path):
+ s=importlib.util.spec_from_file_location('native66_inputs',path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+def prerequisites():
+ regpath=R/'bench/sensenova_approval_reports66_native195_v1_20261203_addendum.json';reg=load(regpath)
+ for path,digest in reg['helpers'].items():assert sha(path)==digest,('Helper drift',path)
+ inputs=module('/private/tmp/incise-approval66-native195-inputs-v1.py');f=inputs.stock();m=inputs.package_bytes();inputs.population()
+ assert m['source_commit']=='7e27cf5b90067ff93ed3c71afc2f1d25eaaa9823'
+ for path,digest in reg['required_proofs'].items():
+  assert sha(path)==digest;proof=load(path)
+  assert str(proof.get('decision','')).startswith('PASS') or proof.get('setup_status')=='ready',path
+ stockpath=R/'bench/results/sensenova_approval_reports66_stock_native_closeout_v2_20261203/result.json';stock=load(stockpath)
+ assert sha(stockpath)=='6f6d749bc0c1877048ba939eea54f60a64c6fb81f9975eddcac2dfa5c20c8413'
+ assert stock['decision']=='PASS candidate66 expected stock-parser refusal; original runtime unchanged idle'
+ assert stock['actual_model_requests']==stock['completion_requests']==stock['native_mutations']==0 and stock['native_exit_code']==1 and stock['observed_controller_terminal_exit']==0 and stock['original_service_unchanged_idle']
+ base_path=Path('/private/tmp/incise-section-reports64-native195-bootstrap.json');assert sha(base_path)==reg['reference_runtime_bootstrap_sha256']
+ base=load(base_path)
+ assert sha(base['launch_agent'])==base['launch_agent_sha256']=='df618534d6a58259c0427c419ab33da68b49d97854bada1a5f817d7a74b3d821'
+ assert sha(base['server_binary'])==base['server_binary_sha256']=='044ccaf905791b87369ce00290af7b44ee9483313415d6e1e88c8f2e9a01a6f9'
+ for name,digest in base['server_artifacts'].items():assert sha(Path(base['server_binary']).parent/name)==digest
+ with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as r:props=json.load(r)
+ with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as r:assert all(not slot['is_processing'] for slot in json.load(r))
+ assert props==f['runtime'] and props['build_info']=='b12866-c5d9ad576'
+ return regpath,reg,inputs,base,m,stockpath,props
+
+def prepare():
+ regpath,reg,inputs,b,m,stockpath,props=prerequisites()
+ cp=Path('/private/tmp/incise-approval-reports66-native195-checkpoint-v1.json');out=Path('/private/tmp/incise-approval-reports66-native195-bootstrap-v1.json');assert not cp.exists() and not out.exists()
+ model=Path(props['model_path']);before=model.stat();start=time.monotonic();hasher=hashlib.sha256()
+ with model.open('rb') as stream:
+  while chunk:=stream.read(4*1024*1024):
+   assert time.monotonic()-start<30, 'Checkpoint streaming safety deadline'
+   hasher.update(chunk)
+ digest=hasher.hexdigest();after=model.stat()
+ with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as response:assert json.load(response)==props
+ with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as response:assert all(not slot['is_processing'] for slot in json.load(response))
+ assert (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino) and digest=='8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+ cp.write_text(json.dumps({'path':str(model),'bytes':before.st_size,'mtime_ns':before.st_mtime_ns,'inode':before.st_ino,'sha256':digest,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh bounded streaming same-checkpoint digest while original runtime idle before candidate66 native195. No inference.'},indent=2)+'\n')
+ snapshot=inputs.SNAPSHOT
+ for key in ['focus_closeout','focus_closeout_sha256']:b.pop(key,None)
+ b.update(candidate_manifest=str(inputs.MANIFEST),candidate_manifest_sha256=sha(inputs.MANIFEST),package_source_commit=m['source_commit'],snapshot=str(snapshot),snapshot_manifest_sha256=sha(snapshot/'snapshot.json'),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),required_proofs=reg['required_proofs'],stock_closeout=str(stockpath),stock_closeout_sha256=sha(stockpath),native_registration=str(regpath),native_registration_sha256=sha(regpath),input_helper='/private/tmp/incise-approval66-native195-inputs-v1.py',input_helper_sha256=sha('/private/tmp/incise-approval66-native195-inputs-v1.py'),controller_sha256=sha('/private/tmp/incise-approval66-native195-controller-v1.py'),original_runtime=props,deadline_unix=time.time()+10800,scope='Candidate66 all195original native turns/145repeat probes/66prepared/5approval reports, zero actual choices. All actual/full56/release gates open;3hprospective process safety bound only.')
+ for key,name in [('fallback_audit','sensenova_fallback_check_audit_v3.py'),('promotion_audit','sensenova_verified_promotion_audit_v1.py'),('section_report_audit','sensenova_section_report_audit_v2.py'),('prepared_report_audit','sensenova_prepared_report_audit_v3.py'),('approval_audit','sensenova_approval_report_audit_v1.py')]:
+  path=snapshot/'bench'/name;assert sha(path)==reg['auditors'][name];b[key]=str(path);b[key+'_sha256']=sha(path)
+ out.write_text(json.dumps(b,indent=2)+'\n');print(json.dumps({'bootstrap':str(out),'sha256':sha(out),'checkpoint_hash_s':load(cp)['elapsed_s'],'scope':'Prerequisites verified and fresh identity only; no service/model changes.'}))
+if __name__=='__main__':prepare()

@@ -1,0 +1,29 @@
+"""No inference: in-memory original-population preservation and rejection controls."""
+import ast,copy,hashlib,importlib.util,json,sys,tempfile
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def module(name,path):
+ s=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+f=module('freeze66','/private/tmp/incise-freeze-approval66-native195-v1.py');i=f.inputs
+reg=load(i.REGISTRATION)
+for path,digest in reg['helpers'].items():assert sha(path)==digest;ast.parse(Path(path).read_text())
+i.package_bytes()
+base=load('/private/tmp/incise-section-reports64-native195-bootstrap.json');runtime=base['reference_runtime'];entries=i.population();proof=[];rejected=[]
+with tempfile.TemporaryDirectory(prefix='incise66-input-controls-') as temp:
+ cp=Path(temp)/'TEST-ONLY-historical-metadata.json';cp.write_text(json.dumps(load(base['checkpoint_record'])))
+ b={**base,'checkpoint_record':str(cp),'native_registration_sha256':sha(i.REGISTRATION)}
+ for entry in entries:
+  p=f.make_plan(entry,b,runtime,'TEST-ONLY-NOT-A-PLAN');proof.append(i.verify(p,entry,b,runtime))
+  mutations=[('seed',lambda p:p.update(seed=p['seed']+1)),('case-text',lambda p:p['cases'][0]['turns'].__setitem__(0,'CHANGED INPUT')),('case-duplicate',lambda p:p['cases'].append(copy.deepcopy(p['cases'][0]))),('runtime',lambda p:p.update(runtime={})),('source-map',lambda p:p['source_sha256'].update({'unexpected':'0'*64})),('package',lambda p:p.update(plugin_archive_sha256='0'*64)),('repeat-guard',lambda p:p.update(require_repeat_probe=not p['require_repeat_probe'])),('undeclared-setting',lambda p:p.update(UNDECLARED_BEHAVIOR=True)),('old-retention',lambda p:p.update(native195_continuation_addendum='earlier-candidate-not-credit'))]
+  for label,mutate in mutations:
+   q=copy.deepcopy(p);mutate(q)
+   try:i.verify(q,entry,b,runtime)
+   except (AssertionError,KeyError,TypeError):rejected.append([entry['label'],label])
+   else:raise AssertionError(('Mutation accepted',entry['label'],label))
+assert len(proof)==7 and len(rejected)==63
+out=R/'bench/results/sensenova_approval_reports66_native195_helper_checks_v1_20261203';assert not out.exists();out.mkdir()
+for path in reg['helpers']:(out/(Path(path).name+'.txt')).write_bytes(Path(path).read_bytes())
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+x={'decision':'PASS seven original native populations preserved in memory and63input mutations rejected; no runtime switch or inference','prospective_registration_sha256':sha(i.REGISTRATION),'helpers':reg['helpers'],'valid_inputs':proof,'rejected_controls':rejected,'actual_model_requests':0,'native_turns_executed':0,'scope':'Test-only copied historical checkpoint metadata and reference runtime used solely in memory to exercise input validation. Not a fresh66identity, frozen plan, native outcome or model result. Actual bootstrap separately requires fresh streaming checkpoint digest and idle live runtime.'}
+(out/'result.json').write_text(json.dumps(x,indent=2)+'\n');print(x['decision'])
