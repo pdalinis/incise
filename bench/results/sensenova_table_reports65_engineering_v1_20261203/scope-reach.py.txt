@@ -1,0 +1,27 @@
+"""Read-only old64/new65 request-scope comparison on recorded native inputs."""
+import copy,hashlib,importlib,importlib.util,json,os,sys,uuid
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+R=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(R/'bench'))
+from sensenova_test_plugin_v1 import load_plugin
+from sensenova_section_report_audit_v2 import OPERATIONS
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+close=json.loads((R/'bench/results/sensenova_section_reports64_native195_closeout_v2_20261203/result.json').read_text());e=next(x for x in close['entries'] if x['seed']==307);pool=Path(e['pool']);assert sha(pool/'raw.jsonl')==e['raw_sha256']=='f9ec86f10a413bbc25b3cf3e8f13872b894562b7b2f9ade3a79c7d3fd025ccfd'
+root=Path('/private/tmp/incise-010-candidate-r64-v1/hermes/incise');name='incise_old64_scope_'+uuid.uuid4().hex;s=importlib.util.spec_from_file_location(name,root/'__init__.py',submodule_search_locations=[str(root)]);old_plugin=importlib.util.module_from_spec(s);sys.modules[name]=old_plugin;s.loader.exec_module(old_plugin)
+new_plugin=load_plugin();old=importlib.import_module(name+'.prepared_report');new=importlib.import_module(new_plugin.__name__+'.prepared_report');operations={**OPERATIONS,'table_add_row_target':('table-add-row-target','table-add-row')};evidence=[]
+with patch.dict(os.environ,{'INCISE_HERMES_VERIFIED_REPORT':'1'}):
+ for row in map(json.loads,(pool/'raw.jsonl').read_text().splitlines()):
+  candidates=[t for t in row['tool_results'] if t['name'] in operations and t.get('is_error') is False and t.get('details',{}).get('changed') is True]
+  if not candidates:continue
+  assert len(candidates)==1;t=candidates[0];native=t['details'];tool=t['name'];kind,operation=operations[tool]
+  schema=next(copy.deepcopy(tool_decl['function']) for q in row['provider_requests'] for tool_decl in q['payload'].get('tools',[]) if tool_decl['function']['name']==tool)
+  spec=SimpleNamespace(kind=kind,operation=operation,schema=schema,write=True,path=native['path'],arguments=lambda params,v=native['resolvedArguments']:copy.deepcopy(v));prompt=new_plugin.safe_routed.sensenova_routing_prompt(row['prompt']);cwd=str(Path(row['work'])/'project')
+  a=old.scope_for_request(prompt,cwd,spec,'sensenova-loop-9b-q8');b=new.scope_for_request(prompt,cwd,spec,'sensenova-loop-9b-q8');assert b is not None and b.resolved_input==native['resolvedArguments'] and b.path==native['path']
+  if tool=='table_add_row_target':assert a is None
+  else:assert a is not None and a.path==b.path and a.resolved_input==b.resolved_input
+  with patch.dict(os.environ,{'INCISE_HERMES_VERIFIED_REPORT':'0'}):
+   assert old.scope_for_request(prompt,cwd,spec,'sensenova-loop-9b-q8') is None and new.scope_for_request(prompt,cwd,spec,'sensenova-loop-9b-q8') is None
+  evidence.append({'case':row['case_id'],'tool':tool,'old64_scoped':a is not None,'new65_scoped':True,'resolved_native_inputs_identical':True,'flag_off_unscoped':True})
+assert len(evidence)==19 and sum(e['old64_scoped'] for e in evidence)==15 and sum(e['tool']=='table_add_row_target' for e in evidence)==4
+print(json.dumps({'decision':'PASS read-only scope reach:15retained sections and4new table-adds','recorded_native_pool':str(pool),'recorded_raw_sha256':sha(pool/'raw.jsonl'),'old64_manifest_sha256':sha('/private/tmp/incise-010-candidate-r64-v1/manifest.json'),'new_product_sha256':{p:sha(R/p) for p in ['plugins/hermes/prepared_report.py','plugins/hermes/prepared_scope.py']},'evidence':evidence,'scope':'Pure matching on recorded native inputs/provider declarations, no new edit, request-frame generation, native execution or model choice. Not package/runtime reach or accuracy, no historical pool rewritten. Original336 and every separate gate remain required.'}))

@@ -1,4 +1,4 @@
-"""Optional native-derived report for fully matched prepared section writes.
+"""Optional native-derived report for fully matched prepared writes.
 
 The input address is deliberately labelled as input: promoting a heading can
 move it outside its old parent. No descendant names or final outline are inferred.
@@ -27,7 +27,7 @@ def valid_spec(spec):
     if spec is None or not spec.write:
         return False
     expected = (('section-set-level', TOOL) if spec.kind == KIND
-                else prepared_scope.SECTIONS.get(spec.kind))
+                else prepared_scope.OPERATIONS.get(spec.kind))
     if expected is None or (spec.operation, spec.schema.get('name')) != expected:
         return False
     schema = spec.schema.get('parameters')
@@ -64,7 +64,7 @@ def scope_for_request(normalized_prompt, cwd, spec, model):
             path = str((Path(cwd) / prefix[1].removeprefix('@').strip('`')).resolve())
             arguments = spec.arguments({})
             if (path != str(Path(spec.path).resolve())
-                    or not prepared_scope.section_request(spec.kind, prefix[2].strip(), arguments)):
+                    or not prepared_scope.prepared_request(spec.kind, prefix[2].strip(), arguments)):
                 return None
             return Scope(spec, path, copy.deepcopy(arguments))
         except (OSError, ValueError, TypeError, KeyError):

@@ -1,4 +1,4 @@
-"""Pure whole-request proof for optional native-derived section reports.
+"""Pure whole-request proof for optional native-derived prepared reports.
 
 The route owns address resolution and prerequisites at its inspected input hash.
 This module proves only that the entire request is one supported action and that
@@ -17,6 +17,8 @@ SECTIONS = {
     'section-delete-target': ('section-delete', 'section_delete_target'),
     'section-insert': ('section-insert', 'section_insert_target'),
 }
+TABLES = {'table-add-row-target': ('table-add-row', 'table_add_row_target')}
+OPERATIONS = {**SECTIONS, **TABLES}
 
 
 def _quoted(name):
@@ -40,6 +42,45 @@ def _target(resolved, requested):
     actual = [part.strip() for part in resolved.split('>')]
     wanted = [part.strip() for part in requested.split('>')]
     return bool(wanted) and all(wanted) and len(actual) >= len(wanted) and actual[-len(wanted):] == wanted
+
+
+def prepared_request(kind, request, arguments):
+    if kind == 'table-add-row-target':
+        return _table_add(request, arguments)
+    return section_request(kind, request, arguments)
+
+
+def _table_add(request, arguments):
+    """Match a complete row addition without treating inputs as readback."""
+    if not isinstance(request, str) or not isinstance(arguments, dict) or set(arguments) != {'table', 'values'}:
+        return False
+    table = arguments['table']
+    if (not isinstance(table, dict) or set(table) != {'heading', 'ordinal'}
+            or not isinstance(table['heading'], str) or type(table['ordinal']) is not int
+            or table['ordinal'] < 0):
+        return False
+    named = _match(
+        r'add\s+a\s+row\s+(?:to|at\s+the\s+end\s+of)\s+the\s+(?P<target>[^\r\n]+?)'
+        r'\s+table\s+for\s+a\s+component\s+named\s+' + _quoted('component')
+        + r'\s+with\s+status\s+' + _quoted('status') + r'\s+and\s+owner\s+' + _quoted('owner')
+        + r'(?:\.?\s+put\s+it\s+at\s+the\s+end\s+of\s+the\s+table)?', request)
+    if named:
+        values = arguments['values']
+        if (not isinstance(values, dict) or len(values) != 3
+                or any(not isinstance(key, str) or not isinstance(value, str)
+                       for key, value in values.items())):
+            return False
+        folded = {key.casefold(): value for key, value in values.items()}
+        return (_target(table['heading'], named['target'].strip())
+                and folded == {key: _value(named, key) for key in ('component', 'status', 'owner')})
+    ordered = _match(r'add\s+a\s+row\s+with\s+the\s+values\s+(?P<values>[^\r\n]+?)'
+                     r'\s+to\s+the\s+table\s+under\s+' + _quoted('target'), request)
+    if not ordered or not isinstance(arguments['values'], list):
+        return False
+    values = [value.strip() for value in re.split(r'\s*,\s*|\s+and\s+', ordered['values']) if value.strip()]
+    return (len(values) >= 2 and all(re.fullmatch(r'[^\s,"“”]+', value) for value in values)
+            and _target(table['heading'], _value(ordered, 'target'))
+            and arguments['values'] == values)
 
 
 def section_request(kind, request, arguments):
