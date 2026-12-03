@@ -167,6 +167,12 @@ test("complete write selection is opt-in, current, model-scoped and releases aft
 	assert.equal(hooks.get("before_provider_request")({ payload: original }, ctx), undefined);
 	active.push("table_delete_row_target");
 	assert.equal(state.paths.length, 0);
+	for (const extra of ["Show the diff afterwards.", "Also explain the result.", "Read the file first.", "Return the entire updated table."]) {
+		hooks.get("before_agent_start")({ prompt: original.messages[0].content + " " + extra, systemPrompt: "Operator" }, ctx);
+		assert.equal(hooks.get("before_provider_request")({ payload: original }, ctx), undefined);
+	}
+	assert.equal(state.paths.length, 0);
+	hooks.get("before_agent_start")({ prompt: 'Remove the gadget row from the "show the diff" table in guide.md.', systemPrompt: "Operator" }, ctx);
 	const selected = await hooks.get("before_provider_request")({ payload: original }, ctx);
 	assert.equal(selected.tool_choice.function.name, binding);
 	assert.equal(selected.chat_template_kwargs.incise_tool_only, true);

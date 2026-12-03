@@ -199,6 +199,12 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		if (!writeBinding || !pi.getActiveTools().includes(writeBinding)) return;
 		try { if (!toolOnlyRequested()) return; }
 		catch (error) { return strictFailure(error, ctx); }
+		const instructions = prompt
+			.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
+			.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
+			.replace(/(^|[\s([:])'[^'\n]*'(?=$|[\s)\],.!?:;])/g, " ");
+		// A terminal edit receipt does not satisfy additional requested inspection or explanation.
+		if (!instructions.trim() || /\b(?:read|inspect|verify|check|compare|preview|show|display|print|explain|summari[sz]e|calculate|count|search|find|tell|report|return|then|also|afterwards?|finally)\b/i.test(instructions)) return;
 		const write = preparedWritePayload(writeBinding, event.payload);
 		if (!write) return;
 		writeBindingOnly = writeBinding;
