@@ -1,0 +1,50 @@
+{
+  "decision": "PASS exact collector source-delta check and Python parse; native integration remains required",
+  "differences": [
+    {
+      "old": "bench/sensenova_hermes_candidate_negative_snapshot_v2.py",
+      "old_sha256": "4ec7faebd567468277624f1ab8164def49b1a94f725a8000de6982b266b4b069",
+      "new": "bench/sensenova_hermes_candidate_negative_verified_report_v1.py",
+      "new_sha256": "46e7746f90acaa53964dc14ea087e77e207c4fb18e73aa6718f5eb362f6ccaf0",
+      "diff": [
+        "--- bench/sensenova_hermes_candidate_negative_snapshot_v2.py\n",
+        "+++ bench/sensenova_hermes_candidate_negative_verified_report_v1.py\n",
+        "@@ -1,4 +1,4 @@\n",
+        "-\"\"\"Final native candidate controller: exact extracted package, no product/host overlay.\"\"\"",
+        "+\"\"\"Versioned negative controller exposing only explicit verified-report treatment.\"\"\"",
+        " import argparse",
+        " import hashlib",
+        " from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer",
+        "@@ -259,6 +259,8 @@\n",
+        "                     INCISE_HERMES_TRACE=str(trace), HERMES_DISABLE_LAZY_INSTALLS='1',",
+        "                     PYTHONPYCACHEPREFIX=str(home/'cache/pycache'), GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=str(home/'gitconfig'),",
+        "                     TIKTOKEN_CACHE_DIR=str(home/'cache/tiktoken'), GIT_OPTIONAL_LOCKS='0')",
+        "+                if plan.get('verified_report') is True:",
+        "+                    env['INCISE_HERMES_VERIFIED_REPORT'] = '1'",
+        "                 launch = 'from hermes_cli.main import main; main()'",
+        "                 command = ['/usr/bin/sandbox-exec', '-f', str(profile), plan['hermes_python'], '-c',",
+        "                     launch, 'chat', '--query-file', '-', '--oneshot', '--format', 'stream-json',"
+      ]
+    },
+    {
+      "old": "bench/sensenova_hermes_candidate_negative_snapshot_v5.py",
+      "old_sha256": "670c3679d8f2975a2981394b32207fa1e95a0654408f45f7b1fbb35ec12164be",
+      "new": "bench/sensenova_hermes_candidate_negative_verified_report_v2.py",
+      "new_sha256": "887c09036afabd01dd1338e2aa9e8328a45bf0a09419802eddc82bf0b074d2d2",
+      "diff": [
+        "--- bench/sensenova_hermes_candidate_negative_snapshot_v5.py\n",
+        "+++ bench/sensenova_hermes_candidate_negative_verified_report_v2.py\n",
+        "@@ -3,7 +3,7 @@\n",
+        " from pathlib import Path",
+        " import sys",
+        " ",
+        "-import sensenova_hermes_candidate_negative_snapshot_v2 as base",
+        "+import sensenova_hermes_candidate_negative_verified_report_v1 as base",
+        " from sensenova_guarded_family_audit_v1 import audit",
+        " from sensenova_readonly_dispatch_controller_v2 import run",
+        " "
+      ]
+    }
+  ],
+  "scope": "No model or native host execution. Only versioned module docstring/import and explicit verified_report plan env setting differ; sampler/wire/expected cap/current guards/unmodified output forwarding are byte-identical."
+}
