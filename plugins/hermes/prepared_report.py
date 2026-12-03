@@ -1,4 +1,4 @@
-"""Optional actual-generation report for one fully matched promotion request.
+"""Optional native-derived report for fully matched prepared section writes.
 
 The input address is deliberately labelled as input: promoting a heading can
 move it outside its old parent. No descendant names or final outline are inferred.
@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 
 from .relay_cap import MODEL, compatible_request, local_chat
+from . import prepared_scope
 
 TOOL = 'section_set_level_target'
 KIND = 'section-set-level-target'
@@ -23,8 +24,11 @@ def enabled():
 
 
 def valid_spec(spec):
-    if (spec is None or not spec.write or spec.kind != KIND
-            or spec.operation != 'section-set-level' or spec.schema.get('name') != TOOL):
+    if spec is None or not spec.write:
+        return False
+    expected = (('section-set-level', TOOL) if spec.kind == KIND
+                else prepared_scope.SECTIONS.get(spec.kind))
+    if expected is None or (spec.operation, spec.schema.get('name')) != expected:
         return False
     schema = spec.schema.get('parameters')
     return (isinstance(schema, dict) and schema.get('type') == 'object'
@@ -55,6 +59,16 @@ def scope_for_request(normalized_prompt, cwd, spec, model):
         normalized_prompt.strip(), re.I)
     if prefix is None:
         return None
+    if spec.kind != KIND:
+        try:
+            path = str((Path(cwd) / prefix[1].removeprefix('@').strip('`')).resolve())
+            arguments = spec.arguments({})
+            if (path != str(Path(spec.path).resolve())
+                    or not prepared_scope.section_request(spec.kind, prefix[2].strip(), arguments)):
+                return None
+            return Scope(spec, path, copy.deepcopy(arguments))
+        except (OSError, ValueError, TypeError, KeyError):
+            return None
     match = re.fullmatch(
         r'promote\s+the\s+([^\n]+?)\s+heading\s+under\s+([^\n]+?)\s+to\s+a\s+'
         r'(first|second|third|fourth|fifth|sixth)-level\s+heading,\s*moving\s+its\s+'
@@ -90,7 +104,7 @@ def _current(adapter, state, session_id, task_id, turn_id):
 
 
 def scoped(state):
-    """Permit the existing checker snapshot only for this fully matched route."""
+    """Permit a checker snapshot only for a fully consumed prepared request."""
     scope = getattr(state, 'promotion_scope', None)
     return (enabled() and isinstance(scope, Scope) and scope.spec is state.spec
             and valid_spec(state.spec))
@@ -103,13 +117,13 @@ def capture(adapter, state, tool_name, value, session_id, task_id, turn_id):
         if not _current(adapter, state, session_id, task_id, turn_id):
             return
         scope = state.promotion_scope
-        if scope is None or scope.spec is not state.spec or tool_name != TOOL:
+        if scope is None or scope.spec is not state.spec or tool_name != scope.spec.schema['name']:
             return
         state.completed_promotion = None
         check = state.completed_check
         if (not isinstance(value, dict) or type(value.get('exitCode')) is not int or value['exitCode'] != 0
                 or value.get('changed') is not True or value.get('validated') is not True
-                or value.get('route') != KIND or value.get('resolvedArguments') != scope.resolved_input
+                or value.get('route') != scope.spec.kind or value.get('resolvedArguments') != scope.resolved_input
                 or not isinstance(check, dict) or value.get('hash') != check.get('hash')):
             return
         if (check.get('source') != 'incise-check' or not isinstance(check.get('hash'), str)
@@ -153,7 +167,7 @@ def capture(adapter, state, tool_name, value, session_id, task_id, turn_id):
                 return
         except (OSError, ValueError, TypeError, KeyError):
             return
-        report = {'status': 'applied', 'file': scope.path, 'operation': 'section-set-level',
+        report = {'status': 'applied', 'file': scope.path, 'operation': scope.spec.operation,
                   'resolved_input': copy.deepcopy(value['resolvedArguments']),
                   'structural_check': {key: copy.deepcopy(check[key])
                       for key in ('status', 'finding_count', 'findings')}}
@@ -164,7 +178,7 @@ def _bound(state, completed):
     return (isinstance(completed, Completed) and completed.scope is state.promotion_scope
             and completed.scope.spec is state.spec and completed.check is state.completed_check
             and set(completed.report) == {'status', 'file', 'operation', 'resolved_input', 'structural_check'}
-            and completed.report['status'] == 'applied' and completed.report['operation'] == 'section-set-level'
+            and completed.report['status'] == 'applied' and completed.report['operation'] == completed.scope.spec.operation
             and set(completed.report['structural_check']) == {'status', 'finding_count', 'findings'}
             and completed.report['file'] == completed.scope.path
             and completed.report['resolved_input'] == completed.scope.resolved_input
