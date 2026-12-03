@@ -1,0 +1,8 @@
+import json,subprocess,time
+from pathlib import Path
+r=Path('/Users/peter/projects/fastmd');o=r/'bench/results/sensenova_candidate010_r53_checks_v2_20261203';o.mkdir();(o/'runner.py.txt').write_bytes(Path(__file__).read_bytes());checks=[('pi-tests',['npm','test'],r/'plugins/pi'),('pi-types',['npm','run','typecheck'],r/'plugins/pi'),('pi-pack',['npm','run','pack:check'],r/'plugins/pi'),('fmt',['cargo','fmt','--all','--','--check'],r),('clippy',['cargo','clippy','--workspace','--all-targets','--locked','--','-D','warnings'],r),('cargo-test',['cargo','test','--workspace','--locked'],r),*[(n,['python3',p],r) for n,p in [('python-invariants','bench/test_incise_ops.py'),('differential','bench/difftest.py'),('schema','bench/schematest.py'),('replay','bench/replaycheck.py'),('hermes','plugins/hermes/test_plugin.py')]]];results=[]
+for name,cmd,cwd in checks:
+ start=time.time();print('START',name,flush=True)
+ with (o/(name+'.log')).open('x') as log:p=subprocess.run(cmd,cwd=cwd,stdout=log,stderr=subprocess.STDOUT)
+ results.append({'check':name,'argv':cmd,'exit_code':p.returncode,'elapsed_s':time.time()-start});(o/'result.json').write_text(json.dumps({'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=r,text=True).strip(),'checks':results,'complete':len(results)==len(checks),'pass':all(x['exit_code']==0 for x in results)},indent=2)+'\n');print('END',name,p.returncode,flush=True)
+ if p.returncode:raise SystemExit(p.returncode)

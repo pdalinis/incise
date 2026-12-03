@@ -1,0 +1,27 @@
+"""Install the exact candidate53-v2 archives offline into an isolated consumer."""
+import hashlib,json,os,shutil,subprocess
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');m=json.loads(Path('/private/tmp/incise-010-candidate-r53-v2/manifest.json').read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+work=root/'target/sensenova-candidate53-v2-install-v2-20261203';assert not work.exists();work.mkdir();(work/'home').mkdir();(work/'empty-user.npmrc').touch();(work/'empty-global.npmrc').touch()
+env={'PATH':'/Users/peter/.hermes/node/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(work/'home'),'npm_config_cache':str(work/'npm-cache'),'npm_config_userconfig':str(work/'empty-user.npmrc'),'npm_config_globalconfig':str(work/'empty-global.npmrc')}
+(work/'package.json').write_text(json.dumps({'name':'incise-candidate53-v2-install','private':True,'version':'0.0.0','type':'module'})+'\n')
+out=root/'bench/results/sensenova_candidate010_archive_install_r53_v2_20261203';out.mkdir();shutil.copyfile(__file__,out/'archive-install.py.txt')
+for p,h in [(m['hosts']['pi']['plugin_archive'],m['hosts']['pi']['plugin_archive_sha256']),(m['native_archive'],m['native_archive_sha256'])]:assert sha(p)==h
+with (out/'npm-install.log').open('x') as log:subprocess.run(['npm','install','--offline','--ignore-scripts','--legacy-peer-deps','--omit=optional','--package-lock=false','--no-audit','--no-fund',m['hosts']['pi']['plugin_archive'],m['native_archive']],cwd=work,env=env,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=60)
+package=work/'node_modules/pi-incise';assert {str(p.relative_to(package)):sha(p) for p in package.rglob('*') if p.is_file()}==m['hosts']['pi']['package_sha256']
+loader=root/'target/sensenova-tool-only-negative-observed-v51-20261203/plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/jiti-loader.js'
+code="""import {pathToFileURL} from 'node:url';const loader=process.argv[1],pkg=process.argv[2],cwd=process.argv[3];const {createJiti}=await import(pathToFileURL(loader).href);const installed=await createJiti(loader,{moduleCache:false}).import(pathToFileURL(pkg+'/extension/binary.ts').href);console.log(JSON.stringify(installed.resolveBinary({env:{PATH:''},startDirectory:cwd})));"""
+selected=json.loads(subprocess.check_output(['/Users/peter/.hermes/node/bin/node','--input-type=module','-e',code,str(loader),str(package),str(work)],cwd=work,env=env,text=True));assert selected['source']=='package' and selected['packageName']=='@pdalinis/pi-incise-darwin-arm64' and Path(selected['path']).is_relative_to(work/'node_modules') and sha(selected['path'])==m['binary_sha256']
+binary=selected['path'];version=subprocess.check_output([binary,'--version'],env=env,text=True).strip();assert version=='incise 0.10.0'
+doc=work/'smoke.md';doc.write_text('# Native archive install\n')
+def run(args,payload=None):
+ return json.loads(subprocess.check_output([binary,*args,'--json'],cwd=work,env=env,text=True,input=json.dumps(payload) if payload else None))
+outline=run(['outline',str(doc)]);assert outline['ok']
+mutation=run(['section-append',str(doc),'--args-file','-','--if-match',outline['hash']],{'section':{'heading':'Native archive install'},'text':'- [ ] preserve $(literal)\n- [ ] finish item'})
+check1=run(['check',str(doc)]);assert check1['hash']==mutation['hash'] and check1['status']=='clean' and check1['findings']==[]
+lists=run(['lists',str(doc)]);assert lists['ok'] and lists['hash']==check1['hash'] and 'Native archive install' in lists['text']
+mutation2=run(['list-set-checked',str(doc),'--args-file','-','--if-match',lists['hash']],{'list':{'heading':'Native archive install','ordinal':0},'match':'finish item','checked':True})
+check2=run(['check',str(doc)]);assert check2['hash']==mutation2['hash'] and check2['status']=='clean' and check2['findings']==[]
+assert doc.read_text()=='# Native archive install\n\n- [ ] preserve $(literal)\n- [x] finish item\n'
+v={'decision':'PASS exact candidate53-v2 offline archive installation and native resolution','pi_archive_sha256':m['hosts']['pi']['plugin_archive_sha256'],'native_archive_sha256':m['native_archive_sha256'],'binary_sha256':m['binary_sha256'],'selected':selected,'version':version,'all_installed_pi_file_bytes_match':True,'inspection':{'outline':outline,'lists':lists},'mutations':[mutation,mutation2],'checks':[check1,check2],'scope':'Exact candidate archives installed offline with scripts disabled, fresh private npm config/cache/HOME, no PATH/environment/development binary fallback. Version-matched semantic edits and final hashes clean. Host peers supplied separately by the pinned real SDK loader; full registration/native/model qualification separate.'}
+(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps({'decision':v['decision'],'pi_archive_sha256':v['pi_archive_sha256']}))
