@@ -1,0 +1,34 @@
+"""Seal recorded native27 with bound-wire auditor; no host/model executions."""
+import hashlib,json,sys,subprocess
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(R/'bench'))
+from sensenova_fallback_check_audit_v3 import audit
+from sensenova_fallback_check_audit_v2 import audit as previous_audit
+load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+closed=load(R/'bench/results/sensenova_current_tools63_native195_failure_closeout_v1_20261203/result.json');assert closed['recorded_native_turns']==27 and closed['restored'] and closed['controller_terminal_exit']==1
+out=R/'bench/results/sensenova_current_tools63_native27_audit_v3_replay_v1_20261203';out.mkdir(exist_ok=False);entries=[]
+for e in closed['entries']:
+ p=Path(e['pool']);assert sha(p/'raw.jsonl')==e['raw_sha256'];s=load(p/'summary.json');rows=[json.loads(l) for l in (p/'raw.jsonl').read_text().splitlines()];assert s['stopped'] is None and s['actual_provider_requests']==0 and len(rows)==s['recorded_turns']==e['native_turns']
+ wf=load(p/'workflow_audit_v3.json');assert wf['raw_sha256']==e['raw_sha256'] and wf['errors']==([['iteration-limit',1,'document/runtime failure']] if e['kind'] in ['cap','negative'] else [])
+ promotion=load(p/'promotion_report_audit_v1.json');assert not promotion['errors'] and promotion['raw_sha256']==e['raw_sha256']
+ v=audit(p,require_metadata=e['kind']=='positive');assert not v['errors'] and v['raw_sha256']==e['raw_sha256']
+ if e['kind']=='positive':
+  assert v['decision']=='PASS fallback checker-context provenance' and v['context_frames']==4
+  guard=load(p/'completed_guard_audit_v2.json');assert guard['decision']=='PASS native completed-write guards v2' and not guard['errors'] and guard['applicable_writes']==13 and guard['raw_sha256']==e['raw_sha256']
+  assert load(p/'verified_report_reach_v1.json')['evidence'] and promotion['eligible_writes']==1
+  old=previous_audit(p);assert old==load(R/'bench/results/sensenova_current_tools63_native195_failure_closeout_v1_20261203/frozen-fallback-audit-v2.json') and len(old['errors'])==1 and all(frame in v['evidence'] for frame in old['evidence'])
+  recovered=[frame for frame in v['evidence'] if frame.get('transport_anchors')];assert len(recovered)==1
+  frame=recovered[0];assert (frame['case'],frame['turn'],frame['request'])==('task-idempotence',1,22)
+  row=next(r for r in rows if r['case_id']=='task-idempotence' and r['turn']==1);q=next(q for q in row['provider_requests'] if q['index']==22);native=json.loads(next(m['content'] for m in q['payload']['messages'] if m.get('role')=='tool' and m.get('tool_call_id')==frame['transport_anchors'][0]['wire_call_id']))
+  assert native['verification']['report']==row['checks']['README.md'],'Full native check must equal independent version-matched final CLI check'
+  assert frame['facts'][0]['status']=='info' and frame['facts'][0]['finding_count']==6 and frame['facts'][0]['hash']==row['final_tree']['README.md']
+ else:
+  assert v==previous_audit(p,require_metadata=False)
+  cap=load(p/'verified_cap_audit_v1.json');assert cap['decision']=='PASS native capped observation grammar' and not cap['errors']
+  if e['kind']=='negative':
+   for name in ['readonly_dispatch_audit_v2.json','guarded_family_audit_v1.json']:
+    proof=load(p/name);assert not proof['errors'] and proof['raw_sha256']==e['raw_sha256']
+ with (out/f"{e['kind']}-s{e['seed']}-fallback-audit-v3.json").open('x') as f:json.dump(v,f,indent=2);f.write('\n')
+ assert sha(p/'raw.jsonl')==e['raw_sha256'];entries.append({**e,'auditor_v3_decision':v['decision'],'context_frames':v['context_frames'],'all_original_guards_retained':True})
+result={'decision':'PASS corrected-auditor replay of27unique native turns only','product_source':closed['source_commit'],'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip(),'auditor_sha256':sha(R/'bench/sensenova_fallback_check_audit_v3.py'),'failed_closeout_sha256':sha(R/'bench/results/sensenova_current_tools63_native195_failure_closeout_v1_20261203/result.json'),'entries':entries,'native_turns':27,'completed_write_probes':13,'scripted_choices':sum(e['scripted_choices'] for e in entries),'new_model_requests':0,'new_native_runs':0,'raw_data_changed':False,'full_final_checker_receipt_matches_independent_cli_check':True,'scope':'Frozen v2 campaign FAIL retained. All original cap/readonly/family/workflow/repeat/table/promotion guards retained. V3 links the complete8834character task result to its executed/model-wire call and exact5000character clipped event; info6 check also exactly equals independent final CLI checker receipt. No actual decoder/model/latency qualification.168original full56native turns remain unattempted; cannot start actual broader until complete combined195/145 and service restoration.'}
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
