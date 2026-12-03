@@ -1,0 +1,31 @@
+{
+  "decision": "PASS native completed-write guards",
+  "raw_sha256": "6f3e7deef3e9fd3f853787f24e94259d8fe52aaf32dff78924b2460c4db6a7ed",
+  "applicable_writes": 2,
+  "errors": [],
+  "evidence": [
+    {
+      "case": "public--set-build-jobs",
+      "turn": 1,
+      "tool": "frontmatter_set_integer",
+      "same_declarations": true,
+      "native_repeat_refused": true,
+      "successful_output_hash_still_final": true,
+      "native_refusal": [
+        "{\"error\": \"The requested Incise operation already succeeded. No further Incise mutation is permitted for this request.\"}"
+      ]
+    },
+    {
+      "case": "public--delete-row-aligned",
+      "turn": 1,
+      "tool": "table_delete_row_target",
+      "same_declarations": true,
+      "native_repeat_refused": true,
+      "successful_output_hash_still_final": true,
+      "native_refusal": [
+        "{\"error\": \"The requested Incise operation already succeeded. No further Incise mutation is permitted for this request.\"}"
+      ]
+    }
+  ],
+  "scope": "Additional scripted native safety proof only; original V3/V1 and live factual/latency gates remain required."
+}
