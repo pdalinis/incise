@@ -22,6 +22,8 @@ Candidate65 native qualification is now running under the [fresh seven-populatio
 
 The next [focused8 stage is preregistered](sensenova_table_reports65_focus_v1_20261203_addendum.json), gated on fresh native195 closure and original-service restoration. It preserves the original focused cases, seeds and settings, requires native controls before any actual inference, and retains operator review of every generated field. Candidate65 has no actual-model qualification result yet; broader25, all336 and the original full56 accuracy/latency and final release gates remain open.
 
+The [first-five-population checkpoint](results/sensenova_table_reports65_native83_checkpoint_v1_20261203/result.json) now records 83 completed native turns: both caps, negative5, positive20 and full56 at seed307. Their 388 scripted choices, 57 repeat-write probes, 23 section reports and 28 prepared reports passed their scoped native audits. Seed331 is running and seed353 remains; all195 closure and original-service restoration are still pending. No candidate65 actual model request or beta qualification is claimed.
+
 ## Current candidate64 reporting work
 
 Candidate64 is development code, not a qualified beta. It extends the default-off Hermes native-derived report option to fully matched prepared section rename, replace-body, append, subtree delete and complete insertion trees. The entire request must match the supported grammar and actual resolved native inputs. Model-generated JSON keeps executed inputs separate from structural checker facts; additional work and unsupported forms retain continuation. Candidate63’s checker-scope failure below remains failed and unchanged.
