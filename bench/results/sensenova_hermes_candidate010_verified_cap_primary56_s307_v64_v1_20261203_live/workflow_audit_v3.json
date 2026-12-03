@@ -1,0 +1,63 @@
+{
+  "host": "hermes",
+  "turns": 3,
+  "expected_turns": 56,
+  "requests": 6,
+  "checks": [
+    {
+      "case": "public--add-row-aligned-short",
+      "turn": 1,
+      "file": "corpus/tables/aligned.md",
+      "hash": "78dc18b276db3aa705c51bc517c5ec459e159c5db1b0ec3e96575a6970cb1dd1",
+      "status": "clean",
+      "findings": 0
+    },
+    {
+      "case": "public--add-row-aligned-repad",
+      "turn": 1,
+      "file": "corpus/tables/aligned.md",
+      "hash": "169ce2b97208ebe80447acbbe70c9a18887ac042bc42e945c313b9cdb1bdbbfd",
+      "status": "clean",
+      "findings": 0
+    },
+    {
+      "case": "public--add-row-ragged",
+      "turn": 1,
+      "file": "corpus/tables/ragged.md",
+      "hash": "515c332e0c9ee474ac81fd306774f9feea0447ad66b367e895cd7806446db28c",
+      "status": "info",
+      "findings": 2
+    }
+  ],
+  "errors": [
+    [
+      "incomplete",
+      3,
+      56
+    ]
+  ],
+  "raw_sha256": "ef880292d2616250e2eb05e9c19c3b833362f6b4e7bc323cefcbc236aee13e2e",
+  "decision": "FAIL native mechanics/inspection",
+  "scope": "Generated factual accuracy, method recovery and inclusive latency require separate review. CPU evidence is not model accuracy.",
+  "inspection_receipts": [],
+  "prepared_routes": [
+    {
+      "case": "public--add-row-aligned-short",
+      "turn": 1,
+      "route": "table-add-row-target",
+      "scope": "Existing host-resolved preparation/source guards; no fabricated model reader call."
+    },
+    {
+      "case": "public--add-row-aligned-repad",
+      "turn": 1,
+      "route": "table-add-row-target",
+      "scope": "Existing host-resolved preparation/source guards; no fabricated model reader call."
+    },
+    {
+      "case": "public--add-row-ragged",
+      "turn": 1,
+      "route": "table-add-row-target",
+      "scope": "Existing host-resolved preparation/source guards; no fabricated model reader call."
+    }
+  ]
+}
