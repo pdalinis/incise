@@ -1,0 +1,27 @@
+"""Freeze actual65broader25 from complete fresh native definitions; no inference."""
+import copy,hashlib,importlib.util,json,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def freeze():
+ b=load('/private/tmp/incise-table65-broader-bootstrap-v1.json');runtime=load(R/'bench/results/sensenova_table_reports65_broader_transition_v1_20261203/captured-runtime.json')
+ for key in ['native_closeout','focus_closeout','checkpoint_record','plan_verifier']:assert sha(b[key])==b[key+'_sha256']
+ s=importlib.util.spec_from_file_location('broader65_verify',b['plan_verifier']);verifier=importlib.util.module_from_spec(s);s.loader.exec_module(verifier)
+ addendum=R/'bench/sensenova_table_reports65_broader_v2_20261203_addendum.json';reg=load(addendum);checkpoint=load(b['checkpoint_record'])
+ paths=[str(addendum),b['checkpoint_record'],b['native_closeout'],b['focus_closeout'],b['fallback_audit'],b['section_audit'],b['prepared_report_audit']]
+ requested={**{p:sha(p) for p in paths},**reg['helpers']};assert all(sha(p)==h for p,h in requested.items());pending=[]
+ for kind,seed,count in [('negative',2633,5),('positive',2647,20)]:
+  native,reference=verifier.module('reference').verify(kind);assert reference==b['native_references'][kind];assert 'native_equivalence' not in native
+  added={p:h for p,h in requested.items() if p not in native['source_sha256']};assert all(native['source_sha256'][p]==h for p,h in requested.items() if p in native['source_sha256'])
+  p=copy.deepcopy(native);p.update(runtime=runtime,deadline_unix=b['deadline_unix'],checkpoint_identity_record=checkpoint,checkpoint_scope='Fresh bounded streaming identity after65native195andfocused8 restored, before broader setup.',cap_actual_addendum=str(addendum),objective='Fresh65actual negative5/positive20 prerequisites after closed195andfocused8.',hypothesis='Whole-request/native-bound section and table-add reports preserve truthful file-level checker reporting and ordinary continued work.',choices='Exactly2disclosed scripted cap choices in negative iteration-limit only; all other choices genuinely forwarded.',scope='Original broader25 only; no full56/336/latency/release qualification.',primary_endpoints='Every generated factual and mandatory checker field agrees with native/source/check records. Original oracle/preservation/safety/approval/wire/resume/hash and actual decoder gates retained.',control='Exact current65native cases/settings/source/package/host/SDK/fixtures/model/sampler/budgets. Only declared process nonce and provenance differ.',review_gate='One unblinded operator reviews every generated field before prefix-bound continuation.',stopping_rule='First factual/native/protocol/runtime/mandatory-report failure stops subsequent cases/cohorts, retains all evidence and restores original service. No unchanged-source resampling.',benchmark_impact='Composition-wide actual remeasurement still required; broader25 cannot replace original336.',native_equivalence={})
+  p['source_sha256']={**native['source_sha256'],**added};p['results']={**native['results'],'live':str(R/f'bench/results/sensenova_hermes_table_reports65_broader_{kind}{count}_s{seed}_v1_20261203_live')}
+  p['native_equivalence']=verifier.verify(p,require_record=False);assert verifier.verify(p)==p['native_equivalence']
+  path=R/f'bench/sensenova_hermes_table_reports65_broader_{kind}{count}_s{seed}_v1_20261203_plan.json';assert not path.exists() and not Path(p['results']['live']).exists();pending.append((kind,seed,count,path,p))
+ campaign_path=R/'bench/sensenova_table_reports65_broader_campaign_v1_20261203.json';assert not campaign_path.exists();entries=[]
+ for kind,seed,count,path,p in pending:
+  with path.open('x') as f:json.dump(p,f,indent=2);f.write('\n')
+  entries.append({'host':'hermes','kind':kind,'seed':seed,'turns':count,'label':f'{kind}{count}-actual-{seed}','path':str(path.relative_to(R)),'sha256':sha(path)})
+ c={**b,'runtime':runtime,'plans':entries,'allowed_stages':['live'],'actual_model_requests_minimum':25,'scripted_choices_expected':2,'sealers_sha256':{kind:sha(f'/private/tmp/incise-seal-{kind}{count}-table65-broader-v1.py') for kind,count in [('negative',5),('positive',20)]},'equivalence_helper_sha256':sha('/private/tmp/incise-table65-broader-equivalence-v1.py')}
+ with campaign_path.open('x') as f:json.dump(c,f,indent=2);f.write('\n')
+ print(json.dumps({'campaign':str(campaign_path),'sha256':sha(campaign_path),'plans':entries}))
+if __name__=='__main__':freeze()
