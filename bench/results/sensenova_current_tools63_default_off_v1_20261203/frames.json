@@ -1,0 +1,518 @@
+[
+  {
+    "pre": null,
+    "first": {
+      "model": "sensenova-loop-9b-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "terminal",
+            "parameters": {}
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "read_file",
+            "parameters": {}
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "frontmatter_edit",
+            "parameters": {}
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_tables",
+            "parameters": {}
+          }
+        }
+      ],
+      "max_tokens": 4096,
+      "parallel_tool_calls": false,
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "parallel_tool_calls": false
+      }
+    },
+    "steps": [
+      {
+        "native": {
+          "description": "Applied: added the frontmatter key `version`. (+1 line.)",
+          "hash": "4ceaf68bc779d39a76f029a23424e822872257459ae1b372d387b3963d29a1c7",
+          "changed": true,
+          "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+          "inspection": {
+            "schema_version": 1,
+            "source": "incise",
+            "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+            "hash": "f4ac232fd1f75e986de3d459079bdbc6e0bffa4c96e9b331e3efd4f59be369ab",
+            "readers": [
+              "keys"
+            ],
+            "reports": [
+              {
+                "ok": true,
+                "text": "Frontmatter in `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md`: YAML, present but empty. The delimiters are there and the block has no keys.",
+                "frontmatter": {
+                  "state": "empty",
+                  "format": "yaml",
+                  "keys": []
+                },
+                "hash": "f4ac232fd1f75e986de3d459079bdbc6e0bffa4c96e9b331e3efd4f59be369ab",
+                "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md"
+              }
+            ],
+            "guarded": true,
+            "phase": "before_edit",
+            "message": "Before-edit snapshot at the input hash. Its counts and values describe the file before this operation."
+          },
+          "verification": {
+            "source": "incise-check",
+            "verified": true,
+            "exitCode": 0,
+            "report": {
+              "schema_version": 1,
+              "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+              "hash": "4ceaf68bc779d39a76f029a23424e822872257459ae1b372d387b3963d29a1c7",
+              "status": "clean",
+              "findings": [],
+              "fix_safe": false,
+              "repaired": [],
+              "changed": false,
+              "written": false
+            },
+            "message": "Read-only structural check matches the edit hash: clean; 0 finding(s). No repairs applied. This checker report does not confirm requested values, item counts, checkbox states or content preservation. Report those as edit outcomes separately from checker findings."
+          },
+          "completion_guidance": "Finish every requested step before answering. Then use at most two short sentences: name the file and requested outcome, then the literal check status. Add detail only when the user requests it and actual records support it. Omit unrequested reasoning, prior-state assumptions, counts, hashes and tool/search details."
+        },
+        "next_request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "frontmatter_edit",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "md_tables",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "document_sha256": "4ceaf68bc779d39a76f029a23424e822872257459ae1b372d387b3963d29a1c7"
+      },
+      {
+        "native": {
+          "description": "Applied: added the frontmatter key `released`. (+1 line.)",
+          "hash": "d2518ca620a02167e396b4a785df2a6cb6fd70b74045798a9aa2a71452f9e345",
+          "changed": true,
+          "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+          "inspection": {
+            "schema_version": 1,
+            "source": "incise",
+            "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+            "hash": "4ceaf68bc779d39a76f029a23424e822872257459ae1b372d387b3963d29a1c7",
+            "readers": [
+              "keys"
+            ],
+            "reports": [
+              {
+                "ok": true,
+                "text": "Frontmatter in `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md`: YAML, 1 top-level keys\n  version                  [string] 0.9.1",
+                "frontmatter": {
+                  "state": "present",
+                  "format": "yaml",
+                  "keys": [
+                    {
+                      "path": "version",
+                      "kind": "scalar",
+                      "type": "string",
+                      "value": "0.9.1",
+                      "lines": 1
+                    }
+                  ]
+                },
+                "hash": "4ceaf68bc779d39a76f029a23424e822872257459ae1b372d387b3963d29a1c7",
+                "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md"
+              }
+            ],
+            "guarded": true,
+            "phase": "before_edit",
+            "message": "Before-edit snapshot at the input hash. Its counts and values describe the file before this operation."
+          },
+          "verification": {
+            "source": "incise-check",
+            "verified": true,
+            "exitCode": 0,
+            "report": {
+              "schema_version": 1,
+              "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+              "hash": "d2518ca620a02167e396b4a785df2a6cb6fd70b74045798a9aa2a71452f9e345",
+              "status": "clean",
+              "findings": [],
+              "fix_safe": false,
+              "repaired": [],
+              "changed": false,
+              "written": false
+            },
+            "message": "Read-only structural check matches the edit hash: clean; 0 finding(s). No repairs applied. This checker report does not confirm requested values, item counts, checkbox states or content preservation. Report those as edit outcomes separately from checker findings."
+          },
+          "completion_guidance": "Finish every requested step before answering. Then use at most two short sentences: name the file and requested outcome, then the literal check status. Add detail only when the user requests it and actual records support it. Omit unrequested reasoning, prior-state assumptions, counts, hashes and tool/search details."
+        },
+        "next_request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "frontmatter_edit",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "md_tables",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "document_sha256": "d2518ca620a02167e396b4a785df2a6cb6fd70b74045798a9aa2a71452f9e345"
+      }
+    ]
+  },
+  {
+    "pre": null,
+    "first": {
+      "model": "sensenova-loop-9b-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "terminal",
+            "parameters": {}
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "read_file",
+            "parameters": {}
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "frontmatter_edit",
+            "parameters": {}
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_tables",
+            "parameters": {}
+          }
+        }
+      ],
+      "max_tokens": 4096,
+      "parallel_tool_calls": false,
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "parallel_tool_calls": false
+      }
+    },
+    "steps": [
+      {
+        "native": {
+          "description": "Applied: added the frontmatter key `version`. (+1 line.)",
+          "hash": "4ceaf68bc779d39a76f029a23424e822872257459ae1b372d387b3963d29a1c7",
+          "changed": true,
+          "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+          "inspection": {
+            "schema_version": 1,
+            "source": "incise",
+            "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+            "hash": "f4ac232fd1f75e986de3d459079bdbc6e0bffa4c96e9b331e3efd4f59be369ab",
+            "readers": [
+              "keys"
+            ],
+            "reports": [
+              {
+                "ok": true,
+                "text": "Frontmatter in `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md`: YAML, present but empty. The delimiters are there and the block has no keys.",
+                "frontmatter": {
+                  "state": "empty",
+                  "format": "yaml",
+                  "keys": []
+                },
+                "hash": "f4ac232fd1f75e986de3d459079bdbc6e0bffa4c96e9b331e3efd4f59be369ab",
+                "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md"
+              }
+            ],
+            "guarded": true,
+            "phase": "before_edit",
+            "message": "Before-edit snapshot at the input hash. Its counts and values describe the file before this operation."
+          },
+          "verification": {
+            "source": "incise-check",
+            "verified": true,
+            "exitCode": 0,
+            "report": {
+              "schema_version": 1,
+              "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+              "hash": "4ceaf68bc779d39a76f029a23424e822872257459ae1b372d387b3963d29a1c7",
+              "status": "clean",
+              "findings": [],
+              "fix_safe": false,
+              "repaired": [],
+              "changed": false,
+              "written": false
+            },
+            "message": "Read-only structural check matches the edit hash: clean; 0 finding(s). No repairs applied. This checker report does not confirm requested values, item counts, checkbox states or content preservation. Report those as edit outcomes separately from checker findings."
+          },
+          "completion_guidance": "Finish every requested step before answering. Then use at most two short sentences: name the file and requested outcome, then the literal check status. Add detail only when the user requests it and actual records support it. Omit unrequested reasoning, prior-state assumptions, counts, hashes and tool/search details."
+        },
+        "next_request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "frontmatter_edit",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "md_tables",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "document_sha256": "4ceaf68bc779d39a76f029a23424e822872257459ae1b372d387b3963d29a1c7"
+      },
+      {
+        "native": {
+          "description": "Applied: added the frontmatter key `released`. (+1 line.)",
+          "hash": "d2518ca620a02167e396b4a785df2a6cb6fd70b74045798a9aa2a71452f9e345",
+          "changed": true,
+          "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+          "inspection": {
+            "schema_version": 1,
+            "source": "incise",
+            "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+            "hash": "4ceaf68bc779d39a76f029a23424e822872257459ae1b372d387b3963d29a1c7",
+            "readers": [
+              "keys"
+            ],
+            "reports": [
+              {
+                "ok": true,
+                "text": "Frontmatter in `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md`: YAML, 1 top-level keys\n  version                  [string] 0.9.1",
+                "frontmatter": {
+                  "state": "present",
+                  "format": "yaml",
+                  "keys": [
+                    {
+                      "path": "version",
+                      "kind": "scalar",
+                      "type": "string",
+                      "value": "0.9.1",
+                      "lines": 1
+                    }
+                  ]
+                },
+                "hash": "4ceaf68bc779d39a76f029a23424e822872257459ae1b372d387b3963d29a1c7",
+                "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md"
+              }
+            ],
+            "guarded": true,
+            "phase": "before_edit",
+            "message": "Before-edit snapshot at the input hash. Its counts and values describe the file before this operation."
+          },
+          "verification": {
+            "source": "incise-check",
+            "verified": true,
+            "exitCode": 0,
+            "report": {
+              "schema_version": 1,
+              "path": "/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-fallback-off-0ty89ajx/doc.md",
+              "hash": "d2518ca620a02167e396b4a785df2a6cb6fd70b74045798a9aa2a71452f9e345",
+              "status": "clean",
+              "findings": [],
+              "fix_safe": false,
+              "repaired": [],
+              "changed": false,
+              "written": false
+            },
+            "message": "Read-only structural check matches the edit hash: clean; 0 finding(s). No repairs applied. This checker report does not confirm requested values, item counts, checkbox states or content preservation. Report those as edit outcomes separately from checker findings."
+          },
+          "completion_guidance": "Finish every requested step before answering. Then use at most two short sentences: name the file and requested outcome, then the literal check status. Add detail only when the user requests it and actual records support it. Omit unrequested reasoning, prior-state assumptions, counts, hashes and tool/search details."
+        },
+        "next_request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "frontmatter_edit",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "md_tables",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "document_sha256": "d2518ca620a02167e396b4a785df2a6cb6fd70b74045798a9aa2a71452f9e345"
+      }
+    ]
+  }
+]
