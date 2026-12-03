@@ -1,0 +1,44 @@
+"""Frozen package section tests and exact scoped default-off frame comparisons."""
+import copy,hashlib,importlib.util,json,os,sys,tempfile,unittest,uuid
+from pathlib import Path
+from unittest.mock import patch
+R=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(R/'bench'))
+from sensenova_test_plugin_v1 import TemporaryFileSafety
+from test_sensenova_prepared_reports64 import CASES,DOCUMENT
+OLD=Path('/private/tmp/incise-010-candidate-r63-v1/hermes/incise');NEW=Path('/private/tmp/incise-010-candidate-r64-v1/hermes/incise');BINARY='/private/tmp/incise-010-candidate-r64-v1/cli/incise'
+out=R/'bench/results/sensenova_section_reports64_package_controls_v1_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+def load(directory):
+ name='incise_package_control_'+uuid.uuid4().hex;s=importlib.util.spec_from_file_location(name,directory/'__init__.py',submodule_search_locations=[str(directory)]);p=importlib.util.module_from_spec(s);sys.modules[name]=p;s.loader.exec_module(p);p.safety._fs=TemporaryFileSafety();p.safety._IMPORT_ERROR=None;return p
+with patch.object(sys,'dont_write_bytecode',True),patch.dict(os.environ,{'INCISE_BIN':BINARY,'INCISE_MODEL_FAMILY':'','INCISE_HERMES_TOOL_ONLY':'0','INCISE_HERMES_VERIFIED_CAP_REPORT':'0'}):
+ modules=[__import__('test_sensenova_prepared_reports64'),__import__('test_sensenova_verified_promotion61')]
+ suite=unittest.TestSuite()
+ for module in modules:
+  module.load_plugin=lambda:load(NEW)
+  module.BINARY=Path(BINARY)
+  suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))
+ with (out/'installed-product-tests.log').open('w') as log:
+  result=unittest.TextTestRunner(stream=log,verbosity=2).run(suite)
+ assert result.wasSuccessful()
+ comparisons=[]
+ with tempfile.TemporaryDirectory(prefix='incise-section64-frames-') as work:
+  path=Path(work)/'doc.md'
+  for action,tool,operation in CASES+[('Promote the API heading under Reference to a second-level heading, moving its subsections with it.','section_set_level_target','section-set-level')]:
+   for flag in (['0','1'] if operation=='section-set-level' else ['0']):
+    outputs=[]
+    for directory in [OLD,NEW]:
+     if path.exists():path.unlink()
+     path.write_bytes(DOCUMENT)
+     with patch.dict(os.environ,{'INCISE_HERMES_VERIFIED_REPORT':flag}):
+      p=load(directory);a=p.safe_routed.SafeRoutedAdapter(requested_profile='auto',standard_tools=['section_edit','md_outline'],serialize_write=p._serialize_write,tool_error=p.tool_error,tool_result=p.tool_result)
+      ctx=dict(session_id='s',task_id='t',turn_id='one',model='sensenova-loop-9b-q8',base_url='http://127.0.0.1:8081/v1',api_mode='chat_completions')
+      with patch.object(a,'_cwd',return_value=work):pre=a.pre_llm_call(user_message='In doc.md.\n\n'+action,**ctx)
+      def request():return a.llm_request(request={'model':ctx['model'],'messages':[{'role':'system','content':'Operator'}],'tools':[{'type':'function','function':{'name':n,'parameters':{}}} for n in ['terminal','read_file','md_outline','section_edit']],'max_tokens':4096,'parallel_tool_calls':False,'extra_body':{'chat_template_kwargs':{'enable_thinking':False},'parallel_tool_calls':False}},**ctx)['request']
+      before=request();native=a.tool_execution(tool,args={},next_call=lambda args:a.execute(tool,args,**ctx),**ctx);native=json.loads(native) if isinstance(native,str) else native
+      assert native['exitCode']==0 and native['changed'] and native['validated'] and native['verification']['verified']
+      frames={'pre':pre,'initial':before,'native':native,'after':request(),'document_sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+      outputs.append(frames)
+    assert outputs[0]==outputs[1],(action,flag)
+    comparisons.append({'action':action,'operation':operation,'report_flag':flag,'frames':outputs[1]})
+ (out/'exact-frame-comparisons.json').write_text(json.dumps(comparisons,indent=2)+'\n')
+ v={'decision':'PASS extracted candidate64 section unit and scoped frame controls; model qualification remains open','installed_product_tests':result.testsRun,'exact_same_path_frame_comparisons':len(comparisons),'default_off_shapes':12,'enabled_legacy_promotion_comparisons':1,'native_cli_invocations':'Real edits/checks through isolated adapter tests; no provider transport','generation_requests':0,'network_requests':0,'manifest_sha256':hashlib.sha256(Path('/private/tmp/incise-010-candidate-r64-v1/manifest.json').read_bytes()).hexdigest(),'source_commit':json.loads(Path('/private/tmp/incise-010-candidate-r64-v1/manifest.json').read_text())['source_commit'],'scope':'Actual extracted archive modules and packaged CLI with temporary fixture safety adapter, not installed host dispatch. Compare old63/new64 pre-LLM context, provider request before/after, native result/check, resulting hash on identical paths for11section shapes+promotion off, promotion on. Exact sample controls only, not all-context equivalence. Actual host doctor and native/runtime campaigns remain separate.'}
+ (out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))
