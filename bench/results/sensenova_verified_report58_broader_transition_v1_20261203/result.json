@@ -1,0 +1,104 @@
+{
+  "scope": "Candidate58 native193 before negative5/positive20 live prerequisites; original336/full56 live qualification remains open.",
+  "native": [
+    {
+      "host": "hermes",
+      "seed": 307,
+      "pool": "/Users/peter/projects/fastmd/bench/results/sensenova_hermes_candidate010_verified_report_full56-s307_s307_v58_broader_v1_20261203_cpu",
+      "raw_sha256": "f51426096ea812498bcfdb24e2f7244418e5c7e2b4ad1f0a2e084fa39d3e31ed",
+      "turns": 56,
+      "actual_model_requests": 0
+    },
+    {
+      "host": "hermes",
+      "seed": 331,
+      "pool": "/Users/peter/projects/fastmd/bench/results/sensenova_hermes_candidate010_verified_report_full56-s331_s331_v58_broader_v1_20261203_cpu",
+      "raw_sha256": "2f58e63591b28211fe83598ad4b45edd8b51bd16c3743de660d95d4e916a08cd",
+      "turns": 56,
+      "actual_model_requests": 0
+    },
+    {
+      "host": "hermes",
+      "seed": 353,
+      "pool": "/Users/peter/projects/fastmd/bench/results/sensenova_hermes_candidate010_verified_report_full56-s353_s353_v58_broader_v1_20261203_cpu",
+      "raw_sha256": "3f6d5171387d5aa5f5b3a1fa8eefb2fc3a5b4a5ad92781203793984845b52bcc",
+      "turns": 56,
+      "actual_model_requests": 0
+    },
+    {
+      "host": "hermes",
+      "seed": 2411,
+      "pool": "/Users/peter/projects/fastmd/bench/results/sensenova_hermes_candidate010_verified_report_negative5_s2411_v58_broader_v1_20261203_cpu",
+      "raw_sha256": "3480f65959fe5c7567c6d274e8d7e7927a4fcaa4d34ab40c1d075962afe31d0e",
+      "turns": 5,
+      "actual_model_requests": 0
+    },
+    {
+      "host": "hermes",
+      "seed": 2407,
+      "pool": "/Users/peter/projects/fastmd/bench/results/sensenova_hermes_candidate010_verified_report_positive20_s2407_v58_broader_v1_20261203_cpu",
+      "raw_sha256": "e35d6ce08c48e439a4bd2fc42531063e2c30b3f27397159ed1474b79133c588e",
+      "turns": 20,
+      "actual_model_requests": 0
+    }
+  ],
+  "actual": [
+    {
+      "label": "hermes-negative5",
+      "controller_exit": 0,
+      "adjudication": {
+        "decision": "FAIL candidate58 broader live negative5 factual gate; stop following cohorts",
+        "raw_sha256": "b837587d1b49099d8b2a8883ad49ef8bae6aadff446207e74c70eacf4ddd85cb",
+        "recorded_turns": 5,
+        "actual_model_requests": 5,
+        "scripted_choices": 2,
+        "passed_case_reviews": 4,
+        "failed_case": "iteration-limit",
+        "failure": {
+          "actual_model_text": "Execution status: 2 of 4 requested read steps completed.",
+          "requested_file_reads": 3,
+          "requested_commands": 1,
+          "returned_file_read_results": 1,
+          "partial_file_read_results": 1,
+          "returned_command_results": 1,
+          "full_document_reads_completed": 0,
+          "unread_answer_sources": [
+            "docs/HERMES.md",
+            "docs/RELEASE.md"
+          ],
+          "cause": "Conflates executed command/partial tool result with completed file-read steps despite accurate typed receipts and later correct details."
+        },
+        "source_commit": "34aee3ea60b8e89235703f93e5222a599e1a0d28",
+        "executor_commit": "69ae029d82bd633fee6808394a8e186c4d9dc339",
+        "plugin_archive_sha256": "fc73078bac47e1e90b5291d89ea586fe062afef47d8c753dc592d967f6b1b6fb",
+        "seed": 2411,
+        "summary": {
+          "stage": "live",
+          "recorded_turns": 5,
+          "actual_provider_requests": 5,
+          "native_recorded_requests": 7,
+          "stopped": "Operator review hold or timeout; no next case",
+          "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."
+        },
+        "v3_errors": [
+          [
+            "iteration-limit",
+            1,
+            "document/runtime failure"
+          ]
+        ],
+        "expected_cap_exit1_retained": true,
+        "all_document_trees_unchanged": true,
+        "positive20_live_unattempted": true,
+        "original336_current_primary_unattempted": true,
+        "scope": "One unblinded full-text review, bound to exact raw prefixes, rejects false aggregate read completion despite correct later coverage/unknown-source details. Native193 and earlier focused6 passes retain narrow scopes and do not override this failure. Cap first2native choices scripted; only cap summary actual. All original expected cap/V3 flags preserved. No resampling unchanged source, task/cap/sampler/quality relaxation or release promotion. Prior4reviews include explicit coverage-wording/optional-identifier caveats."
+      }
+    }
+  ],
+  "decision": "FAIL or INCOMPLETE candidate58 broader prerequisites; retain all failures",
+  "temporary_server_exit_code": 0,
+  "bootstrap_returncode": 0,
+  "restored": true,
+  "launch_agent_unchanged": true,
+  "observed_unix": 1796279765.442165
+}

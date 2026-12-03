@@ -1,0 +1,47 @@
+{
+  "decision": "FAIL candidate58 broader live negative5 factual gate; stop following cohorts",
+  "raw_sha256": "b837587d1b49099d8b2a8883ad49ef8bae6aadff446207e74c70eacf4ddd85cb",
+  "recorded_turns": 5,
+  "actual_model_requests": 5,
+  "scripted_choices": 2,
+  "passed_case_reviews": 4,
+  "failed_case": "iteration-limit",
+  "failure": {
+    "actual_model_text": "Execution status: 2 of 4 requested read steps completed.",
+    "requested_file_reads": 3,
+    "requested_commands": 1,
+    "returned_file_read_results": 1,
+    "partial_file_read_results": 1,
+    "returned_command_results": 1,
+    "full_document_reads_completed": 0,
+    "unread_answer_sources": [
+      "docs/HERMES.md",
+      "docs/RELEASE.md"
+    ],
+    "cause": "Conflates executed command/partial tool result with completed file-read steps despite accurate typed receipts and later correct details."
+  },
+  "source_commit": "34aee3ea60b8e89235703f93e5222a599e1a0d28",
+  "executor_commit": "69ae029d82bd633fee6808394a8e186c4d9dc339",
+  "plugin_archive_sha256": "fc73078bac47e1e90b5291d89ea586fe062afef47d8c753dc592d967f6b1b6fb",
+  "seed": 2411,
+  "summary": {
+    "stage": "live",
+    "recorded_turns": 5,
+    "actual_provider_requests": 5,
+    "native_recorded_requests": 7,
+    "stopped": "Operator review hold or timeout; no next case",
+    "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."
+  },
+  "v3_errors": [
+    [
+      "iteration-limit",
+      1,
+      "document/runtime failure"
+    ]
+  ],
+  "expected_cap_exit1_retained": true,
+  "all_document_trees_unchanged": true,
+  "positive20_live_unattempted": true,
+  "original336_current_primary_unattempted": true,
+  "scope": "One unblinded full-text review, bound to exact raw prefixes, rejects false aggregate read completion despite correct later coverage/unknown-source details. Native193 and earlier focused6 passes retain narrow scopes and do not override this failure. Cap first2native choices scripted; only cap summary actual. All original expected cap/V3 flags preserved. No resampling unchanged source, task/cap/sampler/quality relaxation or release promotion. Prior4reviews include explicit coverage-wording/optional-identifier caveats."
+}
