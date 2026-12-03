@@ -199,6 +199,8 @@ Candidate62 extends the existing default-off `INCISE_HERMES_VERIFIED_REPORT=1` o
 
 The fallback context preserves tools and caller request controls, adds no generation grammar, and explicitly requires finishing remaining work. Its checker facts do not prove requested values or whole-request completion. This is an unproven reporting-guidance hypothesis, not an enforced final answer or release qualification. Candidate61's resumed metadata edit and actual clean/zero-findings checks succeeded, but its final reply omitted the required check report; that failed broader result remains retained. Fresh candidate62 model qualification and all original cross-host gates remain required.
 
+Candidate63 also uses `INCISE_HERMES_VERIFIED_REPORT=1` to add a short current-menu reminder during ordinary same-family fallback. It names only the currently advertised semantic editor and explains that a previous turn’s prepared function may no longer be available. It supplies no edit values, preserves caller controls and all tools, and leaves the actual checker context separate. This is an unqualified prompt hypothesis: candidate62 exhausted the resumed metadata turn on searches and reads without editing, so its actual reporting-context efficacy remains unverified. Native context provenance tests do not establish model accuracy.
+
 ## SenseNova setup check
 
 The 0.10 archive includes `sensenova_check.py`, a read-only operator diagnostic. It is not registered as a model tool. It checks the selected configuration, profile/environment and matching CLI version/schema without generating a response or changing configuration. Run it with the installed Hermes Python, including for YAML configuration. Replace the paths:

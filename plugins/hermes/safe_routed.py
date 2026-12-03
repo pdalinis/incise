@@ -2992,6 +2992,7 @@ class SafeRoutedAdapter:
             and any(_tool_name(tool) == "tool_call" for tool in foreign)
         )
         guidance = None
+        menu_guidance = ''
         if state and state.policy:
             if state.policy.reply_only:
                 narrowed = [tool for tool in foreign if _tool_name(tool) not in {
@@ -3061,13 +3062,20 @@ class SafeRoutedAdapter:
                 mutators = {"table_edit", "list_edit", "section_edit", "frontmatter_edit"}
                 narrowed = [t for t in narrowed if _tool_name(t) not in mutators or _tool_name(t) == state.family + "_edit"]
                 reason = "Incise current-request family fallback"
+            if request.get("model") == model:
+                menu_guidance = fallback_check.menu_context(
+                    self, state, session_id, task_id, turn_id, model, narrowed)
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
         updated["tools"] = narrowed
         if not narrowed:
             updated.pop("tool_choice", None)
+        if menu_guidance:
+            updated["messages"] = list(request.get("messages") or []) + [
+                {"role": "user", "content": menu_guidance}]
+            changed = True
         if guidance:
-            updated["messages"] = list(request.get("messages") or []) + [{"role": "user", "content": guidance}]
+            updated["messages"] = list(updated.get("messages") or []) + [{"role": "user", "content": guidance}]
             changed = True
         if self._sense_nova(model) and any(_tool_name(t) == "terminal" for t in tools):
             if state is not None:
