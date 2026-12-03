@@ -1,0 +1,82 @@
+"""Offline exact-artifact/reach assessment; never alters historical native pools."""
+import ast,hashlib,json,subprocess,sys,time
+from pathlib import Path
+ROOT=Path('/Users/peter/projects/fastmd')
+load=lambda p:json.loads(Path(p).read_text())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+out=ROOT/'bench/results/sensenova_pi_native54_to61_reach_v1_20261203';assert not out.exists();out.mkdir()
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+m=load('/private/tmp/incise-010-candidate-r61-v1/manifest.json')
+c=load(ROOT/'bench/sensenova_verified_promotion61_native195_campaign_v1_20261203.json')
+prior=load(ROOT/'bench/results/sensenova_documented_native54_transition_v1_20261203/result.json')
+assert prior['decision'].startswith('PASS six documented-package native full56') and prior['restored'] and prior['launch_agent_unchanged']
+expected_differences={'plugins/hermes/safe_routed.py','bench/test_sensenova_observed_table_binding_v1.py','bench/sensenova_candidate_packages_v2.py','plugins/hermes/__init__.py','plugins/hermes/sensenova_check.py'}
+seen=set();pending=['bench/sensenova_pi_candidate_snapshot_v8.py']
+while pending:
+ name=pending.pop()
+ if name in seen:continue
+ seen.add(name)
+ for node in ast.walk(ast.parse((ROOT/name).read_text())):
+  modules=[a.name for a in node.names] if isinstance(node,ast.Import) else [node.module] if isinstance(node,ast.ImportFrom) and node.module else []
+  for module in modules:
+   local=Path('bench')/(module.replace('.','/')+'.py')
+   if (ROOT/local).exists():pending.append(str(local))
+assert not expected_differences.intersection(seen)
+entry=ast.parse((ROOT/'bench/sensenova_pi_candidate_snapshot_v8.py').read_text())
+host_attrs=sorted({n.attr for n in ast.walk(entry) if isinstance(n,ast.Attribute) and isinstance(n.value,ast.Name) and n.value.id=='host'})
+assert host_attrs==['parse_json_lines','read_text']
+# Exact worker declares a Pi-only extension path and excludes ambient extensions.
+worker=(ROOT/'bench/sensenova_pi_everyday_v4.mjs').read_text()
+assert 'additionalExtensionPaths: [input.extension]' in worker and 'noExtensions: true' in worker
+assert "shutil.copytree(package_source,package)" in (ROOT/'bench/sensenova_pi_candidate_snapshot_v8.py').read_text()
+assert "'extension':str(package/'extension/index.ts')" in (ROOT/'bench/sensenova_pi_candidate_snapshot_v8.py').read_text()
+assert 'safe_routed' not in worker and 'test_sensenova_' not in worker
+from importlib.util import spec_from_file_location,module_from_spec
+# No native harness or main is run; use the existing exact SDK digest implementation.
+sys.path.insert(0,str(ROOT/'bench'))
+from sensenova_pi_candidate_approval_v3 import sdk_digest
+from sensenova_workflow_audit_v3 import audit
+sdk_sha=sdk_digest(ROOT/'plugins/pi/node_modules')
+records=[]
+for seed in [307,331,353]:
+ path=ROOT/f'bench/sensenova_pi_candidate010_documented_full56_s{seed}_v54_v1_20261203_plan.json';p=load(path)
+ assert p['seed']==seed and p['strict_tool_only'] is True and p['profile']=='auto' and p['containment_probe'] is True
+ assert p['cases']==load(ROOT/'bench/sensenova_pi_full56_v2_20261201_plan.json')['cases']
+ assert p['executor_script']=='bench/sensenova_pi_candidate_snapshot_v8.py'
+ assert sdk_sha==p['pi_dependencies_sha256']
+ diffs=[]
+ for name,digest in p['source_sha256'].items():
+  observed=sha(ROOT/name)
+  if observed!=digest:diffs.append({'path':name,'historical_sha256':digest,'current_sha256':observed})
+ assert {d['path'] for d in diffs}==expected_differences
+ for name in seen|{'bench/sensenova_pi_everyday_v4.mjs','bench/sensenova_workflow_audit_v3.py'}:
+  assert sha(ROOT/name)==p['source_sha256'][name]
+ for name,digest in p['fixture_sha256'].items():assert sha(ROOT/name)==digest
+ assert p['package_sha256']==m['hosts']['pi']['package_sha256']
+ for key,manifest in [('plugin_archive',m['hosts']['pi']),('cli_archive',m),('native_archive',m)]:
+  assert p[key+'_sha256']==manifest[key+'_sha256']==sha(p[key])==sha(manifest[key])
+ assert p['binary_sha256']==m['binary_sha256']==sha(p['binary'])==sha(m['binary'])
+ current_package={str(f.relative_to(Path(m['hosts']['pi']['plugin_package']))):sha(f) for f in Path(m['hosts']['pi']['plugin_package']).rglob('*') if f.is_file()}
+ assert current_package==p['package_sha256']
+ assert load(p['configuration'])==load(Path(m['hosts']['pi']['plugin_package'])/'examples/sensenova-models.json')
+ old_runtime,new_runtime=p['runtime'],c['runtime']
+ rd=[{'field':k,'historical':old_runtime.get(k),'current':new_runtime.get(k)} for k in sorted(set(old_runtime)|set(new_runtime)) if old_runtime.get(k)!=new_runtime.get(k)]
+ assert [d['field'] for d in rd]==['media_marker']
+ assert p['checkpoint']=={k:load(c['checkpoint_record'])[k] for k in ['path','bytes','sha256']}
+ pool=Path(p['results']['cpu']);proof=next(r for r in prior['native'] if r['host']=='pi' and r['seed']==seed)
+ assert sha(pool/'raw.jsonl')==proof['raw_sha256']
+ summary=load(pool/'summary.json');assert summary['recorded_turns']==56 and summary['actual_provider_requests']==0 and summary['stopped'] is None
+ native=load(pool/'containment_audit_v1.json');assert not native['errors']
+ original=load(pool/'workflow_audit_v3.json');assert original['errors']==[]
+ replay=audit(pool,'pi');assert replay['errors']==[]
+ with (out/f'workflow-replay-s{seed}.json').open('x') as f:json.dump(replay,f,indent=2);f.write('\n')
+ node=Path(p['node']);st=node.stat();version=subprocess.check_output([str(node),'--version'],text=True).strip();assert version==p['node_version'] and st.st_ctime<prior['observed_unix']
+ records.append({'seed':seed,'plan':str(path.relative_to(ROOT)),'plan_sha256':sha(path),'pool':str(pool.relative_to(ROOT)),'raw_sha256':proof['raw_sha256'],'native_turns':56,'actual_model_requests':0,'source_pins_checked':len(p['source_sha256']),'changed_broad_pins':diffs,'runtime_metadata_difference':rd,'unchanged_fixture_pins':len(p['fixture_sha256']),'unchanged_package_members':len(current_package),'current_node':{'path':str(node),'version':version,'sha256':sha(node),'mtime_unix':st.st_mtime,'ctime_unix':st.st_ctime,'historical_hash_available':False,'scope':'Historical plan pins exact path/version; current inode ctime predates historical native campaign. No separately recorded old binary digest, so current hash is not presented as a historical hash.'},'settings':{k:p.get(k) for k in ['profile','strict_tool_only','system_guidance','eager_tools','provider_controls','assistant_turns','run_budget_s','timeout_s','containment_probe','cpu_approval_preface','cpu_forced_choice_probe','sampling']}})
+old_campaign=load(ROOT/'bench/sensenova_documented_native54_campaign_v1_20261203.json')
+assert old_campaign['server_binary_sha256']==c['server_binary_sha256']==sha(c['server_binary'])
+assert old_campaign['server_artifacts']==c['server_artifacts']
+for name,digest in c['server_artifacts'].items():assert sha(Path(c['server_binary']).parent/name)==digest
+r={'decision':'PASS scoped Pi native168 carry reach assessment, with explicit historical Node hash limitation','native_turns':168,'new_native_turns':0,'actual_model_requests':0,'sdk_sha256':sdk_sha,'unchanged_static_local_import_closure':{n:sha(ROOT/n) for n in sorted(seen)},'host_helper_reach':host_attrs,'excluded_changed_pins':sorted(expected_differences),'reach_reason':'Pi controller only reads/parses with hermes_full helpers; does not call its Hermes installer or entrypoint. Conservative static imports include neither changed H runtime nor its test. Native worker explicitly loads only copied Pi extension/skills plus exact SDK, disables ambient extensions and never loads H Python. New H-only collectors/audit/tests are outside Pi execution. The offline package builder is not imported or executed by this worker; the manifest archives are fixed and hashed before native/model runs. Hermes registration and standalone setup checker are likewise absent from the Pi worker/archive and conservative import closure. All five broad pinned changes are disclosed rather than silently refreshing historical source maps.','runtime_scope':'Exact parser binary/linked libraries/model/flags/settings; only explicitly displayed server-generated media_marker nonce differs across processes. New primary collectors must still compare their exact unnormalized current runtime instance. No earlier request or historical raw bytes normalized/modified.','node_limitation':'Old plan path/version match and current binary ctime predates old native run; SDK/worker/archive/evaluator exact. Historical Node binary SHA was not recorded. This is ordinary installed-host continuity evidence, not a retrospective old-binary hash proof. Re-run Pi native168 if a stronger binary-pinned host gate is required before primary plans.','records':records,'scope':'Offline originalV3 replay and artifact/reach evidence only; no primary/model accuracy or latency/release qualification. Future original336 and all applicable safety/current-runtime gates remain required.','observed_unix':time.time()}
+r['target_candidate']=61; r['target_manifest']='/private/tmp/incise-010-candidate-r61-v1/manifest.json'; r['target_manifest_sha256']=sha(r['target_manifest']); r['target_source_commit']=m['source_commit']
+with (out/'result.json').open('x') as f:json.dump(r,f,indent=2);f.write('\n')
+print(json.dumps({'decision':r['decision'],'native_turns':168,'unchanged_import_modules':len(seen),'sdk_sha256':sdk_sha,'changed_broad_pins':sorted(expected_differences),'new_model_requests':0}))
