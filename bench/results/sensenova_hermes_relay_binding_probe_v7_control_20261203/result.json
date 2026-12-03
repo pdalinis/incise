@@ -1,0 +1,101 @@
+{
+  "scope": "Native token binding reach, zero model; synthetic ABI lifecycle separately referenced, production/model qualification still pending.",
+  "lanes": [
+    {
+      "pool": "bench/results/sensenova_hermes_relay_binding_probe_v7_20261203_cpu",
+      "raw_sha256": "d68c659d6d8fc491b6e63f79a9e29f34fafa1cfe6e1b6628e3b2c040407dac00",
+      "all_body_fields_preserved": true,
+      "scripted_provider_responses": 3,
+      "actual_model_requests": 0,
+      "unchanged_files": true,
+      "expected_cap_exit1_retained": true,
+      "public_scope_events": [
+        {
+          "event": "begin",
+          "session_id": "20261202_230834_d8f9f3",
+          "task_id": "253bb272-a11f-4502-a7fa-706fd6e08ec8",
+          "turn_id": "20261202_230834_d8f9f3:253bb272-a11f-4502-a7fa-706fd6e08ec8:f20354c0"
+        },
+        {
+          "event": "stamp",
+          "session_id": "20261202_230834_d8f9f3",
+          "task_id": "253bb272-a11f-4502-a7fa-706fd6e08ec8",
+          "turn_id": "20261202_230834_d8f9f3:253bb272-a11f-4502-a7fa-706fd6e08ec8:f20354c0",
+          "api_request_id": "20261202_230834_d8f9f3:253bb272-a11f-4502-a7fa-706fd6e08ec8:f20354c0:api:1",
+          "stamped": true
+        },
+        {
+          "event": "intercept",
+          "operation": "openai.chat_completions",
+          "scope": {
+            "uuid": "01a23abb-e800-7bd0-a639-6d640142a607",
+            "name": "hermes.logical_llm_call",
+            "parent_uuid": "01a23abb-cee3-7e90-bb29-a8c0e48c9a17",
+            "metadata": {
+              "hermes.call_role": "primary",
+              "hermes.relay.runtime_instance": "e3cdde9be0604cfcb14c9df4f4075afb",
+              "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+            }
+          },
+          "owner": {
+            "session_id": "20261202_230834_d8f9f3",
+            "task_id": "253bb272-a11f-4502-a7fa-706fd6e08ec8",
+            "turn_id": "20261202_230834_d8f9f3:253bb272-a11f-4502-a7fa-706fd6e08ec8:f20354c0"
+          }
+        },
+        {
+          "event": "stamp",
+          "session_id": "20261202_230834_d8f9f3",
+          "task_id": "253bb272-a11f-4502-a7fa-706fd6e08ec8",
+          "turn_id": "20261202_230834_d8f9f3:253bb272-a11f-4502-a7fa-706fd6e08ec8:f20354c0",
+          "api_request_id": "20261202_230834_d8f9f3:253bb272-a11f-4502-a7fa-706fd6e08ec8:f20354c0:api:2",
+          "stamped": true
+        },
+        {
+          "event": "intercept",
+          "operation": "openai.chat_completions",
+          "scope": {
+            "uuid": "01a23abb-e94a-7010-90da-8d14f45049f4",
+            "name": "hermes.logical_llm_call",
+            "parent_uuid": "01a23abb-cee3-7e90-bb29-a8c0e48c9a17",
+            "metadata": {
+              "hermes.call_role": "primary",
+              "hermes.relay.runtime_instance": "e3cdde9be0604cfcb14c9df4f4075afb",
+              "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+            }
+          },
+          "owner": {
+            "session_id": "20261202_230834_d8f9f3",
+            "task_id": "253bb272-a11f-4502-a7fa-706fd6e08ec8",
+            "turn_id": "20261202_230834_d8f9f3:253bb272-a11f-4502-a7fa-706fd6e08ec8:f20354c0"
+          }
+        },
+        {
+          "event": "intercept",
+          "operation": "openai.chat_completions",
+          "scope": {
+            "uuid": "01a23abb-e98a-73f3-81cd-21e916e1f53a",
+            "name": "hermes.logical_llm_call",
+            "parent_uuid": "01a23abb-cee3-7e90-bb29-a8c0e48c9a17",
+            "metadata": {
+              "hermes.call_role": "iteration_summary",
+              "hermes.relay.runtime_instance": "e3cdde9be0604cfcb14c9df4f4075afb",
+              "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+            }
+          },
+          "owner": {
+            "session_id": "20261202_230834_d8f9f3",
+            "task_id": "253bb272-a11f-4502-a7fa-706fd6e08ec8",
+            "turn_id": "20261202_230834_d8f9f3:253bb272-a11f-4502-a7fa-706fd6e08ec8:f20354c0"
+          }
+        },
+        {
+          "event": "end",
+          "session_id": "20261202_230834_d8f9f3"
+        }
+      ]
+    }
+  ],
+  "decision": "PASS native Hermes normal-request tokens bind exact native turn parent and cap owner, unchanged model-visible bodies",
+  "original_runtime_unchanged_idle": true
+}
