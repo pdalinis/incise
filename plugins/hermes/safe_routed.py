@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urlsplit
 
-from . import intent_values, request_policy, runner, safety
+from . import intent_values, prepared_report, request_policy, runner, safety
 
 
 MARKER = '[Incise SenseNova workflow guidance]'
@@ -653,6 +653,8 @@ class RoutedState:
     table_choice_owned: bool = False
     completed_check: Optional[Dict[str, Any]] = None
     completed_readback: Optional[Dict[str, Any]] = None
+    promotion_scope: Optional[Any] = None
+    completed_promotion: Optional[Any] = None
 
 
 def _last_request(prompt: str) -> str:
@@ -2635,6 +2637,8 @@ class SafeRoutedAdapter:
                                              session_id, task_id, _kwargs.get("turn_id"))
         self._remember_completed_check(state, tool_name, value, session_id, task_id,
                                        _kwargs.get("turn_id"))
+        prepared_report.capture(self, state, tool_name, value, session_id, task_id,
+                                _kwargs.get("turn_id"))
         return json.dumps(value, ensure_ascii=False) if isinstance(result, str) else value
 
     def _remember_completed_check(self, state, tool_name, value, session_id, task_id, turn_id):
@@ -2642,7 +2646,8 @@ class SafeRoutedAdapter:
             if (not state or self._states.get(self._key(session_id, task_id)) is not state
                     or not state.sense_nova or not getattr(state, "ordinary_coding", False)
                     or not state.completed or not state.spec or not state.spec.write
-                    or state.prepared_reply_only or tool_name != state.spec.schema["name"]
+                    or (state.prepared_reply_only and not prepared_report.scoped(state))
+                    or tool_name != state.spec.schema["name"]
                     or (turn_id and state.turn_id and state.turn_id != str(turn_id))):
                 return
             state.completed_check = None
@@ -2689,7 +2694,8 @@ class SafeRoutedAdapter:
             if (self._states.get(self._key(session_id, task_id)) is not state
                     or not state.completed_check or not state.completed or not state.spec
                     or not state.spec.write or not state.sense_nova
-                    or not getattr(state, "ordinary_coding", False) or state.prepared_reply_only
+                    or not getattr(state, "ordinary_coding", False)
+                    or (state.prepared_reply_only and not prepared_report.scoped(state))
                     or (turn_id and state.turn_id and state.turn_id != str(turn_id))):
                 return ""
             snapshot = state.completed_check
@@ -2922,6 +2928,8 @@ class SafeRoutedAdapter:
                 sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None, prepared_reply_only=bool(
                     self._sense_nova(model) and spec and not request_policy.continuation_required(
                         str(user_message or ""), write=spec.write)))
+            self._states[key].promotion_scope = prepared_report.scope_for_request(
+                sensenova_routing_prompt(str(user_message or "")), cwd, spec, model)
         trace_path = os.environ.get("INCISE_HERMES_TRACE")
         if trace_path:
             record = {
@@ -3087,6 +3095,9 @@ class SafeRoutedAdapter:
                 reason = f"{reason}; {filtered.get('reason', 'request filter')}"
         constrained = self._verified_report_constraint(state, updated, session_id, task_id, turn_id,
             model, _kwargs.get("base_url"), _kwargs.get("api_mode"))
+        if constrained is None:
+            constrained = prepared_report.constraint(self, state, updated, session_id, task_id, turn_id,
+                model, _kwargs.get("base_url"), _kwargs.get("api_mode"))
         if constrained is not None:
             # Preserve the preceding prepared declaration in this closed final
             # request. Removing it changes the template's tool preamble and can

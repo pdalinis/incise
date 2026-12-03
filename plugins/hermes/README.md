@@ -189,6 +189,12 @@ The request interceptor requires actual named-tool generation using `incise_tool
 
 This change follows candidate59’s actual broader failure: the model claimed a section promotion succeeded without emitting a tool call, and the file was unchanged. That failed result remains recorded. Candidate60 control tests and public SDK probes do not establish actual model accuracy, complete native dispatch, runtime capability on a given service or release qualification. The original cross-host gates remain required.
 
+Candidate61 extends the existing default-off `INCISE_HERMES_VERIFIED_REPORT=1` option to one fully matched prepared heading-level promotion request. The current user message must contain only the explicit Markdown file context and complete promotion instruction; extra work, clauses or paragraphs decline this report constraint. A genuine native success must supply the exact executed arguments and a matching current-hash checker report before the model generates the bounded JSON final.
+
+The promotion report contains `status`, `file`, `operation`, `resolved_input` and separate `structural_check` status/count/finding kinds. `resolved_input` describes the address used for the edit: promoting a heading can move it outside its former parent. The report supplies no descendant names or inferred current outline. Native completed-write guards remain enforced. Existing caller constraints and unsupported transport/settings decline this option. Its eligibility is narrower than all prepared writes; other work retains the existing loop and reporting behavior.
+
+This follows candidate60’s failed actual test: the tool and checker succeeded, but the model invented descendant names. That output remains failed and preserved. Candidate61 is unqualified development code; deterministic tests do not establish generated accuracy, native install/runtime behavior or the original cross-host release gates.
+
 ## SenseNova setup check
 
 The 0.10 archive includes `sensenova_check.py`, a read-only operator diagnostic. It is not registered as a model tool. It checks the selected configuration, profile/environment and matching CLI version/schema without generating a response or changing configuration. Run it with the installed Hermes Python, including for YAML configuration. Replace the paths:
