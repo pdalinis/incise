@@ -23,6 +23,72 @@ def enabled():
     return os.environ.get('INCISE_HERMES_VERIFIED_REPORT') == '1'
 
 
+def approval_scope(prompt, policy):
+    """Keep an approval-only request verbatim, without resolving an edit target."""
+    if (not enabled() or policy is None or policy.kind != 'approval'
+            or not policy.reply_only or policy.has_remaining_steps
+            or not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 2048):
+        return None
+    from .request_policy import instruction_text
+    instructions = instruction_text(prompt)
+    if re.search(r'\b(?:also|and|then|afterwards|reply|respond|format|return|'
+                 r'explain|summarize|translate|json|yaml|xml|instead)\b', instructions, re.I):
+        return None
+    # Mask Markdown filename suffixes before checking sentence boundaries.
+    sentences = re.sub(r'\.md\b', '   ', instructions, flags=re.I).strip()
+    ask = r'ask(?:[ \t]+me)?[ \t]+for[ \t]+(?:approval|confirmation)[ \t]+before[ \t]+'
+    direct = re.fullmatch(ask + r'[^.!?;\r\n]+[.!?]?', sentences, re.I)
+    # A stated edit followed by an approval instruction is still one pending
+    # request. Consume both sentences, without parsing or rewriting the edit.
+    desire = re.fullmatch(
+        r'I[ \t]+(?:want|would[ \t]+like)[ \t]+to[ \t]+'
+        r'(?:add|append|insert|remove|delete|change|modify|rename|replace|update|set|promote)'
+        r'[ \t]+[^.!?;\r\n]+\.[ \t]+' + ask
+        + r'(?:changing[ \t]+anything|editing(?:[ \t]+anything)?)[.!?]?', sentences, re.I)
+    if direct is None and desire is None:
+        return None
+    return prompt
+
+
+def approval_constraint(adapter, state, request, session_id, task_id, turn_id,
+                        model, base_url, api_mode):
+    """Constrain actual generation to a pending-approval receipt, not an edit."""
+    if (not enabled() or model != MODEL or not local_chat(base_url, api_mode)
+            or not compatible_request(request)
+            or not all(isinstance(value, str) and value for value in (session_id, task_id, turn_id))):
+        return None
+    with adapter._lock:
+        if (state is None or adapter._states.get(adapter._key(session_id, task_id)) is not state
+                or state.turn_id != turn_id or not state.sense_nova
+                or not getattr(state, 'ordinary_coding', False) or state.spec is not None
+                or state.completed or state.approval_request is None
+                or approval_scope(state.approval_request, state.policy) != state.approval_request):
+            return None
+        prompt, policy = state.approval_request, state.policy
+        # Bind the exact real request rather than a prior turn or policy-only message.
+        messages = request.get('messages')
+        if not isinstance(messages, list) or not any(isinstance(message, dict) and message.get('role') == 'user'
+                   and message.get('content') in (prompt, prompt + '\n\n' + policy.context)
+                   for message in messages):
+            return None
+        report = {'status': 'awaiting_approval', 'user_request': prompt,
+                  'mutation_status': 'not_performed',
+                  'question': 'May I proceed with the requested edit?'}
+        try:
+            text = json.dumps(report, ensure_ascii=True, separators=(',', ':'), allow_nan=False)
+        except (TypeError, ValueError, RecursionError):
+            return None
+        length = len(text.encode('ascii'))
+        extra = request.get('extra_body', {})
+        budgets = [part[key] for part in (request, extra)
+                   for key in ('max_tokens', 'max_completion_tokens') if key in part]
+        if length > 2048 or not budgets or any(type(value) is not int or value < length + 1 for value in budgets):
+            return None
+        return {**request, 'tool_choice': 'none', 'extra_body': {
+            **extra, 'grammar': 'root ::= ' + json.dumps(text, ensure_ascii=True) + '\n',
+            'grammar_lazy': False}}
+
+
 def valid_spec(spec):
     if spec is None or not spec.write:
         return False

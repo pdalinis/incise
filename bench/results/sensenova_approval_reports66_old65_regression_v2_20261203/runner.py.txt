@@ -1,0 +1,29 @@
+"""Run the public-middleware regression on the unchanged archived65 package."""
+import hashlib, importlib.util, io, json, sys, unittest, uuid
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(R/'bench'))
+import test_sensenova_approval_reports66 as tests
+from sensenova_test_plugin_v1 import TemporaryFileSafety
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+manifest_path=Path('/private/tmp/incise-010-candidate-r65-v1/manifest.json')
+assert sha(manifest_path)=='2c4c35cc70acb8aa079c1826b8c8fcef421305d8be3be1ed304a9a0bc5db77ee'
+manifest=json.loads(manifest_path.read_text());host=manifest['hosts']['hermes'];old=Path(host['plugin_package'])
+assert {str(p.relative_to(old)):sha(p) for p in old.rglob('*') if p.is_file()}==host['package_sha256']
+def load_old():
+ name='incise_regression65_'+uuid.uuid4().hex
+ spec=importlib.util.spec_from_file_location(name,old/'__init__.py',submodule_search_locations=[str(old)])
+ module=importlib.util.module_from_spec(spec);sys.modules[name]=module;spec.loader.exec_module(module)
+ module.safety._fs=TemporaryFileSafety();module.safety._IMPORT_ERROR=None
+ return module
+tests.load_plugin=load_old
+suite=unittest.TestSuite([tests.ApprovalReportTests('test_exact_real_request_and_pending_status_without_source_claims')])
+stream=io.StringIO();result=unittest.TextTestRunner(stream=stream,verbosity=2).run(suite)
+assert len(result.failures)==1 and not result.errors,stream.getvalue()
+out=R/'bench/results/sensenova_approval_reports66_old65_regression_v2_20261203';out.mkdir(exist_ok=False)
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'test.log').write_text(stream.getvalue())
+proof={'decision':'PASS regression detects missing archived65 approval report','tests':result.testsRun,
+ 'expected_assertion_failures':len(result.failures),'unexpected_errors':len(result.errors),
+ 'old_manifest_sha256':sha(manifest_path),'old_package_files':len(host['package_sha256']),
+ 'test_source_sha256':sha(R/'bench/test_sensenova_approval_reports66.py'),
+ 'actual_model_requests':0,'scope':'One current test of existing public llm_request middleware; no new internal helper is invoked by the test. Old extracted65 tree verified complete and byte-identical to immutable manifest. No new native/model accuracy inferred.'}
+(out/'result.json').write_text(json.dumps(proof,indent=2)+'\n');print(json.dumps(proof))

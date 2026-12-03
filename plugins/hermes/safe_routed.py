@@ -656,6 +656,7 @@ class RoutedState:
     promotion_scope: Optional[Any] = None
     completed_promotion: Optional[Any] = None
     fallback_checks: Optional[Any] = None
+    approval_request: Optional[str] = None
 
 
 def _last_request(prompt: str) -> str:
@@ -2933,6 +2934,8 @@ class SafeRoutedAdapter:
                         str(user_message or ""), write=spec.write)))
             self._states[key].promotion_scope = prepared_report.scope_for_request(
                 sensenova_routing_prompt(str(user_message or "")), cwd, spec, model)
+            self._states[key].approval_request = prepared_report.approval_scope(
+                str(user_message or ""), policy) if self._sense_nova(model) else None
         trace_path = os.environ.get("INCISE_HERMES_TRACE")
         if trace_path:
             record = {
@@ -3125,6 +3128,12 @@ class SafeRoutedAdapter:
             updated = constrained
             changed = True
             reason += "; opt-in verified observation report grammar"
+        approval = prepared_report.approval_constraint(self, state, updated, session_id, task_id, turn_id,
+            model, _kwargs.get("base_url"), _kwargs.get("api_mode"))
+        if approval is not None:
+            updated = approval
+            changed = True
+            reason += "; opt-in pending approval report grammar"
         changed = changed or updated.get("max_tokens") != request.get("max_tokens")
         changed = changed or updated.get("parallel_tool_calls") != request.get("parallel_tool_calls")
         changed = changed or [_tool_name(tool) for tool in updated.get("tools", [])] != [
