@@ -1,0 +1,5 @@
+import hashlib,json,os,sys
+from pathlib import Path
+stage,plan_path,expected_sha=sys.argv[1:];assert stage in ['cpu','live'];p=Path(plan_path).resolve();assert hashlib.sha256(p.read_bytes()).hexdigest()==expected_sha
+v=json.loads(p.read_text());snapshot=Path(v['source_snapshot_root']);script=snapshot/v['executor_script'];assert script.resolve().is_relative_to(snapshot.resolve());assert hashlib.sha256(script.read_bytes()).hexdigest()==v['source_sha256'][v['executor_script']]
+os.execv(sys.executable,[sys.executable,str(script),stage,'--plan',str(p)])
