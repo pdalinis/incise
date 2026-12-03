@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import test from "node:test";
-import { ToolOnlyRuntime, toolOnlyPayload, toolOnlyRequested } from "../extension/tool-only.ts";
-import { installSenseNovaWorkflow } from "../extension/sensenova-workflow.ts";
+import { STRICT_PREPARED_WRITES, ToolOnlyRuntime, toolOnlyPayload, toolOnlyRequested } from "../extension/tool-only.ts";
+import { installSenseNovaWorkflow, preparedWritePayload } from "../extension/sensenova-workflow.ts";
+
+function writePayload(name = "table_delete_row_target") {
+	const value: any = payload();
+	value.tool_choice = "auto";
+	value.tools[1].function.name = name;
+	value.messages = [{ role: "user", content: "Remove the gadget row from the Components table in guide.md." }];
+	return value;
+}
 
 function payload() {
 	return { model: "sensenova-loop-9b-q8", messages: [{ role: "user", content: "Ask me for approval before changing anything." }],
@@ -33,6 +41,34 @@ test("ineligible modes, arguments, competing formats and explicit conflicts are 
 	const argument = payload(); (argument.tools[1].function.parameters.properties as any).text = { type: "string" }; values.push(argument);
 	const other = payload(); other.tool_choice.function.name = "read"; values.push(other);
 	for (const value of values) assert.throws(() => toolOnlyPayload(value));
+});
+
+test("prepared writes preserve payloads and never acquire arguments or override caller choices", () => {
+	for (const name of STRICT_PREPARED_WRITES) {
+		const original = writePayload(name), before = structuredClone(original);
+		const selected = preparedWritePayload(name, original);
+		assert(selected);
+		assert.deepEqual(selected, { ...original, tool_choice: { type: "function", function: { name } } });
+		assert.equal(selected.tools, original.tools); assert.equal(selected.messages, original.messages);
+		assert.deepEqual(original, before);
+		assert.equal((toolOnlyPayload(selected).chat_template_kwargs as any).incise_tool_only, true);
+	}
+	const original = writePayload();
+	for (const choice of ["none", "required", { type: "function", function: { name: "read" } }]) {
+		assert.equal(preparedWritePayload("table_delete_row_target", { ...original, tool_choice: choice }), undefined);
+	}
+	const broken: any[] = [null, [], {}, { ...original, tools: [] }, { ...original, messages: null },
+		{ ...original, tools: [...original.tools, original.tools[1]] }];
+	for (const schema of [null, { type: "object", properties: {}, additionalProperties: true },
+		{ type: "object", properties: { text: { type: "string" } }, additionalProperties: false },
+		{ type: "object", properties: [], additionalProperties: false },
+		{ type: "object", properties: {}, additionalProperties: false, required: ["text"] }]) {
+		const value = writePayload(); value.tools[1].function.parameters = schema; broken.push(value);
+	}
+	for (const value of broken) assert.equal(preparedWritePayload("table_delete_row_target", value), undefined);
+	for (const name of [undefined, "read", "table_edit", "list_readback_target", "table_query"]) {
+		assert.equal(preparedWritePayload(name, original), undefined);
+	}
 });
 
 async function fixture(t: any) {
@@ -105,4 +141,45 @@ test("unsupported opt-in aborts and blocks dispatch; default mode remains synchr
 	process.env.INCISE_SENSENOVA_TOOL_ONLY = "0";
 	hooks.get("before_agent_start")(event, ctx);
 	assert.equal(await hooks.get("tool_call")({ toolName: "approval_request_target", input: {} }, ctx), undefined);
+});
+
+test("complete write selection is opt-in, current, model-scoped and releases after one attempt", async t => {
+	const previous = process.env.INCISE_SENSENOVA_TOOL_ONLY;
+	t.after(() => { if (previous === undefined) delete process.env.INCISE_SENSENOVA_TOOL_ONLY; else process.env.INCISE_SENSENOVA_TOOL_ONLY = previous; });
+	const { state, model } = await fixture(t), hooks = new Map<string, any>();
+	let binding: string | undefined = "table_delete_row_target", aborted = 0;
+	let active = ["read", "bash", "edit", "write", "table_delete_row_target"];
+	const pi = { on(name: string, callback: any) { hooks.set(name, callback); }, getActiveTools() { return active; } };
+	installSenseNovaWorkflow(pi as never, { path: "/unused" } as never, undefined, undefined, undefined, undefined, () => binding);
+	const ctx = { model, abort() { aborted++; } }, original = writePayload(), before = structuredClone(original);
+	hooks.get("before_agent_start")({ prompt: original.messages[0].content, systemPrompt: "Operator" }, ctx);
+	for (const value of [undefined, "", "0"]) {
+		if (value === undefined) delete process.env.INCISE_SENSENOVA_TOOL_ONLY; else process.env.INCISE_SENSENOVA_TOOL_ONLY = value;
+		assert.equal(hooks.get("before_provider_request")({ payload: original }, ctx), undefined);
+	}
+	assert.equal(state.paths.length, 0);
+	process.env.INCISE_SENSENOVA_TOOL_ONLY = "1";
+	for (const choice of ["none", "required", { type: "function", function: { name: "read" } }]) {
+		assert.equal(hooks.get("before_provider_request")({ payload: { ...original, tool_choice: choice } }, ctx), undefined);
+	}
+	assert.equal(hooks.get("before_provider_request")({ payload: original }, { ...ctx, model: { ...model, id: "gemma-4" } }), undefined);
+	active = active.filter(name => name !== binding);
+	assert.equal(hooks.get("before_provider_request")({ payload: original }, ctx), undefined);
+	active.push("table_delete_row_target");
+	assert.equal(state.paths.length, 0);
+	const selected = await hooks.get("before_provider_request")({ payload: original }, ctx);
+	assert.equal(selected.tool_choice.function.name, binding);
+	assert.equal(selected.chat_template_kwargs.incise_tool_only, true);
+	assert.equal(selected.tools, original.tools); assert.equal(selected.messages, original.messages);
+	assert.deepEqual(original, before);
+	assert.equal((await hooks.get("tool_call")({ toolName: "read", input: {} }, ctx)).block, true);
+	assert.equal(await hooks.get("tool_call")({ toolName: binding, input: {} }, ctx), undefined);
+	binding = undefined;
+	assert.equal(hooks.get("before_provider_request")({ payload: original }, ctx), undefined);
+	assert.equal(await hooks.get("tool_call")({ toolName: "read", input: {} }, ctx), undefined);
+	assert.equal(aborted, 0);
+	binding = "table_delete_row_target"; process.env.INCISE_SENSENOVA_TOOL_ONLY = "true";
+	assert.throws(() => hooks.get("before_provider_request")({ payload: original }, ctx), /must be 0 or 1/);
+	assert.equal(aborted, 1);
+	assert.equal((await hooks.get("tool_call")({ toolName: binding, input: {} }, ctx)).block, true);
 });

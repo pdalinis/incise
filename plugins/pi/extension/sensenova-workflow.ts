@@ -7,7 +7,7 @@ import { policyAllowsTool, senseNovaRequestPolicy, type PreparedRequestPolicy } 
 import { runIncise } from "./runner.ts";
 import { WORKFLOW_GUIDANCE } from "./workflow-inspection.ts";
 import { typedAssignments, mismatch, listText, listMismatch } from "./intent-values.ts";
-import { ToolOnlyRuntime, toolOnlyRequested } from "./tool-only.ts";
+import { STRICT_PREPARED_WRITES, ToolOnlyRuntime, toolOnlyRequested } from "./tool-only.ts";
 
 /** Normalize only an explicit standalone Markdown file context for internal routing. */
 export function senseNovaRoutingPrompt(prompt: string): string {
@@ -61,6 +61,20 @@ export function approvedAppendPayload(binding: string | undefined, payload: unkn
 	const tool = request.tools.find(tool => tool?.type === "function" && tool.function?.name === binding)?.function;
 	if (tool?.parameters?.type !== "object" || !tool.parameters.properties ||
 		Object.keys(tool.parameters.properties).length || tool.parameters.additionalProperties !== false) return;
+	return { ...request, tool_choice: { type: "function", function: { name: binding } } };
+}
+
+/** Select a complete write only when the active host binding owns every argument. */
+export function preparedWritePayload(binding: string | undefined, payload: unknown): Record<string, unknown> | undefined {
+	if (!binding || !STRICT_PREPARED_WRITES.has(binding) || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
+	const request = payload as Record<string, unknown>;
+	if (request.tool_choice !== undefined && request.tool_choice !== "auto") return;
+	if (!Array.isArray(request.messages) || !Array.isArray(request.tools)) return;
+	const matches = request.tools.filter(tool => tool?.type === "function" && tool.function?.name === binding);
+	const schema = matches.length === 1 ? matches[0].function.parameters : undefined;
+	if (!schema || schema.type !== "object" || !schema.properties || typeof schema.properties !== "object" || Array.isArray(schema.properties) ||
+		Object.keys(schema.properties).length || schema.additionalProperties !== false ||
+		(schema.required !== undefined && (!Array.isArray(schema.required) || schema.required.length))) return;
 	return { ...request, tool_choice: { type: "function", function: { name: binding } } };
 }
 
@@ -124,19 +138,22 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	preparedRemedy?: (name: string) => string | undefined,
 	policyState?: () => { policy: PreparedRequestPolicy | undefined } | undefined,
 	preparedReadBinding?: () => string | undefined,
-	approvedFollowupBinding?: () => string | undefined): void {
+	approvedFollowupBinding?: () => string | undefined,
+	preparedWriteBinding?: () => string | undefined): void {
 	let prompt = "";
 	let approvalOnly = false;
 	let readBindingOnly: string | undefined;
 	let approvedBindingOnly: string | undefined;
+	let writeBindingOnly: string | undefined;
 	let strictRefusal: string | undefined;
 	const strictRuntime = new ToolOnlyRuntime();
+	const strictFailure = (error: unknown, ctx: ExtensionContext): never => {
+		strictRefusal = error instanceof Error ? error.message : String(error);
+		ctx.abort();
+		throw new Error(strictRefusal);
+	};
 	const strictAction = (payload: Record<string, unknown>, ctx: ExtensionContext) => {
-		const fail = (error: unknown): never => {
-			strictRefusal = error instanceof Error ? error.message : String(error);
-			ctx.abort();
-			throw new Error(strictRefusal);
-		};
+		const fail = (error: unknown): never => strictFailure(error, ctx);
 		try {
 			if (!toolOnlyRequested()) return payload;
 			if (!ctx.model) throw new Error("No model is available for strict Incise actions.");
@@ -151,6 +168,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		approvalOnly = false;
 		readBindingOnly = undefined;
 		approvedBindingOnly = undefined;
+		writeBindingOnly = undefined;
 		strictRefusal = undefined;
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
@@ -163,6 +181,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		approvalOnly = false;
 		readBindingOnly = undefined;
 		approvedBindingOnly = undefined;
+		writeBindingOnly = undefined;
 		if (!enabled(ctx.model)) return;
 		const updated = pi.getActiveTools().includes("approval_request_target") ? approvalRequestPayload(prompt, event.payload) : undefined;
 		approvalOnly = updated !== undefined;
@@ -173,14 +192,25 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			if (selected) { approvedBindingOnly = approvedBinding; return strictAction(selected, ctx); }
 		}
 		const binding = preparedReadBinding?.();
-		if (!binding || !pi.getActiveTools().includes(binding)) return;
-		const read = boundTableReadPayload(binding, event.payload);
+		const read = binding && pi.getActiveTools().includes(binding) ? boundTableReadPayload(binding, event.payload) : undefined;
 		if (read) readBindingOnly = binding;
-		return read ? strictAction(read, ctx) : undefined;
+		if (read) return strictAction(read, ctx);
+		const writeBinding = preparedWriteBinding?.();
+		if (!writeBinding || !pi.getActiveTools().includes(writeBinding)) return;
+		try { if (!toolOnlyRequested()) return; }
+		catch (error) { return strictFailure(error, ctx); }
+		const write = preparedWritePayload(writeBinding, event.payload);
+		if (!write) return;
+		writeBindingOnly = writeBinding;
+		return strictAction(write, ctx);
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx.model)) return;
 		if (strictRefusal) return { block: true, reason: strictRefusal + " No tool was executed." };
+		if (writeBindingOnly && event.toolName !== writeBindingOnly) return {
+			block: true,
+			reason: `Incise resolved the complete requested edit and its arguments. Use ${writeBindingOnly} with no arguments. This call was not executed.`,
+		};
 		if (approvedBindingOnly && event.toolName !== approvedBindingOnly) return {
 			block: true,
 			reason: `The user approved the exact pending edit, and Incise resolved its current file, section and literal text. Use ${approvedBindingOnly} with no arguments. This call was not executed and returned no inspection results.`,

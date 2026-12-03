@@ -160,6 +160,7 @@ interface RoutedState {
 	spec: RouteSpec;
 	completed: boolean;
 	readAttempted?: boolean;
+	writeAttempted?: boolean;
 	operationDelta?: boolean;
 	terminate?: boolean;
 	completion?: { active: string; finished: string };
@@ -1546,7 +1547,7 @@ export function installSafeRoutedProfile(
 	pi: ExtensionAPI,
 	binary: ResolvedBinary,
 	options: SafeRoutedOptions,
-): { markdownMutationRemedy(toolName: string): string | undefined; requestPolicyState(): { policy: PreparedRequestPolicy | undefined } | undefined; preparedReadBinding(): string | undefined; approvedFollowupBinding(): string | undefined } {
+): { markdownMutationRemedy(toolName: string): string | undefined; requestPolicyState(): { policy: PreparedRequestPolicy | undefined } | undefined; preparedReadBinding(): string | undefined; approvedFollowupBinding(): string | undefined; preparedWriteBinding(): string | undefined } {
 	const routedNames = new Set([
 		"list_readback_target", "condition_result_target", "approval_request_target", "list_inspection_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
@@ -1656,6 +1657,7 @@ export function installSafeRoutedProfile(
 				if (!state || state.spec !== spec) throw new Error("No matching routed Incise request is active.");
 				if (state.completed) throw new Error("The requested Incise operation already succeeded.");
 				const binding = state;
+				if (spec.write) binding.writeAttempted = true;
 				approvedFollowup = false; // One genuine attempt releases provider selection, including on failure.
 				if (spec.kind === "table-query" && !spec.write) binding.readAttempted = true;
 				let succeeded = false;
@@ -1929,6 +1931,16 @@ export function installSafeRoutedProfile(
 	});
 	return {
 		requestPolicyState() { return policyState; },
+		preparedWriteBinding() {
+			if (!state || state.completed || state.writeAttempted || !state.terminate || !state.spec.write || state.readback) return;
+			if (typeof state.spec.hash !== "string" || !/^[a-f0-9]{64}$/.test(state.spec.hash)) return;
+			const schema = state.spec.schema.parameters;
+			return schema.type === "object" && schema.properties && typeof schema.properties === "object" &&
+				!Array.isArray(schema.properties) && !Object.keys(schema.properties).length &&
+				schema.additionalProperties === false && (schema.required === undefined ||
+					(Array.isArray(schema.required) && !schema.required.length))
+				? state.spec.schema.name : undefined;
+		},
 		approvedFollowupBinding() {
 			return approvedFollowup && state && !state.completed && state.spec.schema.name === "section_append_target"
 				? "section_append_target" : undefined;

@@ -1,4 +1,13 @@
 /** Experimental runtime negotiation for already selected, host-owned actions. */
+export const STRICT_PREPARED_WRITES: ReadonlySet<string> = new Set([
+	"section_rename_target", "section_replace_target", "section_insert_target",
+	"section_append_target", "section_delete_target", "section_set_level_target",
+	"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
+	"frontmatter_set_boolean", "frontmatter_create_target", "frontmatter_delete_target",
+	"frontmatter_release_target", "list_remove_target", "list_append_target", "list_set_checked_target",
+	"table_add_row_target", "table_delete_row_target", "table_update_cell_target",
+]);
+
 export function toolOnlyRequested(value = process.env.INCISE_SENSENOVA_TOOL_ONLY): boolean {
 	if (value === undefined || value === "" || value === "0") return false;
 	if (value === "1") return true;
@@ -15,7 +24,7 @@ export function toolOnlyPayload(payload: unknown): Record<string, unknown> {
 		throw new Error("Strict Incise actions require a current named prepared action.");
 	}
 	const name = payload.tool_choice.function.name;
-	if (!["approval_request_target", "section_append_target", "table_query"].includes(String(name))) {
+	if (!["approval_request_target", "table_query"].includes(String(name)) && !STRICT_PREPARED_WRITES.has(String(name))) {
 		throw new Error("This action is not eligible for experimental strict output.");
 	}
 	const matches = payload.tools.filter(tool => record(tool) && tool.type === "function" &&
