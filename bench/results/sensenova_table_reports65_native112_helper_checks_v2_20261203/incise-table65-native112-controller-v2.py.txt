@@ -1,0 +1,345 @@
+"""Run candidate65 native195 only, then restore original service; no inference."""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import plistlib
+import signal
+import shutil
+import subprocess
+import sys
+sys.dont_write_bytecode = True
+import time
+import urllib.request
+
+ROOT = Path('/Users/peter/projects/fastmd')
+bootstrap = Path('/private/tmp/incise-table65-native112-bootstrap-v2.json')
+campaign = json.loads(bootstrap.read_text())
+out = ROOT / 'bench/results/sensenova_table_reports65_native112_transition_v2_20261203'
+assert not out.exists()
+out.mkdir()
+(out / 'controller.py.txt').write_bytes(Path(__file__).read_bytes())
+(out / 'bootstrap.json').write_bytes(bootstrap.read_bytes())
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+plist = Path(campaign['launch_agent'])
+original = plistlib.loads(plist.read_bytes())
+service_label = f"gui/{os.getuid()}/" + original['Label']
+deadline = campaign['deadline_unix']
+child = active = None
+stopped = False
+state = {'scope': 'Candidate65 retained83plusfresh112 native195 only; interrupted20raw observations not credited. Zero actual choices, all original336/full56 gates open.', 'native': []}
+
+
+def get(path):
+    with urllib.request.urlopen('http://127.0.0.1:8081' + path, timeout=5) as response:
+        return json.load(response)
+
+
+def ready(build):
+    end = min(time.time() + 180, deadline)
+    while time.time() < end:
+        if child is not None and child.poll() is not None:
+            raise RuntimeError('Temporary server exited')
+        try:
+            props = get('/props')
+            if props['build_info'] == build and all(not s['is_processing'] for s in get('/slots')):
+                return props
+        except OSError:
+            pass
+        time.sleep(.25)
+    raise RuntimeError('Server readiness deadline')
+
+
+def stop_group(proc):
+    if proc is not None and proc.poll() is None:
+        os.killpg(proc.pid, signal.SIGTERM)
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=10)
+
+
+def interrupted(signum, frame):
+    raise SystemExit('Interrupted; restore original service')
+
+
+signal.signal(signal.SIGTERM, interrupted)
+try:
+    for name, digest in campaign['required_proofs'].items():
+        assert sha(name) == digest, name
+        proof = json.loads(Path(name).read_text())
+        assert proof.get('pass') is True or str(proof.get('decision', '')).startswith('PASS') or proof.get('setup_status') == 'ready', name
+    manifest = json.loads(Path(campaign['candidate_manifest']).read_text())
+    assert sha(campaign['candidate_manifest']) == campaign['candidate_manifest_sha256']
+    assert manifest['source_commit'] == campaign['package_source_commit']
+    checkpoint = json.loads(Path(campaign['checkpoint_record']).read_text())
+    assert sha(campaign['checkpoint_record']) == campaign['checkpoint_record_sha256']
+    (out / 'checkpoint.json').write_bytes(Path(campaign['checkpoint_record']).read_bytes())
+    st = Path(checkpoint['path']).stat()
+    assert (st.st_size, st.st_mtime_ns, st.st_ino) == (checkpoint['bytes'], checkpoint['mtime_ns'], checkpoint['inode'])
+    assert checkpoint['sha256'] == '8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+    assert sha(plist) == campaign['launch_agent_sha256']
+    assert sha(campaign['server_binary']) == campaign['server_binary_sha256']
+    for name, digest in campaign['server_artifacts'].items():
+        assert sha(Path(campaign['server_binary']).parent / name) == digest, name
+    stock = json.loads(Path(campaign['stock_closeout']).read_text())
+    assert sha(campaign['stock_closeout']) == campaign['stock_closeout_sha256']
+    assert stock['decision'] == 'PASS candidate65 expected stock-parser refusal; original runtime unchanged idle'
+    assert stock['actual_model_requests'] == 0 and stock['original_service_unchanged_idle']
+    spec = importlib.util.spec_from_file_location('native65_inputs', campaign['input_helper'])
+    inputs = importlib.util.module_from_spec(spec); spec.loader.exec_module(inputs)
+    assert sha(campaign['input_helper']) == campaign['input_helper_sha256']
+    assert sha(campaign['native_registration']) == campaign['native_registration_sha256']
+    registration = json.loads(Path(campaign['native_registration']).read_text())
+    for helper, digest in registration['helpers'].items(): assert sha(helper) == digest
+    inputs.package_bytes()
+    inputs.retained()
+    assert shutil.disk_usage(ROOT).free >= 4*1024**3, 'Require4GiBfree before service switch'
+    before = ready('b12866-c5d9ad576')
+    assert inputs.encoded(before) == inputs.encoded(campaign['original_runtime'])
+    (out / 'original-before.json').write_text(json.dumps(before, indent=2) + '\n')
+    subprocess.run(['launchctl', 'bootout', service_label], check=True)
+    stopped = True
+    with (out / 'patched-server.log').open('x') as log:
+        child = subprocess.Popen([campaign['server_binary'], *original['ProgramArguments'][1:]],
+            cwd=original.get('WorkingDirectory'), env={**os.environ, **original.get('EnvironmentVariables', {}),
+            'LLAMA_SERVER_SLOTS_DEBUG': '1'}, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        props = ready('b0-unknown')
+        expected, observed = dict(campaign['reference_runtime']), dict(props)
+        expected.pop('media_marker', None)
+        observed.pop('media_marker', None)
+        assert expected == observed, 'Temporary runtime metadata drift'
+        (out / 'captured-runtime.json').write_text(json.dumps(props, indent=2) + '\n')
+        print('Exact temporary runtime captured; awaiting committed frozen native plans, no inference', flush=True)
+        marker = Path('/private/tmp/incise-table65-native112-ready-v2.json')
+        while not marker.exists():
+            assert time.time() < deadline, 'Setup deadline'
+            time.sleep(.25)
+        launch = json.loads(marker.read_text())
+        path = ROOT / 'bench/sensenova_table_reports65_native112_campaign_v2_20261203.json'
+        assert sha(path) == launch['campaign_sha256']
+        bootstrap_data = campaign
+        campaign = json.loads(path.read_text())
+        for key in bootstrap_data: assert campaign[key] == bootstrap_data[key], ('Bootstrap drift', key)
+        originals = inputs.population()
+        assert len(campaign['plans']) == len(originals) == 7
+        for entry, original_entry in zip(campaign['plans'], originals):
+            for key in ['host','kind','label','seed','turns','case_source','case_source_sha256']: assert entry[key] == original_entry[key], ('Population drift', key)
+            assert sha(ROOT / entry['path']) == entry['sha256']
+            inputs.verify(json.loads((ROOT / entry['path']).read_text()), original_entry, bootstrap_data, props)
+        state['prospective_input_checks'] = 'All seven plans verified before first native choice'
+        assert campaign['deadline_unix'] == deadline and campaign['runtime'] == props
+        assert campaign['allowed_stages'] == ['cpu'] and campaign['actual_model_requests_allowed'] == 0
+        assert sha(__file__) == campaign['controller_sha256']
+        snapshot = Path(campaign['snapshot'])
+        assert sha(snapshot / 'snapshot.json') == launch['snapshot_manifest_sha256']
+        sys.path.insert(0, str(snapshot / 'bench'))
+        assert sha(campaign['promotion_audit']) == campaign['promotion_audit_sha256']
+        spec = importlib.util.spec_from_file_location('table-reports65_report_audit', campaign['promotion_audit'])
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert sha(campaign['fallback_audit']) == campaign['fallback_audit_sha256']
+        from sensenova_fallback_check_audit_v3 import audit as fallback_audit
+        assert sha(campaign['section_report_audit']) == campaign['section_report_audit_sha256']
+        from sensenova_section_report_audit_v2 import audit as section_report_audit
+        assert sha(campaign['prepared_report_audit']) == campaign['prepared_report_audit_sha256']
+        from sensenova_prepared_report_audit_v3 import audit as prepared_report_audit
+        from sensenova_workflow_audit_v3 import audit
+        from sensenova_completed_guard_audit_v2 import audit as completed
+        from sensenova_verified_cap_audit_v1 import audit as cap_audit
+        (out / 'campaign.json').write_bytes(path.read_bytes())
+        for entry in campaign['plans']:
+            assert shutil.disk_usage(ROOT).free >= 4*1024**3, 'Require4GiBfree before next native population'
+            if entry['seed'] not in [331,353]:
+                retained = next(e for e in inputs.retained()['entries'] if e['seed'] == entry['seed'])
+                state['native'].append({'host':entry['host'],'seed':entry['seed'],'pool':retained['pool'],'raw_sha256':retained['raw_sha256'],'turns':entry['turns'],'actual_model_requests':0,'section_reports':retained['section_reports'],'prepared_reports':retained['prepared_reports'],'retained_same_package':True})
+                print('PASS retained closed native',entry['label'],entry['seed'],flush=True)
+                continue
+            assert time.time() < deadline, 'No new native control after deadline'
+            inputs.package_bytes()
+            plan_path = ROOT / entry['path']
+            assert sha(plan_path) == entry['sha256']
+            plan = json.loads(plan_path.read_text())
+            assert plan['strict_prepared_calls'] is True and plan['verified_report'] is True and plan['verified_cap_report'] is True
+            assert plan['runtime'] == props and plan['source_commit'] == campaign['package_source_commit']
+            assert sum(len(c['turns']) for c in plan['cases']) == entry['turns']
+            pool = Path(plan['results']['cpu'])
+            assert not pool.exists()
+            print('START native', entry['label'], entry['seed'], flush=True)
+            with (out / f"{entry['label']}-cpu.log").open('x') as control_log:
+                active = subprocess.Popen([sys.executable, '/private/tmp/incise-run-frozen-plan.py',
+                    'cpu', str(plan_path), entry['sha256']], cwd=ROOT, stdout=control_log,
+                    stderr=subprocess.STDOUT, start_new_session=True)
+                try:
+                    while active.poll() is None:
+                        assert time.time() < deadline, 'Prospective process bound'
+                        assert shutil.disk_usage(ROOT).free >= 2*1024**3, 'Disk safety floor reached; preserve partial pool and restore'
+                        time.sleep(.5)
+                    rc = active.returncode
+                except BaseException:
+                    stop_group(active)
+                    raise
+                finally:
+                    active = None
+            assert rc == 0, (entry, rc)
+            summary = json.loads((pool / 'summary.json').read_text())
+            assert summary['recorded_turns'] == entry['turns'] and summary['stopped'] is None and summary['actual_provider_requests'] == 0
+            workflow = audit(pool, entry['host'])
+            expected_errors = [['iteration-limit', 1, 'document/runtime failure']] if entry['kind'] in {'negative', 'cap'} else []
+            assert workflow['errors'] == expected_errors, workflow
+            with (pool / 'workflow_audit_v3.json').open('x') as f:
+                json.dump(workflow, f, indent=2)
+                f.write('\n')
+            if entry['kind'] in {'negative', 'cap'}:
+                cap_proof = cap_audit(pool)
+                assert cap_proof['decision'] == 'PASS native capped observation grammar' and not cap_proof['errors'], cap_proof
+                with (pool / 'verified_cap_audit_v1.json').open('x') as stream:
+                    json.dump(cap_proof, stream, indent=2); stream.write('\n')
+            if entry['kind'] == 'negative':
+                guard = json.loads((pool / 'readonly_dispatch_audit_v2.json').read_text())
+                assert guard['decision'] == 'PASS native readonly dispatch guards' and not guard['errors'], guard
+                rows = [json.loads(line) for line in (pool / 'raw.jsonl').read_text().splitlines()]
+                assert all(r['initial_tree'] == r['final_tree'] for r in rows), 'Negative control mutated a file'
+                if entry['host'] == 'pi':
+                    assert rows[-1]['native_capped'] is True and rows[-1]['expected_capped'] is True
+                else:
+                    family = json.loads((pool / 'guarded_family_audit_v1.json').read_text())
+                    assert family['decision'] == 'PASS native guarded family menu' and not family['errors'], family
+            elif entry['kind'] != 'cap':
+                guard = completed(pool)
+                assert guard['decision'] == 'PASS native completed-write guards v2' and not guard['errors'], guard
+                with (pool / 'completed_guard_audit_v2.json').open('x') as f:
+                    json.dump(guard, f, indent=2)
+                    f.write('\n')
+            rows = [json.loads(line) for line in (pool / 'raw.jsonl').read_text().splitlines()]
+            for row in rows:
+                for q in row['provider_requests']:
+                    assert q.get('forwarded_to_model') is False, 'Native campaign forwarded an actual model choice'
+                    names = {t['function']['name'] for t in q['payload'].get('tools', [])}
+                    reminders = [m['content'] for m in q['payload']['messages'] if str(m.get('content', '')).startswith('Incise semantic tool available in this current turn: ')]
+                    if row['case_id'] == 'metadata-across-documents' and row['turn'] == 2:
+                        assert len(reminders) == 1, 'Resumed fallback reminder absent'
+                    for text in reminders:
+                        editor = text.split(': ', 1)[1].split('.', 1)[0]
+                        assert editor in {'table_edit', 'list_edit', 'section_edit', 'frontmatter_edit'} and {editor, 'read_file', 'terminal'} <= names
+            reached = []
+            for row in rows:
+                assert {'INCISE_HERMES_TOOL_ONLY', 'INCISE_HERMES_VERIFIED_REPORT', 'INCISE_HERMES_VERIFIED_CAP_REPORT', 'HERMES_NEMO_RELAY_PLUGINS_TOML'}.issubset(row['child_env_keys']), 'Opt-in treatment absent from native child'
+                for request in row['provider_requests']:
+                    for message in request['payload']['messages']:
+                        text = message.get('content', '')
+                        if message.get('role') == 'user' and isinstance(text, str) and text.startswith('The completed edit has this actual structural check at the current file hash.'):
+                            facts = json.loads(text.split('Check facts: ', 1)[1])
+                            observed = facts.get('observed_edit')
+                            assert isinstance(observed, dict) and observed['source'] == 'incise' and observed['readers'] == ['rows']
+                            assert observed['hash'] == facts['hash'] == hashlib.sha256(row['documents']['README.md'].encode()).hexdigest()
+                            assert observed['complete'] is True and observed['remaining'] == []
+                            assert observed['observed_values'] == observed['requested_values'] == {'State': 'done', 'Owner': 'Rowan'}
+                            assert facts['status'] == 'info' and facts['finding_count'] == 6
+                            payload = request['payload']
+                            assert payload['tool_choice'] == 'none' and payload['grammar_lazy'] is False
+                            index = row['provider_requests'].index(request)
+                            assert index > 0 and payload['tools'] == row['provider_requests'][index-1]['payload']['tools'], 'Completed report changed preceding tools'
+                            assert any(t.get('function', {}).get('name') == 'table_update_cell_target' for t in payload['tools'])
+                            grammar = payload['grammar']
+                            assert grammar.startswith('root ::= ')
+                            report_text = json.loads(grammar[len('root ::= '):])
+                            report = json.loads(report_text)
+                            assert report == {'file': facts['path'], 'table': observed['table'],
+                                'row': observed['where'], 'observed_values': observed['observed_values'],
+                                'structural_check': {k: facts[k] for k in ('status', 'finding_count', 'findings')}}
+                            reached.append({'case': row['case_id'], 'turn': row['turn'],
+                                'request': request['index'], 'facts': facts, 'constrained_report': report,
+                                'grammar': grammar})
+            if entry['kind'] not in {'negative', 'cap'}:
+                assert reached, 'New verified report grammar not reached by positive native controls'
+            with (pool / 'verified_report_reach_v1.json').open('x') as stream:
+                json.dump({'decision': 'PASS native actual row/check report grammar reaches provider wire' if reached else 'NOT APPLICABLE table report; capped control has separate cap audit', 'raw_sha256': sha(pool / 'raw.jsonl'), 'evidence': reached}, stream, indent=2)
+                stream.write('\n')
+            promotion = module.audit(pool, actual=False, require_applicable=entry['kind'] not in {'negative', 'cap'})
+            assert not promotion['errors'], promotion
+            with (pool / 'promotion_report_audit_v1.json').open('x') as stream:
+                json.dump(promotion, stream, indent=2); stream.write('\n')
+            if entry['kind'] not in {'negative', 'cap'}:
+                assert promotion['eligible_writes'] == 1, promotion
+                assert any(t['event'] == 'strict_prepared_request_constrained' for r in rows for t in r['trace']), 'Strict call constraint not reached'
+            section_proof = section_report_audit(pool, actual=False, require_applicable=entry['kind'] not in {'negative', 'cap'})
+            assert not section_proof['errors'], section_proof
+            expected_sections = 15 if entry['kind'] == 'native' else 8 if entry['kind'] == 'positive' else 0
+            assert section_proof['eligible_writes'] == expected_sections, section_proof
+            with (pool / 'section_report_audit_v2.json').open('x') as stream:
+                json.dump(section_proof, stream, indent=2); stream.write('\n')
+            prepared_proof = prepared_report_audit(pool, actual=False, require_applicable=entry['kind'] not in {'negative', 'cap'})
+            assert not prepared_proof['errors'], prepared_proof
+            expected_prepared = 19 if entry['kind'] == 'native' else 9 if entry['kind'] == 'positive' else 0
+            assert prepared_proof['eligible_writes'] == expected_prepared, prepared_proof
+            with (pool / 'prepared_report_audit_v3.json').open('x') as stream:
+                json.dump(prepared_proof, stream, indent=2); stream.write('\n')
+            fallback = fallback_audit(pool, actual=False, require_metadata=entry['kind'] not in {'negative', 'cap'})
+            assert not fallback['errors'], fallback
+            if entry['kind'] not in {'negative', 'cap'}:
+                assert fallback['decision'] == 'PASS fallback checker-context provenance' and fallback['context_frames'] >= 2, fallback
+            with (pool / 'fallback_check_audit_v3.json').open('x') as stream:
+                json.dump(fallback, stream, indent=2); stream.write('\n')
+            state['native'].append({'host': entry['host'], 'seed': entry['seed'], 'pool': str(pool),
+                'raw_sha256': sha(pool / 'raw.jsonl'), 'turns': entry['turns'], 'actual_model_requests': 0, 'section_reports': section_proof['eligible_writes'], 'prepared_reports': prepared_proof['eligible_writes']})
+            print('PASS native', entry['label'], entry['seed'], flush=True)
+        assert len(state['native']) == 7 and sum(e['turns'] for e in state['native']) == 195
+        applicable = sum(json.loads((Path(e['pool']) / 'completed_guard_audit_v2.json').read_text())['applicable_writes'] for e in state['native'] if (Path(e['pool']) / 'completed_guard_audit_v2.json').exists())
+        assert applicable == 145
+        state['retained_native_turns'] = 83
+        state['new_native_turns'] = 112
+        state['interrupted_raw_turns_not_credited'] = 20
+        state['completed_write_probes'] = applicable
+        assert sum(e['section_reports'] for e in state['native']) == 53
+        assert sum(e['prepared_reports'] for e in state['native']) == 66
+        state['section_reports'] = 53
+        state['prepared_reports'] = 66
+        (out / 'native-result.json').write_text(json.dumps({'decision': 'PASS candidate65 native195 via retained83plusfresh112', 'entries': state['native'], 'actual_model_requests': 0, 'scope': 'Native195 scripted controls only; original336 and full56 latency gates remain open.'}, indent=2) + '\n')
+        state['decision'] = 'PASS candidate65 native195 via retained83plusfresh112 prerequisites only; actual qualification remains open'
+
+except BaseException as exc:
+    state['decision'] = 'FAIL or INCOMPLETE candidate65 native195; no model requests'
+    state['error'] = repr(exc)
+    raise
+finally:
+    stop_group(active)
+    if child is not None:
+        stop_group(child)
+        if child.poll() is None:
+            child.terminate()
+        try:
+            child.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait(timeout=10)
+        state['temporary_server_exit_code'] = child.returncode
+        child = None
+    if stopped:
+        proc = subprocess.run(['launchctl', 'bootstrap', f'gui/{os.getuid()}', str(plist)], capture_output=True, text=True)
+        state['bootstrap_returncode'] = proc.returncode
+        end = time.time() + 180
+        while time.time() < end:
+            try:
+                restored = get('/props')
+                if restored['build_info'] == 'b12866-c5d9ad576' and all(not s['is_processing'] for s in get('/slots')):
+                    expected, observed = dict(before), dict(restored)
+                    expected.pop('media_marker', None)
+                    observed.pop('media_marker', None)
+                    assert expected == observed, 'Original runtime drift'
+                    state['restored'] = True
+                    (out / 'original-restored.json').write_text(json.dumps(restored, indent=2) + '\n')
+                    break
+            except OSError:
+                pass
+            time.sleep(.25)
+        assert state.get('restored'), 'Restoration unverified'
+        assert state['bootstrap_returncode'] == 0, 'Original service bootstrap failed'
+        state['launch_agent_unchanged'] = sha(plist) == campaign['launch_agent_sha256']
+        assert state['launch_agent_unchanged']
+        print('Original service restored and idle', flush=True)
+    state['observed_unix'] = time.time()
+    (out / 'result.json').write_text(json.dumps(state, indent=2) + '\n')
+print(state.get('decision', 'INCOMPLETE native control; inspect retained evidence'), flush=True)
