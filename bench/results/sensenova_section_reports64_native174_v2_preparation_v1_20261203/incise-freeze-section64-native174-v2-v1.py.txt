@@ -1,0 +1,28 @@
+"""Freeze only remaining original174native turns with new independent audits."""
+import copy,hashlib,json,subprocess
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();b=load('/private/tmp/incise-section-reports64-native174-v2-bootstrap.json');runtime=load(R/'bench/results/sensenova_section_reports64_native174_v2_transition_v1_20261203/captured-runtime.json');original=load(R/'bench/sensenova_section_reports64_native195_campaign_v1_20261203.json');head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip();entries=[]
+assert sha(Path(b['snapshot'])/'snapshot.json')==b['snapshot_manifest_sha256'];audit_manifest=Path(b['audit_snapshot'])/'snapshot.json';assert sha(audit_manifest)==b['audit_snapshot_manifest_sha256'];added={str(audit_manifest):sha(audit_manifest)}
+for name,digest in load(audit_manifest)['source_files'].items():added[str(Path(b['audit_snapshot'])/name)]=digest
+addendum=R/'bench/sensenova_section_reports64_native174_audit_v2_20261203_addendum.json';added[str(addendum)]=sha(addendum);added[b['checkpoint_record']]=sha(b['checkpoint_record'])
+for e0 in original['plans']:
+ if e0['kind'] not in ['positive','native']:continue
+ assert sha(R/e0['path'])==e0['sha256'];p=load(R/e0['path']);before=copy.deepcopy(p);cases=copy.deepcopy(p['cases']);e=copy.deepcopy(e0)
+ if e['kind']=='positive':
+  skipped=0;cut=0
+  while skipped<14:skipped+=len(cases[cut]['turns']);cut+=1
+  assert skipped==14;cases=cases[cut:];assert sum(len(x['turns']) for x in cases)==6;e.update(label='hermes-positive6',turns=6)
+ p['cases']=cases;p.update(runtime=runtime,deadline_unix=b['deadline_unix'],executor_commit=head,checkpoint_identity_record=load(b['checkpoint_record']),checkpoint_scope='Fresh bounded streaming hash while idle before174remaining native controls; no inference.')
+ for key,value in added.items():
+  assert key not in p['source_sha256'];p['source_sha256'][key]=value
+ p['native174_addendum']=str(addendum);p['native_retained_prefix']={'replay':b['native21_replay'],'replay_sha256':b['native21_replay_sha256'],'scope':'21completed native rows/8guardprobes retained by read-only audit replay. Do not rerun completed controls or overwrite interrupted20pool.'}
+ p['results']={stage:str(R/f'bench/results/sensenova_hermes_section_reports64_{e["label"]}_s{e["seed"]}_native174_audit_v2_v1_20261203_{stage}') for stage in ['cpu','live']}
+ p.update(objective='Complete remaining174original scripted native controls after independent audit correction.',hypothesis='Unchanged candidate64 product preserves native safety and complete section-report wire agreement under corrected independent native-probe multiplicity auditing.',choices='All choices scripted; zero actual inference allowed.',scope=f'{e["turns"]}selected original native turns;21previous completed rows retained separately. No model accuracy or latency qualification.',stopping_rule='First required native/oracle/approval/source/runtime/wire/guard failure stops later cohorts and restores original service. Retain failed, partial and unattempted outcomes.')
+ for key in before['source_sha256']:assert p['source_sha256'][key]==before['source_sha256'][key]
+ for key in ['sampling','assistant_turns','run_budget_s','timeout_s','safety','provider_controls','system_guidance','require_repeat_probe','strict_prepared_calls','verified_report','verified_cap_report','host_sha256','fixture_sha256','pi_dependencies_sha256','candidate_manifest_sha256','plugin_archive_sha256']:assert p[key]==before[key]
+ for name,digest in p['source_sha256'].items():assert sha(Path(name) if Path(name).is_absolute() else Path(b['snapshot'])/name)==digest,name
+ for case in p['cases']:assert case in before['cases']
+ path=R/f'bench/sensenova_hermes_section_reports64_{e["label"]}_s{e["seed"]}_native174_audit_v2_v1_20261203_plan.json';assert not path.exists();path.write_text(json.dumps(p,indent=2)+'\n');entries.append({**e,'path':str(path.relative_to(R)),'sha256':sha(path),'case_source':e0['path'],'case_source_sha256':e0['sha256'],'selected_original_turns':sum(len(x['turns']) for x in cases),'source_pins_unchanged':True})
+assert len(entries)==4 and sum(e['turns'] for e in entries)==174
+c=copy.deepcopy(b);c.update(runtime=runtime,plans=entries,executor_commit=head,allowed_stages=['cpu'],native_turns_required=174,actual_model_requests_allowed=0,scope='Only remaining174native/137repeatprobes. Existing21/8replayed separately; frozen original195v1 stays failed/incomplete. All actual336/release gates remain required.')
+p=R/'bench/sensenova_section_reports64_native174_v2_campaign_v1_20261203.json';assert not p.exists();p.write_text(json.dumps(c,indent=2)+'\n');print(json.dumps({'campaign':str(p),'sha256':sha(p),'entries':entries},indent=2))

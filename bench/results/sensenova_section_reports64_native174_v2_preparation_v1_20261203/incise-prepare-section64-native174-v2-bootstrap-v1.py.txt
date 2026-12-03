@@ -1,0 +1,20 @@
+"""Prepare only remaining174 native controls after preserved interruption/replay."""
+import copy,hashlib,json,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();b=copy.deepcopy(load('/private/tmp/incise-section-reports64-native195-bootstrap.json'))
+f=load(R/'bench/results/sensenova_section_reports64_native195_failure_closeout_v1_20261203/result.json');assert f['controller_terminal_exit']==1 and f['restored'] and f['launch_agent_unchanged']
+r=R/'bench/results/sensenova_section_reports64_native21_audit_v2_replay_v1_20261203/result.json';replay=load(r);assert replay['recorded_native_turns']==21 and replay['completed_write_probes']==8 and replay['new_native_runs']==replay['new_model_requests']==0
+for e in replay['entries']:assert sha(Path(e['pool'])/'raw.jsonl')==e['raw_sha256']
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as q:props=json.load(q)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as q:assert all(not s['is_processing'] for s in json.load(q))
+assert props['build_info']=='b12866-c5d9ad576' and sha(b['launch_agent'])==b['launch_agent_sha256']
+prior=load(b['checkpoint_record']);model=Path(prior['path']);before=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(prior['bytes'],prior['mtime_ns'],prior['inode']);start=time.monotonic()
+with model.open('rb') as q:digest=hashlib.file_digest(q,'sha256').hexdigest()
+after=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino) and digest==prior['sha256']
+cp=Path('/private/tmp/incise-section-reports64-native174-v2-checkpoint-v1.json');assert not cp.exists();cp.write_text(json.dumps({**prior,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh bounded streaming checkpoint hash while original service idle before174remaining native controls; no inference.'},indent=2)+'\n')
+snap=R/'target/sensenova-section-reports64-audits-v2-20261203';assert sha(snap/'snapshot.json')=='99bf1c2c9312a02359b116aab6d76bc7da08c274e98e38d7d6d7176e472ca125'
+for name,digest in load(snap/'snapshot.json')['source_files'].items():assert sha(snap/name)==digest
+b.update(audit_snapshot=str(snap),audit_snapshot_manifest_sha256=sha(snap/'snapshot.json'),section_report_audit=str(snap/'bench/sensenova_section_report_audit_v2.py'),section_report_audit_sha256=sha(snap/'bench/sensenova_section_report_audit_v2.py'),native21_replay=str(r),native21_replay_sha256=sha(r),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),controller_sha256=sha('/private/tmp/incise-section-reports64-native174-v2-controller-v1.py'),deadline_unix=time.time()+10800,scope='Remaining174native only:6positive+168full56,137repeatprobes. Existing21/8retained by read-only replay. Original failure stays immutable; exact service restoration required. No actual inference.')
+for p in [r,R/'bench/results/sensenova_section_reports64_audit_v2_checks_v1_20261203/result.json']:
+ assert load(p)['decision'].startswith('PASS');b['required_proofs'][str(p)]=sha(p)
+p=Path('/private/tmp/incise-section-reports64-native174-v2-bootstrap.json');assert not p.exists();p.write_text(json.dumps(b,indent=2)+'\n');print(json.dumps({'bootstrap':str(p),'sha256':sha(p),'hash_s':load(cp)['elapsed_s']}))
