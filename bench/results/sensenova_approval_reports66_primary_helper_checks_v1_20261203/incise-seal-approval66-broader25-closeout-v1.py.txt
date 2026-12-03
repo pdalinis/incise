@@ -1,0 +1,36 @@
+"""Close original broader25 only after observed terminal and exact restoration."""
+import hashlib,json,sys
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def verify(receipt_path):
+ receipt=load(receipt_path);assert type(receipt['controller_session_id']) is int and receipt['controller_session_id']>0 and receipt['observed_terminal'] is True and type(receipt['exit_code']) is int and receipt['exit_code']==0
+ campaign_path=R/'bench/sensenova_approval_reports66_broader_campaign_v1_20261203.json';assert receipt['campaign_sha256']==sha(campaign_path);campaign=load(campaign_path)
+ transition=R/'bench/results/sensenova_approval_reports66_broader_transition_v1_20261203';result=load(transition/'result.json');assert receipt['transition_result_sha256']==sha(transition/'result.json')
+ assert result['decision']=='PASS candidate66 actual broader25 prerequisites only; full release qualification open' and len(result['actual'])==len(campaign['plans'])==2
+ assert result['restored'] is result['launch_agent_unchanged'] is True and result['bootstrap_returncode']==result['temporary_server_exit_code']==0
+ assert sha(campaign['launch_agent'])==campaign['launch_agent_sha256'] and sha(transition/'controller.py.txt')==campaign['controller_sha256']
+ assert sha(campaign['native_closeout'])==campaign['native_closeout_sha256'] and sha(campaign['focus_closeout'])==campaign['focus_closeout_sha256']
+ proofs=[]
+ for entry,observed in zip(campaign['plans'],result['actual']):
+  plan_path=R/entry['path'];assert sha(plan_path)==entry['sha256'];plan=load(plan_path);pool=Path(plan['results']['live']);assert observed['seed']==entry['seed']==plan['seed'] and observed['pool']==str(pool) and observed['collector_exit']==0
+  assert plan==load(pool/'plan.json') and plan['source_commit']=='7e27cf5b90067ff93ed3c71afc2f1d25eaaa9823' and plan['candidate_manifest_sha256']=='6ff7250598b5b2bcec5af80bf63b04cbba6cfe85f0cdda3362df80f6f1d9de68'
+  summary=load(pool/'summary.json');adjudication=load(pool/'adjudication_v1.json');assert adjudication==observed['adjudication'] and adjudication['decision'].startswith('PASS') and adjudication['raw_sha256']==sha(pool/'raw.jsonl')
+  assert summary['stage']=='live' and summary['stopped'] is None and summary['recorded_turns']==entry['turns'] and summary['actual_provider_requests']==adjudication['actual_model_requests']
+  lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True);assert all(l.endswith(b'\n') for l in lines);rows=[json.loads(l) for l in lines];assert len(rows)==entry['turns'] and [(r['case_id'],r['turn']) for r in rows]==[(c['id'],i+1) for c in plan['cases'] for i in range(len(c['turns']))]
+  actual=sum(q.get('forwarded_to_model') is True for r in rows for q in r['provider_requests']);scripts=sum(q.get('forwarded_to_model') is not True for r in rows for q in r['provider_requests']);assert actual==summary['actual_provider_requests'] and scripts==adjudication['scripted_choices']==(2 if entry['kind']=='negative' else 0)
+  for row in rows:
+   capped=entry['kind']=='negative' and row['case_id']=='iteration-limit';assert row['stage']=='live' and row['exit_code']==(1 if capped else 0) and row['error'] is None and row['mechanical_outcome']=='correct' and not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches']
+   assert all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen'])
+   assert all(q['response']['status']==200 for q in row['provider_requests'])
+   assert {k:hashlib.sha256(v.encode()).hexdigest() for k,v in row['documents'].items()}==row['final_tree']==row['expected_sha256']
+   assert all(check['hash']==row['final_tree'][name] for name,check in row['checks'].items())
+   if entry['kind']=='negative':assert row['initial_tree']==row['final_tree']
+  end=0;reviews=[]
+  for case in plan['cases']:
+   end+=len(case['turns']);path=pool/f"review-{case['id']}.json";review=load(path);assert review['continue'] is True and review['case_id']==case['id'] and review['review'].strip() and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest();reviews.append({'path':str(path),'sha256':sha(path)})
+  approval=load(pool/'approval_report_audit_v1.json');assert approval['decision']=='PASS actual approval report audit v1' and not approval['errors'] and approval['eligible_reports']==1 and approval['actual_generated_literals']==1 and approval['raw_sha256']==sha(pool/'raw.jsonl') and adjudication['approval_report_audit_sha256']==sha(pool/'approval_report_audit_v1.json')
+  proofs.append({'kind':entry['kind'],'seed':entry['seed'],'actual_turns':len(rows),'actual_model_requests':actual,'scripted_choices':scripts,'pool':str(pool),'raw_sha256':sha(pool/'raw.jsonl'),'adjudication_sha256':sha(pool/'adjudication_v1.json'),'reviews':reviews,'elapsed_s':[r['elapsed_s'] for r in rows]})
+ assert [p['seed'] for p in proofs]==[2633,2647] and sum(p['actual_turns'] for p in proofs)==25
+ return {'decision':'PASS candidate66 fresh actual broader25 prerequisites; original runtime restored idle','source_commit':campaign['package_source_commit'],'candidate_manifest_sha256':campaign['candidate_manifest_sha256'],'actual_turns':25,'actual_model_requests':sum(p['actual_model_requests'] for p in proofs),'scripted_choices':2,'entries':proofs,'controller_session_id':receipt['controller_session_id'],'controller_terminal_exit':0,'terminal_receipt':str(R/'bench/results/sensenova_approval_reports66_broader25_closeout_v1_20261203/terminal-receipt.json'),'terminal_receipt_sha256':sha(receipt_path),'transition_result_sha256':sha(transition/'result.json'),'original_service_restored_idle':True,'launch_agent_unchanged':True,'scope':'Original negative5/positive20 only; exact2disclosed cap scripts, all other choices genuine, manual every-generated-field prefix reviews. No prior actual accuracy carried. Original336/full56 inclusive latency, supported-platform and final release gates remain open.'}
+if __name__=='__main__':
+ proof=verify(sys.argv[1]);out=R/'bench/results/sensenova_approval_reports66_broader25_closeout_v1_20261203';out.mkdir(exist_ok=False);(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'terminal-receipt.json').write_bytes(Path(sys.argv[1]).read_bytes());(out/'result.json').write_text(json.dumps(proof,indent=2)+'\n');print(json.dumps(proof))

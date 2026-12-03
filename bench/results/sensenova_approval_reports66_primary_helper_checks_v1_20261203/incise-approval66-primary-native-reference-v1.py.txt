@@ -1,0 +1,35 @@
+"""Read-only complete native56 references; no model accuracy carry."""
+import hashlib,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text())
+def sha(path):
+ with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def encoded(value):return json.dumps(value,separators=(',',':'),ensure_ascii=True,allow_nan=False)
+def reference(host,seed):
+ assert host in ['hermes','pi'] and type(seed) is int and seed in [307,331,353]
+ manifest_path=Path('/private/tmp/incise-010-candidate-r66-v1/manifest.json');assert sha(manifest_path)=='6ff7250598b5b2bcec5af80bf63b04cbba6cfe85f0cdda3362df80f6f1d9de68';manifest=load(manifest_path);assert manifest['source_commit']=='7e27cf5b90067ff93ed3c71afc2f1d25eaaa9823'
+ if host=='hermes':
+  registry_path=R/'bench/sensenova_approval_reports66_native195_campaign_v1_20261203.json';assert sha(registry_path)=='f8f4b7bceaec9c3ce75454261aba222e703448b75afdbc651ea33420b874ad01'
+  close_path=R/'bench/results/sensenova_approval_reports66_native195_closeout_v1_20261203/result.json';close=load(close_path)
+  assert close['decision']=='PASS candidate66 fresh native195; original runtime restored idle' and close['native_turns']==195 and close['completed_write_probes']==145 and close['prepared_reports']==66 and close['section_reports']==53 and close['approval_reports']==5 and close['actual_model_requests']==0 and close['controller_terminal_exit']==0 and close['restored'] and close['launch_agent_unchanged']
+  entry=next(e for e in load(registry_path)['plans'] if e['kind']=='native' and e['seed']==seed);bound=next(e for e in close['entries'] if e['kind']=='native' and e['seed']==seed)
+  plan_path=R/entry['path'];assert sha(plan_path)==entry['sha256']==bound['sha256'] and bound['turns']==56 and bound['prepared_reports']==19 and bound['section_reports']==15 and bound['approval_reports']==1
+  raw_sha=bound['raw_sha256'];limitation=None
+ else:
+  close_path=R/'bench/results/sensenova_pi_native54_to66_reach_v1_20261203/result.json';close=load(close_path)
+  assert close['decision']=='PASS scoped Pi native168 carry reach assessment, with explicit historical Node hash limitation' and close['target_candidate']==66 and close['target_manifest_sha256']==sha(manifest_path) and close['new_native_turns']==close['actual_model_requests']==0
+  bound=next(e for e in close['records'] if e['seed']==seed);plan_path=R/bound['plan'];assert sha(plan_path)==bound['plan_sha256'] and bound['native_turns']==56 and bound['actual_model_requests']==0
+  raw_sha=bound['raw_sha256'];limitation=close['node_limitation']
+ plan=load(plan_path);pool=Path(plan['results']['cpu']);assert load(pool/'plan.json')==plan and sha(pool/'raw.jsonl')==raw_sha
+ summary=load(pool/'summary.json');assert summary['stage']=='cpu' and summary['recorded_turns']==56 and summary['stopped'] is None and summary['actual_provider_requests']==0
+ baseline=R/f'bench/sensenova_{host}_full56_v2_20261201_plan.json';assert sha(baseline)=={'hermes':'4f70ea71ade04e605fb2ca6c5055a0ddbff14afd057bb7e6f5f22dc645a64d75','pi':'35e5a6077a48c671985a1552982726914a5df90e7b5fcaf7a744708c806686db'}[host]
+ assert encoded(plan['cases'])==encoded(load(baseline)['cases']) and plan['seed']==seed and plan['package_sha256']==manifest['hosts'][host]['package_sha256'] and plan['plugin_archive_sha256']==manifest['hosts'][host]['plugin_archive_sha256']
+ assert plan['cli_archive_sha256']==manifest['cli_archive_sha256'] and plan['native_archive_sha256']==manifest['native_archive_sha256'] and plan['binary_sha256']==manifest['binary_sha256']
+ if host=='hermes':
+  assert plan['source_commit']==manifest['source_commit']
+  for filename,digest in bound['audits'].items():assert sha(pool/filename)==digest
+  guard=load(pool/'completed_guard_audit_v2.json');assert not guard['errors'] and guard['applicable_writes']==44 and guard['raw_sha256']==raw_sha
+  for filename,count,field in [('section_report_audit_v2.json',15,'eligible_writes'),('prepared_report_audit_v3.json',19,'eligible_writes'),('approval_report_audit_v1.json',1,'eligible_reports')]:
+   audit=load(pool/filename);assert not audit['errors'] and audit[field]==count and audit['raw_sha256']==raw_sha
+ else:assert not load(pool/'containment_audit_v1.json')['errors']
+ return plan,{'decision':'PASS recorded native56 input reference only','host':host,'seed':seed,'native_plan_path':str(plan_path.relative_to(R)),'native_plan_sha256':sha(plan_path),'native_pool':str(pool),'native_raw_sha256':raw_sha,'native_turns':56,'actual_model_requests':0,'parent_proof':str(close_path.relative_to(R)),'parent_proof_sha256':sha(close_path),'target_candidate':66,'target_manifest_sha256':sha(manifest_path),'node_limitation':limitation,'scope':'Complete fresh66Hermes56 and unchanged Pi54artifact/native reach only; no actual accuracy carried. Pi historical Node SHA limitation retained and current Node must be pinned separately. Every original336/full56quality/inclusive-latency/broader/parent/restoration/release gate remains required.'}

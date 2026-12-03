@@ -1,0 +1,17 @@
+"""Exact original primary/native/package provenance; no inference authorization."""
+import hashlib,importlib.util,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def module(name):
+ path='/private/tmp/incise-approval66-primary-'+{'reference':'native-reference','equivalence':'equivalence'}[name]+'-v1.py';reg=json.loads((R/'bench/sensenova_approval_reports66_primary_v1_20261203_addendum.json').read_text());assert sha(path)==reg['helpers'][path]
+ s=importlib.util.spec_from_file_location('primary66_'+name,path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+
+def verify(plan,host):
+ assert host in ['hermes','pi'];native,reference=module('reference').reference(host,plan['seed']);declared=plan['native_equivalence'];assert declared['native_reference']==reference
+ assert declared['native_plan_path']==reference['native_plan_path'] and declared['native_plan_sha256']==reference['native_plan_sha256'] and declared['native_raw_sha256']==reference['native_raw_sha256']
+ added=declared['added_external_pins'];assert added.get(str(Path(__file__).resolve()))==sha(__file__) and all(sha(p)==digest for p,digest in added.items())
+ reg=json.loads((R/'bench/sensenova_approval_reports66_primary_v1_20261203_addendum.json').read_text())
+ for name in ['native-reference','equivalence']:
+  path='/private/tmp/incise-approval66-primary-'+name+'-v1.py';assert added.get(path)==reg['helpers'][path]==sha(path)
+ proof=module('equivalence').compare(native,plan,added,host);expected={**proof,'native_reference':reference,'native_plan_path':reference['native_plan_path'],'native_plan_sha256':reference['native_plan_sha256'],'native_raw_sha256':reference['native_raw_sha256']};assert declared==expected
+ return expected

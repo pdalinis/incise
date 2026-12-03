@@ -1,0 +1,70 @@
+"""Prepare original336 only after genuine candidate66broader25 closure; no inference."""
+import copy,hashlib,importlib.util,json,subprocess,sys,time,urllib.request
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text())
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def module(name,path,digest):
+ assert sha(path)==digest,(name,'helper drift')
+ s=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+
+def package_bytes(manifest,execution_roots=()):
+ for host in ['hermes','pi']:
+  h=manifest['hosts'][host]
+  roots={Path(h['plugin_package']),*(Path(root) for label,root in execution_roots if label==host)}
+  for root in roots:
+   observed={str(p.relative_to(root)):sha(p) for p in sorted(root.rglob('*')) if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc'}
+   assert observed==h['package_sha256'],('Extracted package drift',host,str(root))
+  assert sha(h['plugin_archive'])==h['plugin_archive_sha256']
+ for key in ['binary','cli_archive','native_archive']:assert sha(manifest[key])==manifest[key+'_sha256']
+
+def execution_packages():
+ # Pi actual recipes intentionally retain their byte-identical native54 paths.
+ return sorted({('pi',load(R/f'bench/sensenova_pi_candidate010_documented_full56_s{seed}_v54_v1_20261203_plan.json')['plugin_package']) for seed in [307,331,353]})
+
+def prerequisites():
+ close_path=R/'bench/results/sensenova_approval_reports66_broader25_closeout_v1_20261203/result.json';close=load(close_path)
+ assert close['decision']=='PASS candidate66 fresh actual broader25 prerequisites; original runtime restored idle' and close['actual_turns']==25 and close['scripted_choices']==2 and close['controller_terminal_exit']==0 and close['original_service_restored_idle'] and close['launch_agent_unchanged']
+ reg=load(R/'bench/sensenova_approval_reports66_primary_v1_20261203_addendum.json')
+ for path,digest in reg['helpers'].items():assert sha(path)==digest
+ closer_path='/private/tmp/incise-seal-approval66-broader25-closeout-v1.py';closer=module('broader66_closer',closer_path,reg['helpers'][closer_path]);assert closer.verify(close['terminal_receipt'])==close
+ source=R/'bench/sensenova_approval_reports66_broader_campaign_v1_20261203.json';assert sha(source)=='7f53a22b71c0b7cf12fc8dc71a24ba2625fc8aa1561d01d44fb5909625e01086';base=load(source)
+ broader_reg=load(base['runtime_addendum']);assert broader_reg['helpers'][closer_path]==reg['helpers'][closer_path]
+ manifest_path=Path(base['candidate_manifest']);assert sha(manifest_path)==base['candidate_manifest_sha256']=='6ff7250598b5b2bcec5af80bf63b04cbba6cfe85f0cdda3362df80f6f1d9de68';manifest=load(manifest_path);assert manifest['source_commit']==base['package_source_commit']=='7e27cf5b90067ff93ed3c71afc2f1d25eaaa9823'
+ package_bytes(manifest,execution_packages())
+ for path,digest in base['required_proofs'].items():
+  assert sha(path)==digest;proof=load(path);assert proof.get('decision','').startswith('PASS') or proof.get('setup_status')=='ready'
+ native=load(base['native_closeout']);assert sha(base['native_closeout'])==base['native_closeout_sha256'] and native['decision']=='PASS candidate66 fresh native195; original runtime restored idle' and native['native_turns']==195 and native['completed_write_probes']==145 and native['section_reports']==53 and native['prepared_reports']==66 and native['approval_reports']==5 and native['actual_model_requests']==0 and native['controller_terminal_exit']==0 and native['restored'] and native['launch_agent_unchanged']
+ reference_path='/private/tmp/incise-approval66-primary-native-reference-v1.py';reference=module('primary66_reference',reference_path,reg['helpers'][reference_path])
+ for seed in [307,331,353]:
+  for host in ['hermes','pi']:reference.reference(host,seed)
+ focus=load(base['focus_closeout']);assert sha(base['focus_closeout'])==base['focus_closeout_sha256'] and focus['actual_turns']==8 and focus['actual_model_requests']==21 and focus['scripted_choices']==0 and focus['controller_terminal_exit']==0 and focus['original_service_restored_idle'] and focus['launch_agent_unchanged']
+ pi_native=R/'bench/results/sensenova_pi_native54_to66_reach_v1_20261203/result.json';pi_negative=R/'bench/results/sensenova_pi_negative54_to66_reach_v1_20261203/result.json';pn=load(pi_native);ps=load(pi_negative)
+ assert pn['target_candidate']==ps['target_candidate']==66 and pn['target_manifest_sha256']==ps['target_manifest_sha256']==sha(manifest_path) and pn['actual_model_requests']==pn['new_native_turns']==0 and ps['decision'].startswith('PASS scoped unchanged Pi negative5')
+ for entry in pn['records']+ps['proofs']:assert sha(R/entry['pool']/'raw.jsonl')==entry['raw_sha256']
+ node=pn['records'][0]['current_node'];assert sha(node['path'])==node['sha256']=='a9bd0630891c2dcdee70de88270fee2cc0c4a9e76495039dd3b4f91c5e6b71df' and subprocess.check_output([node['path'],'--version'],text=True).strip()==node['version']
+ for key in ['fallback_audit','section_audit','prepared_report_audit','approval_audit','promotion_audit','launch_agent','server_binary']:assert sha(base[key])==base[key+'_sha256']
+ for name,digest in base['server_artifacts'].items():assert sha(Path(base['server_binary']).parent/name)==digest
+ with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+ with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not s['is_processing'] for s in json.load(f))
+ expected,observed=dict(base['original_runtime']),dict(props);expected.pop('media_marker',None);observed.pop('media_marker',None);assert expected==observed and props['build_info']=='b12866-c5d9ad576'
+ return base,close_path,pi_native,pi_negative,node,props
+
+def prepare():
+ base,close_path,pn,ps,node,props=prerequisites();cp=Path('/private/tmp/incise-approval66-primary-checkpoint-v1.json');out=Path('/private/tmp/incise-approval66-primary-bootstrap-v1.json');assert not cp.exists() and not out.exists()
+ prior=load(base['checkpoint_record']);model=Path(prior['path']);before=model.stat();start=time.monotonic();hasher=hashlib.sha256()
+ with model.open('rb') as stream:
+  while chunk:=stream.read(4*1024*1024):
+   assert time.monotonic()-start<30,'Checkpoint streaming safety deadline'
+   hasher.update(chunk)
+ after=model.stat();digest=hasher.hexdigest();assert digest==prior['sha256']=='8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88' and (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino)==(prior['bytes'],prior['mtime_ns'],prior['inode'])
+ with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:assert json.load(f)==props
+ with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not s['is_processing'] for s in json.load(f))
+ cp.write_text(json.dumps({**prior,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh bounded same-checkpoint streaming identity after candidate66broader25 observedterminal0andrestoration, before original336.'},indent=2)+'\n')
+ result=copy.deepcopy(base);addon=R/'bench/sensenova_approval_reports66_primary_v1_20261203_addendum.json';controller='/private/tmp/incise-approval66-primary-controller-v1.py';verifier='/private/tmp/incise-approval66-primary-verify-plan-v1.py';native_campaign=R/'bench/sensenova_approval_reports66_native195_campaign_v1_20261203.json'
+ for key in ['plans','runtime','allowed_stages','actual_model_requests_minimum','scripted_choices_expected','sealers_sha256','equivalence_helper_sha256']:result.pop(key,None)
+ result.update(broader_closeout=str(close_path),broader_closeout_sha256=sha(close_path),broader_closeout_helper='/private/tmp/incise-seal-approval66-broader25-closeout-v1.py',broader_closeout_helper_sha256=sha('/private/tmp/incise-seal-approval66-broader25-closeout-v1.py'),native_campaign=str(native_campaign),native_campaign_sha256=sha(native_campaign),pi_carry=str(pn),pi_carry_sha256=sha(pn),pi_negative_carry=str(ps),pi_negative_carry_sha256=sha(ps),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),node=node['path'],node_sha256=node['sha256'],node_version=node['version'],original_runtime=props,runtime_addendum=str(addon),controller_sha256=sha(controller),plan_verifier=verifier,plan_verifier_sha256=sha(verifier),deadline_unix=time.time()+16*3600,scope='Prospective16h process guard only. All original336/six full56/inclusive median90/p95240/factual/approval/preservation/current-check/wire/resume/platform/release gates unchanged.')
+ result['required_proofs'][str(close_path)]=sha(close_path)
+ out.write_text(json.dumps(result,indent=2)+'\n');print('Prepared original336bootstrap after verified candidate66parents; no service/model change')
+if __name__=='__main__':prepare()

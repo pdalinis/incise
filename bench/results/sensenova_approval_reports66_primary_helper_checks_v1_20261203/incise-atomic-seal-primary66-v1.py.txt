@@ -1,0 +1,43 @@
+"""Stage only new sealer metadata, then atomically publish adjudication last."""
+import hashlib,importlib.util,json,os,runpy,sys,tempfile
+from pathlib import Path
+sys.dont_write_bytecode=True
+os.environ['PYTHONDONTWRITEBYTECODE']='1'
+R=Path('/Users/peter/projects/fastmd');pool=Path(sys.argv[1]).resolve();load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+plan=load(pool/'plan.json');host='hermes' if 'hermes' in plan['executor_script'] else 'pi';assert plan['seed'] in [307,331,353] and pool==Path(plan['results']['live']).resolve();count=56
+summary=load(pool/'summary.json');assert summary['stage']=='live' and summary['recorded_turns']==count and summary['stopped'] is None
+reg=load(R/'bench/sensenova_approval_reports66_primary_v1_20261203_addendum.json');sealer=Path('/private/tmp/incise-seal-primary56-approval66-v1.py');assert sha(sealer)==reg['helpers'][str(sealer)]
+publisher=Path('/private/tmp/incise-publish-ready-v1.py');assert sha(publisher)==reg['helpers'][str(publisher)]
+names=['section_report_audit_v2.json','prepared_report_audit_v3.json','approval_report_audit_v1.json','promotion_report_audit_v1.json','fallback_check_audit_v3.json','workflow_audit_v3.json','full56_gate_v1.json'] if host=='hermes' else ['workflow_audit_v3.json','full56_gate_v1.json']
+outputs=[pool/n for n in [*names,'adjudication_v1.json']];assert all(not p.exists() for p in outputs)
+inputs={str(p.relative_to(pool)):sha(p) for p in sorted(pool.iterdir()) if p.is_file()};original_open=Path.open
+with tempfile.TemporaryDirectory(prefix='incise-primary66-sealer-staging-') as tmp:
+ stage=Path(tmp)
+ def routed_open(self,mode='r',*args,**kwargs):
+  p=Path(self).absolute()
+  if p in outputs:
+   target=stage/p.name
+   if any(c in mode for c in 'xwa+'):
+    assert mode=='x';return original_open(target,mode,*args,**kwargs)
+   if target.exists():return original_open(target,mode,*args,**kwargs)
+  elif any(c in mode for c in 'xwa+') and p.is_relative_to(pool):raise AssertionError(('Unexpected sealer write',str(p),mode))
+  return original_open(self,mode,*args,**kwargs)
+ saved_argv=sys.argv;sys.argv=[str(sealer),str(pool),host];Path.open=routed_open;sealer_exit=None
+ try:
+  try:runpy.run_path(str(sealer),run_name='__main__')
+  except SystemExit as error:
+   assert error.code is None or (type(error.code) in (bool,int) and error.code in (0,1));sealer_exit=int(error.code or 0)
+ finally:Path.open=original_open;sys.argv=saved_argv
+ assert sealer_exit in (0,1),'Original primary sealer must terminate explicitly'
+ assert all(sha(pool/name)==digest for name,digest in inputs.items()),'Sealer changed an original input'
+ values={}
+ for path in outputs:
+  staged=stage/path.name;value=load(staged);assert (json.dumps(value,indent=2,allow_nan=False)+'\n').encode()==staged.read_bytes();values[path]=value
+ result=values[outputs[-1]];assert result['host']==host and result['recorded_turns']==56 and result['raw_sha256']==sha(pool/'raw.jsonl') and result['scripted_choices']==0 and result['overall_candidate']==66
+ assert result['decision'].startswith('PASS' if sealer_exit==0 else 'FAIL') and bool(result['full56_errors'])==bool(sealer_exit)
+ spec=importlib.util.spec_from_file_location('primary66_atomic',publisher);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+ for path in outputs[:-1]:m.publish(path,values[path]);assert path.read_bytes()==(stage/path.name).read_bytes()
+ receipt={'decision':'PASS transport of source-pinned primary66 sealer metadata; qualification uses the actual adjudication decision','sealer_sha256':sha(sealer),'publisher_sha256':sha(publisher),'sealer_exit_code':sealer_exit,'input_sha256':inputs,'raw_sha256':result['raw_sha256'],'adjudication_sha256':sha(stage/'adjudication_v1.json'),'scope':'Real pool inputs unchanged; full sealer assertions execute before output publication; audit dependencies published before watched adjudication. No prose automation, model/prompt/native/oracle/gate modification.'}
+ (pool/'atomic-sealer-wrapper.py.txt').write_bytes(Path(__file__).read_bytes());m.publish(pool/'atomic-sealer-publication-v1.json',receipt)
+ m.publish(outputs[-1],result);assert outputs[-1].read_bytes()==(stage/'adjudication_v1.json').read_bytes()
+ print('Atomically published original full56 adjudication',host,plan['seed'],result['decision'])

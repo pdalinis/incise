@@ -1,0 +1,33 @@
+"""Close all original336 only after six full gates and observed terminal/restoration."""
+import hashlib,importlib.util,json,sys
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def verify(receipt_path):
+ receipt=load(receipt_path);assert type(receipt['controller_session_id']) is int and receipt['controller_session_id']>0 and receipt['observed_terminal'] is True and type(receipt['exit_code']) is int and receipt['exit_code']==0
+ campaign_path=R/'bench/sensenova_approval_reports66_primary_campaign_v1_20261203.json';campaign=load(campaign_path);assert sha(campaign_path)==receipt['campaign_sha256']
+ transition=R/'bench/results/sensenova_approval_reports66_primary_transition_v1_20261203';result=load(transition/'result.json');assert sha(transition/'result.json')==receipt['transition_result_sha256']
+ assert result['decision']=='PASS candidate66 original336 actual primary qualification; separate final release gates remain open' and len(result['actual'])==len(campaign['plans'])==6
+ assert result['restored'] is result['launch_agent_unchanged'] is True and result['bootstrap_returncode']==result['temporary_server_exit_code']==0
+ assert sha(campaign['launch_agent'])==campaign['launch_agent_sha256'] and sha(transition/'controller.py.txt')==campaign['controller_sha256']
+ assert sha(campaign['registration'])==campaign['registration_sha256'];reg=load(campaign['registration'])
+ for path,digest in reg['helpers'].items():assert sha(path)==digest
+ verifier_path='/private/tmp/incise-approval66-primary-verify-plan-v1.py';spec=importlib.util.spec_from_file_location('primary66_verify',verifier_path);verifier=importlib.util.module_from_spec(spec);spec.loader.exec_module(verifier)
+ proofs=[]
+ for entry,observed in zip(campaign['plans'],result['actual']):
+  plan_path=R/entry['path'];assert sha(plan_path)==entry['sha256'];plan=load(plan_path);host=entry['host'];assert host==observed['host'] and plan['seed']==entry['seed']==observed['seed'] and observed['collector_exit']==0;verifier.verify(plan,host)
+  pool=Path(plan['results']['live']);assert str(pool)==observed['pool'] and plan==load(pool/'plan.json')
+  adjudication=load(pool/'adjudication_v1.json');assert adjudication==observed['adjudication'] and adjudication['decision']=='PASS original full56 actual primary pool; all other host/seed pools and release gates separate' and adjudication['raw_sha256']==sha(pool/'raw.jsonl') and adjudication['overall_candidate']==66 and adjudication['scripted_choices']==0
+  snapshot=Path(plan['source_snapshot_root']);gate_path=snapshot/'bench/sensenova_cross_host_gate_v1.py';assert sha(gate_path)==plan['source_sha256']['bench/sensenova_cross_host_gate_v1.py']
+  sys.path.insert(0,str(snapshot/'bench'));spec=importlib.util.spec_from_file_location('primary66_gate_'+host+str(plan['seed']),gate_path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);gate=module.audit(pool,host)
+  assert not gate['errors'] and gate==load(pool/'full56_gate_v1.json') and gate['latency']['pass'] and gate['latency']['count']==56 and gate['latency']['median_s']<=90 and gate['latency']['p95_s']<=240 and adjudication['latency']==gate['latency']
+  lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True);assert len(lines)==56 and all(l.endswith(b'\n') for l in lines);rows=[json.loads(l) for l in lines];assert all(r['stage']=='live' and r['provider_requests'] and all(q.get('forwarded_to_model') is True and q['response']['status']==200 for q in r['provider_requests']) for r in rows)
+  requests=sum(len(r['provider_requests']) for r in rows);assert requests==adjudication['actual_model_requests']==load(pool/'summary.json')['actual_provider_requests']
+  if host=='hermes':
+   for filename,count,field in [('section_report_audit_v2.json',15,'eligible_writes'),('prepared_report_audit_v3.json',19,'eligible_writes'),('approval_report_audit_v1.json',1,'eligible_reports')]:
+    audit=load(pool/filename);assert not audit['errors'] and audit[field]==count and audit['raw_sha256']==sha(pool/'raw.jsonl')
+   assert adjudication['prepared_report_audit_sha256']==sha(pool/'prepared_report_audit_v3.json') and adjudication['approval_report_audit_sha256']==sha(pool/'approval_report_audit_v1.json') and adjudication['section_report_audit_sha256']==sha(pool/'section_report_audit_v2.json')
+  proofs.append({'host':host,'seed':plan['seed'],'actual_turns':56,'actual_model_requests':requests,'scripted_choices':0,'pool':str(pool),'raw_sha256':sha(pool/'raw.jsonl'),'adjudication_sha256':sha(pool/'adjudication_v1.json'),'latency':gate['latency']})
+ assert [(p['host'],p['seed']) for p in proofs]==[(h,s) for s in [307,331,353] for h in ['hermes','pi']]
+ return {'decision':'PASS candidate66 all original336 actual qualification; final release gates remain separate','actual_turns':336,'actual_model_requests':sum(p['actual_model_requests'] for p in proofs),'scripted_choices':0,'candidate_manifest_sha256':campaign['candidate_manifest_sha256'],'source_commit':campaign['package_source_commit'],'entries':proofs,'controller_session_id':receipt['controller_session_id'],'controller_terminal_exit':0,'terminal_receipt':str(R/'bench/results/sensenova_approval_reports66_primary336_closeout_v1_20261203/terminal-receipt.json'),'terminal_receipt_sha256':sha(receipt_path),'original_service_restored_idle':True,'launch_agent_unchanged':True,'scope':'All six exact original56 populations, actual-only choices, raw-prefix-bound manual reviews, native/current-check/oracle/wire/resume and inclusive full56latency gates. Pi native historical Node SHA limitation retained. Final coherent package/install/supported-platform/head/defaultbranchCI/docs/site/tag/npm/publication still required; no automatic beta or unrestricted accuracy claim.'}
+if __name__=='__main__':
+ proof=verify(sys.argv[1]);out=R/'bench/results/sensenova_approval_reports66_primary336_closeout_v1_20261203';out.mkdir(exist_ok=False);(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'terminal-receipt.json').write_bytes(Path(sys.argv[1]).read_bytes());(out/'result.json').write_text(json.dumps(proof,indent=2)+'\n');print(json.dumps(proof))
