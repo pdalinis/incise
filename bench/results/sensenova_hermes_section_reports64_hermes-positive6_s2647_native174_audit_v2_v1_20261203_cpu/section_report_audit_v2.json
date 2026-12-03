@@ -1,0 +1,68 @@
+{
+  "decision": "PASS native section report audit v2",
+  "raw_sha256": "cecebf91a332d20b8836135989845b1904e5b57138ec552d91754f761f55a61f",
+  "eligible_writes": 2,
+  "errors": [],
+  "evidence": [
+    {
+      "case": "public--append-macos-note",
+      "turn": 1,
+      "tool": "section_append_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-550asqg1/project/corpus/sections/deep-nesting.md",
+        "operation": "section-append",
+        "resolved_input": {
+          "section": "Deep heading nesting > Install > macOS",
+          "text": "Requires macOS 13 or later."
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-db51503eb138471693617dd216ce5487",
+      "wire_call_ids": [
+        "cpu-db51503eb138471693617dd216ce5487",
+        "cpu-db51503eb138471693617dd216ce5487"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--insert-release-at-top",
+      "turn": 1,
+      "tool": "section_insert_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-r8motbot/project/corpus/documents/changelog.md",
+        "operation": "section-insert",
+        "resolved_input": {
+          "section": "Changelog > [1.4.2] - 2026-08-14",
+          "position": "before",
+          "heading": "[1.5.0] - 2026-09-06",
+          "children": [
+            {
+              "heading": "Added",
+              "body": "- `plan --explain` flag."
+            }
+          ]
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-32519cff90ae4dbe9575c872a17694d8",
+      "wire_call_ids": [
+        "cpu-32519cff90ae4dbe9575c872a17694d8",
+        "cpu-32519cff90ae4dbe9575c872a17694d8"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    }
+  ],
+  "scope": "Exact report/native/check/final-hash and retained current-turn tool-message agreement. Native audits every retained scripted probe/final request without claiming decoder adherence. Actual requires exactly one forwarded generated response and final equality; scripted native replies do not prove decoder adherence. Full native execution/wire provenance, independent edit correctness, every other generated claim, approval, continuation and latency gates remain separate."
+}
