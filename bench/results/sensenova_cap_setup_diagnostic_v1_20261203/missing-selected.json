@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "status": "needs_attention",
+  "model": "sensenova-loop-9b-q8",
+  "plugin_version": "0.10.0",
+  "errors": 1,
+  "warnings": 0,
+  "endpoint_checked": false,
+  "host_capabilities_checked": true,
+  "generation_requests": 0,
+  "configuration_changed": false,
+  "plugin_registration_checked": false,
+  "toolset_activation_checked": false,
+  "findings": [
+    {
+      "code": "cap.configuration",
+      "severity": "error",
+      "field": "HERMES_NEMO_RELAY_PLUGINS_TOML",
+      "message": "Select a readable valid Relay TOML file no larger than 64 KiB; use the installed Hermes Python to parse nonempty TOML. No file contents are printed."
+    }
+  ],
+  "scope": "Checks the selected config file, supplied model/provider/profile, relevant INCISE environment and CLI. Does not verify live plugin registration, CLI toolset activation, other CLI overrides or broader interactive contexts. Warnings identify differences from the measured recipe, not generally invalid configurations. Optional cap checks validate prerequisites only; they do not execute a native capped request or qualify generated answers.",
+  "cap_configuration_checked": true,
+  "cap_host_prerequisites_checked": true,
+  "cap_runtime_dispatch_checked": false
+}

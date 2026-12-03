@@ -29,8 +29,41 @@ def add(findings, code, field, message, severity='error'):
     findings.append({'code': code, 'severity': severity, 'field': field, 'message': message})
 
 
-def inspect_recipe(config, environment, *, model=None, provider=None, profile=None):
+def inspect_cap_configuration(environment):
     findings = []
+    flag = environment.get('INCISE_HERMES_VERIFIED_CAP_REPORT')
+    if flag not in (None, '', '0', '1'):
+        add(findings, 'cap.optin', 'INCISE_HERMES_VERIFIED_CAP_REPORT',
+            'Use 1 to enable the optional cap report, or unset/0 to leave it disabled.')
+    if flag != '1':
+        return findings
+    selected = environment.get('HERMES_NEMO_RELAY_PLUGINS_TOML')
+    if not isinstance(selected, str) or not selected:
+        add(findings, 'cap.configuration', 'HERMES_NEMO_RELAY_PLUGINS_TOML',
+            'Select a readable local Relay TOML file for the cap option; the recorded recipe uses a new empty file.')
+        return findings
+    try:
+        path = Path(selected).expanduser()
+        if not path.is_file():
+            raise ValueError
+        with path.open('rb') as stream:
+            data = stream.read(65537)
+        if len(data) > 65536:
+            raise ValueError
+        if data.strip():
+            import tomllib
+            config = tomllib.loads(data.decode('utf-8'))
+            if config:
+                add(findings, 'cap.configuration_recipe', 'HERMES_NEMO_RELAY_PLUGINS_TOML',
+                    'The recorded cap recipe selects an empty Relay configuration. Other plugin configurations require their own dispatch evidence.', 'warning')
+    except (OSError, ValueError, UnicodeError, ImportError):
+        add(findings, 'cap.configuration', 'HERMES_NEMO_RELAY_PLUGINS_TOML',
+            'Select a readable valid Relay TOML file no larger than 64 KiB; use the installed Hermes Python to parse nonempty TOML. No file contents are printed.')
+    return findings
+
+
+def inspect_recipe(config, environment, *, model=None, provider=None, profile=None):
+    findings = inspect_cap_configuration(environment)
     if not isinstance(config, dict):
         add(findings, 'config.shape', 'config', 'Configuration must be a mapping.')
         return findings, None
@@ -143,14 +176,43 @@ def inspect_binary(binary, expected_version):
     return findings
 
 
-def inspect_host():
+def inspect_host(environment=None):
     findings=[]
+    cap = (os.environ if environment is None else environment).get('INCISE_HERMES_VERIFIED_CAP_REPORT') == '1'
     try:
         kinds=import_module('hermes_cli.middleware').VALID_MIDDLEWARE
         if not {'llm_request','tool_execution'}<=set(kinds):
             add(findings,'host.middleware','hermes_cli.middleware','Use a Hermes build supporting both llm_request and tool_execution middleware. This check does not prove live dispatch.')
+        if cap and 'llm_execution' not in kinds:
+            add(findings, 'cap.middleware', 'hermes_cli.middleware',
+                'The optional cap report requires public llm_execution middleware in the installed Hermes build.')
     except Exception:
         add(findings,'host.unavailable','hermes_cli.middleware','Run with the installed Hermes Python and a build supporting request and tool-execution middleware. No host exception details are printed.')
+    if cap:
+        try:
+            relay = import_module('nemo_relay')
+            required = [relay.scope.get_handle, relay.intercepts.register_llm_request,
+                        relay.intercepts.deregister_llm_request, relay.LLMRequest,
+                        relay.AnnotatedLLMRequest, relay.LLMRequestInterceptOutcome]
+            if not all(callable(value) for value in required):
+                raise ValueError
+            # Pure public data/codec construction: no pipeline initialization,
+            # callbacks, scopes, provider execution or network traffic.
+            request = relay.LLMRequest({}, {'model': MODEL, 'messages': []})
+            view = relay.AnnotatedLLMRequest([], instructions=None, model=MODEL,
+                params=None, tools=None, tool_choice='none', api_specific=None,
+                extra={'extra_body': {'grammar': 'root ::= "setup-only"\n', 'grammar_lazy': False}})
+            codec = relay.codecs.OpenAIChatCodec()
+            codec.decode(request)
+            encoded = codec.encode(view, request)
+            relay.LLMRequestInterceptOutcome(request, view)
+            if (encoded.content.get('tool_choice') != 'none'
+                    or encoded.content.get('extra_body', {}).get('grammar_lazy') is not False
+                    or encoded.content.get('extra_body', {}).get('grammar') != 'root ::= "setup-only"\n'):
+                raise ValueError
+        except Exception:
+            add(findings, 'cap.relay_api', 'nemo_relay',
+                'Use the installed Hermes Python with the public NeMo Relay request-intercept, scope and annotated Chat Completions codec APIs. The tested package is NeMo Relay 0.8.4. No host exception details are printed.')
     return findings
 
 
@@ -226,7 +288,7 @@ def main(argv=None):
     if args.check_endpoint and connection and connection.get('base_url'):
         findings += inspect_endpoint(connection)
     if args.check_host:
-        findings += inspect_host()
+        findings += inspect_host(os.environ)
     errors = sum(f['severity']=='error' for f in findings)
     warnings = sum(f['severity']=='warning' for f in findings)
     report = {'schema_version': 1, 'status': 'needs_attention' if errors else ('ready_with_warnings' if warnings else 'ready'),
@@ -236,6 +298,11 @@ def main(argv=None):
               'generation_requests': 0, 'configuration_changed': False, 'plugin_registration_checked': False,
               'toolset_activation_checked': False, 'findings': findings,
               'scope': 'Checks the selected config file, supplied model/provider/profile, relevant INCISE environment and CLI. Does not verify live plugin registration, CLI toolset activation, other CLI overrides or broader interactive contexts. Warnings identify differences from the measured recipe, not generally invalid configurations.'}
+    if os.environ.get('INCISE_HERMES_VERIFIED_CAP_REPORT') == '1':
+        report.update(cap_configuration_checked=True,
+                      cap_host_prerequisites_checked=args.check_host,
+                      cap_runtime_dispatch_checked=False)
+        report['scope'] += ' Optional cap checks validate prerequisites only; they do not execute a native capped request or qualify generated answers.'
     if args.json:
         print(json.dumps(report, indent=2))
     else:
