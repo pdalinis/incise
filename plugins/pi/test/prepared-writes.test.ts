@@ -15,16 +15,24 @@ const before = "---\nbuild:\n  jobs: 4\n---\n\n# Guide\n\n## Notes\n\nKeep.\n\n#
 const standard = ["section_edit", "table_edit", "list_edit", "frontmatter_edit", "md_outline", "md_tables", "md_lists", "table_get"];
 const execute = promisify(execFile);
 
-async function harness(t: any, terminal = true) {
+async function harness(t: any, terminal = true, contextual = false, initial = before, filename = "guide.md") {
 	const directory = await mkdtemp(join(tmpdir(), "incise-prepared-write-"));
 	t.after(() => rm(directory, { recursive: true, force: true }));
-	const path = join(directory, "guide.md");
-	await writeFile(path, before);
+	const path = join(directory, filename);
+	await writeFile(path, initial);
 	const tools = new Map<string, any>(), hooks = new Map<string, any[]>();
 	let active = ["read", "bash", "edit", "write", ...standard];
+	let fault: "none" | "owner" | "concurrent" = "none";
 	const binary = { path: resolve(process.cwd(), "../../target/debug/incise"), source: "environment" as const };
 	const pi = {
 		async exec(command: string, args: string[]) {
+			if (fault !== "none" && args[0] === "table-update-cell") {
+				const arguments_ = JSON.parse(args[args.indexOf("--args") + 1]);
+				if (arguments_.column === "Owner") {
+					if (fault === "concurrent") await writeFile(path, (await readFile(path, "utf8")).replace("Keep this prose.", "External edit arrived."));
+					return { stdout: JSON.stringify({ ok: false, error: "Injected Owner refusal" }), stderr: "", code: 4, killed: false };
+				}
+			}
 			try { return { ...await execute(command, args, { encoding: "utf8" }), code: 0, killed: false }; }
 			catch (error: any) { return { stdout: error.stdout, stderr: error.stderr, code: error.code, killed: false }; }
 		},
@@ -36,7 +44,8 @@ async function harness(t: any, terminal = true) {
 	installSenseNovaWorkflow(pi, binary, name => routing.markdownMutationRemedy(name), () => routing.requestPolicyState(),
 		() => routing.preparedReadBinding(), () => routing.approvedFollowupBinding(), () => routing.preparedWriteBinding());
 	routing = installSafeRoutedProfile(pi, binary, { standardTools: standard, isEnabled: () => true,
-		requestPolicy: (_ctx, prompt) => senseNovaRequestPolicy(prompt), nativeCompletion: () => terminal });
+		requestPolicy: (_ctx, prompt) => senseNovaRequestPolicy(prompt), nativeCompletion: () => terminal,
+		prepareContextualTable: () => contextual, useOperationDelta: () => true });
 	const ctx = { cwd: directory, model: { id: "sensenova-loop-9b-q8" },
 		sessionManager: SessionManager.create(directory, join(directory, "sessions")) };
 	const emit = async (name: string, event: any) => {
@@ -44,7 +53,8 @@ async function harness(t: any, terminal = true) {
 		for (const hook of hooks.get(name) ?? []) result = await hook(event, ctx) ?? result;
 		return result;
 	};
-	return { routing, tools, path, ctx, emit,
+	return { routing, tools, path, ctx, emit, refuseOwner(concurrent = false) { fault = concurrent ? "concurrent" : "owner"; },
+		async checkNative() { return JSON.parse((await execute(binary.path, ["check", path, "--json"], { encoding: "utf8" })).stdout); },
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
 
@@ -108,4 +118,89 @@ test("nonterminal requests and argument-bearing or altered schemas never become 
 	assert.equal(h.routing.preparedWriteBinding(), undefined);
 	schema.required = []; schema.additionalProperties = true;
 	assert.equal(h.routing.preparedWriteBinding(), undefined);
+});
+
+const tableBefore = "# Project\n\n## Everyday maintenance\n\n### Services\n\n| Service | Owner  | State   |\n| ------- | ------ | ------- |\n| gamma   | Devon  | pending |\n| delta   | Sloane | ready   |\n| epsilon | Morgan | pending |\n\n## Other\n\nKeep this prose.\n";
+const contextualPrompt = "In that table, mark gamma done and change its owner to Rowan. Preserve every other cell and document.";
+
+async function contextualHarness(t: any, initial = tableBefore, enabled = true) {
+	const h = await harness(t, true, enabled, initial, "README.md");
+	const root = resolve(process.cwd(), "../..");
+	const rows = (await readFile(join(root, "bench/results/sensenova_pi_candidate010_tool_only_broader_v51_v1_20261203_live/raw.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
+	// Recorded native messages are replayed as test history; no generation or
+	// recorded file is modified. Routing must inspect this fresh file's bytes.
+	for (const message of rows[2].native_pi.messages) {
+		if (message.role !== "system") h.ctx.sessionManager.appendMessage(message);
+	}
+	h.ctx.sessionManager = SessionManager.open(h.ctx.sessionManager.getSessionFile()!);
+	return h;
+}
+
+test("a resumed contextual table request becomes one fresh hash-guarded compound write", async t => {
+	const h = await contextualHarness(t), history = JSON.stringify(h.ctx.sessionManager.getBranch());
+	await h.start(contextualPrompt);
+	assert.equal(h.routing.preparedWriteBinding(), "table_update_cell_target");
+	assert.equal(JSON.stringify(h.ctx.sessionManager.getBranch()), history);
+	const result = await h.tools.get("table_update_cell_target").execute("compound", {}, undefined, undefined, h.ctx);
+	assert.equal(result.terminate, true);
+	assert.equal(result.details.route, "table-update-values-target");
+	assert.deepEqual(result.details.resolvedArguments.updates.map((update: any) => [update.column, update.value]), [["State", "done"], ["Owner", "Rowan"]]);
+	assert.equal(await readFile(h.path, "utf8"), tableBefore.replace("| gamma   | Devon  | pending |", "| gamma   | Rowan  | done    |"));
+	const checked = await h.emit("tool_result", { toolName: "table_update_cell_target", ...result, isError: false });
+	assert.equal(checked.details.verification.verified, true);
+	assert.equal(checked.details.verification.report.hash, createHash("sha256").update(await readFile(h.path)).digest("hex"));
+	assert.equal(h.routing.preparedWriteBinding(), undefined);
+});
+
+test("contextual routing declines wrong parents, duplicate identities, multiple eligible tables and default mode", async t => {
+	for (const initial of [tableBefore.replace("Everyday maintenance", "Different parent"),
+		tableBefore.replace("| delta   | Sloane | ready   |", "| gamma   | Sloane | ready   |"),
+		tableBefore + "\n## Another\n\n| Service | Owner | State |\n| --- | --- | --- |\n| other | Pat | done |\n"]) {
+		const h = await contextualHarness(t, initial);
+		await h.start(contextualPrompt);
+		assert.equal(h.routing.preparedWriteBinding(), undefined);
+		assert.equal(await readFile(h.path, "utf8"), initial);
+	}
+	const disabled = await contextualHarness(t, tableBefore, false);
+	await disabled.start(contextualPrompt);
+	assert.equal(disabled.routing.preparedWriteBinding(), undefined);
+	const foreign = await contextualHarness(t); foreign.ctx.model.id = "gemma-4";
+	await foreign.start(contextualPrompt);
+	assert.equal(foreign.routing.preparedWriteBinding(), undefined);
+});
+
+test("contextual writes refuse stale bytes and a mismatched session cwd", async t => {
+	const h = await contextualHarness(t);
+	await h.start(contextualPrompt);
+	assert.equal(h.routing.preparedWriteBinding(), "table_update_cell_target");
+	const changed = tableBefore.replace("Keep this prose.", "New external prose.");
+	await writeFile(h.path, changed);
+	await assert.rejects(() => h.tools.get("table_update_cell_target").execute("stale", {}, undefined, undefined, h.ctx), /changed|hash|stale|match/i);
+	assert.equal(await readFile(h.path, "utf8"), changed);
+	assert.equal(h.routing.preparedWriteBinding(), undefined);
+	const mismatched = await contextualHarness(t);
+	mismatched.ctx.cwd = join(mismatched.ctx.cwd, "another-project");
+	await mismatched.start(contextualPrompt);
+	assert.equal(mismatched.routing.preparedWriteBinding(), undefined);
+});
+
+test("compound refusal restores the exact preimage and preserves concurrent external edits", async t => {
+	const h = await contextualHarness(t);
+	await h.start(contextualPrompt);
+	h.refuseOwner();
+	await assert.rejects(() => h.tools.get("table_update_cell_target").execute("rollback", {}, undefined, undefined, h.ctx), /Injected Owner refusal/);
+	assert.equal(await readFile(h.path, "utf8"), tableBefore);
+	assert.equal(h.routing.preparedWriteBinding(), undefined);
+	const restored = await h.checkNative();
+	assert.equal(restored.hash, createHash("sha256").update(tableBefore).digest("hex"));
+	assert.equal(restored.status, "clean");
+	const concurrent = await contextualHarness(t);
+	await concurrent.start(contextualPrompt);
+	concurrent.refuseOwner(true);
+	await assert.rejects(() => concurrent.tools.get("table_update_cell_target").execute("partial", {}, undefined, undefined, concurrent.ctx), /Earlier successful steps may remain/);
+	assert.equal(await readFile(concurrent.path, "utf8"), tableBefore
+		.replace("| gamma   | Devon  | pending |", "| gamma   | Devon  | done    |")
+		.replace("Keep this prose.", "External edit arrived."));
+	assert.equal(concurrent.routing.preparedWriteBinding(), undefined);
+	assert.equal((await concurrent.checkNative()).hash, createHash("sha256").update(await readFile(concurrent.path)).digest("hex"));
 });

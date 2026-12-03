@@ -225,6 +225,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		routeControl = installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
 			prepareWholeTableRead(ctx) { return senseNovaModel(ctx); },
+			prepareContextualTable(ctx) { return senseNovaModel(ctx) && process.env.INCISE_SENSENOVA_TOOL_ONLY === "1"; },
 			nativeCompletion(ctx, kind, prompt) {
 				if (!senseNovaModel(ctx)) return false;
 				if (kind === "condition-result" || kind === "approval-request") return true;

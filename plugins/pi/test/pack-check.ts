@@ -20,6 +20,7 @@ assert(files.includes("LICENSE"));
 assert(files.includes("extension/index.ts"));
 assert(files.includes("extension/workflow-inspection.ts"));
 assert(files.includes("extension/intent-values.ts"));
+assert(files.includes("extension/contextual-table.ts"));
 assert(files.includes("examples/sensenova-models.json"));
 assert(!files.some((path) => path.startsWith("extension/lfm3-")));
 assert(files.includes("skills/incise-check/SKILL.md"));
