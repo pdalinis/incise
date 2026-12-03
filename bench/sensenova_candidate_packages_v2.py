@@ -11,7 +11,7 @@ import subprocess
 import tarfile
 
 ROOT=Path(__file__).resolve().parents[1]
-HERMES_FILES=['__init__.py','plugin.yaml','README.md','runner.py','safety.py','safe_routed.py',
+HERMES_FILES=['__init__.py','plugin.yaml','README.md','runner.py','safety.py','safe_routed.py','relay_cap.py',
     'request_policy.py','sensenova_check.py','check_skill.py','schema_cache.py','markdown_guard.py',
     'intent_values.py','workflow_inspection.py','workflow_verification.py','workflow_readback.py']
 
