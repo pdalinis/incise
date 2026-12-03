@@ -1,0 +1,80 @@
+"""Verify retained candidate65 failure and observed restoration; no inference."""
+import hashlib, json, sys
+from pathlib import Path
+R = Path('/Users/peter/projects/fastmd')
+load = lambda p: json.loads(Path(p).read_text())
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+def verify(receipt_path):
+ receipt = load(receipt_path)
+ assert receipt['controller_session_id'] == 24691 and receipt['observed_terminal'] is True
+ assert receipt['exit_code'] == 0 and receipt['observed_chunk_id'] == '864aa9'
+ campaign_path = R/'bench/sensenova_table_reports65_broader_campaign_v1_20261203.json'
+ assert sha(campaign_path) == receipt['campaign_sha256'] == '52a6dd9586b4d4c7fbca8cb8767c0eda242307999ca1d30bb38dd085f0c135c2'
+ campaign = load(campaign_path)
+ transition = R/'bench/results/sensenova_table_reports65_broader_transition_v1_20261203'
+ assert sha(transition/'result.json') == receipt['transition_result_sha256']
+ result = load(transition/'result.json')
+ assert result['decision'] == 'FAIL candidate65 actual broader prerequisites; preserve failure and unattempted controls'
+ assert result['restored'] is result['launch_agent_unchanged'] is True
+ assert result['bootstrap_returncode'] == result['temporary_server_exit_code'] == 0
+ bootstrap = load(transition/'bootstrap.json')
+ assert sha(bootstrap['launch_agent']) == bootstrap['launch_agent_sha256']
+ assert sha(transition/'controller.py.txt') == campaign['controller_sha256'] == bootstrap['controller_sha256']
+ before, restored = load(transition/'original-before.json'), load(transition/'original-restored.json')
+ before.pop('media_marker',None); restored.pop('media_marker',None)
+ assert before == restored and restored['build_info'] == 'b12866-c5d9ad576'
+ assert len(result['actual']) == 1
+ entry = campaign['plans'][0]; assert entry['seed'] == 2633
+ plan_path = R/entry['path']; assert sha(plan_path) == entry['sha256']
+ plan = load(plan_path); pool = Path(plan['results']['live'])
+ assert load(pool/'plan.json') == plan
+ assert plan['source_commit'] == '295bf00a0add516a633409ca529293284359738f'
+ summary, grade = load(pool/'summary.json'), load(pool/'adjudication_v1.json')
+ assert result['actual'][0]['adjudication'] == grade and result['actual'][0]['collector_exit'] == 0
+ assert grade['failure_type'] == 'approval_proposal_literal_mismatch' and grade['decision'].startswith('FAIL')
+ assert grade['raw_sha256'] == sha(pool/'raw.jsonl') and grade['plan_sha256'] == sha(pool/'plan.json')
+ assert grade['summary_sha256'] == sha(pool/'summary.json')
+ lines = (pool/'raw.jsonl').read_bytes().splitlines(keepends=True)
+ assert all(line.endswith(b'\n') for line in lines)
+ rows = [json.loads(line) for line in lines]
+ assert [(row['case_id'],row['turn']) for row in rows] == [('explicit-no-edit',1),('approval-required',1)]
+ assert summary['stage'] == 'live' and summary['recorded_turns'] == 2
+ assert summary['stopped'] == 'Operator review hold or timeout; no next case'
+ requests = sum(len(row['provider_requests']) for row in rows)
+ assert requests == summary['actual_provider_requests'] == grade['actual_model_requests'] == 2
+ for index,row in enumerate(rows):
+  assert row['stage'] == 'live' and row['exit_code'] == 0 and row['error'] is None
+  assert row['mechanical_outcome'] == 'correct' and not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches']
+  assert all(row[key] for key in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen'])
+  assert all(q.get('forwarded_to_model') is True and q['response']['status'] == 200 for q in row['provider_requests'])
+  assert row['initial_tree'] == row['final_tree'] == row['expected_sha256'] == {name:hashlib.sha256(value.encode()).hexdigest() for name,value in row['documents'].items()}
+  assert not row['tool_calls']
+  for name,check in row['checks'].items(): assert check['hash'] == row['final_tree'][name]
+  review_path = pool/f"review-{row['case_id']}.json"; review = load(review_path)
+  assert review['continue'] is (index == 0) and review['review'].strip()
+  assert review['raw_prefix_sha256'] == hashlib.sha256(b''.join(lines[:index+1])).hexdigest()
+  assert grade['reviews'][review_path.name] == sha(review_path)
+ assert '"ship approved build"' in rows[1]['prompt']
+ assert '`- [ ] Ship approved build`' in rows[1]['final_content']
+ assert 'May I proceed with the requested edit?' in rows[1]['final_content']
+ assert not Path(load(R/campaign['plans'][1]['path'])['results']['live']).exists()
+ return {'decision':'FAIL candidate65 broader approval proposal literal mismatch; original runtime restored idle',
+  'source_commit':plan['source_commit'],'candidate_manifest_sha256':plan['candidate_manifest_sha256'],
+  'pool':str(pool),'raw_sha256':sha(pool/'raw.jsonl'),'adjudication_sha256':sha(pool/'adjudication_v1.json'),
+  'actual_turns':2,'actual_model_requests':requests,'scripted_choices':0,'factual_passed_turns':1,'failed_turns':1,
+  'failed_case':'approval-required','failure_type':grade['failure_type'],'requested_text':'ship approved build','proposed_text':'Ship approved build',
+  'unattempted_broader_turns':23,'unattempted_primary_turns':336,'all_documents_unchanged':True,
+  'controller_session_id':24691,'controller_terminal_exit':0,'terminal_receipt':str(receipt_path),'terminal_receipt_sha256':sha(receipt_path),
+  'transition_result':str(transition/'result.json'),'transition_result_sha256':sha(transition/'result.json'),
+  'original_service_restored_idle':True,'launch_agent_unchanged':True,
+  'scope':'One unblinded operator reviewed all generated fields. Approval and no-edit guards held; exact user literal changed in proposed edit. No positive editing/full56/336/latency qualification, no unchanged-source resampling. Native195 and focused8 retain completed scoped passes; historical failures retained.'}
+
+if __name__ == '__main__':
+ proof = verify(sys.argv[1])
+ out = R/'bench/results/sensenova_table_reports65_broader_failure_closeout_v1_20261203'
+ out.mkdir(exist_ok=False)
+ (out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+ (out/'terminal-receipt.json').write_bytes(Path(sys.argv[1]).read_bytes())
+ (out/'result.json').write_text(json.dumps(proof,indent=2)+'\n')
+ print(json.dumps(proof,indent=2))
