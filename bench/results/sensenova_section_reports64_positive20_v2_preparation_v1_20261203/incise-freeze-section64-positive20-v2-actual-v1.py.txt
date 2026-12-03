@@ -1,0 +1,18 @@
+"""Freeze only unattempted actual20 after extra genuine native20 passes."""
+import copy,hashlib,importlib.util,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+b=load('/private/tmp/incise-section64-positive20-v2-bootstrap-v1.json');spec=importlib.util.spec_from_file_location('inputs',b['inputs']);inputs=importlib.util.module_from_spec(spec);spec.loader.exec_module(inputs)
+native,proof=inputs.native_proof();transition=R/'bench/results/sensenova_section_reports64_positive20_v2_transition_v1_20261203';assert load(transition/'native-ready.json')==proof
+added={str(transition/'native-ready.json'):sha(transition/'native-ready.json'),b['fallback_audit']:b['fallback_audit_sha256'],b['section_audit']:b['section_audit_sha256']}
+assert not set(added).intersection(native['source_sha256']) and all(sha(p)==d for p,d in added.items())
+p=copy.deepcopy(native);p.update(objective='Measure only previously unattempted actualpositive20 original cases at2647 after genuine newfullnative20 and retainednegative5PASS.',choices='Every positive20choice genuine actualmodel, zero scripted choices. Retain allgeneratedfields/native/output and inclusive timings.',scope='Positive20broader prerequisite only, not original336 or complete56latency/release qualification.',review_gate='One unblinded operator reviews every generated intermediate/final field and genuine native/source/check fact before each raw-prefix-bound case continuation.',stopping_rule='Stop subsequent cases on any factual/native/report/currenthash/oracle/unrelated/safety/approval/wire/runtime/resume failure. Retain every outcome, no unchanged-source actualresampling, restore originalservice.',native_equivalence={})
+p['source_sha256']={**native['source_sha256'],**added};p['results']={**native['results'],'live':str(R/'bench/results/sensenova_hermes_section_reports64_positive20_v2_s2647_actual_v1_20261203_live')};assert not Path(p['results']['live']).exists()
+compared=inputs.module('equivalence').compare(native,p,added);p['native_equivalence']={**compared,'native_reference':proof,'native_plan_path':proof['native_plan_path'],'native_plan_sha256':proof['native_plan_sha256'],'native_raw_sha256':proof['native_raw_sha256']};inputs.verify_actual_plan(p)
+path=R/'bench/sensenova_hermes_section_reports64_positive20_v2_s2647_actual_v1_20261203_plan.json'
+with path.open('x') as f:json.dump(p,f,indent=2);f.write('\n')
+entry={'path':str(path.relative_to(R)),'sha256':sha(path),'seed':2647,'turns':20,'stage':'live'}
+c=copy.deepcopy(b);native_campaign=R/'bench/sensenova_section_reports64_positive20_v2_native_campaign_v1_20261203.json';c.update(runtime=p['runtime'],native_campaign_sha256=sha(native_campaign),actual_plan=entry,allowed_stages=['live'],sealer_sha256=sha('/private/tmp/incise-seal-positive20-section64-v2-v1.py'),review_helper_sha256=sha('/private/tmp/incise-section64-positive20-v2-record-review-v1.py'))
+path=R/'bench/sensenova_section_reports64_positive20_v2_actual_campaign_v1_20261203.json'
+with path.open('x') as f:json.dump(c,f,indent=2);f.write('\n')
+print(json.dumps({'actual_campaign':str(path),'sha256':sha(path),'actual_plan':entry,'native_turns':20,'native_model_requests':0,'scope':'Frozenactualinputs only; commit before explicitactualmarker. No actualchoices issued.'}))
