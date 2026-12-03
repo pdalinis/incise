@@ -1,0 +1,58 @@
+{
+  "decision": "PASS expected candidate65 unsupported-stock parser refusal only; positive native/model qualification remains open",
+  "raw_sha256": "d25155290e85d502702ffee059ad1c0bf08463e3373f1d57c53fe950098fc965",
+  "capability_requests_sha256": "130764e32d878f34071f7a745ba387c83a5d5df5181e6004cae3e3ac5f458027",
+  "recorded_turns": 1,
+  "actual_model_requests": 0,
+  "completion_requests": 0,
+  "native_mutations": 0,
+  "expected_native_exit": 1,
+  "expected_native_error": "internal error: StrictPreparedError: The local server does not enforce incise_tool_only; use the qualified parser.",
+  "all_documents_unchanged": true,
+  "parser_capability_proof": [
+    {
+      "attempt": 1,
+      "strict_normal_prompt_equal": true,
+      "prompt_sha256": "e73fa3dc500459259f85015c5bd21d87d717dad02f7e93727ec20470b2d71649",
+      "invalid_strict_auto_choice_status": 200,
+      "no_inference": true
+    },
+    {
+      "attempt": 2,
+      "strict_normal_prompt_equal": true,
+      "prompt_sha256": "e73fa3dc500459259f85015c5bd21d87d717dad02f7e93727ec20470b2d71649",
+      "invalid_strict_auto_choice_status": 200,
+      "no_inference": true
+    },
+    {
+      "attempt": 3,
+      "strict_normal_prompt_equal": true,
+      "prompt_sha256": "e73fa3dc500459259f85015c5bd21d87d717dad02f7e93727ec20470b2d71649",
+      "invalid_strict_auto_choice_status": 200,
+      "no_inference": true
+    }
+  ],
+  "positive_flags_preserved": {
+    "mechanical_outcome": "unchanged_incomplete",
+    "wrong_documents": [
+      "corpus/sections/deep-nesting.md"
+    ],
+    "exact_oracle_mismatches": [
+      "corpus/sections/deep-nesting.md"
+    ],
+    "wire_ok": false,
+    "project_guidance_seen": false,
+    "session_continuity": true,
+    "prior_prompt_preserved": true,
+    "session_store_ok": true
+  },
+  "summary_stopped": "Document, isolation, runtime or session-continuity failure",
+  "workflow_audit": {
+    "status": "UNAVAILABLE on zero-completion refusal; no workflow verdict inferred",
+    "observed_invocation_output": "4c2005",
+    "auditor": "sensenova_workflow_audit_v3.py",
+    "exception": "FileNotFoundError: requests.jsonl",
+    "reason": "Recorder creates completion request/response logs only when requests exist. This expected refusal made zero, so both files are genuinely absent. Do not synthesize empty logs to satisfy a full workflow reader. Preserve native positive flags and stopped summary; they are not passing edit/guidance/wire evidence."
+  },
+  "scope": "Actual native Hermes host and OS sandbox reached packaged strict runtime capability guard. Stock accepts invalid strict auto choice;3retries yield12non-inference origin-verified probes and zero completion responses. Positive failure/incomplete flags retained; no positive native195/edit/model task success or final delivery inferred. Original service/plist unchanged idle. No actual model choice or checkpoint consumption."
+}
