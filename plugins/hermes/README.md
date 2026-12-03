@@ -167,6 +167,8 @@ With ordinary native file and terminal tools, a completed simple prepared write 
 
 A verified check receipt binds the report to the edited bytes; it does not mean the report is clean. Clean requires clean status and zero findings. Informational, warning and error findings retain their actual status and repair classes; no unsolicited repair is applied.
 
+The latest continued-development retention screen uses the [pinned experimental llama.cpp runtime](../pi/README.md#experimental-serving-runtime), including its named-tool filtering correction. Hermes uses the normal parser branch and does not send `incise_tool_only`; `INCISE_SENSENOVA_TOOL_ONLY=1` is a Pi option. The latest eight-turn result does not establish behavior on an unpatched stock server. Runtime compilation and server configuration are separate operator steps; the plugin neither installs the server nor changes its service configuration. Full ordinary-session release qualification remains open in the [cross-host report](../../bench/SENSENOVA_CROSS_HOST_20261201.md).
+
 ## SenseNova setup check
 
 The 0.10 archive includes `sensenova_check.py`, a read-only operator diagnostic. It is not registered as a model tool. It checks the selected configuration, profile/environment and matching CLI version/schema without generating a response or changing configuration. Run it with the installed Hermes Python, including for YAML configuration. Replace the paths:

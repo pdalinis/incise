@@ -29,6 +29,8 @@ Use matching 0.10 CLI/plugin packages. Pi's npm package is also 0.10.0. The [Pi 
 
 Earlier restricted profiles each passed **144/144 frozen-task workflows**, including **18/18 table reads**, in their original host/version/settings. Pi used native executor results; Hermes produced model-written final replies. The [Pi audit](bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json) and [Hermes audit](bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json) preserve those scopes and narration caveats. These historical counts do not establish 0.10 ordinary-session accuracy, unseen-task generalization or support for other SenseNova identities/configurations.
 
+Current ordinary-session SenseNova development uses a [pinned experimental llama.cpp runtime](plugins/pi/README.md#experimental-serving-runtime). Pi additionally opts into `INCISE_SENSENOVA_TOOL_ONLY=1` for eligible actions; Hermes uses the corrected runtime's normal parser branch. The complete Pi twenty-turn development screen and Hermes eight-turn retention screen pass at their recorded scopes. The original 336-turn cross-host release qualification remains open, and those development results do not establish stock-server support. Prepared actions may return actual native Incise receipts; those endpoints are distinct from model-written narration.
+
 ## New in 0.6: put Inkling to work on Markdown
 
 Inkling 2 Mini now has measured automatic profiles in both Pi and Hermes. Let your local model request a change; Incise resolves the exact table, list, section, or frontmatter target and performs the edit without reconstructing the surrounding document.
