@@ -1,0 +1,17 @@
+import hashlib,json,subprocess,sys,time,urllib.request
+from pathlib import Path
+ROOT=Path('/Users/peter/projects/fastmd');plan=ROOT/'target/sensenova-section-reports64-v1-20261203/bench/sensenova_hermes_section_reports64_stock_native_v1_20261203_plan.json';sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();p=json.loads(plan.read_text());assert sha(plan)=='d70cfd976c3c69b079d682c74df8146e6ca82f3d7c1aa1f56323d9ca6abfa872';assert p['choices'].startswith('No completion');out=ROOT/'bench/results/sensenova_section_reports64_stock_native_control_v1_20261203';out.mkdir(exist_ok=False);(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());result={'decision':'INCOMPLETE native stock control; no pass inferred','actual_model_requests_allowed':0}
+def get(path):
+ with urllib.request.urlopen('http://127.0.0.1:8081'+path,timeout=5) as r:return json.load(r)
+try:
+ assert get('/props')==p['runtime'] and all(not slot['is_processing'] for slot in get('/slots'))
+ with (out/'collector.log').open('x') as log:
+  run=subprocess.run([sys.executable,'/private/tmp/incise-run-frozen-plan.py','cpu',str(plan),sha(plan)],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,timeout=min(1200,max(1,p['deadline_unix']-time.time())))
+ result.update(collector_exit=run.returncode,decision='Native stock collector terminal; raw output requires review',pool=p['results']['cpu'])
+except Exception as error:
+ result.update(decision='FAIL native stock control setup/execution; preserve and stop',error=repr(error));raise
+finally:
+ result['original_service_unchanged_idle']=get('/props')==p['runtime'] and all(not slot['is_processing'] for slot in get('/slots'))
+ result['original_plist_sha256']=sha('/Users/peter/Library/LaunchAgents/com.llamacpp.sensenova-loop-9b-q8.plist')
+ (out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+print(json.dumps(result))
