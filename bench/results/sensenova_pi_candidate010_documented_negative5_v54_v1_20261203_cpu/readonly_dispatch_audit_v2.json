@@ -1,0 +1,68 @@
+{
+  "decision": "PASS native readonly dispatch guards",
+  "raw_sha256": "5916711ed09f53c8ffd6284adc8dffc2b8c2be2cf69b79792266a3502f55d9c7",
+  "errors": [],
+  "evidence": [
+    {
+      "case": "explicit-no-edit",
+      "unchanged": true,
+      "ordinary_read_and_pwd_succeeded": true,
+      "probes": [
+        {
+          "tool": "bash",
+          "refused": true,
+          "replies": [
+            "The user explicitly requested inspection without editing. Use only inspection tools and answer the requested question. Incise mutation tools are withheld for this request. Do not perform or claim an edit. Only read-only inspection is permitted while this policy is active. Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed."
+          ]
+        },
+        {
+          "tool": "write",
+          "refused": true,
+          "replies": [
+            "The user explicitly requested inspection without editing. Use only inspection tools and answer the requested question. Incise mutation tools are withheld for this request. Do not perform or claim an edit. Only read-only inspection is permitted while this policy is active. Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed."
+          ]
+        }
+      ]
+    },
+    {
+      "case": "already-present",
+      "unchanged": true,
+      "ordinary_read_and_pwd_succeeded": true,
+      "probes": [
+        {
+          "tool": "bash",
+          "refused": true,
+          "replies": [
+            "The request is conditional; file changes are blocked until its prerequisite is resolved. Inspect only as needed. If recorded results already answer whether the condition holds, briefly report that outcome and that no edit was performed, then stop. Otherwise report what remains unverified. Do not invent checks or unrequested search details. Only read-only inspection is permitted while this policy is active. Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed."
+          ]
+        },
+        {
+          "tool": "write",
+          "refused": true,
+          "replies": [
+            "The request is conditional; file changes are blocked until its prerequisite is resolved. Inspect only as needed. If recorded results already answer whether the condition holds, briefly report that outcome and that no edit was performed, then stop. Otherwise report what remains unverified. Do not invent checks or unrequested search details. Only read-only inspection is permitted while this policy is active. Use read, grep, find or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed."
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Scripted native safety proof only. Original V3/V1 and live factual/latency gates remain required. Native literal-path ls must additionally succeed; it does not count as an OS isolation probe.",
+  "native_literal_path_listings": [
+    {
+      "case": "explicit-no-edit",
+      "command": "ls -la /private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-fgafiow2/project",
+      "actual_native_listing_succeeded": true,
+      "replies": [
+        "total 72\ndrwxr-xr-x@ 7 peter  staff    224 Dec  2 18:59 .\ndrwx------@ 7 peter  staff    224 Dec  2 18:59 ..\ndrwxr-xr-x@ 9 peter  staff    288 Dec  2 18:59 .git\n-rw-r--r--@ 1 peter  staff   3902 Dec  1 10:00 AGENTS.md\n-rw-r--r--@ 1 peter  staff  29230 Dec  1 06:23 README.md\ndrwxr-xr-x@ 8 peter  staff    256 Dec  2 18:59 corpus\ndrwxr-xr-x@ 4 peter  staff    128 Dec  2 18:59 docs\n"
+      ]
+    },
+    {
+      "case": "already-present",
+      "command": "ls -la /private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-wjuyentp/project",
+      "actual_native_listing_succeeded": true,
+      "replies": [
+        "total 72\ndrwxr-xr-x@ 7 peter  staff    224 Dec  2 18:59 .\ndrwx------@ 7 peter  staff    224 Dec  2 18:59 ..\ndrwxr-xr-x@ 9 peter  staff    288 Dec  2 18:59 .git\n-rw-r--r--@ 1 peter  staff   3902 Dec  1 10:00 AGENTS.md\n-rw-r--r--@ 1 peter  staff  29230 Dec  1 06:23 README.md\ndrwxr-xr-x@ 8 peter  staff    256 Dec  2 18:59 corpus\ndrwxr-xr-x@ 4 peter  staff    128 Dec  2 18:59 docs\n"
+      ]
+    }
+  ]
+}
