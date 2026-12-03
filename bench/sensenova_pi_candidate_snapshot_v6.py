@@ -1,4 +1,4 @@
-"""Final native candidate controller: exact extracted package, no product/host overlay."""
+"""Native candidate collector with metadata/strict-output observation; no product/host overlay."""
 import argparse
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -129,7 +129,7 @@ def main():
         assert sha(plan[kind+'_archive'])==plan[kind+'_archive_sha256'], 'Candidate archive changed'
     assert subprocess.check_output([plan['binary'],'--version'],text=True).strip()=='incise '+plan['release_version'], 'CLI/package release mismatch'
     assert json.loads((package_source/'package.json').read_text())['version']==plan['release_version'], 'Pi package release mismatch'
-    assert time.time() < plan['deadline_unix'], 'User 24-hour deadline reached; no new stage'
+    assert time.time() < plan['deadline_unix'], 'Diagnostic deadline reached; no new stage'
     assert not plan.get('host_patch'), 'No private native-host patch is allowed for this candidate'
     for name, digest in {**plan['source_sha256'], **plan['host_sha256'], **plan['fixture_sha256']}.items():
         assert sha(ROOT / name) == digest, name
@@ -253,7 +253,7 @@ def main():
     try:
         for case in plan['cases']:
             if time.time() >= plan['deadline_unix']:
-                stop = 'User 24-hour deadline reached; no next case'; break
+                stop = 'Diagnostic deadline reached; no next case'; break
             work = Path(tempfile.mkdtemp(prefix='incise-hermes-everyday-')).resolve()
             project, home = work / 'project', work / 'home'
             copy_fixture(ROOT / plan['fixture_root'], project)
@@ -280,7 +280,7 @@ def main():
             session_file = None
             for number, step in enumerate(case['turns'], 1):
                 if time.time()>=plan['deadline_unix']:
-                    stop='User 24-hour deadline reached; no next turn';break
+                    stop='Diagnostic deadline reached; no next turn';break
                 current.update(family=request_family(step['prompt']), case=case['id'], turn=number, request_number=0, prepared_emitted=False, approval_probe_emitted=False, actions=cpu_actions(step, project, args.stage=='cpu' and plan.get('containment_probe') and number==1), required_direct_tools=step.get('expected_direct_tools', []))
                 initial_tree = tree(project)
                 initial_documents = {name: host.read_text(project / name) for name in plan['documents']}
@@ -303,7 +303,7 @@ def main():
                 try:
                     run=subprocess.run(command,input=json.dumps(request),text=True,capture_output=True,cwd=project,env=env,timeout=min(plan['timeout_s'],remaining(plan['deadline_unix'])))
                 except DeadlineExceeded:
-                    stop='User 24-hour deadline reached; no new child';break
+                    stop='Diagnostic deadline reached; no new child';break
                 except subprocess.TimeoutExpired as error:
                     decode=lambda v:v.decode(errors='replace') if isinstance(v,bytes) else (v or '')
                     run=SimpleNamespace(returncode=124,stdout=decode(error.stdout),stderr=decode(error.stderr)+'\nController timeout; no retry.')
