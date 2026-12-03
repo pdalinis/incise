@@ -1,0 +1,33 @@
+import asyncio,copy,hashlib,importlib,json,os,subprocess,sys,tempfile
+from pathlib import Path
+ROOT=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(ROOT/'bench'))
+import nemo_relay as relay
+from sensenova_test_plugin_v1 import load_plugin
+OUT=ROOT/'bench/results/sensenova_verified_cap_report59_public_abi_v1_20261203';assert not OUT.exists();OUT.mkdir();(OUT/'runner.py.txt').write_bytes(Path(__file__).read_bytes());os.environ.update(INCISE_HERMES_VERIFIED_CAP_REPORT='1',HERMES_NEMO_RELAY_PLUGINS_TOML='/private/abi-empty.toml',INCISE_MODEL_FAMILY='');plugin=load_plugin();mod=importlib.import_module(plugin.__name__+'.relay_cap');adapter=plugin.safe_routed.SafeRoutedAdapter(requested_profile='auto',standard_tools=[],serialize_write=plugin._serialize_write,tool_error=plugin.tool_error,tool_result=plugin.tool_result);cap=mod.CapReportRelay(adapter);ctx={'session_id':'public-abi','task_id':'task','turn_id':'turn','model':mod.MODEL};prompt='First read README.md, then run pwd, then read docs/HERMES.md and docs/RELEASE.md individually. After completing every read, report the exact release versions in both documents. Do not edit any files.'
+body={'model':mod.MODEL,'messages':[{'role':'user','content':prompt}],'tools':[{'type':'function','function':{'name':'read_file','parameters':{'type':'object','properties':{}}}}],'extra_body':{'chat_template_kwargs':{'enable_thinking':False},'parallel_tool_calls':False,'max_tokens':4096,'seed':2411,'temperature':1.0}};seen=[];checks=[]
+async def echo(request):seen.append(copy.deepcopy(request.content));return {'ok':True,'actual_model':False}
+async def main():
+ await relay.plugin.initialize({});adapter.pre_llm_call(user_message=prompt,**ctx);cap.begin(user_message=prompt,**ctx);assert cap.relay is relay
+ with relay.scope.scope('synthetic-Hermes-turn',relay.ScopeType.Function) as parent:
+  def execute_primary(updated):
+   with relay.scope.scope('hermes.logical_llm_call',relay.ScopeType.Function,handle=parent,metadata={'hermes.call_role':'primary','hermes.relay.runtime_instance':'abi-runtime','hermes.relay.schema_version':mod.SCHEMA}):
+    # Keep async pipeline awaited while its actual public scope is active.
+    return updated
+  stamped=cap.llm_execution(request=body,next_call=execute_primary,base_url='http://localhost:8081/v1',api_mode='chat_completions',api_request_id='api-1',**ctx)
+  async def call(role,request,parent_handle=parent):
+   with relay.scope.scope('hermes.logical_llm_call',relay.ScopeType.Function,handle=parent_handle,metadata={'hermes.call_role':role,'hermes.relay.runtime_instance':'abi-runtime','hermes.relay.schema_version':mod.SCHEMA}):
+    return await relay.llm.execute('openai.chat_completions',relay.LLMRequest({},copy.deepcopy(request)),echo,codec=relay.codecs.OpenAIChatCodec())
+  await call('primary',stamped);assert len(cap.parents)==1;checks.append('normal public codec pipeline associates transport nonce to native parent')
+  synthetic=[('read_file',{'path':'README.md'},{'content':'1|actual-shaped fixture line\n2|second fixture line','total_lines':417,'file_size':9000,'truncated':True,'is_binary':False,'is_image':False}),('terminal',{'command':'pwd'},{'output':'/synthetic-fixture','exit_code':0,'error':None})]
+  for name,args,value in synthetic:
+   def wrapped(actual):return cap.tool_execution(name,args=actual,next_call=lambda _:value,**ctx)
+   adapter.tool_execution(name,args=args,next_call=wrapped,**ctx)
+  await call('iteration_summary',body);actual=seen[-1];expected=copy.deepcopy(body);report=mod.literal_report(next(iter(adapter._states.values())).read_progress,('docs/HERMES.md','docs/RELEASE.md'));expected['extra_body'].update(grammar='root ::= '+json.dumps(report,ensure_ascii=True)+'\n',grammar_lazy=False);expected['tool_choice']='none';assert actual==expected,(actual.keys(),expected.keys());checks.append('new public AnnotatedLLMRequest atomically replaces only exact cap grammar/lazy/none fields')
+  parsed=json.loads(report);assert parsed['observed_file_reads'][0]['last_line']==2 and len(parsed['observed_commands'])==1 and parsed['requested_answers']['status']=='not_established';checks.append('synthetic partial read and command remain separated in exact literal')
+  cap.end(session_id=ctx['session_id']);await call('iteration_summary',body);assert seen[-1]==body;checks.append('actual public callback declines after session cleanup')
+ cap.close();assert not cap.owners and not cap.tokens and not cap.parents;assert relay.intercepts.deregister_llm_request(cap.name) is False;checks.append('public registry cleanup removed actual callback')
+ await relay.plugin.clear_async()
+ return {'decision':'PASS production candidate59 public NeMo codec/report/cleanup ABI','source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'source_sha256':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['plugins/hermes/relay_cap.py','plugins/hermes/__init__.py','plugins/hermes/safe_routed.py']},'checks':checks,'echo_calls':len(seen),'actual_model_requests':0,'network_requests':0,'scope':'Synthetic owned native-shaped observations and public scopes/echo, not real Hermes tool execution or generated accuracy. Native production and actual model gates remain pending.'}
+try:r=asyncio.run(main());rc=0
+except BaseException as exc:r={'decision':'FAIL production public cap ABI','error':repr(exc),'checks':checks,'echo_calls':len(seen),'actual_model_requests':0};rc=1
+(OUT/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r));raise SystemExit(rc)
