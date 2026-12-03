@@ -1,0 +1,23 @@
+import ast, hashlib, json, time
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+old=load('/private/tmp/incise-documented-prerequisites54-bootstrap.json')
+failure=root/'bench/results/sensenova_documented_prerequisites54_transition_v1_20261203/result.json';failed=load(failure)
+assert failed['restored'] and failed['launch_agent_unchanged'] and failed['bootstrap_returncode']==0
+assert failed['actual'][-1]['adjudication']['decision'].startswith('FAIL required final checker status/findings reporting')
+checks=load(root/'bench/results/sensenova_completed_check_context_v55_checks_v1_20261203/result.json');assert checks['complete'] and checks['pass'] and len(checks['checks'])==12
+assert load(root/'bench/results/sensenova_completed_check_context_v55_checks_v1_20261203/test-supplement.json')['product_safe_routed_sha256']==sha(root/'plugins/hermes/safe_routed.py')
+assert load(root/'bench/results/sensenova_candidate010_hermes_doctor_r55_20261203/result.json')['setup_status']=='ready'
+m=load('/private/tmp/incise-010-candidate-r55-v1/manifest.json');assert sha(root/'plugins/hermes/safe_routed.py')==m['hosts']['hermes']['package_sha256']['safe_routed.py']
+assert sha(m['hosts']['hermes']['plugin_archive'])==m['hosts']['hermes']['plugin_archive_sha256']
+controller=Path('/private/tmp/incise-completed-check55-controller.py');ast.parse(controller.read_text())
+model=Path(load(old['checkpoint_record'])['path']);before=model.stat();digest=hashlib.sha256();start=time.time()
+with model.open('rb') as stream:
+ while chunk:=stream.read(8*1024*1024):digest.update(chunk)
+after=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino)
+assert digest.hexdigest()=='8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+checkpoint=Path('/private/tmp/incise-completed-check55-checkpoint.json');record={'path':str(model),'bytes':before.st_size,'mtime_ns':before.st_mtime_ns,'inode':before.st_ino,'sha256':digest.hexdigest(),'elapsed_s':time.time()-start,'scope':'Fresh streaming checkpoint identity before candidate55 native/live focused diagnostics; no inference.'}
+with checkpoint.open('x') as f:json.dump(record,f,indent=2);f.write('\n')
+b={k:old[k] for k in ['server_binary','server_binary_sha256','server_artifacts','launch_agent','launch_agent_sha256','reference_runtime','native_predecessor','native_predecessor_sha256']};b.update(controller_sha256=sha(controller),failure_predecessor=str(failure),failure_predecessor_sha256=sha(failure),checkpoint_record=str(checkpoint),checkpoint_record_sha256=sha(checkpoint),deadline_unix=time.time()+14400,snapshot=str(root/'target/sensenova-completed-check55-v1-20261203'),scope='New prospective4h process safety bound for focused candidate55 diagnostics. Old54 failed screen remains failed and original336/full56/correctness/reporting/latency release gates remain unchanged. Native54 is historical baseline; all6 focused55 native controls must pass before actual choices.')
+with Path('/private/tmp/incise-completed-check55-bootstrap.json').open('x') as f:json.dump(b,f,indent=2);f.write('\n')
+print('Fresh checkpoint/native baseline/failure restoration/current engineering/archive/setup checked; no model requests or service operation')
