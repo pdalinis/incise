@@ -1,0 +1,35 @@
+{
+  "host": "hermes",
+  "turns": 2,
+  "expected_turns": 3,
+  "requests": 4,
+  "checks": [
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "file": "README.md",
+      "hash": "0af1805661463b43a3fbdb02e3bbe4c27a21aca6389410aee26f1f40ed678684",
+      "status": "info",
+      "findings": 6
+    }
+  ],
+  "errors": [
+    [
+      "incomplete",
+      2,
+      3
+    ]
+  ],
+  "raw_sha256": "961eccf3f473e8b53cdf52b9ac2dbb1386f7c5e26452953fc07f7fc03fb680d5",
+  "decision": "FAIL native mechanics/inspection",
+  "scope": "Generated factual accuracy, method recovery and inclusive latency require separate review. CPU evidence is not model accuracy.",
+  "inspection_receipts": [],
+  "prepared_routes": [
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "route": "table-update-values-target",
+      "scope": "Existing host-resolved preparation/source guards; no fabricated model reader call."
+    }
+  ]
+}
