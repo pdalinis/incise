@@ -1,0 +1,37 @@
+"""Remove only derived private Python bytecode from five closed native pools."""
+import hashlib,json,shutil,time
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text())
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+proof_paths=[R/'bench/results/sensenova_current_tools63_native195_closeout_v1_20261203/result.json',R/'bench/results/sensenova_section_reports64_native195_closeout_v2_20261203/result.json']
+allowed=Path('/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T').resolve();roots=set();sources=[]
+import subprocess
+for proof_path in proof_paths:
+ assert subprocess.check_output(['git','show','HEAD:'+str(proof_path.relative_to(R))],cwd=R)==proof_path.read_bytes()
+ proof=load(proof_path);assert proof['native_turns']==195 and proof['actual_model_requests']==0 and proof['controller_terminal_exit']==0 and proof['restored'] is proof['launch_agent_unchanged'] is True
+ for entry in proof['entries']:
+  if entry.get('host')!='hermes' or entry.get('turns')!=56:continue
+  pool=Path(entry['pool']);assert sha(pool/'raw.jsonl')==entry['raw_sha256'];summary=load(pool/'summary.json');plan=load(pool/'plan.json');assert summary['stage']=='cpu' and summary['stopped'] is None and summary['recorded_turns']==56 and summary['actual_provider_requests']==0
+  rows=[json.loads(l) for l in (pool/'raw.jsonl').read_text().splitlines()];assert [(r['case_id'],r['turn']) for r in rows]==[(c['id'],i+1) for c in plan['cases'] for i in range(len(c['turns']))]
+  roots.update(Path(r['work']) for r in rows);sources.append({'proof':str(proof_path),'proof_sha256':sha(proof_path),'pool':str(pool),'raw_sha256':entry['raw_sha256'],'completed_native_turns':56})
+assert len(sources)==6
+print('Verified six previously closed full56 native pools; validating only derived bytecode caches',flush=True)
+def protected(root,cache):
+ return {str(p.relative_to(root)):sha(p) for p in sorted(root.rglob('*')) if p.is_file() and not p.is_relative_to(cache)}
+pending=[]
+for root in sorted(roots):
+ if not root.exists():continue
+ assert root.parent.resolve()==allowed and root.name.startswith('incise-hermes-everyday-') and root.resolve()==root and not root.is_symlink()
+ cache=root/'home/cache/pycache'
+ if not cache.exists():continue
+ assert cache.is_dir() and not cache.is_symlink() and cache.resolve()==cache
+ members=list(cache.rglob('*'));assert all(not p.is_symlink() for p in members);files=[p for p in members if p.is_file()];assert files and all(p.suffix=='.pyc' for p in files),'Unexpected non-bytecode cache content'
+ pending.append((root,cache,protected(root,cache),len(files),sum(p.stat().st_size for p in files)))
+before=shutil.disk_usage(R).free;records=[]
+for root,cache,original,count,size in pending:
+ shutil.rmtree(cache);after=protected(root,cache);assert after==original,'Protected historical file bytes changed'
+ if len(records)%40==0:print('Closed bytecode caches removed:',len(records)+1,flush=True)
+ records.append({'work':str(root),'removed_cache':str(cache),'derived_pyc_files':count,'derived_bytes':size,'protected_files_sha256':original,'protected_bytes_unchanged':True})
+after=shutil.disk_usage(R).free
+out=R/'bench/results/sensenova_table_reports65_previous_closed_python_cache_cleanup_v2_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());result={'decision':'PASS only closed-case derived Python bytecode removed; every other private-work file byte preserved','source_pools':sources,'completed_native_turns':336,'unique_closed_workspaces':len(roots),'cleaned_workspaces':len(records),'removed_derived_bytes':sum(r['derived_bytes'] for r in records),'free_bytes_before':before,'free_bytes_after':after,'entries':records,'active_controller_session_id':44948,'actual_model_requests':0,'scope':'Only .pyc files beneath home/cache/pycache in six previously closed candidate63/64full56native pools. All documents/source/CLI/session databases/WAL/logs/receipts/config/provider caches outside that derived cache were hashed before and after and unchanged. No active/new/interrupted workspace, frozen snapshot/package/result byte, model/serving cache/config or benchmark setting changed. Future cases still use original private caches and lifecycle.'};(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:result[k] for k in ['decision','cleaned_workspaces','removed_derived_bytes','free_bytes_before','free_bytes_after']}))
