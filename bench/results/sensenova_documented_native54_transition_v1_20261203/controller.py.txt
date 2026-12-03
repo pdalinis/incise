@@ -1,0 +1,184 @@
+"""Run six pinned native full56 controls, then restore the original model service."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
+
+ROOT = Path('/Users/peter/projects/fastmd')
+bootstrap = Path('/private/tmp/incise-documented-native54-bootstrap.json')
+campaign = json.loads(bootstrap.read_text())
+out = ROOT / 'bench/results/sensenova_documented_native54_transition_v1_20261203'
+assert not out.exists()
+out.mkdir()
+(out / 'controller.py.txt').write_bytes(Path(__file__).read_bytes())
+(out / 'bootstrap.json').write_bytes(bootstrap.read_bytes())
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+plist = Path(campaign['launch_agent'])
+original = plistlib.loads(plist.read_bytes())
+label = f"gui/{os.getuid()}/" + original['Label']
+deadline = campaign['deadline_unix']
+child = active = None
+stopped = False
+state = {'scope': 'Six current documented-package native full56 controls only; zero model inference, original336 actual primary turns and every release gate remain open.', 'native': []}
+
+
+def get(path):
+    with urllib.request.urlopen('http://127.0.0.1:8081' + path, timeout=5) as response:
+        return json.load(response)
+
+
+def ready(build):
+    end = min(time.time() + 180, deadline)
+    while time.time() < end:
+        if child is not None and child.poll() is not None:
+            raise RuntimeError('Temporary server exited')
+        try:
+            props = get('/props')
+            if props['build_info'] == build and all(not s['is_processing'] for s in get('/slots')):
+                return props
+        except OSError:
+            pass
+        time.sleep(.25)
+    raise RuntimeError('Server readiness deadline')
+
+
+def stop_group(proc):
+    if proc is not None and proc.poll() is None:
+        os.killpg(proc.pid, signal.SIGTERM)
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=10)
+
+
+def interrupted(signum, frame):
+    raise SystemExit('Interrupted; restore original service')
+
+
+signal.signal(signal.SIGTERM, interrupted)
+try:
+    checkpoint = json.loads(Path(campaign['checkpoint_record']).read_text())
+    assert sha(campaign['checkpoint_record']) == campaign['checkpoint_record_sha256']
+    st = Path(checkpoint['path']).stat()
+    assert (st.st_size, st.st_mtime_ns, st.st_ino) == (checkpoint['bytes'], checkpoint['mtime_ns'], checkpoint['inode'])
+    assert checkpoint['sha256'] == '8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+    assert sha(plist) == campaign['launch_agent_sha256']
+    assert sha(campaign['server_binary']) == campaign['server_binary_sha256']
+    for name, digest in campaign['server_artifacts'].items():
+        assert sha(Path(campaign['server_binary']).parent / name) == digest, name
+    before = ready('b12866-c5d9ad576')
+    (out / 'original-before.json').write_text(json.dumps(before, indent=2) + '\n')
+    subprocess.run(['launchctl', 'bootout', label], check=True)
+    stopped = True
+    with (out / 'patched-server.log').open('x') as log:
+        child = subprocess.Popen([campaign['server_binary'], *original['ProgramArguments'][1:]],
+            cwd=original.get('WorkingDirectory'), env={**os.environ, **original.get('EnvironmentVariables', {}),
+            'LLAMA_SERVER_SLOTS_DEBUG': '1'}, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        props = ready('b0-unknown')
+        expected, observed = dict(campaign['reference_runtime']), dict(props)
+        expected.pop('media_marker', None)
+        observed.pop('media_marker', None)
+        assert expected == observed, 'Temporary runtime metadata drift'
+        (out / 'captured-runtime.json').write_text(json.dumps(props, indent=2) + '\n')
+        print('Exact temporary runtime captured; awaiting committed frozen native plans, no inference', flush=True)
+        marker = Path('/private/tmp/incise-documented-native54-ready.json')
+        while not marker.exists():
+            assert time.time() < deadline, 'Setup deadline'
+            time.sleep(.25)
+        launch = json.loads(marker.read_text())
+        path = ROOT / 'bench/sensenova_documented_native54_campaign_v1_20261203.json'
+        assert sha(path) == launch['campaign_sha256']
+        campaign = json.loads(path.read_text())
+        assert campaign['deadline_unix'] == deadline and campaign['runtime'] == props
+        assert sha(__file__) == campaign['controller_sha256']
+        snapshot = Path(campaign['snapshot'])
+        assert sha(snapshot / 'snapshot.json') == launch['snapshot_manifest_sha256']
+        sys.path.insert(0, str(snapshot / 'bench'))
+        from sensenova_workflow_audit_v3 import audit
+        from sensenova_completed_guard_audit_v1 import audit as completed
+        (out / 'campaign.json').write_bytes(path.read_bytes())
+        for entry in campaign['plans']:
+            assert time.time() < deadline, 'No new native control after deadline'
+            plan_path = snapshot / entry['path']
+            assert sha(plan_path) == entry['sha256']
+            plan = json.loads(plan_path.read_text())
+            pool = Path(plan['results']['cpu'])
+            assert not pool.exists()
+            print('START native56', entry['host'], entry['seed'], flush=True)
+            with (out / f"{entry['host']}-{entry['seed']}.log").open('x') as control_log:
+                active = subprocess.Popen([sys.executable, '/private/tmp/incise-run-frozen-plan.py',
+                    'cpu', str(plan_path), entry['sha256']], cwd=ROOT, stdout=control_log,
+                    stderr=subprocess.STDOUT, start_new_session=True)
+                try:
+                    rc = active.wait(timeout=max(1, deadline - time.time()))
+                except BaseException:
+                    stop_group(active)
+                    raise
+                finally:
+                    active = None
+            assert rc == 0, (entry, rc)
+            summary = json.loads((pool / 'summary.json').read_text())
+            assert summary['recorded_turns'] == 56 and summary['stopped'] is None and summary['actual_provider_requests'] == 0
+            workflow = audit(pool, entry['host'])
+            assert not workflow['errors'], workflow
+            with (pool / 'workflow_audit_v3.json').open('x') as f:
+                json.dump(workflow, f, indent=2)
+                f.write('\n')
+            if entry['host'] == 'pi':
+                guard = json.loads((pool / 'containment_audit_v1.json').read_text())
+                assert guard['decision'] == 'PASS native containment' and not guard['errors'] and guard['actual_os_probes'] >= 1, guard
+            else:
+                guard = completed(pool)
+                assert guard['decision'] == 'PASS native completed-write guards' and not guard['errors'], guard
+                with (pool / 'completed_guard_audit_v1.json').open('x') as f:
+                    json.dump(guard, f, indent=2)
+                    f.write('\n')
+            state['native'].append({'host': entry['host'], 'seed': entry['seed'], 'pool': str(pool),
+                'raw_sha256': sha(pool / 'raw.jsonl'), 'turns': 56, 'actual_model_requests': 0})
+            print('PASS native56', entry['host'], entry['seed'], flush=True)
+        assert len(state['native']) == 6
+        state['decision'] = 'PASS six documented-package native full56 controls; not model accuracy or release qualification'
+finally:
+    stop_group(active)
+    if child is not None:
+        if child.poll() is None:
+            child.terminate()
+        try:
+            child.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait(timeout=10)
+        state['temporary_server_exit_code'] = child.returncode
+        child = None
+    if stopped:
+        proc = subprocess.run(['launchctl', 'bootstrap', f'gui/{os.getuid()}', str(plist)], capture_output=True, text=True)
+        state['bootstrap_returncode'] = proc.returncode
+        end = time.time() + 180
+        while time.time() < end:
+            try:
+                restored = get('/props')
+                if restored['build_info'] == 'b12866-c5d9ad576' and all(not s['is_processing'] for s in get('/slots')):
+                    expected, observed = dict(before), dict(restored)
+                    expected.pop('media_marker', None)
+                    observed.pop('media_marker', None)
+                    assert expected == observed, 'Original runtime drift'
+                    state['restored'] = True
+                    (out / 'original-restored.json').write_text(json.dumps(restored, indent=2) + '\n')
+                    break
+            except OSError:
+                pass
+            time.sleep(.25)
+        assert state.get('restored'), 'Restoration unverified'
+        state['launch_agent_unchanged'] = sha(plist) == campaign['launch_agent_sha256']
+        assert state['launch_agent_unchanged']
+        print('Original service restored and idle', flush=True)
+    state['observed_unix'] = time.time()
+    (out / 'result.json').write_text(json.dumps(state, indent=2) + '\n')
+print(state.get('decision', 'INCOMPLETE native control; inspect retained evidence'), flush=True)
