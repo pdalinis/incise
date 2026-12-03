@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "check": "units",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_sensenova_*.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "collector-equivalence",
+      "argv": [
+        "python3",
+        "bench/sensenova_strict_collector_equivalence_v1.py"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "source_sha256": {
+    "bench/sensenova_hermes_capability_proxy_v1.py": "cf24aa12daac64eabfbfebd96af1725b861ffe798be9030cee85d1c5a0341e80",
+    "bench/test_sensenova_capability_proxy_v1.py": "eeeb94e5beb9a0807cd6e664e6cbb19b465e97c839383b63193d313bcd806bd8",
+    "bench/sensenova_strict_collector_equivalence_v1.py": "44e3a90dcc5f8d835c7b3a982a6b82ef71669a989da638d82e2581e0ccd66d9a",
+    "bench/sensenova_hermes_candidate_strict_prepared_v1.py": "218e640a2f7d2bdc59f9b68172eca7a843bdca07e0ffbfec1a56e72889b0950d",
+    "bench/sensenova_hermes_candidate_negative_strict_prepared_v1.py": "582858a0229c2b53ec0fe6c4c3f8aca81f1aedf2e317e31f427d628193dda8d7",
+    "bench/sensenova_hermes_candidate_negative_strict_prepared_v2.py": "bf96c7cd033610b1185df305996e9f4b405bc2bfd82c70adf0e05c7ad4d94726"
+  },
+  "complete": true,
+  "pass": true,
+  "scope": "Supplement to product twelve-check receipt: adds capability helper tests and exact limited collector source-delta proof. No model calls or native qualification."
+}

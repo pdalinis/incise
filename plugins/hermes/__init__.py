@@ -459,6 +459,8 @@ def register(ctx) -> None:
         ctx.register_middleware("tool_execution", adapter.tool_execution)
         from . import relay_cap
         relay_cap.attach(ctx, adapter)
+        from . import tool_only
+        tool_only.attach(ctx, adapter)
         def session_end(**kwargs):
             adapter.on_session_end(**kwargs)
             check_adapter.on_session_end(**kwargs)

@@ -137,5 +137,32 @@ class CapConfigTests(unittest.TestCase):
         self.assertFalse(report['configuration_changed'])
 
 
+class StrictConfigTests(unittest.TestCase):
+    setUp = CapConfigTests.setUp
+    host = CapConfigTests.host
+    def test_strict_flag_requires_its_own_valid_configuration(self):
+        env = {**ENV, 'INCISE_HERMES_TOOL_ONLY': '1'}
+        self.assertEqual([x['code'] for x in check.inspect_strict_configuration(env)],
+                         ['strict.configuration'])
+        env['HERMES_NEMO_RELAY_PLUGINS_TOML'] = str(self.file)
+        self.assertEqual(check.inspect_strict_configuration(env), [])
+        env['INCISE_HERMES_TOOL_ONLY'] = 'true'
+        self.assertEqual([x['code'] for x in check.inspect_strict_configuration(env)], ['strict.optin'])
+
+    def test_strict_host_prerequisites_do_not_execute_provider(self):
+        env = {'INCISE_HERMES_TOOL_ONLY': '1'}
+        relay = fake_relay()
+        with self.host(relay):
+            self.assertEqual(check.inspect_host(env), [])
+        relay.llm.execute.assert_not_called()
+        relay.plugin.initialize.assert_not_called()
+        with self.host(fake_relay(), {'llm_request', 'tool_execution'}):
+            self.assertIn('strict.middleware', {x['code'] for x in check.inspect_host(env)})
+        with self.host(ImportError('DO_NOT_PRINT')):
+            findings = check.inspect_host(env)
+        self.assertIn('strict.relay_api', {x['code'] for x in findings})
+        self.assertNotIn('DO_NOT_PRINT', json.dumps(findings))
+
+
 if __name__ == '__main__':
     unittest.main()
