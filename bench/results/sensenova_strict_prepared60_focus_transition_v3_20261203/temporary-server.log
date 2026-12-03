@@ -1,0 +1,48 @@
+0.00.028.977 I srv  llama_server: initializing ...
+0.00.028.983 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.029.386 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.031.030 I srv    load_model: loading model '/Users/peter/.local/share/llama-models/sensenova-loop-9b/SenseNova-Loop-9B-Q8_0.gguf'
+0.01.073.515 I cmn          init: llama threadpool init, n_threads = 4
+0.01.293.898 I common_speculative_init_result: creating MTP draft context against the target model '/Users/peter/.local/share/llama-models/sensenova-loop-9b/SenseNova-Loop-9B-Q8_0.gguf'
+0.01.602.848 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
+0.01.689.734 W srv    load_model: LLAMA_SERVER_SLOTS_DEBUG = 1
+0.01.691.489 I srv  server_run_i: model loaded
+0.01.691.521 I srv  server_on_li: listening on http://127.0.0.1:8081
+0.43.013.026 W srv    operator(): got exception: {"error":{"code":400,"message":"incise_tool_only requires one named zero-argument action, thinking and parallel calls disabled, and a new assistant turn","type":"invalid_request_error"}}
+0.54.491.092 W srv    operator(): got exception: {"error":{"code":400,"message":"incise_tool_only requires one named zero-argument action, thinking and parallel calls disabled, and a new assistant turn","type":"invalid_request_error"}}
+1.17.891.408 W srv    operator(): got exception: {"error":{"code":400,"message":"incise_tool_only requires one named zero-argument action, thinking and parallel calls disabled, and a new assistant turn","type":"invalid_request_error"}}
+1.29.198.534 W srv    operator(): got exception: {"error":{"code":400,"message":"incise_tool_only requires one named zero-argument action, thinking and parallel calls disabled, and a new assistant turn","type":"invalid_request_error"}}
+2.55.939.012 W srv    operator(): got exception: {"error":{"code":400,"message":"incise_tool_only requires one named zero-argument action, thinking and parallel calls disabled, and a new assistant turn","type":"invalid_request_error"}}
+2.56.192.812 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2.56.192.905 I slot launch_slot_: id  0 | task 2 | processing task, is_child = 0
+3.13.922.791 I slot print_timing: id  0 | task 2 | prompt processing, n_tokens =   2048, progress = 0.28, t =  13.11 s / 156.19 tokens per second
+3.32.037.138 I slot print_timing: id  0 | task 2 | prompt processing, n_tokens =   4096, progress = 0.57, t =  31.11 s / 131.66 tokens per second
+3.50.585.377 I slot print_timing: id  0 | task 2 | prompt processing, n_tokens =   6144, progress = 0.85, t =  49.53 s / 124.04 tokens per second
+3.56.237.743 I slot print_timing: id  0 | task 2 | prompt processing, n_tokens =   6722, progress = 0.93, t =  59.11 s / 113.73 tokens per second
+4.00.290.399 I slot print_timing: id  0 | task 2 | prompt processing, n_tokens =   7158, progress = 0.99, t =  60.08 s / 119.13 tokens per second
+4.01.260.443 I slot print_timing: id  0 | task 2 | prompt processing, n_tokens =   7234, progress = 1.00, t =  64.21 s / 112.66 tokens per second
+4.02.419.064 I slot print_timing: id  0 | task 2 | prompt eval time =   65293.37 ms /  7238 tokens (    9.02 ms per token,   110.85 tokens per second)
+4.02.419.066 I slot print_timing: id  0 | task 2 |        eval time =     932.75 ms /    17 tokens (   58.30 ms per token,    17.15 tokens per second)
+4.02.419.066 I slot print_timing: id  0 | task 2 |       total time =   66226.12 ms /  7255 tokens
+4.02.419.067 I slot print_timing: id  0 | task 2 |    graphs reused =          4
+4.02.419.067 I slot print_timing: id  0 | task 2 |   graph reallocs =          0    /     0        (same size) / (changed size)
+4.02.419.069 I slot print_timing: id  0 | task 2 | draft acceptance = 1.00000 (   12 accepted /    12 generated), mean len =  4.00
+4.02.419.259 I slot      release: id  0 | task 2 | stop processing: n_tokens = 7254, truncated = 0
+4.02.494.087 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.930 (> 0.100 thold), f_keep = 0.997
+4.02.494.329 I slot launch_slot_: id  0 | task 16 | processing task, is_child = 0
+4.02.494.337 W slot   operator(): id  0 | task 16 | old: ...  | <think>
+
+
+4.02.494.337 W slot   operator(): id  0 | task 16 | new: ...  | <tool_call>
+
+4.02.494.337 W slot   operator(): id  0 | task 16 |   248068     271
+4.02.494.338 W slot   operator(): id  0 | task 16 |   248058     198
+4.07.915.621 I slot print_timing: id  0 | task 16 | prompt processing, n_tokens =    544, progress = 1.00, t =   4.83 s / 112.74 tokens per second
+4.16.408.346 I slot print_timing: id  0 | task 16 | prompt eval time =    5627.14 ms /   548 tokens (   10.27 ms per token,    97.39 tokens per second)
+4.16.408.349 I slot print_timing: id  0 | task 16 |        eval time =    8286.85 ms /    66 tokens (  127.49 ms per token,     7.84 tokens per second)
+4.16.408.349 I slot print_timing: id  0 | task 16 |       total time =   13913.99 ms /   614 tokens
+4.16.408.350 I slot print_timing: id  0 | task 16 |    graphs reused =         12
+4.16.408.350 I slot print_timing: id  0 | task 16 |   graph reallocs =          0    /     0        (same size) / (changed size)
+4.16.408.352 I slot print_timing: id  0 | task 16 | draft acceptance = 0.42424 (   28 accepted /    66 generated), mean len =  2.27
+4.16.408.562 I slot      release: id  0 | task 16 | stop processing: n_tokens = 7848, truncated = 0
+5.12.046.279 I srv    operator(): operator(): cleaning up before exit...
