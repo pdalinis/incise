@@ -1,0 +1,49 @@
+{
+  "decision": "PASS scoped six real-native in-memory proof-metadata controls",
+  "freezer": "/private/tmp/incise-section64-primary-freeze-v2.py",
+  "freezer_sha256": "13d8da5dfb1cd62122397eabf54a422e622a98e5c2f46b48190ffc2feb44765d",
+  "supersedes_for_future_use": "/private/tmp/incise-section64-primary-freeze-v1.py",
+  "old_draft_retained_in": "bench/results/sensenova_section_reports64_primary_setup_preparation_v1_20261203",
+  "reason": "The v1 draft computed changed_metadata_keys before inserting native_equivalence; the verifier would then compute an extra changed key and refuse. V2 reserves that field before computing the receipt. No primary plans or choices existed.",
+  "observed_output_chunk": "e663e4",
+  "observed_exit_code": 0,
+  "controls": [
+    {
+      "host": "hermes",
+      "seed": 307,
+      "old_unreserved_proof_detected": true,
+      "v2_reserved_proof_stable": true
+    },
+    {
+      "host": "pi",
+      "seed": 307,
+      "old_unreserved_proof_detected": true,
+      "v2_reserved_proof_stable": true
+    },
+    {
+      "host": "hermes",
+      "seed": 331,
+      "old_unreserved_proof_detected": true,
+      "v2_reserved_proof_stable": true
+    },
+    {
+      "host": "pi",
+      "seed": 331,
+      "old_unreserved_proof_detected": true,
+      "v2_reserved_proof_stable": true
+    },
+    {
+      "host": "hermes",
+      "seed": 353,
+      "old_unreserved_proof_detected": true,
+      "v2_reserved_proof_stable": true
+    },
+    {
+      "host": "pi",
+      "seed": 353,
+      "old_unreserved_proof_detected": true,
+      "v2_reserved_proof_stable": true
+    }
+  ],
+  "scope": "Real frozen native JSON inputs only, metadata compare in memory. No plans/pools/summaries or provider responses written; no native execution, model hashing, inference, service switch or package mutation. Existing equivalence/verifier helpers, original cases, settings, acceptance gates and sources unchanged. Separate full controller/runtime and actual qualification still required."
+}
