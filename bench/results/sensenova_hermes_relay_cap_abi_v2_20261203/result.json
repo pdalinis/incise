@@ -1,0 +1,41 @@
+{
+  "decision": "PASS installed public Relay register/request/extra-body/cleanup ABI, no provider or model",
+  "nemo_version": "0.8.4",
+  "intercepts": [
+    {
+      "name": "openai.chat_completions",
+      "annotated": true
+    }
+  ],
+  "callback_requests": [
+    {
+      "headers": {
+        "X-Incise-Cap-Probe": "incise-cap-native-probe-v2",
+        "traceparent": "00-01a23aa5bf037aa29d9bbde3b9cb97da-9d9bbde3b9cb97da-01"
+      },
+      "content": {
+        "extra_body": {
+          "existing": "preserve",
+          "grammar": "root ::= \"native-probe\"\n",
+          "grammar_lazy": false
+        },
+        "messages": [
+          {
+            "content": "native-only echo",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8",
+        "tool_choice": "none"
+      }
+    }
+  ],
+  "callback_result": {
+    "ok": true
+  },
+  "deregistered": true,
+  "actual_model_requests": 0,
+  "provider_network_requests": 0,
+  "echo_calls": 1,
+  "scope": "Public native binding feasibility only. Not proof of native Hermes cap reach or generation adherence. Isolated child process/global registry only; no installed source/config changes."
+}
