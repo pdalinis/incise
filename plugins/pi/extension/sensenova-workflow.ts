@@ -1,12 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { ResolvedBinary } from "./binary.ts";
 import { genericChange, remedy, type Family } from "./markdown-guard.ts";
 import { policyAllowsTool, senseNovaRequestPolicy, type PreparedRequestPolicy } from "./request-policy.ts";
 import { runIncise } from "./runner.ts";
 import { WORKFLOW_GUIDANCE } from "./workflow-inspection.ts";
 import { typedAssignments, mismatch, listText, listMismatch } from "./intent-values.ts";
+import { ToolOnlyRuntime, toolOnlyRequested } from "./tool-only.ts";
 
 /** Normalize only an explicit standalone Markdown file context for internal routing. */
 export function senseNovaRoutingPrompt(prompt: string): string {
@@ -128,6 +129,20 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	let approvalOnly = false;
 	let readBindingOnly: string | undefined;
 	let approvedBindingOnly: string | undefined;
+	let strictRefusal: string | undefined;
+	const strictRuntime = new ToolOnlyRuntime();
+	const strictAction = (payload: Record<string, unknown>, ctx: ExtensionContext) => {
+		const fail = (error: unknown): never => {
+			strictRefusal = error instanceof Error ? error.message : String(error);
+			ctx.abort();
+			throw new Error(strictRefusal);
+		};
+		try {
+			if (!toolOnlyRequested()) return payload;
+			if (!ctx.model) throw new Error("No model is available for strict Incise actions.");
+			return strictRuntime.prepare(payload, ctx.model, ctx.signal).catch(fail);
+		} catch (error) { return fail(error); }
+	};
 	const enabled = (model?: { id: string }) => model?.id === "sensenova-loop-9b-q8" &&
 		pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name));
 
@@ -136,6 +151,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		approvalOnly = false;
 		readBindingOnly = undefined;
 		approvedBindingOnly = undefined;
+		strictRefusal = undefined;
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
 			event.systemPromptOptions.sections.incise_workflow = WORKFLOW_GUIDANCE;
@@ -150,20 +166,21 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		if (!enabled(ctx.model)) return;
 		const updated = pi.getActiveTools().includes("approval_request_target") ? approvalRequestPayload(prompt, event.payload) : undefined;
 		approvalOnly = updated !== undefined;
-		if (updated) return updated;
+		if (updated) return strictAction(updated, ctx);
 		const approvedBinding = approvedFollowupBinding?.();
 		if (approvedBinding && pi.getActiveTools().includes(approvedBinding)) {
 			const selected = approvedAppendPayload(approvedBinding, event.payload);
-			if (selected) { approvedBindingOnly = approvedBinding; return selected; }
+			if (selected) { approvedBindingOnly = approvedBinding; return strictAction(selected, ctx); }
 		}
 		const binding = preparedReadBinding?.();
 		if (!binding || !pi.getActiveTools().includes(binding)) return;
 		const read = boundTableReadPayload(binding, event.payload);
 		if (read) readBindingOnly = binding;
-		return read;
+		return read ? strictAction(read, ctx) : undefined;
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx.model)) return;
+		if (strictRefusal) return { block: true, reason: strictRefusal + " No tool was executed." };
 		if (approvedBindingOnly && event.toolName !== approvedBindingOnly) return {
 			block: true,
 			reason: `The user approved the exact pending edit, and Incise resolved its current file, section and literal text. Use ${approvedBindingOnly} with no arguments. This call was not executed and returned no inspection results.`,
