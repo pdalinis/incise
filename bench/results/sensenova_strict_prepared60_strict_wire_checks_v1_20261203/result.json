@@ -1,0 +1,34 @@
+{
+  "checks": [
+    {
+      "check": "units",
+      "exit_code": 0,
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_sensenova_*.py"
+      ]
+    },
+    {
+      "check": "equivalence",
+      "exit_code": 0,
+      "argv": [
+        "python3",
+        "bench/sensenova_strict_collector_equivalence_v3.py"
+      ]
+    }
+  ],
+  "pass": true,
+  "complete": true,
+  "unchanged_product": true,
+  "replay_payloads": 5,
+  "counterfactual_refusals": 40,
+  "original_failed_raw_sha256": "fec6234a85fea0efae3686d61b9713c6a299ff69115fb1fbd98b66afbca7457c",
+  "original_failed_pool_not_regraded": true,
+  "scope": "New strict-wire validator replay/units only; original failed native wire status retained. All sampler values and other template kwargs remain exact, actual selected closed-empty write required for flag. No new native/model result."
+}

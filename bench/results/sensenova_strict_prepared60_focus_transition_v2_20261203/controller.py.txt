@@ -1,0 +1,82 @@
+"""Strict candidate60 native focus controls, optionally actual focus, exact restore."""
+import hashlib,json,os,plistlib,signal,subprocess,sys,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+b=load('/private/tmp/incise-strict-focus60-bootstrap-v2.json');out=R/'bench/results/sensenova_strict_prepared60_focus_transition_v2_20261203';out.mkdir(exist_ok=False);(out/'controller.py.txt').write_bytes(Path(__file__).read_bytes());(out/'bootstrap.json').write_text(json.dumps(b,indent=2)+'\n')
+plist=Path(b['launch_agent']);original=plistlib.loads(plist.read_bytes());service=f"gui/{os.getuid()}/"+original['Label'];deadline=b['deadline_unix'];child=active=None;stopped=False;state={'decision':'INCOMPLETE candidate60 focus; no release pass','native':[],'actual':[]}
+def get(path):
+ with urllib.request.urlopen('http://127.0.0.1:8081'+path,timeout=5) as f:return json.load(f)
+def wait_ready(build,bound):
+ while time.time()<bound:
+  if child is not None and child.poll() is not None:raise RuntimeError('Temporary server exited')
+  try:
+   props=get('/props')
+   if props['build_info']==build and all(not s['is_processing'] for s in get('/slots')):return props
+  except OSError:pass
+  time.sleep(.25)
+ raise RuntimeError('Readiness bound reached')
+def stop(proc):
+ if proc is not None and proc.poll() is None:
+  os.killpg(proc.pid,signal.SIGTERM)
+  try:proc.wait(timeout=15)
+  except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait(timeout=10)
+def signal_stop(signum,frame):raise SystemExit('Interrupted; restore service')
+signal.signal(signal.SIGTERM,signal_stop)
+def marker(path):
+ while not path.exists():
+  assert time.time()<deadline,'Prospective process safety bound reached'
+  if child is not None:assert child.poll() is None,'Temporary server exited'
+  time.sleep(.25)
+ return load(path)
+def run_plan(entry,stage):
+ global active
+ path=R/entry['path'];assert sha(path)==entry['sha256'];p=load(path);assert p['runtime']==props and p['strict_prepared_calls'] and p['source_commit']==b['package_source_commit'];assert p['seed']==entry['seed'] and sum(len(c['turns']) for c in p['cases'])==3
+ with (out/(entry['label']+'-'+stage+'.log')).open('x') as log:
+  active=subprocess.Popen([sys.executable,'/private/tmp/incise-run-frozen-plan.py',stage,str(path),entry['sha256']],cwd=R,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  try:rc=active.wait(timeout=max(1,deadline-time.time()))
+  finally:stop(active);active=None
+ return rc,Path(p['results'][stage])
+try:
+ assert sha(__file__)==b['controller_sha256'];assert sha(b['stock_closeout'])==b['stock_closeout_sha256'];sc=load(b['stock_closeout']);assert sc['decision'].startswith('PASS candidate60 full native unsupported-stock') and sc['completion_requests']==sc['actual_model_requests']==0 and sc['original_service_unchanged_idle']
+ assert sha(b['candidate_manifest'])==b['candidate_manifest_sha256'];assert sha(plist)==b['launch_agent_sha256'];assert sha(b['server_binary'])==b['server_binary_sha256']
+ for name,digest in b['server_artifacts'].items():assert sha(Path(b['server_binary']).parent/name)==digest,name
+ checkpoint=load(b['checkpoint_record']);assert sha(b['checkpoint_record'])==b['checkpoint_record_sha256'];st=Path(checkpoint['path']).stat();assert (st.st_size,st.st_mtime_ns,st.st_ino)==(checkpoint['bytes'],checkpoint['mtime_ns'],checkpoint['inode']);assert checkpoint['sha256']=='8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+ before=wait_ready('b12866-c5d9ad576',min(deadline,time.time()+180));assert before==b['original_runtime'];(out/'original-before.json').write_text(json.dumps(before,indent=2)+'\n')
+ subprocess.run(['launchctl','bootout',service],check=True);stopped=True
+ with (out/'temporary-server.log').open('x') as log:
+  child=subprocess.Popen([b['server_binary'],*original['ProgramArguments'][1:]],cwd=original.get('WorkingDirectory'),env={**os.environ,**original.get('EnvironmentVariables',{}),'LLAMA_SERVER_SLOTS_DEBUG':'1'},stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  props=wait_ready('b0-unknown',min(deadline,time.time()+180));expected,observed=dict(b['reference_runtime']),dict(props);expected.pop('media_marker',None);observed.pop('media_marker',None);assert expected==observed,'Qualified runtime drift'
+  (out/'captured-runtime.json').write_text(json.dumps(props,indent=2)+'\n');print('READY qualified runtime; awaiting committed focus plans, zero inference',flush=True)
+  ready=marker(Path('/private/tmp/incise-strict-focus60-native-ready-v2.json'));campaign_path=R/'bench/sensenova_strict_prepared60_focus_campaign_v2_20261203.json';assert sha(campaign_path)==ready['campaign_sha256'];c=load(campaign_path);assert c['runtime']==props and c['controller_sha256']==sha(__file__) and c['deadline_unix']==deadline;assert c['allowed_stages']==['cpu','live'];assert [e['seed'] for e in c['plans']]==[2467,2521]
+  snapshot=Path(c['snapshot']);assert sha(snapshot/'snapshot.json')==c['snapshot_manifest_sha256'];sys.path.insert(0,str(snapshot/'bench'))
+  from sensenova_workflow_audit_v3 import audit
+  from sensenova_completed_guard_audit_v2 import audit as completed
+  for entry in c['plans']:
+   print('START native focus',entry['seed'],flush=True);rc,pool=run_plan(entry,'cpu');s=load(pool/'summary.json');assert rc==0 and s['recorded_turns']==3 and s['actual_provider_requests']==0 and s['stopped'] is None,('Native collector failed before post-audits',rc,s);proof=completed(pool);assert not (pool/'completed_guard_audit_v2.json').exists();(pool/'completed_guard_audit_v2.json').write_text(json.dumps(proof,indent=2)+'\n');a=audit(pool,'hermes');(pool/'original_v3_audit.json').write_text(json.dumps(a,indent=2)+'\n');assert rc==0 and s['recorded_turns']==3 and s['actual_provider_requests']==0 and s['stopped'] is None,(rc,s);assert not a['errors'] and proof['decision']=='PASS native completed-write guards v2',(a,proof)
+   rows=[json.loads(l) for l in (pool/'raw.jsonl').read_text().splitlines()];traces=[t for r in rows for t in r['trace'] if t['event']=='strict_prepared_request_constrained'];assert traces,'No native strict prepared wire reach';first=rows[0];assert first['case_id']=='public--promote-api';assert any(q['payload'].get('chat_template_kwargs',{}).get('incise_tool_only') is True and q['payload'].get('tool_choice')=={'type':'function','function':{'name':'section_set_level_target'}} for q in first['provider_requests']);assert any(t['name']=='section_set_level_target' and not t['is_error'] for t in first['tool_results']);assert s['parser_capability_requests']>0
+   state['native'].append({'seed':entry['seed'],'pool':str(pool),'raw_sha256':sha(pool/'raw.jsonl'),'turns':3,'actual_model_requests':0,'completed_write_probes':proof['applicable_writes']});print('PASS native focus',entry['seed'],flush=True)
+  (out/'native-ready.json').write_text(json.dumps(state['native'],indent=2)+'\n');print('NATIVE FOCUS PASS; awaiting explicit actual-stage gate',flush=True)
+  actual=marker(Path('/private/tmp/incise-strict-focus60-actual-ready-v2.json'));assert actual['campaign_sha256']==sha(campaign_path) and actual['native_ready_sha256']==sha(out/'native-ready.json')
+  for entry in c['plans']:
+   print('START actual focus',entry['seed'],flush=True);rc,pool=run_plan(entry,'live');print('AWAIT actual adjudication',entry['seed'],rc,flush=True);review=marker(pool/'adjudication_v1.json');assert review['raw_sha256']==sha(pool/'raw.jsonl');state['actual'].append({'seed':entry['seed'],'pool':str(pool),'collector_exit':rc,'adjudication':review})
+   if not review['decision'].startswith('PASS'):break
+   assert rc==0 and review['actual_model_requests']>=3 and review['scripted_choices']==0
+  state['decision']='PASS candidate60 focused6 only; full release gates remain open' if len(state['actual'])==2 and all(e['adjudication']['decision'].startswith('PASS') for e in state['actual']) else 'FAIL candidate60 focused prerequisites; retain failures and unattempted cohorts'
+except BaseException as error:
+ state.update(decision='FAIL or INCOMPLETE candidate60 focus; retain all evidence',error=repr(error));raise
+finally:
+ stop(active);stop(child)
+ if child is not None:state['temporary_server_exit_code']=child.returncode
+ child=None
+ if stopped:
+  restored=subprocess.run(['launchctl','bootstrap',f'gui/{os.getuid()}',str(plist)],capture_output=True,text=True);state['bootstrap_returncode']=restored.returncode
+  end=time.time()+180
+  while time.time()<end:
+   try:
+    after=get('/props');idle=all(not s['is_processing'] for s in get('/slots'));a,z=dict(before),dict(after);a.pop('media_marker',None);z.pop('media_marker',None)
+    if a==z and idle:state['restored']=True;break
+   except OSError:pass
+   time.sleep(.25)
+ state['launch_agent_unchanged']=sha(plist)==b['launch_agent_sha256'];(out/'result.json').write_text(json.dumps(state,indent=2)+'\n')
+ print('Original service restoration',state.get('restored',not stopped),flush=True)
+print(state['decision'],flush=True)
