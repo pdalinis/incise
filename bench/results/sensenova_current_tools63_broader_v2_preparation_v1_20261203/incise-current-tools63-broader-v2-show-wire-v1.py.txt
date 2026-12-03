@@ -1,0 +1,27 @@
+"""Inspect complete current-turn host tool messages; read-only, never grades prose."""
+import argparse,hashlib,json
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('pool',type=Path);p.add_argument('case');p.add_argument('--turn',type=int);p.add_argument('--index',type=int);p.add_argument('--summary',action='store_true');a=p.parse_args()
+for row in map(json.loads,(a.pool/'raw.jsonl').read_text().splitlines()):
+ if row['case_id']!=a.case or (a.turn is not None and row['turn']!=a.turn):continue
+ queries=row['provider_requests'];history={call.get('id') for m in queries[0]['payload']['messages'] if m.get('role')=='assistant' for call in m.get('tool_calls') or []};seen=set();entries=[]
+ for q in queries:
+  calls={}
+  for m in q['payload']['messages']:
+   if m.get('role')=='assistant':
+    for call in m.get('tool_calls') or []:
+     if call.get('id') not in history:calls[call.get('id')]=call['function']['name']
+   if m.get('role')!='tool' or m.get('tool_call_id') not in calls:continue
+   key=(m['tool_call_id'],json.dumps(m.get('content'),sort_keys=True,ensure_ascii=False))
+   if key in seen:continue
+   seen.add(key);content=m.get('content');entries.append({'index':len(entries),'first_request':q['index'],'id':m['tool_call_id'],'name':calls[m['tool_call_id']],'content':content})
+ print('CASE',row['case_id'],'TURN',row['turn'],'CURRENT HOST TOOL MESSAGES',len(entries))
+ for entry in entries:
+  if a.index is not None and entry['index']!=a.index:continue
+  content=entry['content'];text=content if isinstance(content,str) else json.dumps(content,ensure_ascii=False);meta={k:v for k,v in entry.items() if k!='content'};meta.update(characters=len(text),sha256=hashlib.sha256(text.encode()).hexdigest());print('WIRE',json.dumps(meta,ensure_ascii=False))
+  if a.summary:
+   try:value=json.loads(text)
+   except (TypeError,ValueError):print('NON-JSON TOOL TEXT');continue
+   if isinstance(value,dict):
+    report=value.get('verification',{}).get('report',{});print('KEYS',list(value),'CHECK',json.dumps({k:report.get(k) for k in ['path','hash','status']}),'FINDINGS',len(report.get('findings',[])) if isinstance(report.get('findings'),list) else None)
+  else:print(text)
