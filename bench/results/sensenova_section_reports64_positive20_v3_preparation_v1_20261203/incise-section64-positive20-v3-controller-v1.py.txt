@@ -1,0 +1,99 @@
+"""Additional genuine native20 then only unattempted actual20; exact restore."""
+import hashlib,importlib.util,json,os,plistlib,signal,subprocess,sys,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+b=load('/private/tmp/incise-section64-positive20-v3-bootstrap-v1.json');out=R/'bench/results/sensenova_section_reports64_positive20_v3_transition_v1_20261203';out.mkdir(exist_ok=False);(out/'controller.py.txt').write_bytes(Path(__file__).read_bytes());(out/'bootstrap.json').write_text(json.dumps(b,indent=2)+'\n')
+plist=Path(b['launch_agent']);original=plistlib.loads(plist.read_bytes());service=f'gui/{os.getuid()}/'+original['Label'];deadline=b['deadline_unix'];child=active=None;stopped=False;state={'decision':'INCOMPLETE additionalnative20/actualpositive20 continuation; no broader25 qualification','native':None,'actual':None}
+def get(path):
+ with urllib.request.urlopen('http://127.0.0.1:8081'+path,timeout=5) as f:return json.load(f)
+def ready(build):
+ end=min(deadline,time.time()+180)
+ while time.time()<end:
+  if child is not None:assert child.poll() is None,'Temporary server exited'
+  try:
+   props=get('/props')
+   if props['build_info']==build and all(not s['is_processing'] for s in get('/slots')):return props
+  except OSError:pass
+  time.sleep(.25)
+ raise RuntimeError('Readiness bound')
+def stop(proc):
+ if proc is not None and proc.poll() is None:
+  os.killpg(proc.pid,signal.SIGTERM)
+  try:proc.wait(timeout=15)
+  except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait(timeout=10)
+def interrupted(signum,frame):raise SystemExit('Interrupted; restore original service')
+signal.signal(signal.SIGTERM,interrupted)
+def marker(path):
+ while not path.exists():
+  assert time.time()<deadline,'Prospective process safety bound reached'
+  assert child is not None and child.poll() is None
+  time.sleep(.25)
+ return load(path)
+def run(entry,stage):
+ global active
+ path=R/entry['path'];assert sha(path)==entry['sha256'];p=load(path);assert p['runtime']==props and p['source_commit']==b['package_source_commit'] and p['strict_prepared_calls'] is p['verified_report'] is p['verified_cap_report'] is True and p['seed']==2647
+ assert sum(len(c['turns']) for c in p['cases'])==20 and not Path(p['results'][stage]).exists()
+ (inputs.verify_native_plan if stage=='cpu' else inputs.verify_actual_plan)(p)
+ with (out/f'positive20-{stage}.log').open('x') as f:
+  active=subprocess.Popen([sys.executable,'/private/tmp/incise-run-frozen-plan.py',stage,str(path),entry['sha256']],cwd=R,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+  try:rc=active.wait(timeout=max(1,deadline-time.time()))
+  finally:stop(active);active=None
+ return rc,Path(p['results'][stage])
+try:
+ failure=load(b['failure_closeout']);assert sha(b['failure_closeout'])==b['failure_closeout_sha256'] and failure['controller_terminal_exit']==1 and failure['restored'] and failure['positive_actual_model_requests']==0 and failure['positive_live_pool_exists'] is False
+ assert sha(b['negative_pool']+'/raw.jsonl')==failure['negative_raw_sha256'] and sha(Path(b['negative_pool'])/'adjudication_v1.json')==failure['negative_adjudication_sha256'] and load(Path(b['negative_pool'])/'adjudication_v1.json')['actual_model_requests']==5
+ assert sha(b['candidate_manifest'])==b['candidate_manifest_sha256'] and sha(plist)==b['launch_agent_sha256'] and sha(__file__)==b['controller_sha256']
+ for key in ['native_closeout','focus_closeout']:assert sha(b[key])==b[key+'_sha256'] and load(b[key])['decision'].startswith('PASS')
+ assert sha(b['inputs'])==b['inputs_sha256'];spec=importlib.util.spec_from_file_location('positive20_v3_inputs',b['inputs']);inputs=importlib.util.module_from_spec(spec);spec.loader.exec_module(inputs)
+ cp=load(b['checkpoint_record']);assert sha(b['checkpoint_record'])==b['checkpoint_record_sha256'];stat=Path(cp['path']).stat();assert (stat.st_size,stat.st_mtime_ns,stat.st_ino)==(cp['bytes'],cp['mtime_ns'],cp['inode'])
+ assert sha(b['server_binary'])==b['server_binary_sha256']
+ for name,digest in b['server_artifacts'].items():assert sha(Path(b['server_binary']).parent/name)==digest
+ before=ready('b12866-c5d9ad576');assert before==b['original_runtime'];(out/'original-before.json').write_text(json.dumps(before,indent=2)+'\n')
+ subprocess.run(['launchctl','bootout',service],check=True);stopped=True
+ with (out/'temporary-server.log').open('x') as f:
+  child=subprocess.Popen([b['server_binary'],*original['ProgramArguments'][1:]],cwd=original.get('WorkingDirectory'),env={**os.environ,**original.get('EnvironmentVariables',{}),'LLAMA_SERVER_SLOTS_DEBUG':'1'},stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+  props=ready('b0-unknown');a,z=dict(props),dict(b['reference_runtime']);a.pop('media_marker',None);z.pop('media_marker',None);assert a==z
+  (out/'captured-runtime.json').write_text(json.dumps(props,indent=2)+'\n');print('READY exact runtime; await committed additional native20 plan; zero inference',flush=True)
+  native_marker=marker(Path('/private/tmp/incise-section64-positive20-v3-native-ready-v1.json'));campaign_path=R/'bench/sensenova_section_reports64_positive20_v3_native_campaign_v1_20261203.json';assert sha(campaign_path)==native_marker['campaign_sha256'];c=load(campaign_path);assert c['runtime']==props and c['deadline_unix']==deadline and c['controller_sha256']==sha(__file__)
+  snapshot=Path(c['snapshot']);assert sha(snapshot/'snapshot.json')==c['snapshot_manifest_sha256'];sys.path.insert(0,str(snapshot/'bench'))
+  from sensenova_workflow_audit_v3 import audit
+  from sensenova_completed_guard_audit_v2 import audit as guard_audit
+  modules={}
+  for label in ['section_audit','fallback_audit']:
+   assert sha(b[label])==b[label+'_sha256'];spec=importlib.util.spec_from_file_location('positive20_v3_'+label,b[label]);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);modules[label]=module
+  print('START additional genuine native20 at2647; no actual choices',flush=True);rc,pool=run(c['native_plan'],'cpu');assert rc==0
+  proofs={'original_v3_audit.json':audit(pool,'hermes'),'completed_guard_audit_v2.json':guard_audit(pool),'section_report_audit_v2.json':modules['section_audit'].audit(pool,actual=False),'fallback_check_audit_v3.json':modules['fallback_audit'].audit(pool,actual=False)}
+  assert all(not p['errors'] for p in proofs.values())
+  for name,proof in proofs.items():
+   with (pool/name).open('x') as f:json.dump(proof,f,indent=2);f.write('\n')
+  _,native=inputs.native_proof();state['native']=native;(out/'native-ready.json').write_text(json.dumps(native,indent=2)+'\n');print('PASS additional native20; await committed actual20 plan/explicit gate',flush=True)
+  actual_marker=marker(Path('/private/tmp/incise-section64-positive20-v3-actual-ready-v1.json'));actual_campaign=R/'bench/sensenova_section_reports64_positive20_v3_actual_campaign_v1_20261203.json';assert sha(actual_campaign)==actual_marker['campaign_sha256'] and actual_marker['native_ready_sha256']==sha(out/'native-ready.json');actual_plan=load(actual_campaign);assert actual_plan['native_campaign_sha256']==sha(campaign_path) and actual_plan['runtime']==props and actual_plan['deadline_unix']==deadline
+  print('START actualpositive20 at2647; all choices actual',flush=True);rc,pool=run(actual_plan['actual_plan'],'live');print('AWAIT positive20 adjudication; collector_exit',rc,flush=True)
+  reviewed=marker(pool/'adjudication_v1.json');assert reviewed['raw_sha256']==sha(pool/'raw.jsonl');state['actual']={'pool':str(pool),'collector_exit':rc,'adjudication':reviewed}
+  if reviewed['decision'].startswith('PASS'):
+   assert rc==0 and reviewed['recorded_turns']==20 and reviewed['scripted_choices']==0
+   assert not audit(pool,'hermes')['errors']
+   sections=modules['section_audit'].audit(pool,actual=True);fallback=modules['fallback_audit'].audit(pool,actual=True)
+   assert not sections['errors'] and sections['eligible_writes']==8 and not fallback['errors'] and fallback['context_frames']>=2
+   state['decision']='PASS candidate64 additional native20 and actualpositive20 continuation only; final gates remain open'
+  else:state['decision']='FAIL candidate64 actualpositive20 continuation; retain all evidence and unattempted turns'
+except BaseException as error:
+ state.update(decision='FAIL or INCOMPLETE candidate64 positive20v3 continuation; retain all evidence',error=repr(error));raise
+finally:
+ stop(active);stop(child)
+ if child is not None:state['temporary_server_exit_code']=child.returncode
+ child=None
+ if stopped:
+  proc=subprocess.run(['launchctl','bootstrap',f'gui/{os.getuid()}',str(plist)],capture_output=True,text=True);state['bootstrap_returncode']=proc.returncode;end=time.time()+180
+  while time.time()<end:
+   try:
+    after=get('/props');a,z=dict(before),dict(after);a.pop('media_marker',None);z.pop('media_marker',None)
+    if a==z and all(not s['is_processing'] for s in get('/slots')):state['restored']=True;(out/'original-restored.json').write_text(json.dumps(after,indent=2)+'\n');break
+   except OSError:pass
+   time.sleep(.25)
+ state['launch_agent_unchanged']=sha(plist)==b['launch_agent_sha256']
+ ok=not stopped or (state.get('restored') is True and state.get('bootstrap_returncode')==state.get('temporary_server_exit_code')==0 and state['launch_agent_unchanged'])
+ if not ok:state.update(decision='FAIL candidate64 positive20v3 restoration',restoration_incomplete=True)
+ (out/'result.json').write_text(json.dumps(state,indent=2)+'\n');print('Original service restoration',state.get('restored',not stopped),flush=True)
+ if not ok:raise RuntimeError('Original service restoration unverified')
+print(state['decision'],flush=True)

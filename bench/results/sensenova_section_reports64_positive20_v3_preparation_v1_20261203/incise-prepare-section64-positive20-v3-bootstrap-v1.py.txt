@@ -1,0 +1,34 @@
+"""Idle setup only after retained failed preflight and negative5/focus8/native195."""
+import hashlib,json,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+reg=R/'bench/sensenova_section_reports64_positive20_v3_v1_20261203_addendum.json';registration=load(reg)
+assert registration['candidate']==64 and registration['scope']=='Additional genuine native20 then unattempted actualpositive20 only'
+for path,v in registration['helpers'].items():assert sha(path)==v['sha256']
+fp=R/'bench/results/sensenova_section_reports64_positive20_v2_failure_closeout_v1_20261203/result.json';assert sha(fp)=='3af945b9da6569774a1082dbbdf849d48af13ddf672592c661543c6380c4514f';failure=load(fp)
+assert failure['controller_terminal_exit']==1 and failure['restored'] is failure['launch_agent_unchanged'] is True and failure['positive_actual_model_requests']==0 and failure['positive_live_pool_exists'] is False
+negative=R/failure['negative_pool'];assert sha(negative/'raw.jsonl')==failure['negative_raw_sha256'] and sha(negative/'adjudication_v1.json')==failure['negative_adjudication_sha256']
+a=load(negative/'adjudication_v1.json');assert a['recorded_turns']==5 and a['actual_model_requests']==5 and a['scripted_choices']==2 and a['decision'].startswith('PASS scoped five candidate64')
+base=load(R/'bench/sensenova_section_reports64_broader_campaign_v1_20261203.json')
+for key in ['native_closeout','focus_closeout']:assert sha(base[key])==base[key+'_sha256'] and load(base[key])['decision'].startswith('PASS')
+assert sha(base['candidate_manifest'])==base['candidate_manifest_sha256']=='c74b100014b0af6f5355e177971e7f414d52d42044242dccfe07dde0e6391f67'
+assert sha(base['launch_agent'])==base['launch_agent_sha256']
+repair_path=R/'bench/results/sensenova_section_reports64_package_restore_v1_20261203/result.json';assert sha(repair_path)=='dae795ff2ba24977d8f50ddc5218969815b2515e5b9be8eaa258236b6ea072ab';repair=load(repair_path)
+manifest=load(base['candidate_manifest']);package=manifest['hosts']['hermes'];root=Path(package['plugin_package'])
+assert {str(p.relative_to(root)):sha(p) for p in root.rglob('*') if p.is_file()}==package['package_sha256']==repair['complete_package_hashes']
+assert sha(package['plugin_archive'])==package['plugin_archive_sha256']==repair['archive_sha256']
+def get(path):
+ with urllib.request.urlopen('http://127.0.0.1:8081'+path,timeout=5) as f:return json.load(f)
+props=get('/props');assert props==load(Path(failure['transition_result']).parent/'original-restored.json') and props['build_info']=='b12866-c5d9ad576' and all(not s['is_processing'] for s in get('/slots'))
+prior=load(base['checkpoint_record']);model=Path(prior['path']);before=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(prior['bytes'],prior['mtime_ns'],prior['inode']);start=time.monotonic()
+with model.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
+after=model.stat();assert digest==prior['sha256'] and (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino)
+assert get('/props')==props and all(not s['is_processing'] for s in get('/slots'))
+cp=Path('/private/tmp/incise-section64-positive20-v3-checkpoint-v1.json')
+with cp.open('x') as f:json.dump({**prior,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh streaming checkpoint identity while originalservice idle, after closedbroader-v1preflight failure and before additionalnative20; no inference.'},f,indent=2);f.write('\n')
+b={k:base[k] for k in ['server_binary','server_binary_sha256','server_artifacts','launch_agent','launch_agent_sha256','reference_runtime','candidate_manifest','candidate_manifest_sha256','package_source_commit','native_closeout','native_closeout_sha256','focus_closeout','focus_closeout_sha256','fallback_audit','fallback_audit_sha256','section_audit','section_audit_sha256']}
+b.update(failure_closeout=str(fp),failure_closeout_sha256=sha(fp),negative_pool=str(negative),negative_adjudication_sha256=sha(negative/'adjudication_v1.json'),registration=str(reg),registration_sha256=sha(reg),inputs='/private/tmp/incise-section64-positive20-v3-inputs-v1.py',inputs_sha256=sha('/private/tmp/incise-section64-positive20-v3-inputs-v1.py'),controller_sha256=sha('/private/tmp/incise-section64-positive20-v3-controller-v1.py'),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),deadline_unix=time.time()+18000,original_runtime=props,scope='Additional20scriptednative controls then only20unattempted actualpositive turns. Originalnegative5actual pass retained unchanged, partial14native/no-summary and6tail retained, oldfailedcampaign remainsFAIL. No product/collector/serving/case/sampler/budget changes; no actualresampling or quality waiver.')
+b.update(package_restoration=str(repair_path),package_restoration_sha256=sha(repair_path),complete_package_bytecheck='All24extracted files and pinnedarchive exact before modelhash/setup;7missingfiles previously restored byteforbyte, causeunknown.')
+p=Path('/private/tmp/incise-section64-positive20-v3-bootstrap-v1.json')
+with p.open('x') as f:json.dump(b,f,indent=2);f.write('\n')
+print(json.dumps({'bootstrap':str(p),'sha256':sha(p),'checkpoint_hash_s':load(cp)['elapsed_s'],'scope':'Idle setup only; no service change or native/model choices.'}))
