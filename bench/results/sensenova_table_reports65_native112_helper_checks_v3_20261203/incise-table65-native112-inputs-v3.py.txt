@@ -1,0 +1,46 @@
+"""Exact retained83 plus fresh112 native inputs; no outcome or model grading."""
+import copy,hashlib,importlib.util,json,shutil,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());REGISTRATION=R/'bench/sensenova_table_reports65_native112_v3_20261203_addendum.json'
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def encoded(v):return json.dumps(v,separators=(',',':'),ensure_ascii=True,allow_nan=False)
+spec=importlib.util.spec_from_file_location('old65_inputs','/private/tmp/incise-table65-native195-inputs-v1.py');old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
+SNAPSHOT=old.SNAPSHOT;MANIFEST=old.MANIFEST;stock=old.stock;package_bytes=old.package_bytes
+CAMPAIGN=R/'bench/sensenova_table_reports65_native195_campaign_v1_20261203.json'
+assert sha(CAMPAIGN)=='fd9b64d6bacd4f07a489b515b0393ea69a0c5bbef41887375dfa767d1e8d2b8b'
+def population():return load(CAMPAIGN)['plans']
+def retained():
+ path=R/'bench/results/sensenova_table_reports65_native83_checkpoint_v1_20261203/result.json';proof=load(path);assert proof['native_turns']==83 and proof['actual_model_requests']==0 and proof['prepared_reports']==28
+ for e in proof['entries']:
+  pool=Path(e['pool'])
+  for name,digest in e['file_sha256'].items():assert sha(pool/name)==digest,('Retained83drift',str(pool/name))
+ return proof
+
+def make_plan(entry,b,runtime,head):
+ original=load(R/entry['path']);p=copy.deepcopy(original)
+ p.update(runtime=copy.deepcopy(runtime),deadline_unix=b['deadline_unix'],executor_commit=head,checkpoint_identity_record=load(b['checkpoint_record']),checkpoint_scope='Fresh bounded streaming identity before native112 continuation after retained83 and disk failure restoration.',native195_continuation_addendum=str(REGISTRATION),objective='Complete original candidate65 native195 via retained83plusfresh112 after disk failure; no inference.',scope='Two fresh original full56native populations; retained83same-package controls remain separate, interrupted20raw rows not qualification credit. All model/release gates open.')
+ p['source_sha256']={**original['source_sha256'],str(REGISTRATION):sha(REGISTRATION),b['checkpoint_record']:sha(b['checkpoint_record']),str(Path(__file__).resolve()):sha(__file__)}
+ p['results']={stage:str(R/f'bench/results/sensenova_hermes_table_reports65_{entry["label"]}_s{entry["seed"]}_native112_v3_20261203_{stage}') for stage in ['cpu','live']}
+ return p
+
+def verify(p,entry,b,runtime):
+ original_entry=next(e for e in population() if e['seed']==entry['seed']);original_path=R/original_entry['path'];assert sha(original_path)==original_entry['sha256'];original=load(original_path)
+ if entry['seed'] not in [331,353]:
+  assert encoded(p)==encoded(original)
+  original_b=load('/private/tmp/incise-table-reports65-native195-bootstrap-v1.json');original_runtime=load(R/'bench/results/sensenova_table_reports65_native195_transition_v1_20261203/captured-runtime.json')
+  return old.verify(p,entry,original_b,original_runtime)
+ assert entry['kind']=='native' and type(p['seed']) is int and p['seed']==entry['seed']
+ assert encoded(p['cases'])==encoded(original['cases']) and sum(len(c['turns']) for c in p['cases'])==56
+ changed={k for k in set(original)|set(p) if k not in original or k not in p or encoded(original[k])!=encoded(p[k])};assert changed<=old.META|{'native195_continuation_addendum'},('Undeclared change',changed-old.META-{'native195_continuation_addendum'})
+ for key in old.PACKAGE_KEYS:assert encoded(p[key])==encoded(original[key]),('Package/host/input changed',key)
+ assert p['require_repeat_probe'] is True and encoded(p['runtime'])==encoded(runtime) and p['deadline_unix']==b['deadline_unix']
+ a,z=copy.deepcopy(original['runtime']),copy.deepcopy(runtime);a.pop('media_marker',None);z.pop('media_marker',None);assert encoded(a)==encoded(z),'Serving change other than process nonce'
+ assert sha(REGISTRATION)==b['native_registration_sha256'] and p['native195_continuation_addendum']==str(REGISTRATION)
+ extra={str(REGISTRATION):sha(REGISTRATION),b['checkpoint_record']:sha(b['checkpoint_record']),str(Path(__file__).resolve()):sha(__file__)};assert not set(extra).intersection(original['source_sha256']);assert encoded(p['source_sha256'])==encoded({**original['source_sha256'],**extra})
+ assert encoded(p['checkpoint_identity_record'])==encoded(load(b['checkpoint_record']))
+ for k in ['path','bytes','mtime_ns','inode','sha256']:assert encoded(p['checkpoint_identity_record'][k])==encoded(original['checkpoint_identity_record'][k])
+ assert p['results']=={stage:str(R/f'bench/results/sensenova_hermes_table_reports65_{entry["label"]}_s{entry["seed"]}_native112_v3_20261203_{stage}') for stage in ['cpu','live']}
+ for name,digest in {**p['source_sha256'],**p['host_sha256'],**p['fixture_sha256']}.items():assert sha(Path(name) if Path(name).is_absolute() else SNAPSHOT/name)==digest,name
+ return {'decision':'PASS exact original65full56inputs with declared continuation metadata only','seed':entry['seed'],'turns':56,'changed_keys':sorted(changed),'original_plan_sha256':sha(original_path)}

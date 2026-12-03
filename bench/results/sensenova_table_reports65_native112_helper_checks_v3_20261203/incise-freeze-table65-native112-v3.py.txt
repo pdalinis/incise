@@ -1,0 +1,24 @@
+"""Freeze two fresh full56 native plans, reference five unchanged closed plans."""
+import copy,hashlib,importlib.util,json,subprocess,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+spec=importlib.util.spec_from_file_location('native112inputs','/private/tmp/incise-table65-native112-inputs-v3.py');i=importlib.util.module_from_spec(spec);spec.loader.exec_module(i)
+def freeze():
+ b=load('/private/tmp/incise-table65-native112-bootstrap-v3.json');runtime=load(R/'bench/results/sensenova_table_reports65_native112_transition_v3_20261203/captured-runtime.json');head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip();i.package_bytes();i.retained();pending=[];entries=[];proofs=[]
+ for original in i.population():
+  e=copy.deepcopy(original)
+  if e['seed'] in [331,353]:
+   p=i.make_plan(e,b,runtime,head);proofs.append(i.verify(p,e,b,runtime));path=R/f'bench/sensenova_hermes_table_reports65_{e["label"]}_s{e["seed"]}_native112_v3_20261203_plan.json';assert not path.exists() and all(not Path(x).exists() for x in p['results'].values());pending.append((path,p,e));e['path']=str(path.relative_to(R))
+  else:proofs.append(i.verify(load(R/e['path']),e,b,runtime))
+  entries.append(e)
+ campaign_path=R/'bench/sensenova_table_reports65_native112_campaign_v3_20261203.json';assert not campaign_path.exists()
+ for path,p,e in pending:
+  with path.open('x') as f:json.dump(p,f,indent=2);f.write('\n')
+  e['sha256']=sha(path)
+ c={**b,'runtime':runtime,'plans':entries,'allowed_stages':['cpu'],'actual_model_requests_allowed':0,'new_native_turns_required':112,'retained_native_turns':83,'native_turns_required':195}
+ with campaign_path.open('x') as f:json.dump(c,f,indent=2);f.write('\n')
+ proof_path=R/'bench/results/sensenova_table_reports65_native112_transition_v3_20261203/prospective-inputs.json'
+ with proof_path.open('x') as f:json.dump({'decision':'PASS exact five retained and two prospective native inputs before first continuation choice','entries':proofs,'scope':'No outcomes synthesized; all seven original case/settings populations unchanged.'},f,indent=2);f.write('\n')
+ print(json.dumps({'campaign':str(campaign_path),'sha256':sha(campaign_path),'new_plans':[str(p) for p,_,_ in pending]}))
+if __name__=='__main__':freeze()
