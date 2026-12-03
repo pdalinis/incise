@@ -1,0 +1,22 @@
+"""Seal completed focus6 proof and present restoration; no inference or edits."""
+import hashlib,json,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+c=load(R/'bench/sensenova_verified_promotion61_focus_campaign_v1_20261203.json');transition=R/'bench/results/sensenova_verified_promotion61_focus_transition_v1_20261203/result.json';v=load(transition)
+assert v['decision']=='PASS candidate61 focused6 only; full release gates remain open' and v['restored'] and v['launch_agent_unchanged'] and v['bootstrap_returncode']==0
+assert v['temporary_server_exit_code']==0
+assert sha(c['launch_agent'])==c['launch_agent_sha256']
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as s:props=json.load(s)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as s:assert all(not x['is_processing'] for x in json.load(s))
+a,z=dict(props),dict(c['original_runtime']);a.pop('media_marker',None);z.pop('media_marker',None);assert a==z and props['build_info']=='b12866-c5d9ad576'
+entries=[]
+for e in v['actual']:
+ p=Path(e['pool']);proof=p/'adjudication_v1.json';j=load(proof);assert j['decision']=='PASS candidate61 actual focused3 only' and j['raw_sha256']==sha(p/'raw.jsonl') and j['recorded_turns']==3 and j['scripted_choices']==0
+ report=p/'promotion_report_audit_v1.json';assert j['promotion_report_audit_sha256']==sha(report) and load(report)['decision']=='PASS actual verified promotion report'
+ entries.append({'pool':str(p),'seed':j['seed'],'raw_sha256':sha(p/'raw.jsonl'),'adjudication_sha256':sha(proof),'promotion_audit_sha256':sha(report),'actual_model_requests':j['actual_model_requests'],'turns':3,'scripted_choices':0,'elapsed_s':j['elapsed_s']})
+assert [e['seed'] for e in entries]==[2467,2521]
+out=R/'bench/results/sensenova_verified_promotion61_focus_closeout_v1_20261203';out.mkdir(exist_ok=False)
+result={'decision':'PASS candidate61 actual focused6 and service restoration only','transition':str(transition),'transition_sha256':sha(transition),'entries':entries,'actual_turns':6,'actual_model_requests':sum(e['actual_model_requests'] for e in entries),'scripted_choices':0,'original_service_restored_idle':True,'launch_agent_unchanged':True,'candidate_manifest_sha256':c['candidate_manifest_sha256'],'source_commit':c['package_source_commit'],'scope':'Exact3original cases at each of2seeds; operator full-text prefix reviews, exact bytes/native checks and actual decoder report matching. Native6 independently scripted only. Not broader195/25 or primary336/full56 latency qualification. All historical59/60failures retained.','remaining_gates':['Fresh native195/145repeatprobes','Actual broader negative5/positive20','Explicit Pi through61 reach','Original336actual primary and full56per-host/seed latency/accuracy gates','Final archive/install/platform/CI/documentation/site/release qualification'],'observed_unix':time.time()}
+(out/'original-restored.json').write_text(json.dumps(props,indent=2)+'\n')
+for name in ['incise-seal-promotion61-focus-closeout-v1.py','incise-prepare-promotion61-native195-bootstrap-v1.py','incise-freeze-promotion61-native195-v1.py','incise-promotion61-native195-controller-v1.py']:(out/(name+'.txt')).write_bytes((Path('/private/tmp')/name).read_bytes())
+(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))

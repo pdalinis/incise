@@ -1,0 +1,38 @@
+"""Freeze exact candidate61 native195 plans after runtime capture; never launch inference."""
+import copy,hashlib,json,subprocess
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd')
+load=lambda p:json.loads(Path(p).read_text())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+b=load('/private/tmp/incise-promotion61-native195-bootstrap.json')
+runtime=load(R/'bench/results/sensenova_verified_promotion61_native195_transition_v1_20261203/captured-runtime.json')
+f=load(R/'bench/sensenova_hermes_verified_promotion61_focus3_s2467_v1_20261203_plan.json')
+old=load(R/'bench/sensenova_verified_cap_report59_native195_campaign_v1_20261203.json')
+manifest=load(b['candidate_manifest']);snapshot=Path(b['snapshot']);head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()
+assert sha(snapshot/'snapshot.json')==b['snapshot_manifest_sha256']
+keys=['release_version','binary','binary_sha256','cli_archive','cli_archive_sha256','native_archive','native_archive_sha256','source_commit','plugin_package','plugin_archive','plugin_archive_sha256','package_sha256','configuration','candidate_manifest','candidate_manifest_sha256','source_snapshot_root','pi_sdk','pi_dependencies_sha256','host_sha256','fixture_sha256','checkpoint','checkpoint_identity_record','checkpoint_rehashed_before_plan','strict_prepared_calls','strict_prepared_addendum','verified_promotion_addendum','evaluator_addition','verified_report','verified_cap_report']
+entries=[]
+for e0 in old['plans']:
+ e=copy.deepcopy(e0);p=load(R/e['path']);original_cases=copy.deepcopy(p['cases']);kind=e['kind'];seed=2539 if kind=='negative' else 2543 if kind=='positive' else e['seed'];label=e['label'];p.update({k:copy.deepcopy(f[k]) for k in keys})
+ p['source_sha256']=copy.deepcopy(f['source_sha256'])
+ p['runtime']=runtime;p['seed']=seed;p['deadline_unix']=b['deadline_unix'];p['executor_commit']=head
+ p['executor_script']='bench/sensenova_hermes_candidate_negative_strict_prepared_v5.py' if kind=='cap' else 'bench/sensenova_hermes_candidate_negative_strict_prepared_v6.py' if kind=='negative' else 'bench/sensenova_hermes_candidate_strict_prepared_v3.py'
+ p.pop('retained_native_component',None);p.pop('strict_focus_runtime_addendum',None)
+ p['native195_addendum']=str(R/'bench/sensenova_verified_promotion61_native195_v1_20261203_addendum.json')
+ p['source_sha256'][p['native195_addendum']]=sha(p['native195_addendum'])
+ p['source_sha256'][b['checkpoint_record']]=sha(b['checkpoint_record'])
+ p['checkpoint_identity_record']=load(b['checkpoint_record']);p['checkpoint_scope']='Fresh bounded streaming hash before candidate61 native195. Native-only campaign, zero inference.'
+ p['results']={stage:str(R/f'bench/results/sensenova_hermes_verified_promotion61_{label}_s{seed}_native195_v1_20261203_{stage}') for stage in ['cpu','live']}
+ p.update(objective='Fresh exact candidate61 native195 composition/safety prerequisite; no model inference.',hypothesis='Candidate61 exact scoped promotion report and strict prepared calls preserve original full native safety and ownership boundaries.',benchmark_impact='All195native controls rerun with exact61 archive and optins; all original actual primary/release gates remain required. Historical failures retained.',choices='Every native provider completion scripted; forwarding actual inference forbidden.',scope=f'{e["turns"]}native turns within7populations/195total, not model accuracy/latency.',primary_endpoints='OriginalV3 including expected cap failure;145applicable completed-write probes; readonly/family controls; verified table/promotion/cap grammar wire reach; strict prepared named-call wire; exact docs/source/runtime and zero actual requests.',control='Exact candidate61 H archive and frozen819file evaluator/SDK, explicitly external pinned read-only promotion auditor; original whole cases, fixtures, sampler, budgets and guards. All3optins and empty public Relay TOML, original qualified parser/model/flags.',stopping_rule='First required native/protocol/oracle/runtime/source/guard/wire failure or prospective process bound stops following populations; retain evidence and restore original service. No actual stage permitted.')
+ assert p['cases']==original_cases and sum(len(c['turns']) for c in p['cases'])==e['turns']
+ assert p['require_repeat_probe']==(kind not in {'negative','cap'})
+ for name,digest in p['source_sha256'].items():
+  path=Path(name) if Path(name).is_absolute() else snapshot/name
+  assert sha(path)==digest, str(path)
+ for name,digest in p['host_sha256'].items():assert sha(R/name)==digest,name
+ path=R/f'bench/sensenova_hermes_verified_promotion61_{label}_s{seed}_native195_v1_20261203_plan.json';assert not path.exists();path.write_text(json.dumps(p,indent=2)+'\n')
+ entries.append({**e,'seed':seed,'path':str(path.relative_to(R)),'sha256':sha(path),'case_source':e0['path'],'case_source_sha256':e0['sha256']})
+assert len(entries)==7 and sum(e['turns'] for e in entries)==195
+c=copy.deepcopy(b);c.update(runtime=runtime,plans=entries,executor_commit=head,allowed_stages=['cpu'],native_turns_required=195,actual_model_requests_allowed=0,scope='Fresh candidate61 native195 only; all actual qualification and release gates remain open.')
+p=R/'bench/sensenova_verified_promotion61_native195_campaign_v1_20261203.json';assert not p.exists();p.write_text(json.dumps(c,indent=2)+'\n')
+print(json.dumps({'campaign':str(p),'sha256':sha(p),'entries':entries},indent=2))
