@@ -135,6 +135,30 @@ class ObservedTableBindingTests(unittest.TestCase):
         self.assertEqual(sum(f['count'] for f in facts['findings']), len(report['findings']))
         self.assertEqual(self.path.read_bytes(), before)
 
+    def test_midturn_completion_retains_six_unrelated_info_findings(self):
+        extras = ''.join('\n## Unrelated alignment ' + str(i) + '\n\n'
+                         '| A | Long |\n| --- | --- |\n| x | y |\n' for i in range(6))
+        aligned = self.body.replace(
+            '| Key | Owner | State |\n| --- | --- | --- |\n'
+            '| atlas | Mira | queued |\n| boreal | Noah | ready |',
+            '| Key    | Owner | State  |\n| ------ | ----- | ------ |\n'
+            '| atlas  | Mira  | queued |\n| boreal | Noah  | ready  |')
+        self.path.write_bytes((aligned + extras).encode())
+        self.prepare()
+        self.request(self.history())
+        self.foreign(json.dumps({'output': self.tmp.name, 'exit_code': 0}))
+        result = self.execute()
+        report = result['verification']['report']
+        self.assertEqual(report['status'], 'info')
+        self.assertEqual(len(report['findings']), 6)
+        self.assertTrue(self.path.read_text().endswith(extras))
+        self.assertIsNotNone(self.adapter.pre_tool_call('patch', args={'path': str(self.path)}, **self.ctx))
+        facts = json.loads(self.request()['messages'][-1]['content'].split('Check facts: ', 1)[1])
+        self.assertEqual(facts['status'], 'info')
+        self.assertEqual(facts['finding_count'], 6)
+        self.assertEqual(facts['findings'], [{'code': 'table.ragged_alignment',
+            'severity': 'info', 'repair_class': 'explicit', 'count': 6}])
+
     def test_completed_check_is_not_presented_as_current_after_changed_or_denied_file(self):
         self.observe(); self.execute()
         original = self.path.read_bytes()
