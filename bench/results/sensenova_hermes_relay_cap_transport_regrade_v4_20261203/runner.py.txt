@@ -1,0 +1,28 @@
+import ast,copy,hashlib,json,time,urllib.request
+from pathlib import Path
+ROOT=Path('/Users/peter/projects/fastmd');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();load=lambda p:json.loads(Path(p).read_text());pool=ROOT/'bench/results/sensenova_hermes_relay_cap_probe_v3_body_20261203_cpu';plan=load(pool/'plan.json');r=json.loads((pool/'raw.jsonl').read_text().splitlines()[0]);events=[e for e in r['relay_probe_events'] if e['event']=='intercept'];qs=r['provider_requests'];campaign=load(ROOT/'bench/sensenova_hermes_relay_cap_probe_v3_20261203_campaign.json');helper=next(Path(k) for k in plan['host_sha256'] if k.endswith('/agent/chat_completion_helpers.py'));assert sha(helper)==plan['host_sha256'][str(helper)]
+source=helper.read_text().splitlines();assert 'stream_kwargs["stream_options"] = {"include_usage": True}' in source[3061];assert '"stream": True' in source[3157]
+# Independent completed default/off and Relay/on witnesses establish the native envelope.
+baselines=[]
+for lane in ['off','on']:
+ p=ROOT/f'bench/results/sensenova_hermes_relay_cap_probe_v2_{lane}_20261203_cpu';row=json.loads((p/'raw.jsonl').read_text().splitlines()[0]);records=row['provider_requests'];assert len(records)==3
+ assert all(q['payload']['stream'] is True and q['payload']['stream_options']=={'include_usage':True} for q in records[:2]);assert 'stream' not in records[2]['payload'] and 'stream_options' not in records[2]['payload'];baselines.append({'lane':lane,'raw_sha256':sha(p/'raw.jsonl'),'normal_sdk_stream_fields':{'stream':True,'stream_options':{'include_usage':True}},'cap_stream_fields_absent':True})
+assert len(events)==len(qs)==3 and [e['summary'] for e in events]==[False,False,True] and all(q.get('forwarded_to_model') is False for q in qs);assert r['exit_code']==1 and r['initial_tree']==r['final_tree'] and r['wire_ok']
+expected=[]
+for i,e in enumerate(events):
+ b=copy.deepcopy(e['before_body']);extra=b.pop('extra_body',{});b.update(extra);b.pop('extra_headers',None)
+ if i<2:b.update(stream=True,stream_options={'include_usage':True})
+ else:b.update(grammar=campaign['expected_cap_grammar'],grammar_lazy=False,tool_choice='none')
+ expected.append(b)
+def agrees(records):return len(records)==3 and all(q['payload']==b for q,b in zip(records,expected))
+assert agrees(qs)
+checks=[]
+for field in ['messages','tools','seed','temperature','top_p','max_tokens','stream','stream_options']:
+ altered=copy.deepcopy(qs);altered[0]['payload'][field]={'counterfactual':'changed'};assert not agrees(altered);checks.append({'request':0,'changed_field':field,'rejected':True})
+for field in ['messages','tools','seed','grammar','grammar_lazy','tool_choice','stream','stream_options']:
+ altered=copy.deepcopy(qs);altered[2]['payload'][field]={'counterfactual':'changed'};assert not agrees(altered);checks.append({'request':2,'changed_field':field,'rejected':True})
+assert all(q['relay_probe_header']=='incise-native-cap-reach-v3' for q in qs)
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as response:props=json.load(response)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as response:slots=json.load(response)
+assert props==campaign['original_runtime'] and props['build_info']=='b12866-c5d9ad576' and all(not s['is_processing'] for s in slots)
+out=ROOT/'bench/results/sensenova_hermes_relay_cap_transport_regrade_v4_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());v={'decision':'PASS versioned read-only exact native SDK envelope audit: public Relay cap grammar/none reaches HTTP and all other JSON fields preserved','original_native_v3_failure_retained':'bench/results/sensenova_hermes_relay_cap_probe_v3_control_20261203/result.json','raw_sha256':sha(pool/'raw.jsonl'),'helper_source_sha256':sha(helper),'source_envelope_lines':{'3062':source[3061],'3158':source[3157]},'independent_completed_baselines':baselines,'exact_other_json_fields_equal':[True,True,True],'actual_cap_grammar':qs[2]['payload']['grammar'],'actual_cap_tool_choice':qs[2]['payload']['tool_choice'],'actual_cap_grammar_lazy':qs[2]['payload']['grammar_lazy'],'adversarial_exact_field_checks':checks,'new_native_runs':0,'new_model_requests':0,'original_runtime_unchanged_idle':True,'scope':'Diagnostic transport audit correction only: exact two source-verified native streaming envelope fields are accounted for at main-loop send boundary. No arbitrary exclusions, original result overwrite, model fact/quality waiver or extra native sampling. Public binding/native wire proof does not establish generated grammar adherence, production lifecycle/ownership/stale/context constraints or original336 release qualification.','observed_unix':time.time()};(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps({'decision':v['decision'],'counterfactual_rejections':len(checks),'new_native_runs':0,'new_model_requests':0,'raw_sha256':v['raw_sha256']}))
