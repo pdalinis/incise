@@ -1,0 +1,13 @@
+"""Atomically publish complete JSON once, refusing an existing marker."""
+import json,os,sys,tempfile
+from pathlib import Path
+
+def publish(path,payload):
+ path=Path(path);data=(json.dumps(payload,indent=2,allow_nan=False)+'\n').encode();fd,name=tempfile.mkstemp(prefix=path.name+'.staged-',dir=path.parent);staged=Path(name)
+ try:
+  with os.fdopen(fd,'wb') as f:f.write(data);f.flush();os.fsync(f.fileno())
+  os.link(staged,path) # Atomic create; an existing destination is never replaced.
+ finally:staged.unlink()
+ return path
+if __name__=='__main__':
+ target=Path(sys.argv[1]);payload=json.load(sys.stdin);publish(target,payload);print(json.dumps({'published':str(target),'complete_json':True,'existing_destination_replaced':False}))

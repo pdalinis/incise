@@ -1,0 +1,40 @@
+"""No inference: exact focused input construction and missing-parent refusal."""
+import ast,copy,hashlib,importlib.util,json,runpy,sys,tempfile
+from pathlib import Path
+from unittest.mock import patch
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+regpath=R/'bench/sensenova_approval_reports66_focus_v1_20261203_addendum.json';reg=load(regpath)
+for path,digest in reg['helpers'].items():assert sha(path)==digest;ast.parse(Path(path).read_text())
+assert not (R/reg['required_native195_closeout']).exists()
+try:
+ with patch('urllib.request.urlopen',side_effect=AssertionError('No runtime/network access before closed parent')):
+  runpy.run_path('/private/tmp/incise-prepare-approval66-focus-bootstrap-v1.py',run_name='__main__')
+except FileNotFoundError as error:assert error.filename==str(R/reg['required_native195_closeout'])
+else:raise AssertionError('Missing parent was accepted')
+path='/private/tmp/incise-freeze-approval66-focus-v1.py';spec=importlib.util.spec_from_file_location('focus66_freeze_controls',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+c=load(R/'bench/sensenova_approval_reports66_native195_campaign_v1_20261203.json');entry=next(e for e in c['plans'] if e['kind']=='native' and e['seed']==307);assert sha(R/entry['path'])==entry['sha256'];template=load(R/entry['path']);b=copy.deepcopy(load('/private/tmp/incise-approval-reports66-native195-bootstrap-v1.json'));proof=[];rejected=[]
+with tempfile.TemporaryDirectory(prefix='incise-focus66-input-controls-') as temporary:
+ root=Path(temporary);cp=root/'TEST-ONLY-checkpoint-metadata.json';cp.write_text(json.dumps(load(b['checkpoint_record'])));parent=root/'TEST-ONLY-not-a-real-closeout.json';parent.write_text('{"scope":"TESTONLY; not a closed native result"}\n')
+ b.update(checkpoint_record=str(cp),native195_closeout=str(parent),runtime_addendum=str(regpath))
+ for seed in [2543,2617]:
+  source=f'bench/sensenova_hermes_section_reports64_focus4_s{seed}_v1_20261203_plan.json';assert sha(R/source)==reg['original_focus_sources'][source];prior=load(R/source)
+  kwargs=dict(template=template,prior=prior,seed=seed,b=b,runtime=c['runtime'],head='TEST-ONLY-NOT-A-PLAN')
+  p=module.make_plan(**kwargs);assert p['cases']==prior['cases'] and p['seed']==seed and sum(len(case['turns']) for case in p['cases'])==4
+  assert all(p[key]==prior[key] for key in module.COMPARE)
+  proof.append({'seed':seed,'original_source':source,'original_source_sha256':sha(R/source),'turns':4,'cases_and_settings_exact':True})
+  mutations=[('seed',lambda v:v.update(seed=1)),('case-text',lambda v:v['prior']['cases'][0]['turns'][0].update(prompt='changed')),
+   ('duplicate-case',lambda v:v['prior']['cases'].append(copy.deepcopy(v['prior']['cases'][0]))),
+   ('assistant-budget',lambda v:v['template'].update(assistant_turns=999)),('timeout',lambda v:v['template'].update(timeout_s=1)),
+   ('profile',lambda v:v['template'].update(profile='standard')),('repeat-guard',lambda v:v['template'].update(require_repeat_probe=not v['template']['require_repeat_probe'])),
+   ('model-alias',lambda v:v['template'].update(model='unqualified-alias'))]
+  for label,mutate in mutations:
+   bad=copy.deepcopy(kwargs);mutate(bad)
+   try:module.make_plan(**bad)
+   except (AssertionError,KeyError,TypeError):rejected.append([seed,label])
+   else:raise AssertionError(('Invalid focused input accepted',seed,label))
+assert len(proof)==2 and len(rejected)==16
+out=R/'bench/results/sensenova_approval_reports66_focus_helper_checks_v1_20261203';out.mkdir(exist_ok=False)
+for path in reg['helpers']:(out/(Path(path).name+'.txt')).write_bytes(Path(path).read_bytes())
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+v={'decision':'PASS prospective focused-input controls only; missing closed-parent refused','registration_sha256':sha(regpath),'valid_input_constructions':proof,'rejected_controls':rejected,'missing_parent_refused_before_network':True,'helpers':reg['helpers'],'native_turns_executed':0,'actual_model_requests':0,'scope':'Only in-memory plan objects use explicitly labelled hypothetical checkpoint/parent metadata under a temporary test directory; no real future bootstrap/plan/campaign or marker was created. Source cases/settings compared exactly. Real setup separately requires closed195/145/5approval, observed terminal0/restoration and source-pinned closeout verification, fresh identity and runtime capture. Native8actual-guard controls and all model/release gates remain unexecuted.'};(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(v['decision'])
