@@ -1,0 +1,42 @@
+"""Deterministic metadata guard tests; no model or service changes."""
+import ast,copy,hashlib,importlib.util,json,shutil
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();spec=importlib.util.spec_from_file_location('eq','/private/tmp/incise-current-tools63-primary-equivalence-v1.py');eq=importlib.util.module_from_spec(spec);spec.loader.exec_module(eq);campaign=load(R/'bench/sensenova_current_tools63_native168_v3_campaign_v1_20261203.json');tests=[];baselines=[]
+for seed in [307,331,353]:
+ for host in ['hermes','pi']:
+  path=R/(next(e['path'] for e in campaign['plans'] if e['seed']==seed) if host=='hermes' else f'bench/sensenova_pi_candidate010_documented_full56_s{seed}_v54_v1_20261203_plan.json');n=load(path);a=copy.deepcopy(n);a['runtime']['media_marker']='fresh-process-nonce';a['results']['live']+='_metadata_only_test';a['deadline_unix']+=1;added={'/private/tmp/incise-primary-synthetic-metadata-pin':'0'*64};a['source_sha256'].update(added);assert eq.compare(n,a,added)['decision'].startswith('PASS');baselines.append({'host':host,'seed':seed,'native_plan':str(path.relative_to(R)),'native_plan_sha256':sha(path),'decision':'PASS metadata-only baseline'})
+  mutations={k:('changed' if isinstance(n[k],str) else None) for k in ['model','endpoint','executor_script','source_snapshot_root','profile','binary_sha256','plugin_archive_sha256','source_commit','executor_commit','host_sha256','fixture_sha256','cases','sampling','assistant_turns','run_budget_s','timeout_s','provider_controls','guard_probe','normal_context_scope','safety','configuration','package_sha256','pi_dependencies_sha256','system_guidance','host_patch'] if k in n}
+  for key in ['verified_report','verified_cap_report','strict_prepared_calls','strict_tool_only','containment_probe']:
+   if key in n:mutations[key]=not n[key]
+  for key,value in mutations.items():
+   bad=copy.deepcopy(a);bad[key]=value
+   try:eq.compare(n,bad,added)
+   except (AssertionError,TypeError,KeyError,AttributeError):tests.append({'host':host,'seed':seed,'mutation':key,'refused':True})
+   else:raise AssertionError(('accepted behavior change',host,seed,key))
+  for label,change in [('replace-existing-source-pin',lambda b:b['source_sha256'].__setitem__(next(iter(n['source_sha256'])),'0'*64)),('runtime-build',lambda b:b['runtime'].__setitem__('build_info','changed')),('results-cpu',lambda b:b['results'].__setitem__('cpu','/private/tmp/wrong-native-pool')),('checkpoint-sha',lambda b:b.__setitem__('checkpoint_identity_record',{**eq.checkpoint(b['checkpoint_identity_record']),'sha256':'0'*64}))]:
+   bad=copy.deepcopy(a);change(bad)
+   try:eq.compare(n,bad,added)
+   except (AssertionError,TypeError,KeyError,AttributeError):tests.append({'host':host,'seed':seed,'mutation':label,'refused':True})
+   else:raise AssertionError(('accepted invalid equivalence',host,seed,label))
+  assert sha(Path(n['source_snapshot_root'])/n['executor_script'])==n['source_sha256'][n['executor_script']]
+  assert n['cases']==load(R/f'bench/sensenova_{host}_full56_v2_20261201_plan.json')['cases']
+import subprocess,tempfile
+bootstrap=Path('/private/tmp/incise-prepare-current-tools63-primary-bootstrap-v1.py')
+assert not (R/'bench/results/sensenova_current_tools63_broader_v2_closeout_v1_20261203/result.json').exists()
+outputs=[Path('/private/tmp/incise-current-tools63-primary-bootstrap-v1.json'),Path('/private/tmp/incise-current-tools63-primary-checkpoint-v1.json')];assert not any(p.exists() for p in outputs)
+r=subprocess.run(['python3',str(bootstrap)],capture_output=True,text=True);assert r.returncode==1 and 'FileNotFoundError' in r.stderr and 'sensenova_current_tools63_broader_v2_closeout_v1_20261203/result.json' in r.stderr;assert not any(p.exists() for p in outputs)
+review_spec=importlib.util.spec_from_file_location('primary_review','/private/tmp/incise-current-tools63-primary-record-review-v1.py');review_module=importlib.util.module_from_spec(review_spec);review_spec.loader.exec_module(review_module)
+refused_native=[]
+for host in ['hermes','pi']:
+ path=R/(next(e['path'] for e in campaign['plans'] if e['seed']==307) if host=='hermes' else 'bench/sensenova_pi_candidate010_documented_full56_s307_v54_v1_20261203_plan.json');plan=load(path);first=(Path(plan['results']['cpu'])/'raw.jsonl').read_bytes().splitlines(keepends=True)[0];case=plan['cases'][0]['id']
+ with tempfile.TemporaryDirectory(prefix='incise-primary63-review-') as folder:
+  q=Path(folder);(q/'plan.json').write_text(json.dumps(plan));(q/'raw.jsonl').write_bytes(first)
+  try:review_module.record(q,case,'This synthetic native-stage test must refuse.')
+  except AssertionError:refused_native.append(host)
+  else:raise AssertionError('Native-stage data accepted as actual review')
+  assert not list(q.glob('review-*.json'))
+paths=['incise-prepare-current-tools63-primary-bootstrap-v1.py','incise-current-tools63-primary-equivalence-v1.py','incise-freeze-current-tools63-primary-v1.py','incise-current-tools63-primary-controller-v1.py','incise-seal-primary56-v63.py','incise-current-tools63-primary-record-review-v1.py','incise-test-current-tools63-primary-preparation-v1.py']
+out=R/'bench/results/sensenova_current_tools63_primary_preparation_v1_20261203';out.mkdir(exist_ok=False)
+for name in paths:
+ p=Path('/private/tmp')/name;ast.parse(p.read_text());shutil.copyfile(p,out/(name+'.txt'))
+r={'decision':'PASS contingent primary preparation metadata/syntax guards only; broader25 prerequisite still pending','metadata_baselines':baselines,'behavior_counterfactual_refusals':len(tests),'tests':tests,'source_sha256':{n:sha(Path('/private/tmp')/n) for n in paths},'original_primary_turns_required':336,'prepared_primary_plans':0,'primary_model_requests':0,'service_changes':0,'missing_broader_bootstrap_refused':True,'native_stage_review_refusals':refused_native,'scope':'Both native evaluator snapshots remain immutable; changed primary values limited to explicit provenance/run paths/identity receipts and runtime process nonce. Frozen plans/live integration/current full336/factual/latency/release results remain unattempted. Do not infer model qualification from preparation.'};(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps({k:r[k] for k in ['decision','behavior_counterfactual_refusals','primary_model_requests']}))
