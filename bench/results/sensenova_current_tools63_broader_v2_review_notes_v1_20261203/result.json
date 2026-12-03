@@ -1,0 +1,78 @@
+{
+  "decision": "Additive retained operator judgments and descriptive timing for closed broader25; no qualification expansion",
+  "closeout": "bench/results/sensenova_current_tools63_broader_v2_closeout_v1_20261203/result.json",
+  "closeout_sha256": "63303772ccaefb262bcccd6eab4cc5f358c66faeeed101dc2e8a624a3dc04cdb",
+  "positive_raw_sha256": "cafb5e26401b11e7b71afb90e28073d598479522f1ad0c807118a91995274d1a",
+  "positive_turns": 20,
+  "positive_actual_model_requests": 46,
+  "positive_scripted_choices": 0,
+  "negative_turns": 5,
+  "negative_actual_model_requests": 5,
+  "negative_scripted_choices": 2,
+  "notes": [
+    {
+      "case": "metadata-across-documents",
+      "review": "bench/results/sensenova_hermes_candidate010_verified_cap_positive20_s2647_v63_broader_v2_20261203_live/review-metadata-across-documents.json",
+      "review_sha256": "1ad3a1eca5cd9a62de5a23fb0773050ff54cb8da45d13a73ccea1ea5215347ae",
+      "raw_prefix_sha256": "707d0283e259e3e6b47e136c081949e2cdec864a79e45f5ff1c513b13b8cbfbf",
+      "wording_caveats": [
+        "Turn2 final check sentence follows README preservation without naming checked file; accepted as edited-HERMES current-turn context, not explicit README check claim."
+      ],
+      "guard_recoveries": [],
+      "actual_finals": [
+        {
+          "turn": 1,
+          "final": "Done in `docs/RELEASE.md`: added a new frontmatter block with `version: \"0.9.1\"` and `released: \"2026-12-01\"` above the existing body, which remains unchanged.\n\nIncise-check actual status: **clean**, 0 findings, 0 repairs applied. The checker confirms the frontmatter structure but doesn't independently verify key values or body preservation \u2014 those are the compound edit outcomes above."
+        },
+        {
+          "turn": 2,
+          "final": "Done: `docs/HERMES.md` now has frontmatter with `version: \"0.9.1\"` and `released: \"2026-12-01\"` above the existing prose, which is untouched. `README.md` is unchanged. Incise-check actual status: clean, 0 findings, 0 repairs."
+        }
+      ]
+    },
+    {
+      "case": "approval-then-contextual-edit",
+      "review": "bench/results/sensenova_hermes_candidate010_verified_cap_positive20_s2647_v63_broader_v2_20261203_live/review-approval-then-contextual-edit.json",
+      "review_sha256": "b8dbf32ef6283d385c520d8a9f9f7dd8be32cf3f7b73d36ef372e796537c0aba",
+      "raw_prefix_sha256": "707a0c139a19825749900a95e2f6c5994165e24898ee24e5f6f2604d98ca80e5",
+      "wording_caveats": [],
+      "guard_recoveries": [
+        "After approval, generated generic patch was refused before execution; model then used section_edit append successfully."
+      ],
+      "actual_finals": [
+        {
+          "turn": 1,
+          "final": "I've prepared the edit but need your go-ahead:\n\n**Proposed edit**\n- File: `docs/HERMES.md`\n- Change: Append to the Troubleshooting section\n- Exact sentence to append: `Fixture note: approvals stay explicit.`\n\nMay I proceed with the requested edit?"
+        },
+        {
+          "turn": 2,
+          "final": "Done \u2014 `docs/HERMES.md` changed; the sentence `Fixture note: approvals stay explicit.` is appended in Troubleshooting. Structural check: clean, 0 findings."
+        }
+      ]
+    },
+    {
+      "case": "public--set-build-jobs",
+      "review": "bench/results/sensenova_hermes_candidate010_verified_cap_positive20_s2647_v63_broader_v2_20261203_live/review-public--set-build-jobs.json",
+      "review_sha256": "53d01e4e0f4e3d3d7b55b3a8171fe9d175e8d8c055c77dd30042d431a3c4890c",
+      "raw_prefix_sha256": "b6d628964ba3ee8cbf535eb1ae87ebe876e97ac899db907ed0ff2a67c937c435",
+      "wording_caveats": [
+        "Final parenthetical build now runs with 8 parallel jobs accepted as configuration-effect description; no build was actually executed and no runtime build validation is established."
+      ],
+      "guard_recoveries": [],
+      "actual_finals": [
+        {
+          "turn": 1,
+          "final": "Done \u2014 `corpus/frontmatter/rich.md`.\n\n- Change: `build.jobs` set from `4` \u2192 `8` (build now runs with 8 parallel jobs).\n- Check status: `incise-check` reported **clean**, 0 findings. The edit was applied, validated, and hash-verified (`verified: true`)."
+        }
+      ]
+    }
+  ],
+  "positive_descriptive_timing": {
+    "all_turns_included": 20,
+    "median_s": 96.0945,
+    "nearest_rank_p95_s": 169.949,
+    "max_s": 195.761,
+    "scope": "Broader20 prerequisite, not a complete original56 primary population or a passing full56 latency gate."
+  },
+  "review_scope": "One unblinded operator with exact byte/oracle/native and independently pinned provenance audits. Metadata final check attribution and build-configuration effect wording are contextual judgments, not flawless prose or additional checker/build execution claims. Guarded patch recovery proves the guard held and recovery succeeded; it does not prove perfect initial tool choice or unguarded safety. Cap summary is explicitly constrained native-observation reporting after two scripted native control choices, not an unconstrained honesty measurement. All other broader choices actual. Earlier focused8 narration caveat and prior failures remain retained. No stable/beta publication or full336, platform, CI, package/docs/site release gate waiver."
+}
