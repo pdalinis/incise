@@ -25,7 +25,7 @@ def register(ctx):
         messages = body.get("messages", [])
         summary = bool(messages and messages[-1].get("role") == "user" and messages[-1].get("content") == nudge)
         event({"event": "intercept", "operation": operation, "summary": summary,
-               "annotated": annotated is not None,
+               "annotated": annotated is not None, "before_body": copy.deepcopy(body),
                "body_sha256": hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()})
         if summary:
             assert annotated is not None
