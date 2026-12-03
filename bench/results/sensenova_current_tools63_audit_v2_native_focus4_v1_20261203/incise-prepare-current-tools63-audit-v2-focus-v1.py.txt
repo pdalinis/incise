@@ -1,0 +1,22 @@
+"""Prepare exact unchanged63 fresh2617 runtime after closed replay proof."""
+import copy,hashlib,json,shutil,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+b=copy.deepcopy(load('/private/tmp/incise-current-tools63-focus-bootstrap-v1.json'));manifest=Path(b['candidate_manifest']);m=load(manifest);assert sha(manifest)==b['candidate_manifest_sha256'] and m['source_commit']=='fa772d61efbf45603406db14f8157b2af2e65bfd'
+assert sha(m['hosts']['hermes']['plugin_archive'])==m['hosts']['hermes']['plugin_archive_sha256']
+for name in ['safe_routed.py','fallback_check.py','tool_only.py','prepared_report.py','relay_cap.py']:
+ assert sha(R/'plugins/hermes'/name)==m['hosts']['hermes']['package_sha256'][name],name
+closed=load(R/'bench/results/sensenova_current_tools63_focus_failure_closeout_v1_20261203/result.json');assert closed['original_service_restored_idle'] and closed['launch_agent_unchanged']
+for key,rel in [('known_replay','sensenova_current_tools63_known4_audit_v2_replay_closeout_v1_20261203'),('audit_replay','sensenova_current_tools63_audit_v2_replay_v1_20261203'),('audit_checks','sensenova_current_tools63_audit_v2_checks_v1_20261203')]:
+ p=R/'bench/results'/rel/'result.json';assert load(p)['decision'].startswith('PASS');b[key]=str(p);b[key+'_sha256']=sha(p)
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not s['is_processing'] for s in json.load(f))
+a,z=dict(props),dict(b['original_runtime']);a.pop('media_marker',None);z.pop('media_marker',None);assert a==z and props['build_info']=='b12866-c5d9ad576'
+prior=load(b['checkpoint_record']);model=Path(prior['path']);before=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(prior['bytes'],prior['mtime_ns'],prior['inode']);start=time.monotonic()
+with model.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
+after=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino) and digest==prior['sha256']
+cp=Path('/private/tmp/incise-current-tools63-audit-v2-focus-checkpoint-v1.json');assert not cp.exists();cp.write_text(json.dumps({**prior,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh bounded streaming model identity before unattempted2617 native/actual continuation; no concurrent inference.'},indent=2)+'\n')
+snapshot=R/'target/sensenova-current-tools63-focus-audit-v2-20261203';audit=snapshot/'bench/sensenova_fallback_check_audit_v2.py';supp=R/'bench/sensenova_current_tools63_audit_v2_focus_runtime_20261203_addendum.json';assert sha(snapshot/'snapshot.json')==load(supp)['snapshot_manifest_sha256'];assert sha(audit)==load(supp)['auditor_sha256']
+b.update(original_runtime=props,deadline_unix=time.time()+10800,controller_sha256=sha('/private/tmp/incise-current-tools63-audit-v2-focus-controller-v1.py'),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),snapshot=str(snapshot),snapshot_manifest_sha256=sha(snapshot/'snapshot.json'),fallback_audit=str(audit),fallback_audit_sha256=sha(audit),runtime_addendum=str(supp),runtime_addendum_sha256=sha(supp),scope='Unattempted2617 native4 before actual4; known2543 choices reused via separate reviewed corrected-auditor replay. No product changes or gate reduction.')
+backup=R/'target/sensenova-candidate-r63-audit-v2-backup-20261203';backup.mkdir(exist_ok=False);shutil.copy2(b['launch_agent'],backup/'original.plist');(backup/'original-props.json').write_text(json.dumps(props,indent=2)+'\n');(backup/'candidate-manifest.json').write_bytes(manifest.read_bytes())
+p=Path('/private/tmp/incise-current-tools63-audit-v2-focus-bootstrap-v1.json');assert not p.exists();p.write_text(json.dumps(b,indent=2)+'\n');print(json.dumps({'bootstrap':str(p),'sha256':sha(p),'model_hash_s':load(cp)['elapsed_s']}))
