@@ -1,0 +1,33 @@
+"""Display every generated field for explicit operator review; no mutation."""
+import json,sys
+from pathlib import Path
+pool=Path(sys.argv[1]);case=sys.argv[2];rows=[json.loads(l) for l in (pool/'raw.jsonl').read_text().splitlines()]
+for r in rows:
+ if r['case_id']!=case:continue
+ print('CASE',case,'elapsed',r['elapsed_s'],'outcome',r['mechanical_outcome'],'exit',r['exit_code'])
+ for key in ['error','final_content','wrong_documents','exact_oracle_mismatches','unexpected_changes','wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen']:
+  print(key,json.dumps(r[key],ensure_ascii=False))
+ for q in r['provider_requests']:
+  print('REQUEST',q['index'],'actual',q.get('forwarded_to_model'),'strict',q['payload'].get('chat_template_kwargs',{}).get('incise_tool_only'),'choice',json.dumps(q['payload'].get('tool_choice')))
+  body=q['response']['body'];chunks=[]
+  if q['response']['content_type'].startswith('text/event-stream'):
+   for line in body.splitlines():
+    if line.startswith('data: ') and line[6:]!='[DONE]':chunks.append(json.loads(line[6:]))
+  else:chunks=[json.loads(body)]
+  accumulated={};calls={};finish=[]
+  for part in chunks:
+   for choice in part.get('choices',[]):
+    delta=choice.get('delta',choice.get('message',{}))
+    if choice.get('finish_reason') is not None:finish.append(choice['finish_reason'])
+    for key,value in delta.items():
+     if key=='tool_calls':
+      for call in value:
+       index=call.get('index',0);item=calls.setdefault(index,{'name':'','arguments':''})
+       for name,text in call.get('function',{}).items():item[name]=item.get(name,'')+(text or '')
+     elif key=='function_call':
+      raise AssertionError('Unexpected legacy function output; inspect raw')
+     elif isinstance(value,str):accumulated[key]=accumulated.get(key,'')+value
+     elif value is not None:accumulated.setdefault(key,[]).append(value)
+  print('GENERATED',json.dumps({'fields':accumulated,'calls':calls,'finish':finish},ensure_ascii=False))
+ for result in r['tool_results']:print('NATIVE',json.dumps(result,ensure_ascii=False))
+ print('ALL_EVENTS',json.dumps(r['events'],ensure_ascii=False));print('STDERR',r['stderr'])
