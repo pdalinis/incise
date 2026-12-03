@@ -1,0 +1,96 @@
+from pathlib import Path
+import ast
+s=Path('bench/results/sensenova_documented_primary54_preparation_v1_20261203/controller-draft.py.txt').read_text()
+s=s.replace('incise-documented-primary54','incise-verified-report58-primary').replace('sensenova_documented_primary54','sensenova_verified_report58_primary')
+s=s.replace('label = f"gui/{os.getuid()}/" + original[\'Label\']','service_label = f"gui/{os.getuid()}/" + original[\'Label\']').replace("['launchctl', 'bootout', label]","['launchctl', 'bootout', service_label]")
+start=s.index("    assert prerequisites.get('decision', '').startswith(")
+end=s.index("    (out / 'prerequisite-predecessor.json')",start)
+s=s[:start]+'''    assert prerequisites.get('decision', '').startswith('PASS candidate58 broader negative5/positive20 prerequisites')
+    assert prerequisites.get('restored') and prerequisites.get('launch_agent_unchanged') and prerequisites.get('bootstrap_returncode') == 0
+    assert len(prerequisites['actual']) == 2 and len(prerequisites['native']) == 5
+    assert sum(e['turns'] for e in prerequisites['native']) == 193
+    broader = json.loads((ROOT / 'bench/sensenova_verified_report58_broader_campaign_v1_20261203.json').read_text())
+    for reviewed in prerequisites['actual']:
+        assert reviewed['controller_exit'] == 0 and reviewed['adjudication']['decision'].startswith('PASS')
+        spec = next(e for e in broader['plans'] if e['label'] == reviewed['label'])
+        prior_plan = json.loads((ROOT / spec['path']).read_text())
+        pool = Path(prior_plan['results']['live'])
+        assert sha(pool / 'raw.jsonl') == reviewed['adjudication']['raw_sha256']
+        assert json.loads((pool / 'adjudication_v1.json').read_text()) == reviewed['adjudication']
+    for key in ['pi_carry', 'pi_negative_carry']:
+        assert sha(campaign[key]) == campaign[key + '_sha256']
+        (out / (key + '.json')).write_bytes(Path(campaign[key]).read_bytes())
+    carry = json.loads(Path(campaign['pi_carry']).read_text())
+    assert carry['decision'].startswith('PASS scoped Pi native168 carry')
+    assert json.loads(Path(campaign['pi_negative_carry']).read_text())['decision'].startswith('PASS scoped unchanged Pi negative5')
+''' +s[end:]
+s=s.replace('awaiting committed frozen native plans, no inference','awaiting committed frozen primary plans, no inference')
+start=s.index('        equivalent_metadata = {')
+end=s.index("        assert len(state['native']) == 6",start)
+s=s[:start]+'''        equivalent_metadata = {
+            'objective', 'scope', 'hypothesis', 'stopping_rule', 'cpu_reference', 'review_gate',
+            'results', 'deadline_unix', 'source_snapshot_root', 'pi_sdk', 'executor_commit',
+            'checkpoint_identity_record', 'source_sha256', 'runtime', 'runtime_changes_from_release',
+            'primary_addendum', 'benchmark_impact', 'control',
+            # Locators/provenance may move only with explicit complete content equality below.
+            'plugin_package', 'plugin_archive', 'cli_archive', 'native_archive', 'binary',
+            'configuration', 'candidate_manifest', 'candidate_manifest_sha256', 'source_commit'
+        }
+        for entry in campaign['plans']:
+            path = snapshot / entry['path']
+            assert sha(path) == entry['sha256']
+            plan = json.loads(path.read_text())
+            cpu = Path(plan['results']['cpu'])
+            native_entries = predecessor['native'] if entry['host'] == 'pi' else prerequisites['native']
+            prior = next(e for e in native_entries if e['seed'] == entry['seed'] and e['host'] == entry['host'])
+            assert cpu == Path(prior['pool']) and sha(cpu / 'raw.jsonl') == prior['raw_sha256']
+            old = json.loads((cpu / 'plan.json').read_text())
+            assert {k: v for k, v in old.items() if k not in equivalent_metadata} == {k: v for k, v in plan.items() if k not in equivalent_metadata}, 'Native/live behavior settings differ'
+            old_runtime, new_runtime = dict(old['runtime']), dict(plan['runtime'])
+            metadata_differences = {k: {'native': old_runtime.get(k), 'current': new_runtime.get(k)} for k in old_runtime.keys() | new_runtime.keys() if old_runtime.get(k) != new_runtime.get(k)}
+            assert set(metadata_differences) <= {'media_marker'}
+            old_runtime.pop('media_marker', None)
+            new_runtime.pop('media_marker', None)
+            assert old_runtime == new_runtime and plan['runtime'] == props
+            changed = {k for k, digest in old['source_sha256'].items() if plan['source_sha256'].get(k) != digest}
+            if entry['host'] == 'pi':
+                assert changed == set(carry['excluded_changed_pins'])
+                record = next(e for e in carry['records'] if e['seed'] == entry['seed'])
+                assert record['raw_sha256'] == prior['raw_sha256']
+                for diff in record['changed_broad_pins']:
+                    assert old['source_sha256'][diff['path']] == diff['historical_sha256']
+                    assert plan['source_sha256'][diff['path']] == diff['current_sha256']
+                for name, digest in carry['unchanged_static_local_import_closure'].items():
+                    assert plan['source_sha256'][name] == old['source_sha256'][name] == digest
+                assert plan['pi_dependencies_sha256'] == carry['sdk_sha256']
+                node = record['current_node']
+                assert plan['node'] == node['path'] and plan['node_version'] == node['version']
+                assert sha(plan['node']) == plan['source_sha256'][plan['node']] == node['sha256']
+                assert subprocess.check_output([plan['node'], '--version'], text=True).strip() == node['version']
+            else:
+                assert not changed, 'Hermes native source pin changed'
+                assert plan['verified_report'] is True and plan['completed_guard_audit_version'] == 2
+            assert all(sha(snapshot / k) == digest for k, digest in plan['source_sha256'].items())
+            assert sha(plan['binary']) == sha(old['binary']) == plan['binary_sha256'] == old['binary_sha256']
+            for kind in ['plugin', 'cli', 'native']:
+                assert sha(plan[kind + '_archive']) == sha(old[kind + '_archive']) == plan[kind + '_archive_sha256'] == old[kind + '_archive_sha256']
+            package = Path(plan['plugin_package'])
+            actual_package = {str(p.relative_to(package)): sha(p) for p in package.rglob('*') if p.is_file()}
+            assert actual_package == old['package_sha256'] == plan['package_sha256']
+            assert sha(plan['configuration']) == sha(old['configuration'])
+            summary = json.loads((cpu / 'summary.json').read_text())
+            assert summary['recorded_turns'] == 56 and summary['stopped'] is None and summary['actual_provider_requests'] == 0
+            assert audit(cpu, entry['host'])['errors'] == []
+            proof_file = cpu / ('containment_audit_v1.json' if entry['host'] == 'pi' else 'completed_guard_audit_v2.json')
+            proof = json.loads(proof_file.read_text())
+            assert not proof['errors'] and proof['raw_sha256'] == prior['raw_sha256']
+            if entry['host'] == 'hermes':
+                assert proof['decision'] == 'PASS native completed-write guards v2'
+            else:
+                assert proof['decision'] == 'PASS native containment' and proof['actual_os_probes'] >= 1
+            state['native'].append({'host': entry['host'], 'seed': entry['seed'], 'pool': str(cpu), 'raw_sha256': prior['raw_sha256'], 'runtime_metadata_differences': metadata_differences, 'changed_unreachable_broad_source_pins': sorted(changed), 'equivalence': 'Exact artifacts/extracted contents/reached sources/SDK/fixtures/behavior settings and sampler. Explicit H-only exclusions for Pi and historical Node digest limitation retained; new current Node digest guard. Exact current unnormalized runtime collector guard remains required.'})
+''' +s[end:]
+s=s.replace('PASS six exact native-control equivalences','PASS six scoped native-control carry equivalences with explicit Pi source/Node limitations')
+ast.parse(s)
+Path('/private/tmp/incise-verified-report58-primary-controller.py').write_text(s)
+print('Primary controller draft prepared; no launch or primary calls.')
