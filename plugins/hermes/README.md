@@ -195,6 +195,10 @@ The promotion report contains `status`, `file`, `operation`, `resolved_input` an
 
 This follows candidate60’s failed actual test: the tool and checker succeeded, but the model invented descendant names. That output remains failed and preserved. Candidate61 is unqualified development code; deterministic tests do not establish generated accuracy, native install/runtime behavior or the original cross-host release gates.
 
+Candidate62 extends the existing default-off `INCISE_HERMES_VERIFIED_REPORT=1` option with current-turn checker context after actual generic semantic fallback writes. It validates the guarded Incise inspection, native mutation and checker receipt, then revalidates current file hashes before adding literal status, finding count and grouped finding kinds to the next request. Each file retains only its latest successful checked write. Stale, unsafe, foreign, policy-blocked, prepared, read-only and no-op results do not supply this context. Storage is bounded to eight files and 16 KiB; overflow declines the optional context for the rest of that turn.
+
+The fallback context preserves tools and caller request controls, adds no generation grammar, and explicitly requires finishing remaining work. Its checker facts do not prove requested values or whole-request completion. This is an unproven reporting-guidance hypothesis, not an enforced final answer or release qualification. Candidate61's resumed metadata edit and actual clean/zero-findings checks succeeded, but its final reply omitted the required check report; that failed broader result remains retained. Fresh candidate62 model qualification and all original cross-host gates remain required.
+
 ## SenseNova setup check
 
 The 0.10 archive includes `sensenova_check.py`, a read-only operator diagnostic. It is not registered as a model tool. It checks the selected configuration, profile/environment and matching CLI version/schema without generating a response or changing configuration. Run it with the installed Hermes Python, including for YAML configuration. Replace the paths:

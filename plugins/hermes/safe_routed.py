@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urlsplit
 
-from . import intent_values, prepared_report, request_policy, runner, safety
+from . import fallback_check, intent_values, prepared_report, request_policy, runner, safety
 
 
 MARKER = '[Incise SenseNova workflow guidance]'
@@ -655,6 +655,7 @@ class RoutedState:
     completed_readback: Optional[Dict[str, Any]] = None
     promotion_scope: Optional[Any] = None
     completed_promotion: Optional[Any] = None
+    fallback_checks: Optional[Any] = None
 
 
 def _last_request(prompt: str) -> str:
@@ -2639,6 +2640,8 @@ class SafeRoutedAdapter:
                                        _kwargs.get("turn_id"))
         prepared_report.capture(self, state, tool_name, value, session_id, task_id,
                                 _kwargs.get("turn_id"))
+        fallback_check.capture(self, state, tool_name, args, value, session_id, task_id,
+                               _kwargs.get("turn_id"))
         return json.dumps(value, ensure_ascii=False) if isinstance(result, str) else value
 
     def _remember_completed_check(self, state, tool_name, value, session_id, task_id, turn_id):
@@ -3052,6 +3055,8 @@ class SafeRoutedAdapter:
         else:
             narrowed = foreign + standard
             reason = "Incise standard fallback"
+            if request.get("model") == model:
+                guidance = fallback_check.context(self, state, session_id, task_id, turn_id, model)
             if state and state.sense_nova and state.family and any(_tool_name(t) == "terminal" for t in foreign):
                 mutators = {"table_edit", "list_edit", "section_edit", "frontmatter_edit"}
                 narrowed = [t for t in narrowed if _tool_name(t) not in mutators or _tool_name(t) == state.family + "_edit"]

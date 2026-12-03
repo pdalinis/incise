@@ -275,6 +275,7 @@ jobs:
             plugins/hermes/relay_cap.py \
             plugins/hermes/tool_only.py \
             plugins/hermes/prepared_report.py \
+            plugins/hermes/fallback_check.py \
             plugins/hermes/request_policy.py \
             plugins/hermes/sensenova_check.py \
             plugins/hermes/markdown_guard.py \
@@ -303,6 +304,7 @@ jobs:
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/sensenova_check.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/tool_only.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/prepared_report.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/fallback_check.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/markdown_guard.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/intent_values.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_inspection.py$')" -eq 1
