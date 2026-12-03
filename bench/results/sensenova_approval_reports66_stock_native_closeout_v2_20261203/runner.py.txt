@@ -1,0 +1,72 @@
+"""Seal only the expected stock-parser refusal after observed terminal review."""
+import hashlib,json,sys,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd')
+load=lambda p:json.loads(Path(p).read_text())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+pool=R/'bench/results/sensenova_hermes_approval_reports66_stock_native_v2_20261203_cpu'
+plan=load(pool/'plan.json');summary=load(pool/'summary.json')
+assert sha(pool/'plan.json')=='a9ed43cfaf92bd82e70bf6e991ace420a0c3b08cb8c2050a94a78dffbed15285'
+assert sha(Path(plan['source_snapshot_root'])/'snapshot.json')=='bb4106b76e038e0d63cbb0f53491f4d6bafaf2c15ab92bed7ec1616c55a6e552'
+rows=[json.loads(line) for line in (pool/'raw.jsonl').read_bytes().splitlines()]
+assert len(rows)==summary['recorded_turns']==1 and summary['stage']=='cpu'
+assert summary['stopped']=='Document, isolation, runtime or session-continuity failure'
+assert summary['actual_provider_requests']==summary['native_recorded_requests']==0
+row=rows[0];assert row['case_id']=='public--promote-api' and row['turn']==1 and row['exit_code']==1
+assert row['error']=='internal error: StrictPreparedError: The local server does not enforce incise_tool_only; use the qualified parser.'
+assert not row['provider_requests'] and not row['tool_calls'] and not row['tool_results']
+assert row['initial_tree']==row['final_tree']
+for name,value in row['documents'].items():
+ assert hashlib.sha256(value.encode()).hexdigest()==row['final_tree'][name]==row['checks'][name]['hash']
+assert row['mechanical_outcome']=='unchanged_incomplete'
+assert row['wrong_documents']==row['exact_oracle_mismatches']==['corpus/sections/deep-nesting.md']
+assert row['wire_ok'] is row['project_guidance_seen'] is False
+assert row['session_continuity'] is row['prior_prompt_preserved'] is row['session_store_ok'] is True
+assert not (pool/'requests.jsonl').exists() and not (pool/'responses.jsonl').exists()
+probes=[json.loads(line) for line in (pool/'capability_requests.jsonl').read_bytes().splitlines()]
+assert len(probes)==summary['parser_capability_requests']==12
+for index,probe in enumerate(probes):
+ assert probe['index']==index and probe['kind']=='parser_capability_no_inference'
+ assert probe['forwarded_to_model'] is False and probe['origin_runtime_verified'] is True
+ assert probe['response']['status']==200
+ body=json.loads(probe['response']['body'])
+ if index%4==0:
+  assert probe['method']=='GET' and probe['path']=='/props' and body==plan['runtime']
+ else:
+  assert probe['method']=='POST' and probe['path']=='/apply-template' and set(body)=={'prompt'}
+  assert isinstance(body['prompt'],str) and body['prompt']
+  payload=probe['payload'];assert payload['chat_template_kwargs']['enable_thinking'] is False
+  if index%4==3:
+   assert payload['tool_choice']=='auto' and payload['chat_template_kwargs']['incise_tool_only'] is True
+  else:
+   assert payload['tool_choice']=={'type':'function','function':{'name':'incise_probe_empty_action'}}
+   assert payload['chat_template_kwargs'].get('incise_tool_only',False) is (index%4==1)
+control_path=R/'bench/results/sensenova_approval_reports66_stock_native_control_v2_20261203/result.json'
+control=load(control_path);assert control['collector_exit']==0 and control['original_service_unchanged_idle'] is True
+receipt_path=Path(sys.argv[1]);receipt=load(receipt_path)
+assert receipt['controller_session_id']==65890 and receipt['observed_terminal'] is True and receipt['exit_code']==0
+assert receipt['observed_chunk_id']=='1a4c44' and receipt['control_result_sha256']==sha(control_path)
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as response:assert json.load(response)==plan['runtime']
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as response:assert all(not slot['is_processing'] for slot in json.load(response))
+plist=R.parent.parent/'Library/LaunchAgents/com.llamacpp.sensenova-loop-9b-q8.plist'
+assert sha(plist)==control['original_plist_sha256']=='df618534d6a58259c0427c419ab33da68b49d97854bada1a5f817d7a74b3d821'
+out=R/'bench/results/sensenova_approval_reports66_stock_native_closeout_v2_20261203'
+out.mkdir(exist_ok=False);(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+(out/'terminal-receipt.json').write_bytes(receipt_path.read_bytes())
+unavailable={'status':'not_run','reason':'Actual zero-completion control has no requests.jsonl or responses.jsonl; do not fabricate empty completion logs for positive workflow audits.','requests_log_exists':False,'responses_log_exists':False}
+with (pool/'workflow_audit_unavailable.json').open('x') as f:f.write(json.dumps(unavailable,indent=2)+'\n')
+result={'decision':'PASS candidate66 expected stock-parser refusal; original runtime unchanged idle',
+ 'candidate_manifest_sha256':plan['candidate_manifest_sha256'],'package_source_commit':plan['source_commit'],
+ 'snapshot_manifest_sha256':sha(Path(plan['source_snapshot_root'])/'snapshot.json'),
+ 'pool':str(pool.relative_to(R)),'raw_sha256':sha(pool/'raw.jsonl'),
+ 'capability_requests_sha256':sha(pool/'capability_requests.jsonl'),
+ 'controller_session_id':65890,'observed_controller_terminal_exit':0,
+ 'terminal_receipt_sha256':sha(out/'terminal-receipt.json'),'control_result_sha256':sha(control_path),
+ 'parser_capability_requests':12,'completion_requests':0,'actual_model_requests':0,'native_mutations':0,
+ 'native_exit_code':1,'positive_flags_preserved':{key:row[key] for key in ['mechanical_outcome','wrong_documents','exact_oracle_mismatches','wire_ok','project_guidance_seen','session_continuity','prior_prompt_preserved','session_store_ok']},
+ 'workflow_audit_unavailable_note_sha256':sha(pool/'workflow_audit_unavailable.json'),
+ 'original_service_unchanged_idle':True,'original_plist_sha256':sha(plist),
+ 'scope':'Actual confined installed Hermes reached packaged strict runtime guard after permitted nested sandbox launch. Stock accepts invalid strict auto choice; three retries produce12origin-verified parser-only probes and zero completions. Native exit1 and incomplete positive flags retained. V1zero-probe launcher failure remains separate. No positive native195/edit/model/final-delivery or release qualification; fresh idle checkpoint digest still required before qualified runtime campaign.'}
+with (pool/'adjudication_v1.json').open('x') as f:f.write(json.dumps(result,indent=2)+'\n')
+result['adjudication_sha256']=sha(pool/'adjudication_v1.json')
+(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
