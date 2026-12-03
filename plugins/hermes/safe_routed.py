@@ -596,6 +596,7 @@ class RoutedState:
     table_context: Optional[str] = None
     table_action_refused: bool = False
     table_choice_owned: bool = False
+    completed_check: Optional[Dict[str, Any]] = None
 
 
 def _last_request(prompt: str) -> str:
@@ -2568,7 +2569,79 @@ class SafeRoutedAdapter:
                         "Use the attached after-edit readback for current states; do not guess earlier states.")
         value = self._table_progress_receipt(state, tool_name, args, value, inspection,
                                              session_id, task_id, _kwargs.get("turn_id"))
+        self._remember_completed_check(state, tool_name, value, session_id, task_id,
+                                       _kwargs.get("turn_id"))
         return json.dumps(value, ensure_ascii=False) if isinstance(result, str) else value
+
+    def _remember_completed_check(self, state, tool_name, value, session_id, task_id, turn_id):
+        with self._lock:
+            if (not state or self._states.get(self._key(session_id, task_id)) is not state
+                    or not state.sense_nova or not getattr(state, "ordinary_coding", False)
+                    or not state.completed or not state.spec or not state.spec.write
+                    or state.prepared_reply_only or tool_name != state.spec.schema["name"]
+                    or (turn_id and state.turn_id and state.turn_id != str(turn_id))):
+                return
+            state.completed_check = None
+            verification = value.get("verification")
+            report = verification.get("report") if isinstance(verification, dict) else None
+            if (not isinstance(verification, dict) or verification.get("source") != "incise-check"
+                    or verification.get("verified") is not True or verification.get("exitCode") != 0
+                    or not isinstance(report, dict) or value.get("changed") is not True
+                    or not isinstance(value.get("hash"), str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", value["hash"])
+                    or report.get("hash") != value["hash"]
+                    or report.get("status") not in {"clean", "info", "warning", "error"}
+                    or not isinstance(report.get("findings"), list)):
+                return
+            try:
+                path = Path(state.spec.path).resolve()
+                if (not isinstance(value.get("path"), str) or not isinstance(report.get("path"), str)
+                        or Path(value["path"]).resolve() != path or Path(report["path"]).resolve() != path):
+                    return
+            except (OSError, ValueError):
+                return
+            counts = {}
+            for finding in report["findings"]:
+                if not isinstance(finding, dict) or not all(
+                        isinstance(finding.get(key), str) for key in ("code", "severity", "repair_class")):
+                    return
+                kind = tuple(finding[key] for key in ("code", "severity", "repair_class"))
+                counts[kind] = counts.get(kind, 0) + 1
+            if report["status"] == "clean" and counts:
+                return
+            state.completed_check = {"source": "incise-check", "path": str(path),
+                "hash": report["hash"], "status": report["status"],
+                "finding_count": len(report["findings"]), "findings": [
+                    {"code": kind[0], "severity": kind[1], "repair_class": kind[2], "count": count}
+                    for kind, count in counts.items()]}
+
+    def _completed_check_context(self, state, session_id, task_id, turn_id):
+        with self._lock:
+            if (self._states.get(self._key(session_id, task_id)) is not state
+                    or not state.completed_check or not state.completed or not state.spec
+                    or not state.spec.write or not state.sense_nova
+                    or not getattr(state, "ordinary_coding", False) or state.prepared_reply_only
+                    or (turn_id and state.turn_id and state.turn_id != str(turn_id))):
+                return ""
+            snapshot = state.completed_check
+        path = snapshot["path"]
+        if safety.check_read(state.spec.path) or safety.check_read(path):
+            return ""
+        try:
+            if (Path(state.spec.path).resolve() != Path(path)
+                    or hashlib.sha256(Path(path).read_bytes()).hexdigest() != snapshot["hash"]):
+                return ""
+        except (OSError, ValueError):
+            return ""
+        with self._lock:
+            if (self._states.get(self._key(session_id, task_id)) is not state
+                    or state.completed_check is not snapshot):
+                return ""
+        return ("The completed edit has this actual structural check at the current file hash. "
+                "When reporting that edit, include its literal status and the finding count and kinds. "
+                "Do not call info, warning or error clean. These checker facts do not complete any "
+                "other requested work or authorize another edit. Check facts: "
+                + json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")))
 
     def _foreign_markdown_guard(self, state, tool_name, args):
         if not state or not state.sense_nova or tool_name not in {"patch", "write_file", "edit", "write"} or not isinstance(args, dict):
@@ -2795,6 +2868,9 @@ class SafeRoutedAdapter:
         elif state and state.spec and state.completed:
             narrowed = foreign
             reason = "Incise routed mutation already completed"
+            if (state.sense_nova and self._sense_nova(model) and state.spec.write
+                    and not state.prepared_reply_only):
+                guidance = self._completed_check_context(state, session_id, task_id, turn_id)
             if (state.sense_nova and state.spec.write and state.prepared_reply_only and not discovery
                     and {"read_file", "terminal"}.issubset({_tool_name(tool) for tool in foreign})):
                 # Keep the prompt prefix stable; execution remains closed by both

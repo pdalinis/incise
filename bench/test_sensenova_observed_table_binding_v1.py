@@ -115,6 +115,64 @@ class ObservedTableBindingTests(unittest.TestCase):
             self.assertIsNone(self.state.spec)
             self.assertEqual(self.path.read_bytes(), body.encode())
 
+    def test_completed_check_survives_rejected_repeat_without_changing_controls(self):
+        self.observe()
+        result = self.execute()
+        before = self.path.read_bytes()
+        refusal = self.adapter.pre_tool_call('patch', args={'path': str(self.path)}, **self.ctx)
+        self.assertEqual(refusal, {'action': 'block', 'message':
+            'The requested Incise operation already completed. Report its actual result; '
+            'no further Markdown mutation is permitted this turn.'})
+        forwarded = self.request(temperature=.42, max_tokens=4096, tool_choice='none')
+        self.assertEqual([t['function']['name'] for t in forwarded['tools']], ['terminal', 'read_file'])
+        for key, value in [('temperature', .42), ('max_tokens', 4096), ('tool_choice', 'none')]:
+            self.assertEqual(forwarded[key], value)
+        facts = json.loads(forwarded['messages'][-1]['content'].split('Check facts: ', 1)[1])
+        report = result['verification']['report']
+        self.assertEqual(facts['hash'], hashlib.sha256(before).hexdigest())
+        self.assertEqual(facts['status'], report['status'])
+        self.assertEqual(facts['finding_count'], len(report['findings']))
+        self.assertEqual(sum(f['count'] for f in facts['findings']), len(report['findings']))
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_completed_check_is_not_presented_as_current_after_changed_or_denied_file(self):
+        self.observe(); self.execute()
+        original = self.path.read_bytes()
+        self.path.write_bytes(original + b'Concurrent change\n')
+        self.assertNotIn('Check facts:', json.dumps(self.request()))
+        self.path.write_bytes(original)
+        with patch.object(self.plugin.safety, 'check_read', return_value='Denied'):
+            self.assertNotIn('Check facts:', json.dumps(self.request()))
+        self.path.unlink()
+        self.assertNotIn('Check facts:', json.dumps(self.request()))
+
+    def test_unverified_wrong_path_or_hash_check_never_becomes_completion_context(self):
+        from importlib import import_module
+        workflow_verification = import_module(self.plugin.__name__ + '.workflow_verification')
+        actual = workflow_verification.verify
+        for fault in ['verified', 'path', 'hash']:
+            self.path.write_bytes(self.body.encode()); self.prepare(); self.observe()
+            def corrupt(*args):
+                value = copy.deepcopy(actual(*args))
+                if fault == 'verified': value['verified'] = False
+                elif fault == 'path': value['report']['path'] = str(self.path.with_name('other.md'))
+                else: value['report']['hash'] = '0' * 64
+                return value
+            with patch.object(workflow_verification, 'verify', side_effect=corrupt):
+                self.execute()
+            self.assertNotIn('Check facts:', json.dumps(self.request()))
+
+    def test_completed_check_is_not_reused_across_turn_or_replaced_state(self):
+        self.observe(); self.execute()
+        old = self.state
+        request = {'tools': [{'type': 'function', 'function': {'name': name, 'parameters': {}}}
+                             for name in ['terminal', 'read_file', 'table_edit']], 'messages': []}
+        other = self.adapter.llm_request(request=request, **{**self.ctx, 'model': 'another-model'})
+        self.assertNotIn('Check facts:', json.dumps(other))
+        self.prepare('Just inspect nothing.', turn_id='two')
+        self.assertNotIn('Check facts:', json.dumps(self.request()))
+        self.assertEqual(self.adapter._completed_check_context(old, 'observed', 'task', 'one'), '')
+
     def test_already_correct_values_do_not_end_compound_with_unchecked_noop(self):
         for column, old, desired in [('Owner', 'Mira', 'Zoë Q'), ('State', 'queued', 'shipped')]:
             original = self.body.replace(old, desired)
