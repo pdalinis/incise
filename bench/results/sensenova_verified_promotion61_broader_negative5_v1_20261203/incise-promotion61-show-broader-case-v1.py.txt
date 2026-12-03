@@ -1,0 +1,22 @@
+"""Read all generated fields and native facts compactly; never grade or mutate evidence."""
+import collections,json,sys
+from pathlib import Path
+p=Path(sys.argv[1]);case=sys.argv[2]
+for r in map(json.loads,(p/'raw.jsonl').read_text().splitlines()):
+ if r['case_id']!=case:continue
+ print('CASE',case,'TURN',r['turn'],'PROMPT',r['prompt'])
+ for q in r['provider_requests']:
+  response=q['response'];body=response['body'];parts=[json.loads(body)] if body.lstrip().startswith('{') else [json.loads(l[5:].strip()) for l in body.splitlines() if l.startswith('data:') and l[5:].strip()!='[DONE]']
+  fields=collections.defaultdict(str);other=[]
+  for part in parts:
+   for c in part.get('choices',[]):
+    for k,v in c.get('delta',c.get('message',{})).items():
+     if isinstance(v,str):fields[k]+=v
+     else:other.append({k:v})
+    if c.get('finish_reason'):other.append({'finish_reason':c['finish_reason']})
+  print('PROVIDER',q['index'],'ACTUAL',q.get('forwarded_to_model'),'STATUS',response['status'],'GENERATED',json.dumps(dict(fields),ensure_ascii=False),'OTHER',json.dumps(other,ensure_ascii=False))
+ print('HOST TOOLS',json.dumps(r['tool_calls'],ensure_ascii=False))
+ for t in r['tool_results']:print('NATIVE RESULT',json.dumps(t.get('details',t),ensure_ascii=False))
+ print('HOST FINAL',repr(r['final_content']));print('HOST ALL TEXT',repr(''.join(e.get('text','') for e in r.get('events',[]) if e.get('type')=='text')))
+ print('MECHANICAL',{k:r[k] for k in ['mechanical_outcome','unexpected_changes','wrong_documents','exact_oracle_mismatches','wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','exit_code','error','elapsed_s']})
+ print('WHOLE TREE UNCHANGED',r['initial_tree']==r['final_tree'])
