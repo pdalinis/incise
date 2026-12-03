@@ -1,0 +1,7 @@
+{
+  "case_id": "public--delete-install-macos",
+  "review_sha256": "f3697736d43803e846f7d809286cfa5b0759ba577bccfced919c4f401501a550",
+  "raw_prefix_sha256": "2fdac3be3ffa65d5832e7ad755f4d349e06fe6eecbcc5eb5336d2c9acd89d5d7",
+  "correction": "The review text overstates the timing of the supplementary source-diff inspection: the diff-print command and atomic review publication were in one orchestration call, so the operator saw that printed diff immediately after publication. Before publication, the operator had manually reviewed every generated/native/check field and the exact-oracle, wrong-document and preservation results in tool chunk84e165. The supplementary printed diff in0eeed6 then confirmed the same macOS subtree and sibling-preservation facts.",
+  "verdict_basis": "Manual generated/native/current-check factual review plus the original exact byte oracle were completed before continuation. The extra diff confirms the same outcome; no verdict, gate, provider response, native result, measured document or timing is changed. Preserve original review bytes and this chronology correction."
+}
