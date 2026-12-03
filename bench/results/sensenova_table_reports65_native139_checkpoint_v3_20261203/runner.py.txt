@@ -1,0 +1,18 @@
+"""Preserve only the first five closed native populations; campaign still active."""
+import hashlib,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+cpath=R/'bench/sensenova_table_reports65_native112_campaign_v3_20261203.json';c=load(cpath);entries=[]
+for entry in c['plans'][:6]:
+ path=R/entry['path'];assert sha(path)==entry['sha256'];p=load(path);pool=Path(p['results']['cpu']);s=load(pool/'summary.json');assert s['stage']=='cpu' and s['stopped'] is None and s['recorded_turns']==entry['turns'] and s['actual_provider_requests']==0
+ raw=(pool/'raw.jsonl').read_bytes();assert raw.endswith(b'\n');rows=[json.loads(x) for x in raw.splitlines()];assert [(r['case_id'],r['turn']) for r in rows]==[(case['id'],i+1) for case in p['cases'] for i in range(len(case['turns']))]
+ assert all(q.get('forwarded_to_model') is False for r in rows for q in r['provider_requests'])
+ prepared=load(pool/'prepared_report_audit_v3.json');section=load(pool/'section_report_audit_v2.json');assert not prepared['errors'] and not section['errors'] and prepared['raw_sha256']==section['raw_sha256']==sha(pool/'raw.jsonl')
+ workflow=load(pool/'workflow_audit_v3.json');assert workflow['errors']==([['iteration-limit',1,'document/runtime failure']] if entry['kind'] in ['cap','negative'] else [])
+ guard_path=pool/'completed_guard_audit_v2.json';guard=load(guard_path) if guard_path.exists() else None
+ if guard:assert not guard['errors'] and guard['raw_sha256']==sha(pool/'raw.jsonl')
+ entries.append({**entry,'pool':str(pool),'raw_sha256':sha(pool/'raw.jsonl'),'scripted_choices':s['native_recorded_requests'],'prepared_reports':prepared['eligible_writes'],'section_reports':section['eligible_writes'],'completed_write_probes':guard['applicable_writes'] if guard else 0,'file_sha256':{str(f.relative_to(pool)):sha(f) for f in sorted(pool.rglob('*')) if f.is_file()}})
+assert sum(e['turns'] for e in entries)==139 and sum(e['prepared_reports'] for e in entries)==47
+out=R/'bench/results/sensenova_table_reports65_native139_checkpoint_v3_20261203';assert not out.exists();out.mkdir()
+x={'decision':'PASS first six closed candidate65 native populations only; native195still active','campaign_sha256':sha(cpath),'native_turns':139,'remaining_native_turns':56,'prepared_reports':47,'section_reports':38,'completed_write_probes':sum(e['completed_write_probes'] for e in entries),'scripted_choices':sum(e['scripted_choices'] for e in entries),'actual_model_requests':0,'entries':entries,'controller_session_id':44948,'controller_terminal_observed':False,'restoration_pending':True,'scope':'Only completed cap1/cap1/negative5/positive20/full56seed307andfresh331pools preserved. Original disk-failed331pool stays20raw/no-summary/no-credit; zero-choice launcher failure retained. Both capped exit1/V3failures/empty CLI delivery retained. Last seed353and original restoration pending, no full195/model/final-release claim. Poll44948same controller; do not restart or switch another runtime.'}
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'result.json').write_text(json.dumps(x,indent=2)+'\n');print(x['decision'])

@@ -1,0 +1,579 @@
+{
+  "decision": "PASS native prepared report audit v3",
+  "raw_sha256": "f36567581ee29ae7e307d4c67b99b7ab5a8969982cd1ab8144af71a6703e1fa4",
+  "eligible_writes": 19,
+  "errors": [],
+  "evidence": [
+    {
+      "case": "public--add-row-aligned-short",
+      "turn": 1,
+      "tool": "table_add_row_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-djlqwav5/project/corpus/tables/aligned.md",
+        "operation": "table-add-row",
+        "resolved_input": {
+          "table": {
+            "heading": "Aligned table > Components",
+            "ordinal": 0
+          },
+          "values": {
+            "Component": "sprocket",
+            "Status": "active",
+            "Owner": "rowan"
+          }
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-fc2cba65e92f4d17b3a3538e2ca28e59",
+      "wire_call_ids": [
+        "cpu-fc2cba65e92f4d17b3a3538e2ca28e59",
+        "cpu-fc2cba65e92f4d17b3a3538e2ca28e59"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--add-row-aligned-repad",
+      "turn": 1,
+      "tool": "table_add_row_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-a5flmqp2/project/corpus/tables/aligned.md",
+        "operation": "table-add-row",
+        "resolved_input": {
+          "table": {
+            "heading": "Aligned table > Components",
+            "ordinal": 0
+          },
+          "values": {
+            "Component": "hyperwidget-assembly",
+            "Status": "active",
+            "Owner": "dana"
+          }
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-ecb69b208a8f42b6826fa96eeaed01f5",
+      "wire_call_ids": [
+        "cpu-ecb69b208a8f42b6826fa96eeaed01f5",
+        "cpu-ecb69b208a8f42b6826fa96eeaed01f5"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--add-row-ragged",
+      "turn": 1,
+      "tool": "table_add_row_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-2hpqkvpj/project/corpus/tables/ragged.md",
+        "operation": "table-add-row",
+        "resolved_input": {
+          "table": {
+            "heading": "Ragged table > Components",
+            "ordinal": 0
+          },
+          "values": {
+            "Component": "sprocket",
+            "Status": "active",
+            "Owner": "rowan"
+          }
+        },
+        "structural_check": {
+          "status": "info",
+          "finding_count": 2,
+          "findings": [
+            {
+              "code": "table.ragged_alignment",
+              "severity": "info",
+              "repair_class": "explicit",
+              "count": 2
+            }
+          ]
+        }
+      },
+      "wire_call_id": "cpu-445b91da5f254331aac62b39cfbe69dc",
+      "wire_call_ids": [
+        "cpu-445b91da5f254331aac62b39cfbe69dc",
+        "cpu-445b91da5f254331aac62b39cfbe69dc"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--add-row-alignment-markers",
+      "turn": 1,
+      "tool": "table_add_row_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-lqets0it/project/corpus/tables/alignment-markers.md",
+        "operation": "table-add-row",
+        "resolved_input": {
+          "table": {
+            "heading": "Column alignment markers > All four forms",
+            "ordinal": 0
+          },
+          "values": [
+            "i",
+            "j",
+            "k",
+            "l"
+          ]
+        },
+        "structural_check": {
+          "status": "info",
+          "finding_count": 1,
+          "findings": [
+            {
+              "code": "table.ragged_alignment",
+              "severity": "info",
+              "repair_class": "explicit",
+              "count": 1
+            }
+          ]
+        }
+      },
+      "wire_call_id": "cpu-fca96614386c45838dbf4e9990657294",
+      "wire_call_ids": [
+        "cpu-fca96614386c45838dbf4e9990657294",
+        "cpu-fca96614386c45838dbf4e9990657294"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--insert-release-at-top",
+      "turn": 1,
+      "tool": "section_insert_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-ya_k3sxc/project/corpus/documents/changelog.md",
+        "operation": "section-insert",
+        "resolved_input": {
+          "section": "Changelog > [1.4.2] - 2026-08-14",
+          "position": "before",
+          "heading": "[1.5.0] - 2026-09-06",
+          "children": [
+            {
+              "heading": "Added",
+              "body": "- `plan --explain` flag."
+            }
+          ]
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-2c57c183c12840319303c165841f3a2a",
+      "wire_call_ids": [
+        "cpu-2c57c183c12840319303c165841f3a2a",
+        "cpu-2c57c183c12840319303c165841f3a2a"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--insert-subsection-last",
+      "turn": 1,
+      "tool": "section_insert_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-yfnrtyb2/project/corpus/sections/deep-nesting.md",
+        "operation": "section-insert",
+        "resolved_input": {
+          "section": "Deep heading nesting > Install",
+          "position": "last-child",
+          "heading": "FreeBSD",
+          "body": "Use pkg."
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-1ab03611818541ba845a5e3d674b1cb5",
+      "wire_call_ids": [
+        "cpu-1ab03611818541ba845a5e3d674b1cb5",
+        "cpu-1ab03611818541ba845a5e3d674b1cb5"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--append-hotfix-note",
+      "turn": 1,
+      "tool": "section_append_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-k_u4nhqu/project/corpus/documents/changelog.md",
+        "operation": "section-append",
+        "resolved_input": {
+          "section": "Changelog > [1.4.2] - 2026-08-14",
+          "text": "This release is a hotfix."
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-e65350a0f57945169da29b7862456e1f",
+      "wire_call_ids": [
+        "cpu-e65350a0f57945169da29b7862456e1f",
+        "cpu-e65350a0f57945169da29b7862456e1f"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--rename-setext",
+      "turn": 1,
+      "tool": "section_rename_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-syju5g4o/project/corpus/sections/setext-and-atx.md",
+        "operation": "section-rename",
+        "resolved_input": {
+          "section": "Setext H1 Title > Setext H2",
+          "heading": "Setext level two"
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-092786956d114bdd8302b85270369624",
+      "wire_call_ids": [
+        "cpu-092786956d114bdd8302b85270369624",
+        "cpu-092786956d114bdd8302b85270369624"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--rename-closed-atx",
+      "turn": 1,
+      "tool": "section_rename_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-jfjs2k65/project/corpus/sections/setext-and-atx.md",
+        "operation": "section-rename",
+        "resolved_input": {
+          "section": "Setext H1 Title > Setext H2 > Closed ATX level 3",
+          "heading": "Closed ATX heading"
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-788c4d9d0e90474bb08dfe46f9911072",
+      "wire_call_ids": [
+        "cpu-788c4d9d0e90474bb08dfe46f9911072",
+        "cpu-788c4d9d0e90474bb08dfe46f9911072"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--delete-install-macos",
+      "turn": 1,
+      "tool": "section_delete_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-du5666zm/project/corpus/sections/deep-nesting.md",
+        "operation": "section-delete",
+        "resolved_input": {
+          "section": "Deep heading nesting > Install > macOS",
+          "subtree": true
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-05209a1cb1b742f5a6f04009760f3f0d",
+      "wire_call_ids": [
+        "cpu-05209a1cb1b742f5a6f04009760f3f0d",
+        "cpu-05209a1cb1b742f5a6f04009760f3f0d"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--promote-api",
+      "turn": 1,
+      "tool": "section_set_level_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-u6k7penk/project/corpus/sections/deep-nesting.md",
+        "operation": "section-set-level",
+        "resolved_input": {
+          "section": "Deep heading nesting > Reference > API",
+          "level": 2,
+          "subtree": true
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-567644a5a3ec420fbef63176c62e0e97",
+      "wire_call_ids": [
+        "cpu-567644a5a3ec420fbef63176c62e0e97",
+        "cpu-567644a5a3ec420fbef63176c62e0e97"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--replace-install-preamble",
+      "turn": 1,
+      "tool": "section_replace_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-qp6dyup7/project/corpus/sections/deep-nesting.md",
+        "operation": "section-replace-body",
+        "resolved_input": {
+          "section": "Deep heading nesting > Install",
+          "text": "Choose your platform below.",
+          "overwrite": true
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-fa53e47b302a47fa82d69596dce377a9",
+      "wire_call_ids": [
+        "cpu-fa53e47b302a47fa82d69596dce377a9",
+        "cpu-fa53e47b302a47fa82d69596dce377a9"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--notes-second-ordinal",
+      "turn": 1,
+      "tool": "section_append_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-v73mfrxs/project/corpus/sections/duplicate-siblings.md",
+        "operation": "section-append",
+        "resolved_input": {
+          "section": {
+            "path": "Notes",
+            "ordinal": 1
+          },
+          "text": "Superseded."
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-b7d40afb50fa4755a02c10435f53336e",
+      "wire_call_ids": [
+        "cpu-b7d40afb50fa4755a02c10435f53336e",
+        "cpu-b7d40afb50fa4755a02c10435f53336e"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--append-after-fence",
+      "turn": 1,
+      "tool": "section_append_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-15hi8iaq/project/corpus/hazards/code-fences.md",
+        "operation": "section-append",
+        "resolved_input": {
+          "section": "Code fences > Fenced headings and lists",
+          "text": "None of the above is parsed as markdown."
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-33faabe35dd24c3586b2e2d4e8420a46",
+      "wire_call_ids": [
+        "cpu-33faabe35dd24c3586b2e2d4e8420a46",
+        "cpu-33faabe35dd24c3586b2e2d4e8420a46"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--append-atx-line",
+      "turn": 1,
+      "tool": "section_append_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-ntpz3t2p/project/corpus/sections/setext-and-atx.md",
+        "operation": "section-append",
+        "resolved_input": {
+          "section": "Setext H1 Title > Setext H2 > ATX level 3",
+          "text": "The same is true of the closed form."
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-02721a559b7a4971a76e93b98ac3c916",
+      "wire_call_ids": [
+        "cpu-02721a559b7a4971a76e93b98ac3c916",
+        "cpu-02721a559b7a4971a76e93b98ac3c916"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--append-macos-note",
+      "turn": 1,
+      "tool": "section_append_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-jnqe4fy4/project/corpus/sections/deep-nesting.md",
+        "operation": "section-append",
+        "resolved_input": {
+          "section": "Deep heading nesting > Install > macOS",
+          "text": "Requires macOS 13 or later."
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-3a0b175d29804841b428f70cc5c153e9",
+      "wire_call_ids": [
+        "cpu-3a0b175d29804841b428f70cc5c153e9",
+        "cpu-3a0b175d29804841b428f70cc5c153e9"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--replace-linux-body",
+      "turn": 1,
+      "tool": "section_replace_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-vsvh3kwn/project/corpus/sections/deep-nesting.md",
+        "operation": "section-replace-body",
+        "resolved_input": {
+          "section": "Deep heading nesting > Upgrade > Linux",
+          "text": "See the platform notes.",
+          "overwrite": true
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-7ffe4d537b374a4e8bd9f8f86008839d",
+      "wire_call_ids": [
+        "cpu-7ffe4d537b374a4e8bd9f8f86008839d",
+        "cpu-7ffe4d537b374a4e8bd9f8f86008839d"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--insert-nested-ratelimits",
+      "turn": 1,
+      "tool": "section_insert_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-hirk8989/project/corpus/sections/deep-nesting.md",
+        "operation": "section-insert",
+        "resolved_input": {
+          "section": "Deep heading nesting > Reference > API",
+          "position": "last-child",
+          "heading": "Rate limits",
+          "children": [
+            {
+              "heading": "Headers",
+              "body": "Every response carries `X-RateLimit-*`."
+            }
+          ]
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-3888e7dc1dfd456db843bbd732fb0b31",
+      "wire_call_ids": [
+        "cpu-3888e7dc1dfd456db843bbd732fb0b31",
+        "cpu-3888e7dc1dfd456db843bbd732fb0b31"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    },
+    {
+      "case": "public--insert-troubleshooting",
+      "turn": 1,
+      "tool": "section_insert_target",
+      "report": {
+        "status": "applied",
+        "file": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-oqd0v7qc/project/corpus/sections/deep-nesting.md",
+        "operation": "section-insert",
+        "resolved_input": {
+          "section": "Deep heading nesting",
+          "position": "last-child",
+          "heading": "Troubleshooting",
+          "children": [
+            {
+              "heading": "Logs",
+              "body": "Written to `~/.incise/log`."
+            },
+            {
+              "heading": "Common errors",
+              "body": "See the FAQ."
+            }
+          ]
+        },
+        "structural_check": {
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      },
+      "wire_call_id": "cpu-025f8ed843a14112b68d97dea7705417",
+      "wire_call_ids": [
+        "cpu-025f8ed843a14112b68d97dea7705417",
+        "cpu-025f8ed843a14112b68d97dea7705417"
+      ],
+      "constrained_requests": 2,
+      "actual_generated_exact": false
+    }
+  ],
+  "scope": "Exact report/native/check/final-hash and retained current-turn tool-message agreement. Native audits every retained scripted probe/final request without claiming decoder adherence. Actual requires exactly one forwarded generated response and final equality; scripted native replies do not prove decoder adherence. Full native execution/wire provenance, independent edit correctness, every other generated claim, approval, continuation and latency gates remain separate."
+}
