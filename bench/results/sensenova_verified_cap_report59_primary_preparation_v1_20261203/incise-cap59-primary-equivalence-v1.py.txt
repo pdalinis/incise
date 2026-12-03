@@ -1,0 +1,19 @@
+"""Compare exact immutable successful native inputs with primary metadata only."""
+import copy,json
+from pathlib import Path
+META={'objective','hypothesis','benchmark_impact','choices','scope','primary_endpoints','stopping_rule','control','cpu_scope','review_gate','checkpoint_scope','primary_addendum','native_equivalence'}
+def checkpoint(value):
+ return json.loads(Path(value).read_text()) if isinstance(value,str) else value
+def compare(native,actual,added):
+ assert native['seed']==actual['seed'] and actual['seed'] in [307,331,353]
+ assert native['cases']==actual['cases'] and sum(len(c['turns']) for c in actual['cases'])==56
+ assert actual['results']['cpu']==native['results']['cpu'] and actual['results']['live']!=native['results']['live']
+ assert actual['deadline_unix']>0
+ n,a=copy.deepcopy(native['runtime']),copy.deepcopy(actual['runtime']);n.pop('media_marker',None);a.pop('media_marker',None);assert n==a
+ assert not (set(added)&set(native['source_sha256']))
+ assert actual['source_sha256']=={**native['source_sha256'],**added}
+ old,new=checkpoint(native['checkpoint_identity_record']),checkpoint(actual['checkpoint_identity_record'])
+ for k in ['path','bytes','mtime_ns','inode','sha256']:assert old[k]==new[k],k
+ allowed=META|{'runtime','results','deadline_unix','source_sha256','checkpoint_identity_record'}
+ changed={k for k in set(native)|set(actual) if native.get(k)!=actual.get(k)};assert changed<=allowed,sorted(changed-allowed)
+ return {'decision':'PASS exact native-to-primary behavior inputs','changed_metadata_keys':sorted(changed),'unchanged_behavior_fields':sorted(set(native)-allowed),'runtime_difference_allowlist':['media_marker'],'added_external_pins':added,'scope':'Exact immutable evaluator/SDK/archive/host/fixtures/oracles/settings; actual props guard is fully unnormalized. Native controls do not prove generated accuracy. Pi reuses unchanged artifact from recorded native source; overall package59 provenance is recorded separately.'}
