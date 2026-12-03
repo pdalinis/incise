@@ -1,0 +1,35 @@
+"""Pure native-to-primary metadata comparison with exact JSON scalar types.
+
+No inference, model outcome or parent-gate authorization. Pi unchanged-artifact
+reach and candidate64 overall provenance must be separately verified.
+"""
+import copy,json,math,re
+from pathlib import Path
+META={'objective','hypothesis','benchmark_impact','choices','scope','primary_endpoints','stopping_rule','control','cpu_scope','review_gate','checkpoint_scope','primary_addendum','native_equivalence'}
+def encoded(value,sort=False):return json.dumps(value,ensure_ascii=True,separators=(',',':'),sort_keys=sort,allow_nan=False)
+def checkpoint(value):
+ if isinstance(value,str):
+  assert value
+  return json.loads(Path(value).read_text())
+ assert isinstance(value,dict)
+ return value
+
+def compare(native,actual,added,host):
+ assert host in ['hermes','pi']
+ assert type(actual['seed']) is int and native['seed']==actual['seed'] and actual['seed'] in [307,331,353]
+ assert encoded(native['cases'])==encoded(actual['cases']) and sum(len(c['turns']) for c in actual['cases'])==56
+ assert set(actual['results'])==set(native['results'])=={'cpu','live'}
+ assert actual['results']['cpu']==native['results']['cpu']
+ assert isinstance(actual['results']['live'],str) and actual['results']['live'] and actual['results']['live']!=native['results']['live']
+ assert type(actual['deadline_unix']) in [int,float] and math.isfinite(actual['deadline_unix']) and actual['deadline_unix']>0
+ if host=='hermes':assert actual['strict_prepared_calls'] is actual['verified_report'] is actual['verified_cap_report'] is True
+ n,a=copy.deepcopy(native['runtime']),copy.deepcopy(actual['runtime']);n.pop('media_marker',None);a.pop('media_marker',None);assert encoded(n,True)==encoded(a,True),'Runtime drift other than process nonce'
+ assert all(isinstance(k,str) and Path(k).is_absolute() and isinstance(v,str) and re.fullmatch('[0-9a-f]{64}',v) for k,v in added.items()),'Require absolute provenance paths and SHA256 strings'
+ assert not set(added).intersection(native['source_sha256']),'Added pin replaces native source'
+ assert encoded(actual['source_sha256'])==encoded({**native['source_sha256'],**added}),'Changed/reordered/missing source pin'
+ old,new=checkpoint(native['checkpoint_identity_record']),checkpoint(actual['checkpoint_identity_record'])
+ for key in ['path','bytes','mtime_ns','inode','sha256']:assert encoded(old[key])==encoded(new[key]),('Checkpoint drift',key)
+ allowed=META|{'runtime','results','deadline_unix','source_sha256','checkpoint_identity_record'}
+ changed={k for k in set(native)|set(actual) if k not in native or k not in actual or encoded(native[k])!=encoded(actual[k])}
+ assert changed<=allowed,('Behavior changed',sorted(changed-allowed))
+ return {'decision':'PASS exact candidate64 native-to-primary inputs with typed JSON','host':host,'changed_metadata_keys':sorted(changed),'unchanged_behavior_fields':sorted(set(native)-allowed),'runtime_difference_allowlist':['media_marker'],'added_external_pins':added,'scope':'Exact ordered original56cases, scalar types, native evaluator/SDK/archive/host/fixture/oracle/settings and prior source pins. Actual runtime must separately match its own unnormalized instance. Pi native artifact/reach and overall candidate64 provenance remain separate. No model/native outcome, latency, parent-gate or inference authorization.'}

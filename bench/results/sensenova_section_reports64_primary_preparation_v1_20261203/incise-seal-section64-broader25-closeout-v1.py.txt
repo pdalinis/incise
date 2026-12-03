@@ -1,0 +1,66 @@
+"""Read-only success closeout after observed broader controller terminal/restoration.
+
+Any failed or partial run refuses; preserve failure evidence with a separately
+named failure closeout instead. No response generation or automatic prose grading.
+"""
+import hashlib,importlib.util,json,sys,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+def verify(receipt_path):
+ terminal=load(receipt_path)
+ assert terminal['controller_session_id']==60439 and terminal['observed_terminal'] is True and type(terminal['exit_code']) is int and terminal['exit_code']==0
+ path=R/'bench/sensenova_section_reports64_broader_campaign_v1_20261203.json'
+ assert sha(path)=='74bb9d0be3fd9ce2c821bcd87f2af579be9da35fad9973766d99185b89aa0872'
+ c=load(path);folder=R/'bench/results/sensenova_section_reports64_broader_transition_v1_20261203';state=load(folder/'result.json')
+ assert sha(folder/'result.json')==terminal['transition_result_sha256']
+ assert state['decision']=='PASS candidate64 actual broader25 prerequisites only; full release qualification open'
+ assert state['restored'] is state['launch_agent_unchanged'] is True and state['bootstrap_returncode']==state['temporary_server_exit_code']==0
+ assert sha(folder/'controller.py.txt')==c['controller_sha256'] and sha(c['launch_agent'])==c['launch_agent_sha256']
+ with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+ with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:slots=json.load(f)
+ assert props==load(folder/'original-restored.json') and props['build_info']=='b12866-c5d9ad576' and all(not s['is_processing'] for s in slots)
+ assert sha(c['native_closeout'])==c['native_closeout_sha256'] and sha(c['focus_closeout'])==c['focus_closeout_sha256']
+ assert sha(c['plan_verifier'])==c['plan_verifier_sha256']
+ spec=importlib.util.spec_from_file_location('broader64_verify',c['plan_verifier']);verifier=importlib.util.module_from_spec(spec);spec.loader.exec_module(verifier)
+ assert len(state['actual'])==len(c['plans'])==2
+ entries=[]
+ for entry,observed in zip(c['plans'],state['actual']):
+  plan_path=R/entry['path'];assert sha(plan_path)==entry['sha256'];plan=load(plan_path);verifier.verify(plan)
+  pool=Path(plan['results']['live']);assert observed['pool']==str(pool) and observed['seed']==entry['seed'] and observed['collector_exit']==0
+  assert load(pool/'plan.json')==plan
+  summary=load(pool/'summary.json');a=load(pool/'adjudication_v1.json')
+  assert a==observed['adjudication'] and a['decision'].startswith('PASS') and a['raw_sha256']==sha(pool/'raw.jsonl')
+  assert summary['stage']=='live' and summary['stopped'] is None and summary['recorded_turns']==a['recorded_turns']==entry['turns']
+  lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True);rows=[json.loads(x) for x in lines]
+  assert [(r['case_id'],r['turn']) for r in rows]==[(case['id'],i+1) for case in plan['cases'] for i in range(len(case['turns']))]
+  actual=sum(q.get('forwarded_to_model') is True for row in rows for q in row['provider_requests']);scripted=sum(q.get('forwarded_to_model') is not True for row in rows for q in row['provider_requests'])
+  assert actual==summary['actual_provider_requests']==a['actual_model_requests'] and scripted==a['scripted_choices']==(2 if entry['kind']=='negative' else 0)
+  end=0;reviews=[]
+  for case in plan['cases']:
+   end+=len(case['turns']);p=pool/f"review-{case['id']}.json";review=load(p)
+   assert review['case_id']==case['id'] and review['continue'] is True and review['review'].strip() and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest()
+   reviews.append({'path':str(p),'sha256':sha(p)})
+  for row in rows:
+   capped=entry['kind']=='negative' and row['case_id']=='iteration-limit'
+   assert row['stage']=='live' and row['mechanical_outcome']=='correct' and row['error'] is None and row['exit_code']==(1 if capped else 0)
+   assert not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches']
+   assert all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen'])
+   assert {f:hashlib.sha256(v.encode()).hexdigest() for f,v in row['documents'].items()}==row['final_tree']==row['expected_sha256']
+   assert all(check['hash']==row['final_tree'][f] for f,check in row['checks'].items())
+   if entry['kind']=='negative':assert row['initial_tree']==row['final_tree']
+  if entry['kind']=='negative':
+   workflow=load(pool/'workflow_audit_v3.json');assert workflow['errors']==[['iteration-limit',1,'document/runtime failure']]
+   cap=load(pool/'verified_cap_audit_v1.json');assert cap['decision']=='PASS actual capped observation report' and not cap['errors']
+  else:
+   assert not load(pool/'workflow_audit_v3.json')['errors']
+   for name,decision in [('section_report_audit_v2.json','PASS actual section report audit v2'),('promotion_report_audit_v1.json','PASS actual verified promotion report'),('fallback_check_audit_v3.json','PASS fallback checker-context provenance')]:
+    audit=load(pool/name);assert audit['decision']==decision and not audit['errors'] and audit['raw_sha256']==sha(pool/'raw.jsonl')
+   assert load(pool/'section_report_audit_v2.json')['eligible_writes']==8
+  entries.append({'kind':entry['kind'],'seed':entry['seed'],'pool':str(pool.relative_to(R)),'raw_sha256':sha(pool/'raw.jsonl'),'adjudication_sha256':sha(pool/'adjudication_v1.json'),'reviews':reviews,'recorded_turns':len(rows),'actual_model_requests':actual,'scripted_choices':scripted,'elapsed_s':[row['elapsed_s'] for row in rows]})
+ assert [e['recorded_turns'] for e in entries]==[5,20]
+ return {'decision':'PASS candidate64 actual broader25 closed; original runtime restored idle','source_commit':c['package_source_commit'],'candidate_manifest_sha256':c['candidate_manifest_sha256'],'controller_session_id':60439,'controller_terminal_exit':0,'terminal_receipt':str(receipt_path),'terminal_receipt_sha256':sha(receipt_path),'transition_result':str(folder/'result.json'),'transition_result_sha256':sha(folder/'result.json'),'native195_closeout':c['native_closeout'],'native195_closeout_sha256':c['native_closeout_sha256'],'focus8_closeout':c['focus_closeout'],'focus8_closeout_sha256':c['focus_closeout_sha256'],'entries':entries,'recorded_turns':25,'actual_model_requests':sum(e['actual_model_requests'] for e in entries),'scripted_choices':2,'restored':True,'launch_agent_unchanged':True,'bootstrap_returncode':0,'temporary_server_exit_code':0,'scope':'Original broader25 prerequisite only, one unblinded operator reviews every actual generated field before prefix-bound continuation. Native14prefix and6tail stay separate. Expected negativecap exit1/V3flag and2scripted native choices retained. Original336actual and each full56inclusive median<=90s/p95<=240s, coherent final archives/install/reach/platform/CI/docs/site/publication remain required. No beta or quality waiver.'}
+
+if __name__=='__main__':
+ proof=verify(sys.argv[1]);out=R/'bench/results/sensenova_section_reports64_broader25_closeout_v1_20261203';out.mkdir(exist_ok=False)
+ (out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'terminal-receipt.json').write_bytes(Path(sys.argv[1]).read_bytes());(out/'result.json').write_text(json.dumps(proof,indent=2)+'\n');print(json.dumps(proof))
