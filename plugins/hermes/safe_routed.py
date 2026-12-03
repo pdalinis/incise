@@ -541,6 +541,60 @@ class TableProgress:
         if (not isinstance(where, dict) or len(where) != 1
                 or not all(k in table.columns and k not in [owner, status_columns[0]] and v == self.row for k, v in where.items())):
             return None
+        return self._current_receipt(path, digest, table, where, owner, status_columns[0])
+
+    def prepared_receipt(self, value, spec):
+        """Read actual resulting cells for an executed, host-bound compound."""
+        verification = value.get("verification")
+        report = verification.get("report") if isinstance(verification, dict) else None
+        path, digest = value.get("path"), value.get("hash")
+        resolved = value.get("resolvedArguments")
+        if (spec.kind != "table-update-values-target" or value.get("route") != spec.kind
+                or value.get("changed") is not True or value.get("validated") is not True
+                or not isinstance(path, str) or not re.fullmatch(r"[0-9a-f]{64}", str(digest))
+                or not isinstance(report, dict) or verification.get("source") != "incise-check"
+                or verification.get("verified") is not True or verification.get("exitCode") != 0
+                or report.get("schema_version") != 1 or report.get("hash") != digest
+                or not isinstance(report.get("path"), str)
+                or os.path.realpath(path) != os.path.realpath(spec.path)
+                or os.path.realpath(path) != os.path.realpath(report["path"])
+                or safety.check_read(path) or not spec.resolved_arguments
+                or resolved != spec.resolved_arguments({})):
+            return None
+        updates = resolved.get("updates") if isinstance(resolved, dict) else None
+        if not isinstance(updates, list) or not 1 <= len(updates) <= 2 or not all(isinstance(u, dict) for u in updates):
+            return None
+        address, where = updates[0].get("table"), updates[0].get("where")
+        if (not isinstance(address, dict) or not isinstance(address.get("heading"), str)
+                or type(address.get("ordinal", 0)) is not int
+                or not isinstance(where, dict) or len(where) != 1
+                or not all(u.get("table") == address and u.get("where") == where for u in updates)):
+            return None
+        summary = _run_read("tables", path)
+        if (not isinstance(summary, dict) or summary.get("hash") != digest
+                or not isinstance(summary.get("path"), str)
+                or os.path.realpath(summary["path"]) != os.path.realpath(path)
+                or len(json.dumps(summary, ensure_ascii=False).encode("utf-8")) > 65536):
+            return None
+        tables = [t for t in parse_table_summary(str(summary.get("text", "")))
+                  if t.heading == address["heading"] and t.ordinal == address.get("ordinal", 0)]
+        if len(tables) != 1:
+            return None
+        table = tables[0]
+        status_columns = [c for c in table.columns if c.lower() in {"state", "status"}]
+        owner = exact_column(table.columns, "Owner")
+        if len(status_columns) != 1 or not owner:
+            return None
+        requested = {status_columns[0]: self.status, owner: self.owner}
+        if (any(u.get("column") not in requested or u.get("value") != requested[u["column"]] for u in updates)
+                or len({u["column"] for u in updates}) != len(updates)
+                or not all(k in table.columns and k not in requested and v == self.row for k, v in where.items())):
+            return None
+        return self._current_receipt(path, digest, table, where, owner, status_columns[0])
+
+    def _current_receipt(self, path, digest, table, where, owner, status):
+        if safety.check_read(path):
+            return None
         current = _run_read("rows", path, {"table": {"heading": table.heading, "ordinal": table.ordinal}})
         if (not isinstance(current, dict) or current.get("hash") != digest
                 or not isinstance(current.get("path"), str)
@@ -560,11 +614,11 @@ class TableProgress:
                 or raw["matched"] != raw["total"] or raw["total"] != len(rows)):
             return None
         identities = [(c, row) for row in rows for i, c in enumerate(columns)
-                      if c not in [owner, status_columns[0]] and row[i] == self.row]
+                      if c not in [owner, status] and row[i] == self.row]
         if len(identities) != 1 or where != {identities[0][0]: self.row}:
             return None
         selected = identities[0][1]
-        requested = {status_columns[0]: self.status, owner: self.owner}
+        requested = {status: self.status, owner: self.owner}
         observed = {column: selected[columns.index(column)] for column in requested}
         remaining = [{"column": column, "value": text} for column, text in requested.items()
                      if observed[column] != text]
@@ -597,6 +651,7 @@ class RoutedState:
     table_action_refused: bool = False
     table_choice_owned: bool = False
     completed_check: Optional[Dict[str, Any]] = None
+    completed_readback: Optional[Dict[str, Any]] = None
 
 
 def _last_request(prompt: str) -> str:
@@ -2417,11 +2472,19 @@ class SafeRoutedAdapter:
         with self._lock:
             if (state is None or self._states.get(self._key(session_id, task_id)) is not state
                     or not state.sense_nova or state.table_progress is None
-                    or state.policy is not None or state.spec is not None or tool_name != "table_edit"
+                    or state.policy is not None
                     or (turn_id and state.turn_id != str(turn_id)) or "incise_edit_progress" in value):
                 return value
             try:
-                receipt = state.table_progress.receipt(args, value, inspection)
+                if state.spec is None and tool_name == "table_edit":
+                    receipt = state.table_progress.receipt(args, value, inspection)
+                elif (state.completed and state.spec and state.spec.kind == "table-update-values-target"
+                        and tool_name == state.spec.schema["name"]):
+                    state.completed_readback = None
+                    receipt = state.table_progress.prepared_receipt(value, state.spec)
+                    state.completed_readback = receipt
+                else:
+                    return value
             except (ValueError, TypeError, KeyError, OSError, RecursionError):
                 return value
         return {**value, "incise_edit_progress": receipt} if receipt is not None else value
@@ -2614,6 +2677,11 @@ class SafeRoutedAdapter:
                 "finding_count": len(report["findings"]), "findings": [
                     {"code": kind[0], "severity": kind[1], "repair_class": kind[2], "count": count}
                     for kind, count in counts.items()]}
+            readback = state.completed_readback
+            if (readback is not None and readback is value.get("incise_edit_progress")
+                    and readback.get("hash") == report["hash"]
+                    and os.path.realpath(readback.get("path", "")) == str(path)):
+                state.completed_check["observed_edit"] = json.loads(json.dumps(readback, ensure_ascii=False))
 
     def _completed_check_context(self, state, session_id, task_id, turn_id):
         with self._lock:
@@ -2637,7 +2705,11 @@ class SafeRoutedAdapter:
             if (self._states.get(self._key(session_id, task_id)) is not state
                     or state.completed_check is not snapshot):
                 return ""
+        observed = ("The observed_edit values were read by actual Incise rows at this same hash. "
+                    "Report observed cell outcomes separately from structural checker findings. "
+                    if "observed_edit" in snapshot else "")
         return ("The completed edit has this actual structural check at the current file hash. "
+                + observed +
                 "When reporting that edit, include its literal status and the finding count and kinds. "
                 "Do not call info, warning or error clean. These checker facts do not complete any "
                 "other requested work or authorize another edit. Check facts: "

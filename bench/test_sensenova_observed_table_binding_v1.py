@@ -94,6 +94,12 @@ class ObservedTableBindingTests(unittest.TestCase):
             self.assertEqual(len(result['resolvedArguments']['updates']), 2)
             self.assertTrue(result['verification']['verified'])
             self.assertEqual(result['verification']['report']['hash'], hashlib.sha256(expected.encode()).hexdigest())
+            progress = result['incise_edit_progress']
+            self.assertEqual(progress['readers'], ['rows'])
+            self.assertEqual(progress['hash'], result['hash'])
+            self.assertEqual(progress['observed_values'], {'State': 'shipped', 'Owner': 'Zoë Q'})
+            self.assertEqual(progress['requested_values'], progress['observed_values'])
+            self.assertTrue(progress['complete']); self.assertEqual(progress['remaining'], [])
             self.assertTrue(self.state.completed)
             self.assertNotIn('table_update_cell_target',
                              [t['function']['name'] for t in self.request()['tools']])
@@ -158,6 +164,94 @@ class ObservedTableBindingTests(unittest.TestCase):
         self.assertEqual(facts['finding_count'], 6)
         self.assertEqual(facts['findings'], [{'code': 'table.ragged_alignment',
             'severity': 'info', 'repair_class': 'explicit', 'count': 6}])
+        self.assertEqual(facts['observed_edit'], result['incise_edit_progress'])
+        self.assertEqual(facts['observed_edit']['hash'], report['hash'])
+        self.assertTrue(facts['observed_edit']['complete'])
+
+    def test_prepared_readback_uses_actual_observed_values_instead_of_arguments(self):
+        self.observe()
+        real = self.plugin.safe_routed._run_read
+        def different_row(operation, *args, **kwargs):
+            value = copy.deepcopy(real(operation, *args, **kwargs))
+            if operation == 'rows':
+                columns = value['rows']['columns']
+                for row in value['rows']['rows']:
+                    if row[columns.index('Key')] == 'atlas':
+                        row[columns.index('State')] = 'still queued'
+            return value
+        with patch.object(self.plugin.safe_routed, '_run_read', side_effect=different_row):
+            result = self.execute()
+        progress = result['incise_edit_progress']
+        self.assertEqual(progress['requested_values']['State'], 'shipped')
+        self.assertEqual(progress['observed_values']['State'], 'still queued')
+        self.assertFalse(progress['complete'])
+        self.assertEqual(progress['remaining'], [{'column': 'State', 'value': 'shipped'}])
+
+    def test_prepared_readback_rejects_stale_partial_wrong_path_and_oversized_reports(self):
+        real = self.plugin.safe_routed._run_read
+        for operation, fault in [('tables', 'hash'), ('tables', 'path'),
+                                 ('rows', 'hash'), ('rows', 'path'),
+                                 ('rows', 'partial'), ('rows', 'oversize')]:
+            self.path.write_bytes(self.body.encode()); self.prepare(); self.observe()
+            def corrupt(op, *args, **kwargs):
+                value = copy.deepcopy(real(op, *args, **kwargs))
+                if op == operation:
+                    if fault == 'hash': value['hash'] = '0' * 64
+                    elif fault == 'path': value['path'] = str(self.path.with_name('other.md'))
+                    elif fault == 'partial': value['rows']['total'] += 1
+                    else: value['opaque'] = 'x' * 65537
+                return value
+            with patch.object(self.plugin.safe_routed, '_run_read', side_effect=corrupt):
+                result = self.execute()
+            self.assertNotIn('incise_edit_progress', result, (operation, fault))
+            self.assertNotIn('observed_edit', self.state.completed_check or {})
+
+    def test_reserved_progress_is_not_accepted_as_host_readback(self):
+        self.observe()
+        name = 'table_update_cell_target'
+        def native(args):
+            result = json.loads(self.adapter.execute(name, args, **self.ctx))
+            result['incise_edit_progress'] = {'source': 'incise', 'complete': True,
+                'observed_values': {'Owner': 'Invented'}}
+            return json.dumps(result)
+        result = json.loads(self.adapter.tool_execution(name, args={}, next_call=native, **self.ctx))
+        self.assertEqual(result['incise_edit_progress']['observed_values'], {'Owner': 'Invented'})
+        self.assertIsNone(self.state.completed_readback)
+        self.assertNotIn('observed_edit', self.state.completed_check or {})
+
+    def test_wrong_executed_arguments_do_not_trigger_a_readback(self):
+        self.observe()
+        name = 'table_update_cell_target'
+        def native(args):
+            result = json.loads(self.adapter.execute(name, args, **self.ctx))
+            result['resolvedArguments']['updates'][0]['value'] = 'invented'
+            return json.dumps(result)
+        with patch.object(self.plugin.safe_routed, '_run_read', side_effect=AssertionError('Unbound read')):
+            result = json.loads(self.adapter.tool_execution(name, args={}, next_call=native, **self.ctx))
+        self.assertNotIn('incise_edit_progress', result)
+        self.assertNotIn('observed_edit', self.state.completed_check or {})
+
+    def test_read_permission_revoked_after_check_prevents_row_readback(self):
+        from importlib import import_module
+        verification = import_module(self.plugin.__name__ + '.workflow_verification')
+        self.observe()
+        actual = verification.verify
+        allowed = self.plugin.safety.check_read
+        revoked = False
+        def verify_then_revoke(*args):
+            nonlocal revoked
+            result = actual(*args)
+            self.assertTrue(result['verified'])
+            revoked = True
+            return result
+        def check_read(path):
+            return 'Permission revoked' if revoked else allowed(path)
+        with patch.object(verification, 'verify', side_effect=verify_then_revoke), \
+                patch.object(self.plugin.safety, 'check_read', side_effect=check_read), \
+                patch.object(self.plugin.safe_routed, '_run_read', side_effect=AssertionError('Denied read')):
+            result = self.execute()
+            self.assertNotIn('incise_edit_progress', result)
+            self.assertNotIn('Check facts:', json.dumps(self.request()))
 
     def test_completed_check_is_not_presented_as_current_after_changed_or_denied_file(self):
         self.observe(); self.execute()
