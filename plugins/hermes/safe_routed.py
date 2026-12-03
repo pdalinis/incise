@@ -24,6 +24,7 @@ import threading
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from urllib.parse import urlsplit
 
 from . import intent_values, request_policy, runner, safety
 
@@ -2715,6 +2716,82 @@ class SafeRoutedAdapter:
                 "other requested work or authorize another edit. Check facts: "
                 + json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")))
 
+    def _verified_report_constraint(self, state, request, session_id, task_id, turn_id,
+                                    model, base_url, api_mode):
+        """Opt-in literal decoding from owned observations, never a fabricated response.
+
+        This applies only to TableProgress's full-request grammar after its
+        prepared compound succeeded. Other tasks still need the ordinary loop.
+        The operator must use a llama.cpp endpoint supporting eager GBNF.
+        """
+        if (os.environ.get("INCISE_HERMES_VERIFIED_REPORT") != "1"
+                or not session_id or not task_id or not turn_id
+                or not self._sense_nova(model) or api_mode != "chat_completions"
+                or not isinstance(base_url, str)):
+            return None
+        try:
+            endpoint = urlsplit(base_url)
+            if (endpoint.scheme != "http" or endpoint.hostname not in {"127.0.0.1", "localhost", "::1"}
+                    or endpoint.username is not None or endpoint.password is not None
+                    or endpoint.query or endpoint.fragment or endpoint.path.rstrip("/") != "/v1"):
+                return None
+        except ValueError:
+            return None
+        if (not state or not state.table_progress or not state.spec
+                or state.spec.kind != "table-update-values-target"
+                or request.get("tool_choice", "auto") not in ("auto", "none")
+                or request.get("parallel_tool_calls") is not False):
+            return None
+        extra = request.get("extra_body", {})
+        if not isinstance(extra, dict):
+            return None
+        template = extra.get("chat_template_kwargs", {})
+        if (not isinstance(template, dict) or template.get("enable_thinking") is not False
+                or template.get("incise_tool_only")
+                or any(key in part for part in (request, extra) for key in (
+                    "grammar", "json_schema", "response_format", "grammar_lazy",
+                    "grammar_triggers", "preserved_tokens"))
+                or any(part.get("stop") or part.get("logit_bias") for part in (request, extra))
+                or any(part.get("n", 1) != 1 for part in (request, extra))
+                or "tool_choice" in extra
+                or ("parallel_tool_calls" in extra and extra["parallel_tool_calls"] is not False)):
+            return None
+        if not self._completed_check_context(state, session_id, task_id, turn_id):
+            return None
+        with self._lock:
+            snapshot = state.completed_check
+            readback = state.completed_readback
+            if (not snapshot or not readback or snapshot.get("observed_edit") != readback
+                    or readback.get("source") != "incise" or readback.get("readers") != ["rows"]
+                    or readback.get("complete") is not True or readback.get("remaining") != []
+                    or readback.get("hash") != snapshot["hash"]
+                    or readback.get("observed_values") != readback.get("requested_values")):
+                return None
+            report = {"file": snapshot["path"], "table": readback["table"],
+                "row": readback["where"], "observed_values": readback["observed_values"],
+                "structural_check": {key: snapshot[key] for key in ("status", "finding_count", "findings")}}
+            # JSON quotes all data. The GBNF literal quotes the serialized JSON
+            # again, so cell text cannot introduce grammar rules or instructions.
+            text = json.dumps(report, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+        if len(text.encode("utf-8")) > 2048:
+            return None
+        budgets = [part[key] for part in (request, extra)
+                   for key in ("max_tokens", "max_completion_tokens") if key in part]
+        if not budgets or any(type(n) is not int or n < len(text.encode("utf-8")) + 1 for n in budgets):
+            return None
+        # Do not use a cached digest as a statement about bytes that moved while
+        # the report was being assembled. The normal native execution guards
+        # remain independent of this final-report constraint.
+        if not self._completed_check_context(state, session_id, task_id, turn_id):
+            return None
+        with self._lock:
+            if (self._states.get(self._key(session_id, task_id)) is not state
+                    or state.completed_check is not snapshot or state.completed_readback is not readback):
+                return None
+        return {**request, "tool_choice": "none", "extra_body": {
+            **extra, "grammar": "root ::= " + json.dumps(text, ensure_ascii=True) + "\n",
+            "grammar_lazy": False}}
+
     def _foreign_markdown_guard(self, state, tool_name, args):
         if not state or not state.sense_nova or tool_name not in {"patch", "write_file", "edit", "write"} or not isinstance(args, dict):
             return None
@@ -3008,6 +3085,12 @@ class SafeRoutedAdapter:
             if isinstance(filtered, dict) and isinstance(filtered.get("request"), dict):
                 updated = filtered["request"]
                 reason = f"{reason}; {filtered.get('reason', 'request filter')}"
+        constrained = self._verified_report_constraint(state, updated, session_id, task_id, turn_id,
+            model, _kwargs.get("base_url"), _kwargs.get("api_mode"))
+        if constrained is not None:
+            updated = constrained
+            changed = True
+            reason += "; opt-in verified observation report grammar"
         changed = changed or updated.get("max_tokens") != request.get("max_tokens")
         changed = changed or updated.get("parallel_tool_calls") != request.get("parallel_tool_calls")
         changed = changed or [_tool_name(tool) for tool in updated.get("tools", [])] != [
