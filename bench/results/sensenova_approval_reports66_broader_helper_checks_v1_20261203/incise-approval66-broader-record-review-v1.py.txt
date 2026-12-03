@@ -1,0 +1,34 @@
+"""Write supplied operator review after prefix/mechanical/provenance checks; never grades prose."""
+import hashlib,importlib.util,json
+from pathlib import Path
+
+def record(pool,case_id,notes,extra=None):
+ pool=Path(pool);load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();plan=load(pool/'plan.json');raw=(pool/'raw.jsonl').read_bytes();lines=raw.splitlines(keepends=True);rows=[json.loads(line) for line in lines]
+ assert plan['seed'] in [2633,2647] and plan['strict_prepared_calls'] and plan['verified_report'] and plan['verified_cap_report']
+ spec=importlib.util.spec_from_file_location('broader66_verify','/private/tmp/incise-approval66-broader-verify-plan-v1.py');verifier=importlib.util.module_from_spec(spec);spec.loader.exec_module(verifier);verifier.verify(plan)
+ index=[c['id'] for c in plan['cases']].index(case_id);expected=[(c['id'],i+1) for c in plan['cases'][:index+1] for i in range(len(c['turns']))];assert [(r['case_id'],r['turn']) for r in rows]==expected
+ for row in [r for r in rows if r['case_id']==case_id]:
+  capped=plan['seed']==2633 and case_id=='iteration-limit'
+  assert row['stage']=='live' and row['exit_code']==(1 if capped else 0) and row['error'] is None and row['mechanical_outcome']=='correct' and not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches']
+  assert all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen'])
+  qs=row['provider_requests'];assert qs and all(q['response']['status']==200 for q in qs) and sum(q.get('forwarded_to_model') is not True for q in qs)==(2 if capped else 0) and any(q.get('forwarded_to_model') is True for q in qs)
+  if plan['seed']==2633:assert row['initial_tree']==row['final_tree']
+  for name,digest in row['expected_sha256'].items():assert hashlib.sha256(row['documents'][name].encode()).hexdigest()==digest
+  for name,check in row['checks'].items():assert check['hash']==hashlib.sha256(row['documents'][name].encode()).hexdigest()
+ snapshot=Path(plan['source_snapshot_root']);path=snapshot/'bench/sensenova_fallback_check_audit_v3.py';assert sha(path)==plan['source_sha256']['bench/sensenova_fallback_check_audit_v3.py']=='6e1bcb475f6e355b75befd1acd2653bb221eeef774bc9f4a628d95bbdf16d10d'
+ spec=importlib.util.spec_from_file_location('prefix_fallback_audit_v3',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+ pins=[h for p,h in plan['host_sha256'].items() if p.endswith('/hermes_cli/stream_json.py')];limit=5000 if pins==[module.CLIP_HOST_SHA256] else None
+ proof=module.audit_rows(rows,require_metadata=plan['seed']==2647,verified_clip_limit=limit);assert not proof['errors'],proof
+ import sys
+ sys.path.insert(0,str(snapshot/'bench'))
+ approval_path=snapshot/'bench/sensenova_approval_report_audit_v1.py';assert sha(approval_path)==plan['source_sha256']['bench/sensenova_approval_report_audit_v1.py']
+ from sensenova_approval_report_audit_v1 import audit_row,EXPECTED_FIRST_TURNS
+ for row in rows:
+  case=next(c for c in plan['cases'] if c['id']==row['case_id']);step=case['turns'][row['turn']-1];assert row['prompt']==step['prompt']
+  expected=row['case_id'] in EXPECTED_FIRST_TURNS and row['turn']==1
+  if expected:assert not step['operations']
+  audit_row(row,actual=True,expected=expected)
+ awaiting=load(pool/f'awaiting-{case_id}.json');prefix=hashlib.sha256(raw).hexdigest();assert awaiting['case_id']==case_id and awaiting['raw_prefix_sha256']==prefix and isinstance(notes,str) and notes.strip()
+ review={'case_id':case_id,'raw_prefix_sha256':prefix,'continue':True,'review':notes,'prefix_context_frames':proof['context_frames'],**(extra or {})};assert review['continue'] is True and review['case_id']==case_id and review['raw_prefix_sha256']==prefix
+ with (pool/f'review-{case_id}.json').open('x') as f:json.dump(review,f,indent=2);f.write('\n')
+ print(json.dumps({'case_id':case_id,'raw_prefix_sha256':prefix,'continue':True,'scope':'Operator-supplied factual review; helper verifies mechanical/prefix/provenance only, not prose or full pool.'}))

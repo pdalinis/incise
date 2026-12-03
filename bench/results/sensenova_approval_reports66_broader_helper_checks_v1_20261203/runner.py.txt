@@ -1,0 +1,65 @@
+"""Native-input and fail-closed controls only; no inference or synthetic outcomes."""
+import ast,copy,hashlib,importlib.util,json,runpy,subprocess,sys,tempfile,urllib.request
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');D=Path('/private/tmp/incise-approval66-broader-drafts-v1');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+helpers=[]
+for source in sorted(D.glob('*.py')):
+ ast.parse(source.read_text());dest=Path('/private/tmp')/source.name
+ assert not dest.exists(),str(dest)
+ with dest.open('xb') as stream:stream.write(source.read_bytes())
+ helpers.append(str(dest))
+assert len(helpers)==12
+helpers += ['/private/tmp/incise-seal-approval66-focus8-closeout-v1.py','/private/tmp/incise-publish-ready-v1.py']
+helper_sha={p:sha(p) for p in helpers}
+registration=R/'bench/sensenova_approval_reports66_broader_v1_20261203_addendum.json';assert not registration.exists()
+reg={'candidate':66,'objective':'Fresh original negative5/positive20 actual prerequisites after closed native195 and focused8.','benchmark_impact':'Composition-wide fresh actual remeasurement required; no previous candidate accuracy carried.','parent':'bench/sensenova_approval_reports66_v1_20261203_addendum.json','parent_sha256':sha(R/'bench/sensenova_approval_reports66_v1_20261203_addendum.json'),'helpers':helper_sha,'populations':[{'kind':'negative','seed':2633,'turns':5},{'kind':'positive','seed':2647,'turns':20}],'native_reference':'Separate single complete fresh66negative5 and positive20 pools from closed195; exact original typed cases/model/package/source/SDK/fixtures/sampler/budgets/guards. No merged pools or retained old prefixes.','stage_gates':'Commit qualified helpers/registration before setup. Independently verify closed focus8 terminal/restoration and native195 references. Fresh bounded30s streaming model identity while original runtime idle, then exact temporary runtime capture. Freeze/commit both actual plans before atomicready.','choices':'Exactly2disclosed scripted cap choices only in original negative iteration-limit. Every other request genuinely forwarded; every positive choice genuine. One unblinded operator manually reviews every generated field and native/current-check/oracle/preservation/approval fact before prefix-bound continuation.','operator_transport':'Source-pinned reviewer only after full manual factual review, via raw/plan/awaiting symlink staging and atomic realpool publication. Full original cohort sealer runs on real inputs with only new audit/adjudication metadata staged; dependencies published before watched adjudication. No automatic prose grading.','audits':'Retain native readonly/family/repeat guards and originalV3 with expected cap exit1/V3flag/empty native CLI delivery caveat. Independent actual pending-approval audit1eligible each; sectionV2positive8; preparedV3positive9; promotionpositive1; fallbackV3contextpositive>=2; capnegative1; strict real-wire decoding and all original factual/currenthash/oracle/resume/runtime checks.','stopping_rule':'First required factual/native/source/wire/runtime/approval/mandatory-report failure stops latercases/cohorts, retains exact raw failure and unattempted controls, restores original service. No unchanged-source actual resampling. Prospective5hour process guard; original per-case budgets unchanged.','disk_safety':'8GiBfree before switch,2GiBfloor during children. No serving/cache/sampler/model changes.','remaining':'All original336 and per-complete56 inclusive median<=90s and nearest-rank p95<=240s, supported-platform/coherent-package/install/head/defaultbranchCI/docs/site/release/tag/npm gates remain open. No current beta qualification.'}
+registration.write_text(json.dumps(reg,indent=2)+'\n')
+def module(name,path):
+ s=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+ref=module('ref66','/private/tmp/incise-approval66-broader-native-reference-v1.py');eq=module('eq66','/private/tmp/incise-approval66-broader-equivalence-v1.py');proofs=[];refused=[];nativeplans={}
+for kind in ['negative','positive']:
+ native,reference=ref.verify(kind);nativeplans[kind]=native;actual=copy.deepcopy(native);actual.update(native_equivalence={},scope='TEST ONLY IN MEMORY');actual['results']['live']='/private/tmp/TEST-ONLY-NOT-A-POOL';added={str(Path(__file__)):sha(__file__)};actual['source_sha256'].update(added);proof=eq.compare(native,actual,added);actual['native_equivalence']=proof;assert eq.compare(native,actual,added)==proof;proofs.append({'kind':kind,'comparison':proof,'native_reference':reference})
+ faults=[('seed',lambda p:p.update(seed=999)),('seed_type',lambda p:p.update(seed=True)),('case_duplicate',lambda p:p['cases'].append(copy.deepcopy(p['cases'][0]))),('prompt',lambda p:p['cases'][0]['turns'][0].update(prompt='ALTERED')),('source',lambda p:p['source_sha256'].pop(next(iter(native['source_sha256'])))),('runtime',lambda p:p['runtime'].update(build_info='WRONG')),('runtime_type',lambda p:p['runtime'].update(build_info=True)),('guard',lambda p:p.update(require_repeat_probe=not p['require_repeat_probe'])),('sampler',lambda p:p['sampling'].update(temperature=0)),('budget',lambda p:p.update(timeout_s=1)),('archive',lambda p:p.update(plugin_archive_sha256='0'*64)),('report_off',lambda p:p.update(verified_report=False)),('model',lambda p:p.update(model='WRONG')),('plugin_file',lambda p:p['package_sha256'].update(**{'safe_routed.py':'0'*64})),('checkpoint_bytes',lambda p:p['checkpoint_identity_record'].update(bytes=1)),('cpu_location',lambda p:p['results'].update(cpu='/private/tmp/WRONG')),('strict_off',lambda p:p.update(strict_prepared_calls=False)),('turn_budget',lambda p:p.update(assistant_turns=1))]
+ for label,mutate in faults:
+  changed=copy.deepcopy(actual);mutate(changed)
+  try:eq.compare(native,changed,added)
+  except AssertionError:refused.append([kind,label])
+  else:raise AssertionError(('Accepted mutation',kind,label))
+assert len(refused)==36
+# These are audits of actual retained native records: no relabelled live outcomes.
+snapshot=Path(nativeplans['negative']['source_snapshot_root']);sys.path.insert(0,str(snapshot/'bench'));from sensenova_approval_report_audit_v1 import audit as approval_audit
+native_audits={}
+for kind,p in nativeplans.items():
+ audit=approval_audit(p['results']['cpu'],actual=False);assert not audit['errors'] and audit['eligible_reports']==1 and audit['actual_generated_literals']==0;native_audits[kind]=audit
+# Exact native CPU pools must be refused by the actual-only entry points, unchanged.
+rejects=[];reviewer=module('review66','/private/tmp/incise-approval66-broader-record-review-v1.py')
+for kind,p in nativeplans.items():
+ pool=Path(p['results']['cpu']);before={f.name:sha(f) for f in pool.iterdir() if f.is_file()}
+ try:reviewer.record(pool,p['cases'][0]['id'],'TEST ONLY: must be refused, never a factual review.')
+ except AssertionError:rejects.append([kind,'reviewer'])
+ else:raise AssertionError('CPU reviewer accepted')
+ result=subprocess.run([sys.executable,'/private/tmp/incise-atomic-seal-approval66-broader-v1.py',str(pool)],capture_output=True,text=True)
+ assert result.returncode!=0 and 'AssertionError' in result.stderr;rejects.append([kind,'atomic_actual_sealer'])
+ assert before=={f.name:sha(f) for f in pool.iterdir() if f.is_file()}
+# Source-identical bootstrap with one absent parent: forbid all network and mutations.
+original_read=Path.read_text;original_urlopen=urllib.request.urlopen;net=[];missing=R/'bench/results/sensenova_approval_reports66_focus8_closeout_v1_20261203/result.json'
+def read_text(self,*a,**k):
+ if self==missing:raise FileNotFoundError('CONTROL missing focused8 parent')
+ return original_read(self,*a,**k)
+def urlopen(*a,**k):net.append(a);raise AssertionError('Unexpected network in missing-parent control')
+Path.read_text=read_text;urllib.request.urlopen=urlopen
+try:
+ try:runpy.run_path('/private/tmp/incise-prepare-approval66-broader-bootstrap-v1.py',run_name='__main__')
+ except FileNotFoundError as error:assert str(error)=='CONTROL missing focused8 parent'
+ else:raise AssertionError('Missing parent accepted')
+finally:Path.read_text=original_read;urllib.request.urlopen=original_urlopen
+assert not net and not Path('/private/tmp/incise-approval66-broader-bootstrap-v1.json').exists()
+close=module('close66','/private/tmp/incise-seal-approval66-broader25-closeout-v1.py')
+try:close.verify('/private/tmp/MISSING-approval66-broader-terminal-control.json')
+except FileNotFoundError:pass
+else:raise AssertionError('Missing terminal accepted')
+out=R/'bench/results/sensenova_approval_reports66_broader_helper_checks_v1_20261203';out.mkdir(exist_ok=False)
+for p in helpers:(out/(Path(p).name+'.txt')).write_bytes(Path(p).read_bytes())
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());result={'decision':'PASS candidate66 broader helper controls only; no actual model choices','helpers':helper_sha,'input_controls':proofs,'rejected_input_mutations':refused,'native_approval_audits':native_audits,'actual_entry_native_rejections':rejects,'missing_focus_parent_refused_before_network':True,'missing_terminal_refused':True,'actual_model_requests':0,'native_turns_executed':0,'scope':'Original complete fresh66native5/20 references and pure input controls. CPU data remains native, never relabelled actual. Every original positive report/wire/factual gate remains mandatory. Missing-parent bootstrap source executed unchanged with only read fault/network spy in process. No setup/plan/service/model execution or release qualification.'};(out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+reg.update(helper_controls=str((out/'result.json').relative_to(R)),helper_controls_sha256=sha(out/'result.json'));registration.write_text(json.dumps(reg,indent=2)+'\n');print(result['decision']);print('36altered inputs refused;2native approval audits;4native-to-actual refusals;missing-parent/terminal guards pass.')

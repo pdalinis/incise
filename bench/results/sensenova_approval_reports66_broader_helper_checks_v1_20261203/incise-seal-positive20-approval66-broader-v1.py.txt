@@ -1,0 +1,114 @@
+"""Mechanical seal only after complete prefix-bound manual full-text reviews."""
+import hashlib,json,sys
+from pathlib import Path
+pool=Path(sys.argv[1]).resolve();plan=json.loads((pool/'plan.json').read_text());snapshot=Path(plan['source_snapshot_root']);sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();assert sha(snapshot/'bench/sensenova_workflow_audit_v3.py')==plan['source_sha256']['bench/sensenova_workflow_audit_v3.py'];sys.path.insert(0,str(snapshot/'bench'))
+from sensenova_workflow_audit_v3 import audit
+summary=json.loads((pool/'summary.json').read_text());lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True);rows=[json.loads(l) for l in lines];assert len(rows)==summary['recorded_turns']==sum(len(c['turns']) for c in plan['cases'])==20 and summary['stopped'] is None and summary['stage']=='live'
+baseline=json.loads((snapshot/'bench/sensenova_hermes_full56_v2_20261201_plan.json').read_text());originals={c['id']:c for c in baseline['cases']};assert all(c==originals[c['id']] for c in plan['cases']);assert len(plan['cases'])==16 and plan['verified_report'] is True and plan['seed']==2647
+
+assert plan['verified_cap_report'] is True
+import importlib.util
+spec=importlib.util.spec_from_file_location('broader66_verify','/private/tmp/incise-approval66-broader-verify-plan-v1.py');eq=importlib.util.module_from_spec(spec);spec.loader.exec_module(eq)
+proof=eq.verify(plan)
+approval_path=snapshot/'bench/sensenova_approval_report_audit_v1.py';assert sha(approval_path)==plan['source_sha256']['bench/sensenova_approval_report_audit_v1.py']
+from sensenova_approval_report_audit_v1 import audit as approval_audit
+approval=approval_audit(pool,actual=True);assert approval['decision']=='PASS actual approval report audit v1' and not approval['errors'] and approval['eligible_reports']==1
+with (pool/'approval_report_audit_v1.json').open('x') as stream:json.dump(approval,stream,indent=2);stream.write('\n')
+section_path=Path('/Users/peter/projects/fastmd/target/sensenova-approval-reports66-stock-v2-20261203/bench/sensenova_section_report_audit_v2.py')
+assert plan['source_sha256']['bench/sensenova_section_report_audit_v2.py']==sha(section_path)
+spec=importlib.util.spec_from_file_location('broader66_sections',section_path);sections_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(sections_module)
+sections=sections_module.audit(pool,actual=True)
+assert sections['decision']=='PASS actual section report audit v2' and not sections['errors'] and sections['eligible_writes']==8
+
+prepared_path=snapshot/'bench/sensenova_prepared_report_audit_v3.py'
+assert plan['source_sha256']['bench/sensenova_prepared_report_audit_v3.py']==sha(prepared_path)
+spec=importlib.util.spec_from_file_location('broader66_prepared',prepared_path);prepared_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(prepared_module)
+prepared=prepared_module.audit(pool,actual=True);assert not prepared['errors'] and prepared['eligible_writes']==9
+
+contexts=[]
+for row in rows:
+ assert {'INCISE_HERMES_TOOL_ONLY','INCISE_HERMES_VERIFIED_REPORT','INCISE_HERMES_VERIFIED_CAP_REPORT','HERMES_NEMO_RELAY_PLUGINS_TOML'}.issubset(row['child_env_keys'])
+ assert row['mechanical_outcome']=='correct' and not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches'] and row['exit_code']==0 and row['error'] is None and all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok'])
+ assert row['provider_requests'] and all(q.get('forwarded_to_model') is True for q in row['provider_requests'])
+ for q in row['provider_requests']:
+  for message in q['payload']['messages']:
+   text=message.get('content','')
+   if message.get('role')=='user' and isinstance(text,str) and text.startswith('The completed edit has this actual structural check at the current file hash.'):
+    facts=json.loads(text.split('Check facts: ',1)[1]);assert facts['source']=='incise-check';contexts.append({'case':row['case_id'],'turn':row['turn'],'request':q['index'],'facts':facts})
+for case in plan['cases']:
+ end=max(i for i,r in enumerate(rows,1) if r['case_id']==case['id']);review=json.loads((pool/f"review-{case['id']}.json").read_text());assert review['case_id']==case['id'] and review['continue'] is True and review['review'].strip() and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest()
+a=audit(pool,'hermes');assert not a['errors'],a
+# Native guard evidence remains in the independently verified complete fresh66native20pool.
+with (pool/'workflow_audit_v3.json').open('x') as f:json.dump(a,f,indent=2);f.write('\n')
+constrained=[]
+for row in rows:
+ for q in row['provider_requests']:
+  payload=q['payload']
+  if 'grammar' not in payload:continue
+  assert payload['tool_choice']=='none' and payload['grammar_lazy'] is False
+  grammar=payload['grammar'];assert grammar.startswith('root ::= ')
+  expected=json.loads(grammar[len('root ::= '):]);report=json.loads(expected)
+  if report.get('operation') in {v[1] for v in prepared_module.OPERATIONS.values()}:continue # Independently audited prepared reports.
+  if report.get('status')=='awaiting_approval':continue # Exact pending literal independently audited against original plan above.
+  context=next(c['facts'] for c in contexts if c['case']==row['case_id'] and c['turn']==row['turn'] and c['request']==q['index'])
+  observed=context['observed_edit'];assert observed['complete'] is True and observed['remaining']==[]
+  assert report=={'file':context['path'],'table':observed['table'],'row':observed['where'],'observed_values':observed['observed_values'],'structural_check':{k:context[k] for k in ('status','finding_count','findings')}}
+  body=q['response']['body'];blocks=[]
+  if body.lstrip().startswith('{'):blocks=[json.loads(body)]
+  else:
+   for line in body.splitlines():
+    if line.startswith('data:') and line[5:].strip()!='[DONE]':blocks.append(json.loads(line[5:].strip()))
+  text=[];finishes=[]
+  for block in blocks:
+   for choice in block.get('choices',[]):
+    m=choice.get('delta',choice.get('message',{}))
+    assert not m.get('tool_calls')
+    assert not {k:v for k,v in m.items() if k not in ('role','content','tool_calls') and v}
+    if m.get('content'):text.append(m['content'])
+    if choice.get('finish_reason'):finishes.append(choice['finish_reason'])
+  assert ''.join(text)==expected and finishes==['stop']
+  previous_index=row['provider_requests'].index(q)-1
+  assert previous_index>=0
+  previous=row['provider_requests'][previous_index]['payload']
+  assert payload['tools']==previous['tools'], 'Final constrained request must retain preceding exact tool declarations'
+  assert any(t.get('function',{}).get('name')=='table_update_cell_target' for t in payload['tools'])
+  timings=next((b['timings'] for b in blocks if isinstance(b.get('timings'),dict)),None)
+  assert timings is not None
+  constrained.append({'case':row['case_id'],'turn':row['turn'],'request':q['index'],'report':report,'grammar':grammar,'actual_content_exactly_matches':True,'same_tools_as_preceding_request':True,'actual_server_timings':timings})
+assert constrained,'New constrained report must reach actual provider and actual generated response'
+audit_path=Path('/Users/peter/projects/fastmd/bench/sensenova_verified_promotion_audit_v1.py');assert sha(audit_path)=='c559e58b2c992e78cfbeda8a4897b9e177c19a904425a0670ba2389264329576'
+spec=importlib.util.spec_from_file_location('approval-reports66_report',audit_path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);promotion=module.audit(pool,actual=True);assert promotion['decision']=='PASS actual verified promotion report' and promotion['eligible_writes']==1
+with (pool/'promotion_report_audit_v1.json').open('x') as stream:json.dump(promotion,stream,indent=2);stream.write('\n')
+with (pool/'prepared_report_audit_v3.json').open('x') as stream:json.dump(prepared,stream,indent=2);stream.write('\n')
+with (pool/'section_report_audit_v2.json').open('x') as stream:json.dump(sections,stream,indent=2);stream.write('\n')
+strict=[]
+for row in rows:
+ for q in row['provider_requests']:
+  payload=q['payload']
+  if payload.get('chat_template_kwargs',{}).get('incise_tool_only') is not True:continue
+  body=q['response']['body'];parts=[json.loads(body)] if body.lstrip().startswith('{') else [json.loads(l[5:].strip()) for l in body.splitlines() if l.startswith('data:') and l[5:].strip()!='[DONE]'];names={};arguments={};finish=[]
+  for part in parts:
+   for choice in part.get('choices',[]):
+    assert choice.get('index',0)==0
+    delta=choice.get('delta',choice.get('message',{}));finish += [choice['finish_reason']] if choice.get('finish_reason') else []
+    for key,value in delta.items():
+     if key=='tool_calls':
+      for call in value:
+       n=call.get('index',0);function=call.get('function',{});names[n]=names.get(n,'')+function.get('name','');arguments[n]=arguments.get(n,'')+function.get('arguments','')
+     elif key=='role':assert value=='assistant'
+     else:assert value in (None,''),('Unexpected strict generated field',key,value)
+  assert names=={0:payload['tool_choice']['function']['name']} and json.loads(arguments.get(0) or '{}')=={} and finish==['tool_calls']
+  strict.append({'case':row['case_id'],'turn':row['turn'],'request':q['index'],'name':names[0],'arguments':{},'no_generated_prose':True})
+assert strict
+assert sha(snapshot/'bench/sensenova_fallback_check_audit_v2.py')==plan['source_sha256']['bench/sensenova_fallback_check_audit_v2.py']
+external_audit=snapshot/'bench/sensenova_fallback_check_audit_v3.py'
+external_hash=plan['source_sha256']['bench/sensenova_fallback_check_audit_v3.py']
+assert sha(external_audit)==external_hash=='6e1bcb475f6e355b75befd1acd2653bb221eeef774bc9f4a628d95bbdf16d10d'
+fallback_spec=importlib.util.spec_from_file_location('broader_fallback_v3',external_audit)
+fallback_module=importlib.util.module_from_spec(fallback_spec);fallback_spec.loader.exec_module(fallback_module);fallback_audit=fallback_module.audit
+fallback=fallback_audit(pool,actual=True);assert fallback['decision']=='PASS fallback checker-context provenance' and not fallback['errors'] and fallback['context_frames']>=2,fallback
+with (pool/'fallback_check_audit_v3.json').open('x') as stream:json.dump(fallback,stream,indent=2);stream.write('\n')
+v={'decision':'PASS scoped candidate66 broader original20 actual workflow prerequisite with explicit factual/reporting reviews','raw_sha256':sha(pool/'raw.jsonl'),'recorded_turns':20,'actual_model_requests':summary['actual_provider_requests'],'scripted_choices':0,'seed':plan['seed'],'source_commit':plan['source_commit'],'executor_commit':plan['executor_commit'],'plugin_archive_sha256':plan['plugin_archive_sha256'],'v3_errors':a['errors'],'changed_context_presentations':contexts,'actual_constrained_requests':constrained,'scope':'One unblinded operator reviews every actual generated factual claim and mandatory report against actual source/tool/check results and exact oracles. Original20-task broader prerequisite at2647; not full56/336, unseen accuracy, causal speedup or release qualification. Final table-report output is explicitly constrained to a host-observed literal; not unconstrained factual reasoning. Absence of changed-context reach would not prove treatment efficacy even if workflow succeeds.'}
+v.update(approval_report_audit_sha256=sha(pool/'approval_report_audit_v1.json'),section_report_audit_sha256=sha(pool/'section_report_audit_v2.json'),native_component_reference=proof['native_reference'],strict_actual_calls=strict, fallback_check_audit_sha256=sha(pool/'fallback_check_audit_v3.json'), elapsed_s=[row['elapsed_s'] for row in rows])
+with (pool/'adjudication_v1.json').open('x') as f:json.dump(v,f,indent=2);f.write('\n')
+print(json.dumps(v))
