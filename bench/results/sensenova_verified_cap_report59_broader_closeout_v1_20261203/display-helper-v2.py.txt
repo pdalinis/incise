@@ -1,0 +1,34 @@
+"""Display every generated field, joining streamed function-argument fragments."""
+import hashlib,json,sys
+from pathlib import Path
+p=Path(sys.argv[1]);case=sys.argv[2];raw=(p/'raw.jsonl').read_bytes();print('RAW_PREFIX_SHA256',hashlib.sha256(raw).hexdigest())
+for r in map(json.loads,raw.splitlines()):
+ if r['case_id']!=case:continue
+ print('TURN',r['turn'],'PROMPT',r['prompt'],'FINAL',r['final_content'],sep='\n');print('STDERR',r['stderr'])
+ for q in r['provider_requests']:
+  body=q['response']['body'];blocks=[json.loads(body)] if body.lstrip().startswith('{') else [json.loads(l[5:].strip()) for l in body.splitlines() if l.startswith('data:') and l[5:].strip()!='[DONE]'];fields={};calls={};finish=[];other=[]
+  for b in blocks:
+   for ch in b.get('choices',[]):
+    m=ch.get('message',ch.get('delta',{}))
+    for k,v in m.items():
+     if v is None:continue
+     if k=='tool_calls':
+      for ordinal,t in enumerate(v):
+       index=t.get('index',ordinal);dst=calls.setdefault(index,{'id_parts':[],'type_parts':[],'name_parts':[],'arguments_parts':[],'other_fields':[]})
+       for key in ['id','type']:
+        if key in t:dst[key+'_parts'].append(t[key])
+       f=t.get('function',{})
+       for key in ['name','arguments']:
+        if key in f:dst[key+'_parts'].append(f[key])
+       extra={key:value for key,value in t.items() if key not in ['index','id','type','function']};fe={key:value for key,value in f.items() if key not in ['name','arguments']}
+       if extra or fe:dst['other_fields'].append({'call':extra,'function':fe})
+     elif isinstance(v,str):fields[k]=fields.get(k,'')+v
+     else:fields.setdefault(k,[]).append(v)
+    if ch.get('finish_reason'):finish.append(ch['finish_reason'])
+    extra={k:v for k,v in ch.items() if k not in ['index','delta','message','finish_reason'] and v is not None}
+    if extra:other.append(extra)
+  joined=[]
+  for index,t in sorted(calls.items()):
+   assert all(isinstance(x,str) for key in ['id_parts','type_parts','name_parts','arguments_parts'] for x in t[key]);joined.append({'index':index,'id':''.join(t['id_parts']),'types':t['type_parts'],'function':{'name':''.join(t['name_parts']),'arguments':''.join(t['arguments_parts'])},'other_fields':t['other_fields']})
+  print('PROVIDER',q['index'],'ACTUAL',q['forwarded_to_model'],'MESSAGE_FIELDS',json.dumps(fields,ensure_ascii=False),'COMPLETE_TOOL_CALLS',json.dumps(joined,ensure_ascii=False),'FINISH',finish,'OTHER_CHOICE_FIELDS',json.dumps(other))
+ print('NATIVE_EVENT_TYPES',sorted({e.get('type','') for e in r['events']}))
