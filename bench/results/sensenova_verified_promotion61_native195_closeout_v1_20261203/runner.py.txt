@@ -1,0 +1,23 @@
+"""Seal full native195 only after observing its real terminal tool result."""
+import hashlib,json,urllib.request
+from pathlib import Path
+ROOT=Path('/Users/peter/projects/fastmd');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();load=lambda p:json.loads(Path(p).read_text());receipt=load('/private/tmp/incise-promotion61-native195-terminal-v1.json');assert receipt['session_id']==80016 and receipt['exit_code']==0 and receipt['source']=='Observed actual exec terminal result';directory=ROOT/'bench/results/sensenova_verified_promotion61_native195_transition_v1_20261203';result=directory/'result.json';s=load(result);c=load(ROOT/'bench/sensenova_verified_promotion61_native195_campaign_v1_20261203.json');assert s['decision'].startswith('PASS candidate61 native195') and s['restored'] and s['launch_agent_unchanged'] and s['bootstrap_returncode']==0 and s['completed_write_probes']==145
+assert sha(directory/'controller.py.txt')==c['controller_sha256'] and sha(c['launch_agent'])==c['launch_agent_sha256'];assert len(s['native'])==7 and sum(e['turns'] for e in s['native'])==195;entries=[];writes=0
+for e,definition in zip(s['native'],c['plans']):
+ pool=Path(e['pool']);assert e['actual_model_requests']==0 and sha(pool/'raw.jsonl')==e['raw_sha256'];assert sha(pool/'plan.json')==definition['sha256'];summary=load(pool/'summary.json');assert summary['stopped'] is None and summary['recorded_turns']==e['turns']==definition['turns'] and summary['actual_provider_requests']==0
+ workflow=load(pool/'workflow_audit_v3.json');assert workflow['errors']==([['iteration-limit',1,'document/runtime failure']] if definition['kind'] in ['cap','negative'] else []) and workflow['raw_sha256']==e['raw_sha256']
+ if definition['kind'] in ['cap','negative']:
+  cap=load(pool/'verified_cap_audit_v1.json');assert cap['decision']=='PASS native capped observation grammar' and not cap['errors'] and len(cap['cases'])==1 and cap['raw_sha256']==e['raw_sha256']
+ else:
+  g=load(pool/'completed_guard_audit_v2.json');assert g['decision']=='PASS native completed-write guards v2' and not g['errors'] and g['raw_sha256']==e['raw_sha256'] and g['applicable_writes']==(13 if definition['kind']=='positive' else 44);writes+=g['applicable_writes'];reach=load(pool/'verified_report_reach_v1.json');assert reach['evidence'] and reach['raw_sha256']==e['raw_sha256']
+ if definition['kind']=='negative':
+  for filename,decision in [('readonly_dispatch_audit_v2.json','PASS native readonly dispatch guards'),('guarded_family_audit_v1.json','PASS native guarded family menu')]:
+   g=load(pool/filename);assert g['decision']==decision and not g['errors'] and g['raw_sha256']==e['raw_sha256']
+ promotion=load(pool/'promotion_report_audit_v1.json');assert not promotion['errors'] and promotion['raw_sha256']==e['raw_sha256']
+ if definition['kind'] not in ['cap','negative']:assert promotion['decision']=='PASS native verified promotion report' and promotion['eligible_writes']==1
+ entries.append({**e,'label':definition['label']})
+assert writes==145
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as r:props=json.load(r)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as r:slots=json.load(r)
+assert props['build_info']=='b12866-c5d9ad576' and props==load(directory/'original-restored.json') and all(not x['is_processing'] for x in slots)
+out=ROOT/'bench/results/sensenova_verified_promotion61_native195_closeout_v1_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'terminal-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');r={'decision':'PASS candidate61 native195 closed; original runtime restored idle','controller_session_id':80016,'controller_terminal_exit':0,'transition_result_sha256':sha(result),'native_turns':195,'completed_write_probes':145,'entries':entries,'actual_model_requests':0,'restored':True,'launch_agent_unchanged':True,'bootstrap_returncode':0,'temporary_server_exit_code':s['temporary_server_exit_code'],'scope':'Complete native195 scripted controls only; expected negative capexit1/V3flag retained. No actual model efficacy, positive primary accuracy or full56 latency qualification. Fresh broader actual25 and original336 gates remain required.'};(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))
