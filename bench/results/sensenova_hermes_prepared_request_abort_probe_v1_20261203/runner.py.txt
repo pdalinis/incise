@@ -1,0 +1,25 @@
+"""Public NeMo exception propagation feasibility; no network/provider/model."""
+import asyncio,copy,hashlib,json
+from pathlib import Path
+import nemo_relay as relay
+R=Path('/Users/peter/projects/fastmd');out=R/'bench/results/sensenova_hermes_prepared_request_abort_probe_v1_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());events=[];echoes=[];name='incise-strict-prepared-abort-feasibility'
+body={'model':'sensenova-loop-9b-q8','messages':[{'role':'user','content':'Public synthetic empty action probe; no execution.'}],'tools':[{'type':'function','function':{'name':'incise_empty_probe','parameters':{'type':'object','properties':{},'additionalProperties':False}}}],'extra_body':{'parallel_tool_calls':False,'chat_template_kwargs':{'enable_thinking':False},'max_tokens':4096}}
+def reject(operation,request,annotated):
+ events.append({'operation':operation,'scope_name':relay.scope.get_handle().name});raise RuntimeError('Incise diagnostic strict runtime rejected before provider')
+async def echo(request):echoes.append(copy.deepcopy(request.content));return {'diagnostic_echo':True,'model':False}
+async def invoke():
+ with relay.scope.scope('synthetic-native-parent',relay.ScopeType.Function) as parent:
+  with relay.scope.scope('hermes.logical_llm_call',relay.ScopeType.Function,handle=parent,metadata={'hermes.relay.schema_version':'hermes.relay.runtime.v1','hermes.relay.runtime_instance':'abort-feasibility','hermes.call_role':'primary'}):
+   return await relay.llm.execute('openai.chat_completions',relay.LLMRequest({},copy.deepcopy(body)),echo,codec=relay.codecs.OpenAIChatCodec())
+async def main():
+ await relay.plugin.initialize({});relay.intercepts.register_llm_request(name,10,False,reject);caught=None
+ try:await invoke()
+ except Exception as error:caught={'type':type(error).__name__,'message':str(error)}
+ assert caught is not None and not echoes and len(events)==1,(caught,len(echoes),events)
+ assert relay.intercepts.deregister_llm_request(name) is True
+ await invoke();assert echoes==[body]
+ await relay.plugin.clear_async()
+ return {'decision':'PASS public NeMo request-interceptor exception aborts before provider echo','caught_exception':caught,'intercept_events':events,'rejected_echo_calls':0,'normal_after_cleanup_echo_calls':1,'network_requests':0,'model_requests':0,'service_changes':0,'host_changes':0,'scope':'Synthetic public native-shaped scopes plus actual installed0.8.4 request/codec pipeline only. This establishes an exception boundary, not production eligibility, runtime negotiation, complete native Hermes chain, actual strict wire generation or model accuracy. Host source shows its own middleware errors fail open; downstream errors propagate. No product implementation yet.'}
+try:result=asyncio.run(main());code=0
+except BaseException as error:result={'decision':'FAIL public request abort feasibility','error':repr(error),'events':events,'echo_calls':len(echoes),'model_requests':0};code=1
+(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result));raise SystemExit(code)
