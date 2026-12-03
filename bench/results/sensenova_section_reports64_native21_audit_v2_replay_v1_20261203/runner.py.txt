@@ -1,0 +1,44 @@
+"""Read-only versioned audit replay of21recorded native turns; no host/model run."""
+import hashlib,json,sys
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(R/'bench'));load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+from sensenova_section_report_audit_v2 import audit as report_audit,audit_row
+from sensenova_completed_guard_prefix_v1 import audit_records
+from sensenova_completed_guard_audit_v2 import audit as legacy_guard
+from sensenova_fallback_check_audit_v3 import audit_rows
+from sensenova_workflow_audit_v3 import audit as workflow_audit
+import incise_ops
+failure_path=R/'bench/results/sensenova_section_reports64_native195_failure_closeout_v1_20261203/result.json';failure=load(failure_path);assert failure['controller_terminal_exit']==1 and failure['restored'] and failure['recorded_native_turns']==21
+out=R/'bench/results/sensenova_section_reports64_native21_audit_v2_replay_v1_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());entries=[];turns=choices=section_count=probes=0
+for e in failure['entries']:
+ pool=Path(e['pool']);assert sha(pool/'raw.jsonl')==e['raw_sha256'];raw=(pool/'raw.jsonl').read_bytes();rows=[json.loads(line) for line in raw.splitlines()];p=load(pool/'plan.json');responses=[json.loads(line) for line in (pool/'responses.jsonl').read_bytes().splitlines()]
+ expected=[(case['id'],i+1) for case in p['cases'] for i in range(len(case['turns']))];assert [(r['case_id'],r['turn']) for r in rows]==expected[:len(rows)]
+ sections=[]
+ for row in rows:
+  assert all(q['forwarded_to_model'] is False for q in row['provider_requests'])
+  selected=audit_row(row,False)
+  if selected:sections.append(selected)
+ if e['kind']=='positive':
+  assert len(rows)==14 and not (pool/'summary.json').exists()
+  for row in rows:
+   assert row['mechanical_outcome']=='correct' and row['exit_code']==0 and row['error'] is None
+   assert all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok'])
+   assert not row['unexpected_changes'] and not row['wrong_documents'] and not row['exact_oracle_mismatches']
+   case=next(c for c in p['cases'] if c['id']==row['case_id']);oracle=dict(row['initial_documents'])
+   for operation in case['turns'][row['turn']-1]['operations']:
+    oracle[operation['file']],error=incise_ops.apply_op(oracle[operation['file']],operation['op'],operation['args']);assert error is None
+   assert oracle==row['documents'];assert {f:hashlib.sha256(v.encode()).hexdigest() for f,v in oracle.items()}==row['expected_sha256']==row['final_tree']
+  guard=audit_records(raw,responses);assert not guard['errors'] and guard['applicable_writes']==8
+  provenance=audit_rows(rows,require_metadata=True,verified_clip_limit=5000);assert not provenance['errors'] and provenance['context_frames']==4
+  workflow=workflow_audit(pool,'hermes');assert workflow['errors']==[['incomplete',14,20]]
+  assert len(sections)==6 and all(s['constrained_requests']==2 for s in sections)
+  (out/'positive14_guard_prefix_v1.json').write_text(json.dumps(guard,indent=2)+'\n');(out/'positive14_fallback_v3.json').write_text(json.dumps(provenance,indent=2)+'\n');(out/'positive14_workflow_v3_incomplete.json').write_text(json.dumps(workflow,indent=2)+'\n');(out/'positive14_section_reports_v2.json').write_text(json.dumps({'scope':'Recorded14-row prefix only; no complete20pool summary or verdict invented.','evidence':sections,'raw_sha256':sha(pool/'raw.jsonl')},indent=2)+'\n');probes+=8
+ else:
+  a=report_audit(pool,False,False);assert not a['errors'];assert load(pool/'verified_cap_audit_v1.json')['errors']==[]
+ turns+=len(rows);choices+=sum(len(r['provider_requests']) for r in rows);section_count+=len(sections);entries.append({**e,'section_reports':len(sections),'completed_write_probes':8 if e['kind']=='positive' else 0,'replay_only':True})
+# Compare the pure prefix guard loop with the unchanged full-pool v2 on a complete
+# historical native pool. This does not extend the historical product's claims.
+ref=R/'bench/results/sensenova_hermes_current_tools63_full56_s307_native168_audit_v3_20261203_cpu';old=legacy_guard(ref);new=audit_records((ref/'raw.jsonl').read_bytes(),[json.loads(l) for l in (ref/'responses.jsonl').read_bytes().splitlines()]);assert all(old[k]==new[k] for k in ['errors','evidence','applicable_writes']) and not new['errors']
+assert turns==21 and choices==92 and section_count==6 and probes==8
+v={'decision':'PASS read-only corrected-auditor replay of21recorded native turns only','recorded_native_turns':turns,'scripted_choices':choices,'section_reports':section_count,'completed_write_probes':probes,'new_native_runs':0,'new_model_requests':0,'failure_closeout_sha256':sha(failure_path),'source_commit':failure['source_commit'],'candidate_manifest_sha256':failure['candidate_manifest_sha256'],'auditor_sha256':{s:sha(R/'bench'/s) for s in ['sensenova_section_report_audit_v2.py','sensenova_completed_guard_prefix_v1.py','sensenova_fallback_check_audit_v3.py']},'entries':entries,'guard_compatibility':{'reference_pool':str(ref),'raw_sha256':sha(ref/'raw.jsonl'),'v2_evidence_equal':True,'applicable_writes':new['applicable_writes']},'scope':'Native7complete cap/negative +14completed positive rows. Six section writes retain two exact native report constraints each, including intentional refused repeat. Eight guard probes and4fallback context frames validate on actual retained wire/hash/documents. The14-row positive pool remains incomplete20, original workflow incomplete error retained, no summary manufactured. Original frozen native195 v1 remains FAIL/INCOMPLETE. Remaining6positive+168full56=174native and137guard probes require new runs; original actual336/full56 release gates remain wholly open for64.'}
+(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps({k:v[k] for k in ['decision','recorded_native_turns','scripted_choices','section_reports','completed_write_probes','new_native_runs','new_model_requests']}))
