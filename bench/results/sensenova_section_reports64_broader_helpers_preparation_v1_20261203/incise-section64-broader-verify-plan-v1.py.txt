@@ -1,0 +1,31 @@
+"""Read-only broader input equivalence, retaining native14 and6 as separate pools.
+
+This authorizes no inference and proves no actual-model or parent-gate result.
+"""
+import hashlib,importlib.util,json
+from pathlib import Path
+HELPERS = {
+ 'reference':('/private/tmp/incise-section64-broader-native-reference-v1.py','ee76e34fa0343ed200dd50a62152de51f74517534b7d65b4313bc3126dbfeeca'),
+ 'equivalence':('/private/tmp/incise-section64-broader-equivalence-v2.py','3c8d3b83f75167f5c359a71bfe4f3eb2d79791211f2b1e1911532aa12a5c833d'),
+}
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def module(name):
+ path,digest=HELPERS[name];assert sha(path)==digest
+ spec=importlib.util.spec_from_file_location('section64_broader_'+name,path);value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
+
+def verify(plan):
+ assert plan['source_commit']=='ddd6354b1ad57e9bda01e03ba81017d1ab64c141'
+ assert plan['candidate_manifest_sha256']=='c74b100014b0af6f5355e177971e7f414d52d42044242dccfe07dde0e6391f67'
+ assert type(plan['seed']) is int and plan['seed'] in [2633,2647]
+ kind={2633:'negative',2647:'positive'}[plan['seed']]
+ native,reference=module('reference').verify(kind)
+ declared=plan['native_equivalence']
+ assert declared['native_reference']==reference,'Changed/missing native component evidence'
+ assert declared['native_plan_path']==reference['base_plan'] and declared['native_plan_sha256']==reference['base_plan_sha256']
+ added=declared['added_external_pins']
+ assert all(sha(path)==digest for path,digest in added.items()),'External pin drift'
+ for path,digest in HELPERS.values():assert added.get(path)==digest,'Reference/equivalence helper must be pinned'
+ compared=module('equivalence').compare(native,plan,added)
+ expected={**compared,'native_reference':reference,'native_plan_path':reference['base_plan'],'native_plan_sha256':reference['base_plan_sha256']}
+ assert declared==expected,'Equivalence proof drift'
+ return expected
