@@ -1,0 +1,31 @@
+"""Exact frozen61/current62 default-off fallback frames on one real CLI path."""
+import hashlib,importlib.util,json,os,subprocess,sys,tempfile,uuid
+from pathlib import Path
+from unittest.mock import patch
+R=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(R/'bench'))
+from sensenova_test_plugin_v1 import TemporaryFileSafety
+BINARY='/private/tmp/incise-010-candidate-r61-v1/cli/incise';sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+out=R/'bench/results/sensenova_fallback_check62_default_off_v1_20261203';out.mkdir(exist_ok=False);(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+def load(directory):
+ name='incise_default_off_'+uuid.uuid4().hex;spec=importlib.util.spec_from_file_location(name,directory/'__init__.py',submodule_search_locations=[str(directory)]);p=importlib.util.module_from_spec(spec);sys.modules[name]=p;spec.loader.exec_module(p);p.safety._fs=TemporaryFileSafety();p.safety._IMPORT_ERROR=None;return p
+with tempfile.TemporaryDirectory(prefix='incise-fallback-off-') as work,patch.dict(os.environ,{'INCISE_BIN':BINARY,'INCISE_MODEL_FAMILY':'','INCISE_HERMES_VERIFIED_REPORT':'0','INCISE_HERMES_TOOL_ONLY':'0','INCISE_HERMES_VERIFIED_CAP_REPORT':'0'}),patch.object(sys,'dont_write_bytecode',True):
+ root=Path(work);path=root/'doc.md';original=b'---\n---\n\n# Body\n\nPreserve.  \n';path.write_bytes(original)
+ ctx=dict(session_id='s',task_id='t',turn_id='one',model='sensenova-loop-9b-q8');outputs=[]
+ for index,directory in enumerate([Path('/private/tmp/incise-010-candidate-r61-v1/hermes/incise'),R/'plugins/hermes']):
+  p=load(directory);a=p.safe_routed.SafeRoutedAdapter(requested_profile='auto',standard_tools=['frontmatter_edit','md_tables'],serialize_write=p._serialize_write,tool_error=p.tool_error,tool_result=p.tool_result)
+  with patch.object(a,'_cwd',return_value=work):pre=a.pre_llm_call(user_message='Put the same two frontmatter values into doc.md too.',**ctx)
+  assert a._states[('s','t')].spec is None
+  def request():return a.llm_request(request={'model':ctx['model'],'messages':[{'role':'system','content':'Operator'}],'tools':[{'type':'function','function':{'name':n,'parameters':{}}} for n in ['terminal','read_file','frontmatter_edit','md_tables']],'max_tokens':4096,'parallel_tool_calls':False,'extra_body':{'chat_template_kwargs':{'enable_thinking':False},'parallel_tool_calls':False}},**ctx)['request']
+  frames={'pre':pre,'first':request(),'steps':[]}
+  for key,value in [('version','0.9.1'),('released','2026-12-01')]:
+   args={'path':str(path),'action':'set','key':key,'value':value};native=a.tool_execution('frontmatter_edit',args=args,next_call=lambda args:p._handle_edit('frontmatter_edit',args),**ctx);frames['steps'].append({'native':json.loads(native) if isinstance(native,str) else native,'next_request':request(),'document_sha256':sha(path)})
+  outputs.append(frames)
+  if index==0:
+   for key in ['released','version']:
+    observed=json.loads(subprocess.check_output([BINARY,'keys',str(path),'--json'],text=True));assert observed['hash']==sha(path)
+    subprocess.run([BINARY,'frontmatter-delete',str(path),'--args-file','-','--if-match',observed['hash'],'--json'],input=json.dumps({'key':key}),capture_output=True,text=True,check=True)
+    subprocess.run([BINARY,'check',str(path),'--json'],capture_output=True,text=True,check=True)
+   assert path.read_bytes()==original
+ assert outputs[0]==outputs[1]
+(out/'frames.json').write_text(json.dumps(outputs,indent=2)+'\n')
+r={'decision':'PASS frozen61-to62 default-off semantic fallback wire/native equality','baseline_package':'/private/tmp/incise-010-candidate-r61-v1/hermes/incise','source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip(),'network_requests':0,'model_requests':0,'compared':['preLLM context','initial request','two actual native semantic mutation/check results','each following request','each resulting document hash'],'scope':'One canonical unresolved fallback with two frontmatter assignments in an initially empty block. Same temporary path, exact frames, semantic inspected/hash-guarded inverse reset with checks. Not all-context equivalence, model efficacy or release qualification.'};(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))
