@@ -1,0 +1,70 @@
+"""Future primary plans only after sealed prerequisites and exact runtime capture."""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+root = Path('/Users/peter/projects/fastmd')
+load = lambda p: json.loads(Path(p).read_text())
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+boot = load('/private/tmp/incise-documented-primary54-bootstrap.json')
+prior = load(boot['prerequisite_predecessor'])
+assert sha(boot['prerequisite_predecessor']) == boot['prerequisite_predecessor_sha256']
+assert prior['decision'].startswith('PASS current documented prerequisite diagnostics')
+assert prior['restored'] and prior['launch_agent_unchanged'] and len(prior['actual']) == 3
+props = load(root / 'bench/results/sensenova_documented_primary54_transition_v1_20261203/captured-runtime.json')
+manifest = load('/private/tmp/incise-010-candidate-r54-v1/manifest.json')
+destination = Path(boot['snapshot'])
+assert not destination.exists()
+checkpoint = load(boot['checkpoint_record'])
+head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
+entries = []
+
+def write(path, value):
+    with Path(path).open('x') as stream:
+        json.dump(value, stream, indent=2)
+        stream.write('\n')
+
+for seed in [307, 331, 353]:
+    for host in ['hermes', 'pi']:
+        old = load(root / f'bench/sensenova_{host}_candidate010_documented_full56_s{seed}_v54_v1_20261203_plan.json')
+        plan = copy.deepcopy(old)
+        reference = load(root / f'bench/sensenova_{host}_full56_v2_20261201_plan.json')
+        assert plan['cases'] == reference['cases'] and sum(len(c['turns']) for c in plan['cases']) == 56
+        plan.update(runtime=props, deadline_unix=boot['deadline_unix'], source_snapshot_root=str(destination),
+            pi_sdk=str(destination / 'plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js'), executor_commit=head)
+        plan['checkpoint_identity_record'] = boot['checkpoint_record'] if host == 'pi' else checkpoint
+        assert plan['checkpoint'] == {k: checkpoint[k] for k in ['path', 'bytes', 'sha256']}
+        assert plan['source_commit'] == manifest['source_commit']
+        # No old pinned source is silently refreshed into a changed implementation.
+        for name, digest in old['source_sha256'].items():
+            assert sha(root / name) == digest, name
+        plan['source_sha256'][boot['checkpoint_record']] = sha(boot['checkpoint_record'])
+        addendum = 'bench/sensenova_documented_primary54_v1_20261203_addendum.json'
+        plan['source_sha256'][addendum] = sha(root / addendum)
+        plan['primary_addendum'] = addendum
+        assert all(plan['source_sha256'][k] == v for k, v in old['source_sha256'].items())
+        plan['results'] = {'cpu': old['results']['cpu'], 'live': str(root / f'bench/results/sensenova_{host}_candidate010_documented_primary56_s{seed}_v54_v1_20261203_live')}
+        assert not Path(plan['results']['live']).exists()
+        plan['objective'] = 'Qualify all original336 current primary turns across both ordinary hosts and all three fixed seeds.'
+        plan['benchmark_impact'] = 'Composition-wide actual full56 remeasurement; no pilot/CPU substitution.'
+        plan['hypothesis'] = 'Exact documented54 runtime composition may satisfy original correctness and inclusive latency limits; actual full populations, not development screens, decide.'
+        plan['scope'] = 'Original full56 actual primary population, all48 public plus eight authored/resumed turns; one of six required host/seed pools. No scripted primary choices. All earlier failures retain original scope.'
+        plan['control'] = 'Live choices all forwarded unchanged to actual model; existing CPU controls are referenced only after explicit native equivalence proof.'
+        plan['cpu_reference'] = 'Completed exact54 native full56 at this host/seed with raw-hash-bound originalV3/OS or completed-write repeat proofs. All nonmetadata behavior settings, source pins, archives, fixtures and sampler must match; only process nonce differs in cross-process comparison. Exact unnormalized current-instance collector guard remains required.'
+        plan['review_gate'] = 'Each complete case requires explicit full-text factual/intent review bound to actual raw-byte prefix, before any next case. One unblinded operator; no automatic factual approvals.'
+        plan['stopping_rule'] = 'Stop all subsequent populations on first complete-case correctness/factual/native/runtime/wire/resume/current-check failure, or first terminal full56 inclusive median>90s/p95>240s. Retain failed/partial/unattempted outcomes without unchanged-source retry or resampling. No exclusions or lowered quality gates.'
+        plan['runtime_changes_from_release'] = {'experimental_binary_sha256': boot['server_binary_sha256'], 'scope': 'Exact pinned qualified parser and documented54 packages. Pi uses its explicit strict opt-in for existing complete prepared actions; Hermes uses corrected normal parser without strict flag. This new plan permits actual full56 qualification only after all sealed prerequisites.'}
+        path = root / f'bench/sensenova_{host}_candidate010_documented_primary56_s{seed}_v54_v1_20261203_plan.json'
+        write(path, plan)
+        entries.append({'host': host, 'seed': seed, 'label': host + '-full56-' + str(seed), 'turns': 56,
+            'path': str(path.relative_to(root)), 'sha256': sha(path)})
+campaign = copy.deepcopy(boot)
+campaign.update(runtime=props, plans=entries, candidate_manifest='/private/tmp/incise-010-candidate-r54-v1/manifest.json',
+    candidate_manifest_sha256=sha('/private/tmp/incise-010-candidate-r54-v1/manifest.json'), executor_commit=head,
+    package_source_commit=manifest['source_commit'], allowed_stages=['live'], primary_turns=336,
+    release_scope='All six original full56 correctness/factual/preservation/approval/runtime/resume/current-hash and inclusive median90/p95240 gates required; coherent final release/install/platform/CI/docs/site checks remain separate.',
+    transition_results=str(root / 'bench/results/sensenova_documented_primary54_transition_v1_20261203'))
+write(root / 'bench/sensenova_documented_primary54_campaign_v1_20261203.json', campaign)
+print(json.dumps(entries, indent=2))

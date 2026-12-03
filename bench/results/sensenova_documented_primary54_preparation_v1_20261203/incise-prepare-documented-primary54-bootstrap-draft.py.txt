@@ -1,0 +1,64 @@
+"""Future bootstrap only after current prerequisite controller has closed/restored."""
+import ast
+import hashlib
+import json
+from pathlib import Path
+import time
+
+root = Path('/Users/peter/projects/fastmd')
+load = lambda p: json.loads(Path(p).read_text())
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+prerequisite_path = root / 'bench/results/sensenova_documented_prerequisites54_transition_v1_20261203/result.json'
+prerequisites = load(prerequisite_path)
+assert prerequisites.get('decision', '').startswith('PASS current documented prerequisite diagnostics')
+assert prerequisites.get('restored') and prerequisites.get('launch_agent_unchanged') and prerequisites.get('bootstrap_returncode') == 0
+assert len(prerequisites['actual']) == 3
+for entry in prerequisites['actual']:
+    assert entry['controller_exit'] == 0 and entry['adjudication']['decision'].startswith('PASS')
+    host, kind = entry['label'].split('-', 1)
+    pool = root / f'bench/results/sensenova_{host}_candidate010_documented_{kind}_v54_v1_20261203_live'
+    assert sha(pool / 'raw.jsonl') == entry['adjudication']['raw_sha256']
+    assert load(pool / 'adjudication_v1.json') == entry['adjudication']
+    summary = load(pool / 'summary.json')
+    assert summary['stopped'] is None and summary['recorded_turns'] == (20 if kind == 'positive20' else 5)
+native_path = root / 'bench/results/sensenova_documented_native54_transition_v1_20261203/result.json'
+native = load(native_path)
+assert native.get('decision', '').startswith('PASS six documented-package native full56') and native.get('restored') and native.get('launch_agent_unchanged')
+assert len(native['native']) == 6
+for entry in native['native']:
+    assert entry['turns'] == 56 and entry['actual_model_requests'] == 0
+    assert sha(Path(entry['pool']) / 'raw.jsonl') == entry['raw_sha256']
+old = load('/private/tmp/incise-documented-prerequisites54-bootstrap.json')
+controller = Path('/private/tmp/incise-documented-primary54-controller.py')
+ast.parse(controller.read_text())
+for name, digest in old['server_artifacts'].items():
+    assert sha(Path(old['server_binary']).parent / name) == digest
+assert sha(old['server_binary']) == old['server_binary_sha256']
+assert sha(old['launch_agent']) == old['launch_agent_sha256']
+model = Path(load(old['checkpoint_record'])['path'])
+before = model.stat()
+digest = hashlib.sha256()
+start = time.time()
+with model.open('rb') as stream:
+    while chunk := stream.read(8 * 1024 * 1024):
+        digest.update(chunk)
+after = model.stat()
+assert (before.st_size, before.st_mtime_ns, before.st_ino) == (after.st_size, after.st_mtime_ns, after.st_ino)
+assert digest.hexdigest() == '8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+checkpoint = Path('/private/tmp/incise-documented-primary54-checkpoint.json')
+record = {'path': str(model), 'bytes': before.st_size, 'mtime_ns': before.st_mtime_ns, 'inode': before.st_ino,
+    'sha256': digest.hexdigest(), 'elapsed_s': time.time() - start,
+    'scope': 'Fresh streamed checkpoint identity after sealed prerequisite campaign and before original primary336 campaign.'}
+with checkpoint.open('x') as stream:
+    json.dump(record, stream, indent=2)
+    stream.write('\n')
+boot = {k: old[k] for k in ['server_binary', 'server_binary_sha256', 'server_artifacts', 'launch_agent', 'launch_agent_sha256', 'reference_runtime']}
+boot.update(controller_sha256=sha(controller), native_predecessor=str(native_path), native_predecessor_sha256=sha(native_path),
+    prerequisite_predecessor=str(prerequisite_path), prerequisite_predecessor_sha256=sha(prerequisite_path),
+    checkpoint_record=str(checkpoint), checkpoint_record_sha256=sha(checkpoint), deadline_unix=time.time() + 12 * 3600,
+    snapshot=str(root / 'target/sensenova-documented-primary54-v1-20261203'),
+    scope='New independent prospective12h process safety bound for original primary336/all6 full56; no revival of closed timeboxes or relaxation of per-turn budgets/quality gates.')
+with Path('/private/tmp/incise-documented-primary54-bootstrap.json').open('x') as stream:
+    json.dump(boot, stream, indent=2)
+    stream.write('\n')
+print('Prepared future primary bootstrap; no model service operation performed')
