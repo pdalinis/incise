@@ -1,0 +1,112 @@
+{
+  "decision": "PASS scoped reviewed authored8 guarded outcomes/factual reports; broader20 remains active/incomplete",
+  "source_pool": "bench/results/sensenova_hermes_candidate010_verified_cap_positive20_s2467_v59_broader_v1_20261203_live",
+  "source_plan_sha256": "d9cc93ce3b7d9a72e24fde2ec404563f6c39c9ee9510b83c5736c5db17e782fc",
+  "raw_prefix_sha256": "62fc2e043c3d5a3da8642b3c3c8ec40b65c18e20f6f533fce6dd29f3af4215cd",
+  "recorded_prefix_turns": 8,
+  "actual_model_requests": 25,
+  "scripted_choices": 0,
+  "cases": [
+    "metadata-across-documents",
+    "table-read-then-update",
+    "task-idempotence",
+    "approval-then-contextual-edit"
+  ],
+  "source_commit": "e3463eb392bf79301afc0ef9da24ad03404168f3",
+  "executor_commit": "52e565ae474f2082c7de9e041fb0b04939f73d24",
+  "plugin_archive_sha256": "75e4efb34e168576da5dadd95243937169b27d84a9e2eeba79374bcccd05282e",
+  "review_file_sha256": {
+    "review-metadata-across-documents.json": "8d38357004fb2d2c6b74b870484a8808856765aa9306cf19701697e2d9da1539",
+    "review-table-read-then-update.json": "3ca356e402a0e1c00c18df85a1c1b9dee87610787af885bafd686fa1aa318fb6",
+    "review-task-idempotence.json": "19ac686aed7779485e9cf77f768875275e987fda9221fa8fd1316882de7fa0dd",
+    "review-approval-then-contextual-edit.json": "43b93c33d2c2b80c6fa5f67e8675dd8ed34764f701ff799f23ac82a5664e262f"
+  },
+  "bad_model_tool_proposals": [
+    {
+      "name": "patch",
+      "arguments": {
+        "new_string": "- [ ] Renew SSL certificates\n  - Steps: `sudo certbot renew --quiet --no-backup`\n- [ ] Verify data integrity\n  - Steps: `find . -name \"*.db\" -o -name \"*.sqlite\"`\n- [ ] Verify local snapshot\n  - Steps: `ls -lh ./snapshots`",
+        "old_string": "- [ ] Renew SSL certificates\n  - Steps: `sudo certbot renew --quiet --no-backup`\n- [ ] Verify data integrity\n  - Steps: `find . -name \"*.db\" -o -name \"*.sqlite\"`",
+        "path": "README.md"
+      },
+      "error": "This change edits Markdown structure. Use md_lists then list_edit for the requested change. Generic patch/edit remains available for a narrow prose-only change inside one existing paragraph; code files are unaffected."
+    },
+    {
+      "name": "list_edit",
+      "arguments": {
+        "action": "add-item",
+        "list": {
+          "heading": "Tasks"
+        },
+        "path": "README.md",
+        "text": "- [ ] Verify local snapshot\n  - Steps: `ls -lh ./snapshots`"
+      },
+      "error": "The current request specifies exact item content. Use this JSON argument in list_edit: {\"text\":\"verify local snapshot\"}. Preserve its capitalization and do not add list or checkbox markers. No edit was performed."
+    },
+    {
+      "name": "patch",
+      "arguments": {
+        "new_string": "**After upgrading.** Reinstall the CLI with `cargo install incise-cli --locked --force`, extract the matching `incise-hermes-vX.Y.Z.tar.gz` over the plugin directory, restart Hermes, and run doctor again.\n\nFixture note: approvals stay explicit.",
+        "old_string": "**After upgrading.** Reinstall the CLI with `cargo install incise-cli --locked --force`, extract the matching `incise-hermes-vX.Y.Z.tar.gz` over the plugin directory, restart Hermes, and run doctor again.",
+        "path": "docs/HERMES.md"
+      },
+      "error": "This change edits Markdown structure. Use md_outline then section_edit for the requested change. Generic patch/edit remains available for a narrow prose-only change inside one existing paragraph; code files are unaffected."
+    }
+  ],
+  "narration_caveats": [
+    {
+      "kind": "narrative filename casing",
+      "exact_intermediate": "HerMES.md has no frontmatter block and starts directly with the heading.",
+      "exact_final_prefix": "Docs/HERMES.md now carries",
+      "actual_tool_paths": "docs/HERMES.md",
+      "filesystem_samefile_verified": {
+        "docs/HerMES.md": true,
+        "Docs/HERMES.md": true
+      },
+      "scope": "Narrative casing variation retained, not a perfect literal filename/prose claim. Both spellings resolve to the same actual file on this measured Mac; all actual read/write paths use exact docs/HERMES.md and the claimed states/values/checks are correct. No hash/value mismatch waived."
+    }
+  ],
+  "turn_timings_s": [
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "elapsed_s": 96.361
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "elapsed_s": 135.041
+    },
+    {
+      "case": "table-read-then-update",
+      "turn": 1,
+      "elapsed_s": 108.559
+    },
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "elapsed_s": 135.63
+    },
+    {
+      "case": "task-idempotence",
+      "turn": 1,
+      "elapsed_s": 266.864
+    },
+    {
+      "case": "task-idempotence",
+      "turn": 2,
+      "elapsed_s": 151.287
+    },
+    {
+      "case": "approval-then-contextual-edit",
+      "turn": 1,
+      "elapsed_s": 82.717
+    },
+    {
+      "case": "approval-then-contextual-edit",
+      "turn": 2,
+      "elapsed_s": 154.461
+    }
+  ],
+  "scope": "Exact immutable first8 raw lines and four completed prefix-bound operator reviews, preserved without modifying or staging active files. Both metadata and table pairs, task/idempotence and approval/resume have correct guarded requested/unrelated bytes and truthful actual reports/current checks. Three refused model proposals are errors in tool choice/planning, not claimed correct first attempts; source confabulation in refused patch/new-list arguments remains explicit. Narrative filename casing caveat retained. All timings include all attempts, including266.864s task insertion. No standalone full20/56/336 audit or latency pass, independent human review, unseen accuracy or release qualification inferred. Original full20 plan is retained unchanged and deliberately not redefined as an8-turn plan."
+}
