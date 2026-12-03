@@ -1,0 +1,31 @@
+"""Combine unique known4 replay and fresh4 actual only after observed restoration."""
+import hashlib,json,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+terminal_path=Path('/private/tmp/incise-current-tools63-audit-v2-focus-terminal-v1.json');terminal=load(terminal_path);assert terminal['session_id']==31191 and terminal['exit_code']==0 and terminal['source']=='Observed actual exec terminal result'
+transition=R/'bench/results/sensenova_current_tools63_audit_v2_focus_transition_v1_20261203/result.json';v=load(transition);assert v['decision']=='PASS candidate63 fresh focused4 with auditor v2 only; full release gates remain open' and v['restored'] and v['launch_agent_unchanged'] and v['bootstrap_returncode']==0 and v['temporary_server_exit_code']==0
+c=load(R/'bench/sensenova_current_tools63_audit_v2_focus_campaign_v1_20261203.json');assert len(v['actual'])==1 and v['actual'][0]['seed']==2617
+known_path=Path(c['known_replay']);known=load(known_path);assert sha(known_path)==c['known_replay_sha256'] and known['decision']=='PASS candidate63 known actual4 by corrected-auditor replay only' and known['replay_only'] and known['new_model_requests']==0
+fresh_pool=Path(v['actual'][0]['pool']);fresh=load(fresh_pool/'adjudication_v1.json');assert fresh['decision']=='PASS candidate63 actual fresh focused4 with auditor v2 only' and fresh['recorded_turns']==4 and fresh['scripted_choices']==0
+known_pool=R/known['pool'];old=load(known_pool/'plan.json');new=load(fresh_pool/'plan.json');assert old['cases']==new['cases'] and old['source_commit']==new['source_commit']==c['package_source_commit'] and old['package_sha256']==new['package_sha256'] and old['fixture_sha256']==new['fixture_sha256']
+for key in ['sampling','assistant_turns','run_budget_s','timeout_s','profile','system_guidance','eager_tools','provider_controls','require_repeat_probe','cpu_approval_preface','cpu_forced_choice_probe','strict_prepared_calls','verified_report','verified_cap_report','pi_dependencies_sha256','host_sha256','plugin_archive_sha256','binary_sha256']:
+ assert old.get(key)==new.get(key),key
+for key in old['source_sha256'].keys() & new['source_sha256'].keys():assert old['source_sha256'][key]==new['source_sha256'][key],key
+a,z=dict(old['runtime']),dict(new['runtime']);a.pop('media_marker',None);z.pop('media_marker',None);assert a==z
+entries=[]
+for seed,pool,review,review_path,replayed in [(2543,known_pool,known,known_path,True),(2617,fresh_pool,fresh,fresh_pool/'adjudication_v1.json',False)]:
+ assert review['raw_sha256']==sha(pool/'raw.jsonl') and review['recorded_turns']==4 and review['scripted_choices']==0
+ proof_path=review_path.parent/'fallback_check_audit_v2.json';proof=load(proof_path);assert proof['decision']=='PASS fallback checker-context provenance' and not proof['errors'] and proof['raw_sha256']==review['raw_sha256']
+ assert review['fallback_context_proof_sha256']==sha(proof_path)
+ entries.append({'seed':seed,'pool':str(pool),'raw_sha256':review['raw_sha256'],'adjudication':str(review_path),'adjudication_sha256':sha(review_path),'replayed_known_choices':replayed,'turns':4,'actual_model_requests':review['actual_model_requests'],'scripted_choices':0,'elapsed_s':review['elapsed_s']})
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not s['is_processing'] for s in json.load(f))
+a,z=dict(props),dict(c['original_runtime']);a.pop('media_marker',None);z.pop('media_marker',None);assert a==z and props['build_info']=='b12866-c5d9ad576';assert sha(c['launch_agent'])==c['launch_agent_sha256']
+out=R/'bench/results/sensenova_current_tools63_focus_closeout_v1_20261203';out.mkdir(exist_ok=False)
+result={'decision':'PASS candidate63 focused8 via known4 replay and fresh4 actual; original runtime restored idle','source_commit':c['package_source_commit'],'candidate_manifest_sha256':c['candidate_manifest_sha256'],'snapshot_manifest_sha256':c['snapshot_manifest_sha256'],'transition':str(transition),'transition_sha256':sha(transition),'actual':entries,'entries':entries,'actual_turns':8,'actual_model_requests':sum(e['actual_model_requests'] for e in entries),'scripted_choices':0,'restored':True,'original_service_restored_idle':True,'launch_agent_unchanged':True,'bootstrap_returncode':0,'temporary_server_exit_code':0,'controller_session_id':31191,'controller_terminal_exit':0,'known_failure_closeout_sha256':sha(R/'bench/results/sensenova_current_tools63_focus_failure_closeout_v1_20261203/result.json'),'runtime_equivalence':'Only intrinsic media_marker differs across known/fresh processes; exact same product/host/SDK/cases/fixtures/caller settings and budgets. Shared source pins unchanged; versioned independent auditor and tests added outside model/native host execution.','scope':'Eight unique original actual turns. Known4 reused only via corrected-auditor replay and original prefix reviews, not resampled. Frozen v1 campaign FAIL remains retained; fresh4 newly collected under v2. Full native195/145, broader25, explicit Pi reach, original336/full56 accuracy/latency and all final release gates remain open.','observed_unix':time.time()}
+review=load(fresh_pool/'review-metadata-across-documents.json')
+if review.get('wording_caveat'):
+ result['retained_operator_wording_caveats']=[{'seed':2617,'case':'metadata-across-documents','caveat':review['wording_caveat'],'review_sha256':sha(fresh_pool/'review-metadata-across-documents.json')}]
+for name,value in [('result.json',result),('original-restored.json',props)]:
+ (out/name).write_text(json.dumps(value,indent=2)+'\n')
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'terminal-receipt.json').write_bytes(terminal_path.read_bytes());print(json.dumps(result,indent=2))

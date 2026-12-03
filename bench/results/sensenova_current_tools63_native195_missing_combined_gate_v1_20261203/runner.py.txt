@@ -1,0 +1,9 @@
+"""Prove absent combined qualification blocks preparation before model hashing."""
+import hashlib,json,subprocess,sys
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');proof=R/'bench/results/sensenova_current_tools63_focus_closeout_v1_20261203/result.json';assert not proof.exists()
+bootstrap=Path('/private/tmp/incise-current-tools63-native195-bootstrap.json');checkpoint=Path('/private/tmp/incise-current-tools63-native195-checkpoint-v1.json');assert not bootstrap.exists() and not checkpoint.exists()
+runner=Path('/private/tmp/incise-prepare-current-tools63-native195-bootstrap-v1.py');r=subprocess.run([sys.executable,str(runner)],cwd=R,capture_output=True,text=True,timeout=10)
+assert r.returncode!=0 and 'FileNotFoundError' in r.stderr and str(proof) in r.stderr and not bootstrap.exists() and not checkpoint.exists()
+out=R/'bench/results/sensenova_current_tools63_native195_missing_combined_gate_v1_20261203';out.mkdir(exist_ok=False);(out/'stderr.log').write_text(r.stderr);(out/'checked-bootstrap.py.txt').write_bytes(runner.read_bytes());(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+result={'decision':'PASS absent combined-focus prerequisite blocks native195 setup','checked_bootstrap_sha256':hashlib.sha256(runner.read_bytes()).hexdigest(),'child_exit_code':r.returncode,'model_hash_started':False,'bootstrap_or_checkpoint_written':False,'service_switch':False,'actual_model_requests':0,'scope':'Observed FileNotFoundError loading required combined closeout occurs before checkpoint/model hash, GET/runtime setup or any service controller launch. Current independent focused measurement untouched. Not positive native195 or release qualification.'};(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
