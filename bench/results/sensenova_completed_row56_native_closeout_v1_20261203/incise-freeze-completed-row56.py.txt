@@ -1,0 +1,29 @@
+import copy,hashlib,json,subprocess
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+boot=load('/private/tmp/incise-completed-row56-bootstrap.json');props=load(root/'bench/results/sensenova_completed_row56_transition_v1_20261203/captured-runtime.json');m=load('/private/tmp/incise-010-candidate-r56-v1/manifest.json');dest=Path(boot['snapshot']);assert not dest.exists();checkpoint=load(boot['checkpoint_record']);head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip();entries=[]
+originals={c['id']:c for c in load(root/'bench/sensenova_hermes_full56_v2_20261201_plan.json')['cases']};cases=[copy.deepcopy(originals[k]) for k in ['table-read-then-update','public--set-build-jobs']];assert sum(len(c['turns']) for c in cases)==3
+
+def write(path,value):
+ with Path(path).open('x') as f:json.dump(value,f,indent=2);f.write('\n')
+
+for seed in [2323,2351]:
+ p=copy.deepcopy(load(root/'bench/sensenova_hermes_candidate010_documented_positive20_v54_v1_20261203_plan.json'))
+ for k in ['release_version','binary','binary_sha256','cli_archive','cli_archive_sha256','native_archive','native_archive_sha256','source_commit']:p[k]=m[k]
+ p.update(m['hosts']['hermes']);p.update(cases=copy.deepcopy(cases),seed=seed,configuration=str(Path(p['plugin_package'])/'examples/sensenova-models.json'),runtime=props,source_snapshot_root=str(dest),pi_sdk=str(dest/'plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js'),executor_commit=head,candidate_manifest='/private/tmp/incise-010-candidate-r56-v1/manifest.json',candidate_manifest_sha256=sha('/private/tmp/incise-010-candidate-r56-v1/manifest.json'),deadline_unix=boot['deadline_unix'],patched_server_binary=boot['server_binary'],patched_server_binary_sha256=boot['server_binary_sha256'])
+ p['checkpoint']={k:checkpoint[k] for k in ['path','bytes','sha256']};p['checkpoint_rehashed_before_plan']=True;p['checkpoint_identity_record']=checkpoint
+ p['source_sha256']={k:sha(root/k) for k in p['source_sha256']};p['source_sha256'][p['configuration']]=sha(p['configuration']);p['source_sha256'][boot['checkpoint_record']]=sha(boot['checkpoint_record'])
+ for k in subprocess.check_output(['git','ls-files','--','bench/*.py','bench/*.mjs','bench/*.ts','plugins/hermes/*.py'],cwd=root,text=True).splitlines():p['source_sha256'][k]=sha(root/k)
+ p['source_sha256']['bench/sensenova_completed_row_readback_v56_v1_20261203_addendum.json']=sha(root/'bench/sensenova_completed_row_readback_v56_v1_20261203_addendum.json')
+ p['results']={stage:str(root/f'bench/results/sensenova_hermes_candidate010_completed_row_focus3_s{seed}_v56_v1_20261203_{stage}') for stage in ['cpu','live']}
+ p['objective']='Diagnose candidate56 mandatory checker reporting after completed mid-turn compound update, with unchanged typed-edit control.'
+ p['hypothesis']='Actual after-edit rows at the verified result hash may ground requested/observed cell outcomes separately from checker facts and prevent false edit/check provenance. Efficacy unverified.'
+ p['scope']='Known-seed2323 and independent2351 focused original table-pair plus typed-edit diagnostic,3turns each. Not originalfull56/336, unseen-task or release qualification.'
+ p['runtime_changes_from_release']={'experimental_binary_sha256':boot['server_binary_sha256'],'scope':'Same qualified corrected parser and original server flags. Hermes sends no strict flag. OnlyHermes safe_routed.py changes from55; CLI/Pi/native exactarchives reused. All old failure scopes retained.'}
+ p['stopping_rule']='Require all6 exact candidate56 native controls with originalV3 and completed-write repeat proof before any actual request. Then known2323 followedby independent2351. Stop subsequent cases/populations at first exactstate/preservation/reporting/factual/approval/runtime/wire/resume/currentcheck failure. Every completecase has explicit raw-prefix-bound full-text review. No unchanged-source resampling or relaxed report requirement.'
+ p['choices']='Every live choice actual and unchanged-forwarded; zero scripted model choices. Native scripted controls countonly as mechanical proof.'
+ p['control']='Original55 failed2323 tablepair and54failedscreen retained; newknownseed is a development task/seed diagnostic with fresh real native conversations/paths, not a perfectly identical-payload causal A/B estimate. Independent2351 plus unchanged typed control are additional diagnostics only.'
+ p['cpu_reference']='Exactnew56Harchive/frozenunmodifiedevaluator/SDK/fixture; originalV3/completed-repeatguard must pass at bothseeds. All6CPU turns are scripted and not model accuracy.'
+ p['completed_row_readback_addendum']='bench/sensenova_completed_row_readback_v56_v1_20261203_addendum.json'
+ path=root/f'bench/sensenova_hermes_candidate010_completed_row_focus3_s{seed}_v56_v1_20261203_plan.json';write(path,p);entries.append({'host':'hermes','kind':'positive','label':'hermes-focus3-'+str(seed),'seed':seed,'turns':3,'path':str(path.relative_to(root)),'sha256':sha(path)})
+c=copy.deepcopy(boot);c.update(runtime=props,plans=entries,candidate_manifest='/private/tmp/incise-010-candidate-r56-v1/manifest.json',candidate_manifest_sha256=sha('/private/tmp/incise-010-candidate-r56-v1/manifest.json'),executor_commit=head,package_source_commit=m['source_commit'],allowed_stages=['cpu','live'],scripted_turns_required=6,actual_planned_turns=6,release_scope='Originalcurrent336/all6full56median90/p95240 and allfactual/preservation/approval/runtime/resume/resultinghash/reporting gates remain unchanged. No release from focus diagnostics.',transition_results=str(root/'bench/results/sensenova_completed_row56_transition_v1_20261203'));write(root/'bench/sensenova_completed_row56_campaign_v1_20261203.json',c);print(json.dumps(entries,indent=2))

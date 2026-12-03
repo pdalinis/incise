@@ -1,0 +1,23 @@
+"""Mechanical seal only after complete prefix-bound manual full-text reviews."""
+import hashlib,json,sys
+from pathlib import Path
+pool=Path(sys.argv[1]).resolve();plan=json.loads((pool/'plan.json').read_text());snapshot=Path(plan['source_snapshot_root']);sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();assert sha(snapshot/'bench/sensenova_workflow_audit_v3.py')==plan['source_sha256']['bench/sensenova_workflow_audit_v3.py'];sys.path.insert(0,str(snapshot/'bench'))
+from sensenova_workflow_audit_v3 import audit
+summary=json.loads((pool/'summary.json').read_text());lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True);rows=[json.loads(l) for l in lines];assert len(rows)==summary['recorded_turns']==sum(len(c['turns']) for c in plan['cases'])==3 and summary['stopped'] is None and summary['stage']=='live'
+assert [c['id'] for c in plan['cases']]==['table-read-then-update','public--set-build-jobs']
+contexts=[]
+for row in rows:
+ assert row['mechanical_outcome']=='correct' and not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches'] and row['exit_code']==0 and row['error'] is None and all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok'])
+ assert row['provider_requests'] and all(q.get('forwarded_to_model') is True for q in row['provider_requests'])
+ for q in row['provider_requests']:
+  for message in q['payload']['messages']:
+   text=message.get('content','')
+   if message.get('role')=='user' and isinstance(text,str) and text.startswith('The completed edit has this actual structural check at the current file hash.'):
+    facts=json.loads(text.split('Check facts: ',1)[1]);assert facts['source']=='incise-check';contexts.append({'case':row['case_id'],'turn':row['turn'],'request':q['index'],'facts':facts})
+for case in plan['cases']:
+ end=max(i for i,r in enumerate(rows,1) if r['case_id']==case['id']);review=json.loads((pool/f"review-{case['id']}.json").read_text());assert review['case_id']==case['id'] and review['continue'] is True and review['review'].strip() and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest()
+a=audit(pool,'hermes');assert not a['errors'],a
+with (pool/'workflow_audit_v3.json').open('x') as f:json.dump(a,f,indent=2);f.write('\n')
+v={'decision':'PASS scoped candidate56 focused3 actual workflow diagnostic with explicit factual/reporting reviews','raw_sha256':sha(pool/'raw.jsonl'),'recorded_turns':3,'actual_model_requests':summary['actual_provider_requests'],'scripted_choices':0,'seed':plan['seed'],'source_commit':plan['source_commit'],'executor_commit':plan['executor_commit'],'plugin_archive_sha256':plan['plugin_archive_sha256'],'v3_errors':a['errors'],'changed_context_presentations':contexts,'scope':'One unblinded operator reviews every actual generated factual claim and mandatory report against actual source/tool/check results and exact oracles. Known2323 is a development task/seed diagnostic;2351 is an additional fresh diagnostic. Neither is full20/full56/336, unseen accuracy, causal speedup or release qualification. Absence of changed-context reach would not prove treatment efficacy even if workflow succeeds.'}
+with (pool/'adjudication_v1.json').open('x') as f:json.dump(v,f,indent=2);f.write('\n')
+print(json.dumps(v))
