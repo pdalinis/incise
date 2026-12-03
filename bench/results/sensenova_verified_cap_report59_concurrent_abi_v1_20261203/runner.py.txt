@@ -1,0 +1,44 @@
+import asyncio,concurrent.futures,copy,hashlib,importlib,json,os,subprocess,sys,threading
+from pathlib import Path
+ROOT=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(ROOT/'bench'))
+import nemo_relay as relay
+from sensenova_test_plugin_v1 import load_plugin
+OUT=ROOT/'bench/results/sensenova_verified_cap_report59_concurrent_abi_v1_20261203';assert not OUT.exists();OUT.mkdir();(OUT/'runner.py.txt').write_bytes(Path(__file__).read_bytes());os.environ.update(INCISE_HERMES_VERIFIED_CAP_REPORT='1',HERMES_NEMO_RELAY_PLUGINS_TOML='/private/synthetic.toml',INCISE_MODEL_FAMILY='');plugin=load_plugin();mod=importlib.import_module(plugin.__name__+'.relay_cap');adapter=plugin.safe_routed.SafeRoutedAdapter(requested_profile='auto',standard_tools=[],serialize_write=plugin._serialize_write,tool_error=plugin.tool_error,tool_result=plugin.tool_result);cap=mod.CapReportRelay(adapter);barrier=threading.Barrier(2,timeout=20);reports=[];checks=[]
+def worker(label,last_line):
+ async def flow():
+  ctx={'session_id':'thread-'+label,'task_id':'task-'+label,'turn_id':'turn-'+label,'model':mod.MODEL};first='preliminary-'+label+'.md';prompt=f'First read {first}, then run pwd, then read answer-{label}-one.md and answer-{label}-two.md individually. After completing every read, report the exact release versions in both documents. Do not edit any files.'
+  adapter.pre_llm_call(user_message=prompt,**ctx);cap.begin(user_message=prompt,**ctx)
+  body={'model':mod.MODEL,'messages':[{'role':'user','content':prompt}],'extra_body':{'chat_template_kwargs':{'enable_thinking':False},'parallel_tool_calls':False,'max_tokens':4096}}
+  seen=[]
+  async def echo(request):seen.append(copy.deepcopy(request.content));return {'ok':True}
+  with relay.use_scope_stack(relay.create_scope_stack()):
+   with relay.scope.scope('synthetic-turn-'+label,relay.ScopeType.Function) as parent:
+    async def call(role,request):
+     with relay.scope.scope('hermes.logical_llm_call',relay.ScopeType.Function,handle=parent,metadata={'hermes.call_role':role,'hermes.relay.runtime_instance':'concurrent-runtime','hermes.relay.schema_version':mod.SCHEMA}):
+      return await relay.llm.execute('openai.chat_completions',relay.LLMRequest({},copy.deepcopy(request)),echo,codec=relay.codecs.OpenAIChatCodec())
+    stamped=cap.llm_execution(request=body,next_call=lambda r:r,base_url='http://localhost:8081/v1',api_mode='chat_completions',api_request_id='api-'+label,**ctx);await call('primary',stamped);barrier.wait()
+    values=[('read_file',{'path':first},{'content':'\n'.join(f'{i}|synthetic returned line {label}' for i in range(1,last_line+1)),'total_lines':100+last_line,'file_size':2000,'truncated':True,'is_binary':False,'is_image':False}),('terminal',{'command':'pwd'},{'output':'/synthetic/'+label,'exit_code':0,'error':None})]
+    for name,args,value in values:
+     def wrapped(actual):return cap.tool_execution(name,args=actual,next_call=lambda _:value,**ctx)
+     adapter.tool_execution(name,args=args,next_call=wrapped,**ctx)
+    barrier.wait();await call('iteration_summary',body);actual=seen[-1];assert actual['tool_choice']=='none' and actual['extra_body']['grammar_lazy'] is False;report=json.loads(json.loads(actual['extra_body']['grammar'].removeprefix('root ::= ').rstrip('\n')));assert report['observed_file_reads'][0]['path']==first and report['observed_file_reads'][0]['last_line']==last_line and report['observed_file_reads'][0]['total_lines']==100+last_line;assert report['unread_answer_sources']==[f'answer-{label}-one.md',f'answer-{label}-two.md'];barrier.wait()
+    if label=='a':cap.end(session_id=ctx['session_id'])
+    barrier.wait();await call('iteration_summary',body)
+    if label=='a':assert seen[-1]==body
+    else:assert seen[-1]==actual
+    return {'label':label,'native_parent':parent.uuid,'read_last_line':last_line,'echo_calls':len(seen),'report':report,'post_other_session_end':'declined own ended session' if label=='a' else 'retained own report after other session ended'}
+ return asyncio.run(flow())
+async def main():
+ await relay.plugin.initialize({})
+ try:
+  with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+   a=pool.submit(worker,'a',2);b=pool.submit(worker,'b',7)
+   for f in [a,b]:reports.append(f.result(timeout=45))
+  assert len({r['native_parent'] for r in reports})==2;checks.extend(['two real Python threads with independent public native scope stacks and shared production adapter','both token bindings active before either cap; source paths and read ranges remain owned','session A ends while B remains live; only A cap declines'])
+ finally:cap.close()
+ assert not cap.owners and not cap.tokens and not cap.parents and relay.intercepts.deregister_llm_request(cap.name) is False;checks.append('shared callback and all maps cleared explicitly')
+ await relay.plugin.clear_async()
+ return {'decision':'PASS production candidate59 public Relay concurrent owner isolation and session cleanup','source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'product_source_sha256':hashlib.sha256((ROOT/'plugins/hermes/relay_cap.py').read_bytes()).hexdigest(),'checks':checks,'threads':reports,'actual_model_requests':0,'network_requests':0,'scope':'Synthetic per-thread tool observations and actual public Relay/native scopes/codec echoes. Not simultaneous native Hermes sessions, model generation or release qualification.'}
+try:r=asyncio.run(main());rc=0
+except BaseException as exc:r={'decision':'FAIL concurrent public production ABI','error':repr(exc),'checks':checks,'completed_threads':reports,'actual_model_requests':0};rc=1
+(OUT/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r));raise SystemExit(rc)
