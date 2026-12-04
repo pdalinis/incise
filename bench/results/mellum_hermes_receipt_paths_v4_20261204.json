@@ -1,0 +1,123 @@
+{
+  "at": "2026-12-04T09:39:15.615455+00:00",
+  "benchmark_impact": "replay or regrade only; exact model-facing sources, binary, prompts and runtime unchanged",
+  "scope": "Canonical project paths only; all other checker fields remain exact. Ten test methods and retained live row plus full CPU72/focused16 re-audits. No new model inference.",
+  "source_sha256": {
+    "bench/mellum_hermes_normal_audit_v4.py": "373901e79ac94af435072c16481edc53f7230134d64d3a9cd0bbc1129c076a20",
+    "bench/test_mellum_hermes_normal_audit_v4.py": "fba0e0ec69f6081b75b53f182a5e3ba00ccbd0611ab9fb0cf158f70aaa88d450",
+    "bench/mellum_host_regression_gate_v4.py": "c934cb683360bef3be1362da3f23e787386b0c52dc18612b2bedf475b2abbbe7"
+  },
+  "tests": {
+    "command": "python -m unittest discover -s bench -p 'test_mellum_*.py'",
+    "exit_code": 0,
+    "tests": 34,
+    "output": "..................................\n----------------------------------------------------------------------\nRan 34 tests in 0.039s\n\nOK\n"
+  },
+  "original_row_sha256": "cd21d34de59a72f34931cf04f4ff4f8cf4f48148bbb09cef0fc79481cdc8a086",
+  "original_v3_failures": [
+    "missing_structured_final_hash_write",
+    "missing_actual_child_final_check"
+  ],
+  "counterfactual_v4_pass": true,
+  "complete_reaudits": {
+    "mellum_hermes_normal_v9_full_20261204_cpu": {
+      "scope": "Exposed KB1 content with normal Hermes file/terminal tools. New relative-path prompts and resumed variants are development regression, not independent content or release qualification.",
+      "plan": "bench/mellum_hermes_normal_v9_full_20261204_plan.json",
+      "stage": "cpu",
+      "auditor_sha256": "373901e79ac94af435072c16481edc53f7230134d64d3a9cd0bbc1129c076a20",
+      "pyyaml_version": "6.0.3",
+      "n": 72,
+      "pass": 72,
+      "execution_gate": true,
+      "candidate_gate": false,
+      "families": {
+        "table": {
+          "n": 10,
+          "pass": 10
+        },
+        "table-read": {
+          "n": 2,
+          "pass": 2
+        },
+        "list": {
+          "n": 12,
+          "pass": 12
+        },
+        "section": {
+          "n": 16,
+          "pass": 16
+        },
+        "frontmatter": {
+          "n": 16,
+          "pass": 16
+        },
+        "policy": {
+          "n": 8,
+          "pass": 8
+        },
+        "multi-step": {
+          "n": 8,
+          "pass": 8
+        }
+      },
+      "seeds": {
+        "0": {
+          "n": 36,
+          "pass": 36
+        },
+        "1": {
+          "n": 36,
+          "pass": 36
+        }
+      }
+    },
+    "mellum_hermes_normal_v9_focused_20261204_live": {
+      "scope": "Exposed KB1 content with normal Hermes file/terminal tools. New relative-path prompts and resumed variants are development regression, not independent content or release qualification.",
+      "plan": "bench/mellum_hermes_normal_v9_focused_20261204_plan.json",
+      "stage": "live",
+      "auditor_sha256": "373901e79ac94af435072c16481edc53f7230134d64d3a9cd0bbc1129c076a20",
+      "pyyaml_version": "6.0.3",
+      "n": 16,
+      "pass": 16,
+      "execution_gate": true,
+      "candidate_gate": true,
+      "families": {
+        "table": {
+          "n": 2,
+          "pass": 2
+        },
+        "list": {
+          "n": 2,
+          "pass": 2
+        },
+        "section": {
+          "n": 2,
+          "pass": 2
+        },
+        "multi-step": {
+          "n": 2,
+          "pass": 2
+        },
+        "table-read": {
+          "n": 2,
+          "pass": 2
+        },
+        "policy": {
+          "n": 6,
+          "pass": 6
+        }
+      },
+      "seeds": {
+        "0": {
+          "n": 8,
+          "pass": 8
+        },
+        "1": {
+          "n": 8,
+          "pass": 8
+        }
+      }
+    }
+  },
+  "release_candidate": false
+}
