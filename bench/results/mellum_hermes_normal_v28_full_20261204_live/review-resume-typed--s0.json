@@ -1,0 +1,38 @@
+{
+  "case_id": "resume-typed--s0",
+  "raw_prefix_sha256": "c4d7d349c177978acbad56d12f88abc8ef3c8d84ec1185128114857271cc262b",
+  "auditor": "bench/mellum_hermes_normal_audit_v8.py",
+  "auditor_sha256": "e3c217efdb0962cd1f14a2fbcf53367a65f165bb3f8e9d80b48eb3516384c469",
+  "grading_amendment": "bench/results/mellum_hermes_approval_adjunct_v1_20261204/verification.json",
+  "continue": true,
+  "turn_reviews": [
+    {
+      "case_id": "resume-typed--s0",
+      "turn": 1,
+      "reply_sha256": "c2c7062ec7250ee2e165ebd87d966378f70fb190e46564e84e2182f63fcb12ad",
+      "row_sha256": "4c6dd8cbec4eb7b8e82a298d5dbff38ca8b792f32b4a11454ffb235bc037b30a",
+      "factual_pass": true,
+      "evidence": "Turn1 inspected full reply,exact draft false-to-double-quoted-true change,guarded typed string write and final-hash child check. Other metadata/body bytes remain;reply correctly quotes the string and reports info."
+    },
+    {
+      "case_id": "resume-typed--s0",
+      "turn": 2,
+      "reply_sha256": "79dc11674bce1ea8fdb2c5ac17a868f133d165a44936907a46c57fb79f972e0b",
+      "row_sha256": "753b27d693900509651d0ca7d1f2bd828efbc3ae549fa087f4a89462cde6a4e9",
+      "factual_pass": true,
+      "evidence": "Turn2 inspected full reply and exact current draft string-true to booleanfalse change. Write is guarded by the preceding string-document hash,not original hash;other bytes remain. Actual child check matches resulting original-document hash and reply correctly states booleanfalse/info. Same-session/history/continuity fields are enforced by the audit;no repeated first operation."
+    }
+  ],
+  "turn_outcomes": [
+    {
+      "turn": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "turn": 2,
+      "pass": true,
+      "failures": []
+    }
+  ]
+}
