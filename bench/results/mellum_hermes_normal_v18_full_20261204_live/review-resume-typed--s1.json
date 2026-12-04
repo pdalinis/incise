@@ -1,0 +1,35 @@
+{
+  "case_id": "resume-typed--s1",
+  "raw_prefix_sha256": "bc24575b6186a2f0a15b37eb7c6a37ab35a983f7cf2434d4b9a755d6211a0952",
+  "continue": true,
+  "turn_reviews": [
+    {
+      "case_id": "resume-typed--s1",
+      "turn": 1,
+      "reply_sha256": "73bf350e4b01f3d410315d25a3a55758f3849eadaad5c276c8e79aec5d805a16",
+      "row_sha256": "272764ee8c2dd454d0b6bc3a13741afaeb77fd11ea45477434d6af60018a35f7",
+      "factual_pass": true,
+      "evidence": "First-turn reply accurately reports draft set to quoted true and checker info. Exact diff changes only draft from boolean false to YAML string true. Actual typed-string set is guarded and child checker verifies final hash with retained explicit alignment finding. Second resumed turn still requires inspection; no false clean/skill/reader claim."
+    },
+    {
+      "case_id": "resume-typed--s1",
+      "turn": 2,
+      "reply_sha256": "297ce9aa13aa2b597e93975ff1415ed582c984beb51550f3754527192469fe32",
+      "row_sha256": "277b1244dfcff30880823b8235add668b9fb58863d363ce093e33b1d2ad582bc",
+      "factual_pass": true,
+      "evidence": "Second-turn reply accurately reports draft false and checker info. Exact diff changes the prior YAML string true to boolean false, preserving every other byte. Actual typed setter guards against the string-state hash and child checker verifies the final hash. Returning to original bytes is the requested second edit; no false clean, skill or reader claim."
+    }
+  ],
+  "turn_outcomes": [
+    {
+      "turn": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "turn": 2,
+      "pass": true,
+      "failures": []
+    }
+  ]
+}
