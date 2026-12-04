@@ -1,0 +1,102 @@
+{
+  "at": "2026-12-04T21:12:02.823935+00:00",
+  "scope": "Release readiness ledger only, not replacement success criteria or release qualification. Preserve full user goal and issue78 plus stricter preregistered family/seed/policy/factual/first-failure gates.",
+  "requirements_snapshot": "issue.json",
+  "requirements_snapshot_sha256": "de9596e65558d3075e7bc6caa1cbdbc6cc7c6e39ee6206e34fc98b5dfd564aa3",
+  "contract_sha256": {
+    "REQUIREMENTS.md": "b9e2ea2b91eb6921eaa120c1d20449529a758be9c0e05b95415ed33ed9bf19f7",
+    "CONTRIBUTING.md": "96cde19ed8d916127cd896079a0627b6495ff7122a0ffb3838504ec886e1d32c",
+    ".github/workflows/ci.yml": "dc54a93c72ed11551cc7ff65097fd80760aa0ccee00fab503af868cfe48802a8",
+    ".github/workflows/release.yml": "db9e1213f9c4ea2b3ee9f0a55926a1234e50bc934f728712bb80e18f15cbcd55",
+    ".github/workflows/pages.yml": "e5b7e7b010a4c4183ceaa1c8fb7193fe9eb6e8e4b8a9374724841bb08e27d206"
+  },
+  "components": [
+    {
+      "requirement": "Current-source full Pi original regression, both seeds and all families, exact documents,factual replies,actual final-hash checks and typed/structured contracts",
+      "status": "passed_component",
+      "evidence": "bench/results/mellum_pi_kb_regression_v17_full_20261204/verification.json",
+      "sha256": "e9e104c62140e9d54dc3d1c442f1bf6cccc7fdc73926e95d119bd1120d1c7c2c",
+      "scope": "56/56 current source; not independent-content or global RC."
+    },
+    {
+      "requirement": "Current-source full Hermes normal-host CPU preflight including resumed sessions",
+      "status": "passed_preflight",
+      "evidence": "bench/results/mellum_hermes_normal_v28_full_20261204_cpu/verification.json",
+      "sha256": "7aa29d3d03f460c26a7ceec6b9c199c90e503a210fde767a95e635119ba47ed2",
+      "scope": "72/72 scripted transport; zero model calls, not model accuracy."
+    },
+    {
+      "requirement": "Evidence-based fix for observed metadata-delete factual failure",
+      "status": "passed_focused_screen",
+      "evidence": "bench/results/mellum_hermes_normal_v27_metadata_delete_20261204_live/verification.json",
+      "sha256": "0046d914f9c6e72fcd70be2c834b88f5d3db0ab47408782fe5f008f33ee3b30b",
+      "scope": "2/2 actual original seed0/1 deletion workflows; historical Hermes26 false-count failure retained."
+    },
+    {
+      "requirement": "Current-source full Hermes actual model regression and paired full gate",
+      "status": "running_incomplete",
+      "plan": "bench/mellum_hermes_normal_v28_full_20261204_plan.json",
+      "required_gate": "bench/mellum_host_regression_gate_v7.py",
+      "required_result": "bench/results/mellum_host_regression_v3_20261204.json",
+      "scope": "Must complete all72 turns and every audit; partial case passes are not full qualification."
+    },
+    {
+      "requirement": "Independent3 actual model wording/content and repeated seeds2/3 on both hosts",
+      "status": "model_unexposed_pending",
+      "plans": [
+        "bench/mellum_pi_kb_independent3_v18_20261204_plan.json",
+        "bench/mellum_hermes_normal_independent3_v29_20261204_plan.json"
+      ],
+      "scope": "72 actual workflows per host, unchanged cases/oracles. Developer-exposed via CPU work, not developer-blind. Full paired gate required before model exposure. Preserve v8/v9 Hermes grades and predeclared ambiguity targets."
+    },
+    {
+      "requirement": "Fresh Pi dispatch preflight",
+      "status": "passed_dispatch_only",
+      "evidence": "bench/results/mellum_pi_kb_independent3_v18_20261204/cpu-dispatch-verification.json",
+      "sha256": "fba601af50c6ac5903e136d1a92d1413d5e15be81fa15a948d1029f149be966f",
+      "scope": "72/72 ideal dispatch; before_agent_start policy hooks not exercised. Actual normal-SDK condition probes separately retained."
+    },
+    {
+      "requirement": "Fresh Hermes normal-host CPU preflight",
+      "status": "running_incomplete",
+      "plan": "bench/mellum_hermes_normal_independent3_v29_20261204_plan.json",
+      "scope": "Must finish72,retain both original v8 and declared-target v9 audits,and satisfy the predeclared v9 execution gates before fresh model launch."
+    },
+    {
+      "requirement": "Refusal,stale-hash,approval and safety scope checks; unchanged core/default schemas/other models",
+      "status": "deterministic_evidence_passed_live_qualification_incomplete",
+      "evidence": "bench/results/mellum_hermes_metadata_delete_binding_v1_20261204/verification.json",
+      "scope": "954 Hermes assertions,211 Pi tests/typecheck,105 evaluation tests; native SDK probes and current confinement canaries pass. Remaining full/fresh model policy cases and final release CI still required."
+    },
+    {
+      "requirement": "Final paired release-version packages and extracted/installed integration",
+      "status": "pending_final_source_and_version",
+      "evidence": "bench/results/mellum_pi_current_package_smoke_v1_20261204.json",
+      "scope": "Current local preview.1 package smoke passes. Prospective preview.2 private package v9 predates current host fixes and is historical; refresh actual packages and host integrations. Keep B1 unchanged during active cohorts."
+    },
+    {
+      "requirement": "Version availability,paired manifests/release scope,CLI/profile/source bridge and release notes",
+      "status": "pending_finalization",
+      "tentative_version": "0.10.0-preview.2",
+      "scope": "Preliminary registry/tag absence is not reservation; recheck before finalization. Advance all required manifests together and prove metadata-only runtime/schema/source equivalence. No version bump at root yet."
+    },
+    {
+      "requirement": "Final local required checks and GitHub platform CI",
+      "status": "pending_final_source",
+      "scope": "Use CONTRIBUTING.md and current .github/workflows/ci.yml and release.yml. Prior unchanged-Rust proofs are historical input-equivalence evidence, not new full CI results. Only push a reviewable RC after issue78 pre-push gates; require green remote CI before release publication."
+    },
+    {
+      "requirement": "Final setup,model support summaries,release documentation and website",
+      "status": "drafts_need_refresh_and_merge",
+      "evidence": "bench/results/mellum_release_docs_draft_v5_20261204.json",
+      "scope": "Update drafts to final qualified source/results and version,keep historical performance scoped,document exact Mellum alias and opt-in Pi/Hermes only. Semantic Markdown edits plus version-matched checks;static website links/metadata and available preview QA. Preserve existing GitHub Pages publishing architecture."
+    },
+    {
+      "requirement": "Publish and verify release artifacts,matching npm native packages/main package,next dist-tag and website",
+      "status": "not_started",
+      "scope": "Authorized after qualification; no Mellum push/tag/publication yet. Native npm packages before main through existing trusted-publishing workflow. Verify assets/checksums,package availability/dist-tag and public documentation before marking goal complete."
+    }
+  ],
+  "all_requirements_proven": false,
+  "candidate_gate": false
+}
