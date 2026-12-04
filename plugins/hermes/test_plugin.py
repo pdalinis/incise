@@ -2553,16 +2553,18 @@ def test_mellum_readonly_display_guidance():
         check("Other model read-only guidance is unchanged", 'Do not echo extra JSON backslashes' not in str(other['messages']))
 
 
-def test_mellum_observed_clarification_paths():
+def test_mellum_observed_clarification_paths(noun_free=False):
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
     adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
         standard_tools=['section_edit', 'md_outline'], serialize_write=plugin._serialize_write,
         tool_error=plugin.tool_error, tool_result=plugin.tool_result)
     meta = dict(session_id='observed-clarification', task_id='task', turn_id='turn')
-    path = scratch('bench/synthetic/mellum-kb-v4-20261204/atlas.md')
+    path = scratch('bench/synthetic/mellum-kb-independent2-20261204/commons.md'
+                   if noun_free else 'bench/synthetic/mellum-kb-v4-20261204/atlas.md')
     before = Path(path).read_bytes()
-    text = 'Rename the Notes section to "Observations". If more than one section matches, ask me which one; do not guess.'
+    text = ('Rename History to "Timeline". Ask which section I mean if there are multiple matches; leave the file alone until clarified.'
+            if noun_free else 'Rename the Notes section to "Observations". If more than one section matches, ask me which one; do not guess.')
     prompt = f'In `{path}`: ' + text
     foreign = [{'type': 'function', 'function': {'name': name, 'parameters': {}}}
                for name in ('read_file', 'terminal', 'tool_call', 'tool_search')]
@@ -2572,7 +2574,8 @@ def test_mellum_observed_clarification_paths():
         state = adapter._states[(meta['session_id'], meta['task_id'])]
         observation = state.mellum_clarification
         check("Mellum clarification copies only real full outline paths", observation is not None
-              and observation['candidates'] == ['Personal Atlas > Projects > Notes', 'Personal Atlas > Journal > Notes'])
+              and observation['candidates'] == (['Commons Notebook > Work > Kestrel > History', 'Commons Notebook > Archive > History']
+                  if noun_free else ['Personal Atlas > Projects > Notes', 'Personal Atlas > Journal > Notes']))
         check("Mellum clarification remains read-only with no bound edit", state.policy.kind == 'clarification'
               and state.spec is None and Path(path).read_bytes() == before)
         check("Mellum clarification context labels actual host inspection", 'host performed actual incise outline' in context['context'].lower()
@@ -2588,7 +2591,8 @@ def test_mellum_observed_clarification_paths():
         check("Observed clarification still blocks mutations", adapter.pre_tool_call('section_edit',
               session_id=meta['session_id'], task_id=meta['task_id'])['action'] == 'block')
         for unsupported in [prompt + ' Also append "Extra" to Journal.', prompt + '\nRead the note.',
-                            prompt.replace('Notes section', 'Journal section'), prompt.replace('Notes section', 'Absent section')]:
+                            prompt.replace('History to', 'Archive to') if noun_free else prompt.replace('Notes section', 'Journal section'),
+                            prompt.replace('History to', 'Absent to') if noun_free else prompt.replace('Notes section', 'Absent section')]:
             adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=unsupported)
             state = adapter._states[(meta['session_id'], meta['task_id'])]
             check("Unowned/unique/missing request does not invent positive ambiguity " + unsupported,
@@ -3355,6 +3359,7 @@ def main():
     test_sensenova_request_policy()
     test_mellum_possessive_approval_policy()
     test_mellum_observed_clarification_paths()
+    test_mellum_observed_clarification_paths(noun_free=True)
     test_mellum_readonly_display_guidance()
     test_sensenova_reply_only_policy()
     test_sensenova_prepared_reports()

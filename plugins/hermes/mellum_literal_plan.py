@@ -461,9 +461,11 @@ def clarification_observation(prompt, cwd):
     if not text:
         return None
     match = re.fullmatch(
-        r'rename\s+(?:the\s+)?(.+?)\s+(?:section|heading)\s+to\s+"([^"\r\n]+)"\.\s*'
-        r'if\s+more\s+than\s+one\s+(?:section|heading)\s+matches,\s*ask\s+me\s+which\s+one;\s*'
-        r'do\s+not\s+guess\s*[.!]?', text, re.I)
+        r'rename\s+(?:the\s+)?(.+?)\s+(?:(?:section|heading)\s+)?to\s+"([^"\r\n]+)"\.\s*'
+        r'(?:if\s+more\s+than\s+one\s+(?:section|heading)\s+matches,\s*ask\s+me\s+which\s+one;\s*'
+        r'do\s+not\s+guess|ask\s+(?:me\s+)?which\s+(?:section|heading)\s+I\s+mean\s+'
+        r'if\s+there\s+are\s+multiple\s+matches;\s*leave\s+the\s+file\s+'
+        r'(?:alone|unchanged)\s+until\s+clarified)\s*[.!]?', text, re.I)
     if not match:
         return None
     target, replacement = title(match[1]), title(match[2])
