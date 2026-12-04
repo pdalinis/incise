@@ -646,6 +646,7 @@ class RoutedState:
     mellum: bool = False
     request_prompt: str = ""
     mellum_receipt: Optional[Dict[str, Any]] = None
+    mellum_clarification: Optional[Dict[str, Any]] = None
     family: Optional[str] = None
     literal_values: Optional[Dict[str, Any]] = None
     literal_item: Optional[str] = None
@@ -2975,6 +2976,17 @@ class SafeRoutedAdapter:
             policy = self._resolve_policy(policy, spec, str(user_message or ""), cwd)
             if policy is not None:
                 spec = None
+        clarification = None
+        if (self._mellum(model) and policy is not None and policy.kind == "clarification"
+                and policy.reply_only and not policy.has_remaining_steps):
+            clarification = mellum_literal_plan.clarification_observation(str(user_message or ""), cwd)
+            if clarification:
+                policy = replace(policy, context=(
+                    "The host performed actual Incise outline inspection at one input hash and found "
+                    "multiple distinct full paths matching this request. No edit was performed. "
+                    "Ask the user to choose using only the observed full paths, without line numbers, "
+                    "heading markers or inferred levels. Host observation: "
+                    + json.dumps(clarification, ensure_ascii=False)))
         if (spec is None and not literal_owned and policy is None and self._enabled(model) and not continuation
                 and (model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in {"inkling", "mellum"} or self._sense_nova(model))):
             if self._sense_nova(model):
@@ -2988,7 +3000,7 @@ class SafeRoutedAdapter:
             spec = None
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), spec, policy=policy,
-                mellum=self._mellum(model), request_prompt=str(user_message or ""),
+                mellum=self._mellum(model), request_prompt=str(user_message or ""), mellum_clarification=clarification,
                 read_progress=ReadProgress.for_request(str(user_message or ""), cwd, policy) if self._sense_nova(model) else None,
                 table_progress=TableProgress.for_request(str(user_message or "")) if self._sense_nova(model) and policy is None and spec is None else None,
                 sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None, prepared_reply_only=bool(
@@ -3131,8 +3143,26 @@ class SafeRoutedAdapter:
             if request.get("model") == model:
                 menu_guidance = fallback_check.menu_context(
                     self, state, session_id, task_id, turn_id, model, narrowed)
+        mellum_clarification_ready = False
         if state and state.mellum:
             from . import mellum_workflow
+            if state.policy and state.policy.kind == "clarification" and state.mellum_clarification:
+                observation = state.mellum_clarification
+                try:
+                    current = (not safety.check_read(observation['path']) and
+                        hashlib.sha256(Path(observation['path']).read_bytes()).hexdigest() == observation['hash'])
+                except (OSError, ValueError, KeyError):
+                    current = False
+                if current:
+                    guidance = ("The complete requested ambiguity inspection is finished and no edit was performed. "
+                        "Ask only this question using the actual observed full heading paths: "
+                        + observation['question'] + " Do not add heading markers, levels, line spans, counts, "
+                        "source text or personal-read/check claims. The host performed the outline inspection.")
+                    mellum_clarification_ready = bool(state.policy.reply_only and not state.policy.has_remaining_steps)
+                else:
+                    guidance = ("The earlier outline observation is stale or unavailable. Do not present its candidates "
+                        "as current. Use an actual current structural inspection before asking which section; no edit "
+                        "has been performed and mutations remain blocked.")
             if state.completed and state.spec and state.spec.write:
                 receipt = state.mellum_receipt
                 try:
@@ -3155,6 +3185,9 @@ class SafeRoutedAdapter:
         updated["tools"] = narrowed
         if not narrowed:
             updated.pop("tool_choice", None)
+        elif mellum_clarification_ready and updated.get("tool_choice") in (None, "auto"):
+            updated['tool_choice'] = 'none'
+            changed = True
         elif (state and state.mellum and self._mellum(model) and state.spec and state.spec.write
                 and state.prepared_reply_only and not state.completed and state.policy is None
                 and updated.get("tool_choice") in (None, "auto")):

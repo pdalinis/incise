@@ -278,3 +278,38 @@ def prepare(prompt, cwd):
         'Incise resolved the entire checkbox and typed-metadata request through its readers at one input hash. Use literal_compound_target once with no arguments; the host completes the guarded operations in the requested order. An already-correct checkbox is retained.',
         hash=digest, followups=lambda _params: [dict(op, arguments=dict(op['arguments'])) for op in operations[1:]],
         inspection=f'Host inspection: lists, items and keys agree at input hash {digest}; both targets are resolved.')
+
+
+def clarification_observation(prompt, cwd):
+    """Own a conditional rename and resolve positive ambiguity through outline."""
+    from . import safe_routed as host
+    text = request_text(prompt)
+    if not text:
+        return None
+    match = re.fullmatch(
+        r'rename\s+(?:the\s+)?(.+?)\s+(?:section|heading)\s+to\s+"([^"\r\n]+)"\.\s*'
+        r'if\s+more\s+than\s+one\s+(?:section|heading)\s+matches,\s*ask\s+me\s+which\s+one;\s*'
+        r'do\s+not\s+guess\s*[.!]?', text, re.I)
+    if not match:
+        return None
+    target, replacement = title(match[1]), title(match[2])
+    found = host.extract_markdown_path(prompt)
+    if not target or not replacement or not found:
+        return None
+    path = str((Path(cwd) / found).resolve())
+    if host.safety.check_read(path):
+        return None
+    packet = host._run_read('outline', path)
+    if not valid_hash(packet):
+        return None
+    parts = [part.strip() for part in target.split('>')]
+    if not all(parts):
+        return None
+    candidates = [entry.path for entry in host.parse_outline(str(packet.get('text', '')))
+                  if entry.path.split(' > ')[-len(parts):] == parts]
+    if len(candidates) < 2 or len(set(candidates)) != len(candidates):
+        return None
+    question = ('Which section should I rename to ' + json.dumps(replacement, ensure_ascii=False)
+                + ': ' + ' or '.join(json.dumps(candidate, ensure_ascii=False) for candidate in candidates) + '?')
+    return {'path': path, 'hash': packet['hash'], 'heading': target,
+            'replacement': replacement, 'candidates': candidates, 'question': question}

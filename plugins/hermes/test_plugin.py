@@ -1629,6 +1629,61 @@ def test_sensenova_discovery_transport():
                   adapter("safe-routed").pre_llm_call(user_message=prompt, **context) is None)
 
 
+def test_mellum_observed_clarification_paths():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['section_edit', 'md_outline'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='observed-clarification', task_id='task', turn_id='turn')
+    path = scratch('bench/synthetic/mellum-kb-v4-20261204/atlas.md')
+    before = Path(path).read_bytes()
+    text = 'Rename the Notes section to "Observations". If more than one section matches, ask me which one; do not guess.'
+    prompt = f'In `{path}`: ' + text
+    foreign = [{'type': 'function', 'function': {'name': name, 'parameters': {}}}
+               for name in ('read_file', 'terminal', 'tool_call', 'tool_search')]
+    request = {'model': 'mellum21-instruct-q8', 'tools': foreign, 'messages': [{'role': 'user', 'content': prompt}]}
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        context = adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        state = adapter._states[(meta['session_id'], meta['task_id'])]
+        observation = state.mellum_clarification
+        check("Mellum clarification copies only real full outline paths", observation is not None
+              and observation['candidates'] == ['Personal Atlas > Projects > Notes', 'Personal Atlas > Journal > Notes'])
+        check("Mellum clarification remains read-only with no bound edit", state.policy.kind == 'clarification'
+              and state.spec is None and Path(path).read_bytes() == before)
+        check("Mellum clarification context labels actual host inspection", 'host performed actual incise outline' in context['context'].lower()
+              and observation['hash'] == plugin.runner.invoke(['outline', path])[1]['hash'])
+        final = adapter.llm_request(request=request, model='mellum21-instruct-q8', **meta)['request']
+        check("Complete current clarification selects a reply without another read", final.get('tool_choice') == 'none'
+              and observation['question'] in final['messages'][-1]['content']
+              and 'heading markers' in final['messages'][-1]['content'])
+        check("Clarification keeps ordinary read/terminal declarations", final['tools'] == foreign[:2])
+        for choice in ['required', {'type': 'function', 'function': {'name': 'read_file'}}]:
+            selected = adapter.llm_request(request={**request, 'tool_choice': choice}, model='mellum21-instruct-q8', **meta)['request']
+            check("Observed clarification preserves explicit tool choice " + str(choice), selected['tool_choice'] == choice)
+        check("Observed clarification still blocks mutations", adapter.pre_tool_call('section_edit',
+              session_id=meta['session_id'], task_id=meta['task_id'])['action'] == 'block')
+        for unsupported in [prompt + ' Also append "Extra" to Journal.', prompt + '\nRead the note.',
+                            prompt.replace('Notes section', 'Journal section'), prompt.replace('Notes section', 'Absent section')]:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=unsupported)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Unowned/unique/missing request does not invent positive ambiguity " + unsupported,
+                  state.mellum_clarification is None)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Denied clarification read performs no CLI I/O", not invoke.called
+                  and adapter._states[(meta['session_id'], meta['task_id'])].mellum_clarification is None)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 8})
+        after_external = Path(path).read_bytes()
+        stale = adapter.llm_request(request=request, model='mellum21-instruct-q8', **meta)['request']
+        check("Stale outline cannot force an old clarification reply", stale.get('tool_choice') != 'none'
+              and 'earlier outline observation is stale' in stale['messages'][-1]['content'].lower()
+              and observation['question'] not in stale['messages'][-1]['content'] and Path(path).read_bytes() == after_external)
+        adapter.pre_llm_call(**meta, model='sensenova-loop-9b-q8', user_message=prompt)
+        check("Other model policies do not inherit Mellum clarification observations", adapter._states[(meta['session_id'], meta['task_id'])].mellum_clarification is None)
+
+
 def test_mellum_possessive_approval_policy():
     from unittest.mock import patch
     classify = plugin.safe_routed.request_policy.classify
@@ -2365,6 +2420,7 @@ def main():
     test_sensenova_discovery_transport()
     test_sensenova_request_policy()
     test_mellum_possessive_approval_policy()
+    test_mellum_observed_clarification_paths()
     test_sensenova_reply_only_policy()
     test_sensenova_prepared_reports()
     test_inkling_whole_table_read()
