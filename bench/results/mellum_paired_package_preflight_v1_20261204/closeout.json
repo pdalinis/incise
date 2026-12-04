@@ -1,0 +1,52 @@
+{
+  "scope": "First private prospective paired-version preflight, retained with its failed broader checks. No published RC and no model qualification claim.",
+  "prospective_version": "0.10.0-preview.2",
+  "packaging": {
+    "private_release_build": true,
+    "pi_offline_native_install_darwin_arm64": true,
+    "pi_pack_check": true,
+    "hermes_exact_workflow_archive_and_imports": true,
+    "hermes_module_count": 22,
+    "both_default_cli_schema_profiles_equal_to_measured_binary": true
+  },
+  "wider_checks": {
+    "rust": true,
+    "python": false,
+    "pi": false
+  },
+  "failures": [
+    "Python invariant retained the obsolete single CLI-only exception, missing the intentionally private typed setter already specified by REQUIREMENTS6.5. Corrected test only in commit794f0326;899 assertions pass.",
+    "Private Pi tests launched before the debug binary existed and without four required recorded fixtures. The original failures remain in pi-tests.log; Rust tests have now built the binary and byte-identical fixtures were copied. Retry is in a new v2 pool."
+  ],
+  "full_validation_pass": false,
+  "private_test_inputs_repaired": true,
+  "root_model_source_union_and_binary_unchanged": true,
+  "private_prepared_version_patch_not_applied_to_root": true,
+  "limitations": [
+    "Prospective version not reserved or published; final version availability must be checked before release.",
+    "Native package installation checked only for this Mac arm64; other platform builds and remote CI remain required.",
+    "Documentation and final candidate status are not established by this private packaging check."
+  ],
+  "artifacts_sha256": {
+    "preparation.json": "06ab63712dfb55a39413c195e50692f967941d1063b5a8c18941aa37ec6ce477",
+    "test-input-repair.json": "d9fae0029132566f526de9d4a3f070f75a9feec246c9c7a40b53672dc2a72cd9",
+    "format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pi-tests.log": "e5531bf57e3cdbc311917a9427e064e017ee83bc62f2c4fad2e3c0e328c0d3a6",
+    "clippy.log": "3f106e7c240df5cb5f2b5597868416b8dfef4848d14b8e278809caf74588f4b7",
+    "rust-tests.log": "97199dcd34542780beb4fa80500a018c9f29f8b9f81455193a3b01485f15f20f",
+    "native-install.log": "05519852a3618d0100d9748421a879cc09d86dc91971c802e55601944533382b",
+    "hermes-package-check.py": "dfaba9806b9b889576d8e139741b4b724b03e85988d31feffe5f777d4f34d92d",
+    "python-checks.json": "6d69069610e6468095c3cd505bfae56466052e4fcb045aa95c17bffe6417740b",
+    "check-driver.py": "e49c6f697a440cdeeb658abac8a324ddc3663ad083c3327974bb40ddae643e36",
+    "rustdoc.log": "2fd94b3fdfc0355d7d1836f23cd65509aff49ce88a900d5f6169a31b2d881b35",
+    "prospective-version.patch": "d02e0b996586c25e794146b6c9525a2a4d9eca45194d1921e0c0d33c6d489316",
+    "pack-check.log": "92f14c6ffe058aa18df58a5f1056d1e7e54193c808c2179ff25a63f531a06c20",
+    "hermes-package-proof.json": "f5c64a50be42e8239f98f2c71229a0fd67d414e22e2006cfb8f3304c50a39b0f",
+    "python-invariants.log": "32141bd6db9c50da85f2fe1a87b883d3ec7b0837a5623e92203264d7d2cbfa5b",
+    "pi-checks.json": "fbe6adcd5e395ce9e46d2aa1e56986b563a0b021f5a443c32b529ab763b04a21",
+    "prepare.py": "d5684b92c1ed51e2b3bbff339d391aec9fed2e39298356ec80c1cf739a1b8a17",
+    "rust-checks.json": "d575589e377653c393b22e5fcc3206c4d53800718c8c385b3cd6fb68849a0e39",
+    "build.log": "c9e4bac5300cec6cbd2cf9e757851493e0d1a3a4beffa95d1d1beabf033cd19e"
+  },
+  "candidate_gate": false
+}

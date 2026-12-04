@@ -1,0 +1,194 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -3,7 +3,7 @@
+ members = ["crates/incise-core", "crates/incise-cli"]
+ 
+ [workspace.package]
+-version = "0.10.0-preview.1"
++version = "0.10.0-preview.2"
+ edition = "2021"
+ rust-version = "1.85"
+ license = "MIT"
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -141,7 +141,7 @@
+ 
+ [[package]]
+ name = "incise-cli"
+-version = "0.10.0-preview.1"
++version = "0.10.0-preview.2"
+ dependencies = [
+  "clap",
+  "incise-core",
+@@ -150,7 +150,7 @@
+ 
+ [[package]]
+ name = "incise-core"
+-version = "0.10.0-preview.1"
++version = "0.10.0-preview.2"
+ 
+ [[package]]
+ name = "is_terminal_polyfill"
+--- a/crates/incise-cli/Cargo.toml
++++ b/crates/incise-cli/Cargo.toml
+@@ -23,7 +23,7 @@
+ # I/O and exit codes, which the oracle has no opinion about -- so the ban stops
+ # at the crate boundary rather than at the workspace's.
+ [dependencies]
+-incise-core = { version = "0.10.0-preview.1", path = "../incise-core" }
++incise-core = { version = "0.10.0-preview.2", path = "../incise-core" }
+ # Pin Clap so a lockfile refresh cannot change CLI behavior implicitly. Dependency
+ # updates are reviewed separately from the workspace's Rust 1.85 MSRV policy.
+ clap = "=4.6.10"
+--- a/plugins/hermes/plugin.yaml
++++ b/plugins/hermes/plugin.yaml
+@@ -1,5 +1,5 @@
+ name: incise
+-version: 0.10.0-preview.1
++version: 0.10.0-preview.2
+ manifest_version: 2
+ api_version: 1
+ requires_hermes: ">=0.21.3"
+--- a/plugins/pi/package.json
++++ b/plugins/pi/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "pi-incise",
+-  "version": "0.10.0-preview.1",
++  "version": "0.10.0-preview.2",
+   "description": "Structured Markdown editing for Pi, with byte-preserving tools and local-model profiles",
+   "type": "module",
+   "license": "MIT",
+@@ -60,10 +60,10 @@
+     }
+   },
+   "optionalDependencies": {
+-    "@pdalinis/pi-incise-darwin-arm64": "0.10.0-preview.1",
+-    "@pdalinis/pi-incise-darwin-x64": "0.10.0-preview.1",
+-    "@pdalinis/pi-incise-linux-arm64-gnu": "0.10.0-preview.1",
+-    "@pdalinis/pi-incise-linux-x64-gnu": "0.10.0-preview.1"
++    "@pdalinis/pi-incise-darwin-arm64": "0.10.0-preview.2",
++    "@pdalinis/pi-incise-darwin-x64": "0.10.0-preview.2",
++    "@pdalinis/pi-incise-linux-arm64-gnu": "0.10.0-preview.2",
++    "@pdalinis/pi-incise-linux-x64-gnu": "0.10.0-preview.2"
+   },
+   "scripts": {
+     "test": "node --test --experimental-strip-types test/*.test.ts && node --test --experimental-strip-types ../../bench/test_sensenova_pi_inspection_v1.mjs ../../bench/test_sensenova_prepared_guard_v1.mjs",
+--- a/plugins/pi/package-lock.json
++++ b/plugins/pi/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "pi-incise",
+-  "version": "0.10.0-preview.1",
++  "version": "0.10.0-preview.2",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "pi-incise",
+-      "version": "0.10.0-preview.1",
++      "version": "0.10.0-preview.2",
+       "license": "MIT",
+       "devDependencies": {
+         "@earendil-works/pi-coding-agent": "1.7.0",
+@@ -17,10 +17,10 @@
+         "node": ">=22.19.0"
+       },
+       "optionalDependencies": {
+-        "@pdalinis/pi-incise-darwin-arm64": "0.10.0-preview.1",
+-        "@pdalinis/pi-incise-darwin-x64": "0.10.0-preview.1",
+-        "@pdalinis/pi-incise-linux-arm64-gnu": "0.10.0-preview.1",
+-        "@pdalinis/pi-incise-linux-x64-gnu": "0.10.0-preview.1"
++        "@pdalinis/pi-incise-darwin-arm64": "0.10.0-preview.2",
++        "@pdalinis/pi-incise-darwin-x64": "0.10.0-preview.2",
++        "@pdalinis/pi-incise-linux-arm64-gnu": "0.10.0-preview.2",
++        "@pdalinis/pi-incise-linux-x64-gnu": "0.10.0-preview.2"
+       },
+       "peerDependencies": {
+         "@earendil-works/pi-coding-agent": "*",
+@@ -739,7 +739,7 @@
+       "license": "BlueOak-1.0.0"
+     },
+     "node_modules/@pdalinis/pi-incise-darwin-arm64": {
+-      "version": "0.10.0-preview.1",
++      "version": "0.10.0-preview.2",
+       "cpu": [
+         "arm64"
+       ],
+@@ -750,7 +750,7 @@
+       ]
+     },
+     "node_modules/@pdalinis/pi-incise-darwin-x64": {
+-      "version": "0.10.0-preview.1",
++      "version": "0.10.0-preview.2",
+       "cpu": [
+         "x64"
+       ],
+@@ -761,7 +761,7 @@
+       ]
+     },
+     "node_modules/@pdalinis/pi-incise-linux-arm64-gnu": {
+-      "version": "0.10.0-preview.1",
++      "version": "0.10.0-preview.2",
+       "cpu": [
+         "arm64"
+       ],
+@@ -775,7 +775,7 @@
+       ]
+     },
+     "node_modules/@pdalinis/pi-incise-linux-x64-gnu": {
+-      "version": "0.10.0-preview.1",
++      "version": "0.10.0-preview.2",
+       "cpu": [
+         "x64"
+       ],
+--- a/.github/release-scope.json
++++ b/.github/release-scope.json
+@@ -1,5 +1,5 @@
+ {
+-  "version": "0.10.0-preview.1",
++  "version": "0.10.0-preview.2",
+   "publishNpm": true,
+-  "npmVersion": "0.10.0-preview.1"
++  "npmVersion": "0.10.0-preview.2"
+ }
+--- a/plugins/pi/native/darwin-x64/package.json
++++ b/plugins/pi/native/darwin-x64/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@pdalinis/pi-incise-darwin-x64",
+-  "version": "0.10.0-preview.1",
++  "version": "0.10.0-preview.2",
+   "description": "Incise native binary for macOS x64",
+   "license": "MIT",
+   "repository": {
+--- a/plugins/pi/native/linux-x64-gnu/package.json
++++ b/plugins/pi/native/linux-x64-gnu/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@pdalinis/pi-incise-linux-x64-gnu",
+-  "version": "0.10.0-preview.1",
++  "version": "0.10.0-preview.2",
+   "description": "Incise native binary for Linux x64 (glibc)",
+   "license": "MIT",
+   "repository": {
+--- a/plugins/pi/native/darwin-arm64/package.json
++++ b/plugins/pi/native/darwin-arm64/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@pdalinis/pi-incise-darwin-arm64",
+-  "version": "0.10.0-preview.1",
++  "version": "0.10.0-preview.2",
+   "description": "Incise native binary for macOS arm64",
+   "license": "MIT",
+   "repository": {
+--- a/plugins/pi/native/linux-arm64-gnu/package.json
++++ b/plugins/pi/native/linux-arm64-gnu/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@pdalinis/pi-incise-linux-arm64-gnu",
+-  "version": "0.10.0-preview.1",
++  "version": "0.10.0-preview.2",
+   "description": "Incise native binary for Linux arm64 (glibc)",
+   "license": "MIT",
+   "repository": {
