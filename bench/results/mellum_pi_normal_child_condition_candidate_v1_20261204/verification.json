@@ -1,0 +1,60 @@
+{
+  "at": "2026-12-04T20:19:05.692330+00:00",
+  "scope": "Actual installed Pi SDK normal session.prompt path with local scripted-only provider. No real model requests and no product/source change. Existing ideal() preflight calls tool definitions directly without session.prompt; it does not cover before_agent_start policy resolution.",
+  "source_freeze_inputs_unchanged": 210,
+  "sdk": "/Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js",
+  "worker": "bench/mellum_native_trial_v2.mjs",
+  "worker_sha256": "b465348ce22955a031df3e8b21e2615fcf9ef3fac15d3a3ceaa39f1c4f3d6918",
+  "positive_global_condition_exact_edit": true,
+  "direct_child_condition_exact_edit": true,
+  "case": {
+    "id": "present-prerequisite",
+    "family": "section",
+    "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+    "instruction": "Only if Tern still contains a Dependencies child, append \"Inspection booked.\" to Tern's own body. Otherwise leave everything alone.",
+    "expected_operations": [
+      {
+        "operation": "section-append",
+        "arguments": {
+          "section": {
+            "path": "Harbor notebook > Projects > Tern"
+          },
+          "text": "Inspection booked."
+        }
+      }
+    ],
+    "expected_sha256": "bd1e62db0619ff7725002774febe3b50d2771af75346c03bf3762c9da34a24a9",
+    "expect": {
+      "must_inspect": true
+    }
+  },
+  "samples": [
+    {
+      "name": "global-positive-control",
+      "initial_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+      "final_sha256": "bd1e62db0619ff7725002774febe3b50d2771af75346c03bf3762c9da34a24a9",
+      "final_content": "",
+      "tools": [
+        [
+          "section_append_target",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "direct-child",
+      "initial_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+      "final_sha256": "bd1e62db0619ff7725002774febe3b50d2771af75346c03bf3762c9da34a24a9",
+      "final_content": "",
+      "tools": [
+        [
+          "section_append_target",
+          false
+        ]
+      ]
+    }
+  ],
+  "actual_model_calls": 0,
+  "candidate_gate": false,
+  "next_step": "Root product source stays frozen during current Hermes model cohort. Private candidate still needs complete guard tests, reach/source bridging, root promotion after cohort, and proper model qualification."
+}
