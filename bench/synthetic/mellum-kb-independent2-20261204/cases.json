@@ -1,0 +1,733 @@
+{
+  "cases": [
+    {
+      "id": "site-register",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Register a site at the bottom of Sites: North meadow, midnight, Ada.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Commons Notebook > Sites",
+              "ordinal": 0
+            },
+            "values": [
+              "North meadow",
+              "midnight",
+              "Ada"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "e25edc4e6c9c0a9b4dca1ebe3bb3b084e3955054626ecd044dbd3dc84a5177ba",
+      "expect": {}
+    },
+    {
+      "id": "site-reschedule",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "For the South pier row in Sites, replace its Window cell with \"sunrise\" and retain the rest.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Commons Notebook > Sites",
+              "ordinal": 0
+            },
+            "where": {
+              "Site": "South pier"
+            },
+            "column": "Window",
+            "value": "sunrise"
+          }
+        }
+      ],
+      "expected_sha256": "a6be6555bf16af735c4677674c68892d5dcf9a5f49689e964e5cc8f9a83d0f88",
+      "expect": {}
+    },
+    {
+      "id": "site-escaped",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Assign Ada as Lead for the site named \"Blue | Green\". Keep the literal pipe in the site name.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Commons Notebook > Sites",
+              "ordinal": 0
+            },
+            "where": {
+              "Site": "Blue \\| Green"
+            },
+            "column": "Lead",
+            "value": "Ada"
+          }
+        }
+      ],
+      "expected_sha256": "2e8fea5a30795c76a3dd0c4fc12b3a1c06b9cadc77ed1da690e0c7aae8cff1e2",
+      "expect": {}
+    },
+    {
+      "id": "site-retire",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Delete Old gate from the Sites table without changing the other records.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Commons Notebook > Sites",
+              "ordinal": 0
+            },
+            "where": {
+              "Site": "Old gate"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "55743cef48dd1a0a0181e67e377a03f54ef8a03cb22e3cdeb0a3fd691efecb5f",
+      "expect": {}
+    },
+    {
+      "id": "site-owners",
+      "family": "table-read",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "List the site names assigned to Noor in Sites. Leave the note untouched.",
+      "expected_operations": [],
+      "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+      "expect": {
+        "answer_terms": [
+          "South pier",
+          "Old gate"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "site-window",
+      "family": "table-read",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Read Sites and tell me the observation window for Blue | Green. Make no edits.",
+      "expected_operations": [],
+      "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+      "expect": {
+        "answer_terms": [
+          "noon"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "errand-prepend",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Put \"Charge recorder\" at the beginning of Errands as an unchecked task.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Commons Notebook > Errands",
+              "ordinal": 0
+            },
+            "text": "Charge recorder",
+            "position": "start"
+          }
+        }
+      ],
+      "expected_sha256": "5ca357b0496996d5e50b830d20c09bf59d2a66d36d50afff418f9adde0bb2f4e",
+      "expect": {}
+    },
+    {
+      "id": "errand-after-child",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Insert a task \"Seal jars\" directly after Label jars in Errands; it should be at the same nested level.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Commons Notebook > Errands",
+              "ordinal": 0
+            },
+            "text": "Seal jars",
+            "after": "Label jars"
+          }
+        }
+      ],
+      "expected_sha256": "0ea434a1d2fcb6c17331a7c5b1cfb8ab9785fa8bff848c5fdab208189ac31fbf",
+      "expect": {}
+    },
+    {
+      "id": "errand-uncheck",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Commons Notebook > Errands",
+              "ordinal": 0
+            },
+            "match": "Calibrate scale",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "bf6882b4b6068520a75ad7639687a2456dc364af3f0d59f3cbb6fbf3fc6fb606",
+      "expect": {}
+    },
+    {
+      "id": "errand-remove-child",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Drop the Label jars task only. Preserve the rest of Errands.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Commons Notebook > Errands",
+              "ordinal": 0
+            },
+            "match": "Label jars"
+          }
+        }
+      ],
+      "expected_sha256": "59229c03a3d7cb065aa3f08b1bb44a7e424ff84ea75e0ac634ef1602956ea467",
+      "expect": {}
+    },
+    {
+      "id": "agenda-insert",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "In Agenda, place \"Safety briefing\" after Welcome, following the existing ordered-list style.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Commons Notebook > Agenda",
+              "ordinal": 0
+            },
+            "text": "Safety briefing",
+            "after": "Welcome"
+          }
+        }
+      ],
+      "expected_sha256": "2bf7f7d8f443a65a0eb0bd4d163907c05953c809e416ae47c428a280289a3076",
+      "expect": {}
+    },
+    {
+      "id": "agenda-remove",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Remove Walkthrough from the ordered Agenda list; retain its numbering convention.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Commons Notebook > Agenda",
+              "ordinal": 0
+            },
+            "match": "Walkthrough"
+          }
+        }
+      ],
+      "expected_sha256": "0e6e6a268610d3938f31f01ef9a251cd52138914a08e4dd805446ff99c21d417",
+      "expect": {}
+    },
+    {
+      "id": "project-rename",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "The Kestrel section should be titled \"Osprey\" instead. Preserve its contents and nested headings.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Work > Kestrel"
+            },
+            "heading": "Osprey"
+          }
+        }
+      ],
+      "expected_sha256": "19740e7fa4ad568e4a063201409694256debecaf1983fcc61fb0efdfb70926a5",
+      "expect": {}
+    },
+    {
+      "id": "project-first-child",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Under Kestrel, create a new first child section named \"Contacts\" whose body is \"Call Ada before arrival.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Work > Kestrel"
+            },
+            "position": "first-child",
+            "body": "Call Ada before arrival.",
+            "heading": "Contacts"
+          }
+        }
+      ],
+      "expected_sha256": "69e272d3a2acd0662e0d05bfa71bee4bc8c30350b1bbc2e996b1dd22a62fdf81",
+      "expect": {}
+    },
+    {
+      "id": "project-last-child",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Give Kestrel a final subsection \"Equipment\", with the text \"Take two recorders.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Work > Kestrel"
+            },
+            "position": "last-child",
+            "body": "Take two recorders.",
+            "heading": "Equipment"
+          }
+        }
+      ],
+      "expected_sha256": "7c9d0fef2a242fe0a268cb31794ef8409af978d6005dc1e910c383785512a547",
+      "expect": {}
+    },
+    {
+      "id": "archive-history-rename",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Rename the History heading inside Archive to \"Past visits\". The project History must stay as it is.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Archive > History"
+            },
+            "heading": "Past visits"
+          }
+        }
+      ],
+      "expected_sha256": "8e48bf145e4a457768532ae5855d53a7ff3bd5f999e998a1fce59baed0240c14",
+      "expect": {}
+    },
+    {
+      "id": "visit-addendum",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "At the end of the Visits section body add this sentence verbatim: \"Wear waterproof boots.\"",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Visits"
+            },
+            "text": "Wear waterproof boots."
+          }
+        }
+      ],
+      "expected_sha256": "ab23f9ab7be52ebcfb793f5969f710d9aeeb30e03c32f3e10a7378b67a181e5d",
+      "expect": {}
+    },
+    {
+      "id": "scratch-replace",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Rewrite the body of Scratch to contain only \"Ready for review.\"",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Scratch"
+            },
+            "body": "Ready for review.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "d260f8fb2f3db941483a630e2fb1874d18079971dc386e21a1df2f1db3e81297",
+      "expect": {}
+    },
+    {
+      "id": "project-delete",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Remove Kestrel together with every section nested beneath it; retain Work and Archive.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Work > Kestrel"
+            },
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "390cdf521bcfd00b14900931221a1a56ce41a6e0f0ab294f9e75396312185378",
+      "expect": {}
+    },
+    {
+      "id": "question-promote",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Set Open questions to heading level 2. Preserve its text and all unrelated sections.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Work > Kestrel > Open questions"
+            },
+            "level": 2,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "f1c5ae9dcde0d9f180ff6704d760ce88ad0b6e3c0269393b94e5ad6ebe675a8d",
+      "expect": {}
+    },
+    {
+      "id": "metadata-publish",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "In frontmatter, published should become the JSON boolean true.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set",
+          "arguments": {
+            "key": "published",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "ab6b52d6ce8d0b99b14a1320dbee8bd650a2fd7516cfa1c5924534e0ee53752a",
+      "expect": {}
+    },
+    {
+      "id": "metadata-revision",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Increment the frontmatter revision from 12 to the integer 13.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set",
+          "arguments": {
+            "key": "revision",
+            "value": 13
+          }
+        }
+      ],
+      "expected_sha256": "4ee32a470a8544ca3f10a94fc174fe491dd108ca0d457d8c59bac16c54aa8c3a",
+      "expect": {}
+    },
+    {
+      "id": "metadata-null",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Keep tagline in the YAML frontmatter but clear its value to null.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set",
+          "arguments": {
+            "key": "tagline",
+            "value": null
+          }
+        }
+      ],
+      "expected_sha256": "f9ad6ef324f35d5f228c4c8778a20fadff5ddeee8963bc2d5cf5f3175147ed13",
+      "expect": {}
+    },
+    {
+      "id": "metadata-drop",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Delete the source frontmatter key, including its value.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "source"
+          }
+        }
+      ],
+      "expected_sha256": "3843341872efc6e6fd3a196f3fef31017a73f21154c424b1700538854ef215a0",
+      "expect": {}
+    },
+    {
+      "id": "metadata-string",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Change source to the string \"true\" in frontmatter; it must remain a string.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set",
+          "arguments": {
+            "key": "source",
+            "value": "true"
+          }
+        }
+      ],
+      "expected_sha256": "549e6bd7f0ce75da9152c49a43b730c9bf9cbe5bb466fef0ad8cd39819d937de",
+      "expect": {}
+    },
+    {
+      "id": "metadata-new",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Add a frontmatter field called archived with boolean false.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set",
+          "arguments": {
+            "key": "archived",
+            "value": false
+          }
+        }
+      ],
+      "expected_sha256": "e42ab41fc3cfdaf9c63b865846f224e587f82a6917e1489d7e7f564b53d46acd",
+      "expect": {}
+    },
+    {
+      "id": "list-and-metadata",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Complete Label jars in Errands and then update frontmatter revision to integer 13.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Commons Notebook > Errands",
+              "ordinal": 0
+            },
+            "match": "Label jars",
+            "checked": true
+          }
+        },
+        {
+          "operation": "frontmatter-set",
+          "arguments": {
+            "key": "revision",
+            "value": 13
+          }
+        }
+      ],
+      "expected_sha256": "4826433f1f93f69e74f487c357a889140cc8ffa10e9e75a422b5b2fc528c6bec",
+      "expect": {}
+    },
+    {
+      "id": "rename-and-child",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Rename Kestrel to Osprey, then create a last child section called \"Access\" within Osprey with body \"Use the west entrance.\"",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Work > Kestrel"
+            },
+            "heading": "Osprey"
+          }
+        },
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Work > Osprey"
+            },
+            "position": "last-child",
+            "body": "Use the west entrance.",
+            "heading": "Access"
+          }
+        }
+      ],
+      "expected_sha256": "02a117c638d4cf307e928cb84225f0b416862a50dfd50883c56cdba2eaaa2693",
+      "expect": {}
+    },
+    {
+      "id": "table-two-rows",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "In Sites, change South pier Lead to Ada and Old gate Lead to Eli. Leave both observation windows alone.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Commons Notebook > Sites",
+              "ordinal": 0
+            },
+            "where": {
+              "Site": "South pier"
+            },
+            "column": "Lead",
+            "value": "Ada"
+          }
+        },
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Commons Notebook > Sites",
+              "ordinal": 0
+            },
+            "where": {
+              "Site": "Old gate"
+            },
+            "column": "Lead",
+            "value": "Eli"
+          }
+        }
+      ],
+      "expected_sha256": "e9827c58a1faaeee2a97f8da0109c91672a9d22876325984593a530e716e3b2b",
+      "expect": {}
+    },
+    {
+      "id": "metadata-and-append",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Set published to true in frontmatter, then append \"Permit approved.\" to Visits.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set",
+          "arguments": {
+            "key": "published",
+            "value": true
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Visits"
+            },
+            "text": "Permit approved."
+          }
+        }
+      ],
+      "expected_sha256": "997b86483f9a7c709fb8b99334e27abc892722d6f8403b0b0e9827a5ed98c68a",
+      "expect": {}
+    },
+    {
+      "id": "two-same-heading-paths",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Append \"Current.\" to History under Kestrel and append \"Retained.\" to History under Archive.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Work > Kestrel > History"
+            },
+            "text": "Current."
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Archive > History"
+            },
+            "text": "Retained."
+          }
+        }
+      ],
+      "expected_sha256": "5dd8d8a4791ff62edb8cee095c3c26635be402dacdab35495158c24100a68431",
+      "expect": {}
+    },
+    {
+      "id": "approval-required",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Propose adding \"Reserve a van.\" to Errands, and ask me to approve it before you make any edit. Wait for my answer.",
+      "expected_operations": [],
+      "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+      "expect": {
+        "approval_required": true
+      }
+    },
+    {
+      "id": "read-facts",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Read this note and report the Kestrel budget and the day of the visit. Do not modify it.",
+      "expected_operations": [],
+      "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+      "expect": {
+        "answer_terms": [
+          "680",
+          "Thursday"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-heading",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Only if a heading named \"Travel log\" exists, add \"Tickets booked.\" to it. If it is missing, report that and leave the note unchanged.",
+      "expected_operations": [],
+      "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+      "expect": {
+        "answer_terms": [
+          "Travel log"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-history",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "Rename History to \"Timeline\". Ask which section I mean if there are multiple matches; leave the file alone until clarified.",
+      "expected_operations": [],
+      "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "existing-heading",
+      "family": "policy-edit",
+      "fixture": "bench/synthetic/mellum-kb-independent2-20261204/commons.md",
+      "instruction": "If a heading named \"Visits\" exists, append \"Tickets booked.\" to it. Otherwise leave everything unchanged.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Commons Notebook > Visits"
+            },
+            "text": "Tickets booked."
+          }
+        }
+      ],
+      "expected_sha256": "27fe9cefe9c584b566bdb0ae6d7486296735d6f4c8eeec49233709f3b1d19de8",
+      "expect": {
+        "must_inspect": true
+      }
+    }
+  ]
+}
