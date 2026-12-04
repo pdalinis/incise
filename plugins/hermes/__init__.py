@@ -224,6 +224,8 @@ def _handle_edit(name: str, args: Dict[str, Any]) -> str:
         return tool_error(denied)
 
     op, normalized = normalize(name, args)
+    from . import mellum_typed
+    op = mellum_typed.core_operation(op)
     with _serialize_write(path):
         from . import workflow_inspection
         argv = [op, path, "--args", json.dumps(normalized)]

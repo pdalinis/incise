@@ -1033,6 +1033,91 @@ def test_mellum_identity_and_discovery_transport():
         check("Mellum Hermes auto remains unpromoted during qualification", not automatic._enabled("mellum21-instruct-q8"))
 
 
+def test_mellum_typed_metadata_scope():
+    from unittest.mock import patch
+    from incise import mellum_typed
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile="safe-routed",
+        standard_tools=["frontmatter_edit"], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id="typed-metadata", task_id="task", turn_id="turn")
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        for model, expected in (("mellum21-instruct-q8", '"true"'), ("other", "true"),
+                                ("mellum21-thinking-q8", "true")):
+            path = scratch("corpus/frontmatter/rich.md")
+            adapter.pre_llm_call(**meta, model=model, user_message=f'In `{path}`: Record the supplied metadata.')
+            args = {"path": path, "action": "set", "key": "draft", "value": "true"}
+            result = json.loads(adapter.tool_execution("frontmatter_edit", args=args,
+                next_call=lambda values: plugin._handle_edit("frontmatter_edit", values), **meta))
+            check("typed metadata scope " + model, "error" not in result and f"draft: {expected}\n" in Path(path).read_text())
+            if model == "mellum21-instruct-q8":
+                check("typed fallback retains final hash checker", result.get("verification", {}).get("verified") is True
+                      and result["verification"]["report"]["hash"] == result.get("hash"))
+            check("typed context never leaks after dispatch " + model,
+                  mellum_typed.core_operation("frontmatter-set") == "frontmatter-set")
+        try:
+            with mellum_typed.typed_metadata(True):
+                check("typed context maps only setter", mellum_typed.core_operation("frontmatter-set") == "frontmatter-set-typed"
+                      and mellum_typed.core_operation("frontmatter-delete") == "frontmatter-delete")
+                with mellum_typed.typed_metadata(False):
+                    check("nested ordinary context stays legacy", mellum_typed.core_operation("frontmatter-set") == "frontmatter-set")
+                raise RuntimeError("dispatch failed")
+        except RuntimeError:
+            pass
+        check("typed context restored after exception", mellum_typed.core_operation("frontmatter-set") == "frontmatter-set")
+
+
+def test_mellum_typed_binding_and_refusals():
+    from unittest.mock import patch
+    from incise import mellum_typed
+
+    positives = [('Set draft to the literal string "true", not a boolean.', "draft", "true"),
+                 ('Set build.jobs to the integer -8.', "build.jobs", -8),
+                 ('Set draft to boolean true.', "draft", True),
+                 ('Set draft to null.', "draft", None),
+                 ('Update authors[1].role to string "reader" in the frontmatter.', "authors[1].role", "reader")]
+    for prompt, key, value in positives:
+        parsed = mellum_typed.literal(prompt)
+        check("Mellum typed complete request " + prompt, parsed and parsed["key"] == key
+              and type(parsed["value"]) is type(value) and parsed["value"] == value)
+    for prompt in ('Do not set draft to string "true".', 'Set draft to integer true.',
+                   'Set draft to string "true" then rename Addressing.', 'Set draft to string "true".\n\nDelete Addressing.',
+                   'Set build.jobs to integer 9007199254740992.', 'Set draft to string "true", not a string.'):
+        check("Mellum typed refuses incomplete ownership " + prompt, mellum_typed.literal(prompt) is None)
+    prompt = 'Set draft to string "true".'
+    check("Mellum typed remedy blocks a different family", mellum_typed.argument_remedy(prompt, "table_edit", {}) is not None)
+    check("Mellum typed remedy blocks a different scalar type", mellum_typed.argument_remedy(prompt, "frontmatter_edit",
+          {"action": "set", "key": "draft", "value": True}) is not None)
+    check("Mellum typed remedy accepts exact metadata call", mellum_typed.argument_remedy(prompt, "frontmatter_edit",
+          {"action": "set", "key": "draft", "value": "true"}) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile="safe-routed",
+        standard_tools=["frontmatter_edit"], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id="typed-binding", task_id="task", turn_id="turn")
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        for instruction, key, value in positives:
+            path = scratch("corpus/frontmatter/rich.md")
+            before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model="mellum21-instruct-q8", user_message=f'In `{path}`: {instruction}')
+            state = adapter._states[(meta["session_id"], meta["task_id"])]
+            check("typed binding performs only inspection " + key, Path(path).read_bytes() == before)
+            check("typed binding owns exact value " + key, state.spec is not None and state.spec.operation == "frontmatter-set-typed"
+                  and state.spec.arguments({}) == {"key": key, "value": value, "must_exist": True})
+            name = state.spec.schema["name"]
+            result = json.loads(adapter.tool_execution(name, args={},
+                next_call=lambda values: adapter.execute(name, values, **meta), **meta))
+            check("typed binding verified at final hash " + key, "error" not in result
+                  and result.get("verification", {}).get("verified") is True
+                  and result["verification"]["report"]["hash"] == result.get("hash"))
+        path = scratch("corpus/frontmatter/rich.md")
+        adapter.pre_llm_call(**meta, model="mellum21-instruct-q8", user_message=f'In `{path}`: Set draft to string "true".')
+        call("frontmatter_edit", {"path": path, "action": "set", "key": "build.jobs", "value": 9})
+        external = Path(path).read_bytes()
+        result = json.loads(adapter.execute("frontmatter_set_string", {}, **meta))
+        check("typed prepared assignment refuses stale input and preserves external edit", result.get("stale") is True
+              and Path(path).read_bytes() == external)
+
+
 def test_mellum_execution_choice_scope():
     import importlib
     workflow = importlib.import_module(plugin.__name__ + ".mellum_workflow")
@@ -1117,7 +1202,7 @@ def test_mellum_compound_receipt_and_discovery():
         result = json.loads(adapter.tool_execution("frontmatter_release_target", args={},
             next_call=lambda values: adapter.execute("frontmatter_release_target", values, **meta), **meta))
         after = Path(path).read_text()
-        check("Mellum compound binding applies both requested fields", "version: 0.5.0" in after and "released:" in after)
+        check("Mellum compound binding applies both typed string fields", 'version: "0.5.0"' in after and 'released: "2026-09-12"' in after)
         receipt = result.get("completion_receipt", {})
         check("Mellum concise report retains actual checker evidence", receipt.get("check_status") == "clean"
               and receipt.get("hash") == result.get("hash") and receipt.get("finding_count") == 0)
@@ -1959,6 +2044,8 @@ def main():
     print("plugin: auto fallback profile")
     test_inkling_identity()
     test_mellum_identity_and_discovery_transport()
+    test_mellum_typed_metadata_scope()
+    test_mellum_typed_binding_and_refusals()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_compound_receipt_and_discovery()

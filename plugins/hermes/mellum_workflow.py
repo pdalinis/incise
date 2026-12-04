@@ -96,6 +96,10 @@ def needs_continuation(prompt):
 
 
 def argument_remedy(prompt, tool_name, args):
+    from . import mellum_typed
+    typed = mellum_typed.argument_remedy(prompt, tool_name, args)
+    if typed:
+        return typed
     if tool_name != "section_edit" or not isinstance(args, dict):
         return None
     text = instructions(prompt)

@@ -2595,11 +2595,13 @@ class SafeRoutedAdapter:
                     inspection = workflow_inspection.inspect_before_edit(tool_name, args, runner.invoke, safety.check_read)
                 except workflow_inspection.InspectionError as error:
                     return self.tool_error(str(error), exitCode=error.code, stale=error.code == 3)
-        if inspection:
-            with workflow_inspection.input_guard(inspection["path"], inspection["hash"]):
+        from . import mellum_typed
+        with mellum_typed.typed_metadata(bool(state and state.mellum)):
+            if inspection:
+                with workflow_inspection.input_guard(inspection["path"], inspection["hash"]):
+                    result = next_call(args)
+            else:
                 result = next_call(args)
-        else:
-            result = next_call(args)
         if state and state.mellum and tool_name in {"tool_search", "tool_describe"}:
             from . import mellum_workflow
             allowed = ({state.spec.schema["name"]} if state.spec and not state.completed else
@@ -2942,8 +2944,25 @@ class SafeRoutedAdapter:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
         routing_prompt = sensenova_routing_prompt(str(user_message or "")) if self._sense_nova(model) else str(user_message or "")
-        spec = route_for_prompt(routing_prompt, cwd) if (
-            self._enabled(model) and not continuation and (policy is None or policy.heading_condition is not None)) else None
+        spec = None
+        if self._enabled(model) and not continuation and (policy is None or policy.heading_condition is not None):
+            if self._mellum(model):
+                from . import mellum_typed
+                typed = mellum_typed.literal(routing_prompt)
+                found = extract_markdown_path(routing_prompt)
+                if typed and found:
+                    path = os.path.abspath(os.path.join(cwd, found))
+                    payload = _run_read("keys", path)
+                    binding = mellum_typed.bind(typed, payload)
+                    if binding:
+                        name = "frontmatter_clear" if typed["value_type"] == "null" else "frontmatter_set_" + typed["value_type"]
+                        schema = _schema(name, "Apply the complete host-resolved typed metadata assignment; supply no arguments.")
+                        spec = RouteSpec("frontmatter-typed", path, schema, "frontmatter-set-typed", True,
+                            lambda _params, binding=binding: dict(binding["arguments"]),
+                            f"Incise resolved the typed assignment through its keys reader. Use {name} once with no arguments; the host supplies the key, JSON value, existence requirement and input hash.",
+                            hash=binding["hash"], inspection=f"Host inspection: keys at file hash {binding['hash']}; unique scalar key {json.dumps(typed['key'])}.")
+            if spec is None:
+                spec = route_for_prompt(routing_prompt, cwd)
         if policy is not None:
             policy = self._resolve_policy(policy, spec, str(user_message or ""), cwd)
             if policy is not None:
@@ -3250,6 +3269,9 @@ class SafeRoutedAdapter:
             return self.tool_error(denied)
         args = spec.arguments(params if isinstance(params, dict) else {})
         operations = [{"operation": spec.operation, "arguments": args}] + spec.followups(params)
+        from . import mellum_typed
+        operations = [{**item, "operation": mellum_typed.core_operation(item["operation"], state.mellum)}
+                      for item in operations]
 
         def invoke() -> Tuple[int, Dict[str, Any], List[str]]:
             original = Path(spec.path).read_bytes() if len(operations) > 1 else None
