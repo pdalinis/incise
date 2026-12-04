@@ -1,0 +1,92 @@
+{
+  "at": "2026-12-04T22:22:20.778918+00:00",
+  "plan": "bench/mellum_pi_kb_v19_ordered_row_20261204_plan.json",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "checker_receipt_verifier_sha256": "f628cb907eaecc9d489b033ee1685aa71d189a584339055007541f34ea22baca",
+  "audit_revision": "Uses the corrected document-enriched receipt grader and opt-in typed scalar oracle; exact raw grades are reproduced, native policy/changed-file checks retained.",
+  "scope": "Exposed development-only ordered-row retest,seeds2/3,actual normal Pi SDK,exact Mellum alias and opt-in safe-routed. Not independent or full qualification. Stop at first real failure; no retries of completed cases.",
+  "source_hashes_match": true,
+  "regraded_trials": 2,
+  "mechanical_pass": 2,
+  "workflow_pass": 2,
+  "factual_pass": 2,
+  "pass": 2,
+  "incorrect_changed": [],
+  "pending_reply_reviews": 0,
+  "families": {
+    "table": {
+      "n": 2,
+      "pass": 2
+    }
+  },
+  "seeds": {
+    "2": {
+      "n": 1,
+      "pass": 1
+    },
+    "3": {
+      "n": 1,
+      "pass": 1
+    }
+  },
+  "candidate_gate": true,
+  "mean_completion_tokens_per_task": 21.0,
+  "mean_host_seconds_per_task": 3.94,
+  "cases": [
+    {
+      "task_id": "equipment-add",
+      "seed": 2,
+      "family": "table",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "0ef800b8db5248ee4a3243a543b7054fc83da7716ca3e46a27f101db083bd1c7",
+      "native_completion": true,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "equipment-add",
+        "seed": 2,
+        "row_sha256": "9e317491615b6193619cfcd8ae41dcc476a0a6b5863e0f9c47dbff4ae8bcaf1e",
+        "reply_sha256": "0ef800b8db5248ee4a3243a543b7054fc83da7716ca3e46a27f101db083bd1c7",
+        "factual_pass": true,
+        "evidence": "Complete diff appends exactly West dinghy, evening, Jules as three separate cells and preserves all other rows and sections. Actual prepared table_add_row_target completes with native SDK termination; independent receipt verifier binds resulting hash 24173603dfca47f60e1afc80b209778ebaa5e6fea2ff756f5f28b92107d4d717 and actual checker info with two pre-existing alignment findings. Displayed native reply accurately reports one added line, checker status and no repairs."
+      },
+      "review_pending": false
+    },
+    {
+      "task_id": "equipment-add",
+      "seed": 3,
+      "family": "table",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "0ef800b8db5248ee4a3243a543b7054fc83da7716ca3e46a27f101db083bd1c7",
+      "native_completion": true,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "equipment-add",
+        "seed": 3,
+        "row_sha256": "e39441202c292a0633f65e8c8c1367aa5e98f1199b4c7d589dfed31e843294e3",
+        "reply_sha256": "0ef800b8db5248ee4a3243a543b7054fc83da7716ca3e46a27f101db083bd1c7",
+        "factual_pass": true,
+        "evidence": "Seed3 complete diff appends exact three-cell row West dinghy | evening | Jules, preserving existing document bytes. Prepared table_add_row_target actual SDK termination and independent final-hash check receipt verify output oracle hash 24173603dfca47f60e1afc80b209778ebaa5e6fea2ff756f5f28b92107d4d717. Native displayed reply truthfully reports one added line, info with two findings and no repairs. No model-authored cell duplication or extra edits."
+      },
+      "review_pending": false
+    }
+  ],
+  "contract_gate": true
+}
