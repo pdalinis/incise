@@ -116,7 +116,7 @@ def compound_literal(prompt):
 
 
 def atomic_literal(prompt):
-    """Port the complete atomic forms already bound in Pi; no partial matches."""
+    """Own complete literal operations only; never bind part of a request."""
     text = request_text(prompt)
     if not text:
         return None
@@ -127,6 +127,15 @@ def atomic_literal(prompt):
                              r'(.+?)(?:\.\s*preserve\s+the\s+nesting)?\s*[.!]?', text, re.I)
     if unchecked and unchecked[1] == unchecked[1].strip() and title(unchecked[2]):
         return {'kind': 'set-checked', 'list': title(unchecked[2]), 'item': unchecked[1], 'checked': False}
+    match = re.fullmatch(r'(?:add|insert|append)\s+"([^"\r\n]+)"\s+(?:to|at)\s+(?:the\s+)?'
+                         r'(end|bottom|start|beginning|top)\s+of\s+(?:the\s+)?task\s+list\s+'
+                         r'(?:under|beneath|in)\s+(.+?)\s*[.!]?', text, re.I)
+    if match:
+        heading = title(match[3])
+        if heading and match[1] == match[1].strip():
+            return {'kind': 'add-task', 'list': heading, 'text': match[1],
+                    'position': 'end' if match[2].lower() in {'end', 'bottom'} else 'start'}
+        return None
     match = re.fullmatch(r'under\s+(.+?),\s*(?:insert|add)\s+"([^"\r\n]+)"\s+'
                          r'(?:(?:immediately|directly)\s+)?after\s+"([^"\r\n]+)"'
                          r'(?:\s+at\s+the\s+same\s+(?:indentation|depth))?\s*[.!]?', text, re.I)
@@ -185,11 +194,16 @@ def prepare_atomic(request, path):
         if not valid_hash(packet) or packet['hash'] != summary['hash']:
             return None
         try:
-            matches = [item for item in host.list_items(packet, selected)
+            items = host.list_items(packet, selected)
+            matches = [] if kind == 'add-task' else [item for item in items
                        if item.text == request['item' if kind == 'set-checked' else 'after']]
         except ValueError:
             return None
-        if len(matches) != 1:
+        if kind == 'add-task':
+            if not any(item.checked is not None for item in items) or any(
+                    item.text == request['text'] for item in items):
+                return None
+        elif len(matches) != 1:
             return None
         target, readers = selected.heading, 'lists and items'
         if kind == 'set-checked':
@@ -199,7 +213,9 @@ def prepare_atomic(request, path):
             arguments = {'list': address, 'match': request['item'], 'checked': request['checked']}
         else:
             route, name, operation = 'list-append-target', 'list_append_target', 'list-add-item'
-            arguments = {'list': address, 'text': request['text'], 'after': request['after']}
+            arguments = {'list': address, 'text': request['text']}
+            arguments.update({'position': request['position'], 'checked': False} if kind == 'add-task'
+                             else {'after': request['after']})
     return host.RouteSpec(route, path,
         host._schema(name, 'Apply the complete literal request to the target resolved by Incise. The host owns every argument; supply no arguments.'),
         operation, True, lambda _params: dict(arguments),

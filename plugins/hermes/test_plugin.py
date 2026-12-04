@@ -1369,6 +1369,84 @@ def test_mellum_atomic_literal_requests():
     check("Legacy shared list parser remains unchanged for new literal syntax", plugin.safe_routed.list_append_intent(variants[0]) is None)
 
 
+def test_mellum_task_list_boundaries():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    requests = [
+        ('Add "Review permits" to the end of the task list under "Routines".', 'end'),
+        ('Insert "Review permits" at the bottom of the task list in Routines.', 'end'),
+        ('Add "Review permits" to the beginning of the task list beneath Routines.', 'start'),
+        ('Add "Review permits" at the top of the task list under "Personal Atlas > Routines".', 'start'),
+    ]
+    for request, position in requests:
+        parsed = literal.atomic_literal(request)
+        check("Mellum owns complete task-list boundary insertion " + request,
+              parsed is not None and parsed['kind'] == 'add-task'
+              and parsed['text'] == 'Review permits' and parsed['position'] == position)
+    base = requests[0][0]
+    for request in ('Do not ' + base, base + ' Then delete Journal.',
+                    base + '\nSet visits to 9.', base.replace('Review permits', ' Review permits'),
+                    base.replace('"Routines"', '"Routines" if approved'),
+                    'If approved, ' + base, 'Ask me before you ' + base):
+        check("Mellum task-list insertion cannot own a partial instruction " + request,
+              literal.atomic_literal(request) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_lists', 'list_get', 'list_edit', 'md_outline', 'section_edit'],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='task-boundary', task_id='task', turn_id='turn')
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for request, position in requests:
+            path = scratch('bench/synthetic/mellum-kb-v4-20261204/atlas.md')
+            before = Path(path).read_bytes()
+            prompt = f'In `{path}`: ' + request
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Mellum task boundary resolves exact list and explicit unchecked state " + position,
+                  state.spec is not None and state.spec.schema['name'] == 'list_append_target'
+                  and state.prepared_reply_only and state.spec.arguments({}) == {
+                      'list': {'heading': 'Personal Atlas > Routines', 'ordinal': 0},
+                      'text': 'Review permits', 'position': position, 'checked': False})
+            check("Mellum task boundary preparation is read-only", Path(path).read_bytes() == before)
+            result = json.loads(adapter.tool_execution('list_append_target', args={},
+                next_call=lambda args: adapter.execute('list_append_target', args, **meta), **meta))
+            expected = (before.replace(b'- [ ] Water orchids\n', b'- [ ] Water orchids\n- [ ] Review permits\n')
+                        if position == 'end' else before.replace(b'- [ ] Review notes\n',
+                            b'- [ ] Review permits\n- [ ] Review notes\n'))
+            check("Mellum task boundary preserves tight list, nested items and all other bytes " + position,
+                  'error' not in result and Path(path).read_bytes() == expected)
+            check("Mellum task boundary has actual final-hash child checker",
+                  result.get('verification', {}).get('verified') is True
+                  and result['verification']['report']['hash'] == result.get('hash'))
+        # Use a fresh unedited source for resolution refusals and stale guards.
+        path = scratch('bench/synthetic/mellum-kb-v4-20261204/atlas.md')
+        prompt = f'In `{path}`: ' + base
+        for request in (prompt.replace('Review permits', 'Review notes'),
+                        prompt.replace('"Routines"', '"Missing list"')):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=request)
+            check("Mellum unresolved or duplicate task insertion does not bind",
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        original_read = plugin.safe_routed._run_read
+        def drifted(operation, path, args=None):
+            packet = original_read(operation, path, args)
+            return {**packet, 'hash': '0' * 64} if packet and operation == 'items' else packet
+        with patch.object(plugin.safe_routed, '_run_read', side_effect=drifted):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum task insertion rejects mixed reader snapshots",
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum task insertion honors denied reads before CLI I/O", not invoke.called)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 8})
+        external = Path(path).read_bytes()
+        refused = json.loads(adapter.execute('list_append_target', {}, **meta))
+        check("Mellum task insertion refuses stale source without editing",
+              refused.get('stale') is True and Path(path).read_bytes() == external)
+    check("Legacy shared parser is unchanged for new task-list syntax",
+          plugin.safe_routed.list_append_intent(base) is None)
+
+
 def test_mellum_execution_choice_scope():
     import importlib
     workflow = importlib.import_module(plugin.__name__ + ".mellum_workflow")
@@ -2457,6 +2535,7 @@ def main():
     test_mellum_literal_plans()
     test_mellum_literal_table_source()
     test_mellum_atomic_literal_requests()
+    test_mellum_task_list_boundaries()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_compound_receipt_and_discovery()
