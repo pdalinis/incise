@@ -1472,6 +1472,30 @@ def leftover_mutations():
     return found
 
 
+MUTATIONS += [
+    ("front-typed-string", src("ops", "frontmatter.rs"),
+     "Some(Value::Str(s)) if typed => typed_string(s),",
+     "Some(Value::Str(s)) if typed => s.clone(),",
+     "a typed string is written as a YAML boolean, number or null"),
+    ("front-typed-integer", src("ops", "frontmatter.rs"),
+     "Some(Value::Int(n)) if typed => n.to_string(),",
+     "Some(Value::Int(_)) if typed => yaml_scalar(value),",
+     "a negative typed integer is quoted as text"),
+    ("front-typed-number", src("ops", "frontmatter.rs"),
+     "Some(Value::Float(f)) if typed => json::py_float_repr(*f),",
+     "Some(Value::Float(_)) if typed => yaml_scalar(value),",
+     "a negative typed number is quoted as text"),
+    ("front-typed-control", src("ops", "frontmatter.rs"),
+     "|| (0x7f..=0x9f).contains(&(c as u32))",
+     "|| false",
+     "typed strings lose YAML-safe control-character escaping"),
+    ("front-typed-existence", src("ops", "frontmatter.rs"),
+     "set_scalar(content, key, value, must_absent, must_exist, true)",
+     "set_scalar(content, key, value, None, None, true)",
+     "the typed variant drops create-only and update-only preconditions"),
+]
+
+
 def main():
     ap = argparse.ArgumentParser()
     # Comma-separated, because the workflow that needs it is re-running the

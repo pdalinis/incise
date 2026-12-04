@@ -38,7 +38,7 @@
 use crate::args;
 use crate::error::{OpError, Result};
 use crate::json::{self, Value};
-use crate::ops::frontmatter::{frontmatter_delete, frontmatter_set_guarded};
+use crate::ops::frontmatter::{frontmatter_delete, frontmatter_set_guarded, frontmatter_set_typed};
 use crate::ops::list::{list_add_item, list_remove_item, list_set_checked, ListAddress};
 use crate::ops::section::{
     section_address_fields, section_append, section_insert, section_rename, section_replace_body,
@@ -70,6 +70,7 @@ pub const OPS: &[&str] = &[
     "section-rename",
     "section-set-level",
     "frontmatter-set",
+    "frontmatter-set-typed",
     "frontmatter-delete",
 ];
 
@@ -88,7 +89,7 @@ pub fn apply_op(content: &str, op: &str, args: Option<&Value>) -> Result<String>
         let offered = OPS
             .iter()
             .copied()
-            .filter(|name| *name != "table-delete")
+            .filter(|name| !matches!(*name, "table-delete" | "frontmatter-set-typed"))
             .collect::<Vec<_>>()
             .join(", ");
         return Err(OpError::new(format!(
@@ -293,6 +294,13 @@ pub fn apply_op(content: &str, op: &str, args: Option<&Value>) -> Result<String>
             a.get("must_exist"),
         ),
         "frontmatter-delete" => frontmatter_delete(content, a.get("key")),
+        "frontmatter-set-typed" => frontmatter_set_typed(
+            content,
+            a.get("key"),
+            a.get("value"),
+            a.get("must_absent"),
+            a.get("must_exist"),
+        ),
         _ => unreachable!("op was checked against OPS above"),
     }
 }

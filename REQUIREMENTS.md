@@ -1226,6 +1226,12 @@ and Arm C are the later decision reserved below.
 
 Flow-style YAML sequences (`[...]`) and mappings (`{...}`) are opaque containers, not scalars. `frontmatter-get` reports their outer kind and value type but does not expose their children. `frontmatter-set` refuses to replace either collection with a scalar, including a string shaped like a YAML or JSON collection; quoted bracket- or brace-shaped text remains a scalar. Replacing a collection requires a separately measured typed operation. Deleting the key first is reserved for an intentional change from a collection to a scalar.
 
+`frontmatter-set-typed` is an opt-in scalar operation with the same key paths and existence preconditions. It preserves JSON scalar types: strings are written as YAML double-quoted strings, including boolean-like, numeric, null-like, date-like, Unicode and control-character text; booleans and finite numbers retain their types; null remains YAML null. Non-finite numbers are refused. Both typed and legacy setters continue to refuse replacing containers with scalars.
+
+The original `frontmatter-set` deliberately retains text-based scalar rendering: JSON `"8"` and `8` can produce the same plain YAML value. The typed variant is a separate CLI/core operation, so older binaries refuse it before editing instead of silently ignoring an unknown option. It is not added to the measured default model-tool schema or its legacy unknown-operation remedy. Hosts must qualify any routing to it in a new named benchmark run.
+
+Frontmatter readers continue to return the raw YAML scalar spelling in `value`; `type` states its scalar kind. A quoted string such as `"true"` must not be confused with the boolean `true`. Typed-write validation must independently check decoded value types, not only agreement with a text-based expected document.
+
 ### 6.6 Scoped search / replace
 
 Literal and regex modes, scopable to a section or table, with an expected-match-count

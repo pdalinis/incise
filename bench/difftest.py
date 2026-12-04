@@ -696,7 +696,12 @@ FRONT_DISPATCH_ARGS = [
     '{"key": "new_key", "value": "x", "must_exist": null}',
 ]
 
-FRONT_DISPATCH_OPS = ["frontmatter-set", "frontmatter-delete"]
+FRONT_DISPATCH_OPS = ["frontmatter-set", "frontmatter-set-typed", "frontmatter-delete"]
+TYPED_FRONT_VALUES = [
+    "true", "false", "null", "~", "7", "1.5", "2026-09-12", "0.5.0", "yes", "on", "",
+    " café 🐦 ", "a\nb\tc\r\x00\x7f\x85\u2028\u2029", '\\"quoted',
+    True, False, None, -3, 0, 7, 1.0, -1.5, 1e-8, [], {},
+]
 
 # `key` for the read, as JSON. A `null` here is NOT a refusal -- the oracle's
 # parameter defaults to `None` and it tests `if key is not None`, so an explicit
@@ -1346,6 +1351,11 @@ def generate(files):
                 # comparison `describe_frontmatter_change` gets -- it is not
                 # `describe_change`, so the sweep above does not reach it.
                 emit(rel, "describe_front", opname=op, args=args)
+
+        for value in TYPED_FRONT_VALUES:
+            args = json.dumps({"key": "typed_value", "value": value})
+            emit(rel, "apply_op", opname="frontmatter-set-typed", args=args)
+            emit(rel, "describe_front", opname="frontmatter-set-typed", args=args)
 
         emit(rel, "render_frontmatter", path=rel)
         for text in FRONT_GET_KEYS:
