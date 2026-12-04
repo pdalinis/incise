@@ -1,0 +1,308 @@
+{
+  "scope": "Scripted provider, real SDK/plugin/binary; zero model inference.",
+  "requests": [
+    {
+      "model": "mellum21-instruct-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- frontmatter_set_string: Apply the already resolved string update to \"draft\". The host owns the exact key and typed value; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-sdk-ceiy0cyz/fixtures\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nHost inspection: keys at file hash a125ae70e1c86e12050e7f8fa30a7a0100218621d0b60f26bdd0d97a1cc7f76b; unique scalar key \"draft\".\n\nIncise resolved the complete typed assignment through its keys reader. Use frontmatter_set_string once with no arguments; the host supplies the exact key, JSON value, must-exist requirement and input hash.\n</incise_route>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In `corpus/frontmatter/rich.md`: Set draft to the literal string \"true\", not a boolean."
+            }
+          ]
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 2048,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "frontmatter_set_string",
+            "description": "Apply the already resolved string update to \"draft\". The host owns the exact key and typed value; supply no arguments.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "seed": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0
+    }
+  ],
+  "row": {
+    "mode": "run",
+    "capped": false,
+    "elapsed_s": 0.06,
+    "completion_tokens": 1,
+    "input_tokens": 1,
+    "reasoning_tokens": 0,
+    "reasoning_characters": 0,
+    "n_turns": 1,
+    "turns": [
+      {
+        "content": "",
+        "reasoning_content": "",
+        "reasoning_characters": 0,
+        "tool_calls": [
+          {
+            "id": "actual-sdk-call-1",
+            "type": "function",
+            "function": {
+              "name": "frontmatter_set_string",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "finish_reason": "toolUse",
+        "completion_tokens": 1,
+        "reasoning_tokens": 0
+      }
+    ],
+    "tool_calls": [
+      {
+        "id": "actual-sdk-call-1",
+        "type": "function",
+        "function": {
+          "name": "frontmatter_set_string",
+          "arguments": "{}"
+        }
+      }
+    ],
+    "tool_results": [
+      {
+        "tool_call_id": "actual-sdk-call-1",
+        "name": "frontmatter_set_string",
+        "is_error": false,
+        "content": "Applied: set `draft` to \"true\".\nIncise check: clean; 0 finding(s), at the resulting file hash. No repairs applied.",
+        "details": {
+          "exitCode": 0,
+          "hash": "9397a7160786a702b61e632b16bbd019116c645f81a86556c77983f5a0ffbc18",
+          "path": "/private/tmp/incise-mellum-sdk-ceiy0cyz/fixtures/corpus/frontmatter/rich.md",
+          "changed": true,
+          "route": "frontmatter-typed",
+          "resolvedArguments": {
+            "key": "draft",
+            "value": "true",
+            "must_exist": true
+          },
+          "validated": true,
+          "verification": {
+            "source": "incise-check",
+            "verified": true,
+            "exitCode": 0,
+            "report": {
+              "schema_version": 1,
+              "path": "/private/tmp/incise-mellum-sdk-ceiy0cyz/fixtures/corpus/frontmatter/rich.md",
+              "hash": "9397a7160786a702b61e632b16bbd019116c645f81a86556c77983f5a0ffbc18",
+              "status": "clean",
+              "findings": [],
+              "fix_safe": false,
+              "repaired": [],
+              "changed": false,
+              "written": false
+            }
+          }
+        }
+      }
+    ],
+    "tool_execution_events": [
+      {
+        "tool_call_id": "actual-sdk-call-1",
+        "name": "frontmatter_set_string",
+        "is_error": false,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Applied: set `draft` to \"true\"."
+            },
+            {
+              "type": "text",
+              "text": "\nIncise check: clean; 0 finding(s), at the resulting file hash. No repairs applied."
+            }
+          ],
+          "details": {
+            "exitCode": 0,
+            "hash": "9397a7160786a702b61e632b16bbd019116c645f81a86556c77983f5a0ffbc18",
+            "path": "/private/tmp/incise-mellum-sdk-ceiy0cyz/fixtures/corpus/frontmatter/rich.md",
+            "changed": true,
+            "route": "frontmatter-typed",
+            "resolvedArguments": {
+              "key": "draft",
+              "value": "true",
+              "must_exist": true
+            },
+            "validated": true,
+            "verification": {
+              "source": "incise-check",
+              "verified": true,
+              "exitCode": 0,
+              "report": {
+                "schema_version": 1,
+                "path": "/private/tmp/incise-mellum-sdk-ceiy0cyz/fixtures/corpus/frontmatter/rich.md",
+                "hash": "9397a7160786a702b61e632b16bbd019116c645f81a86556c77983f5a0ffbc18",
+                "status": "clean",
+                "findings": [],
+                "fix_safe": false,
+                "repaired": [],
+                "changed": false,
+                "written": false
+              }
+            }
+          },
+          "terminate": true
+        },
+        "provider_request_count": 1
+      }
+    ],
+    "final_content": "",
+    "active_tools": [
+      {
+        "event": "turn_start",
+        "tools": [
+          "frontmatter_set_string"
+        ]
+      },
+      {
+        "event": "tool_execution_start",
+        "tools": [
+          "frontmatter_set_string"
+        ]
+      }
+    ],
+    "provider_requests": [
+      {
+        "model": "mellum21-instruct-q8",
+        "active_tools": [
+          "frontmatter_set_string"
+        ],
+        "tool_choice": null,
+        "seed": 0,
+        "max_tokens": 2048,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repeat_penalty": 1,
+        "parallel_tool_calls": null,
+        "cache_prompt": null,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "tools": [
+          "frontmatter_set_string"
+        ],
+        "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- frontmatter_set_string: Apply the already resolved string update to \"draft\". The host owns the exact key and typed value; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-sdk-ceiy0cyz/fixtures\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nHost inspection: keys at file hash a125ae70e1c86e12050e7f8fa30a7a0100218621d0b60f26bdd0d97a1cc7f76b; unique scalar key \"draft\".\n\nIncise resolved the complete typed assignment through its keys reader. Use frontmatter_set_string once with no arguments; the host supplies the exact key, JSON value, must-exist requirement and input hash.\n</incise_route>",
+        "system_prompt_sha256": "a9225cbf638183fdad43f22fe022afb87e53415898f4295f56657caa53c2592e",
+        "system_prompt_bytes": 3055
+      }
+    ],
+    "condition": "candidate",
+    "profile": "safe-routed",
+    "thinking": "off",
+    "model": "mellum21-instruct-q8",
+    "task_id": "set-draft-true",
+    "task_file": "bench/tasks/frontmatter.json",
+    "family": "frontmatter",
+    "trial": 0,
+    "seed": 0,
+    "max_turns": 4,
+    "max_tokens": 2048,
+    "parallel_tool_calls": "default",
+    "error": null,
+    "initial_sha256": "a125ae70e1c86e12050e7f8fa30a7a0100218621d0b60f26bdd0d97a1cc7f76b",
+    "final_sha256": "9397a7160786a702b61e632b16bbd019116c645f81a86556c77983f5a0ffbc18",
+    "final_document": "---\n# Build configuration for the example project\ntitle: \"Rich frontmatter\"\nversion: 0.4.1\ndraft: \"true\"\ntags:\n  - markdown\n  - tooling\n  - rust\nbuild:\n  target: release        # inline comment, must survive a sibling edit\n  features:\n    - tables\n    - lists\n  jobs: 4\nauthors:\n  - name: Peter\n    role: maintainer\n  - name: Dana\n    role: contributor\nempty_value:\nquoted_key: \"value: with a colon\"\nmultiline: |\n  A literal block scalar.\n  Second line, newlines preserved.\nfolded: >\n  A folded scalar that joins\n  these lines with spaces.\n\"key with spaces\": ok\nnested:\n  deeply:\n    buried: true\n---\n\n# Rich frontmatter\n\nPurpose: `frontmatter-set build.jobs 8` must change exactly that value. Key\norder, the leading comment, the inline comment on `build.target`, the block\nscalar styles, and the quoting of `quoted_key` must all be byte-identical\nafterward.\n\nMost YAML libraries destroy at least three of those on a load/dump round trip.\nThis file is the test that incise does not.\n\n## Addressing\n\n- `title` \u2014 top-level scalar\n- `build.target` \u2014 nested scalar with a trailing comment\n- `build.features` \u2014 nested sequence\n- `authors[0].role` \u2014 sequence of maps, index addressing\n- `nested.deeply.buried` \u2014 three levels down\n- `empty_value` \u2014 null, distinct from absent and from empty string\n"
+  },
+  "grade": {
+    "outcome": "correct",
+    "scope": "New typed operation expectation; original legacy byte grade retained separately."
+  },
+  "native_receipt": {
+    "source": "actual-pi-sdk-termination",
+    "tool": "frontmatter_set_string",
+    "tool_call_id": "actual-sdk-call-1",
+    "text": "Applied: set `draft` to \"true\".\nIncise check: clean; 0 finding(s), at the resulting file hash. No repairs applied.",
+    "hash": "9397a7160786a702b61e632b16bbd019116c645f81a86556c77983f5a0ffbc18",
+    "check_status": "clean",
+    "findings": []
+  },
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "legacy_grade": {
+    "condition": "candidate",
+    "task_id": "set-draft-true",
+    "family": "frontmatter",
+    "trial": 0,
+    "outcome": "wrong",
+    "detail": "'draft' holds '\"true\"', expected 'true'",
+    "document_outcome": "wrong",
+    "document_detail": "'draft' holds '\"true\"', expected 'true'"
+  },
+  "typed_expectation": {
+    "oracle_sha256": "f27444663e1b07161c69a225490129b765be5d982f605b03514ad57fe9d61ffd",
+    "operations": [
+      {
+        "op": "frontmatter-set-typed",
+        "args": {
+          "key": "draft",
+          "value": "true"
+        }
+      }
+    ],
+    "expected_sha256": "9397a7160786a702b61e632b16bbd019116c645f81a86556c77983f5a0ffbc18"
+  },
+  "source_sha256": {
+    "plugins/pi/extension/approved-followup.ts": "687a926e161ed8d2dc31cc29660bb9031c2636268cd89d9dafb92786687e42c7",
+    "plugins/pi/extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5",
+    "plugins/pi/extension/check-skill.ts": "d37b61fa4e74f15acc2e09b52df9c12a99148c85f6f1d6d0f5d1d9ec7a645293",
+    "plugins/pi/extension/contextual-table.ts": "8467c2ea33651b5b67e0c99b8621b470fd12b2c195a93b5d8901bee0c593e9c0",
+    "plugins/pi/extension/index.ts": "6f1419cddc9ecdc37325a3a163ae43cca44b415c38844e08f85f0d094f7d7ad0",
+    "plugins/pi/extension/intent-values.ts": "8f9c48eca58ca6dca7dab92a6044ba030364b65294961599872debde218265d2",
+    "plugins/pi/extension/literal-binding.ts": "f3e0fa6920d619af28b0b8d23a6bc664a1b9c1a04314c73c696b364de8843996",
+    "plugins/pi/extension/literal-requests.ts": "644425212c05be94f28e82e7f2cc7b272951a3ab777c45c4d801e34f201e0b06",
+    "plugins/pi/extension/markdown-guard.ts": "310013aec00b0805e91af906c9b86b09c31c2106bbd9e392734d7686494f58c5",
+    "plugins/pi/extension/mellum-arguments.ts": "82bfb99d42421713d48b59b24f13d6b8f75e7a9d1694d219e4025e3a78fc729d",
+    "plugins/pi/extension/mellum-completion.ts": "bdd47acd58ece003284f428fd8dd2ef97a12240352e472c672ed2408415667f8",
+    "plugins/pi/extension/mellum-tools.ts": "bff4d6900b138a866ce797f1527ff24ab9dc6a7bdc3ea3a19cb51afa6888d9f3",
+    "plugins/pi/extension/mellum-typed.ts": "4c1e00bc80f8198e6e3920ac5ebc4d1fc224c9b5575d485970de115308860379",
+    "plugins/pi/extension/mellum-workflow.ts": "810a5aae0e92f898b44cdf3e3c123fe0cc1be6ec9f2a58de7352c6f8b81135b6",
+    "plugins/pi/extension/minicpm-list.ts": "9dae60ef90148f210c41675fb8a7b848087ec85f18c0c932e988c3f559faab45",
+    "plugins/pi/extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "plugins/pi/extension/profiles.ts": "52e5186149769c6a307954c4fa8b98701ab60ca2618849b2766dc89733d66956",
+    "plugins/pi/extension/request-policy.ts": "a8fcf559769e23c1430186a9ee01aee6354be118aa5e4399fcfbc223d33d1feb",
+    "plugins/pi/extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+    "plugins/pi/extension/safe-routed.ts": "ca6b8e8fc641fc17888ec1f3a619577a921ae79e7f456d65ff22f65952470157",
+    "plugins/pi/extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+    "plugins/pi/extension/sensenova-workflow.ts": "5ca8f447830b77c5604af75eef2f5c96e45806bfe982294681ab2dc2ce1e4859",
+    "plugins/pi/extension/tool-only.ts": "c91e2cf514f4ea7abc7e7c6750446675e123559ba93e1746f73452724161f46e",
+    "plugins/pi/extension/workflow-inspection.ts": "37f37c5806adfc2e9cc9737c57a41462a52f8daf3180bafc648b83abad69e1a4",
+    "bench/mellum_native_sdk_smoke_v1.py": "1d177c09dfb6b772f02eaad6625a561b36b07a260412d84791122de997b3c99d",
+    "bench/mellum_native_trial_v2.mjs": "b465348ce22955a031df3e8b21e2615fcf9ef3fac15d3a3ceaa39f1c4f3d6918",
+    "bench/mellum_pi_v1.py": "f1cd33203fab8b0c2bf946166843fb52e525cd60d2a42bf8a33d7ae6de16cd0d",
+    "bench/ornith_full.py": "f0bd6601cef2646330cff09da0b2c6f796549d7e53036cff482fe09a04a0404e",
+    "bench/mellum_native_receipt_v1.py": "fd3fa2cae4995c3bf06a7d2ae73248cfc95486a92048c7a0b734240b384a97fe",
+    "bench/pi_composition.py": "51211b4029f23bc44287da753ef36095f9ad4896a13f3f8db9692b01f44b3a80"
+  }
+}

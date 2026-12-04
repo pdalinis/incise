@@ -10,12 +10,23 @@ import { mellumActionTools, mellumBaseCall } from "../extension/mellum-tools.ts"
 import { prepareInvocation } from "../extension/normalize.ts";
 import type { ToolSchema } from "../extension/schemas.ts";
 import { installSafeRoutedProfile } from "../extension/safe-routed.ts";
+import { mellumCoreOperation } from "../extension/mellum-typed.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
 const binary = resolve(root, "target/debug/incise");
 const measured: ToolSchema[] = JSON.parse(execFileSync(binary, ["schema"], { encoding: "utf8" }));
 const source = JSON.stringify(measured);
 const tools = mellumActionTools(measured);
+
+test("Mellum metadata opts into typed core without changing other model operations", () => {
+	const typed = tools.find(tool => tool.schema.name === "frontmatter_set")!;
+	assert.equal(mellumCoreOperation("frontmatter-set", true), "frontmatter-set-typed");
+	assert.equal(mellumCoreOperation("frontmatter-set", false), "frontmatter-set");
+	assert.equal(mellumCoreOperation("table-update-cell", true), "table-update-cell");
+	assert.deepEqual(mellumBaseCall(typed.schema.name, { key: "kind", value: "true" }),
+		{ name: "frontmatter_edit", args: { key: "kind", value: "true", action: "set" } });
+	assert.equal(JSON.stringify(measured), source);
+});
 
 test("switching models restores standard tools without leaking Mellum action tools", async () => {
 	const hooks = new Map<string, any>();

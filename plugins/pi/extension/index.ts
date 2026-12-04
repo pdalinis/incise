@@ -18,6 +18,7 @@ import { installSenseNovaWorkflow } from "./sensenova-workflow.ts";
 import { installMellumWorkflow, MELLUM_COMPLETION } from "./mellum-workflow.ts";
 import { mellumCanFinish, mellumNeedsContinuation } from "./mellum-completion.ts";
 import { mellumActionTools, type MellumActionTool } from "./mellum-tools.ts";
+import { typedLiteral, mellumCoreOperation } from "./mellum-typed.ts";
 import { inspectBeforeEdit, type Inspection } from "./workflow-inspection.ts";
 import { installSafeRoutedProfile, type SafeRouteKind } from "./safe-routed.ts";
 import { loadMeasuredSchemas, PROMPT_METADATA, STRUCTURAL_READ_SCHEMAS, type ToolSchema } from "./schemas.ts";
@@ -101,8 +102,9 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 		async execute(_toolCallId, params, signal, _onUpdate, ctx) {
 			if (binding && !mellumEnabled(ctx)) throw new Error("This action tool requires the explicit Mellum safe-routed profile.");
 			if (binding && !pi.getActiveTools().includes(schema.name)) throw new Error("This action tool is not active for the current request. Use the advertised Incise tools.");
-			const invocation = prepareInvocation(binding?.baseName ?? schema.name,
+			const prepared = prepareInvocation(binding?.baseName ?? schema.name,
 				binding ? { ...params as ToolArguments, action: binding.action } : params as ToolArguments, ctx.cwd);
+			const invocation = { ...prepared, operation: mellumCoreOperation(prepared.operation, mellumEnabled(ctx)) };
 			let inspection: Inspection | undefined;
 			const call = async () => {
 				const argv = argvFor(schema.name, invocation.operation, invocation.path, invocation.args);
@@ -239,8 +241,12 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 			standardTools: schemas.map((schema) => schema.name),
 			additionalOwnedTools: mellumTools.map(tool => tool.schema.name),
 			prepareLiteralRequests(ctx) { return mellumModel(ctx); },
+			preserveFrontmatterTypes(ctx) { return mellumModel(ctx); },
 			fallbackTools(ctx, prompt) {
 				if (!mellumModel(ctx) || mellumNeedsContinuation(prompt)) return;
+				if (typedLiteral(prompt)) {
+					return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), "frontmatter_set"];
+				}
 				const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
 				if (/\b(?:create|add|insert)\b[^\n]*\b(?:child\s+(?:section|heading)|subsection)\b/i.test(instructions)) {
 					return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), "section_insert"];

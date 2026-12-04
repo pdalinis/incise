@@ -1,5 +1,9 @@
+import { typedLiteralRemedy } from "./mellum-typed.ts";
+
 /** Reject known cross-operation mistakes before an Incise mutation is attempted. */
 export function mellumArgumentRemedy(prompt: string, toolName: string, args: Record<string, unknown>): string | undefined {
+	const typed = typedLiteralRemedy(prompt, toolName, args);
+	if (typed) return typed;
 	if (toolName !== "section_edit") return;
 	const instructions = prompt.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
 		.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")

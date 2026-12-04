@@ -20,6 +20,7 @@ import { approvedSectionAppendPrompt } from "./approved-followup.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
 import { literalRequest } from "./literal-requests.ts";
 import { bindLiteralRequest, type LiteralBinding } from "./literal-binding.ts";
+import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
@@ -157,9 +158,11 @@ interface RouteSpec {
 	resolvedArguments?(params: Record<string, unknown>): Record<string, unknown>;
 	systemPrompt: string;
 	inspection?: string;
+	allowNativeCompletion?: boolean;
 }
 
 interface RoutedState {
+	typedFrontmatter?: boolean;
 	spec: RouteSpec;
 	completed: boolean;
 	readAttempted?: boolean;
@@ -1027,6 +1030,20 @@ async function routeForPrompt(
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
+	const typed = literalRequests ? typedLiteral(prompt) : undefined;
+	if (typed) {
+		const result = await runIncise(pi.exec.bind(pi), binary.path, ["keys", path]);
+		if (result.code !== 0 || result.payload.ok === false || typeof result.payload.hash !== "string") return undefined;
+		const binding = bindTypedLiteral(typed, result.payload);
+		if (!binding) return undefined;
+		const schema = frontmatterSchema(typed.valueType, typed.key);
+		return { kind: "frontmatter-typed", path, hash: binding.hash, schema, operation: "frontmatter-set-typed", write: true,
+			arguments: () => binding.args,
+			allowNativeCompletion: !binding.unchanged,
+			inspection: `Host inspection: keys at file hash ${result.payload.hash}; unique scalar key ${JSON.stringify(typed.key)}.`,
+			systemPrompt: `Incise resolved the complete typed assignment through its keys reader. Use ${schema.name} once with no arguments; the host supplies the exact key, JSON value, must-exist requirement and input hash.`,
+		};
+	}
 	const literal = literalRequests ? literalRequest(prompt) : undefined;
 	if (literal) {
 		const read = async (command: string, args?: Record<string, unknown>) => {
@@ -1170,7 +1187,7 @@ async function routeForPrompt(
 		const result = await runIncise(pi.exec.bind(pi), binary.path, ["keys", path]);
 		if (result.code !== 0 || result.payload.ok === false) return undefined;
 		if (typeof result.payload.hash !== "string") return undefined;
-		const resolved = resolveFrontmatterTypedIntent(frontmatter, result.payload);
+		const resolved = resolveFrontmatterTypedIntent(frontmatter, literalRequests ? mellumReadablePacket(result.payload) : result.payload);
 		if (!resolved) return undefined;
 		const schema = frontmatterSchema(frontmatter.valueType, resolved.key);
 		const instruction = `Incise inspected the frontmatter, resolved the exact key and typed value, and activated ${schema.name}. This custom tool is available even if the base tool summary says none. Call ${schema.name} exactly once with no arguments; the host supplies the complete guarded update.`;
@@ -1630,6 +1647,7 @@ async function contextualTableRoute(pi: ExtensionAPI, binary: ResolvedBinary,
 }
 
 export interface SafeRoutedOptions {
+	preserveFrontmatterTypes?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareLiteralRequests?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	additionalOwnedTools?: readonly string[];
 	fallbackTools?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): string[] | undefined;
@@ -1774,7 +1792,8 @@ export function installSafeRoutedProfile(
 				try {
 					const args = spec.arguments(params as Record<string, unknown>);
 					const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
-					const operations = [{ operation: spec.operation, arguments: args }, ...followups];
+					const operations = [{ operation: spec.operation, arguments: args }, ...followups].map(operation =>
+						({ ...operation, operation: mellumCoreOperation(operation.operation, binding.typedFrontmatter === true) }));
 					const invoke = async () => {
 						const original = followups.length > 0 ? await readFile(spec.path) : undefined;
 						let expectedHash = spec.hash;
@@ -2036,8 +2055,8 @@ export function installSafeRoutedProfile(
 			activate(options.fallbackTools?.(ctx, event.prompt) ?? familyTools(options.standardTools, keepForeignRead ? requestFamily(event.prompt) : undefined));
 			return;
 		}
-		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx),
-			terminate: options.nativeCompletion?.(ctx, spec.kind, event.prompt, spec.schema) };
+		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx), typedFrontmatter: options.preserveFrontmatterTypes?.(ctx),
+			terminate: spec.allowNativeCompletion !== false && options.nativeCompletion?.(ctx, spec.kind, event.prompt, spec.schema) };
 		approvedFollowup = approvedPrompt !== undefined && spec.kind === "section-append" && spec.write;
 		registerRoute(spec);
 		options.onRoute?.(spec.kind);
