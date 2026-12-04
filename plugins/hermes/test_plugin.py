@@ -1026,6 +1026,51 @@ def test_mellum_identity_and_discovery_transport():
         check("Mellum Hermes auto remains unpromoted during qualification", not automatic._enabled("mellum21-instruct-q8"))
 
 
+def test_mellum_workflow_guards_and_receipts():
+    from unittest.mock import patch
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile="safe-routed",
+        standard_tools=["list_edit", "section_edit"], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    path = scratch("corpus/lists/tasks.md")
+    meta = dict(session_id="mellum-guards", task_id="task", turn_id="turn")
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        adapter.pre_llm_call(**meta, model="mellum21-instruct-q8",
+            user_message=f'In `{path}`: Before adding "Tea" to the task list, ask for approval and wait. Do not edit yet.')
+        called = []
+        blocked = adapter.pre_tool_call("terminal", args={"command": "touch notes.md"}, **meta)
+        check("Mellum approval blocks opaque execution at hook", blocked and blocked["action"] == "block")
+        value = adapter.tool_execution("terminal", args={"command": "touch notes.md"},
+            next_call=lambda args: called.append(args), **meta)
+        check("Mellum approval also blocks middleware execution", not called and "error" in json.loads(value))
+
+        adapter.pre_llm_call(**meta, model="mellum21-instruct-q8",
+            user_message=f'In `{path}`: Insert "Tea" after "child pending" at the same indentation.')
+        malformed = {"path": path, "action": "replace-body", "section": {"heading": "Nested"},
+                     "body": "## Nested\nTea", "overwrite": True}
+        check("Mellum section rewrite refused before dispatch", adapter.pre_tool_call(
+            "section_edit", args=malformed, **meta)["action"] == "block")
+        result = adapter.tool_execution("section_edit", args=malformed,
+            next_call=lambda args: called.append(args), **meta)
+        check("Mellum section rewrite refused at execution boundary", not called and "error" in json.loads(result))
+        args = {"path": path, "action": "add-item", "list": {"heading": "Nested"},
+                "text": "Tea", "after": "child pending"}
+        result = adapter.tool_execution("list_edit", args=args,
+            next_call=lambda values: call("list_edit", values), **meta)
+        verification = result.get("verification", {})
+        check("Mellum fallback edit retains actual guarded inspection", result.get("inspection", {}).get("guarded") is True)
+        check("Mellum fallback returns version-matched final check", verification.get("verified") is True
+              and verification["report"]["hash"] == result.get("hash"), str(result))
+
+        adapter.pre_llm_call(**meta, model="mellum21-instruct-q8", user_message=
+            f'In `{path}`: Mark "child pending" done, then add "Tea". Complete both edits.')
+        check("Mellum compound request retains fallback for all steps", adapter._states[(meta["session_id"], meta["task_id"])].spec is None)
+        adapter.pre_llm_call(**meta, model="mellum21-instruct-q8", user_message=
+            f'In `{path}`: Create a final child section called "Supplies" inside Nested.')
+        check("Mellum child insertion requires explicit position", adapter.pre_tool_call(
+            "section_edit", args={"action": "insert", "new_heading": "Supplies"}, **meta)["action"] == "block")
+
+
 def test_inkling_discovery_transport():
     from unittest.mock import patch
 
@@ -1838,6 +1883,7 @@ def main():
     print("plugin: auto fallback profile")
     test_inkling_identity()
     test_mellum_identity_and_discovery_transport()
+    test_mellum_workflow_guards_and_receipts()
     test_route_manifest_declarations()
     test_inkling_discovery_transport()
     test_sensenova_discovery_transport()

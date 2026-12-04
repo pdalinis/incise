@@ -120,6 +120,9 @@ jobs:
       - name: Test SenseNova evaluation boundaries
         run: python3 -m unittest discover -s bench -p 'test_sensenova_*.py'
 
+      - name: Test Mellum evaluation boundaries
+        run: python3 -m unittest discover -s bench -p 'test_mellum_*.py'
+
       - name: Check published schemas
         run: python3 bench/schematest.py
 
