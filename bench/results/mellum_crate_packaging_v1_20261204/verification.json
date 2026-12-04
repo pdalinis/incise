@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-04T23:06:20.508831+00:00",
+  "scope": "Additional required local crate-packaging checks in private prospective2 source. Core crate packaged and verification build passed. CLI command lists package files only;--no-verify is not a CLI build or registry publish proof. Measured root CLI1 and package CLI2 remain byte-identical. No model calls.",
+  "private_root": "/private/tmp/incise-mellum-paired-package-preflight-v5",
+  "target_dir": "/private/tmp/incise-mellum-package-target-v1",
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "package",
+        "-p",
+        "incise-core",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log_sha256": "bdd034fe3d48951ef2f58d95ed3441481f14a4039a8da52564a2a72bea223468"
+    },
+    {
+      "argv": [
+        "cargo",
+        "package",
+        "-p",
+        "incise-cli",
+        "--locked",
+        "--no-verify",
+        "--list"
+      ],
+      "exit_code": 0,
+      "log_sha256": "dd001d4490fd95b5cd67028515eedf804be6e9db04f9e4dd83b7d89602e945e8"
+    }
+  ],
+  "core_archive_sha256": "577e573734073d57be11755ce0b6599c4250f552672378763c40eea0a389fb68",
+  "core_archive_members": 28,
+  "core_dependencies": {},
+  "frozen_inputs_verified": 195,
+  "measured_binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "package_binary_sha256": "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11",
+  "initial_cli_launch_refusal": "First CLI launch failed before cargo because the redirected root log directory had not been created;corrected the absolute output directory and ran the command successfully.",
+  "candidate_gate": false
+}
