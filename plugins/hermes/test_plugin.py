@@ -1384,6 +1384,103 @@ def test_mellum_literal_table_source():
               and Path(path).read_bytes() == external and checked.get('hash') is not None)
 
 
+def test_mellum_named_row_assignment():
+    from unittest.mock import patch
+    from incise import mellum_table
+
+    request = 'Assign Ada as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.'
+    check("Mellum owns a complete assignment without guessing a table name",
+          mellum_table.literal_assignment(request) == {
+              'table': None, 'column': 'Lead', 'label': 'Blue | Green', 'value': 'Ada', 'preserve_label': True})
+    check("Mellum assignment vocabulary is independent of the observed fixture",
+          mellum_table.literal_assignment('Assign "Ari Chen" as "Responsible person" for the supplier named "Paper | toner".') == {
+              'table': None, 'column': 'Responsible person', 'label': 'Paper | toner', 'value': 'Ari Chen', 'preserve_label': False})
+    for prompt in ('Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+                   request + '\nSet visits to 9.', request.replace('Ada as', 'Ada and Eli as'),
+                   request.replace('Lead for', 'Lead if approved for'),
+                   request.replace('Ada as', 'Ada as Deputy as'),
+                   request.replace('Ada as', '"new | value" as'),
+                   request.replace('"Blue | Green"', '"Blue\\nGreen"'),
+                   request.replace('"Blue | Green"', '""'),
+                   request.replace('Ada as', '"Ada\\nEli" as'),
+                   request.replace('site name.', 'site name. Also report the budget.')):
+        check("Mellum refuses partial or conditional named assignment " + prompt,
+              mellum_table.literal_assignment(prompt) is None)
+
+    document = '# Notebook\n\n## Roster\n\n| Name | Lead |\n| --- | --- |\n| Blue \\| Green | Eli |\n| South pier | Noor |\n'
+    def fresh(text=document):
+        path = Path(tempfile.mkdtemp(prefix='incise-named-assignment-')) / 'note.md'
+        path.write_text(text)
+        return path
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['table_edit', 'table_get', 'md_tables'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='named-assignment', task_id='task', turn_id='turn')
+    def prepare(path, wording=request, model='mellum21-instruct-q8'):
+        adapter.pre_llm_call(**meta, model=model, user_message=f'In `{path}`: {wording}')
+        return adapter._states[(meta['session_id'], meta['task_id'])].spec
+
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        path = fresh()
+        before = path.read_bytes()
+        spec = prepare(path)
+        check("Mellum globally unique row resolves actual heading and stored escaped selector",
+              spec is not None and spec.arguments({}) == {
+                  'table': {'heading': 'Notebook > Roster', 'ordinal': 0},
+                  'where': {'Name': 'Blue \\| Green'}, 'column': 'Lead', 'value': 'Ada'}
+              and path.read_bytes() == before)
+        dispatched = []
+        blocked = json.loads(adapter.tool_execution('patch', args={'path': str(path), 'patch': 'irrelevant'},
+            next_call=lambda args: dispatched.append(args), **meta))
+        check("Mellum owned row assignment blocks raw patch before dispatch", blocked.get('error') and not dispatched)
+        refused = call('table_edit', {'path': str(path), 'action': 'update-cell',
+            'table': {'heading': 'Notebook > Roster'}, 'where': {'Name': 'Blue | Green'}, 'column': 'Lead', 'value': 'Ada'})
+        check("Mellum assignment still refuses invalid caller-supplied source selector",
+              'contains a `|`' in refused.get('error', '') and path.read_bytes() == before)
+        result = json.loads(adapter.tool_execution('table_update_cell_target', args={},
+            next_call=lambda args: adapter.execute('table_update_cell_target', args, **meta), **meta))
+        check("Mellum assignment changes exactly one cell and preserves escaped identity",
+              not result.get('error') and path.read_bytes() == before.replace(b'Green | Eli', b'Green | Ada'))
+        check("Mellum assignment carries actual final-hash child checker",
+              result.get('verification', {}).get('verified') is True
+              and result['verification']['report']['hash'] == result.get('hash'))
+        for text, reason in ((document + '\n## Other\n\n| Name | Lead |\n| --- | --- |\n| Blue \\| Green | Jo |\n', 'cross-table ambiguity'),
+                             (document.replace('| South pier | Noor |', '| Blue \\| Green | Noor |'), 'duplicate rows'),
+                             (document.replace('South pier', 'Blue \\| Green').replace('| Noor |', '| Blue \\| Green |'), 'repeated identity cells'),
+                             (document.replace('Blue \\| Green', 'Missing'), 'absent label'),
+                             (document.replace('Lead', 'Owner'), 'absent column')):
+            target = fresh(text)
+            original = target.read_bytes()
+            check("Mellum assignment declines " + reason,
+                  prepare(target) is None and target.read_bytes() == original)
+        unrelated = fresh(document + '\n## Elsewhere\n\n| Name | Owner |\n| --- | --- |\n| Blue \\| Green | Someone |\n')
+        check("Mellum assignment excludes tables without requested output column", prepare(unrelated) is not None)
+        target = fresh()
+        check("Mellum literal-pipe preservation rejects changing the identity column",
+              prepare(target, request.replace('as Lead', 'as Name')) is None)
+        original_read = plugin.safe_routed._run_read
+        def drifted(operation, path, args=None):
+            value = original_read(operation, path, args)
+            return {**value, 'hash': '0' * 64} if value and operation == 'rows' else value
+        with patch.object(plugin.safe_routed, '_run_read', side_effect=drifted):
+            check("Mellum assignment rejects mixed table/row hashes", prepare(target) is None)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            prepare(target)
+            check("Mellum assignment checks read permission before CLI I/O", not invoke.called)
+        prepare(target)
+        with patch.object(plugin.safety, 'check_write', return_value='Approval required.'), patch.object(plugin.runner, 'invoke') as invoke:
+            value = json.loads(adapter.execute('table_update_cell_target', {}, **meta))
+            check("Mellum assignment honors write approval before mutation", value.get('error') and not invoke.called)
+        call('frontmatter_edit', {'path': str(target), 'action': 'set', 'key': 'external', 'value': 1})
+        external = target.read_bytes()
+        value = json.loads(adapter.execute('table_update_cell_target', {}, **meta))
+        check("Mellum assignment stale guard preserves intervening external changes",
+              value.get('stale') is True and target.read_bytes() == external)
+        for model in ('other', 'mellum21-thinking-q8'):
+            check("Mellum assignment remains exact-model scoped " + model, prepare(target, model=model) is None)
+
+
 def test_mellum_same_row_compound():
     from unittest.mock import patch
     from incise import mellum_table
@@ -3167,6 +3264,7 @@ def main():
     test_mellum_literal_plans()
     test_mellum_section_compound_binding()
     test_mellum_literal_table_source()
+    test_mellum_named_row_assignment()
     test_mellum_same_row_compound()
     test_mellum_atomic_literal_requests()
     test_mellum_task_list_boundaries()

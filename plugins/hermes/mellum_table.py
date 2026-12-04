@@ -81,9 +81,40 @@ def literal_cells(prompt):
             'updates': [{'column': first, 'value': value}, {'column': second, 'value': other}]}
 
 
+def literal_assignment(prompt):
+    """A complete named-row assignment without an invented table address."""
+    text = request_text(prompt)
+    if text is None:
+        return None
+    match = re.fullmatch(
+        r'assign\s+(.+?)\s+as\s+(?:the\s+)?(.+?)\s+for\s+(?:the\s+)?'
+        r'(?P<entity>[A-Za-z][A-Za-z-]*)\s+named\s+'
+        r'("(?:[^"\\\r\n]|\\.)*")\s*[.!]?'
+        r'(?P<preserve>\s+keep\s+the\s+literal\s+pipe(?:\s+character)?\s+in\s+'
+        r'(?:the\s+)?(?P=entity)\s+name\s*[.!]?)?', text, re.I)
+    if not match:
+        return None
+    raw_value, raw_column = match[1], match[2]
+    for name in (raw_value, raw_column):
+        if not name.startswith('"') and re.search(
+                r'\b(?:if|unless|then|and|also|before|after|when|wait|ask|only|as|for|named|keep|preserve)\b', name, re.I):
+            return None
+    column = title(raw_column)
+    try:
+        label = json.loads(match[4])
+        value = json.loads(raw_value) if raw_value.startswith('"') else title(raw_value)
+    except ValueError:
+        return None
+    if (not column or not label or re.search(r'[\r\n]', label)
+            or not isinstance(value, str) or re.search(r'[\r\n]', value) or bare_pipe(value)):
+        return None
+    return {'table': None, 'column': column, 'label': label, 'value': value,
+            'preserve_label': match['preserve'] is not None}
+
+
 def prepare(prompt, cwd):
     from . import safe_routed as host
-    request = literal_cell(prompt) or literal_cells(prompt)
+    request = literal_cell(prompt) or literal_cells(prompt) or literal_assignment(prompt)
     found = host.extract_markdown_path(prompt)
     if not request or not found:
         return None
@@ -93,39 +124,46 @@ def prepare(prompt, cwd):
     summary = host._run_read('tables', path)
     if not valid_hash(summary):
         return None
-    table = host.resolve_table_entry(host.parse_table_summary(str(summary.get('text', ''))), request['table'])
-    if not table:
-        return None
-    packet = host._run_read('rows', path, {'table': {'heading': table.heading, 'ordinal': table.ordinal}})
-    if not valid_hash(packet) or packet['hash'] != summary['hash']:
-        return None
-    data = packet.get('rows')
-    if not isinstance(data, dict) or data.get('heading') != table.heading:
-        return None
-    columns, rows = data.get('columns'), data.get('rows')
-    if (not isinstance(columns, list) or not columns or not all(isinstance(c, str) for c in columns)
-            or len(set(columns)) != len(columns) or columns != list(table.columns)
-            or not isinstance(rows, list) or data.get('total') != len(rows) or data.get('matched') != len(rows)
-            or not all(isinstance(row, list) and len(row) == len(columns)
-                       and all(isinstance(cell, str) for cell in row) for row in rows)):
-        return None
+    tables = host.parse_table_summary(str(summary.get('text', '')))
+    if request['table'] is not None:
+        selected = host.resolve_table_entry(tables, request['table'])
+        tables = [selected] if selected else []
     updates = request.get('updates', [request])
-    outputs = []
-    for update in updates:
-        possible = [index for index, column in enumerate(columns) if column.lower() == update['column'].lower()]
-        output = columns.index(update['column']) if update['column'] in columns else possible[0] if len(possible) == 1 else None
-        if output is None or output in outputs:
+    candidates = []
+    for table in tables:
+        if not all(any(column.lower() == update['column'].lower() for column in table.columns)
+                   for update in updates):
+            continue
+        packet = host._run_read('rows', path, {'table': {'heading': table.heading, 'ordinal': table.ordinal}})
+        if not valid_hash(packet) or packet['hash'] != summary['hash']:
             return None
-        outputs.append(output)
-    matches = []
-    for row in rows:
-        for key, cell in enumerate(row):
-            if cell == request['label'] or ('\\' not in request['label'] and '|' in request['label']
-                    and cell.replace('\\|', '|') == request['label']):
-                matches.append((row, key))
-    if len(matches) != 1:
+        data = packet.get('rows')
+        if not isinstance(data, dict) or data.get('heading') != table.heading:
+            return None
+        columns, rows = data.get('columns'), data.get('rows')
+        if (not isinstance(columns, list) or not columns or not all(isinstance(c, str) for c in columns)
+                or len(set(columns)) != len(columns) or columns != list(table.columns)
+                or not isinstance(rows, list) or data.get('total') != len(rows) or data.get('matched') != len(rows)
+                or not all(isinstance(row, list) and len(row) == len(columns)
+                           and all(isinstance(cell, str) for cell in row) for row in rows)):
+            return None
+        outputs = []
+        for update in updates:
+            possible = [index for index, column in enumerate(columns) if column.lower() == update['column'].lower()]
+            output = columns.index(update['column']) if update['column'] in columns else possible[0] if len(possible) == 1 else None
+            if output is None or output in outputs:
+                return None
+            outputs.append(output)
+        for row in rows:
+            for key, cell in enumerate(row):
+                if cell == request['label'] or ('\\' not in request['label'] and '|' in request['label']
+                        and cell.replace('\\|', '|') == request['label']):
+                    if request.get('preserve_label') and key in outputs and row[key] != request['value']:
+                        return None
+                    candidates.append((table, packet, columns, outputs, row, key))
+    if len(candidates) != 1:
         return None
-    row, key = matches[0]
+    table, packet, columns, outputs, row, key = candidates[0]
     if 'updates' in request:
         # "And" supplies no execution order. Keep the inspected identity stable
         # until the last operation, even when the user also changes that cell.
