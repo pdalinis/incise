@@ -7,7 +7,7 @@ while time.monotonic()<deadline:
   if rows:
    case=rows[-1]['case_id']
    if (pool/f'awaiting-{case}.json').exists() and not (pool/f'review-{case}.json').exists():
-    subprocess.run([sys.executable,'/Users/peter/projects/fastmd/bench/results/mellum_hermes_normal_v29_operator_v1_20261204/inspect.py'],check=True);break
+    subprocess.run([sys.executable,'/Users/peter/projects/fastmd/bench/results/mellum_hermes_normal_v29_operator_v1_20261204/inspect-row.py'],check=True);break
   if (pool/'summary.json').exists():
    print('Controller summary:',(pool/'summary.json').read_text());break
  except (FileNotFoundError,json.JSONDecodeError):pass
