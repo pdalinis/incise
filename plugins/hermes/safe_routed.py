@@ -3177,6 +3177,9 @@ class SafeRoutedAdapter:
                 else:
                     guidance = ("The prepared edit returned, but a current final checker receipt is unavailable. "
                         "Report only the actual edit result and that its current check status is unknown.")
+            display = mellum_workflow.readonly_guidance(state.request_prompt, state.policy)
+            if display:
+                guidance = (guidance + "\n\n" if guidance else "") + display
             guidance = mellum_workflow.GUIDANCE + ("\n\n" + guidance if guidance else "")
             if state.completed:
                 guidance += "\n\n" + mellum_workflow.REPORT_GUIDANCE

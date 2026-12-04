@@ -1629,6 +1629,42 @@ def test_sensenova_discovery_transport():
                   adapter("safe-routed").pre_llm_call(user_message=prompt, **context) is None)
 
 
+def test_mellum_readonly_display_guidance():
+    from unittest.mock import patch
+    from incise import mellum_workflow as workflow
+    classify = plugin.safe_routed.request_policy.classify
+    prompt = 'Which book is being read and who owns it? Do not edit anything.'
+    policy = classify(prompt, possessive_approval=True)
+    guidance = workflow.readonly_guidance(prompt, policy)
+    check("Mellum human read answers distinguish transport from source", guidance is not None
+          and 'transport encoding' in guidance and 'Do not echo extra JSON backslashes' in guidance)
+    check("Mellum display guidance preserves mutation source contract", 'selectors and replacement values remain stored Markdown source' in guidance)
+    for word in ['raw', 'verbatim', 'source', 'markdown', 'json', 'yaml', 'code', 'exact']:
+        check("Explicit source/format request keeps its requested representation " + word,
+              workflow.readonly_guidance('Return ' + word + ' text. Do not edit anything.', policy) is None)
+    check("Quoted payload words do not suppress ordinary display guidance", workflow.readonly_guidance(
+          'Who owns "Raw notes"? Do not edit anything.', policy) is not None)
+    for other in [None, classify('Ask for my approval before editing.', possessive_approval=True),
+                  classify('Ask me which target; do not guess.')]:
+        check("Mellum human display rule is read-only inspection only", workflow.readonly_guidance(prompt, other) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['table_edit', 'table_get', 'md_tables'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='readonly-display', task_id='task', turn_id='turn')
+    foreign = [{'type': 'function', 'function': {'name': 'read_file', 'parameters': {}}}]
+    request = {'model': 'mellum21-instruct-q8', 'tools': foreign, 'messages': [{'role': 'user', 'content': prompt}]}
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        result = adapter.llm_request(request=request, model='mellum21-instruct-q8', **meta)['request']
+        check("Exact Mellum read-only provider context receives display rule", guidance in result['messages'][-1]['content'])
+        check("Read-only display rule does not force or remove ordinary read tool", result['tools'] == foreign and 'tool_choice' not in result)
+        check("Read-only display rule leaves write veto active", adapter.pre_tool_call('table_edit',
+              session_id=meta['session_id'], task_id=meta['task_id'])['action'] == 'block')
+        adapter.pre_llm_call(**meta, model='sensenova-loop-9b-q8', user_message=prompt)
+        other = adapter.llm_request(request={**request, 'model': 'sensenova-loop-9b-q8'}, model='sensenova-loop-9b-q8', **meta)['request']
+        check("Other model read-only guidance is unchanged", 'Do not echo extra JSON backslashes' not in str(other['messages']))
+
+
 def test_mellum_observed_clarification_paths():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -2421,6 +2457,7 @@ def main():
     test_sensenova_request_policy()
     test_mellum_possessive_approval_policy()
     test_mellum_observed_clarification_paths()
+    test_mellum_readonly_display_guidance()
     test_sensenova_reply_only_policy()
     test_sensenova_prepared_reports()
     test_inkling_whole_table_read()

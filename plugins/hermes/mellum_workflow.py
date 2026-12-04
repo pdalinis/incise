@@ -128,3 +128,19 @@ def argument_remedy(prompt, tool_name, args):
                 "position, the existing parent in section.heading, the new name in new_heading and its text in body. "
                 "Before/after create siblings; append changes an existing body. This call was not executed.")
     return None
+
+
+def readonly_guidance(prompt, policy):
+    """Human display guidance only; never normalize mutation arguments."""
+    if policy is None or policy.kind not in {'read-only', 'inspection'}:
+        return None
+    if re.search(r'\b(?:raw|verbatim|source|markdown|json|yaml|code|exact)\b', instructions(prompt), re.I):
+        return None
+    return (
+        "For this read-only answer in ordinary prose, interpret JSON string escaping in a tool response "
+        "as transport encoding and answer from the decoded text. Do not echo extra JSON backslashes. "
+        "A Markdown table source cell containing `a \\| b` has the human-readable label `a | b`; "
+        "render that label with a literal pipe in final prose. This display rule never changes tool "
+        "arguments: selectors and replacement values remain stored Markdown source with their actual "
+        "escapes. Answer only the requested facts; omit unrequested raw-source representations."
+    )
