@@ -63,7 +63,9 @@ export function installMellumWorkflow(
 		}
 		if (event.input && typeof event.input === "object" && !Array.isArray(event.input)) {
 			const bound = mellumBaseCall(event.toolName, event.input as Record<string, unknown>);
-			if (bound || ["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName)) {
+			const genericMarkdown = ["edit", "write", "patch", "write_file"].includes(event.toolName) &&
+				/\.(?:md|markdown)$/i.test(String((event.input as Record<string, unknown>).path ?? (event.input as Record<string, unknown>).file_path ?? ""));
+			if (bound || genericMarkdown || ["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName)) {
 				const prepared = preparedRemedy(event.toolName);
 				if (prepared) return { block: true, reason: prepared };
 			}
@@ -77,8 +79,6 @@ export function installMellumWorkflow(
 		const args = event.input as Record<string, unknown>;
 		const path = args.path ?? args.file_path;
 		if (typeof path !== "string" || !/\.(?:md|markdown)$/i.test(path)) return;
-		const prepared = preparedRemedy(event.toolName);
-		if (prepared) return { block: true, reason: prepared };
 		let before = "", exists = true;
 		try { before = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await readFile(resolve(ctx.cwd, path))); }
 		catch (error) {

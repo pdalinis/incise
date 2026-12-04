@@ -13,6 +13,7 @@ export interface LiteralBinding {
 	hash: string;
 	readers: string[];
 	target: string;
+	unchanged?: boolean;
 }
 
 function matches(path: string, suffix: string): boolean {
@@ -27,7 +28,7 @@ function valid<T>(snapshot: Snapshot<T> | undefined): snapshot is Snapshot<T> {
 }
 
 /** Resolve only real, unique reader addresses. The executor must retain this hash guard. */
-export async function bindLiteralRequest(request: LiteralRequest, readers: LiteralReaders): Promise<LiteralBinding | undefined> {
+export async function bindLiteralRequest(request: LiteralRequest, readers: LiteralReaders, allowUnchanged = false): Promise<LiteralBinding | undefined> {
 	if (request.kind === "append" || request.kind === "insert-child" || request.kind === "set-level" || request.kind === "rename") {
 		const outline = await readers.outline();
 		if (!valid(outline)) return;
@@ -51,10 +52,11 @@ export async function bindLiteralRequest(request: LiteralRequest, readers: Liter
 	const items = current.value.filter(item => item.text === anchor);
 	if (items.length !== 1) return;
 	if (request.kind === "set-checked" &&
-		(items[0].checked === null || items[0].checked === request.checked)) return;
+		(items[0].checked === null || (!allowUnchanged && items[0].checked === request.checked))) return;
 	return { operation: request.kind === "set-checked" ? "list-set-checked" : "list-add-item",
 		arguments: { list: { heading: selected.heading, ordinal: selected.ordinal },
 			...(request.kind === "set-checked" ? { match: request.item, checked: request.checked } :
 				{ text: request.text, after: request.after }) },
-		hash: current.hash, readers: ["lists", "items"], target: selected.heading };
+		hash: current.hash, readers: ["lists", "items"], target: selected.heading,
+		...(request.kind === "set-checked" && allowUnchanged ? { unchanged: items[0].checked === request.checked } : {}) };
 }

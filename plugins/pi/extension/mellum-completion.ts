@@ -2,6 +2,7 @@ import type { SafeRouteKind } from "./safe-routed.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { conditionalAppend } from "./literal-requests.ts";
+import { compoundLiteral } from "./mellum-literal-plan.ts";
 
 function instructionsOf(prompt: string): string {
 	return prompt.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
@@ -37,6 +38,7 @@ export function mellumCanFinish(kind: SafeRouteKind, prompt: string, schema?: To
 		Array.isArray(args.properties) || Object.keys(args.properties).length !== 0 || args.additionalProperties !== false ||
 		(args.required !== undefined && (!Array.isArray(args.required) || args.required.length !== 0))) return false;
 	if (kind === "section-append" && conditionalAppend(prompt)) return true;
+	if (kind === "literal-compound") return compoundLiteral(prompt) !== undefined;
 	const instructions = instructionsOf(prompt);
 	// These requests need a model continuation after the first prepared operation.
 	if (mellumNeedsContinuation(prompt) ||

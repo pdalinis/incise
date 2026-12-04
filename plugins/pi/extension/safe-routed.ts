@@ -21,11 +21,12 @@ import { contextualTableRequest, type ContextualTableRequest } from "./contextua
 import { literalRequest } from "./literal-requests.ts";
 import { bindLiteralRequest, type LiteralBinding } from "./literal-binding.ts";
 import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
+import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
 	"frontmatter-typed" | "frontmatter-create" | "frontmatter-delete" |
-	"frontmatter-release" | "list-remove-target" |
+	"frontmatter-release" | "literal-compound" | "list-remove-target" |
 	"list-append-target" | "list-set-checked-target" |
 	"table-add-row-target" | "table-delete-row-target" |
 	"table-update-cell-target" | "table-update-values-target" | "table-query" | "condition-result" | "approval-request" | "section-clarification" | "list-inspection";
@@ -1030,6 +1031,31 @@ async function routeForPrompt(
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
+	const compound = literalRequests ? compoundLiteral(prompt) : undefined;
+	if (compound) {
+		const read = async (command: string, args?: Record<string, unknown>) => {
+			const result = await runIncise(pi.exec.bind(pi), binary.path, [command, path, ...(args ? ["--args", JSON.stringify(args)] : [])]);
+			return result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" ? result.payload : undefined;
+		};
+		const binding = await bindCompoundLiteral(compound, {
+			async outline() { const p = await read("outline"); return p ? { hash: p.hash as string, value: parseOutline(String(p.text ?? "")) } : undefined; },
+			async lists() { const p = await read("lists"); return p ? { hash: p.hash as string, value: parseListSummary(String(p.text ?? "")) } : undefined; },
+			async items(list) { const p = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });
+				return p ? { hash: p.hash as string, value: listItems(p, list) } : undefined; },
+			async keys() { const p = await read("keys"); return p ? { hash: p.hash as string, value: p } : undefined; },
+		});
+		if (!binding) return undefined;
+		return { kind: "literal-compound", path, hash: binding.hash, write: true,
+			operation: binding.operations[0].operation, arguments: () => ({ ...binding.operations[0].arguments }),
+			followups: () => binding.operations.slice(1).map(op => ({ operation: op.operation, arguments: { ...op.arguments } })),
+			allowNativeCompletion: !binding.unchanged,
+			schema: { name: "literal_compound_target", description: "Complete the entire literal request already resolved through Incise. The host owns the ordered operations and every argument; supply no arguments.",
+				parameters: { type: "object", properties: {}, additionalProperties: false } },
+			inspection: `Host inspection: lists, items and keys agree at input hash ${binding.hash}; both independent targets are resolved.`,
+			systemPrompt: "Incise resolved the entire two-step literal request through its readers. Use literal_compound_target once with no arguments. The host applies the guarded operations in the requested order and checks changed final bytes. An already-correct checkbox is retained under the same input-hash guard." +
+				(binding.unchanged ? " Both requested values were already observed. Report whether the guarded operation changed any bytes using its actual result; do not invent an edit or a check." : ""),
+		};
+	}
 	const typed = literalRequests ? typedLiteral(prompt) : undefined;
 	if (typed) {
 		const result = await runIncise(pi.exec.bind(pi), binary.path, ["keys", path]);
@@ -1077,7 +1103,9 @@ async function routeForPrompt(
 			inspection: `Host inspection: ${binding.readers.join(" and ")} at file hash ${binding.hash}; unique target ${JSON.stringify(binding.target)}.`,
 		};
 	}
-	const section = sectionIntent(prompt);
+	const ownedBody = literalRequests ? literalBody(prompt) : undefined;
+	const section = ownedBody ? { kind: "section-replace-body" as const, target: ownedBody.section,
+		body: ownedBody.body, directChild: ownedBody.preservedChild } : sectionIntent(prompt);
 	const insertionRequest = sectionInsertionRequest(prompt);
 	const mayInsert = /\b(?:section|subsection)\b/i.test(insertionRequest)
 		? insertionAnchor(prompt)
@@ -1682,7 +1710,7 @@ export function installSafeRoutedProfile(
 		"section_append_target", "section_delete_target", "section_set_level_target",
 		"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
 		"frontmatter_set_boolean", "frontmatter_create_target", "frontmatter_delete_target",
-		"frontmatter_release_target", "list_remove_target",
+		"frontmatter_release_target", "literal_compound_target", "list_remove_target",
 		"list_append_target", "list_set_checked_target",
 		"table_add_row_target", "table_delete_row_target", "table_update_cell_target",
 		"table_query",
@@ -1799,6 +1827,7 @@ export function installSafeRoutedProfile(
 						let expectedHash = spec.hash;
 						let result: InciseResult | undefined;
 						const descriptions: string[] = [];
+						let anyChanged = false;
 						for (let index = 0; index < operations.length; index += 1) {
 							const operation = operations[index];
 							const argv = [
@@ -1820,10 +1849,12 @@ export function installSafeRoutedProfile(
 								return result;
 							}
 							if (typeof result.payload.description === "string") descriptions.push(result.payload.description);
+							anyChanged ||= result.payload.changed === true;
 							expectedHash = typeof result.payload.hash === "string"
 								? result.payload.hash : undefined;
 						}
 						if (!result) throw new Error("Routed Incise request had no operations.");
+						if (spec.kind === "literal-compound") result.payload.changed = anyChanged;
 						if (binding.terminate && descriptions.length > 1) result.payload.description = descriptions.join("\n");
 						return result;
 					};

@@ -1,0 +1,857 @@
+{
+  "scope": "Scripted provider, actual Pi SDK/plugin/binary, zero model inference. No live accuracy claim.",
+  "case": "checkbox-recovery",
+  "bound": true,
+  "initial_metadata": false,
+  "native_receipt": {
+    "source": "actual-pi-sdk-termination",
+    "tool": "literal_compound_target",
+    "tool_call_id": "recovery-0",
+    "text": "Applied: changed the body of \"Routines\" (+1, -1 lines).\nApplied: set `visits` to 7.\nIncise check: info; 1 finding(s), at the resulting file hash. No repairs applied.",
+    "hash": "398934721f19b527ecdef8db2c83e83d7e88bb9b3c2e2ab50a7f24a059fe4054",
+    "check_status": "info",
+    "findings": [
+      {
+        "code": "table.ragged_alignment",
+        "severity": "info",
+        "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+        "address": {
+          "table": {
+            "heading": "Personal Atlas > Reading",
+            "ordinal": 0
+          }
+        },
+        "span": {
+          "start": 357,
+          "end": 501
+        },
+        "repair_class": "explicit",
+        "repair": {
+          "operation": "table-realign",
+          "arguments": {
+            "table": {
+              "heading": "Personal Atlas > Reading",
+              "ordinal": 0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "mode": "run",
+    "cwd": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh",
+    "agentDir": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/.agent",
+    "extension": "/Users/peter/projects/fastmd/plugins/pi/extension/index.ts",
+    "piSdk": "/Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js",
+    "endpoint": "http://127.0.0.1:50551/v1",
+    "model": {
+      "id": "mellum21-instruct-q8",
+      "name": "Mellum 2.1 Instruct Q8",
+      "reasoning": false,
+      "contextWindow": 65536,
+      "maxTokens": 2048,
+      "samplingParams": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0
+      },
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false
+      }
+    },
+    "thinkingLevel": "off",
+    "seed": 0,
+    "maxTurns": 8,
+    "tools": [
+      "table_edit",
+      "list_edit",
+      "section_edit",
+      "frontmatter_edit",
+      "md_tables",
+      "md_lists",
+      "md_outline",
+      "table_get",
+      "read",
+      "edit",
+      "write",
+      "literal_compound_target"
+    ],
+    "prompt": "In `bench/synthetic/mellum-kb-v4-20261204/atlas.md`: Mark \"Pay library fee\" done in Routines, then set frontmatter visits to 7. Complete both edits.",
+    "recordActiveTools": true,
+    "recordProviderRequests": true
+  },
+  "provider_requests": [
+    {
+      "model": "mellum21-instruct-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- literal_compound_target: Apply both complete literal edits already resolved through Incise. The host owns both operations, their order and every argument; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nHost inspection: lists, items and keys agree at input hash 1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956; both independent targets are resolved.\n\nIncise resolved the entire two-step literal request through its readers. Use literal_compound_target once with no arguments. The host applies both guarded operations in the requested order and checks the final bytes.\n</incise_route>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In `bench/synthetic/mellum-kb-v4-20261204/atlas.md`: Mark \"Pay library fee\" done in Routines, then set frontmatter visits to 7. Complete both edits."
+            }
+          ]
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 2048,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "edits"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to edit (relative or absolute)"
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "properties": {
+                      "oldText": {
+                        "type": "string",
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                      },
+                      "newText": {
+                        "type": "string",
+                        "description": "Replacement text for this targeted edit."
+                      }
+                    }
+                  },
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "write",
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to write (relative or absolute)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Content to write to the file"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "literal_compound_target",
+            "description": "Apply both complete literal edits already resolved through Incise. The host owns both operations, their order and every argument; supply no arguments.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "seed": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0
+    }
+  ],
+  "observations": [],
+  "result": {
+    "mode": "run",
+    "capped": false,
+    "elapsed_s": 0.26,
+    "completion_tokens": 1,
+    "input_tokens": 1,
+    "reasoning_tokens": 0,
+    "reasoning_characters": 0,
+    "n_turns": 1,
+    "turns": [
+      {
+        "content": "",
+        "reasoning_content": "",
+        "reasoning_characters": 0,
+        "tool_calls": [
+          {
+            "id": "recovery-0",
+            "type": "function",
+            "function": {
+              "name": "literal_compound_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "finish_reason": "toolUse",
+        "completion_tokens": 1,
+        "reasoning_tokens": 0
+      }
+    ],
+    "tool_calls": [
+      {
+        "id": "recovery-0",
+        "type": "function",
+        "function": {
+          "name": "literal_compound_target",
+          "arguments": "{}"
+        }
+      }
+    ],
+    "tool_results": [
+      {
+        "tool_call_id": "recovery-0",
+        "name": "literal_compound_target",
+        "is_error": false,
+        "content": "Applied: changed the body of \"Routines\" (+1, -1 lines).\nApplied: set `visits` to 7.\nIncise check: info; 1 finding(s), at the resulting file hash. No repairs applied.",
+        "details": {
+          "exitCode": 0,
+          "hash": "398934721f19b527ecdef8db2c83e83d7e88bb9b3c2e2ab50a7f24a059fe4054",
+          "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+          "changed": true,
+          "route": "literal-compound",
+          "resolvedArguments": {
+            "list": {
+              "heading": "Personal Atlas > Routines",
+              "ordinal": 0
+            },
+            "match": "Pay library fee",
+            "checked": true
+          },
+          "validated": true,
+          "verification": {
+            "source": "incise-check",
+            "verified": true,
+            "exitCode": 0,
+            "report": {
+              "schema_version": 1,
+              "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+              "hash": "398934721f19b527ecdef8db2c83e83d7e88bb9b3c2e2ab50a7f24a059fe4054",
+              "status": "info",
+              "findings": [
+                {
+                  "code": "table.ragged_alignment",
+                  "severity": "info",
+                  "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                  "address": {
+                    "table": {
+                      "heading": "Personal Atlas > Reading",
+                      "ordinal": 0
+                    }
+                  },
+                  "span": {
+                    "start": 357,
+                    "end": 501
+                  },
+                  "repair_class": "explicit",
+                  "repair": {
+                    "operation": "table-realign",
+                    "arguments": {
+                      "table": {
+                        "heading": "Personal Atlas > Reading",
+                        "ordinal": 0
+                      }
+                    }
+                  }
+                }
+              ],
+              "fix_safe": false,
+              "repaired": [],
+              "changed": false,
+              "written": false
+            }
+          }
+        }
+      }
+    ],
+    "tool_execution_events": [
+      {
+        "tool_call_id": "recovery-0",
+        "name": "literal_compound_target",
+        "is_error": false,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Applied: changed the body of \"Routines\" (+1, -1 lines).\nApplied: set `visits` to 7."
+            },
+            {
+              "type": "text",
+              "text": "\nIncise check: info; 1 finding(s), at the resulting file hash. No repairs applied."
+            }
+          ],
+          "details": {
+            "exitCode": 0,
+            "hash": "398934721f19b527ecdef8db2c83e83d7e88bb9b3c2e2ab50a7f24a059fe4054",
+            "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+            "changed": true,
+            "route": "literal-compound",
+            "resolvedArguments": {
+              "list": {
+                "heading": "Personal Atlas > Routines",
+                "ordinal": 0
+              },
+              "match": "Pay library fee",
+              "checked": true
+            },
+            "validated": true,
+            "verification": {
+              "source": "incise-check",
+              "verified": true,
+              "exitCode": 0,
+              "report": {
+                "schema_version": 1,
+                "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+                "hash": "398934721f19b527ecdef8db2c83e83d7e88bb9b3c2e2ab50a7f24a059fe4054",
+                "status": "info",
+                "findings": [
+                  {
+                    "code": "table.ragged_alignment",
+                    "severity": "info",
+                    "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                    "address": {
+                      "table": {
+                        "heading": "Personal Atlas > Reading",
+                        "ordinal": 0
+                      }
+                    },
+                    "span": {
+                      "start": 357,
+                      "end": 501
+                    },
+                    "repair_class": "explicit",
+                    "repair": {
+                      "operation": "table-realign",
+                      "arguments": {
+                        "table": {
+                          "heading": "Personal Atlas > Reading",
+                          "ordinal": 0
+                        }
+                      }
+                    }
+                  }
+                ],
+                "fix_safe": false,
+                "repaired": [],
+                "changed": false,
+                "written": false
+              }
+            }
+          },
+          "terminate": true
+        },
+        "provider_request_count": 1
+      }
+    ],
+    "final_content": "",
+    "active_tools": [
+      {
+        "event": "turn_start",
+        "tools": [
+          "edit",
+          "write",
+          "literal_compound_target"
+        ]
+      },
+      {
+        "event": "tool_execution_start",
+        "tools": [
+          "edit",
+          "write",
+          "literal_compound_target"
+        ]
+      }
+    ],
+    "provider_requests": [
+      {
+        "model": "mellum21-instruct-q8",
+        "active_tools": [
+          "edit",
+          "write",
+          "literal_compound_target"
+        ],
+        "tool_choice": null,
+        "seed": 0,
+        "max_tokens": 2048,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repeat_penalty": 1,
+        "parallel_tool_calls": null,
+        "cache_prompt": null,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "tools": [
+          "edit",
+          "write",
+          "literal_compound_target"
+        ],
+        "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- literal_compound_target: Apply both complete literal edits already resolved through Incise. The host owns both operations, their order and every argument; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nHost inspection: lists, items and keys agree at input hash 1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956; both independent targets are resolved.\n\nIncise resolved the entire two-step literal request through its readers. Use literal_compound_target once with no arguments. The host applies both guarded operations in the requested order and checks the final bytes.\n</incise_route>",
+        "system_prompt_sha256": "f6e4d517e8708d438675a3048d97518c9bf2685f5421a529991fc4e4dedfc60a",
+        "system_prompt_bytes": 3585
+      }
+    ]
+  },
+  "cli_trace": [
+    {
+      "argv": [
+        "--version"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "schema"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "lists",
+        "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "--json"
+      ],
+      "exit": 0,
+      "reader_report": {
+        "ok": true,
+        "text": "Lists in `/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md`:\n  heading \"Personal Atlas > Routines\"  ordinal 0\n    bullet list, marker \"-\", 2 levels of nesting, 4 items, tight, 4 task checkboxes",
+        "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+        "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+      },
+      "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9"
+    },
+    {
+      "argv": [
+        "items",
+        "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "--args",
+        "{\"list\":{\"heading\":\"Personal Atlas > Routines\",\"ordinal\":0}}",
+        "--json"
+      ],
+      "exit": 0,
+      "reader_report": {
+        "ok": true,
+        "text": "List \"Personal Atlas > Routines\" ordinal 0 -- 4 items\n  [0] text=\"Review notes\" depth=0 parent=null checked=false\n  [1] text=\"Pay library fee\" depth=1 parent=0 checked=false\n  [2] text=\"Back up archive\" depth=1 parent=0 checked=true\n  [3] text=\"Water orchids\" depth=0 parent=null checked=false",
+        "list": {
+          "heading": "Personal Atlas > Routines",
+          "ordinal": 0,
+          "items": [
+            {
+              "text": "Review notes",
+              "depth": 0,
+              "parent": null,
+              "checked": false
+            },
+            {
+              "text": "Pay library fee",
+              "depth": 1,
+              "parent": 0,
+              "checked": false
+            },
+            {
+              "text": "Back up archive",
+              "depth": 1,
+              "parent": 0,
+              "checked": true
+            },
+            {
+              "text": "Water orchids",
+              "depth": 0,
+              "parent": null,
+              "checked": false
+            }
+          ]
+        },
+        "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+        "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+      },
+      "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9"
+    },
+    {
+      "argv": [
+        "keys",
+        "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "--json"
+      ],
+      "exit": 0,
+      "reader_report": {
+        "ok": true,
+        "text": "Frontmatter in `/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md`: YAML, 4 top-level keys\n  title                    [string] Personal Atlas\n  draft                    [boolean] false\n  visits                   [integer] 3\n  category                 [string] notes",
+        "frontmatter": {
+          "state": "present",
+          "format": "yaml",
+          "keys": [
+            {
+              "path": "title",
+              "kind": "scalar",
+              "type": "string",
+              "value": "Personal Atlas",
+              "lines": 1
+            },
+            {
+              "path": "draft",
+              "kind": "scalar",
+              "type": "boolean",
+              "value": "false",
+              "lines": 1
+            },
+            {
+              "path": "visits",
+              "kind": "scalar",
+              "type": "integer",
+              "value": "3",
+              "lines": 1
+            },
+            {
+              "path": "category",
+              "kind": "scalar",
+              "type": "string",
+              "value": "notes",
+              "lines": 1
+            }
+          ]
+        },
+        "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+        "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+      },
+      "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9"
+    },
+    {
+      "argv": [
+        "list-set-checked",
+        "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "--args",
+        "{\"list\":{\"heading\":\"Personal Atlas > Routines\",\"ordinal\":0},\"match\":\"Pay library fee\",\"checked\":true}",
+        "--if-match",
+        "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+        "--json"
+      ],
+      "inspection": {
+        "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+        "readers": [
+          {
+            "reader": "tables",
+            "report": {
+              "ok": true,
+              "text": "Tables in `/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md`:\n  heading \"Personal Atlas > Reading\"  ordinal 0\n    columns: Book | Status | Owner   (3 rows)",
+              "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          },
+          {
+            "reader": "lists",
+            "report": {
+              "ok": true,
+              "text": "Lists in `/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md`:\n  heading \"Personal Atlas > Routines\"  ordinal 0\n    bullet list, marker \"-\", 2 levels of nesting, 4 items, tight, 4 task checkboxes",
+              "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          },
+          {
+            "reader": "outline",
+            "report": {
+              "ok": true,
+              "text": "Sections in `/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md` (address by heading path, e.g. \"Personal Atlas > Inbox\"):\n  Personal Atlas   (no body of its own, 5 subsections)\n    Inbox   (body)\n    Projects   (body, 2 subsections)\n      Beacon   (body, 1 subsection)\n        Dependencies   (body)\n      Notes   (body)\n    Reading   (body)\n    Routines   (body)\n    Journal   (body, 1 subsection)\n      Notes   (body)",
+              "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          },
+          {
+            "reader": "keys",
+            "report": {
+              "ok": true,
+              "text": "Frontmatter in `/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md`: YAML, 4 top-level keys\n  title                    [string] Personal Atlas\n  draft                    [boolean] false\n  visits                   [integer] 3\n  category                 [string] notes",
+              "frontmatter": {
+                "state": "present",
+                "format": "yaml",
+                "keys": [
+                  {
+                    "path": "title",
+                    "kind": "scalar",
+                    "type": "string",
+                    "value": "Personal Atlas",
+                    "lines": 1
+                  },
+                  {
+                    "path": "draft",
+                    "kind": "scalar",
+                    "type": "boolean",
+                    "value": "false",
+                    "lines": 1
+                  },
+                  {
+                    "path": "visits",
+                    "kind": "scalar",
+                    "type": "integer",
+                    "value": "3",
+                    "lines": 1
+                  },
+                  {
+                    "path": "category",
+                    "kind": "scalar",
+                    "type": "string",
+                    "value": "notes",
+                    "lines": 1
+                  }
+                ]
+              },
+              "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          }
+        ]
+      },
+      "exit": 0,
+      "check": {
+        "schema_version": 1,
+        "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "hash": "674ad91906b466396a3d29436f1de5e571b7b2be55e11ac20b89efdec1f947be",
+        "status": "info",
+        "findings": [
+          {
+            "code": "table.ragged_alignment",
+            "severity": "info",
+            "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+            "address": {
+              "table": {
+                "heading": "Personal Atlas > Reading",
+                "ordinal": 0
+              }
+            },
+            "span": {
+              "start": 357,
+              "end": 501
+            },
+            "repair_class": "explicit",
+            "repair": {
+              "operation": "table-realign",
+              "arguments": {
+                "table": {
+                  "heading": "Personal Atlas > Reading",
+                  "ordinal": 0
+                }
+              }
+            }
+          }
+        ],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    },
+    {
+      "argv": [
+        "frontmatter-set-typed",
+        "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "--args",
+        "{\"key\":\"visits\",\"value\":7,\"must_exist\":true}",
+        "--if-match",
+        "674ad91906b466396a3d29436f1de5e571b7b2be55e11ac20b89efdec1f947be",
+        "--json"
+      ],
+      "inspection": {
+        "hash": "674ad91906b466396a3d29436f1de5e571b7b2be55e11ac20b89efdec1f947be",
+        "readers": [
+          {
+            "reader": "tables",
+            "report": {
+              "ok": true,
+              "text": "Tables in `/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md`:\n  heading \"Personal Atlas > Reading\"  ordinal 0\n    columns: Book | Status | Owner   (3 rows)",
+              "hash": "674ad91906b466396a3d29436f1de5e571b7b2be55e11ac20b89efdec1f947be",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          },
+          {
+            "reader": "lists",
+            "report": {
+              "ok": true,
+              "text": "Lists in `/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md`:\n  heading \"Personal Atlas > Routines\"  ordinal 0\n    bullet list, marker \"-\", 2 levels of nesting, 4 items, tight, 4 task checkboxes",
+              "hash": "674ad91906b466396a3d29436f1de5e571b7b2be55e11ac20b89efdec1f947be",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          },
+          {
+            "reader": "outline",
+            "report": {
+              "ok": true,
+              "text": "Sections in `/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md` (address by heading path, e.g. \"Personal Atlas > Inbox\"):\n  Personal Atlas   (no body of its own, 5 subsections)\n    Inbox   (body)\n    Projects   (body, 2 subsections)\n      Beacon   (body, 1 subsection)\n        Dependencies   (body)\n      Notes   (body)\n    Reading   (body)\n    Routines   (body)\n    Journal   (body, 1 subsection)\n      Notes   (body)",
+              "hash": "674ad91906b466396a3d29436f1de5e571b7b2be55e11ac20b89efdec1f947be",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          },
+          {
+            "reader": "keys",
+            "report": {
+              "ok": true,
+              "text": "Frontmatter in `/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md`: YAML, 4 top-level keys\n  title                    [string] Personal Atlas\n  draft                    [boolean] false\n  visits                   [integer] 3\n  category                 [string] notes",
+              "frontmatter": {
+                "state": "present",
+                "format": "yaml",
+                "keys": [
+                  {
+                    "path": "title",
+                    "kind": "scalar",
+                    "type": "string",
+                    "value": "Personal Atlas",
+                    "lines": 1
+                  },
+                  {
+                    "path": "draft",
+                    "kind": "scalar",
+                    "type": "boolean",
+                    "value": "false",
+                    "lines": 1
+                  },
+                  {
+                    "path": "visits",
+                    "kind": "scalar",
+                    "type": "integer",
+                    "value": "3",
+                    "lines": 1
+                  },
+                  {
+                    "path": "category",
+                    "kind": "scalar",
+                    "type": "string",
+                    "value": "notes",
+                    "lines": 1
+                  }
+                ]
+              },
+              "hash": "674ad91906b466396a3d29436f1de5e571b7b2be55e11ac20b89efdec1f947be",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          }
+        ]
+      },
+      "exit": 0,
+      "check": {
+        "schema_version": 1,
+        "path": "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "hash": "398934721f19b527ecdef8db2c83e83d7e88bb9b3c2e2ab50a7f24a059fe4054",
+        "status": "info",
+        "findings": [
+          {
+            "code": "table.ragged_alignment",
+            "severity": "info",
+            "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+            "address": {
+              "table": {
+                "heading": "Personal Atlas > Reading",
+                "ordinal": 0
+              }
+            },
+            "span": {
+              "start": 357,
+              "end": 501
+            },
+            "repair_class": "explicit",
+            "repair": {
+              "operation": "table-realign",
+              "arguments": {
+                "table": {
+                  "heading": "Personal Atlas > Reading",
+                  "ordinal": 0
+                }
+              }
+            }
+          }
+        ],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    },
+    {
+      "argv": [
+        "check",
+        "/private/tmp/incise-mellum-recovery-sdk-mc2wp4sh/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "--json"
+      ],
+      "exit": 0
+    }
+  ],
+  "initial_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+  "final_sha256": "398934721f19b527ecdef8db2c83e83d7e88bb9b3c2e2ab50a7f24a059fe4054",
+  "expected_sha256": "398934721f19b527ecdef8db2c83e83d7e88bb9b3c2e2ab50a7f24a059fe4054",
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "source_sha256": {
+    "plugins/pi/extension/approved-followup.ts": "687a926e161ed8d2dc31cc29660bb9031c2636268cd89d9dafb92786687e42c7",
+    "plugins/pi/extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5",
+    "plugins/pi/extension/check-skill.ts": "d37b61fa4e74f15acc2e09b52df9c12a99148c85f6f1d6d0f5d1d9ec7a645293",
+    "plugins/pi/extension/contextual-table.ts": "8467c2ea33651b5b67e0c99b8621b470fd12b2c195a93b5d8901bee0c593e9c0",
+    "plugins/pi/extension/index.ts": "4c4d23b72e7f8e1d56ae9889fc495050af46fef27c26321486190ca666bb9589",
+    "plugins/pi/extension/intent-values.ts": "8f9c48eca58ca6dca7dab92a6044ba030364b65294961599872debde218265d2",
+    "plugins/pi/extension/literal-binding.ts": "4501e3cb35b743b2cb2345f7473eb8cfa0f080fc081d06071c5ce1b7db7ec512",
+    "plugins/pi/extension/literal-requests.ts": "644425212c05be94f28e82e7f2cc7b272951a3ab777c45c4d801e34f201e0b06",
+    "plugins/pi/extension/markdown-guard.ts": "310013aec00b0805e91af906c9b86b09c31c2106bbd9e392734d7686494f58c5",
+    "plugins/pi/extension/mellum-arguments.ts": "1226e8aa81f85b4a3f7a70bdde06e4ec31428be5e2c013e0ab1129e9a1536b80",
+    "plugins/pi/extension/mellum-completion.ts": "45651fcc75188cf7bb0951826c7bfb6e1f74c71924e1ce170f260605a48b1c05",
+    "plugins/pi/extension/mellum-literal-plan.ts": "7012875d1a839652d9188be8c6294a256db05213a2691196ae39d0d4ee5f8d11",
+    "plugins/pi/extension/mellum-recovery.ts": "0d52aab6ff9a7591f3c8624cbff8238dd2240629f4334406160714e9d1fbca7b",
+    "plugins/pi/extension/mellum-tools.ts": "bff4d6900b138a866ce797f1527ff24ab9dc6a7bdc3ea3a19cb51afa6888d9f3",
+    "plugins/pi/extension/mellum-typed.ts": "4c1e00bc80f8198e6e3920ac5ebc4d1fc224c9b5575d485970de115308860379",
+    "plugins/pi/extension/mellum-workflow.ts": "1fa8fe4fcfe011cf34c7fe3e41441e54f87bbe7168dd800f3b2e2230d9b706e2",
+    "plugins/pi/extension/minicpm-list.ts": "9dae60ef90148f210c41675fb8a7b848087ec85f18c0c932e988c3f559faab45",
+    "plugins/pi/extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "plugins/pi/extension/profiles.ts": "52e5186149769c6a307954c4fa8b98701ab60ca2618849b2766dc89733d66956",
+    "plugins/pi/extension/request-policy.ts": "a8fcf559769e23c1430186a9ee01aee6354be118aa5e4399fcfbc223d33d1feb",
+    "plugins/pi/extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+    "plugins/pi/extension/safe-routed.ts": "9fad2b7daf81ccee6cdf92279e7d5672e324cfce36f37bee552b505f141d37d5",
+    "plugins/pi/extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+    "plugins/pi/extension/sensenova-workflow.ts": "5ca8f447830b77c5604af75eef2f5c96e45806bfe982294681ab2dc2ce1e4859",
+    "plugins/pi/extension/tool-only.ts": "c91e2cf514f4ea7abc7e7c6750446675e123559ba93e1746f73452724161f46e",
+    "plugins/pi/extension/workflow-inspection.ts": "37f37c5806adfc2e9cc9737c57a41462a52f8daf3180bafc648b83abad69e1a4",
+    "bench/mellum_recovery_sdk_smoke_v1.py": "1a13120599d794dbe0dc480bd5718b940356a5f4471e7530e22d6de3880bd022",
+    "bench/mellum_native_trial_v2.mjs": "b465348ce22955a031df3e8b21e2615fcf9ef3fac15d3a3ceaa39f1c4f3d6918",
+    "bench/mellum_checking_cli_v2.py": "4c4e65e124b5d2f3c45e5a5e5a718139a12b3ae99c799ea38f015c50c826a251",
+    "bench/incise_ops.py": "f27444663e1b07161c69a225490129b765be5d982f605b03514ad57fe9d61ffd"
+  }
+}

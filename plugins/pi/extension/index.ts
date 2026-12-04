@@ -19,6 +19,7 @@ import { installMellumWorkflow, MELLUM_COMPLETION } from "./mellum-workflow.ts";
 import { mellumCanFinish, mellumNeedsContinuation } from "./mellum-completion.ts";
 import { mellumActionTools, type MellumActionTool } from "./mellum-tools.ts";
 import { typedLiteral, mellumCoreOperation } from "./mellum-typed.ts";
+import { compoundLiteral } from "./mellum-literal-plan.ts";
 import { inspectBeforeEdit, type Inspection } from "./workflow-inspection.ts";
 import { installSafeRoutedProfile, type SafeRouteKind } from "./safe-routed.ts";
 import { loadMeasuredSchemas, PROMPT_METADATA, STRUCTURAL_READ_SCHEMAS, type ToolSchema } from "./schemas.ts";
@@ -253,7 +254,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				}
 				return undefined;
 			},
-			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt); },
+			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined; },
 			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx); },
 			prepareWholeTableRead(ctx) { return senseNovaModel(ctx) || mellumModel(ctx); },
 			prepareContextualTable(ctx) { return senseNovaModel(ctx) && process.env.INCISE_SENSENOVA_TOOL_ONLY === "1"; },
