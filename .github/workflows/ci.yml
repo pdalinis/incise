@@ -111,6 +111,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install Python test dependencies
+        run: python3 -m pip install --requirement bench/requirements-dev.txt
+
       - name: Build CLI for integration tests
         run: cargo build -p incise-cli --locked
 

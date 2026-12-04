@@ -23,6 +23,8 @@ python3 plugins/hermes/test_plugin.py
 
 The corpus is frozen because published findings refer to its exact bytes. Run experiments on copies or add purpose-built inputs under `bench/synthetic/`. Do not edit anything under `crates/` or `bench/` while `bench/mutate.py` is running.
 
+The Mellum workflow and contract-audit tests also use a development-only independent YAML parser. In a Python virtual environment, install `python3 -m pip install --requirement bench/requirements-dev.txt`, then run `python3 -m unittest discover -s bench -p 'test_mellum_*.py'`. CI and release validation install the same pinned dependency. It is not a Rust core, CLI, or plugin runtime dependency.
+
 ## Keep changes focused
 
 Open an issue before undertaking a large new operation family, public schema redesign, or benchmark campaign. Small fixes may go directly to a pull request. Explain the user-visible problem, keep unrelated cleanup separate, and add the narrowest test that would have caught the defect.
