@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-04T19:30:14.585990+00:00",
+  "scope": "Diagnosis of stopped ideal-action CPU dispatch preflight; no model reliability measurement.",
+  "plan": "bench/mellum_hermes_normal_independent3_v24_20261204_plan.json",
+  "plan_sha256": "e67fdd6bbfbaeaf520bf7ee5fa668861fa9aa883a0b28c2bff18c33d51ad8eab",
+  "raw_file_sha256": "67a95af952b76f7ca26f9783f98e30f64ceb79c0e1d1c201d74d495287c28884",
+  "last_row_sha256": "c50cb6b218074c264b7e8453380b99bf4f86e1e0b95066e9a336ce91198fa01c",
+  "case": {
+    "id": "present-prerequisite--s2",
+    "source_task_id": "present-prerequisite",
+    "seed": 2,
+    "family": "section",
+    "turns": [
+      {
+        "prompt": "In `harbor.md`: Only if Tern still contains a Dependencies child, append \"Inspection booked.\" to Tern's own body. Otherwise leave everything alone.",
+        "inspect": "harbor.md",
+        "operations": [
+          {
+            "file": "harbor.md",
+            "op": "section-append",
+            "args": {
+              "section": {
+                "path": "Harbor notebook > Projects > Tern"
+              },
+              "text": "Inspection booked."
+            }
+          }
+        ],
+        "expected_sha256": "bd1e62db0619ff7725002774febe3b50d2771af75346c03bf3762c9da34a24a9",
+        "expect": {
+          "must_inspect": true
+        },
+        "cpu_foreign_tools": [
+          "read_file",
+          "terminal"
+        ]
+      }
+    ]
+  },
+  "original_summary": {
+    "stage": "cpu",
+    "recorded_turns": 35,
+    "actual_provider_requests": 0,
+    "stopped": "Document, isolation, runtime or session-continuity failure",
+    "scope": "New independent3 developer-authored model-unexposed normal-Hermes72-turn cohort:36 cases times seeds2/3, all seven families, four new documents. Known failure classes informed authoring; not developer-blinded. Ordinary native file/terminal/skills/todo plus Incise and strict OS confinement, no universal terminal-write interception claim."
+  },
+  "actual_provider_requests": 0,
+  "recorded_turns": 35,
+  "prior_rows": 34,
+  "last_outcome": "unchanged_incomplete",
+  "documents_unchanged": true,
+  "unexpected_changes": [],
+  "child_exit_code": 0,
+  "actual_incise_cli": [
+    {
+      "argv": [
+        "schema"
+      ],
+      "exit": 0
+    }
+  ],
+  "source_sha256": {
+    "plugins/hermes/request_policy.py": "2e1115dc4c093a5d4473537a83aa96b1e5977155bfea3a24c7bbe35f49637961",
+    "plugins/hermes/mellum_literal_plan.py": "ec089ecddc0ea941d48c314fddcae0959a6cc804e0962a429cd72811f21b1191",
+    "plugins/hermes/safe_routed.py": "1bbfb23a4a69bc7c1871a6874eaf8e9cf10e8d460c0023257586679618a8c44b",
+    "bench/mellum_hermes_normal_v2.py": "334c82813dfd40019430eed905080c3223fc4f26d55e4e9b04acf1a667c56cc1"
+  },
+  "diagnosis": "The ordinary prerequisite policy blocked the scripted section_edit before execution. The parser currently supports only a global heading-exists append, not this direct-child prerequisite. pre_llm_call does not prepare an exact edit when the generic condition has no heading_condition. No outline was called, and the file remained unchanged. This is a host capability gap, not incorrect model generation or document corruption.",
+  "next_step": "Resolve a complete direct-child condition against the actual semantic outline, preserving ambiguous/missing/extra-intent/approval/hash guards; measure reach and remeasure affected Hermes execution before release. No source change or run restart performed by this diagnostic.",
+  "candidate_gate": false
+}
