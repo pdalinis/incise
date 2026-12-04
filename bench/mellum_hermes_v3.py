@@ -70,10 +70,12 @@ def main():
                 trace = host.parse_json_lines(Path(state['trace']).read_text()) if Path(state['trace']).exists() else []
                 active = next((r.get('route_tool') for r in reversed(trace) if r.get('event') == 'plan'), None)
                 pending = ([{'name': active, 'arguments': {}}] if active else state['calls'])
+                if plan.get('cpu_probe_discovery'):
+                    pending = [{'name': 'tool_search', 'arguments': {'queries': ['frontmatter set string', 'section insert'], 'limit': 5}}] + pending
                 if names and state['step'] < len(pending):
                     # Hermes only executes one local entry per tool_call envelope.
                     calls = pending[state['step']:state['step'] + 1]
-                    if 'tool_call' in names and not (active and active in names):
+                    if 'tool_call' in names and not all(c['name'] in names for c in calls):
                         calls = [{'name': 'tool_call', 'arguments': {'calls': calls}}]
                     message = {'role': 'assistant', 'content': None, 'tool_calls': [
                         {'id': f"cpu-{state['step']}", 'type': 'function', 'function': {'name': c['name'],
@@ -169,6 +171,13 @@ def main():
                 raise RuntimeError(row['error'])
             if options.mode == 'cpu':
                 assert outcome == 'correct', row
+                if plan.get('cpu_probe_discovery'):
+                    discovery = [json.loads(r['content']) for r in row['tool_results']
+                                 if r['name'] == 'tool_search' and not r.get('is_error')]
+                    assert len(discovery) == 1 and discovery[0].get('incise_scope'), row
+                    # The scope itself is emitted by the real installed plugin.
+                    assert not (set(discovery[0]['tools']) & set(discovery[0]['incise_scope']['inactive_tools_omitted']))
+
         summary = {'n': len(rows), 'correct': sum(r['outcome'] == 'correct' for r in rows),
                    'incorrect_changed': [r['task_id'] for r in rows if r['document_outcome'] not in (None, 'correct')],
                    'scope': f"Installed Hermes, explicit safe-routed with {plan.get('model_family', 'unknown')} family. Reply factuality separately reviewed; CPU provider is scripted."}

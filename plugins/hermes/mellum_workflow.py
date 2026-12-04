@@ -1,5 +1,6 @@
 """Exact Mellum profile guidance and argument remedies, without Markdown parsing."""
 import re
+import json
 
 GUIDANCE = (
     "Use Incise for structured Markdown edits and finish every requested step. "
@@ -10,8 +11,51 @@ GUIDANCE = (
     "Preserve literal text and JSON value types. Wait when approval is required. "
     "After completion, give a short report using only actual result descriptions and literal checker status. "
     "Do not infer list renumbering, previous values, or parent-child relationships from the request. "
-    "If verification is missing or false, say validation was not established."
+    "A verification with verified=true and a matching report hash establishes that structural check. "
+    "Copy its actual report.status and finding count; info is not clean. "
+    "For local tools, send one entry in tool_call.calls per invocation. "
+    "Use separate invocations for multiple steps. A refused call did not perform its requested edit; "
+    "correct the call and finish remaining steps before claiming completion."
 )
+
+
+def completion_receipt(value):
+    verification = value.get('verification')
+    if not isinstance(verification, dict):
+        return None
+    report = verification.get('report')
+    if (verification.get('verified') is not True or not isinstance(report, dict)
+            or report.get('schema_version') != 1 or report.get('hash') != value.get('hash')
+            or report.get('status') not in {'clean', 'info', 'warning', 'error'}
+            or not isinstance(report.get('findings'), list)
+            or not isinstance(value.get('description'), str) or not value['description'].strip()
+            or not isinstance(value.get('path'), str)):
+        return None
+    return {'description': value['description'], 'path': value['path'], 'hash': report['hash'],
+            'check_status': report['status'], 'finding_count': len(report['findings'])}
+
+
+def scope_discovery(result, allowed, owned):
+    """Omit inactive Incise placeholders while preserving other native tools."""
+    try:
+        value = json.loads(result) if isinstance(result, str) else result
+    except (ValueError, TypeError):
+        return result
+    if not isinstance(value, dict) or not isinstance(value.get('tools'), dict):
+        return result
+    removed = set(value['tools']) & (owned - allowed)
+    if not removed:
+        return result
+    value = {**value, 'tools': {name: tool for name, tool in value['tools'].items() if name not in removed}}
+    if isinstance(value.get('results'), list):
+        value['results'] = [{**group, 'matches': [name for name in group['matches'] if name not in removed]}
+                            if isinstance(group, dict) and isinstance(group.get('matches'), list) else group
+                            for group in value['results']]
+    # The host count covers its global registry, including inactive placeholders.
+    # Give the exact request scope rather than relabeling that global count.
+    value.pop('total_available', None)
+    value['incise_scope'] = {'active_tools': sorted(allowed), 'inactive_tools_omitted': sorted(removed)}
+    return json.dumps(value, ensure_ascii=False) if isinstance(result, str) else value
 
 
 def instructions(prompt):
@@ -37,7 +81,7 @@ def argument_remedy(prompt, tool_name, args):
                 "Use md_lists and list_edit for list items, md_tables and table_edit for table changes, "
                 "or section_edit append/insert for an explicitly requested section change. This call was not executed.")
     child = re.search(r"\b(?:create|add|insert)\s+(?:(?:a|an|the|new|final|first|last|nested)\s+)*(?:child\s+(?:section|heading)|subsection)\b", text, re.I)
-    if child and ((args.get("action") == "insert" and "position" not in args) or args.get("action") == "append"):
+    if child and args.get("action") == "insert" and "position" not in args:
         return ("Creating a child section requires section_edit action insert with explicit first-child or last-child "
                 "position, the existing parent in section.heading, the new name in new_heading and its text in body. "
                 "Before/after create siblings; append changes an existing body. This call was not executed.")

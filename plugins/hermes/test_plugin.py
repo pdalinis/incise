@@ -1071,6 +1071,56 @@ def test_mellum_workflow_guards_and_receipts():
             "section_edit", args={"action": "insert", "new_heading": "Supplies"}, **meta)["action"] == "block")
 
 
+def test_mellum_compound_receipt_and_discovery():
+    from unittest.mock import patch
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile="safe-routed",
+        standard_tools=["frontmatter_edit", "md_outline"], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    path = scratch("corpus/frontmatter/rich.md")
+    meta = dict(session_id="mellum-compound", task_id="task", turn_id="turn")
+    prompt = f'Frontmatter in `{path}`:\n\nUpdate the version to 0.5.0, and set `released` to 2026-09-12.'
+    foreign = [{"type": "function", "function": {"name": name, "parameters": {}}}
+               for name in ("tool_search", "tool_describe", "tool_call")]
+    request = {"tools": foreign, "messages": [{"role": "user", "content": prompt}]}
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": "", "INCISE_HERMES_MAX_TOKENS": "",
+                                "INCISE_HERMES_SEED": "", "INCISE_HERMES_PARALLEL_TOOL_CALLS": ""}):
+        adapter.pre_llm_call(**meta, model="mellum21-instruct-q8", user_message=prompt)
+        state = adapter._states[(meta["session_id"], meta["task_id"])]
+        check("Mellum retains a binding that owns the entire two-field request", state.spec is not None
+              and state.spec.kind == "frontmatter-release" and state.prepared_reply_only)
+        result = json.loads(adapter.tool_execution("frontmatter_release_target", args={},
+            next_call=lambda values: adapter.execute("frontmatter_release_target", values, **meta), **meta))
+        after = Path(path).read_text()
+        check("Mellum compound binding applies both requested fields", "version: 0.5.0" in after and "released:" in after)
+        receipt = result.get("completion_receipt", {})
+        check("Mellum concise report retains actual checker evidence", receipt.get("check_status") == "clean"
+              and receipt.get("hash") == result.get("hash") and receipt.get("finding_count") == 0)
+        final = adapter.llm_request(request=request, model="mellum21-instruct-q8", **meta)["request"]
+        check("Mellum final context carries positive checked evidence", final["tools"] == []
+              and '"check_status": "clean"' in final["messages"][-1]["content"])
+        call("frontmatter_edit", {"path": path, "action": "set", "key": "version", "value": "0.6.0"})
+        stale = adapter.llm_request(request=request, model="mellum21-instruct-q8", **meta)["request"]
+        check("Mellum never presents a stale receipt as current", "current check status is unknown" in stale["messages"][-1]["content"]
+              and '"check_status": "clean"' not in stale["messages"][-1]["content"])
+
+        adapter.pre_llm_call(**meta, model="mellum21-instruct-q8",
+            user_message=f'In `{path}`: Set draft to true, then rename the Addressing section to Details.')
+        check("Mellum extra steps still decline incomplete preparation", adapter._states[(meta["session_id"], meta["task_id"])].spec is None)
+        inventory = json.dumps({"tools": {"frontmatter_set_string": {"required": []},
+            "frontmatter_edit": {"required": ["path", "action"]}, "search_files": {"foreign": True}},
+            "results": [{"query": "frontmatter", "matches": ["frontmatter_set_string", "frontmatter_edit", "search_files"]}],
+            "total_available": 29})
+        scoped = json.loads(adapter.tool_execution("tool_search", args={}, next_call=lambda values: inventory, **meta))
+        check("Mellum discovery omits inactive prepared placeholders", "frontmatter_set_string" not in scoped["tools"]
+              and scoped["results"][0]["matches"] == ["frontmatter_edit", "search_files"])
+        check("Mellum discovery retains foreign records and explicit active scope", scoped["tools"]["search_files"] == {"foreign": True}
+              and scoped["incise_scope"]["active_tools"] == ["frontmatter_edit", "md_outline"])
+        adapter.pre_llm_call(**meta, model="other", user_message="Inspect available tools.")
+        check("other models retain original discovery bytes", adapter.tool_execution("tool_search", args={},
+              next_call=lambda values: inventory, **meta) == inventory)
+
+
 def test_inkling_discovery_transport():
     from unittest.mock import patch
 
@@ -1884,6 +1934,7 @@ def main():
     test_inkling_identity()
     test_mellum_identity_and_discovery_transport()
     test_mellum_workflow_guards_and_receipts()
+    test_mellum_compound_receipt_and_discovery()
     test_route_manifest_declarations()
     test_inkling_discovery_transport()
     test_sensenova_discovery_transport()

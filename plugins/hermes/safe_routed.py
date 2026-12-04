@@ -644,6 +644,7 @@ class RoutedState:
     sense_nova: bool = False
     mellum: bool = False
     request_prompt: str = ""
+    mellum_receipt: Optional[Dict[str, Any]] = None
     family: Optional[str] = None
     literal_values: Optional[Dict[str, Any]] = None
     literal_item: Optional[str] = None
@@ -2599,6 +2600,11 @@ class SafeRoutedAdapter:
                 result = next_call(args)
         else:
             result = next_call(args)
+        if state and state.mellum and tool_name in {"tool_search", "tool_describe"}:
+            from . import mellum_workflow
+            allowed = ({state.spec.schema["name"]} if state.spec and not state.completed else
+                       set() if state.completed else self.standard_tools)
+            result = mellum_workflow.scope_discovery(result, allowed, self.owned_tools)
         result = self._execution_receipt(state, tool_name, args, result,
                                          session_id, task_id, _kwargs.get("turn_id"))
         if not enabled:
@@ -2647,6 +2653,13 @@ class SafeRoutedAdapter:
                         " List-inventory checkbox counts describe checkbox items, not checked items. "
                         "Use the attached after-edit readback for current states; do not guess earlier states.")
         if state.mellum:
+            from . import mellum_workflow
+            receipt = mellum_workflow.completion_receipt(value)
+            if receipt is not None:
+                value["completion_receipt"] = receipt
+                with self._lock:
+                    if self._states.get(self._key(session_id, task_id)) is state:
+                        state.mellum_receipt = receipt
             return json.dumps(value, ensure_ascii=False) if isinstance(result, str) else value
         value = self._table_progress_receipt(state, tool_name, args, value, inspection,
                                              session_id, task_id, _kwargs.get("turn_id"))
@@ -2921,7 +2934,8 @@ class SafeRoutedAdapter:
         key = self._key(session_id, task_id)
         policy = request_policy.classify(str(user_message or "")) if (self._sense_nova(model) or self._mellum(model)) else None
         from . import mellum_workflow
-        continuation = self._mellum(model) and mellum_workflow.needs_continuation(str(user_message or ""))
+        continuation = (self._mellum(model) and mellum_workflow.needs_continuation(str(user_message or ""))
+                        and frontmatter_release_intent(str(user_message or "")) is None)
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy, sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None)
             if len(self._states) > 256:
@@ -2951,8 +2965,9 @@ class SafeRoutedAdapter:
                 read_progress=ReadProgress.for_request(str(user_message or ""), cwd, policy) if self._sense_nova(model) else None,
                 table_progress=TableProgress.for_request(str(user_message or "")) if self._sense_nova(model) and policy is None and spec is None else None,
                 sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None, prepared_reply_only=bool(
-                    (self._sense_nova(model) or self._mellum(model)) and spec and not request_policy.continuation_required(
-                        str(user_message or ""), write=spec.write)))
+                    (self._sense_nova(model) or self._mellum(model)) and spec and (
+                        (self._mellum(model) and spec.kind == "frontmatter-release") or not request_policy.continuation_required(
+                        str(user_message or ""), write=spec.write))))
             self._states[key].promotion_scope = prepared_report.scope_for_request(
                 sensenova_routing_prompt(str(user_message or "")), cwd, spec, model)
             self._states[key].approval_request = prepared_report.approval_scope(
@@ -3091,6 +3106,20 @@ class SafeRoutedAdapter:
                     self, state, session_id, task_id, turn_id, model, narrowed)
         if state and state.mellum:
             from . import mellum_workflow
+            if state.completed and state.spec and state.spec.write:
+                receipt = state.mellum_receipt
+                try:
+                    current = (receipt is not None and not safety.check_read(receipt["path"])
+                               and hashlib.sha256(Path(receipt["path"]).read_bytes()).hexdigest() == receipt["hash"])
+                except (OSError, ValueError, KeyError):
+                    current = False
+                if current:
+                    guidance = ("The entire prepared Incise edit completed. Briefly report the actual description and literal "
+                        "check_status from this hash-matched receipt. No further edit or inspection is needed. Actual receipt: "
+                        + json.dumps(receipt, ensure_ascii=False))
+                else:
+                    guidance = ("The prepared edit returned, but a current final checker receipt is unavailable. "
+                        "Report only the actual edit result and that its current check status is unknown.")
             guidance = mellum_workflow.GUIDANCE + ("\n\n" + guidance if guidance else "")
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
