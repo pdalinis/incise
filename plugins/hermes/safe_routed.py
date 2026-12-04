@@ -3155,6 +3155,9 @@ class SafeRoutedAdapter:
         mellum_clarification_ready = False
         if state and state.mellum:
             from . import mellum_workflow
+            allowed = ({state.spec.schema["name"]} if state.spec and not state.completed else
+                       set() if state.completed else self.standard_tools)
+            narrowed = mellum_workflow.scope_catalogue(narrowed, allowed, self.owned_tools)
             if state.policy and state.policy.kind == "clarification" and state.mellum_clarification:
                 observation = state.mellum_clarification
                 try:

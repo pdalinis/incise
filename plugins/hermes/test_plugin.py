@@ -1703,6 +1703,89 @@ def test_mellum_explicit_subtree_deletion():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+
+def test_mellum_discovery_catalogue_scope():
+    import copy
+    from unittest.mock import patch
+    from incise import mellum_workflow as workflow
+
+    description = ('Search 5 additional tools that are loaded on demand.\n\n'
+        'incise tools (3):\n- section_edit: Edit sections.\n'
+        '- section_delete_target: Execute a prepared deletion.\n- md_check: Check Markdown.\n'
+        'terminal tools (1):\n- process_manage: Manage a process.\n'
+        'todo tools (1):\n- todo_list: Manage tasks.')
+    search = {'type': 'function', 'function': {'name': 'tool_search', 'description': description,
+        'parameters': {'type': 'object', 'properties': {'queries': {'type': 'array', 'items': {'type': 'string'}}}}}}
+    foreign = {'type': 'function', 'function': {'name': 'terminal', 'description': 'Native section_delete_target mention.', 'parameters': {}}}
+    tools = [search, foreign];original = copy.deepcopy(tools)
+    owned = {'section_edit', 'section_delete_target'}
+    scoped = workflow.scope_catalogue(tools, {'section_edit'}, owned)
+    expected = description.replace('Search 5', 'Search 4').replace('incise tools (3)', 'incise tools (2)').replace(
+        '- section_delete_target: Execute a prepared deletion.\n', '')
+    check("Mellum catalogue omits inactive Incise entries with accurate counts", scoped[0]['function']['description'] == expected)
+    check("Mellum catalogue preserves schemas, native tools and caller input", tools == original
+          and scoped[0]['function']['parameters'] == search['function']['parameters'] and scoped[1] == foreign)
+    check("Mellum catalogue preserves non-owned Incise and other capabilities", '- md_check:' in expected
+          and expected.endswith('todo tools (1):\n- todo_list: Manage tasks.'))
+    direct = workflow.scope_catalogue([search['function']], {'section_delete_target'}, owned)[0]
+    check("Mellum catalogue supports direct function envelope and prepared-only scope",
+          '- section_edit:' not in direct['description'] and '- section_delete_target:' in direct['description'])
+    check("Mellum catalogue is idempotent", workflow.scope_catalogue(scoped, {'section_edit'}, owned) == scoped)
+    for altered in (description.replace('(3):', '(4):'), description.replace('incise tools', 'changed host format'),
+                    description.replace('- md_check:', '- section_edit:')):
+        tool = {**search['function'], 'description': altered}
+        check("Mellum unknown or inconsistent catalogue format stays byte-identical",
+              workflow.scope_catalogue([tool], set(), owned) == [tool])
+    check("Mellum malformed tool envelopes do not crash catalogue scoping",
+          workflow.scope_catalogue([None, {'function': None}], set(), owned) == [None, {'function': None}])
+    # Replay the actual installed-host first request that exposed inactive
+    # target names. This is deterministic metadata replay, not model evidence.
+    captures = Path(ROOT, 'bench/results/mellum_hermes_normal_v13_focused_20261204_live/requests.jsonl')
+    first = next(json.loads(line)['payload'] for line in captures.read_text().splitlines()
+                 if json.loads(line)['case'] == 'beacon-delete--s0')
+    original = copy.deepcopy(first)
+    standard = {'frontmatter_edit', 'list_edit', 'md_lists', 'md_outline', 'md_tables', 'section_edit', 'table_edit', 'table_get'}
+    owned = standard | set(plugin.safe_routed.ROUTED_TOOL_NAMES)
+    scoped = workflow.scope_catalogue(first['tools'], standard, owned)
+    for old, new in zip(first['tools'], scoped):
+        if old['function']['name'] == 'tool_search':
+            check("Mellum actual host catalogue removes every inactive target", all(
+                '- ' + name + ':' not in new['function']['description'] for name in owned - standard))
+            check("Mellum actual host catalogue retains ordinary and foreign deferred capabilities", all(
+                '- ' + name + ':' in new['function']['description'] for name in standard | {'md_check', 'process_manage', 'todo_list'}))
+            check("Mellum actual host catalogue has exact retained counts",
+                  new['function']['description'].startswith('Search 11 additional tools')
+                  and 'incise tools (9):' in new['function']['description'])
+            check("Mellum actual host search schema is unchanged", {k:v for k,v in old['function'].items() if k != 'description'} ==
+                  {k:v for k,v in new['function'].items() if k != 'description'})
+        else:
+            check("Mellum actual host native tool unchanged " + old['function']['name'], old == new)
+    check("Mellum actual capture remains immutable", first == original)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed', standard_tools=standard,
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='catalogue', task_id='task', turn_id='turn')
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message='Explain Markdown editing.')
+        value = adapter.llm_request(request=first, model='mellum21-instruct-q8', **meta)['request']
+        check("Mellum provider-bound fallback catalogue scoped at actual request boundary", value['tools'] == scoped)
+        path = scratch('bench/synthetic/mellum-kb-v4-20261204/atlas.md')
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=
+            f'In `{path}`: Delete the Beacon section and all its descendants. Leave the other projects intact.')
+        value = adapter.llm_request(request=first, model='mellum21-instruct-q8', **meta)['request']
+        description = next(t['function']['description'] for t in value['tools'] if t['function']['name'] == 'tool_search')
+        check("Mellum prepared catalogue advertises only the active owned target", all(
+            ('- ' + name + ':') in description if name == 'section_delete_target' else
+            ('- ' + name + ':') not in description for name in owned))
+        check("Mellum prepared catalogue retains exact counts and executable bridge choice",
+              description.startswith('Search 4 additional tools') and 'incise tools (2):' in description
+              and value.get('tool_choice') == {'type': 'function', 'function': {'name': 'tool_call'}})
+        for model in ('other', 'mellum21-thinking-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message='Explain Markdown editing.')
+            value = adapter.llm_request(request=first, model=model, **meta)
+            check("Other models do not acquire Mellum catalogue scoping " + model,
+                  value is None or value['request']['tools'] == first['tools'])
+
+
 def test_mellum_execution_choice_scope():
     import importlib
     workflow = importlib.import_module(plugin.__name__ + ".mellum_workflow")
@@ -2795,6 +2878,7 @@ def main():
     test_mellum_task_list_boundaries()
     test_mellum_task_removal_scope()
     test_mellum_explicit_subtree_deletion()
+    test_mellum_discovery_catalogue_scope()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_compound_receipt_and_discovery()

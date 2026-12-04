@@ -76,6 +76,42 @@ def scope_discovery(result, allowed, owned):
     return json.dumps(value, ensure_ascii=False) if isinstance(result, str) else value
 
 
+def scope_catalogue(tools, allowed, owned):
+    """Scope the installed Hermes Incise catalogue, preserving native schemas."""
+    result = []
+    for tool in tools:
+        function = tool.get('function', tool) if isinstance(tool, dict) else {}
+        if not isinstance(function, dict):
+            result.append(tool)
+            continue
+        description = function.get('description')
+        if function.get('name') != 'tool_search' or not isinstance(description, str):
+            result.append(tool)
+            continue
+        group = re.search(r'(?m)^incise tools \((\d+)\):\n((?:- [^\n]+(?:\n|$))+)', description)
+        if group is None:
+            result.append(tool)
+            continue
+        lines = group[2].splitlines(keepends=True)
+        names = [re.match(r'- ([A-Za-z_][A-Za-z0-9_]*): ', line) for line in lines]
+        if (not all(names) or len(lines) != int(group[1])
+                or len({match[1] for match in names}) != len(lines)):
+            result.append(tool)
+            continue
+        retained = [line for line, match in zip(lines, names) if match[1] not in owned - allowed]
+        removed = len(lines) - len(retained)
+        if not removed:
+            result.append(tool)
+            continue
+        scoped = description[:group.start()] + f'incise tools ({len(retained)}):\n' + ''.join(retained) + description[group.end():]
+        total = re.match(r'Search (\d+) additional tools\b', scoped)
+        if total and int(total[1]) >= removed:
+            scoped = scoped[:total.start(1)] + str(int(total[1]) - removed) + scoped[total.end(1):]
+        updated = {**function, 'description': scoped}
+        result.append({**tool, 'function': updated} if 'function' in tool else updated)
+    return result
+
+
 def instructions(prompt):
     value = re.sub(r"```[\s\S]*?```|~~~[\s\S]*?~~~", " ", prompt)
     value = re.sub(r'`[^`\n]*`|"[^"\n]*"|“[^”\n]*”', " ", value)
