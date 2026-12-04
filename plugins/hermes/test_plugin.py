@@ -1134,6 +1134,18 @@ def test_mellum_execution_choice_scope():
     check("Mellum quoted imperative payload remains one operation", not workflow.needs_continuation(
         'In `notes.md`: Append "Set version. Ensure released." to Journal.'))
     check("Mellum pending guidance omits completed verification examples", "verified=true" not in workflow.GUIDANCE)
+    for request in ('Replace only the body directly under Lantern with "New budget." Keep its children.',
+                    'Rewrite the Summary section body as "New summary."',
+                    'Clear the contents beneath Summary.'):
+        check("Mellum explicit section-body intent blocks raw paragraph replacement " + request,
+              workflow.argument_remedy(request, "edit", {"path": "note.md"}) is not None)
+    for request in ('Correct the spelling inside the existing paragraph under Summary.',
+                    'Do not replace the body under Summary; correct one spelling.',
+                    'Append "Replace the body under Summary" to the diary.'):
+        check("Mellum section-body guard keeps unrelated prose or quoted payload " + request,
+              workflow.argument_remedy(request, "edit", {"path": "note.md"}) is None)
+    check("Mellum section-body guard leaves code edits available", workflow.argument_remedy(
+        'Replace the body under Summary.', 'edit', {"path": "app.py"}) is None)
 
 
 def test_mellum_workflow_guards_and_receipts():
@@ -1145,6 +1157,15 @@ def test_mellum_workflow_guards_and_receipts():
     path = scratch("corpus/lists/tasks.md")
     meta = dict(session_id="mellum-guards", task_id="task", turn_id="turn")
     with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        before = Path(path).read_bytes()
+        adapter.pre_llm_call(**meta, model="mellum21-instruct-q8",
+            user_message=f'In `{path}`: Replace only the body directly under Nested with "New text". Keep descendants.')
+        generic_calls = []
+        blocked = json.loads(adapter.tool_execution("edit", args={"path": path,
+            "edits": [{"oldText": "child pending", "newText": "New text"}]},
+            next_call=lambda values: generic_calls.append(values), **meta))
+        check("Mellum section-body generic attempt blocked at dispatch before I/O", not generic_calls
+              and blocked.get("error") and Path(path).read_bytes() == before)
         adapter.pre_llm_call(**meta, model="mellum21-instruct-q8",
             user_message=f'In `{path}`: Before adding "Tea" to the task list, ask for approval and wait. Do not edit yet.')
         called = []

@@ -100,6 +100,20 @@ def argument_remedy(prompt, tool_name, args):
     typed = mellum_typed.argument_remedy(prompt, tool_name, args)
     if typed:
         return typed
+    if tool_name in {"edit", "patch", "write", "write_file"} and isinstance(args, dict):
+        path = args.get("path") or args.get("file_path")
+        if isinstance(path, str) and re.search(r"\.(?:md|markdown)$", path, re.I):
+            text = instructions(prompt)
+            for action in re.finditer(r"\b(?:replace|rewrite|overwrite|clear|empty)\b", text, re.I):
+                if re.search(r"\b(?:do\s+not|don't|never)\s*$", text[:action.start()], re.I):
+                    continue
+                clause = re.split(r"[.!?;\n]", text[action.end():], maxsplit=1)[0]
+                if (re.search(r"\b(?:body|contents?)\b.*\b(?:under|beneath|section|heading)\b", clause, re.I)
+                        or re.search(r"\b(?:section|heading)\b.*\b(?:body|contents?)\b", clause, re.I)):
+                    return ("This request replaces a section body. Use md_outline and section_edit action replace-body "
+                            "with overwrite=true for a nonempty body. The semantic operation preserves descendants. "
+                            "A generic paragraph edit does not perform this request through the required structured interface. "
+                            "This call was not executed.")
     if tool_name != "section_edit" or not isinstance(args, dict):
         return None
     text = instructions(prompt)
