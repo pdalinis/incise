@@ -179,6 +179,12 @@ def atomic_literal(prompt):
                              r'(.+?)(?:\.\s*preserve\s+the\s+nesting)?\s*[.!]?', text, re.I)
     if unchecked and unchecked[1] == unchecked[1].strip() and title(unchecked[2]):
         return {'kind': 'set-checked', 'list': title(unchecked[2]), 'item': unchecked[1], 'checked': False}
+    match = re.fullmatch(r'(?:delete|remove)\s+(?:the\s+)?(.+?)\s+(?:section|heading)\s+'
+                         r'(?:and\s+all\s+(?:of\s+)?its\s+descendants|including\s+all\s+its\s+descendants)\s*[.!]?'
+                         r'(?:\s+(?:leave|keep)\s+(?:all\s+)?(?:the\s+)?other\s+'
+                         r'(?:sections|headings|projects)\s+intact\s*[.!]?)?', text, re.I)
+    if match and title(match[1]):
+        return {'kind': 'delete-subtree', 'section': title(match[1])}
     match = re.fullmatch(r'(?:delete|remove)\s+(?:only\s+)?(?:the\s+)?task\s+'
                          r'(?:whose\s+text\s+is\s+|named\s+)?"([^"\r\n]+)"\s+'
                          r'(?:from|under|in)\s+(.+?)\s*[.!]?', text, re.I)
@@ -224,7 +230,7 @@ def atomic_literal(prompt):
 def prepare_atomic(request, path):
     from . import safe_routed as host
     kind = request['kind']
-    if kind in {'append', 'set-level', 'insert-child'}:
+    if kind in {'append', 'set-level', 'insert-child', 'delete-subtree'}:
         packet = host._run_read('outline', path)
         if not valid_hash(packet):
             return None
@@ -237,6 +243,9 @@ def prepare_atomic(request, path):
         elif kind == 'set-level':
             route, name, operation = 'section-set-level-target', 'section_set_level_target', 'section-set-level'
             arguments = {'section': target, 'level': request['level'], 'subtree': True}
+        elif kind == 'delete-subtree':
+            route, name, operation = 'section-delete-target', 'section_delete_target', 'section-delete'
+            arguments = {'section': target, 'subtree': True}
         else:
             route, name, operation = 'section-insert', 'section_insert_target', 'section-insert'
             arguments = {'section': target, 'heading': request['heading'], 'position': request['position'], 'body': request['body']}

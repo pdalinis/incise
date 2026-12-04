@@ -1642,6 +1642,67 @@ def test_mellum_task_removal_scope():
         check("Mellum explicit section removal remains available", adapter.pre_tool_call('section_edit', args=args, **meta) is None)
 
 
+
+def test_mellum_explicit_subtree_deletion():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    requests = [
+        'Delete the Beacon section and all its descendants. Leave the other projects intact.',
+        'Remove "Personal Atlas > Projects > Beacon" heading including all its descendants. Keep other sections intact.',
+    ]
+    for request in requests:
+        parsed = literal.atomic_literal(request)
+        check("Mellum owns complete explicit subtree deletion " + request,
+              parsed is not None and parsed['kind'] == 'delete-subtree')
+    base = requests[0]
+    for request in ('Do not ' + base, 'If approved, ' + base, base + ' Then delete Journal.',
+                    base + '\nSet visits to 9.', 'Delete the Beacon section.',
+                    'Delete the Beacon section and some of its descendants.',
+                    base.replace('intact', 'intact if approved')):
+        check("Mellum subtree deletion does not infer missing or partial authorization " + request,
+              literal.atomic_literal(request) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_outline', 'section_edit', 'list_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='subtree-deletion', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-v4-20261204/atlas.md'
+    removed = b'### Beacon\n\nBudget: 240 credits. Owner: Mina.\n\n#### Dependencies\n\nAwait the revised floor plan.\n\n'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for request in requests:
+            path = scratch(fixture);before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + request)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Mellum subtree deletion binds observed full path and explicit subtree flag", state.spec is not None
+                  and state.spec.schema['name'] == 'section_delete_target' and state.prepared_reply_only
+                  and state.spec.arguments({}) == {'section': 'Personal Atlas > Projects > Beacon', 'subtree': True})
+            check("Mellum subtree preparation does not edit", Path(path).read_bytes() == before)
+            result = json.loads(adapter.tool_execution('section_delete_target', args={},
+                next_call=lambda args: adapter.execute('section_delete_target', args, **meta), **meta))
+            check("Mellum explicit subtree deletion preserves all other projects and bytes", 'error' not in result
+                  and before.count(removed) == 1 and Path(path).read_bytes() == before.replace(removed, b''))
+            check("Mellum subtree deletion returns actual final-hash check", result.get('verification', {}).get('verified') is True
+                  and result['verification']['report']['hash'] == result.get('hash'))
+        path = scratch(fixture);prompt = f'In `{path}`: ' + base
+        for request in (prompt.replace('Beacon', 'Missing section'), prompt.replace('Beacon', 'Notes')):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=request)
+            check("Mellum subtree missing or ambiguous target does not bind",
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum subtree denied read precedes CLI I/O", not invoke.called)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 8})
+        external = Path(path).read_bytes()
+        refused = json.loads(adapter.execute('section_delete_target', {}, **meta))
+        check("Mellum subtree stale hash preserves external bytes", refused.get('stale') is True
+              and Path(path).read_bytes() == external)
+        for model in ('other', 'mellum21-thinking-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message=prompt)
+            check("Mellum subtree binding stays model-scoped " + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+
+
 def test_mellum_execution_choice_scope():
     import importlib
     workflow = importlib.import_module(plugin.__name__ + ".mellum_workflow")
@@ -2733,6 +2794,7 @@ def main():
     test_mellum_atomic_literal_requests()
     test_mellum_task_list_boundaries()
     test_mellum_task_removal_scope()
+    test_mellum_explicit_subtree_deletion()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_compound_receipt_and_discovery()
