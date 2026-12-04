@@ -18,6 +18,8 @@ import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { approvedSectionAppendPrompt } from "./approved-followup.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
+import { literalRequest } from "./literal-requests.ts";
+import { bindLiteralRequest, type LiteralBinding } from "./literal-binding.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
@@ -1020,10 +1022,43 @@ async function routeForPrompt(
 	cwd: string,
 	wholeTableRead = false,
 	explicitSubtree = false,
+	literalRequests = false,
 ): Promise<RouteSpec | undefined> {
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
+	const literal = literalRequests ? literalRequest(prompt) : undefined;
+	if (literal) {
+		const read = async (command: string, args?: Record<string, unknown>) => {
+			const result = await runIncise(pi.exec.bind(pi), binary.path,
+				[command, path, ...(args ? ["--args", JSON.stringify(args)] : [])]);
+			return result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" ? result.payload : undefined;
+		};
+		const binding = await bindLiteralRequest(literal, {
+			async outline() { const result = await read("outline"); return result ? { hash: result.hash as string, value: parseOutline(String(result.text ?? "")) } : undefined; },
+			async lists() { const result = await read("lists"); return result ? { hash: result.hash as string, value: parseListSummary(String(result.text ?? "")) } : undefined; },
+			async items(list) { const result = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });
+				return result ? { hash: result.hash as string, value: listItems(result, list) } : undefined; },
+		});
+		// A recognized request with unresolved or stale addresses must not fall
+		// through to a less specific partial prepared operation.
+		if (!binding) return undefined;
+		const routes: Record<LiteralBinding["operation"], { kind: SafeRouteKind; name: string }> = {
+			"section-append": { kind: "section-append", name: "section_append_target" },
+			"section-insert": { kind: "section-insert", name: "section_insert_target" },
+			"section-set-level": { kind: "section-set-level-target", name: "section_set_level_target" },
+			"list-add-item": { kind: "list-append-target", name: "list_append_target" },
+			"list-set-checked": { kind: "list-set-checked-target", name: "list_set_checked_target" },
+		};
+		const route = routes[binding.operation];
+		return { kind: route.kind, path, hash: binding.hash, operation: binding.operation, write: true,
+			schema: { name: route.name, description: `Apply the exact literal request to the already inspected target ${JSON.stringify(binding.target)}. The host owns every argument; supply no arguments.`,
+				parameters: { type: "object", properties: {}, additionalProperties: false } },
+			arguments: () => ({ ...binding.arguments }),
+			systemPrompt: `Incise resolved the complete literal request through its ${binding.readers.join(" and ")} readers. Use ${route.name} once with no arguments; the host supplies the exact operation, address, values and input hash.`,
+			inspection: `Host inspection: ${binding.readers.join(" and ")} at file hash ${binding.hash}; unique target ${JSON.stringify(binding.target)}.`,
+		};
+	}
 	const section = sectionIntent(prompt);
 	const insertionRequest = sectionInsertionRequest(prompt);
 	const mayInsert = /\b(?:section|subsection)\b/i.test(insertionRequest)
@@ -1594,6 +1629,7 @@ async function contextualTableRoute(pi: ExtensionAPI, binary: ResolvedBinary,
 }
 
 export interface SafeRoutedOptions {
+	prepareLiteralRequests?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	additionalOwnedTools?: readonly string[];
 	fallbackTools?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): string[] | undefined;
 	canPrepare?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): boolean;
@@ -1856,7 +1892,7 @@ export function installSafeRoutedProfile(
 		const routingPrompt = approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
 		const spec = (!policy || conditionHash) && options.canPrepare?.(ctx, event.prompt) !== false
 			? (contextual ? await contextualTableRoute(pi, binary, contextual, ctx.cwd) : undefined) ??
-				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx)) : undefined;
+				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx), options.prepareLiteralRequests?.(ctx)) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		policyState = { policy };
 		if (policy) {

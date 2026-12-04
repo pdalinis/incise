@@ -34,8 +34,8 @@ export function installMellumWorkflow(
 			"A structural check does not prove that every requested edit is complete. Report actual changes " +
 			"and literal check status, preserving exact user-provided text and JSON value types. " +
 			"For a new child section, explicitly use first-child or last-child relative to its existing parent; " +
-			"before and after create siblings. Use list_add_item for insertions into existing lists; section_append " +
-			"only appends section body text. When deleting a section, subtree=true also authorizes deleting " +
+			"before and after create siblings. Use the advertised list tool for insertions into existing lists; " +
+			"section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting " +
 			"its descendants, and is required if the user explicitly requests that complete deletion. " +
 			"Wait when approval is required and finish all requested steps before claiming completion.";
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
@@ -53,7 +53,7 @@ export function installMellumWorkflow(
 		}
 		if (event.input && typeof event.input === "object" && !Array.isArray(event.input)) {
 			const bound = mellumBaseCall(event.toolName, event.input as Record<string, unknown>);
-			if (bound) {
+			if (bound || ["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName)) {
 				const prepared = preparedRemedy(event.toolName);
 				if (prepared) return { block: true, reason: prepared };
 			}

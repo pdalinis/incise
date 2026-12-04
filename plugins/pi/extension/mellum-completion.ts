@@ -10,6 +10,10 @@ function instructionsOf(prompt: string): string {
 /** A single prepared binding must not consume a request containing later steps. */
 export function mellumNeedsContinuation(prompt: string): boolean {
 	const instructions = instructionsOf(prompt);
+	const commands = instructions.split(/(?:[.!?;]\s+|\r?\n[ \t]*\r?\n)/)
+		.map(part => part.trim().replace(/^in\b[^:,\n]*[:,]\s*/i, ""))
+		.filter(part => /^(?:add|append|insert|remove|delete|update|change|set|mark|rename|replace|promote|demote|clear|fill|create|make|ensure|confirm|read|inspect|verify|check|show|display|print|explain|summari[sz]e)\b/i.test(part));
+	if (commands.length > 1) return true;
 	return /\b(?:then|also|afterwards?|finally|both)\b/i.test(instructions) ||
 		/\b(?:and|plus)\s+(?:also\s+)?(?:add|append|insert|remove|delete|update|change|set|mark|rename|replace|promote|demote|clear|fill|create|read|inspect|verify|check|show|display|print|explain|summari[sz]e|compare|count|calculate|tell|report|find|search)\b/i.test(instructions);
 }

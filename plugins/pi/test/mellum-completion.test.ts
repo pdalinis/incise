@@ -47,4 +47,8 @@ test("compound requests remain available for all requested edits and answers", (
 	assert.equal(mellumNeedsContinuation('Append "Scope agreed." and show the resulting section.'), true);
 	assert.equal(mellumNeedsContinuation('Append "Then inspect both samples." to Journal.'), false);
 	assert.equal(mellumNeedsContinuation('Add "Read and report both values" to the task list.'), false);
+	assert.equal(mellumNeedsContinuation('Rename Journal to Visits.\n\nAppend "Arrived." to Visits.'), true);
+	assert.equal(mellumNeedsContinuation('In `note.md`: Set version to "0.5.0".\n\nSet released to "2026-09-12".'), true);
+	assert.equal(mellumNeedsContinuation('Append "Arrived." to Visits. Ensure its links are valid.'), true);
+	assert.equal(mellumNeedsContinuation('Sections in `note.md`:\n  Journal (body)\n\nAppend "Arrived." to Journal.'), false);
 });

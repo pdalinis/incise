@@ -12,7 +12,7 @@ export function mellumArgumentRemedy(prompt: string, toolName: string, args: Rec
 	}
 	if (args.action === "append" && /\b(?:add|insert)\b[^\n]*\bafter\b/i.test(instructions) &&
 		/^(?:[-+*]\s|\d+[.)]\s)/.test(String(args.text ?? "").trimStart())) {
-		return "The request inserts an item relative to an existing item. Use list_add_item with the exact anchor in after " +
+		return "The request inserts an item relative to an existing item. Use list_edit action add-item with the exact anchor in after " +
 			"and item content in text, without bullet or checkbox markers. Inspect the list address with md_lists. " +
 			"Section append would place the text outside the requested list position. This call was not executed.";
 	}

@@ -23,7 +23,10 @@ def main():
     parser.add_argument('--tool', default='list_append_target')
     parser.add_argument('--instruction')
     parser.add_argument('--arguments', default='{}')
+    parser.add_argument('--followup-arguments')
     parser.add_argument('--allow-fallback', action='store_true')
+    parser.add_argument('--literal-prompt', action='store_true')
+    parser.add_argument('--standard-fallback', action='store_true')
     parser.add_argument('--worker', default='bench/sensenova_native_trial.mjs')
     options = parser.parse_args()
     assert not options.out.exists()
@@ -38,14 +41,17 @@ def main():
             payload = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             requests.append(payload)
             owned = [t['function'] for t in payload.get('tools', [])]
-            if len(requests) == 1:
+            if len(requests) == 1 or (len(requests) == 2 and options.followup_arguments):
                 if options.allow_fallback:
                     assert options.tool in [t['name'] for t in owned], owned
-                    assert not any(t['name'].endswith('_edit') for t in owned), owned
+                    if options.standard_fallback:
+                        assert {'table_edit', 'list_edit', 'section_edit', 'frontmatter_edit'} <= {t['name'] for t in owned}, owned
+                    else:
+                        assert not any(t['name'].endswith('_edit') for t in owned), owned
                 else:
                     assert [t['name'] for t in owned] == [options.tool], owned
-                delta = {'role': 'assistant', 'tool_calls': [{'index': 0, 'id': 'actual-sdk-call',
-                    'type': 'function', 'function': {'name': options.tool, 'arguments': options.arguments}}]}
+                delta = {'role': 'assistant', 'tool_calls': [{'index': 0, 'id': 'actual-sdk-call-' + str(len(requests)),
+                    'type': 'function', 'function': {'name': options.tool, 'arguments': options.arguments if len(requests) == 1 else options.followup_arguments}}]}
                 finish = 'tool_calls'
             else:
                 delta, finish = {'role': 'assistant', 'content': 'Requested edit completed.' if options.allow_fallback else 'Unexpected continuation.'}, 'stop'
@@ -79,15 +85,28 @@ def main():
         task = copy.deepcopy(host.load_tasks()[options.task_id])
         if options.instruction:
             task['instruction'] = options.instruction
+        if options.literal_prompt:
+            original_request = host.worker_request
+            def request(*values):
+                configured = original_request(*values)
+                configured['prompt'] = f"In `{task['fixture']}`: {task['instruction']}"
+                return configured
+            host.worker_request = request
         row, graded = host.run_one(args, task, 0)
         receipt = native_receipt(row)
         evidence = {'scope': 'Scripted provider, real SDK/plugin/binary; zero model inference.',
-                    'requests': requests, 'row': row, 'grade': graded, 'native_receipt': receipt}
+                    'requests': requests, 'row': row, 'grade': graded, 'native_receipt': receipt,
+                    'binary_sha256': shared.sha(plan['binary']),
+                    'source_sha256': {str(p.relative_to(ROOT)): shared.sha(p) for p in [
+                        *sorted((ROOT / 'plugins/pi/extension').glob('*.ts')),
+                        Path(__file__).resolve(), ROOT / options.worker,
+                        ROOT / 'bench/mellum_pi_v1.py', ROOT / 'bench/ornith_full.py',
+                        ROOT / 'bench/mellum_native_receipt_v1.py', ROOT / 'bench/pi_composition.py']}}
         options.out.write_text(json.dumps(evidence, indent=2) + '\n')
         assert graded['outcome'] == 'correct', graded
-        assert len(requests) == (2 if options.allow_fallback else 1), 'Unexpected model continuation'
+        assert len(requests) == (3 if options.followup_arguments else 2 if options.allow_fallback else 1), 'Unexpected model continuation'
         if options.allow_fallback:
-            returned = next(r for r in row['tool_results'] if r['name'] == options.tool)
+            returned = next(r for r in reversed(row['tool_results']) if r['name'] == options.tool)
             assert not returned.get('is_error'), returned
             verification = returned['details']['verification']
             assert verification['verified'] is True, verification

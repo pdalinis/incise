@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+import test from "node:test";
+import { bindLiteralRequest, type LiteralReaders, type LiteralBinding } from "../extension/literal-binding.ts";
+import { literalRequest } from "../extension/literal-requests.ts";
+import { parseOutline } from "../extension/safe-routed.ts";
+import { parseListSummary, listItems } from "../extension/minicpm-list.ts";
+
+const root = resolve(import.meta.dirname, "../../..");
+const binary = resolve(root, "target/debug/incise");
+function read(command: string, path: string, args?: unknown) {
+	return JSON.parse(execFileSync(binary, [command, path, ...(args ? ["--args", JSON.stringify(args)] : []), "--json"], { encoding: "utf8" }));
+}
+function readers(path: string): LiteralReaders {
+	return {
+		async outline() { const result = read("outline", path); return { hash: result.hash, value: parseOutline(result.text) }; },
+		async lists() { const result = read("lists", path); return { hash: result.hash, value: parseListSummary(result.text) }; },
+		async items(list) { const result = read("items", path, { list }); return { hash: result.hash, value: listItems(result, list) }; },
+	};
+}
+function apply(path: string, binding: LiteralBinding) {
+	const result = JSON.parse(execFileSync(binary, [binding.operation, path, "--args", JSON.stringify(binding.arguments),
+		"--if-match", binding.hash, "--json"], { encoding: "utf8" }));
+	const checked = read("check", path);
+	assert.equal(checked.hash, result.hash);
+	assert.equal(checked.status, "clean");
+}
+
+test("a grounded checkbox binding changes its state without moving the nested item", async () => {
+	const work = mkdtempSync(resolve(tmpdir(), "incise-literal-checkbox-"));
+	try {
+		const path = resolve(work, "note.md");
+		copyFileSync(resolve(root, "corpus/lists/tasks.md"), path);
+		const before = readFileSync(path, "utf8");
+		const request = literalRequest('Mark "child pending" as done in Nested. Preserve the nesting.')!;
+		const binding = (await bindLiteralRequest(request, readers(path)))!;
+		assert.equal(binding.operation, "list-set-checked");
+		apply(path, binding);
+		assert.equal(readFileSync(path, "utf8"), before.replace("[ ] child pending", "[x] child pending"));
+	} finally { rmSync(work, { recursive: true, force: true }); }
+});
+
+test("actual ambiguous headings and multiple lists do not produce a binding", async () => {
+	assert.equal(await bindLiteralRequest({ kind: "append", section: "Notes", text: "New." },
+		readers(resolve(root, "corpus/sections/duplicate-siblings.md"))), undefined);
+	assert.equal(await bindLiteralRequest({ kind: "add-item", list: "Loose vs tight", text: "New", after: "tight one" },
+		readers(resolve(root, "corpus/lists/nested-mixed.md"))), undefined);
+});
+
+test("a reader hash mismatch and a later external change both prevent mutation", async () => {
+	const work = mkdtempSync(resolve(tmpdir(), "incise-literal-stale-"));
+	try {
+		const path = resolve(work, "note.md");
+		copyFileSync(resolve(root, "corpus/lists/tasks.md"), path);
+		const actual = readers(path);
+		const request = literalRequest('Mark "child pending" done in Nested.')!;
+		assert.equal(await bindLiteralRequest(request, { ...actual, async items(list) {
+			const result = (await actual.items(list))!; return { ...result, hash: "0".repeat(64) };
+		} }), undefined);
+		const binding = (await bindLiteralRequest(request, actual))!;
+		const changed = JSON.parse(execFileSync(binary, ["frontmatter-set", path, "--args", '{"key":"external","value":true}',
+			"--if-match", binding.hash, "--json"], { encoding: "utf8" }));
+		assert.equal(read("check", path).hash, changed.hash);
+		const external = readFileSync(path, "utf8");
+		const stale = spawnSync(binary, [binding.operation, path, "--args", JSON.stringify(binding.arguments),
+			"--if-match", binding.hash, "--json"], { encoding: "utf8" });
+		assert.equal(stale.status, 3);
+		assert.equal(readFileSync(path, "utf8"), external);
+	} finally { rmSync(work, { recursive: true, force: true }); }
+});

@@ -100,6 +100,7 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 		parameters: schema.parameters as TSchema,
 		async execute(_toolCallId, params, signal, _onUpdate, ctx) {
 			if (binding && !mellumEnabled(ctx)) throw new Error("This action tool requires the explicit Mellum safe-routed profile.");
+			if (binding && !pi.getActiveTools().includes(schema.name)) throw new Error("This action tool is not active for the current request. Use the advertised Incise tools.");
 			const invocation = prepareInvocation(binding?.baseName ?? schema.name,
 				binding ? { ...params as ToolArguments, action: binding.action } : params as ToolArguments, ctx.cwd);
 			let inspection: Inspection | undefined;
@@ -237,9 +238,14 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		routeControl = installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
 			additionalOwnedTools: mellumTools.map(tool => tool.schema.name),
-			fallbackTools(ctx) {
-				return mellumModel(ctx) ? [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name),
-					...mellumTools.map(tool => tool.schema.name)] : undefined;
+			prepareLiteralRequests(ctx) { return mellumModel(ctx); },
+			fallbackTools(ctx, prompt) {
+				if (!mellumModel(ctx) || mellumNeedsContinuation(prompt)) return;
+				const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
+				if (/\b(?:create|add|insert)\b[^\n]*\b(?:child\s+(?:section|heading)|subsection)\b/i.test(instructions)) {
+					return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), "section_insert"];
+				}
+				return undefined;
 			},
 			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt); },
 			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx); },

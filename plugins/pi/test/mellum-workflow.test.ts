@@ -9,7 +9,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { installMellumWorkflow } from "../extension/mellum-workflow.ts";
 import { modelFamily, selectProfile } from "../extension/profiles.ts";
 
-function setup(report: Record<string, unknown> = {}, policy?: Record<string, unknown>) {
+function setup(report: Record<string, unknown> = {}, policy?: Record<string, unknown>, prepared?: (name: string) => string | undefined) {
 	const events = new Map<string, any>(), calls: unknown[] = [];
 	const pi = {
 		on(name: string, handler: any) { events.set(name, handler); },
@@ -19,7 +19,7 @@ function setup(report: Record<string, unknown> = {}, policy?: Record<string, unk
 		},
 	} as unknown as ExtensionAPI;
 	installMellumWorkflow(pi, { path: "/test/incise", source: "environment" },
-		ctx => ctx.model?.id === "mellum21-instruct-q8", () => policy as any, () => undefined);
+		ctx => ctx.model?.id === "mellum21-instruct-q8", () => policy as any, prepared ?? (() => undefined));
 	return { events, calls, ctx: { cwd: "/tmp", model: { id: "mellum21-instruct-q8" } } };
 }
 
@@ -49,6 +49,16 @@ test("resolved prerequisites replace the initial policy rather than blocking an 
 	const { events, ctx } = setup({}, { policy: undefined });
 	events.get("before_agent_start")({ prompt: 'If the heading "Journal" exists, append a sentence.' }, ctx);
 	assert.equal(await events.get("tool_call")({ toolName: "section_append_target", input: {} }, ctx), undefined);
+});
+
+test("a prepared request also vetoes unexpected base mutators before I/O", async () => {
+	const { events, ctx, calls } = setup({}, undefined, () => "Use the active prepared operation.");
+	events.get("before_agent_start")({ prompt: "Apply the requested structured edit." }, ctx);
+	for (const toolName of ["table_edit", "list_edit", "section_edit", "frontmatter_edit"]) {
+		assert.equal((await events.get("tool_call")({ toolName, input: { path: "/tmp/a.md", action: "delete" } }, ctx)).block, true);
+	}
+	assert.equal(await events.get("tool_call")({ toolName: "section_append_target", input: {} }, ctx), undefined);
+	assert.deepEqual(calls, []);
 });
 
 test("actual tool-call hook refuses cross-family rewrites and missing child positions before execution", async () => {

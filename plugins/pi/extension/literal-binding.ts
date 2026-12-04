@@ -1,0 +1,60 @@
+import type { LiteralRequest } from "./literal-requests.ts";
+import type { ListEntry, ListItem } from "./minicpm-list.ts";
+
+export interface Snapshot<T> { hash: string; value: T }
+export interface LiteralReaders {
+	outline(): Promise<Snapshot<Array<{ path: string }>> | undefined>;
+	lists(): Promise<Snapshot<ListEntry[]> | undefined>;
+	items(list: ListEntry): Promise<Snapshot<ListItem[]> | undefined>;
+}
+export interface LiteralBinding {
+	operation: "section-append" | "section-insert" | "section-set-level" | "list-add-item" | "list-set-checked";
+	arguments: Record<string, unknown>;
+	hash: string;
+	readers: string[];
+	target: string;
+}
+
+function matches(path: string, suffix: string): boolean {
+	const actual = path.split(">").map(part => part.trim());
+	const wanted = suffix.split(">").map(part => part.trim());
+	return wanted.every(Boolean) && actual.length >= wanted.length &&
+		wanted.every((part, index) => actual[actual.length - wanted.length + index] === part);
+}
+
+function valid<T>(snapshot: Snapshot<T> | undefined): snapshot is Snapshot<T> {
+	return snapshot !== undefined && /^[a-f0-9]{64}$/.test(snapshot.hash);
+}
+
+/** Resolve only real, unique reader addresses. The executor must retain this hash guard. */
+export async function bindLiteralRequest(request: LiteralRequest, readers: LiteralReaders): Promise<LiteralBinding | undefined> {
+	if (request.kind === "append" || request.kind === "insert-child" || request.kind === "set-level") {
+		const outline = await readers.outline();
+		if (!valid(outline)) return;
+		const found = outline.value.filter(entry => matches(entry.path, request.section));
+		if (found.length !== 1) return;
+		const section = found[0].path;
+		return { operation: request.kind === "append" ? "section-append" : request.kind === "set-level" ? "section-set-level" : "section-insert",
+			arguments: request.kind === "append" ? { section, text: request.text } : request.kind === "set-level" ?
+				{ section, level: request.level, subtree: true } :
+				{ section, position: request.position, heading: request.heading, body: request.body },
+			hash: outline.hash, readers: ["outline"], target: section };
+	}
+	const summary = await readers.lists();
+	if (!valid(summary)) return;
+	const found = summary.value.filter(entry => matches(entry.heading, request.list));
+	if (found.length !== 1) return;
+	const selected = found[0];
+	const current = await readers.items(selected);
+	if (!valid(current) || current.hash !== summary.hash) return;
+	const anchor = request.kind === "set-checked" ? request.item : request.after;
+	const items = current.value.filter(item => item.text === anchor);
+	if (items.length !== 1) return;
+	if (request.kind === "set-checked" &&
+		(items[0].checked === null || items[0].checked === request.checked)) return;
+	return { operation: request.kind === "set-checked" ? "list-set-checked" : "list-add-item",
+		arguments: { list: { heading: selected.heading, ordinal: selected.ordinal },
+			...(request.kind === "set-checked" ? { match: request.item, checked: request.checked } :
+				{ text: request.text, after: request.after }) },
+		hash: current.hash, readers: ["lists", "items"], target: selected.heading };
+}
