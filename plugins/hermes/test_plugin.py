@@ -1786,6 +1786,82 @@ def test_mellum_append_conditions_and_children():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_literal_rename_preservation():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    requests = [
+        'Rename the Beacon project section to "Harbor" and retain its body and descendants.',
+        'Rename "Personal Atlas > Projects > Beacon" heading to "Harbor" and preserve its body and all its descendants.',
+        'Rename Beacon to Harbor.',
+        'Rename the "Beacon" section to "Harbor".',
+    ]
+    for request in requests:
+        parsed = literal.atomic_literal(request)
+        check("Mellum owns complete literal rename " + request, parsed is not None
+              and parsed['kind'] == 'rename' and parsed['heading'] == 'Harbor')
+    base = requests[0]
+    for request in ('Do not ' + base, 'If approved, ' + base, base + ' Then delete Journal.',
+                    base + '\nSet visits to 9.', 'Rename Beacon to Harbor if approved.',
+                    'Rename Beacon to Harbor and delete Dependencies.',
+                    'Rename Beacon to "Projects > Harbor".',
+                    base.replace('descendants', 'descendants if approved')):
+        check("Mellum does not partially bind rename " + request,
+              literal.atomic_literal(request) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_outline', 'section_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='literal-rename', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-v4-20261204/atlas.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for request in requests:
+            path = scratch(fixture);before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + request)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Mellum rename binds existing operation and observed full path", state.spec is not None
+                  and state.spec.schema['name'] == 'section_rename_target' and state.prepared_reply_only
+                  and state.spec.arguments({}) == {'section': 'Personal Atlas > Projects > Beacon', 'heading': 'Harbor'})
+            check("Mellum rename preparation leaves bytes unchanged", Path(path).read_bytes() == before)
+            bad = {'path': path, 'action': 'replace-body', 'overwrite': True,
+                   'section': {'path': 'Beacon'}, 'text': '## Harbor\n\nBudget: 240 credits. Owner: Mina.\n\n#### Dependencies\n\nAwait the revised floor plan.'}
+            calls = []
+            refused = adapter.tool_execution('section_edit', args=bad,
+                next_call=lambda args: calls.append(args), **meta)
+            check("Mellum captured destructive rename call blocked before dispatch", not calls
+                  and 'error' in json.loads(refused) and Path(path).read_bytes() == before)
+            result = json.loads(adapter.tool_execution('section_rename_target', args={},
+                next_call=lambda args: adapter.execute('section_rename_target', args, **meta), **meta))
+            check("Mellum rename changes only heading bytes and retains complete subtree", 'error' not in result
+                  and Path(path).read_bytes() == before.replace(b'### Beacon\n', b'### Harbor\n'))
+            check("Mellum rename returns actual final-hash check", result.get('verification', {}).get('verified') is True
+                  and result['verification']['report']['hash'] == result.get('hash'))
+        path = scratch(fixture);prompt = f'In `{path}`: ' + base
+        for request in (prompt.replace('Beacon', 'Missing'), prompt.replace('Beacon', 'Notes'),
+                        prompt.replace('"Harbor"', '"Notes"'), prompt.replace('"Harbor"', '"Beacon"')):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=request)
+            check("Mellum missing, ambiguous, occupied or unchanged rename does not bind",
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum rename read denied before CLI I/O", not invoke.called)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        before = Path(path).read_bytes()
+        with patch.object(plugin.safety, 'check_write', return_value='Approval required.'), patch.object(plugin.runner, 'invoke') as invoke:
+            refused = json.loads(adapter.execute('section_rename_target', {}, **meta))
+            check("Mellum rename cannot bypass write approval", 'error' in refused
+                  and not invoke.called and Path(path).read_bytes() == before)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 8})
+        external = Path(path).read_bytes()
+        refused = json.loads(adapter.execute('section_rename_target', {}, **meta))
+        check("Mellum stale rename leaves external bytes intact", refused.get('stale') is True
+              and Path(path).read_bytes() == external)
+        for model in ('other', 'mellum21-thinking-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message=prompt)
+            check("Mellum literal rename remains exact-model scoped " + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+
+
 def test_mellum_discovery_catalogue_scope():
     import copy
     from unittest.mock import patch
@@ -2961,6 +3037,7 @@ def main():
     test_mellum_task_removal_scope()
     test_mellum_explicit_subtree_deletion()
     test_mellum_append_conditions_and_children()
+    test_mellum_literal_rename_preservation()
     test_mellum_discovery_catalogue_scope()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()

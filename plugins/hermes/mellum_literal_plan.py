@@ -196,6 +196,20 @@ def atomic_literal(prompt):
     conditional = conditional_append_literal(prompt)
     if conditional:
         return conditional
+    rename = re.fullmatch(
+        r'rename\s+(?:the\s+)?(.+?)\s+to\s+(.+?)'
+        r'(?:\s+and\s+(?:retain|keep|preserve)\s+(?:its|the)\s+body\s+and\s+'
+        r'(?:all\s+(?:its\s+)?)?descendants)?\s*[.!]?', text, re.I)
+    if rename:
+        source = rename[1].strip()
+        source = re.sub(r'\s+(?:project\s+)?(?:section|heading)$', '', source, flags=re.I)
+        section, heading = title(source), title(rename[2])
+        if (section and heading and '>' not in heading and all(
+                value.strip().startswith('"') or not re.search(
+                    r'\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b', value, re.I)
+                for value in (source, rename[2]))):
+            return {'kind': 'rename', 'section': section, 'heading': heading}
+        return None
     checked = checkbox_literal(text)
     if checked:
         return checked
@@ -259,7 +273,7 @@ def atomic_literal(prompt):
 def prepare_atomic(request, path):
     from . import safe_routed as host
     kind = request['kind']
-    if kind in {'append', 'set-level', 'insert-child', 'delete-subtree'}:
+    if kind in {'append', 'rename', 'set-level', 'insert-child', 'delete-subtree'}:
         packet = host._run_read('outline', path)
         if not valid_hash(packet):
             return None
@@ -273,6 +287,14 @@ def prepare_atomic(request, path):
         if kind == 'append':
             route, name, operation = 'section-append', 'section_append_target', 'section-append'
             arguments = {'section': target, 'text': request['text']}
+        elif kind == 'rename':
+            parent, separator, old_heading = target.rpartition(' > ')
+            renamed = parent + separator + request['heading']
+            if request['heading'] == (old_heading if separator else target) or any(
+                    entry.path == renamed for entry in outline):
+                return None
+            route, name, operation = 'section-rename', 'section_rename_target', 'section-rename'
+            arguments = {'section': target, 'heading': request['heading']}
         elif kind == 'set-level':
             route, name, operation = 'section-set-level-target', 'section_set_level_target', 'section-set-level'
             arguments = {'section': target, 'level': request['level'], 'subtree': True}
