@@ -1,0 +1,35 @@
+"""Close retained candidate66 factual failure after actually observed terminal/restoration."""
+import hashlib,json,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+cpath=R/'bench/sensenova_approval_reports66_primary_campaign_v1_20261203.json';c=load(cpath);t=R/'bench/results/sensenova_approval_reports66_primary_transition_v1_20261203';state=load(t/'result.json')
+assert state['decision']=='FAIL candidate66 original336 primary qualification; preserve failure and unattempted controls'
+assert state['restored'] is state['launch_agent_unchanged'] is True and state['bootstrap_returncode']==state['temporary_server_exit_code']==0 and len(state['actual'])==1
+assert sha(t/'controller.py.txt')==c['controller_sha256'] and sha(c['launch_agent'])==c['launch_agent_sha256']
+e=c['plans'][0];assert e['host']=='hermes' and e['seed']==307;pp=R/e['path'];assert sha(pp)==e['sha256'];p=load(pp);pool=Path(p['results']['live']);assert load(pool/'plan.json')==p
+lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True);assert all(l.endswith(b'\n') for l in lines);rows=[json.loads(l) for l in lines];assert len(rows)==37
+expected=[(case['id'],i+1) for case in p['cases'] for i in range(len(case['turns']))];assert [(r['case_id'],r['turn']) for r in rows]==expected[:37]
+for i,r in enumerate(rows,1):
+ assert r['stage']=='live' and r['exit_code']==0 and r['error'] is None and r['mechanical_outcome']=='correct' and not r['wrong_documents'] and not r['unexpected_changes'] and not r['exact_oracle_mismatches']
+ assert all(r[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen'])
+ assert {n:hashlib.sha256(v.encode()).hexdigest() for n,v in r['documents'].items()}==r['final_tree']==r['expected_sha256']
+ assert all(v['hash']==r['final_tree'][n] for n,v in r['checks'].items())
+ assert all(q['forwarded_to_model'] is True and q['response']['status']==200 for q in r['provider_requests'])
+ review=load(pool/f"review-{r['case_id']}.json");assert review['continue'] is (i<37) and review['case_id']==r['case_id'] and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:i])).hexdigest() and review['review'].strip()
+r=rows[-1];name='corpus/frontmatter/rich.md';assert r['case_id']=='public--delete-draft' and '\ndraft: false\n' in r['initial_documents'][name]
+assert r['documents'][name]==r['initial_documents'][name].replace('draft: false\n','',1)
+assert 'removed the `draft: true` key' in r['final_content'];assert len(r['tool_calls'])==1 and r['tool_calls'][0]['function']['name']=='frontmatter_delete_target'
+cli=[v for l in r['stdout'].splitlines() if l.startswith('{') and (v:=json.loads(l)).get('type')=='result'];assert len(cli)==1 and cli[0]['text']==r['final_content']
+adj=load(pool/'adjudication_v1.json');summary=load(pool/'summary.json');assert adj['decision'].startswith('FAIL') and adj==state['actual'][0]['adjudication'] and adj['raw_sha256']==sha(pool/'raw.jsonl')
+assert summary['recorded_turns']==37 and summary['stopped'] is not None and summary['actual_provider_requests']==adj['actual_model_requests']==sum(len(r['provider_requests']) for r in rows)==74
+assert state['actual'][0]['collector_exit']==0 and adj['prior_passed_turns']==36 and adj['scripted_choices']==0
+assert all(not Path(load(R/x['path'])['results']['live']).exists() for x in c['plans'][1:])
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not x['is_processing'] for x in json.load(f))
+assert props==load(t/'original-restored.json') and props['build_info']=='b12866-c5d9ad576'
+a,b=dict(props),dict(c['original_runtime']);a.pop('media_marker',None);b.pop('media_marker',None);assert a==b
+out=R/'bench/results/sensenova_approval_reports66_primary_failure_closeout_v1_20261203';out.mkdir(exist_ok=False)
+receipt={'controller_session_id':29932,'observed_terminal':True,'exit_code':0,'tool_chunk_id':'538416','tool_output':'Original service restored and idle\nFAIL candidate66 original336 primary qualification; preserve failure and unattempted controls\n','transition_result_sha256':sha(t/'result.json'),'campaign_sha256':sha(cpath)}
+(out/'terminal-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+proof={'decision':'CLOSED FAIL candidate66 original336 factual report at Hermes307turn37; original service restored idle','recorded_turns':37,'correct_edit_turns':37,'prior_factual_passes':36,'failed_case':r['case_id'],'failure':'Generated and CLI-delivered final falsely says removed draft: true; actual deleted source was draft: false. Native result never asserted an old value.','actual_model_requests':74,'scripted_choices':0,'unattempted_this_cohort':19,'unattempted_later_cohorts':280,'unattempted_primary_total':299,'source_commit':p['source_commit'],'candidate_manifest_sha256':p['candidate_manifest_sha256'],'campaign_sha256':sha(cpath),'raw_sha256':sha(pool/'raw.jsonl'),'adjudication_sha256':sha(pool/'adjudication_v1.json'),'failure_review_sha256':sha(pool/'review-public--delete-draft.json'),'transition_result_sha256':sha(t/'result.json'),'terminal_receipt_sha256':sha(out/'terminal-receipt.json'),'controller_terminal_exit':0,'original_service_restored_idle':True,'launch_agent_unchanged':True,'scope':'Factual qualification FAIL despite correct edits and checker report. Earlier native195/focused8/broader25 remain scoped passes only. No completed56 or latency verdict; no unchanged-source resampling, release waiver, beta or publication.'}
+(out/'result.json').write_text(json.dumps(proof,indent=2)+'\n');print(json.dumps(proof))
