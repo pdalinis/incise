@@ -207,7 +207,8 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 	let routeControl: ReturnType<typeof installSafeRoutedProfile> | undefined;
 	const mellumModel = (ctx: { model?: { id?: string } }) => profile === "safe-routed" && ctx.model?.id === "mellum21-instruct-q8";
 	if (profile === "safe-routed") installMellumWorkflow(pi, binary, mellumModel,
-		() => routeControl?.requestPolicyState(), name => routeControl?.markdownMutationRemedy(name));
+		() => routeControl?.requestPolicyState(), name => routeControl?.markdownMutationRemedy(name),
+		() => routeControl?.preparedWriteBinding());
 	if (senseNovaWorkflow) installSenseNovaWorkflow(pi, binary,
 		name => routeControl?.markdownMutationRemedy(name), () => routeControl?.requestPolicyState(),
 		() => routeControl?.preparedReadBinding(), () => routeControl?.approvedFollowupBinding(),

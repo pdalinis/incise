@@ -9,7 +9,7 @@ import { policyAllowsTool, policyToolRefusal, senseNovaRequestPolicy, type Prepa
 import { runIncise } from "./runner.ts";
 import { mellumArgumentRemedy } from "./mellum-arguments.ts";
 import { MELLUM_ACTION_NAMES, mellumBaseCall } from "./mellum-tools.ts";
-import { mellumRecoveryRequest } from "./mellum-recovery.ts";
+import { mellumRecoveryRequest, mellumPreparedRequest } from "./mellum-recovery.ts";
 
 export const MELLUM_COMPLETION = "The Incise operation has completed. Report only the change or read result " +
 	"established by its actual result, in one short sentence unless the user requested more detail. " +
@@ -22,6 +22,7 @@ export function installMellumWorkflow(
 	enabled: (ctx: { model?: { id?: string } }) => boolean,
 	policyState: () => { policy: PreparedRequestPolicy | undefined } | undefined,
 	preparedRemedy: (name: string) => string | undefined,
+	preparedWriteBinding?: () => string | undefined,
 ): void {
 	let prompt = "";
 	let pendingRecovery: Family | undefined;
@@ -48,7 +49,10 @@ export function installMellumWorkflow(
 		return { systemPrompt: `${event.systemPrompt}\n\n${guidance}` };
 	});
 	pi.on("before_provider_request", (event, ctx) => {
-		if (!enabled(ctx) || !pendingRecovery) return;
+		if (!enabled(ctx)) return;
+		const prepared = mellumPreparedRequest(policyState()?.policy ? undefined : preparedWriteBinding?.(), event.payload);
+		if (prepared) return prepared;
+		if (!pendingRecovery) return;
 		const request = mellumRecoveryRequest(event.payload, pendingRecovery);
 		if (request) pendingRecovery = undefined; // One bounded corrective selection, never an edit or retry loop.
 		return request;

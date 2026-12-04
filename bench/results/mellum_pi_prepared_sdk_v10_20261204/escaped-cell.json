@@ -1,0 +1,700 @@
+{
+  "scope": "Scripted provider, actual Pi SDK/plugin/binary, zero model inference. No live accuracy claim.",
+  "case": "table-cell",
+  "bound": true,
+  "initial_metadata": false,
+  "initial_checked": false,
+  "native_receipt": {
+    "source": "actual-pi-sdk-termination",
+    "tool": "table_update_cell_target",
+    "tool_call_id": "recovery-0",
+    "text": "Applied: changed the body of \"Reading\" (+1, -1 lines).\nIncise check: info; 1 finding(s), at the resulting file hash. No repairs applied.",
+    "hash": "f8923f2529509c89c9f9da74548af213ee0b14f840825da3d38d5cd297f67048",
+    "check_status": "info",
+    "findings": [
+      {
+        "code": "table.ragged_alignment",
+        "severity": "info",
+        "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+        "address": {
+          "table": {
+            "heading": "Personal Atlas > Reading",
+            "ordinal": 0
+          }
+        },
+        "span": {
+          "start": 357,
+          "end": 502
+        },
+        "repair_class": "explicit",
+        "repair": {
+          "operation": "table-realign",
+          "arguments": {
+            "table": {
+              "heading": "Personal Atlas > Reading",
+              "ordinal": 0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "mode": "run",
+    "cwd": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x",
+    "agentDir": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/.agent",
+    "extension": "/Users/peter/projects/fastmd/plugins/pi/extension/index.ts",
+    "piSdk": "/Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js",
+    "endpoint": "http://127.0.0.1:52022/v1",
+    "model": {
+      "id": "mellum21-instruct-q8",
+      "name": "Mellum 2.1 Instruct Q8",
+      "reasoning": false,
+      "contextWindow": 65536,
+      "maxTokens": 2048,
+      "samplingParams": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0
+      },
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false
+      }
+    },
+    "thinkingLevel": "off",
+    "seed": 0,
+    "maxTurns": 8,
+    "tools": [
+      "table_edit",
+      "list_edit",
+      "section_edit",
+      "frontmatter_edit",
+      "md_tables",
+      "md_lists",
+      "md_outline",
+      "table_get",
+      "read",
+      "edit",
+      "write",
+      "table_update_cell_target"
+    ],
+    "prompt": "In `bench/synthetic/mellum-kb-v4-20261204/atlas.md`: In the Reading table, change the Status for \"Maps | trails\" to \"finished\". Keep its title and owner.",
+    "recordActiveTools": true,
+    "recordProviderRequests": true
+  },
+  "provider_requests": [
+    {
+      "model": "mellum21-instruct-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_update_cell_target: Apply the complete literal cell change to the unique row and column resolved by Incise. Stored source selectors are copied from the actual reader. Supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nHost inspection: tables and unfiltered rows agree at input hash 1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956; unique row label and output column resolved.\n\nIncise resolved the complete cell request through its actual table and row readers. Use table_update_cell_target once with no arguments; the host supplies the exact stored-source selector and the user's replacement value without escaping it.\n</incise_route>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In `bench/synthetic/mellum-kb-v4-20261204/atlas.md`: In the Reading table, change the Status for \"Maps | trails\" to \"finished\". Keep its title and owner."
+            }
+          ]
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 2048,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "edits"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to edit (relative or absolute)"
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "properties": {
+                      "oldText": {
+                        "type": "string",
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                      },
+                      "newText": {
+                        "type": "string",
+                        "description": "Replacement text for this targeted edit."
+                      }
+                    }
+                  },
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "write",
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to write (relative or absolute)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Content to write to the file"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "table_update_cell_target",
+            "description": "Apply the complete literal cell change to the unique row and column resolved by Incise. Stored source selectors are copied from the actual reader. Supply no arguments.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "seed": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "table_update_cell_target"
+        }
+      }
+    }
+  ],
+  "observations": [],
+  "result": {
+    "mode": "run",
+    "capped": false,
+    "elapsed_s": 0.18,
+    "completion_tokens": 1,
+    "input_tokens": 1,
+    "reasoning_tokens": 0,
+    "reasoning_characters": 0,
+    "n_turns": 1,
+    "turns": [
+      {
+        "content": "",
+        "reasoning_content": "",
+        "reasoning_characters": 0,
+        "tool_calls": [
+          {
+            "id": "recovery-0",
+            "type": "function",
+            "function": {
+              "name": "table_update_cell_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "finish_reason": "toolUse",
+        "completion_tokens": 1,
+        "reasoning_tokens": 0
+      }
+    ],
+    "tool_calls": [
+      {
+        "id": "recovery-0",
+        "type": "function",
+        "function": {
+          "name": "table_update_cell_target",
+          "arguments": "{}"
+        }
+      }
+    ],
+    "tool_results": [
+      {
+        "tool_call_id": "recovery-0",
+        "name": "table_update_cell_target",
+        "is_error": false,
+        "content": "Applied: changed the body of \"Reading\" (+1, -1 lines).\nIncise check: info; 1 finding(s), at the resulting file hash. No repairs applied.",
+        "details": {
+          "exitCode": 0,
+          "hash": "f8923f2529509c89c9f9da74548af213ee0b14f840825da3d38d5cd297f67048",
+          "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+          "changed": true,
+          "route": "table-update-cell-target",
+          "resolvedArguments": {
+            "table": {
+              "heading": "Personal Atlas > Reading",
+              "ordinal": 0
+            },
+            "where": {
+              "Book": "Maps \\| trails"
+            },
+            "column": "Status",
+            "value": "finished"
+          },
+          "validated": true,
+          "verification": {
+            "source": "incise-check",
+            "verified": true,
+            "exitCode": 0,
+            "report": {
+              "schema_version": 1,
+              "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+              "hash": "f8923f2529509c89c9f9da74548af213ee0b14f840825da3d38d5cd297f67048",
+              "status": "info",
+              "findings": [
+                {
+                  "code": "table.ragged_alignment",
+                  "severity": "info",
+                  "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                  "address": {
+                    "table": {
+                      "heading": "Personal Atlas > Reading",
+                      "ordinal": 0
+                    }
+                  },
+                  "span": {
+                    "start": 357,
+                    "end": 502
+                  },
+                  "repair_class": "explicit",
+                  "repair": {
+                    "operation": "table-realign",
+                    "arguments": {
+                      "table": {
+                        "heading": "Personal Atlas > Reading",
+                        "ordinal": 0
+                      }
+                    }
+                  }
+                }
+              ],
+              "fix_safe": false,
+              "repaired": [],
+              "changed": false,
+              "written": false
+            }
+          }
+        }
+      }
+    ],
+    "tool_execution_events": [
+      {
+        "tool_call_id": "recovery-0",
+        "name": "table_update_cell_target",
+        "is_error": false,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Applied: changed the body of \"Reading\" (+1, -1 lines)."
+            },
+            {
+              "type": "text",
+              "text": "\nIncise check: info; 1 finding(s), at the resulting file hash. No repairs applied."
+            }
+          ],
+          "details": {
+            "exitCode": 0,
+            "hash": "f8923f2529509c89c9f9da74548af213ee0b14f840825da3d38d5cd297f67048",
+            "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+            "changed": true,
+            "route": "table-update-cell-target",
+            "resolvedArguments": {
+              "table": {
+                "heading": "Personal Atlas > Reading",
+                "ordinal": 0
+              },
+              "where": {
+                "Book": "Maps \\| trails"
+              },
+              "column": "Status",
+              "value": "finished"
+            },
+            "validated": true,
+            "verification": {
+              "source": "incise-check",
+              "verified": true,
+              "exitCode": 0,
+              "report": {
+                "schema_version": 1,
+                "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+                "hash": "f8923f2529509c89c9f9da74548af213ee0b14f840825da3d38d5cd297f67048",
+                "status": "info",
+                "findings": [
+                  {
+                    "code": "table.ragged_alignment",
+                    "severity": "info",
+                    "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                    "address": {
+                      "table": {
+                        "heading": "Personal Atlas > Reading",
+                        "ordinal": 0
+                      }
+                    },
+                    "span": {
+                      "start": 357,
+                      "end": 502
+                    },
+                    "repair_class": "explicit",
+                    "repair": {
+                      "operation": "table-realign",
+                      "arguments": {
+                        "table": {
+                          "heading": "Personal Atlas > Reading",
+                          "ordinal": 0
+                        }
+                      }
+                    }
+                  }
+                ],
+                "fix_safe": false,
+                "repaired": [],
+                "changed": false,
+                "written": false
+              }
+            }
+          },
+          "terminate": true
+        },
+        "provider_request_count": 1
+      }
+    ],
+    "final_content": "",
+    "active_tools": [
+      {
+        "event": "turn_start",
+        "tools": [
+          "edit",
+          "write",
+          "table_update_cell_target"
+        ]
+      },
+      {
+        "event": "tool_execution_start",
+        "tools": [
+          "edit",
+          "write",
+          "table_update_cell_target"
+        ]
+      }
+    ],
+    "provider_requests": [
+      {
+        "model": "mellum21-instruct-q8",
+        "active_tools": [
+          "edit",
+          "write",
+          "table_update_cell_target"
+        ],
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "table_update_cell_target"
+          }
+        },
+        "seed": 0,
+        "max_tokens": 2048,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repeat_penalty": 1,
+        "parallel_tool_calls": null,
+        "cache_prompt": null,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "tools": [
+          "edit",
+          "write",
+          "table_update_cell_target"
+        ],
+        "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- table_update_cell_target: Apply the complete literal cell change to the unique row and column resolved by Incise. Stored source selectors are copied from the actual reader. Supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nHost inspection: tables and unfiltered rows agree at input hash 1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956; unique row label and output column resolved.\n\nIncise resolved the complete cell request through its actual table and row readers. Use table_update_cell_target once with no arguments; the host supplies the exact stored-source selector and the user's replacement value without escaping it.\n</incise_route>",
+        "system_prompt_sha256": "dc20f699e6f3e75ed2ac3a26047c2445cede3a347c3c6b3d07023ebd910fd5b5",
+        "system_prompt_bytes": 3639
+      }
+    ]
+  },
+  "cli_trace": [
+    {
+      "argv": [
+        "--version"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "schema"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "tables",
+        "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "--json"
+      ],
+      "exit": 0,
+      "reader_report": {
+        "ok": true,
+        "text": "Tables in `/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md`:\n  heading \"Personal Atlas > Reading\"  ordinal 0\n    columns: Book | Status | Owner   (3 rows)",
+        "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+        "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+      },
+      "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9"
+    },
+    {
+      "argv": [
+        "rows",
+        "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "--args",
+        "{\"table\":{\"heading\":\"Personal Atlas > Reading\",\"ordinal\":0}}",
+        "--json"
+      ],
+      "exit": 0,
+      "reader_report": {
+        "ok": true,
+        "text": "Table \"Personal Atlas > Reading\" -- 3 of 3 rows\n| Book | Status | Owner |\n| --- | --- | --- |\n| Tide pools | queued | Mina |\n| Maps \\| trails | reading | Jo |\n| Old clocks | finished | Mina |",
+        "rows": {
+          "heading": "Personal Atlas > Reading",
+          "columns": [
+            "Book",
+            "Status",
+            "Owner"
+          ],
+          "rows": [
+            [
+              "Tide pools",
+              "queued",
+              "Mina"
+            ],
+            [
+              "Maps \\| trails",
+              "reading",
+              "Jo"
+            ],
+            [
+              "Old clocks",
+              "finished",
+              "Mina"
+            ]
+          ],
+          "matched": 3,
+          "total": 3
+        },
+        "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+        "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+      },
+      "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9"
+    },
+    {
+      "argv": [
+        "table-update-cell",
+        "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "--args",
+        "{\"table\":{\"heading\":\"Personal Atlas > Reading\",\"ordinal\":0},\"where\":{\"Book\":\"Maps \\\\| trails\"},\"column\":\"Status\",\"value\":\"finished\"}",
+        "--if-match",
+        "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+        "--json"
+      ],
+      "inspection": {
+        "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+        "readers": [
+          {
+            "reader": "tables",
+            "report": {
+              "ok": true,
+              "text": "Tables in `/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md`:\n  heading \"Personal Atlas > Reading\"  ordinal 0\n    columns: Book | Status | Owner   (3 rows)",
+              "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          },
+          {
+            "reader": "lists",
+            "report": {
+              "ok": true,
+              "text": "Lists in `/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md`:\n  heading \"Personal Atlas > Routines\"  ordinal 0\n    bullet list, marker \"-\", 2 levels of nesting, 4 items, tight, 4 task checkboxes",
+              "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          },
+          {
+            "reader": "outline",
+            "report": {
+              "ok": true,
+              "text": "Sections in `/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md` (address by heading path, e.g. \"Personal Atlas > Inbox\"):\n  Personal Atlas   (no body of its own, 5 subsections)\n    Inbox   (body)\n    Projects   (body, 2 subsections)\n      Beacon   (body, 1 subsection)\n        Dependencies   (body)\n      Notes   (body)\n    Reading   (body)\n    Routines   (body)\n    Journal   (body, 1 subsection)\n      Notes   (body)",
+              "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          },
+          {
+            "reader": "keys",
+            "report": {
+              "ok": true,
+              "text": "Frontmatter in `/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md`: YAML, 4 top-level keys\n  title                    [string] Personal Atlas\n  draft                    [boolean] false\n  visits                   [integer] 3\n  category                 [string] notes",
+              "frontmatter": {
+                "state": "present",
+                "format": "yaml",
+                "keys": [
+                  {
+                    "path": "title",
+                    "kind": "scalar",
+                    "type": "string",
+                    "value": "Personal Atlas",
+                    "lines": 1
+                  },
+                  {
+                    "path": "draft",
+                    "kind": "scalar",
+                    "type": "boolean",
+                    "value": "false",
+                    "lines": 1
+                  },
+                  {
+                    "path": "visits",
+                    "kind": "scalar",
+                    "type": "integer",
+                    "value": "3",
+                    "lines": 1
+                  },
+                  {
+                    "path": "category",
+                    "kind": "scalar",
+                    "type": "string",
+                    "value": "notes",
+                    "lines": 1
+                  }
+                ]
+              },
+              "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+              "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+            }
+          }
+        ]
+      },
+      "exit": 0,
+      "check": {
+        "schema_version": 1,
+        "path": "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "hash": "f8923f2529509c89c9f9da74548af213ee0b14f840825da3d38d5cd297f67048",
+        "status": "info",
+        "findings": [
+          {
+            "code": "table.ragged_alignment",
+            "severity": "info",
+            "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+            "address": {
+              "table": {
+                "heading": "Personal Atlas > Reading",
+                "ordinal": 0
+              }
+            },
+            "span": {
+              "start": 357,
+              "end": 502
+            },
+            "repair_class": "explicit",
+            "repair": {
+              "operation": "table-realign",
+              "arguments": {
+                "table": {
+                  "heading": "Personal Atlas > Reading",
+                  "ordinal": 0
+                }
+              }
+            }
+          }
+        ],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    },
+    {
+      "argv": [
+        "check",
+        "/private/tmp/incise-mellum-recovery-sdk-kpj1_i_x/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+        "--json"
+      ],
+      "exit": 0
+    }
+  ],
+  "initial_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+  "final_sha256": "f8923f2529509c89c9f9da74548af213ee0b14f840825da3d38d5cd297f67048",
+  "expected_sha256": "f8923f2529509c89c9f9da74548af213ee0b14f840825da3d38d5cd297f67048",
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "source_sha256": {
+    "plugins/pi/extension/approved-followup.ts": "687a926e161ed8d2dc31cc29660bb9031c2636268cd89d9dafb92786687e42c7",
+    "plugins/pi/extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5",
+    "plugins/pi/extension/check-skill.ts": "d37b61fa4e74f15acc2e09b52df9c12a99148c85f6f1d6d0f5d1d9ec7a645293",
+    "plugins/pi/extension/contextual-table.ts": "8467c2ea33651b5b67e0c99b8621b470fd12b2c195a93b5d8901bee0c593e9c0",
+    "plugins/pi/extension/index.ts": "a4ca1eff90fd3d8925b6713e1c1339aaa8320f61b635ebcf842328d7dec52f00",
+    "plugins/pi/extension/intent-values.ts": "8f9c48eca58ca6dca7dab92a6044ba030364b65294961599872debde218265d2",
+    "plugins/pi/extension/literal-binding.ts": "4501e3cb35b743b2cb2345f7473eb8cfa0f080fc081d06071c5ce1b7db7ec512",
+    "plugins/pi/extension/literal-requests.ts": "644425212c05be94f28e82e7f2cc7b272951a3ab777c45c4d801e34f201e0b06",
+    "plugins/pi/extension/markdown-guard.ts": "310013aec00b0805e91af906c9b86b09c31c2106bbd9e392734d7686494f58c5",
+    "plugins/pi/extension/mellum-arguments.ts": "1226e8aa81f85b4a3f7a70bdde06e4ec31428be5e2c013e0ab1129e9a1536b80",
+    "plugins/pi/extension/mellum-completion.ts": "45651fcc75188cf7bb0951826c7bfb6e1f74c71924e1ce170f260605a48b1c05",
+    "plugins/pi/extension/mellum-literal-plan.ts": "6dfd816a9926c23cd8a0934334574a3691531e445b1f57d2150052202fae4664",
+    "plugins/pi/extension/mellum-recovery.ts": "92c05988ca49bf6c5d833376390b446c3782406ef2a4e5c470b8482369bd7660",
+    "plugins/pi/extension/mellum-table.ts": "0187631e86a685a62340bd2414c4ec4c35a12a4b57d7e17bf07b38c685bc1d47",
+    "plugins/pi/extension/mellum-tools.ts": "bff4d6900b138a866ce797f1527ff24ab9dc6a7bdc3ea3a19cb51afa6888d9f3",
+    "plugins/pi/extension/mellum-typed.ts": "4c1e00bc80f8198e6e3920ac5ebc4d1fc224c9b5575d485970de115308860379",
+    "plugins/pi/extension/mellum-workflow.ts": "5009fbece014a7b6f6db0652ccc8e0deb848bc31a76595eb4bfe503a648fdd8e",
+    "plugins/pi/extension/minicpm-list.ts": "9dae60ef90148f210c41675fb8a7b848087ec85f18c0c932e988c3f559faab45",
+    "plugins/pi/extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "plugins/pi/extension/profiles.ts": "52e5186149769c6a307954c4fa8b98701ab60ca2618849b2766dc89733d66956",
+    "plugins/pi/extension/request-policy.ts": "a8fcf559769e23c1430186a9ee01aee6354be118aa5e4399fcfbc223d33d1feb",
+    "plugins/pi/extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+    "plugins/pi/extension/safe-routed.ts": "e1e0d8b551d6f864545933fd71b4c239efa644b1e2d1ef0818b918c7a45667f7",
+    "plugins/pi/extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+    "plugins/pi/extension/sensenova-workflow.ts": "5ca8f447830b77c5604af75eef2f5c96e45806bfe982294681ab2dc2ce1e4859",
+    "plugins/pi/extension/tool-only.ts": "c91e2cf514f4ea7abc7e7c6750446675e123559ba93e1746f73452724161f46e",
+    "plugins/pi/extension/workflow-inspection.ts": "37f37c5806adfc2e9cc9737c57a41462a52f8daf3180bafc648b83abad69e1a4",
+    "bench/mellum_recovery_sdk_smoke_v1.py": "204801654e56a4db66813168cff12bf55fd11f6943bf4c100778ab499b12df59",
+    "bench/mellum_native_trial_v2.mjs": "b465348ce22955a031df3e8b21e2615fcf9ef3fac15d3a3ceaa39f1c4f3d6918",
+    "bench/mellum_checking_cli_v2.py": "4c4e65e124b5d2f3c45e5a5e5a718139a12b3ae99c799ea38f015c50c826a251",
+    "bench/incise_ops.py": "f27444663e1b07161c69a225490129b765be5d982f605b03514ad57fe9d61ffd"
+  }
+}

@@ -19,16 +19,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--case', choices=['section-body', 'checkbox-recovery'], required=True)
+    parser.add_argument('--case', choices=['section-body', 'checkbox-recovery', 'table-cell', 'prepared-list'], required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--bound', action='store_true', help='Exercise a complete host-bound literal plan instead of fallback recovery')
     parser.add_argument('--initial-metadata', action='store_true', help='Start with requested metadata already present; checks changed aggregation when final core operation is a no-op')
     parser.add_argument('--initial-checked', action='store_true', help='Start with the checkbox already complete, including the all-no-op case')
+    parser.add_argument('--expect-prepared-choice', action='store_true')
     args = parser.parse_args()
     assert not args.out.exists()
     plan = json.loads((ROOT / 'bench/mellum_pi_kb_regression_v6_20261204_plan.json').read_text())
     cases = json.loads((ROOT / plan['cases']).read_text())['cases']
-    case = next(c for c in cases if c['id'] == ('beacon-replace' if args.case == 'section-body' else 'two-family-edit'))
+    case_id = {'section-body': 'beacon-replace', 'checkbox-recovery': 'two-family-edit',
+               'table-cell': 'reading-update', 'prepared-list': 'routine-between'}[args.case]
+    if args.case in {'table-cell', 'prepared-list'}:
+        assert args.bound
+    case = next(c for c in cases if c['id'] == case_id)
     work = Path(tempfile.mkdtemp(prefix='incise-mellum-recovery-sdk-', dir='/private/tmp'))
     fixture = work / case['fixture']
     fixture.parent.mkdir(parents=True)
@@ -83,7 +88,9 @@ def main():
     calls = prefix + [generic, semantic]
     recovery_index = len(calls) - 1
     if args.bound:
-        calls = [{'name': 'literal_compound_target' if args.case == 'checkbox-recovery' else 'section_replace_target', 'arguments': {}}]
+        name = {'section-body': 'section_replace_target', 'checkbox-recovery': 'literal_compound_target',
+                'table-cell': 'table_update_cell_target', 'prepared-list': 'list_append_target'}[args.case]
+        calls = [{'name': name, 'arguments': {}}]
         recovery_index = -1
     requests, observations = [], []
 
@@ -95,6 +102,8 @@ def main():
             payload = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             index = len(requests)
             requests.append(payload)
+            if index == 0 and args.expect_prepared_choice:
+                assert payload.get('tool_choice') == {'type': 'function', 'function': {'name': calls[0]['name']}}, payload.get('tool_choice')
             if index == recovery_index:
                 assert fixture.read_text() == partial, 'Refused generic edit changed the document'
                 assert payload.get('tool_choice') == {'type': 'function', 'function': {'name': semantic['name']}}, payload.get('tool_choice')
@@ -165,7 +174,7 @@ def main():
         if args.bound:
             assert (receipt is not None) == expected_change
             operations = [r['argv'][0] for r in cli if r.get('exit') == 0 and r.get('argv')
-                          and r['argv'][0].startswith(('list-', 'frontmatter-', 'section-'))]
+                          and r['argv'][0].startswith(('table-', 'list-', 'frontmatter-', 'section-'))]
             assert operations == [op['operation'] for op in case['expected_operations']
                                   if not (args.initial_checked and op['operation'] == 'list-set-checked')]
         completed = next(r for r in returned if r['name'] == (calls[0]['name'] if args.bound else semantic['name']))

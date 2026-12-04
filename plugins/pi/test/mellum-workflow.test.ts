@@ -9,7 +9,8 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { installMellumWorkflow } from "../extension/mellum-workflow.ts";
 import { modelFamily, selectProfile } from "../extension/profiles.ts";
 
-function setup(report: Record<string, unknown> = {}, policy?: Record<string, unknown>, prepared?: (name: string) => string | undefined) {
+function setup(report: Record<string, unknown> = {}, policy?: Record<string, unknown>, prepared?: (name: string) => string | undefined,
+	writeBinding?: () => string | undefined) {
 	const events = new Map<string, any>(), calls: unknown[] = [];
 	const pi = {
 		on(name: string, handler: any) { events.set(name, handler); },
@@ -19,7 +20,7 @@ function setup(report: Record<string, unknown> = {}, policy?: Record<string, unk
 		},
 	} as unknown as ExtensionAPI;
 	installMellumWorkflow(pi, { path: "/test/incise", source: "environment" },
-		ctx => ctx.model?.id === "mellum21-instruct-q8", () => policy as any, prepared ?? (() => undefined));
+		ctx => ctx.model?.id === "mellum21-instruct-q8", () => policy as any, prepared ?? (() => undefined), writeBinding);
 	return { events, calls, ctx: { cwd: "/tmp", model: { id: "mellum21-instruct-q8" } } };
 }
 
@@ -29,6 +30,18 @@ test("Mellum identity is narrow and auto remains unpromoted during qualification
 	assert.equal(selectProfile("safe-routed", { id: "mellum21-instruct-q8" }).effective, "safe-routed");
 	for (const id of ["mellum21-thinking-q8", "mellum2-instruct-q8", "mellum21-instruct-q4"])
 		assert.equal(modelFamily({ id }), "unknown");
+});
+
+test("complete prepared write selection is Mellum-only and never overrides an active policy", () => {
+	const binding = "list_append_target";
+	const payload = { messages: [], tools: [{ type: "function", function: { name: binding,
+		parameters: { type: "object", properties: {}, additionalProperties: false } } }] };
+	const { events, ctx } = setup({}, undefined, undefined, () => binding);
+	assert.deepEqual(events.get("before_provider_request")({ payload }, ctx)?.tool_choice,
+		{ type: "function", function: { name: binding } });
+	assert.equal(events.get("before_provider_request")({ payload }, { ...ctx, model: { id: "other" } }), undefined);
+	const gated = setup({}, { policy: { mode: "approval" } }, undefined, () => binding);
+	assert.equal(gated.events.get("before_provider_request")({ payload }, gated.ctx), undefined);
 });
 
 test("approval veto covers foreign tools, permits inspection and leaves other models untouched", async () => {

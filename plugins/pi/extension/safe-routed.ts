@@ -22,6 +22,7 @@ import { literalRequest } from "./literal-requests.ts";
 import { bindLiteralRequest, type LiteralBinding } from "./literal-binding.ts";
 import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
 import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
+import { literalCell, bindLiteralCell } from "./mellum-table.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
@@ -1031,6 +1032,23 @@ async function routeForPrompt(
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
+	const cell = literalRequests ? literalCell(prompt) : undefined;
+	if (cell) {
+		const binding = await bindLiteralCell(cell, {
+			async tables() { const r = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);
+				return r.code === 0 && r.payload.ok !== false ? { hash: String(r.payload.hash ?? ""), value: parseTableSummary(String(r.payload.text ?? "")) } : undefined; },
+			async rows(table) { const r = await runIncise(pi.exec.bind(pi), binary.path, ["rows", path, "--args", JSON.stringify({ table: { heading: table.heading, ordinal: table.ordinal } })]);
+				return r.code === 0 && r.payload.ok !== false ? { hash: String(r.payload.hash ?? ""), value: r.payload } : undefined; },
+		});
+		if (!binding) return undefined;
+		return { kind: "table-update-cell-target", path, hash: binding.hash, operation: "table-update-cell", write: true,
+			arguments: () => ({ ...binding.arguments }), allowNativeCompletion: !binding.unchanged,
+			schema: { name: "table_update_cell_target", description: "Apply the complete literal cell change to the unique row and column resolved by Incise. Stored source selectors are copied from the actual reader. Supply no arguments.",
+				parameters: { type: "object", properties: {}, additionalProperties: false } },
+			inspection: `Host inspection: tables and unfiltered rows agree at input hash ${binding.hash}; unique row label and output column resolved.`,
+			systemPrompt: "Incise resolved the complete cell request through its actual table and row readers. Use table_update_cell_target once with no arguments; the host supplies the exact stored-source selector and the user's replacement value without escaping it.",
+		};
+	}
 	const compound = literalRequests ? compoundLiteral(prompt) : undefined;
 	if (compound) {
 		const read = async (command: string, args?: Record<string, unknown>) => {
