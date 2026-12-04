@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-04T18:03:30.746046+00:00",
+  "scope": "Conservative outer stop monitor for the unchanged native Pi controller.\n\nObserves saved rows only; never changes requests, results or grades. A recorded\nfailure stops the owned process group. Already-started subsequent work may have\nbeen exposed and must be reported separately, never credited without a raw row.\n",
+  "plan_sha256": "c80a19713dc6341eed1375dda0a4a1b14ce4d1c5401f6fa88af5dfb0b7e07bb8",
+  "monitor_sha256": "0dee8fdc5b581e020742abcc5a7aa23d8a9db55106b420d3aa19185782d72080",
+  "command": [
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+    "/Users/peter/projects/fastmd/bench/mellum_kb_pi_v5.py",
+    "run",
+    "--plan",
+    "/Users/peter/projects/fastmd/bench/mellum_pi_kb_row_task_focused_v12_20261204_plan.json"
+  ],
+  "rule": "Stop on first observed raw mechanical/workflow/incorrect-document failure or capture error; no regrading or request modification."
+}

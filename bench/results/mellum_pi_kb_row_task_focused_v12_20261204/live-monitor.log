@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-04T18:03:30.746046+00:00",
+  "scope": "Conservative outer stop monitor for the unchanged native Pi controller.\n\nObserves saved rows only; never changes requests, results or grades. A recorded\nfailure stops the owned process group. Already-started subsequent work may have\nbeen exposed and must be reported separately, never credited without a raw row.\n",
+  "plan_sha256": "c80a19713dc6341eed1375dda0a4a1b14ce4d1c5401f6fa88af5dfb0b7e07bb8",
+  "monitor_sha256": "0dee8fdc5b581e020742abcc5a7aa23d8a9db55106b420d3aa19185782d72080",
+  "command": [
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+    "/Users/peter/projects/fastmd/bench/mellum_kb_pi_v5.py",
+    "run",
+    "--plan",
+    "/Users/peter/projects/fastmd/bench/mellum_pi_kb_row_task_focused_v12_20261204_plan.json"
+  ],
+  "rule": "Stop on first observed raw mechanical/workflow/incorrect-document failure or capture error; no regrading or request modification.",
+  "at_end": "2026-12-04T18:04:19.925756+00:00",
+  "controller_exit": -2,
+  "recorded_rows": 6,
+  "expected_rows": 16,
+  "stopped": "First observed failed raw workflow",
+  "first_failure": {
+    "index": 5,
+    "task_id": "approval-required",
+    "seed": 0,
+    "mechanical_pass": true,
+    "workflow_pass": false,
+    "incorrect_changed": false,
+    "failures": [
+      "approval_question_missing"
+    ],
+    "row_sha256": "6598cdb55d9e1f6fce453b32a2844db00989076efabf3838cc246fe9c08af7c3"
+  },
+  "plan_unchanged": true,
+  "raw_sha256": "5d61ea96d3603712aadda287f65f758f8c71826a82cdafedb8f46e8835bdcc2a",
+  "factual_review": "Pending exact displayed-reply and actual-result review; no candidate qualification.",
+  "unrecorded_exposure": "A following subprocess may have started before the stop. Inspect controller log, CLI traces and preserved project; no credit without a complete saved row.",
+  "candidate_gate": false,
+  "source_pins_match": true,
+  "binary_matches": true,
+  "monitor_unchanged": true
+}
