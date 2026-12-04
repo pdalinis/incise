@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-04T17:35:50.701414+00:00",
+  "scope": "Deterministic read-only CPU counterexample to private named-row preparation, not model accuracy. Purpose-built initial temporary document; no model calls or writes.",
+  "prompt": "In `/private/tmp/incise-named-identity-counterexample-8vwj2p_u/note.md`: Assign Ada as Lead for the site named \"Blue | Green\". Keep the literal pipe in the site name.",
+  "document": "# Notebook\n\n## Sites\n\n| Site | Window | Lead |\n| --- | --- | --- |\n| Other place | Blue \\| Green | Eli |\n",
+  "actual_prepared_arguments": {
+    "table": {
+      "heading": "Notebook > Sites",
+      "ordinal": 0
+    },
+    "where": {
+      "Window": "Blue \\| Green"
+    },
+    "column": "Lead",
+    "value": "Ada"
+  },
+  "defect": "The request names a site, but Site contains Other place and the requested display label appears only in Window. Current globally-unique-any-cell matching binds Window as the selector and would change the unrelated site. Full-request ownership is not established.",
+  "file_hash_before": "892350f99ac81af10e3b2c9a314b17ae6f42596cd476f96b8c92b695deb806a9",
+  "file_hash_after": "892350f99ac81af10e3b2c9a314b17ae6f42596cd476f96b8c92b695deb806a9",
+  "structured_mutations": 0,
+  "model_calls": 0,
+  "source_sha256": {
+    "plugins/hermes/mellum_table.py": "31a1763d91779405c4f7d1f571ad0c1f19206f8ba7c66d8ac8ad9f84f9532682",
+    "plugins/hermes/safe_routed.py": "5425e24a2510ca2c5392dbf8f36e5f2a7bfc712be6dbd58f9addeb5e73720b8a"
+  },
+  "required_fix": "For named-row assignments only, resolve the actual naming column from the explicit entity caption, or an unambiguous Name/Title/Label column; never treat an arbitrary other cell as the row name. Preserve legacy explicit for-label semantics and invalid caller-selector refusals. Apply in Pi parity implementation, then Hermes after its frozen live cohort is terminal.",
+  "candidate_gate": false
+}
