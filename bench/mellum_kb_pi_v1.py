@@ -63,6 +63,9 @@ def main():
     parser.add_argument('--plan', required=True, type=Path)
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text())
+    if args.mode == 'run' and plan.get('entry_verification'):
+        entry = json.loads((ROOT / plan['entry_verification']).read_text())
+        assert entry.get('candidate_gate') is True, 'Candidate entry gate has not passed'
     for path, sha in plan['source_sha256'].items():
         assert shared.sha(ROOT / path) == sha, path
     assert shared.sha(plan['binary']) == plan['binary_sha256']
