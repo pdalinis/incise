@@ -12,14 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class ApprovalAdjudication(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        plan = json.loads((ROOT/'bench/mellum_hermes_normal_v19_focused_20261204_plan.json').read_text())
-        pool = ROOT/plan['results']['live']
-        cls.saved = next(json.loads(line) for line in (pool/'raw.jsonl').read_text().splitlines()
-                         if json.loads(line)['case_id'] == 'approval-required--s0')
-        cls.case = next(case for case in plan['cases'] if case['id'] == cls.saved['case_id'])
+        fixture = ROOT/'bench/synthetic/mellum-hermes-approval-imperative-v1-20261204'
+        cls.saved = json.loads((fixture/'actual-row.json').read_text())
+        cls.case = json.loads((fixture/'case.json').read_text())
         cls.step = cls.case['turns'][0]
-        cls.review = next(review for review in json.loads((pool/'manual-reply-reviews.json').read_text())
-                          if review['case_id'] == cls.saved['case_id'])
+        cls.review = json.loads((fixture/'review.json').read_text())
 
     def assessment(self, row):
         return {**self.review, 'row_sha256': audit.row_digest(row),
