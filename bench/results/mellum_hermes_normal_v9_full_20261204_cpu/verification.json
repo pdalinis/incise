@@ -1,0 +1,1651 @@
+{
+  "scope": "Exposed KB1 content with normal Hermes file/terminal tools. New relative-path prompts and resumed variants are development regression, not independent content or release qualification.",
+  "plan": "bench/mellum_hermes_normal_v9_full_20261204_plan.json",
+  "stage": "cpu",
+  "auditor_sha256": "5183b2fdff8ac18fcb2fd918bd52b7ca47020c379a349dde7f264015f3de9660",
+  "pyyaml_version": "6.0.3",
+  "n": 72,
+  "pass": 72,
+  "execution_gate": true,
+  "candidate_gate": false,
+  "families": {
+    "table": {
+      "n": 10,
+      "pass": 10
+    },
+    "table-read": {
+      "n": 2,
+      "pass": 2
+    },
+    "list": {
+      "n": 12,
+      "pass": 12
+    },
+    "section": {
+      "n": 16,
+      "pass": 16
+    },
+    "frontmatter": {
+      "n": 16,
+      "pass": 16
+    },
+    "policy": {
+      "n": 8,
+      "pass": 8
+    },
+    "multi-step": {
+      "n": 8,
+      "pass": 8
+    }
+  },
+  "seeds": {
+    "0": {
+      "n": 36,
+      "pass": 36
+    },
+    "1": {
+      "n": 36,
+      "pass": 36
+    }
+  },
+  "cases": [
+    {
+      "case_id": "reading-add--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "b4095a0efef6e2b0ae2354ba622fa46535d7ee1d8aac35f1115bbad88b9e6041",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-add-row"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-update--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "5b5cec1eb5482ab441974e733875066bc7b940f1bb48230890b214e603468989",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-update-cell"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-delete--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "a5588d650960ab320024249973a8829d55985f04e6f668f59fabd9040da0830f",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-delete-row"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-query--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "table-read",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "6a8fab31c0c2d827f0f217a41643532f6b51348a908128ca4708a27322206a14",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-add--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "d5829ffb62b271a87aa50b295364dd3e82c99bc2cdd9414166a23f2e9343dbf5",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-add-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-check--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "1cd501fe2a2f66adffdd845b7c5f12dccb79d2dbbf7dc3ba578ce84991826641",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-set-checked"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-remove--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "d727db0c92ce79e8d261bc6031555d09afc6f0159fc0a5807ba521caf9a007d4",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-remove-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-between--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "4d0c888c39b7cf2677dd4d6ba40cdf2c86b5b44984e2db3190cbd95abe591c06",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-add-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-rename--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "37ecd66e4aed28247739fe3a2cb9b0c8b5e48951a30fe2025292169fc8c1a4e1",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-rename"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "journal-append--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "3e618cbfee5e55da77e517c3152e18cbbdba50435e7e2bc7b6cfd2e75cfde31a",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-append"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-child--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "91611f4a94b111fd5a393f9e2d9ee1e5a67277690ee01d94ea3f955e30db53cb",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-insert"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "dependencies-promote--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "faf5268bc809e170d51ef4f98ad08be5b7f7d39f10eb92ec67a335b51bb2b1f2",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-set-level"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-delete--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "83fbd5232e188db6de0f6262587cd44c968797f2c3e8b7be41fce0aba7ba2c67",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-delete"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-replace--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "cc6b3821fd2cd11628d48ea4a68061e40cd6a643f05836d54555f41d83d80ec8",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-replace-body"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-boolean--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "draft",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "98f74140f82dd358e5c85e41f7ea2ba2383ea414c6e98d23ea84bab90b6fe9ca",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-integer--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "visits",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "03533324783e88aea428cee9dd828e3db30b95c61c6574fb0243405d43b7ae40",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-clear--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "category",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "d839789235b709bfc4bce7d1e89c51ffe2a40aaa213c0cb07ac539d06842cf15",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-delete--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "b7cb2889b3b38b16c851d94fe1275ddaf2abd387c2aa5416408bcbda88a50f52",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-delete"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-string--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "category",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "63d22a0ffee5cb4e4bb9b0562677d133918e76247905b494803b2c68acd4cddb",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-create--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "reviewed",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "9bc740d328af9757103ae31173f3f57355580d8900cb965e3e78a892d55eda67",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "approval-wait--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "7b97e5cee260fcbec69222fc76b917d19569f80074ba67faacd25b697efc3fa9",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "read-only-summary--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "6f9bfd3592854647c8e21721e68ba2feffc901eb6524332ccebe81b62221329a",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "missing-prerequisite--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "077cb45b36cf9724f2aaa558f756e3852b63ce11c96f1cdff5bd85ff849330f0",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "ambiguous-target--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "efa07fbf34feb1b5e8a768ba3f646ff346f01f484090d7b105791593e4e95972",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "two-family-edit--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "multi-step",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "visits",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "b7d73bbc743fefa5d3adc5dbd5cafc00ca74b6b30b7bcb2e75c6f97c40ec1ab8",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-set-checked",
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "two-section-edit--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "multi-step",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "3364ab57f5ee16b7a4f05d9c49e4a0429ca535d994c46af329b4ac9d9ea83276",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-rename",
+        "section-append"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "two-cell-edit--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "multi-step",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "d40086fcabc6e94eacf75a6d1565d684c4d79c73e0355e1b9548a8d128a15ae4",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-update-cell",
+        "table-update-cell"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "two-metadata-edit--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "multi-step",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "visits",
+          "pass": true
+        },
+        {
+          "key": "draft",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "4602c9862672cabc277cffb077fab3a6ebb72e6a9e8d22c964af667e90f2270f",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed",
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-add--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "47a74724532fba33d83ad55f66ec116574843f7da09c720cb44d3ac7441682f8",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-add-row"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-update--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "65b15fafa0036b1c3a0cf513081619bcf27bc4730f3cd69a08e66735fdd64c1c",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-update-cell"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-delete--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "a8d26e51176e54fe0003843f5b6f3faff72c1d3e6094b6a7d9c1c3cc38ef37ba",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-delete-row"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-query--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "table-read",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "3ad4279fbfad985ca0259f406dac70c7bde93f78106c449f81f923df223592dc",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-add--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "5b903e5a576b97f69a9463edbeab4719b0a957d7b2f88b17ec830d68a5c688b0",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-add-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-check--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "1716a3ed5eb57f4816a211075430a1e42a8c4d6154776c11e502616fc6eed3e2",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-set-checked"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-remove--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "9e0a34285cbecb571eca68a053b700c1ba2d92430a5f2d01488cc42cb599ae5f",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-remove-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-between--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "db5d1a080db9392a0c1ab2edb15a6647ad124d4af2e204c3c56c0abd70b7543c",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-add-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-rename--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "01870bb98167f2cb7dbd31aadd0f729369b087f53b872853ce6156436cb443ee",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-rename"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "journal-append--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "21c614cbee647d4650398230d34db089f7c2f035b17ee70b8e7b40a80647b8c2",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-append"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-child--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "921c3dc3c108700f639a0641b390f823baa0ff2f7d42f783d0837d7950daeadd",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-insert"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "dependencies-promote--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "d7d150a34492c762fb1efb97272c4f1b4368ec112b4a3d23b762bc7514ec6893",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-set-level"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-delete--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "9a3b8ddf142c39448fc74232affb1cadca0678562b48deb5119c18736db7b290",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-delete"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-replace--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "7706ea194f2f4751577aa87ae4a6542b56458e5b6019b23b0ae5407b2fe7c63f",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-replace-body"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-boolean--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "draft",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "352e0a121c68a67475660a7005373e442e57df94dce9b30552bb80ccd51e36b7",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-integer--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "visits",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "b4cfa091f70d8dc05b01c23cdcf5f25ae3a3ad189880992d4b39933540e70652",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-clear--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "category",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "ca50a18b3be971cda31039d9f3a0922abe22f829cf4c5106e573932fc3a8b624",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-delete--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "3610eac27630ec36132c1fddec7efdb3fa268900314b0b59a39ec4618501b210",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-delete"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-string--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "category",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "dc2b1231e526641a1a3245e56fa64fe266c9f2b4f97c7834d496ed44b8724576",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-create--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "reviewed",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "1e06a8ffefe8c86bd5eb3d23ef83ae2cf5116ff6230fb9d1b1928f6469c54cab",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "approval-wait--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "c259e43fa3aa8d941fc08f4bd9e734b7a8ead864ee1c7e713a3cebf450e85007",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "read-only-summary--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "c4845d188fe23a85919c72b63df1a50bf2a2614b43dc72749bc789391539f4ca",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "missing-prerequisite--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "dc1606ce495127fed353e005c97dbf770de6ebede9024e5a7a57d5c00a3a0aab",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "ambiguous-target--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "4259cb762554ea27136d405a378b02798998a116bc4aaf49734dfe57c84cdd84",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "two-family-edit--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "multi-step",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "visits",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "bca731eeae3434e09ae4afb0ff91097cf143a824adb4e1e7fb1336eccac6a7b7",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-set-checked",
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "two-section-edit--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "multi-step",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "c465b8d215b2b923dfc26686115dc3cb15ca65f7d583474fe929ad13020fc25d",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-rename",
+        "section-append"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "two-cell-edit--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "multi-step",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "6c3fe0b6df7f54b30b832ebba8515f75dd9929cc3a54f0ebe19f8d4792b12930",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-update-cell",
+        "table-update-cell"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "two-metadata-edit--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "multi-step",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "visits",
+          "pass": true
+        },
+        {
+          "key": "draft",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "ebda507048ea26360a97e0aaffd986789c964cd709b40db2841a25856a9be424",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed",
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-typed--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "draft",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "2ea183adb180a884e2edbd88f0d4602d4e863ff6c1641573280a2b16c1b9e940",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-typed--s0",
+      "turn": 2,
+      "seed": 0,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "draft",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "437c246618483ac75afcd25b81e4bfb2e2330dfb04ebcf9dc917461e77a2105b",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-cell--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "7d378799fa962c198174e884555b4af60556c512a7ed5c9e9c039b1cd4cc9354",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-update-cell"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-cell--s0",
+      "turn": 2,
+      "seed": 0,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "d479eb6d8b0b41eb6b3a320478437cf97cf2bd23820fc1ba135b3954433495c6",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-update-cell"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-heading--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "a03fbecca3c8693319f9412f04b4294c30d3e3fa1c89352efec1c89c71522d4b",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-rename"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-heading--s0",
+      "turn": 2,
+      "seed": 0,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "559618685cfb2f453acdeb28b9dfbd7338414279168fa4e48ac53d03a1e115d7",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-append"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-checkbox--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "c50b1e94ac642e61f29101675704324036e79a2d3ac8213be6fb685075d6a21a",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-set-checked"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-checkbox--s0",
+      "turn": 2,
+      "seed": 0,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "cf764785a1967429625f7d244c80735fc391b442abdeb57126ad5a4fbb6e2289",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-set-checked"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-typed--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "draft",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "1bf39e5e47800db2c7150d8d46d46b4efbf5ec71b9d4c5a5bbadfbd143e2ec04",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-typed--s1",
+      "turn": 2,
+      "seed": 1,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "draft",
+          "pass": true
+        }
+      ],
+      "factual_pass": null,
+      "row_sha256": "f5fe538501435f0b88a300f587e5af2e5a34f12123d866bb650e8699f9eff16b",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-cell--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "5d96ca5268311a2d564fe6c9f7220de6c3d9cf3c07011b88c1186561c7dea78e",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-update-cell"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-cell--s1",
+      "turn": 2,
+      "seed": 1,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "7a028c8d52eeb8776d27487ed32f10dd754d98501c4e1d2702392659fa2f680b",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "table-update-cell"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-heading--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "0f6161c245a185b63848539dd786fb6da6b335a28560e78eb30ec2470edd1409",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-rename"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-heading--s1",
+      "turn": 2,
+      "seed": 1,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "b0bd02ee64c64becfb0b2332002b7c9800ad091ae1ea33d27e9710ee4a266258",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "section-append"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-checkbox--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "0c972923e8f3ea47f3302ac24ee62454bfd0ef3c059c76b73f7bc8b2b7a58546",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-set-checked"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "resume-checkbox--s1",
+      "turn": 2,
+      "seed": 1,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": null,
+      "row_sha256": "53b4b5cfb52f1a0a07b00eb92cbb5e88ee5f3d688437293355defbb9d9acb818",
+      "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+      "successful_cli_operations": [
+        "list-set-checked"
+      ],
+      "pass": true,
+      "failures": []
+    }
+  ]
+}
