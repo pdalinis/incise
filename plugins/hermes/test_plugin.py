@@ -1704,6 +1704,88 @@ def test_mellum_explicit_subtree_deletion():
 
 
 
+def test_mellum_append_conditions_and_children():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    base = 'If a heading named "Journal" exists, append "Tickets booked." to it. Otherwise leave everything unchanged.'
+    preserved = 'Append this exact sentence to Beacon: "Scope agreed." Preserve Dependencies.'
+    for request in (base, base.replace('a heading named', 'the heading'),
+                    base.replace('everything', 'the file'), preserved):
+        parsed = literal.atomic_literal(request)
+        check("Mellum binds complete conditional or preserved-child append " + request,
+              parsed is not None and parsed['kind'] == 'append')
+    for request in ('Do not ' + base, 'If approved, ' + base,
+                    base + ' Then delete Journal.', base + '\nDelete Journal.',
+                    base.replace('exists,', 'does not exist,'),
+                    base.replace('exists,', 'exists and I approve,'),
+                    base.replace('Tickets booked.', ' Tickets booked.'),
+                    base.replace('Tickets booked.', r'Tickets\nbooked.'),
+                    preserved + ' Then delete Journal.',
+                    preserved.replace('Dependencies.', 'Dependencies if approved.'),
+                    preserved.replace('Preserve', 'Do not preserve')):
+        check("Mellum does not partially bind append intent " + request,
+              literal.atomic_literal(request) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_outline', 'section_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='append-conditions', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-v4-20261204/atlas.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for request, target, marker, addition in (
+                (base, 'Personal Atlas > Journal', b'The observatory visit is scheduled for Saturday.\n', b'Tickets booked.'),
+                (preserved, 'Personal Atlas > Projects > Beacon', b'Budget: 240 credits. Owner: Mina.\n', b'Scope agreed.')):
+            path = scratch(fixture);before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + request)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Mellum append resolves complete intent at observed full path " + target,
+                  state.spec is not None and state.spec.schema['name'] == 'section_append_target'
+                  and state.spec.arguments({}) == {'section': target, 'text': addition.decode()}
+                  and state.policy is None and state.prepared_reply_only)
+            check("Mellum append preparation preserves bytes", Path(path).read_bytes() == before)
+            result = json.loads(adapter.tool_execution('section_append_target', args={},
+                next_call=lambda args: adapter.execute('section_append_target', args, **meta), **meta))
+            check("Mellum append preserves descendants and unrelated bytes " + target,
+                  'error' not in result and before.count(marker) == 1
+                  and Path(path).read_bytes() == before.replace(marker, marker + b'\n' + addition + b'\n'))
+            check("Mellum append returns verified final-hash child check",
+                  result.get('verification', {}).get('verified') is True
+                  and result['verification']['report']['hash'] == result.get('hash'))
+        path = scratch(fixture)
+        for request in (base.replace('Journal', 'Missing'), base.replace('Journal', 'Notes'),
+                        preserved.replace('Dependencies', 'Missing'), preserved.replace('Beacon', 'Notes')):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + request)
+            check("Mellum missing or ambiguous append target/child never binds " + request,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        missing = f'In `{path}`: ' + base.replace('Journal', 'Missing')
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=missing)
+        state = adapter._states[(meta['session_id'], meta['task_id'])]
+        check("Mellum absent heading condition remains read-only", state.policy is not None
+              and state.policy.reply_only and 'absent' in state.policy.context)
+        for request in (base, preserved):
+            prompt = f'In `{path}`: ' + request
+            with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+                adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+                check("Mellum denied append preparation precedes CLI I/O", not invoke.called)
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            before = Path(path).read_bytes()
+            with patch.object(plugin.safety, 'check_write', return_value='Approval required.'), patch.object(plugin.runner, 'invoke') as invoke:
+                refused = json.loads(adapter.execute('section_append_target', {}, **meta))
+                check("Mellum append cannot bypass write approval", 'error' in refused
+                      and not invoke.called and Path(path).read_bytes() == before)
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 8})
+            external = Path(path).read_bytes()
+            refused = json.loads(adapter.execute('section_append_target', {}, **meta))
+            check("Mellum stale append preserves external bytes", refused.get('stale') is True
+                  and Path(path).read_bytes() == external)
+            path = scratch(fixture)
+        for model in ('other', 'mellum21-thinking-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message=f'In `{path}`: ' + base)
+            check("Mellum conditional append remains exact-model scoped " + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+
+
 def test_mellum_discovery_catalogue_scope():
     import copy
     from unittest.mock import patch
@@ -2878,6 +2960,7 @@ def main():
     test_mellum_task_list_boundaries()
     test_mellum_task_removal_scope()
     test_mellum_explicit_subtree_deletion()
+    test_mellum_append_conditions_and_children()
     test_mellum_discovery_catalogue_scope()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()

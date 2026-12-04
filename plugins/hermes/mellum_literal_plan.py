@@ -167,11 +167,35 @@ def prepare_section_compound(request, path):
         inspection=f'Host inspection: outline at input hash {packet["hash"]}; unique section {json.dumps(target)} and unoccupied destination {json.dumps(renamed)}.')
 
 
+def conditional_append_literal(prompt):
+    """Bind a complete positive heading condition; existence is resolved later."""
+    text = request_text(prompt)
+    if text is None:
+        return None
+    match = re.fullmatch(
+        r'if\s+(?:a|the)\s+heading\s+(?:named\s+)?"([^"\r\n]+)"\s+exists,\s*'
+        r'append\s+("(?:[^"\\\r\n]|\\.)*")\s+to\s+it\.\s*otherwise\s+leave\s+'
+        r'(?:everything|(?:the\s+)?file)\s+unchanged\s*[.!]?', text, re.I)
+    if not match or title(match[1]) != match[1] or '>' in match[1]:
+        return None
+    try:
+        payload = json.loads(match[2])
+    except ValueError:
+        return None
+    if (not isinstance(payload, str) or not payload or payload != payload.strip()
+            or len(payload) > 4000 or '\n' in payload or '\r' in payload):
+        return None
+    return {'kind': 'append', 'section': match[1], 'text': payload}
+
+
 def atomic_literal(prompt):
     """Own complete literal operations only; never bind part of a request."""
     text = request_text(prompt)
     if not text:
         return None
+    conditional = conditional_append_literal(prompt)
+    if conditional:
+        return conditional
     checked = checkbox_literal(text)
     if checked:
         return checked
@@ -210,9 +234,14 @@ def atomic_literal(prompt):
             return {'kind': 'add-item', 'list': heading, 'text': match[2], 'after': match[3]}
         return None
     match = re.fullmatch(r'append\s+(?:this\s+(?:exact\s+)?(?:sentence|line|text)\s+)?to\s+'
-                         r'(.+?):\s*"([^"\r\n]+)"\s*[.!]?', text, re.I)
-    if match and title(match[1]) and match[2] == match[2].strip():
-        return {'kind': 'append', 'section': title(match[1]), 'text': match[2]}
+                         r'(.+?):\s*"([^"\r\n]+)"\s*[.!]?'
+                         r'(?:\s+preserve\s+(.+?)\s*[.!]?)?', text, re.I)
+    if (match and title(match[1]) and match[2] == match[2].strip()
+            and (match[3] is None or (title(match[3]) and (
+                match[3].strip().startswith('"') or not re.search(
+                    r'\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b', match[3], re.I))))):
+        return {'kind': 'append', 'section': title(match[1]), 'text': match[2],
+                **({'preserved_child': title(match[3])} if match[3] is not None else {})}
     match = re.fullmatch(r'(?:make|set)\s+(.+?)\s+(?:to\s+)?(?:a\s+)?level-([1-6])\s+heading'
                          r'(?:,\s*(?:retaining|keeping)\s+(?:its|the)\s+text)?\s*[.!]?', text, re.I)
     if match and title(match[1]):
@@ -234,8 +263,12 @@ def prepare_atomic(request, path):
         packet = host._run_read('outline', path)
         if not valid_hash(packet):
             return None
-        target = host.resolve_outline_target(host.parse_outline(str(packet.get('text', ''))), request['section'])
+        outline = host.parse_outline(str(packet.get('text', '')))
+        target = host.resolve_outline_target(outline, request['section'])
         if not target:
+            return None
+        if request.get('preserved_child') and sum(
+                entry.path == target + ' > ' + request['preserved_child'] for entry in outline) != 1:
             return None
         if kind == 'append':
             route, name, operation = 'section-append', 'section_append_target', 'section-append'
