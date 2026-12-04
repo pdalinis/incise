@@ -1,5 +1,6 @@
 import type { SafeRouteKind } from "./safe-routed.ts";
 import type { ToolSchema } from "./schemas.ts";
+import { senseNovaRequestPolicy } from "./request-policy.ts";
 
 function instructionsOf(prompt: string): string {
 	return prompt.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
@@ -20,7 +21,14 @@ export function mellumNeedsContinuation(prompt: string): boolean {
 
 /** A model may finish a simple request through the actual guarded tool result. */
 export function mellumCanFinish(kind: SafeRouteKind, prompt: string, schema?: ToolSchema): boolean {
-	if (["table-query", "condition-result", "approval-request", "list-inspection"].includes(kind)) return false;
+	if (kind === "approval-request" || kind === "condition-result") {
+		const policy = senseNovaRequestPolicy(prompt, true);
+		const text = instructionsOf(prompt);
+		if (mellumNeedsContinuation(prompt) ||
+			/\b(?:read|inspect|verify|check|show|display|print|explain|summari[sz]e|compare|count|calculate|tell|find|search|why)\b/i.test(text)) return false;
+		return kind === "approval-request" ? policy?.approvalRequired === true : policy?.headingCondition !== undefined;
+	}
+	if (["table-query", "list-inspection"].includes(kind)) return false;
 	const args = schema?.parameters;
 	if (!args || args.type !== "object" || !args.properties || typeof args.properties !== "object" ||
 		Array.isArray(args.properties) || Object.keys(args.properties).length !== 0 || args.additionalProperties !== false ||

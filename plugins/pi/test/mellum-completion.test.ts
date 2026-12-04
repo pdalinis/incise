@@ -41,6 +41,16 @@ test("read and approval capabilities retain their existing completion behavior",
 		assert.equal(mellumCanFinish(kind, "Use the prepared capability.", bound), false);
 });
 
+test("explicit approval and an inspected false prerequisite can finish with their native factual result", () => {
+	assert.equal(mellumCanFinish("approval-request",
+		'Before adding "Bring binoculars." to Journal, ask for my approval and wait. Do not edit yet.'), true);
+	assert.equal(mellumCanFinish("condition-result",
+		'If a heading named "Travel" exists, append "Pack a compass." to it. Otherwise report that it is absent and make no changes.'), true);
+	assert.equal(mellumCanFinish("approval-request", 'Show the preview, then ask for approval.'), false);
+	assert.equal(mellumCanFinish("condition-result", 'If the file is ready, edit it.'), false);
+	assert.equal(mellumCanFinish("condition-result", 'If a heading named "Travel" exists, append "Ready". Also count all tasks.'), false);
+});
+
 test("compound requests remain available for all requested edits and answers", () => {
 	assert.equal(mellumNeedsContinuation('Mark "Pay library fee" done, then set visits to 7.'), true);
 	assert.equal(mellumNeedsContinuation('Rename Beacon and append "Scope agreed." to it.'), true);

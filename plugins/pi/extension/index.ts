@@ -264,7 +264,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				return senseNovaModel(ctx);
 			},
 			requestPolicy(ctx, prompt) {
-				return senseNovaModel(ctx) || mellumModel(ctx) ? senseNovaRequestPolicy(prompt) : undefined;
+				return senseNovaModel(ctx) || mellumModel(ctx) ? senseNovaRequestPolicy(prompt, mellumModel(ctx)) : undefined;
 			},
 			useStructuredPrompt(ctx) {
 				return modelFamily(ctx.model, familyOverride) === "inkling" || mellumModel(ctx) ||
