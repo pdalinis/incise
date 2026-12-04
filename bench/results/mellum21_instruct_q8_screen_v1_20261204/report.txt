@@ -1,0 +1,32 @@
+Mellum 2.1 Instruct Q8 local Incise screening
+Apple M4, 24 GiB unified memory; llama.cpp b12770-21d37994c; GPU offload; 65,536 context.
+Existing compose_5 schema and frozen tasks; no model-specific routing or product changes.
+96 first-call trials = 48 tasks x 2 seeds. 12 preselected workflow probes, maximum 4 turns.
+126 model requests total. All 108 grades and resulting file hashes reproduced offline.
+
+FIRST-CALL RESULTS (means include unsuccessful attempts)
+Family | Correct/attempts | Output tokens/task | Seconds/task
+tables | 11/12 | 77.3 | 2.93
+lists | 17/20 | 73.0 | 2.75
+sections | 18/30 | 78.8 | 2.80
+frontmatter | 18/22 | 50.8 | 1.96
+tables_read | 12/12 | 57.8 | 2.31
+
+EDIT REQUESTS ONLY (table reads excluded)
+first_call: 64/84 correct; 69.9 output tokens/task; 2.59 seconds/task; 36.41 weighted server decode tokens/second; 3013 cumulative input tokens/task.
+workflow: 9/11 correct; 148.8 output tokens/task; 5.17 seconds/task; 36.41 weighted server decode tokens/second; 8056 cumulative input tokens/task.
+
+Median server-reported decode rate: 36.49 tokens/second.
+The earlier analysis.json aggregate divides all predicted tokens by decode time; the server rate excludes the first token. Use weighted_server_decode_tokens_per_second for server-consistent comparisons.
+Wall time includes live model calls, host inspections, CLI execution and checker, excluding retrospective regrading.
+Warm serial prompt cache; context, task lengths and cache hits differ. No cold-start speed claim or paired cross-model comparison.
+Output tokens are per requested task, not per atomic tool call. Workflow counts include retries and final replies.
+8/84 first-call edit attempts and 1/11 workflow edits changed the document incorrectly.
+Workflow failures: promote-api and insert-nested-ratelimits; four-turn budget exhausted.
+Checker: 246 clean and 12 informational receipts including replays; no nonzero exits.
+Informational findings were existing ragged table alignment, explicit repair only; no reformatting performed.
+Checker success establishes structural validity, not the semantic correctness of the requested edit.
+No transport errors or truncated requests. No Pi/Hermes, retrieval, synthesis or comprehensive final-report factuality qualification.
+Prior model measurements remain current only within their original recorded scopes.
+
+Assessment: practical speed for interactive, reviewed note maintenance; insufficient reliability for unattended knowledge-base restructuring.
