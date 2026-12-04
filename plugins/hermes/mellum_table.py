@@ -49,9 +49,41 @@ def literal_cell(prompt):
     return {'table': table, 'column': column, 'label': label, 'value': value}
 
 
+def literal_cells(prompt):
+    """Own both assignments in a complete, unordered same-row request."""
+    text = request_text(prompt)
+    if text is None:
+        return None
+    quoted = r'("(?:[^"\\\r\n]|\\.)*")'
+    match = re.fullmatch(
+        r'in\s+(?:the\s+)?(.+?)(?:\s+table)?,\s*(?:change|set|update)\s+(?:the\s+)?'
+        r'(.+?)\s+(?:of|for)\s+' + quoted + r'\s+to\s+' + quoted
+        + r'\s+and\s+(?:its|the)\s+(.+?)\s+to\s+' + quoted + r'\s*[.!]?'
+        r'(?:\s+(?:keep|preserve)\s+(?:every|all)\s+other\s+cells?(?:\s+unchanged)?\s*[.!]?)?',
+        text, re.I)
+    if not match:
+        return None
+    names = [match[index] for index in (1, 2, 5)]
+    if any(not name.strip().startswith('"') and re.search(
+            r'\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b', name, re.I) for name in names):
+        return None
+    table, first, second = map(title, names)
+    if not all((table, first, second)) or first.lower() == second.lower():
+        return None
+    try:
+        label, value, other = [json.loads(match[index]) for index in (3, 4, 6)]
+    except ValueError:
+        return None
+    if (not label or any(re.search(r'[\r\n]', item) for item in (label, value, other))
+            or bare_pipe(value) or bare_pipe(other)):
+        return None
+    return {'table': table, 'label': label,
+            'updates': [{'column': first, 'value': value}, {'column': second, 'value': other}]}
+
+
 def prepare(prompt, cwd):
     from . import safe_routed as host
-    request = literal_cell(prompt)
+    request = literal_cell(prompt) or literal_cells(prompt)
     found = host.extract_markdown_path(prompt)
     if not request or not found:
         return None
@@ -77,10 +109,14 @@ def prepare(prompt, cwd):
             or not all(isinstance(row, list) and len(row) == len(columns)
                        and all(isinstance(cell, str) for cell in row) for row in rows)):
         return None
-    possible = [index for index, column in enumerate(columns) if column.lower() == request['column'].lower()]
-    output = columns.index(request['column']) if request['column'] in columns else possible[0] if len(possible) == 1 else None
-    if output is None:
-        return None
+    updates = request.get('updates', [request])
+    outputs = []
+    for update in updates:
+        possible = [index for index, column in enumerate(columns) if column.lower() == update['column'].lower()]
+        output = columns.index(update['column']) if update['column'] in columns else possible[0] if len(possible) == 1 else None
+        if output is None or output in outputs:
+            return None
+        outputs.append(output)
     matches = []
     for row in rows:
         for key, cell in enumerate(row):
@@ -90,6 +126,22 @@ def prepare(prompt, cwd):
     if len(matches) != 1:
         return None
     row, key = matches[0]
+    if 'updates' in request:
+        # "And" supplies no execution order. Keep the inspected identity stable
+        # until the last operation, even when the user also changes that cell.
+        # Neither replacement text nor a guessed post-write selector is repaired.
+        ordered = sorted(zip(outputs, updates), key=lambda item: item[0] == key)
+        operations = [{'operation': 'table-update-cell', 'arguments': {
+            'table': {'heading': table.heading, 'ordinal': table.ordinal},
+            'where': {columns[key]: row[key]}, 'column': columns[index], 'value': update['value']}}
+            for index, update in ordered]
+        return host.RouteSpec('literal-compound', path,
+            host._schema('literal_compound_target', 'Complete the entire literal request; the host owns the ordered operations and every argument. Supply no arguments.'),
+            operations[0]['operation'], True, lambda _params: dict(operations[0]['arguments']),
+            'Incise resolved both cell assignments through tables and unfiltered rows at one input hash. Use literal_compound_target once with no arguments. The host applies both updates to the exact stored row selector, changing its identity last if requested. Both operations use guarded hashes and the existing compound rollback.',
+            hash=packet['hash'], followups=lambda _params: operations[1:],
+            inspection=f'Host inspection: tables and rows agree at input hash {packet["hash"]}; unique row and both distinct output columns resolved.')
+    output = outputs[0]
     arguments = {'table': {'heading': table.heading, 'ordinal': table.ordinal},
                  'where': {columns[key]: row[key]}, 'column': columns[output], 'value': request['value']}
     return host.RouteSpec('table-update-cell-target', path,

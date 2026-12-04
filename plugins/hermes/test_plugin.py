@@ -1384,6 +1384,141 @@ def test_mellum_literal_table_source():
               and Path(path).read_bytes() == external and checked.get('hash') is not None)
 
 
+def test_mellum_same_row_compound():
+    from unittest.mock import patch
+    from incise import mellum_table
+
+    request = 'In Reading, set the Status of "Tide pools" to "reading" and its Owner to "Lee". Preserve every other cell.'
+    check("Mellum owns the complete observed two-cell request", mellum_table.literal_cells(request) == {
+        'table': 'Reading', 'label': 'Tide pools', 'updates': [
+            {'column': 'Status', 'value': 'reading'}, {'column': 'Owner', 'value': 'Lee'}]})
+    renamed = 'In the "Inventory" table, update "State" for "Paper | toner" to "ordered" and the "Assignee" to "Ari". Keep all other cells unchanged.'
+    check("Mellum two-cell ownership is independent of fixture vocabulary", mellum_table.literal_cells(renamed) == {
+        'table': 'Inventory', 'label': 'Paper | toner', 'updates': [
+            {'column': 'State', 'value': 'ordered'}, {'column': 'Assignee', 'value': 'Ari'}]})
+    for bad in (request + ' Then delete Journal.', 'Do not ' + request,
+                request + ' Ask for approval.', 'If approved, ' + request,
+                request.replace(' and its ', ' then set its '),
+                request.replace('its Owner', 'its status'),
+                request.replace('"Lee"', '"bad | cell"'),
+                request.replace('"Lee"', '"bad\\ncell"'),
+                request.replace('"Tide pools"', '""'),
+                request.replace('Reading,', 'Reading if approved,'),
+                request.replace('"Lee"', 'null'), request + '\nSet visits to 2.'):
+        check("Mellum two-cell parser refuses partial or unsafe ownership " + bad,
+              mellum_table.literal_cells(bad) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['table_edit', 'table_get', 'md_tables'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='same-row-compound', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-v4-20261204/atlas.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for wording, old, new in (
+                (request, b'| Tide pools | queued | Mina |', b'| Tide pools | reading | Lee |'),
+                (request.replace('Tide pools', 'Maps | trails'),
+                 b'| Maps \\| trails | reading | Jo |', b'| Maps \\| trails | reading | Lee |'),
+                ('In Reading, set the Book of "Tide pools" to ' + json.dumps('Maps \\| trails') + ' and its Owner to "Ari".',
+                 b'| Tide pools | queued | Mina |', b'| Maps \\| trails | queued | Ari |'),
+                ('In Reading, change the Status for "Tide pools" to "queued" and the Owner to "Mina".',
+                 b'| Tide pools | queued | Mina |', b'| Tide pools | queued | Mina |')):
+            path = scratch(fixture)
+            before = Path(path).read_bytes()
+            prompt = f'In `{path}`: {wording}'
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Mellum two-cell preparation owns both updates without writing " + wording,
+                  state.spec is not None and state.spec.kind == 'literal-compound'
+                  and state.prepared_reply_only and Path(path).read_bytes() == before)
+            if state.spec is None:
+                continue
+            dispatched = []
+            blocked = json.loads(adapter.tool_execution('patch', args={'path': path, 'patch': 'irrelevant'},
+                next_call=lambda args: dispatched.append(args), **meta))
+            check("Mellum two-cell preparation blocks the captured raw-patch detour",
+                  blocked.get('error') and not dispatched and Path(path).read_bytes() == before)
+            result = json.loads(adapter.tool_execution('literal_compound_target', args={},
+                next_call=lambda args: adapter.execute('literal_compound_target', args, **meta), **meta))
+            check("Mellum compound cell updates preserve the entire document " + wording,
+                  'error' not in result and Path(path).read_bytes() == before.replace(old, new))
+            if old != new:
+                check("Mellum compound cell result retains actual final-hash checker",
+                      result.get('verification', {}).get('verified') is True
+                      and result['verification']['report']['hash'] == result.get('hash'))
+            else:
+                checked = plugin.runner.invoke(['check', path])[1]
+                check("Mellum unchanged compound returns the actual unchanged file hash",
+                      checked.get('hash') == result.get('hash'))
+            check("Mellum compound reports real aggregate change state",
+                  result.get('changed') == (old != new))
+        path = scratch(fixture)
+        before = Path(path).read_bytes()
+        prompt = f'In `{path}`: {request}'
+        for bad in (prompt.replace('Tide pools', 'Mina'), prompt.replace('Tide pools', 'Missing'),
+                    prompt.replace('its Owner', 'its Missing'), prompt.replace('Reading,', 'Missing,')):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=bad)
+            check("Mellum unresolved two-cell request never binds only one assignment",
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None
+                  and Path(path).read_bytes() == before)
+        original_read = plugin.safe_routed._run_read
+        def drifted(operation, path, args=None):
+            packet = original_read(operation, path, args)
+            return {**packet, 'hash': '0' * 64} if packet and operation == 'rows' else packet
+        with patch.object(plugin.safe_routed, '_run_read', side_effect=drifted):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum two-cell preparation rejects mixed input hashes",
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum denied two-cell read performs no CLI I/O", not invoke.called)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        with patch.object(plugin.safety, 'check_write', return_value='Approval required.'), patch.object(plugin.runner, 'invoke') as invoke:
+            result = json.loads(adapter.execute('literal_compound_target', {}, **meta))
+            check("Mellum compound honors write approval before either edit",
+                  result.get('error') and not invoke.called and Path(path).read_bytes() == before)
+        real_invoke = plugin.runner.invoke
+        edits = []
+        def refuse_second(argv, timeout=30.0):
+            if argv[0] == 'table-update-cell':
+                edits.append(argv)
+                if len(edits) == 2:
+                    return plugin.runner.EXIT_USAGE, {'ok': False, 'error': 'Injected second-cell refusal.'}, ''
+            return real_invoke(argv, timeout=timeout)
+        with patch.object(plugin.runner, 'invoke', side_effect=refuse_second):
+            result = json.loads(adapter.execute('literal_compound_target', {}, **meta))
+        check("Mellum second-cell refusal rolls back the first actual edit exactly",
+              result.get('error') and len(edits) == 2 and Path(path).read_bytes() == before)
+        check("Mellum second cell uses the first write's hash guard",
+              len(edits) == 2 and '--if-match' in edits[0] and '--if-match' in edits[1]
+              and edits[0][-1] != edits[1][-1])
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        edits.clear()
+        external = []
+        def refuse_after_external(argv, timeout=30.0):
+            if argv[0] == 'table-update-cell':
+                edits.append(argv)
+                if len(edits) == 2:
+                    real_invoke(['frontmatter-set', path, '--args', json.dumps({'key': 'visits', 'value': 8})])
+                    external.append(Path(path).read_bytes())
+                    return plugin.runner.EXIT_USAGE, {'ok': False, 'error': 'Injected second-cell refusal.'}, ''
+            return real_invoke(argv, timeout=timeout)
+        with patch.object(plugin.runner, 'invoke', side_effect=refuse_after_external):
+            result = json.loads(adapter.execute('literal_compound_target', {}, **meta))
+        check("Mellum refused second cell preserves a concurrent external edit and reports partial progress",
+              result.get('partialProgress') is True and len(external) == 1
+              and Path(path).read_bytes() == external[0]
+              and b'| Tide pools | reading | Mina |' in external[0])
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 9})
+        external = Path(path).read_bytes()
+        result = json.loads(adapter.execute('literal_compound_target', {}, **meta))
+        check("Mellum stale two-cell input preserves external changes",
+              result.get('stale') is True and Path(path).read_bytes() == external)
+        for model in ('other', 'mellum21-thinking-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message=prompt)
+            check("Mellum two-cell binding remains exact-model scoped " + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+
+
 def test_mellum_atomic_literal_requests():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -3032,6 +3167,7 @@ def main():
     test_mellum_literal_plans()
     test_mellum_section_compound_binding()
     test_mellum_literal_table_source()
+    test_mellum_same_row_compound()
     test_mellum_atomic_literal_requests()
     test_mellum_task_list_boundaries()
     test_mellum_task_removal_scope()
