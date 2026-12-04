@@ -1644,6 +1644,15 @@ def test_mellum_readonly_display_guidance():
               workflow.readonly_guidance('Return ' + word + ' text. Do not edit anything.', policy) is None)
     check("Quoted payload words do not suppress ordinary display guidance", workflow.readonly_guidance(
           'Who owns "Raw notes"? Do not edit anything.', policy) is not None)
+    for request in ['Return the answer as `JSON`. Do not edit anything.',
+                    'Use "YAML" for the answer. Do not edit anything.',
+                    "Output 'Markdown' only. Do not edit anything.",
+                    'Format the answer as "raw". Do not edit anything.',
+                    'Return this format: ```json\n{}\n``` Do not edit anything.']:
+        check("Quoted/backticked/fenced format request keeps its representation " + request,
+              workflow.readonly_guidance(request, policy) is None)
+    check("A quoted format-name title remains data without a format cue", workflow.readonly_guidance(
+          'Who owns "JSON"? Do not edit anything.', policy) is not None)
     for other in [None, classify('Ask for my approval before editing.', possessive_approval=True),
                   classify('Ask me which target; do not guess.')]:
         check("Mellum human display rule is read-only inspection only", workflow.readonly_guidance(prompt, other) is None)

@@ -136,6 +136,13 @@ def readonly_guidance(prompt, policy):
         return None
     if re.search(r'\b(?:raw|verbatim|source|markdown|json|yaml|code|exact)\b', instructions(prompt), re.I):
         return None
+    if '```' in prompt or '~~~' in prompt:
+        return None
+    for label in re.finditer(r'''(?P<quote>[`"'])(?:raw|verbatim|source|markdown|json|yaml|code|exact)(?P=quote)''', prompt, re.I):
+        from .request_policy import instruction_text
+        prefix = instruction_text(prompt)[:label.start()]
+        if re.search(r'\b(?:return|respond|answer|format|output|print|show|give|use|using|as|in)\b[^.!?\r\n]{0,80}$', prefix, re.I):
+            return None
     return (
         "For this read-only answer in ordinary prose, interpret JSON string escaping in a tool response "
         "as transport encoding and answer from the decoded text. Do not echo extra JSON backslashes. "
