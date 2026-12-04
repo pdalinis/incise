@@ -1233,6 +1233,97 @@ def test_mellum_literal_plans():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_section_compound_binding():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as plans
+
+    requests = [
+        'Rename Beacon to Cove, then append "Review complete." to the renamed section. Preserve Dependencies.',
+        'Rename "Beacon" to "Cove" and append "Review complete." to the renamed heading. Preserve "Dependencies".',
+    ]
+    for request in requests:
+        check("Mellum owns the complete rename and append request " + request,
+              plans.section_compound_literal(request) == {'section': 'Beacon', 'heading': 'Cove',
+                  'text': 'Review complete.', 'preserved_child': 'Dependencies'})
+    quoted = plans.section_compound_literal(
+        'Rename "Projects > Draft" to "Final", then append "Read and then file." to the renamed section.')
+    check("Mellum section compound respects quoted paths and conjunctions", quoted == {
+        'section': 'Projects > Draft', 'heading': 'Final', 'text': 'Read and then file.'})
+    for request in ('Do not ' + requests[0], requests[0] + ' Then delete Journal.',
+                    requests[0] + '\nSet visits to 9.', requests[0] + ' Ask before editing.',
+                    requests[0].replace('Cove', 'Cove > Child'),
+                    requests[0].replace('Review complete.', ' Review complete.'),
+                    requests[0].replace('Review complete.', 'First.\\nSecond.'),
+                    'Rename Beacon to Cove, then append "Note." to Journal.'):
+        check("Mellum section compound refuses partial or unsupported ownership " + request,
+              plans.section_compound_literal(request) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_outline', 'section_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='section-compound', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-v4-20261204/atlas.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for request in requests:
+            path = scratch(fixture)
+            before = Path(path).read_bytes()
+            prompt = f'In `{path}`: {request}'
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Mellum section compound binds both operations despite continuation wording",
+                  state.spec is not None and state.spec.kind == 'literal-compound'
+                  and state.prepared_reply_only and Path(path).read_bytes() == before)
+            check("Mellum follow-up uses the observed parent's new complete address",
+                  state.spec.arguments({}) == {'section': 'Personal Atlas > Projects > Beacon', 'heading': 'Cove'}
+                  and state.spec.followups({}) == [{'operation': 'section-append', 'arguments': {
+                      'section': 'Personal Atlas > Projects > Cove', 'text': 'Review complete.'}}])
+            value = json.loads(adapter.tool_execution('literal_compound_target', args={},
+                next_call=lambda args: adapter.execute('literal_compound_target', args, **meta), **meta))
+            expected = before.replace(b'### Beacon\n', b'### Cove\n').replace(
+                b'\n#### Dependencies\n', b'\nReview complete.\n\n#### Dependencies\n')
+            check("Mellum rename and append preserve the complete child subtree and all other bytes",
+                  'error' not in value and Path(path).read_bytes() == expected)
+            check("Mellum section compound reports both real edits and final-hash check",
+                  '2 operations' in value.get('description', '') and 'renamed' in value.get('description', '')
+                  and value.get('verification', {}).get('verified') is True
+                  and value['verification']['report']['hash'] == value.get('hash'))
+        path = scratch(fixture)
+        prompt = f'In `{path}`: {requests[0]}'
+        before = Path(path).read_bytes()
+        for request in (prompt.replace('Beacon', 'Missing'), prompt.replace('Beacon', 'Notes'),
+                        prompt.replace('Cove', 'Notes'), prompt.replace('Cove', 'Beacon'),
+                        prompt.replace('Preserve Dependencies', 'Preserve Missing')):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=request)
+            check("Mellum unresolved section compound never falls through to a partial rename",
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None
+                  and Path(path).read_bytes() == before)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum section compound honors denied reads before CLI I/O", not invoke.called)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        original_invoke = plugin.runner.invoke
+        edits = []
+        def refuse_append(argv, timeout=30.0):
+            if argv[0] in ('section-rename', 'section-append'):
+                edits.append(argv[0])
+            if argv[0] == 'section-append':
+                return plugin.runner.EXIT_USAGE, {'ok': False, 'error': 'Injected append refusal.'}, ''
+            return original_invoke(argv, timeout=timeout)
+        with patch.object(plugin.runner, 'invoke', side_effect=refuse_append):
+            value = json.loads(adapter.execute('literal_compound_target', {}, **meta))
+        check("Mellum section follow-up refusal rolls back the actual rename exactly",
+              'error' in value and edits == ['section-rename', 'section-append'] and Path(path).read_bytes() == before)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 8})
+        external = Path(path).read_bytes()
+        value = json.loads(adapter.execute('literal_compound_target', {}, **meta))
+        check("Mellum section compound rejects stale input without altering external changes",
+              value.get('stale') is True and Path(path).read_bytes() == external)
+        for model in ('other', 'mellum21-thinking-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message=prompt)
+            check("Mellum section compound remains exact-model scoped " + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+
+
 def test_mellum_literal_table_source():
     from unittest.mock import patch
     from incise import mellum_table
@@ -2533,6 +2624,7 @@ def main():
     test_mellum_typed_metadata_scope()
     test_mellum_typed_binding_and_refusals()
     test_mellum_literal_plans()
+    test_mellum_section_compound_binding()
     test_mellum_literal_table_source()
     test_mellum_atomic_literal_requests()
     test_mellum_task_list_boundaries()

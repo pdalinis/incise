@@ -115,6 +115,58 @@ def compound_literal(prompt):
     return None
 
 
+def section_compound_literal(prompt):
+    text = request_text(prompt)
+    clauses = two_clauses(text) if text else None
+    if not clauses:
+        return None
+    rename = re.fullmatch(r'rename\s+(.+?)\s+to\s+(.+?)\s*[.!]?', clauses[0], re.I)
+    append = re.fullmatch(r'append\s+("(?:[^"\\\r\n]|\\.)*")\s+to\s+(?:the\s+)?renamed\s+'
+                          r'(?:section|heading)\s*[.!]?(?:\s+preserve\s+(.+?)\s*[.!]?)?', clauses[1], re.I)
+    if not rename or not append:
+        return None
+    section, heading = title(rename[1]), title(rename[2])
+    child = title(append[2]) if append[2] is not None else None
+    if not section or not heading or '>' in heading or (append[2] is not None and not child):
+        return None
+    try:
+        payload = json.loads(append[1])
+    except ValueError:
+        return None
+    if not isinstance(payload, str) or not payload or payload != payload.strip() or len(payload) > 4000 or '\n' in payload or '\r' in payload:
+        return None
+    return {'section': section, 'heading': heading, 'text': payload,
+            **({'preserved_child': child} if child else {})}
+
+
+def prepare_section_compound(request, path):
+    from . import safe_routed as host
+    packet = host._run_read('outline', path)
+    if not valid_hash(packet):
+        return None
+    outline = host.parse_outline(str(packet.get('text', '')))
+    target = host.resolve_outline_target(outline, request['section'])
+    if not target:
+        return None
+    parent, separator, old_heading = target.rpartition(' > ')
+    if request['heading'] == (old_heading if separator else target):
+        return None
+    renamed = parent + separator + request['heading']
+    if any(entry.path == renamed for entry in outline):
+        return None
+    if request.get('preserved_child') and sum(
+            entry.path == target + ' > ' + request['preserved_child'] for entry in outline) != 1:
+        return None
+    first = {'section': target, 'heading': request['heading']}
+    second = {'section': renamed, 'text': request['text']}
+    return host.RouteSpec('literal-compound', path,
+        host._schema('literal_compound_target', 'Complete the entire literal request; the host owns the ordered operations and every argument. Supply no arguments.'),
+        'section-rename', True, lambda _params: dict(first),
+        'Incise resolved the complete rename and append request through its outline reader. Use literal_compound_target once with no arguments; the host renames the section then appends the exact text to its new full path, preserving descendants. Both operations use guarded hashes and the existing compound rollback.',
+        hash=packet['hash'], followups=lambda _params: [{'operation': 'section-append', 'arguments': dict(second)}],
+        inspection=f'Host inspection: outline at input hash {packet["hash"]}; unique section {json.dumps(target)} and unoccupied destination {json.dumps(renamed)}.')
+
+
 def atomic_literal(prompt):
     """Own complete literal operations only; never bind part of a request."""
     text = request_text(prompt)
@@ -231,12 +283,15 @@ def prepare(prompt, cwd):
     """Resolve a complete plan without editing. Imported lazily after adapter load."""
     from . import safe_routed as host
     body, compound, atomic = body_literal(prompt), compound_literal(prompt), atomic_literal(prompt)
+    section_compound = section_compound_literal(prompt)
     found = host.extract_markdown_path(prompt)
-    if not found or not (body or compound or atomic):
+    if not found or not (body or compound or atomic or section_compound):
         return None
     path = str((Path(cwd) / found).resolve())
     if host.safety.check_read(path):
         return None
+    if section_compound:
+        return prepare_section_compound(section_compound, path)
     if atomic:
         return prepare_atomic(atomic, path)
     if body:

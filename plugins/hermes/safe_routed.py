@@ -2940,11 +2940,13 @@ class SafeRoutedAdapter:
         from . import mellum_workflow, mellum_literal_plan, mellum_table
         literal_owned = self._mellum(model) and bool(mellum_literal_plan.body_literal(str(user_message or ""))
             or mellum_literal_plan.compound_literal(str(user_message or ""))
+            or mellum_literal_plan.section_compound_literal(str(user_message or ""))
             or mellum_literal_plan.atomic_literal(str(user_message or ""))
             or mellum_table.literal_cell(str(user_message or "")))
         continuation = (self._mellum(model) and mellum_workflow.needs_continuation(str(user_message or ""))
                         and frontmatter_release_intent(str(user_message or "")) is None
-                        and mellum_literal_plan.compound_literal(str(user_message or "")) is None)
+                        and mellum_literal_plan.compound_literal(str(user_message or "")) is None
+                        and mellum_literal_plan.section_compound_literal(str(user_message or "")) is None)
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy, sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None)
             if len(self._states) > 256:
