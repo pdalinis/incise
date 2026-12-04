@@ -189,7 +189,7 @@ async function ideal(request, session) {
 				call.arguments,
 				new AbortController().signal,
 				undefined,
-				{ cwd: request.cwd },
+				{ cwd: request.cwd, model: session.model },
 			);
 			results.push({
 				tool_call_id: `ideal-${index}`,
