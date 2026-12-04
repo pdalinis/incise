@@ -1,0 +1,101 @@
+EEE.........................EEE................................................
+======================================================================
+ERROR: test_model_text_cannot_manufacture_a_check (test_mellum_check_receipt_v1.CheckReceipt.test_model_text_cannot_manufacture_a_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/incise-mellum-paired-package-preflight-v2/bench/test_mellum_check_receipt_v1.py", line 24, in test_model_text_cannot_manufacture_a_check
+    row = self.row()
+  File "/private/tmp/incise-mellum-paired-package-preflight-v2/bench/test_mellum_check_receipt_v1.py", line 14, in row
+    return json.loads((ROOT / 'bench/results/mellum_pi_kb_regression_v4_20261204/prose-check-sdk.json').read_text())['row']
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/incise-mellum-paired-package-preflight-v2/bench/results/mellum_pi_kb_regression_v4_20261204/prose-check-sdk.json'
+
+======================================================================
+ERROR: test_real_sdk_prose_edit_retains_actual_check (test_mellum_check_receipt_v1.CheckReceipt.test_real_sdk_prose_edit_retains_actual_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/incise-mellum-paired-package-preflight-v2/bench/test_mellum_check_receipt_v1.py", line 17, in test_real_sdk_prose_edit_retains_actual_check
+    row = self.row()
+  File "/private/tmp/incise-mellum-paired-package-preflight-v2/bench/test_mellum_check_receipt_v1.py", line 14, in row
+    return json.loads((ROOT / 'bench/results/mellum_pi_kb_regression_v4_20261204/prose-check-sdk.json').read_text())['row']
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/incise-mellum-paired-package-preflight-v2/bench/results/mellum_pi_kb_regression_v4_20261204/prose-check-sdk.json'
+
+======================================================================
+ERROR: test_stale_or_mismatched_sdk_metadata_cannot_pass (test_mellum_check_receipt_v1.CheckReceipt.test_stale_or_mismatched_sdk_metadata_cannot_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/incise-mellum-paired-package-preflight-v2/bench/test_mellum_check_receipt_v1.py", line 29, in test_stale_or_mismatched_sdk_metadata_cannot_pass
+    original = self.row()
+  File "/private/tmp/incise-mellum-paired-package-preflight-v2/bench/test_mellum_check_receipt_v1.py", line 14, in row
+    return json.loads((ROOT / 'bench/results/mellum_pi_kb_regression_v4_20261204/prose-check-sdk.json').read_text())['row']
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/incise-mellum-paired-package-preflight-v2/bench/results/mellum_pi_kb_regression_v4_20261204/prose-check-sdk.json'
+
+======================================================================
+ERROR: setUpClass (test_mellum_hermes_normal_audit_v4.ReceiptPaths)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/incise-mellum-paired-package-preflight-v2/bench/test_mellum_hermes_normal_audit_v4.py", line 17, in setUpClass
+    cls.row = json.loads((ROOT / plan['results']['live'] / 'raw.jsonl').read_text().splitlines()[0])
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/incise-mellum-paired-package-preflight-v2/bench/results/mellum_hermes_normal_v9_full_20261204_live/raw.jsonl'
+
+======================================================================
+ERROR: test_actual_captures_and_faults (test_mellum_hermes_wire_receipts_v1.ReceiptRecoveryTests.test_actual_captures_and_faults)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/incise-mellum-paired-package-preflight-v2/bench/test_mellum_hermes_wire_receipts_v1.py", line 29, in test_actual_captures_and_faults
+    rows={r['case_id']:r for r in map(json.loads,(pool/'raw.jsonl').read_text().splitlines())}
+                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'bench/results/mellum_hermes_normal_independent2_v4_20261204_cpu/raw.jsonl'
+
+======================================================================
+ERROR: test_audit_keeps_nonreceipt_failures_and_raw_rows (test_mellum_hermes_wire_receipts_v1.ReceiptRecoveryTests.test_audit_keeps_nonreceipt_failures_and_raw_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/incise-mellum-paired-package-preflight-v2/bench/test_mellum_hermes_wire_receipts_v1.py", line 10, in test_audit_keeps_nonreceipt_failures_and_raw_rows
+    rows = [json.loads(line) for line in Path(plan['results']['cpu'], 'raw.jsonl').read_text().splitlines()]
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'bench/results/mellum_hermes_normal_independent2_v4_20261204_cpu/raw.jsonl'
+
+----------------------------------------------------------------------
+Ran 78 tests in 0.450s
+
+FAILED (errors=6)
