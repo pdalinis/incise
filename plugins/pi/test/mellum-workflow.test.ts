@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, open, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -57,6 +58,10 @@ test("actual tool-call hook refuses cross-family rewrites and missing child posi
 		input: { action: "replace-body", text: "replacement", overwrite: true } }, ctx)).block, true);
 	assert.equal(await events.get("tool_call")({ toolName: "list_edit",
 		input: { action: "add-item", text: "Collect parcel", after: "Buy tea" } }, ctx), undefined);
+	assert.equal((await events.get("tool_call")({ toolName: "section_append",
+		input: { section: { heading: "Errands" }, text: "- [ ] Collect parcel" } }, ctx)).block, true);
+	assert.equal(await events.get("tool_call")({ toolName: "list_add_item",
+		input: { text: "Collect parcel", after: "Buy tea", list: { heading: "Errands" } } }, ctx), undefined);
 	events.get("before_agent_start")({ prompt: 'Create a final child section called "Equipment" inside Observatory.' }, ctx);
 	assert.equal((await events.get("tool_call")({ toolName: "section_edit",
 		input: { action: "insert", new_heading: "Equipment" } }, ctx)).block, true);
@@ -89,4 +94,27 @@ test("checker receipts retain findings, refuse stale-hash claims and never repai
 		assert.deepEqual(calls, [{ command: "/test/incise", args: ["check", "/tmp/a.md", "--json"] }]);
 		assert.match(result.content.at(-1).text, hash === "same" ? /info; 1 finding/ : /could not be verified/);
 	}
+});
+
+test("successful builtin prose edits receive a final hash-bound checker receipt", async () => {
+	const work = await mkdtemp(join(tmpdir(), "incise-mellum-prose-check-"));
+	try {
+		const path = join(work, "a.md");
+		const before = "# Notes\n\nOriginal prose.\n", after = "# Notes\n\nUpdated! prose.\n";
+		await writeFile(path, before);
+		const hash = createHash("sha256").update(after).digest("hex");
+		const { events, calls, ctx } = setup({ schema_version: 1, hash, status: "clean", findings: [] });
+		events.get("before_agent_start")({ prompt: "Correct the wording inside the existing paragraph." }, ctx);
+		assert.equal(await events.get("tool_call")({ toolName: "edit", toolCallId: "prose",
+			input: { path, edits: [{ oldText: "Original", newText: "Updated!" }] } }, ctx), undefined);
+		const file = await open(path, "r+");
+		try { await file.write(Buffer.from("Updated!"), 0, 8, before.indexOf("Original")); }
+		finally { await file.close(); }
+		const result = await events.get("tool_result")({ toolName: "edit", toolCallId: "prose",
+			isError: false, content: [{ type: "text", text: "Updated." }] }, ctx);
+		assert.equal(result.details.hash, hash);
+		assert.equal(result.details.verification.verified, true);
+		assert.equal(result.details.mutationSource, "generic-prose-edit");
+		assert.deepEqual(calls, [{ command: "/test/incise", args: ["check", path, "--json"] }]);
+	} finally { await rm(work, { recursive: true, force: true }); }
 });

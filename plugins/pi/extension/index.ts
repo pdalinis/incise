@@ -17,6 +17,7 @@ import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { installSenseNovaWorkflow } from "./sensenova-workflow.ts";
 import { installMellumWorkflow, MELLUM_COMPLETION } from "./mellum-workflow.ts";
 import { mellumCanFinish, mellumNeedsContinuation } from "./mellum-completion.ts";
+import { mellumActionTools, type MellumActionTool } from "./mellum-tools.ts";
 import { inspectBeforeEdit, type Inspection } from "./workflow-inspection.ts";
 import { installSafeRoutedProfile, type SafeRouteKind } from "./safe-routed.ts";
 import { loadMeasuredSchemas, PROMPT_METADATA, STRUCTURAL_READ_SCHEMAS, type ToolSchema } from "./schemas.ts";
@@ -88,7 +89,7 @@ function argvFor(name: string, operation: string, path: string, args: ToolArgume
 }
 
 function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSchema, workflow: boolean,
-	mellumEnabled: (ctx: { model?: { id?: string } }) => boolean): void {
+	mellumEnabled: (ctx: { model?: { id?: string } }) => boolean, binding?: MellumActionTool): void {
 	const prompt = PROMPT_METADATA[schema.name];
 	pi.registerTool({
 		name: schema.name,
@@ -98,7 +99,9 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 		promptGuidelines: prompt?.guidelines,
 		parameters: schema.parameters as TSchema,
 		async execute(_toolCallId, params, signal, _onUpdate, ctx) {
-			const invocation = prepareInvocation(schema.name, params as ToolArguments, ctx.cwd);
+			if (binding && !mellumEnabled(ctx)) throw new Error("This action tool requires the explicit Mellum safe-routed profile.");
+			const invocation = prepareInvocation(binding?.baseName ?? schema.name,
+				binding ? { ...params as ToolArguments, action: binding.action } : params as ToolArguments, ctx.cwd);
 			let inspection: Inspection | undefined;
 			const call = async () => {
 				const argv = argvFor(schema.name, invocation.operation, invocation.path, invocation.args);
@@ -206,10 +209,13 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		() => routeControl?.preparedReadBinding(), () => routeControl?.approvedFollowupBinding(),
 		() => routeControl?.preparedWriteBinding());
 	const schemas = [...diagnostics.schemas, ...structural];
-	diagnostics.registeredTools = schemas.map((schema) => schema.name);
+	const mellumTools = profile === "safe-routed" ? mellumActionTools(diagnostics.schemas) : [];
+	diagnostics.registeredTools = [...schemas.map((schema) => schema.name), ...mellumTools.map(tool => tool.schema.name)];
 	for (const schema of schemas) {
 		registerTool(pi, binary, schema, senseNovaWorkflow, mellumModel);
 	}
+
+	for (const tool of mellumTools) registerTool(pi, binary, tool.schema, false, mellumModel, tool);
 
 	if (profile !== "auto") diagnostics.profileDecision = selectProfile(profile, undefined);
 	if (profile === "auto" || profile === "safe-routed") {
@@ -230,6 +236,11 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		routeControl = installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
+			additionalOwnedTools: mellumTools.map(tool => tool.schema.name),
+			fallbackTools(ctx) {
+				return mellumModel(ctx) ? [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name),
+					...mellumTools.map(tool => tool.schema.name)] : undefined;
+			},
 			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt); },
 			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx); },
 			prepareWholeTableRead(ctx) { return senseNovaModel(ctx) || mellumModel(ctx); },

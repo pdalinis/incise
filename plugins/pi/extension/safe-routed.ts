@@ -1594,6 +1594,8 @@ async function contextualTableRoute(pi: ExtensionAPI, binary: ResolvedBinary,
 }
 
 export interface SafeRoutedOptions {
+	additionalOwnedTools?: readonly string[];
+	fallbackTools?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): string[] | undefined;
 	canPrepare?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): boolean;
 	prepareExplicitSubtreeDelete?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareWholeTableRead?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
@@ -1630,7 +1632,7 @@ export function installSafeRoutedProfile(
 		"table_add_row_target", "table_delete_row_target", "table_update_cell_target",
 		"table_query",
 	]);
-	const ownedNames = new Set([...options.standardTools, ...routedNames]);
+	const ownedNames = new Set([...options.standardTools, ...routedNames, ...(options.additionalOwnedTools ?? [])]);
 	let state: RoutedState | undefined;
 	let completionHookInstalled = false;
 	let policyDeferredRead = false;
@@ -1954,7 +1956,7 @@ export function installSafeRoutedProfile(
 		}
 		if (!spec) {
 			options.onRoute?.("standard");
-			activate(familyTools(options.standardTools, keepForeignRead ? requestFamily(event.prompt) : undefined));
+			activate(options.fallbackTools?.(ctx, event.prompt) ?? familyTools(options.standardTools, keepForeignRead ? requestFamily(event.prompt) : undefined));
 			return;
 		}
 		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx),

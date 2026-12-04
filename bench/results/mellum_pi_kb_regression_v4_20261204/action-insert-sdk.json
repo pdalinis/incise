@@ -1,0 +1,764 @@
+{
+  "scope": "Scripted provider, real SDK/plugin/binary; zero model inference.",
+  "requests": [
+    {
+      "model": "mellum21-instruct-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use list_add_item for insertions into existing lists; section_append only appends section body text. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Sections in `corpus/sections/deep-nesting.md` (address by heading path, e.g. \"Deep heading nesting > Install\"):\n  Deep heading nesting   (body, 4 subsections)\n    Install   (body, 3 subsections)\n      macOS   (body, 2 subsections)\n        Apple Silicon   (body)\n        Intel   (body)\n      Linux   (body, 2 subsections)\n        Debian   (body)\n        Fedora   (body)\n      Windows   (body)\n    Upgrade   (no body of its own, 2 subsections)\n      macOS   (body)\n      Linux   (body)\n    Uninstall   (no body of its own, 1 subsection)\n      macOS   (body)\n    Reference   (no body of its own, 1 subsection)\n      API   (no body of its own, 1 subsection)\n        Endpoints   (no body of its own, 1 subsection)\n          Authentication   (body)\n\nCreate a final child section called \"FreeBSD\" inside Install, containing only \"Use pkg.\""
+            }
+          ]
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 2048,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "table_get",
+            "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File to read."
+                },
+                "table": {
+                  "type": "object",
+                  "description": "Which table to edit, addressed by content. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "type": "string",
+                      "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                    },
+                    "ordinal": {
+                      "type": "integer",
+                      "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ]
+                },
+                "filter": {
+                  "type": "object",
+                  "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "path",
+                "table"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_tables",
+            "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the markdown file."
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_lists",
+            "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the markdown file."
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_outline",
+            "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the markdown file."
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "section_insert",
+            "description": "Create a new section relative to an existing section. first-child/last-child create children of section; before/after create siblings. Pass body text without the new heading; use an empty body string for a heading without text.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File to edit."
+                },
+                "section": {
+                  "type": "object",
+                  "description": "Which section to act on, addressed by heading path. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "type": "string",
+                      "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once."
+                    },
+                    "ordinal": {
+                      "type": "integer",
+                      "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH."
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ]
+                },
+                "position": {
+                  "type": "string",
+                  "description": "For insert: where the new section goes relative to `section`. before/after make it a sibling; first-child/last-child make it a subsection. after and last-child go past the whole subtree.",
+                  "enum": [
+                    "before",
+                    "after",
+                    "first-child",
+                    "last-child"
+                  ]
+                },
+                "new_heading": {
+                  "type": "string",
+                  "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`."
+                },
+                "body": {
+                  "type": "string",
+                  "description": "For insert: the new section's body. Optional."
+                }
+              },
+              "required": [
+                "path",
+                "section",
+                "position",
+                "new_heading",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "seed": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0
+    },
+    {
+      "model": "mellum21-instruct-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use list_add_item for insertions into existing lists; section_append only appends section body text. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Sections in `corpus/sections/deep-nesting.md` (address by heading path, e.g. \"Deep heading nesting > Install\"):\n  Deep heading nesting   (body, 4 subsections)\n    Install   (body, 3 subsections)\n      macOS   (body, 2 subsections)\n        Apple Silicon   (body)\n        Intel   (body)\n      Linux   (body, 2 subsections)\n        Debian   (body)\n        Fedora   (body)\n      Windows   (body)\n    Upgrade   (no body of its own, 2 subsections)\n      macOS   (body)\n      Linux   (body)\n    Uninstall   (no body of its own, 1 subsection)\n      macOS   (body)\n    Reference   (no body of its own, 1 subsection)\n      API   (no body of its own, 1 subsection)\n        Endpoints   (no body of its own, 1 subsection)\n          Authentication   (body)\n\nCreate a final child section called \"FreeBSD\" inside Install, containing only \"Use pkg.\""
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "actual-sdk-call",
+              "type": "function",
+              "function": {
+                "name": "section_insert",
+                "arguments": "{\"path\":\"corpus/sections/deep-nesting.md\",\"section\":{\"heading\":\"Deep heading nesting > Install\"},\"position\":\"last-child\",\"new_heading\":\"FreeBSD\",\"body\":\"Use pkg.\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "Applied: added the section \"FreeBSD\" (level 3). (+4 lines.)\nIncise inspected outline at the edit input hash.\n\nIncise check: clean; 0 finding(s), at the resulting file hash. No repairs applied.",
+          "tool_call_id": "actual-sdk-call"
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 2048,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "table_get",
+            "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File to read."
+                },
+                "table": {
+                  "type": "object",
+                  "description": "Which table to edit, addressed by content. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "type": "string",
+                      "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                    },
+                    "ordinal": {
+                      "type": "integer",
+                      "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ]
+                },
+                "filter": {
+                  "type": "object",
+                  "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "path",
+                "table"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_tables",
+            "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the markdown file."
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_lists",
+            "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the markdown file."
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_outline",
+            "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the markdown file."
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "section_insert",
+            "description": "Create a new section relative to an existing section. first-child/last-child create children of section; before/after create siblings. Pass body text without the new heading; use an empty body string for a heading without text.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File to edit."
+                },
+                "section": {
+                  "type": "object",
+                  "description": "Which section to act on, addressed by heading path. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "type": "string",
+                      "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once."
+                    },
+                    "ordinal": {
+                      "type": "integer",
+                      "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH."
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ]
+                },
+                "position": {
+                  "type": "string",
+                  "description": "For insert: where the new section goes relative to `section`. before/after make it a sibling; first-child/last-child make it a subsection. after and last-child go past the whole subtree.",
+                  "enum": [
+                    "before",
+                    "after",
+                    "first-child",
+                    "last-child"
+                  ]
+                },
+                "new_heading": {
+                  "type": "string",
+                  "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`."
+                },
+                "body": {
+                  "type": "string",
+                  "description": "For insert: the new section's body. Optional."
+                }
+              },
+              "required": [
+                "path",
+                "section",
+                "position",
+                "new_heading",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "seed": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0
+    }
+  ],
+  "row": {
+    "mode": "run",
+    "capped": false,
+    "elapsed_s": 0.11,
+    "completion_tokens": 2,
+    "input_tokens": 2,
+    "reasoning_tokens": 0,
+    "reasoning_characters": 0,
+    "n_turns": 2,
+    "turns": [
+      {
+        "content": "",
+        "reasoning_content": "",
+        "reasoning_characters": 0,
+        "tool_calls": [
+          {
+            "id": "actual-sdk-call",
+            "type": "function",
+            "function": {
+              "name": "section_insert",
+              "arguments": "{\"path\":\"corpus/sections/deep-nesting.md\",\"section\":{\"heading\":\"Deep heading nesting > Install\"},\"position\":\"last-child\",\"new_heading\":\"FreeBSD\",\"body\":\"Use pkg.\"}"
+            }
+          }
+        ],
+        "finish_reason": "toolUse",
+        "completion_tokens": 1,
+        "reasoning_tokens": 0
+      },
+      {
+        "content": "Requested edit completed.",
+        "reasoning_content": "",
+        "reasoning_characters": 0,
+        "tool_calls": [],
+        "finish_reason": "stop",
+        "completion_tokens": 1,
+        "reasoning_tokens": 0
+      }
+    ],
+    "tool_calls": [
+      {
+        "id": "actual-sdk-call",
+        "type": "function",
+        "function": {
+          "name": "section_insert",
+          "arguments": "{\"path\":\"corpus/sections/deep-nesting.md\",\"section\":{\"heading\":\"Deep heading nesting > Install\"},\"position\":\"last-child\",\"new_heading\":\"FreeBSD\",\"body\":\"Use pkg.\"}"
+        }
+      }
+    ],
+    "tool_results": [
+      {
+        "tool_call_id": "actual-sdk-call",
+        "name": "section_insert",
+        "is_error": false,
+        "content": "Applied: added the section \"FreeBSD\" (level 3). (+4 lines.)\nIncise inspected outline at the edit input hash.\nIncise check: clean; 0 finding(s), at the resulting file hash. No repairs applied.",
+        "details": {
+          "exitCode": 0,
+          "hash": "7e66046cc96fb1651460744d3378cd23b1b949e0ef3b688c963f18380fd16cec",
+          "path": "/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures/corpus/sections/deep-nesting.md",
+          "changed": true,
+          "inspection": {
+            "schema_version": 1,
+            "source": "incise",
+            "path": "/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures/corpus/sections/deep-nesting.md",
+            "hash": "c8bdabb5e2c0f58c1e20fe32a793b28961f87a5a0a5092316c85bf87e4606ada",
+            "readers": [
+              "outline"
+            ],
+            "reports": [
+              {
+                "ok": true,
+                "text": "Sections in `/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures/corpus/sections/deep-nesting.md` (address by heading path, e.g. \"Deep heading nesting > Install\"):\n  Deep heading nesting   (body, 4 subsections)\n    Install   (body, 3 subsections)\n      macOS   (body, 2 subsections)\n        Apple Silicon   (body)\n        Intel   (body)\n      Linux   (body, 2 subsections)\n        Debian   (body)\n        Fedora   (body)\n      Windows   (body)\n    Upgrade   (no body of its own, 2 subsections)\n      macOS   (body)\n      Linux   (body)\n    Uninstall   (no body of its own, 1 subsection)\n      macOS   (body)\n    Reference   (no body of its own, 1 subsection)\n      API   (no body of its own, 1 subsection)\n        Endpoints   (no body of its own, 1 subsection)\n          Authentication   (body)",
+                "hash": "c8bdabb5e2c0f58c1e20fe32a793b28961f87a5a0a5092316c85bf87e4606ada",
+                "path": "/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures/corpus/sections/deep-nesting.md"
+              }
+            ],
+            "guarded": true
+          },
+          "verification": {
+            "source": "incise-check",
+            "verified": true,
+            "exitCode": 0,
+            "report": {
+              "schema_version": 1,
+              "path": "/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures/corpus/sections/deep-nesting.md",
+              "hash": "7e66046cc96fb1651460744d3378cd23b1b949e0ef3b688c963f18380fd16cec",
+              "status": "clean",
+              "findings": [],
+              "fix_safe": false,
+              "repaired": [],
+              "changed": false,
+              "written": false
+            }
+          }
+        }
+      }
+    ],
+    "tool_execution_events": [
+      {
+        "tool_call_id": "actual-sdk-call",
+        "name": "section_insert",
+        "is_error": false,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Applied: added the section \"FreeBSD\" (level 3). (+4 lines.)\nIncise inspected outline at the edit input hash."
+            },
+            {
+              "type": "text",
+              "text": "\nIncise check: clean; 0 finding(s), at the resulting file hash. No repairs applied."
+            }
+          ],
+          "details": {
+            "exitCode": 0,
+            "hash": "7e66046cc96fb1651460744d3378cd23b1b949e0ef3b688c963f18380fd16cec",
+            "path": "/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures/corpus/sections/deep-nesting.md",
+            "changed": true,
+            "inspection": {
+              "schema_version": 1,
+              "source": "incise",
+              "path": "/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures/corpus/sections/deep-nesting.md",
+              "hash": "c8bdabb5e2c0f58c1e20fe32a793b28961f87a5a0a5092316c85bf87e4606ada",
+              "readers": [
+                "outline"
+              ],
+              "reports": [
+                {
+                  "ok": true,
+                  "text": "Sections in `/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures/corpus/sections/deep-nesting.md` (address by heading path, e.g. \"Deep heading nesting > Install\"):\n  Deep heading nesting   (body, 4 subsections)\n    Install   (body, 3 subsections)\n      macOS   (body, 2 subsections)\n        Apple Silicon   (body)\n        Intel   (body)\n      Linux   (body, 2 subsections)\n        Debian   (body)\n        Fedora   (body)\n      Windows   (body)\n    Upgrade   (no body of its own, 2 subsections)\n      macOS   (body)\n      Linux   (body)\n    Uninstall   (no body of its own, 1 subsection)\n      macOS   (body)\n    Reference   (no body of its own, 1 subsection)\n      API   (no body of its own, 1 subsection)\n        Endpoints   (no body of its own, 1 subsection)\n          Authentication   (body)",
+                  "hash": "c8bdabb5e2c0f58c1e20fe32a793b28961f87a5a0a5092316c85bf87e4606ada",
+                  "path": "/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures/corpus/sections/deep-nesting.md"
+                }
+              ],
+              "guarded": true
+            },
+            "verification": {
+              "source": "incise-check",
+              "verified": true,
+              "exitCode": 0,
+              "report": {
+                "schema_version": 1,
+                "path": "/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures/corpus/sections/deep-nesting.md",
+                "hash": "7e66046cc96fb1651460744d3378cd23b1b949e0ef3b688c963f18380fd16cec",
+                "status": "clean",
+                "findings": [],
+                "fix_safe": false,
+                "repaired": [],
+                "changed": false,
+                "written": false
+              }
+            }
+          }
+        },
+        "provider_request_count": 1
+      }
+    ],
+    "final_content": "Requested edit completed.",
+    "active_tools": [
+      {
+        "event": "turn_start",
+        "tools": [
+          "table_get",
+          "md_tables",
+          "md_lists",
+          "md_outline",
+          "read",
+          "section_insert"
+        ]
+      },
+      {
+        "event": "tool_execution_start",
+        "tools": [
+          "table_get",
+          "md_tables",
+          "md_lists",
+          "md_outline",
+          "read",
+          "section_insert"
+        ]
+      },
+      {
+        "event": "turn_start",
+        "tools": [
+          "table_get",
+          "md_tables",
+          "md_lists",
+          "md_outline",
+          "read",
+          "section_insert"
+        ]
+      }
+    ],
+    "provider_requests": [
+      {
+        "model": "mellum21-instruct-q8",
+        "active_tools": [
+          "table_get",
+          "md_tables",
+          "md_lists",
+          "md_outline",
+          "read",
+          "section_insert"
+        ],
+        "tool_choice": null,
+        "seed": 0,
+        "max_tokens": 2048,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repeat_penalty": 1,
+        "parallel_tool_calls": null,
+        "cache_prompt": null,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "tools": [
+          "table_get",
+          "md_tables",
+          "md_lists",
+          "md_outline",
+          "read",
+          "section_insert"
+        ],
+        "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use list_add_item for insertions into existing lists; section_append only appends section body text. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>",
+        "system_prompt_sha256": "078dbbcfb514559089b8fddc18f45fff5dc69cba63de69a9332a107b26e9db11",
+        "system_prompt_bytes": 3189
+      },
+      {
+        "model": "mellum21-instruct-q8",
+        "active_tools": [
+          "table_get",
+          "md_tables",
+          "md_lists",
+          "md_outline",
+          "read",
+          "section_insert"
+        ],
+        "tool_choice": null,
+        "seed": 0,
+        "max_tokens": 2048,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repeat_penalty": 1,
+        "parallel_tool_calls": null,
+        "cache_prompt": null,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "tools": [
+          "table_get",
+          "md_tables",
+          "md_lists",
+          "md_outline",
+          "read",
+          "section_insert"
+        ],
+        "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-sdk-ri6vnhfa/fixtures\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use list_add_item for insertions into existing lists; section_append only appends section body text. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>",
+        "system_prompt_sha256": "078dbbcfb514559089b8fddc18f45fff5dc69cba63de69a9332a107b26e9db11",
+        "system_prompt_bytes": 3189
+      }
+    ],
+    "condition": "candidate",
+    "profile": "safe-routed",
+    "thinking": "off",
+    "model": "mellum21-instruct-q8",
+    "task_id": "insert-subsection-last",
+    "task_file": "bench/tasks/sections.json",
+    "family": "section",
+    "trial": 0,
+    "seed": 0,
+    "max_turns": 4,
+    "max_tokens": 2048,
+    "parallel_tool_calls": "default",
+    "error": null,
+    "initial_sha256": "c8bdabb5e2c0f58c1e20fe32a793b28961f87a5a0a5092316c85bf87e4606ada",
+    "final_sha256": "7e66046cc96fb1651460744d3378cd23b1b949e0ef3b688c963f18380fd16cec",
+    "final_document": "# Deep heading nesting\n\nPurpose: heading-path addressing through several levels, including a heading\nname that repeats under different parents. `macOS` alone is ambiguous;\n`Install > macOS` is not.\n\n## Install\n\nPreamble text belonging to Install itself, not to any subsection.\n\n### macOS\n\nUse Homebrew.\n\n#### Apple Silicon\n\nNative arm64 build.\n\n#### Intel\n\nRosetta is not required.\n\n### Linux\n\nUse the package manager.\n\n#### Debian\n\napt-based instructions.\n\n#### Fedora\n\ndnf-based instructions.\n\n### Windows\n\nUse winget.\n\n### FreeBSD\n\nUse pkg.\n\n## Upgrade\n\n### macOS\n\nSame repeated leaf name as under Install. Addressing by path must distinguish\nthese two; addressing by bare name must fail with both candidates listed.\n\n### Linux\n\nRepeated again.\n\n## Uninstall\n\n### macOS\n\nAnd a third time.\n\n## Reference\n\n### API\n\n#### Endpoints\n\n##### Authentication\n\nLevel 5. Depth alone should not break path parsing.\n"
+  },
+  "grade": {
+    "condition": "candidate",
+    "task_id": "insert-subsection-last",
+    "family": "section",
+    "trial": 0,
+    "outcome": "correct",
+    "detail": null,
+    "document_outcome": "correct",
+    "document_detail": null
+  },
+  "native_receipt": null
+}

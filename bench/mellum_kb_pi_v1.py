@@ -100,6 +100,12 @@ def main():
     tools = list(dict.fromkeys(host.ALL_TOOLS + ['section_delete_target', 'table_add_row_target',
         'table_delete_row_target', 'table_update_cell_target', 'read', 'edit', 'write',
         'list_readback_target', 'condition_result_target', 'approval_request_target', 'list_inspection_target']))
+    if plan.get('action_tools'):
+        tools += [operation.replace('-', '_') for operation in (
+            'table-add-row', 'table-update-cell', 'table-delete-row', 'table-realign',
+            'list-add-item', 'list-remove-item', 'list-set-checked', 'section-append',
+            'section-replace-body', 'section-insert', 'section-delete', 'section-rename',
+            'section-set-level', 'frontmatter-set', 'frontmatter-delete')]
     rows = []
     for seed in plan['seeds']:
         for name in plan['tasks']:
@@ -129,6 +135,13 @@ def main():
                     for address in ('section', 'table', 'list'):
                         if isinstance(values.get(address), str):
                             values[address] = {'heading': values[address]}
+                    if plan.get('action_tools'):
+                        tool = op['operation'].replace('-', '_')
+                        values.pop('action', None)
+                        if tool == 'section_insert':
+                            values['body'] = values.pop('text', values.get('body', ''))
+                        if tool == 'section_replace_body' and 'body' in values:
+                            values['text'] = values.pop('body')
                     calls.append({'name': tool, 'arguments': values})
                 request.update(mode='ideal', calls=calls)
             else:

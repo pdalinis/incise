@@ -21,7 +21,7 @@ test("child insertion must declare how it relates to its existing parent", () =>
 	const prompt = 'Create a final child section called "Equipment" inside Observatory.';
 	assert.match(mellumArgumentRemedy(prompt, "section_edit", { action: "insert", new_heading: "Equipment" })!, /last-child/);
 	assert.equal(mellumArgumentRemedy(prompt, "section_edit", { action: "insert", position: "last-child", new_heading: "Equipment" }), undefined);
-	assert.match(mellumArgumentRemedy(prompt, "section_edit", { action: "append", text: "Equipment" })!, /does not create/);
+	assert.equal(mellumArgumentRemedy(prompt, "section_edit", { action: "append", section: { heading: "Observatory > Equipment" }, text: "Take a map." }), undefined);
 });
 
 test("quoted payload and appending to an existing subsection do not invent a child-creation instruction", () => {

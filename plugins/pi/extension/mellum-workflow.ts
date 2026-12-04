@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
@@ -7,6 +8,7 @@ import { genericChange, remedy } from "./markdown-guard.ts";
 import { policyAllowsTool, policyToolRefusal, senseNovaRequestPolicy, type PreparedRequestPolicy } from "./request-policy.ts";
 import { runIncise } from "./runner.ts";
 import { mellumArgumentRemedy } from "./mellum-arguments.ts";
+import { MELLUM_ACTION_NAMES, mellumBaseCall } from "./mellum-tools.ts";
 
 export const MELLUM_COMPLETION = "The Incise operation has completed. Report only the change or read result " +
 	"established by its actual result, in one short sentence unless the user requested more detail. " +
@@ -21,15 +23,19 @@ export function installMellumWorkflow(
 	preparedRemedy: (name: string) => string | undefined,
 ): void {
 	let prompt = "";
+	const proseEdits = new Map<string, { path: string; hash?: string }>();
+	const actionNames = new Set<string>(MELLUM_ACTION_NAMES);
 	pi.on("before_agent_start", (event, ctx) => {
 		prompt = "prompt" in event ? event.prompt : "";
+		proseEdits.clear();
 		if (!enabled(ctx)) return;
 		const guidance = "Use Incise for structured Markdown edits. Its host performs structural inspection " +
 			"before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. " +
 			"A structural check does not prove that every requested edit is complete. Report actual changes " +
 			"and literal check status, preserving exact user-provided text and JSON value types. " +
 			"For a new child section, explicitly use first-child or last-child relative to its existing parent; " +
-			"before and after create siblings. When deleting a section, subtree=true also authorizes deleting " +
+			"before and after create siblings. Use list_add_item for insertions into existing lists; section_append " +
+			"only appends section body text. When deleting a section, subtree=true also authorizes deleting " +
 			"its descendants, and is required if the user explicitly requests that complete deletion. " +
 			"Wait when approval is required and finish all requested steps before claiming completion.";
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
@@ -46,7 +52,12 @@ export function installMellumWorkflow(
 			return { block: true, reason: policyToolRefusal(policy) };
 		}
 		if (event.input && typeof event.input === "object" && !Array.isArray(event.input)) {
-			const refusal = mellumArgumentRemedy(prompt, event.toolName, event.input as Record<string, unknown>);
+			const bound = mellumBaseCall(event.toolName, event.input as Record<string, unknown>);
+			if (bound) {
+				const prepared = preparedRemedy(event.toolName);
+				if (prepared) return { block: true, reason: prepared };
+			}
+			const refusal = mellumArgumentRemedy(prompt, bound?.name ?? event.toolName, bound?.args ?? event.input as Record<string, unknown>);
 			if (refusal) return { block: true, reason: refusal };
 		}
 		if (!["edit", "write", "patch", "write_file"].includes(event.toolName)) return;
@@ -63,12 +74,24 @@ export function installMellumWorkflow(
 		}
 		const family = genericChange(event.toolName, args, before, exists);
 		if (family) return { block: true, reason: remedy(family) };
+		proseEdits.set(event.toolCallId, { path: resolve(ctx.cwd, path),
+			...(exists ? { hash: createHash("sha256").update(before).digest("hex") } : {}) });
 	});
 	pi.on("tool_result", async (event, ctx) => {
-		if (!enabled(ctx) || event.isError || !event.details || typeof event.details !== "object") return;
-		const details = event.details as Record<string, unknown>;
+		const prose = proseEdits.get(event.toolCallId);
+		proseEdits.delete(event.toolCallId);
+		if (!enabled(ctx) || event.isError) return;
+		let details = event.details && typeof event.details === "object" ? event.details as Record<string, unknown> : {};
+		if (prose) {
+			try {
+				const hash = createHash("sha256").update(await readFile(prose.path)).digest("hex");
+				details = { ...details, path: prose.path, hash, changed: hash !== prose.hash, mutationSource: "generic-prose-edit" };
+			} catch {
+				return { content: [...event.content, { type: "text", text: "The edit returned successfully, but its resulting file could not be read for validation. Do not claim validation." }] };
+			}
+		}
 		if (details.changed !== true || typeof details.path !== "string" || typeof details.hash !== "string") return;
-		if (!["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName) && typeof details.route !== "string") return;
+		if (!prose && !actionNames.has(event.toolName) && !["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName) && typeof details.route !== "string") return;
 		let verification: Record<string, unknown>, text: string;
 		try {
 			const checked = await runIncise(pi.exec.bind(pi), binary.path, ["check", details.path]);
