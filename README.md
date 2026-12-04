@@ -344,6 +344,18 @@ Inspect keys with `incise keys FILE`, then call `incise frontmatter-set FILE --k
 
 Flow-style sequences and mappings such as `[one, two]` and `{mode: fast}` are reported as containers but kept opaque. Scalar `frontmatter-set` calls cannot replace them, so an array or object cannot silently become a quoted string. Quoted bracket-shaped text remains an ordinary scalar.
 
+The development CLI also provides `frontmatter-set-typed` when the JSON value type must determine the stored YAML type. A JSON string such as `"true"` stays a quoted string; JSON booleans, numbers, and null keep their scalar types. The existing `frontmatter-set` command keeps its earlier serialization behavior. Both operations retain the same container and stale-read guards.
+
+For example, after inspecting `incise keys notes.md --json` and taking its file hash, set a literal string with:
+
+```sh
+incise frontmatter-set-typed notes.md --if-match HASH \
+  --args '{"key":"category","value":"true"}'
+incise check notes.md --json
+```
+
+A matching structural check verifies the resulting bytes; it does not establish that the requested fact is correct.
+
 ## Documentation
 
 The [Incise documentation site](https://pdalinis.github.io/incise/) covers installation and the core workflow, with focused guides for [Markdown tables](https://pdalinis.github.io/incise/markdown-table-editor-for-ai-agents/), [YAML frontmatter](https://pdalinis.github.io/incise/yaml-frontmatter-cli/), and [Obsidian vaults](https://pdalinis.github.io/incise/obsidian-ai-agent-editing/).
