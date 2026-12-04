@@ -1,0 +1,177 @@
+"""Isolated installed-Hermes screening with an unchanged request/response capture proxy."""
+import argparse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+
+import ceiling
+import hermes_full as host
+import inkling_hermes as setup_host
+import mellum_pi_v1 as shared
+import pi_composition as pi
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('mode', choices=['cpu', 'run'])
+    parser.add_argument('--plan', required=True, type=Path)
+    options = parser.parse_args()
+    plan = json.loads(options.plan.read_text())
+    for file, digest in plan['source_sha256'].items():
+        assert shared.sha(ROOT / file) == digest, file
+    if plan.get('binary_sha256'):
+        assert shared.sha(plan['binary']) == plan['binary_sha256']
+    output = ROOT / plan['results_dir']
+    output.mkdir(exist_ok=True)
+    suffix = 'cpu' if options.mode == 'cpu' else 'run'
+    assert not (output / (suffix + '.jsonl')).exists(), 'Never overwrite results'
+    state = {'step': 0, 'calls': [], 'trace': None, 'task_id': None}
+
+    class Provider(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def send(self, code, body, kind='application/json'):
+            self.send_response(code)
+            self.send_header('Content-Type', kind)
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            self.send(200, json.dumps({'object': 'list', 'data': [
+                {'id': plan['model'], 'object': 'model'}]}).encode())
+
+        def do_POST(self):
+            raw = self.rfile.read(int(self.headers['Content-Length']))
+            payload = json.loads(raw)
+            started = time.monotonic()
+            if options.mode == 'run':
+                request = urllib.request.Request(plan['server'] + self.path, data=raw,
+                    headers={'Content-Type': 'application/json'})
+                try:
+                    with urllib.request.urlopen(request, timeout=150) as r:
+                        code, kind, body = r.status, r.headers.get('Content-Type', 'application/json'), r.read()
+                except urllib.error.HTTPError as error:
+                    code, kind, body = error.code, error.headers.get('Content-Type', 'application/json'), error.read()
+            else:
+                names = [t['function']['name'] for t in payload.get('tools', [])]
+                if state['step'] == 0 and names:
+                    trace = host.parse_json_lines(Path(state['trace']).read_text()) if Path(state['trace']).exists() else []
+                    active = next((r.get('route_tool') for r in reversed(trace) if r.get('event') == 'plan'), None)
+                    calls = [{'name': active, 'arguments': {}}] if active else state['calls']
+                    if 'tool_call' in names and not (active and active in names):
+                        calls = [{'name': 'tool_call', 'arguments': {'calls': calls}}]
+                    message = {'role': 'assistant', 'content': None, 'tool_calls': [
+                        {'id': f'cpu-{i}', 'type': 'function', 'function': {'name': c['name'],
+                         'arguments': json.dumps(c['arguments'])}} for i, c in enumerate(calls)]}
+                    finish = 'tool_calls'
+                else:
+                    message, finish = {'role': 'assistant', 'content': 'Completed.'}, 'stop'
+                if names:
+                    state['step'] += 1
+                event = {'id': 'cpu', 'object': 'chat.completion', 'created': 0, 'model': plan['model']}
+                usage = {'prompt_tokens': 1, 'completion_tokens': 1, 'total_tokens': 2}
+                if payload.get('stream'):
+                    delta = dict(message)
+                    if delta.get('tool_calls'):
+                        delta['tool_calls'] = [dict(c, index=i) for i, c in enumerate(delta['tool_calls'])]
+                    chunks = [{**event, 'object': 'chat.completion.chunk', 'choices': [{'index': 0, 'delta': delta, 'finish_reason': None}]},
+                        {**event, 'object': 'chat.completion.chunk', 'choices': [{'index': 0, 'delta': {}, 'finish_reason': finish}], 'usage': usage}]
+                    body = (''.join('data: ' + json.dumps(c) + '\n\n' for c in chunks) + 'data: [DONE]\n\n').encode()
+                    kind = 'text/event-stream'
+                else:
+                    body = json.dumps({**event, 'choices': [{'index': 0, 'message': message, 'finish_reason': finish}], 'usage': usage}).encode()
+                    kind = 'application/json'
+                code = 200
+            shared.append(output / (suffix + '-transport.jsonl'), {'task_id': state['task_id'],
+                'request': payload, 'status': code, 'content_type': kind,
+                'response': body.decode(), 'elapsed_s': time.monotonic() - started})
+            self.send(code, body, kind)
+
+    proxy = ThreadingHTTPServer(('127.0.0.1', 0), Provider)
+    threading.Thread(target=proxy.serve_forever, daemon=True).start()
+    private = Path(tempfile.mkdtemp(prefix='incise-mellum-hermes-', dir='/private/tmp'))
+    args = setup_host.configure(plan, f'http://127.0.0.1:{proxy.server_port}/v1',
+                               home=private / 'home', sandbox=private / 'fixtures')
+    config_path = Path(args.hermes_home) / 'config.yaml'
+    config = json.loads(config_path.read_text())
+
+    def rename(value):
+        if isinstance(value, str):
+            return value.replace('inkling-2-mini-q3', plan['model']).replace('inkling-local', 'mellum-local')
+        if isinstance(value, dict):
+            return {rename(k): rename(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [rename(v) for v in value]
+        return value
+
+    config = rename(config)
+    config['providers']['mellum-local']['extra_body'] = plan['sampling']
+    config['agent']['context_length'] = 65536
+    config_path.write_text(json.dumps(config, indent=2) + '\n')
+    args.condition, args.provider = 'candidate', 'mellum-local'
+    args.model_alias = args.backend_model = plan['model']
+    args.timeout, args.run_budget = 180, 150
+    host.PROFILES = {'candidate': ('safe-routed', plan.get('model_family', 'unknown'))}
+    wrapper = private / 'incise'
+    wrapper.write_bytes((ROOT / 'bench/mellum_checking_cli_v1.py').read_bytes())
+    wrapper.chmod(0o755)
+    args.binary = str(wrapper)
+    os.environ['MELLUM_REAL_INCISE'] = plan['binary']
+    tasks = {t['id']: t for t in pi.load_tasks()}
+    rows = []
+    try:
+        for name in plan['tasks']:
+            task = tasks[name]
+            fixture_root = host.reset_sandbox(Path(args.sandbox), task)
+            fixture = fixture_root / task['fixture']
+            before = host.read_text(fixture)
+            trace = fixture_root / f'trace-{name}.jsonl'
+            os.environ['MELLUM_ALLOWED_FILE'] = str(fixture)
+            os.environ['MELLUM_CLI_TRACE'] = str(output / f'{name}--{suffix}-cli.jsonl')
+            state.update(step=0, trace=str(trace), task_id=name)
+            ideal = json.loads(json.dumps(task))
+            if name == 'delete-install-macos':
+                ideal['ideal_calls'][0]['args']['subtree'] = True
+            state['calls'] = []
+            for item in ceiling._ideal_calls(ideal):
+                tool, values = ceiling.as_tool_call(ideal, 'compose_5', item)
+                state['calls'].append({'name': tool, 'arguments': values})
+            if options.mode == 'run':
+                assert shared.get('/props') == plan['runtime'], 'Runtime changed'
+                assert not any(s.get('is_processing') for s in shared.get('/slots')), 'Server busy'
+            result = host.invoke_hermes(args, pi.prompt_for(task, before), 'candidate', plan['seed'], trace)
+            after = host.read_text(fixture)
+            row = {**result, 'task_id': name, 'seed': plan['seed'], 'family': pi.task_family(task),
+                'initial_sha256': pi.sha256_bytes(before.encode()), 'final_sha256': pi.sha256_bytes(after.encode()),
+                'final_document': after}
+            outcome, detail = host.grade_row(task, row, before, after)
+            row.update(outcome=outcome, detail=detail,
+                       document_outcome=host.check_result(task, before, after)[0] if before != after else None)
+            shared.append(output / (suffix + '.jsonl'), row)
+            rows.append(row)
+            print(options.mode, name, outcome, row['elapsed_s'], row['completion_tokens'], row['error'], flush=True)
+            if row['error']:
+                raise RuntimeError(row['error'])
+            if options.mode == 'cpu':
+                assert outcome == 'correct', row
+        summary = {'n': len(rows), 'correct': sum(r['outcome'] == 'correct' for r in rows),
+                   'incorrect_changed': [r['task_id'] for r in rows if r['document_outcome'] not in (None, 'correct')],
+                   'scope': 'Installed Hermes, explicit safe-routed with unknown model family. No Mellum-specific Hermes changes; reply factuality separately reviewed.'}
+        (output / (suffix + '-analysis.json')).write_text(json.dumps(summary, indent=2) + '\n')
+        print(json.dumps(summary, indent=2))
+    finally:
+        proxy.shutdown()
+
+
+if __name__ == '__main__':
+    main()

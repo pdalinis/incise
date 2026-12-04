@@ -1001,6 +1001,31 @@ def test_inkling_identity():
           plugin.safe_routed.model_family("local", "inkling") == "inkling")
 
 
+def test_mellum_identity_and_discovery_transport():
+    from unittest.mock import patch
+
+    check("exact Mellum Instruct Q8 identity", plugin.safe_routed.model_family("mellum21-instruct-q8") == "mellum")
+    for identity in ("mellum21-thinking-q8", "mellum2-instruct-q8", "mellum21-instruct-q4"):
+        check(f"unqualified Mellum identity stays unknown: {identity}", plugin.safe_routed.model_family(identity) == "unknown")
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile="safe-routed", standard_tools=["list_edit"],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    path = scratch("corpus/lists/nested-mixed.md")
+    prompt = f'Lists in `{path}`:\n\nUnder "Asterisk markers, four-space indent", add "beta-three" immediately after "beta-two".'
+    foreign = [{"type": "function", "function": {"name": name, "parameters": {}}}
+               for name in ("tool_search", "tool_describe", "tool_call")]
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": "", "INCISE_HERMES_MAX_TOKENS": "",
+                                "INCISE_HERMES_SEED": "", "INCISE_HERMES_PARALLEL_TOOL_CALLS": ""}):
+        adapter.pre_llm_call(session_id="mellum", task_id="task", turn_id="turn", user_message=prompt, model="mellum21-instruct-q8")
+        updated = adapter.llm_request(request={"tools": foreign, "messages": [{"role": "user", "content": prompt}]},
+            session_id="mellum", task_id="task", turn_id="turn", model="mellum21-instruct-q8")["request"]
+        check("Mellum uses only executable native Hermes bridge tools", updated["tools"] == foreign)
+        invocation = json.loads(updated["messages"][-1]["content"].split("exactly ", 1)[1].split(". The host", 1)[0])
+        check("Mellum bridge preserves the actual prepared operation", invocation == {"calls": [{"name": "list_append_target", "arguments": {}}]})
+        automatic = plugin.safe_routed.SafeRoutedAdapter(requested_profile="auto", standard_tools=["list_edit"],
+            serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+        check("Mellum Hermes auto remains unpromoted during qualification", not automatic._enabled("mellum21-instruct-q8"))
+
+
 def test_inkling_discovery_transport():
     from unittest.mock import patch
 
@@ -1812,6 +1837,7 @@ def main():
     test_safe_small_profile()
     print("plugin: auto fallback profile")
     test_inkling_identity()
+    test_mellum_identity_and_discovery_transport()
     test_route_manifest_declarations()
     test_inkling_discovery_transport()
     test_sensenova_discovery_transport()

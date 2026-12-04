@@ -2179,11 +2179,13 @@ def inkling_whole_table_route(prompt: str, cwd: str) -> Optional[RouteSpec]:
 def model_family(model: str, override: Optional[str] = None) -> str:
     if override:
         normalized = override.lower()
-        if normalized not in ("gemma", "minicpm", "ornith", "inkling", "sensenova", "unknown"):
-            raise ValueError(f"Unknown INCISE_MODEL_FAMILY {override!r}. Use gemma, minicpm, ornith, inkling, sensenova, or unknown.")
+        if normalized not in ("gemma", "minicpm", "ornith", "inkling", "sensenova", "mellum", "unknown"):
+            raise ValueError(f"Unknown INCISE_MODEL_FAMILY {override!r}. Use gemma, minicpm, ornith, inkling, sensenova, mellum, or unknown.")
         return normalized
     if model == "sensenova-loop-9b-q8":
         return "sensenova"
+    if model == "mellum21-instruct-q8":
+        return "mellum"
     identity = (model or "").lower()
     if re.search(r"mini[-_ ]?cpm", identity):
         return "minicpm"
@@ -2320,7 +2322,7 @@ class SafeRoutedAdapter:
 
     def _uses_discovery_bridge(self, model: str) -> bool:
         return (
-            model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+            model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in {"inkling", "mellum"}
             or self._sense_nova(model)
         )
 
@@ -2915,7 +2917,7 @@ class SafeRoutedAdapter:
             if policy is not None:
                 spec = None
         if (spec is None and policy is None and self._enabled(model)
-                and (model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" or self._sense_nova(model))):
+                and (model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in {"inkling", "mellum"} or self._sense_nova(model))):
             if self._sense_nova(model):
                 spec = sensenova_string_group_route(str(user_message or ""), cwd)
             if spec is None:
@@ -2956,7 +2958,7 @@ class SafeRoutedAdapter:
         if spec is None:
             return {"context": policy.context} if policy is not None else None
         context = spec.system_prompt
-        if model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" and spec.inspection:
+        if model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in {"inkling", "mellum"} and spec.inspection:
             context = f"{spec.inspection}\n\n{context}"
         return {"context": context}
 
