@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main, master]
   pull_request:
@@ -75,7 +76,7 @@ jobs:
   bench_invariants:
     name: Bench invariants
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     env:
       RUSTUP_TOOLCHAIN: stable
     steps:
@@ -139,7 +140,7 @@ jobs:
   bench_differential:
     name: Differential oracle
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     env:
       RUSTUP_TOOLCHAIN: stable
     steps:
@@ -183,7 +184,7 @@ jobs:
   bench:
     name: Differential Tests (bench)
     runs-on: ubuntu-latest
-    if: always() && (github.event_name == 'push' || github.event.pull_request.draft == false)
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     needs: [bench_invariants, bench_differential]
     steps:
       - name: Require both bench suites
