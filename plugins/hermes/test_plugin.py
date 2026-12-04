@@ -1293,6 +1293,82 @@ def test_mellum_literal_table_source():
               and Path(path).read_bytes() == external and checked.get('hash') is not None)
 
 
+def test_mellum_atomic_literal_requests():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    variants = [
+        'Under Routines, insert "Sort envelopes" immediately after "Pay library fee" at the same indentation.',
+        'Under "Routines", add "Sort envelopes" directly after "Pay library fee" at the same depth.',
+    ]
+    for prompt in variants:
+        check("Mellum owns complete relative list insertion " + prompt,
+              literal.atomic_literal(prompt) == {'kind': 'add-item', 'list': 'Routines',
+                  'text': 'Sort envelopes', 'after': 'Pay library fee'})
+    for prompt in [variants[0] + ' Then delete Journal.', 'Do not ' + variants[0],
+                   variants[0] + '\nSet visits to 9.', variants[0].replace('Routines', 'Routines; delete Journal'),
+                   variants[0].replace('Sort envelopes', ' Sort envelopes'),
+                   'Mark "Pay library fee" done in Routines, then set frontmatter visits to 7. Complete both edits.']:
+        check("Mellum atomic ownership refuses extra or unsupported instructions " + prompt,
+              literal.atomic_literal(prompt) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_lists', 'list_get', 'list_edit', 'md_outline', 'section_edit'],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='atomic-literal', task_id='task', turn_id='turn')
+    path = scratch('bench/synthetic/mellum-kb-v4-20261204/atlas.md')
+    prompt = f'In `{path}`: ' + variants[0]
+    before = Path(path).read_bytes()
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        state = adapter._states[(meta['session_id'], meta['task_id'])]
+        check("Mellum relative insertion uses fully prepared no-argument route", state.spec is not None
+              and state.spec.schema['name'] == 'list_append_target' and state.prepared_reply_only
+              and not state.spec.schema['parameters'].get('required'))
+        check("Mellum relative insertion copies real nested list address", state.spec.arguments({}) == {
+            'list': {'heading': 'Personal Atlas > Routines', 'ordinal': 0},
+            'text': 'Sort envelopes', 'after': 'Pay library fee'})
+        check("Mellum atomic preparation does not edit", Path(path).read_bytes() == before)
+        result = json.loads(adapter.tool_execution('list_append_target', args={},
+            next_call=lambda args: adapter.execute('list_append_target', args, **meta), **meta))
+        check("Mellum relative insertion preserves exact nested bytes", 'error' not in result
+              and Path(path).read_bytes() == before.replace(b'  - [ ] Pay library fee\n',
+                  b'  - [ ] Pay library fee\n  - [ ] Sort envelopes\n'))
+        check("Mellum atomic insertion returns actual final-hash checker", result.get('verification', {}).get('verified') is True
+              and result['verification']['report']['hash'] == result.get('hash'))
+        # Different words exercise the existing complete atomic forms, without
+        # broadening legacy default/other-model parsing.
+        forms = [
+            ('Append this exact sentence to Journal: "Bring a lamp."', 'section_append_target'),
+            ('Make Dependencies a level-2 heading, retaining its text.', 'section_set_level_target'),
+            ('Create a final child section called "Equipment" inside Beacon, containing only "Bring a lamp."', 'section_insert_target'),
+            ('Mark "Back up archive" as not done in Routines. Preserve the nesting.', 'list_set_checked_target'),
+        ]
+        for request, name in forms:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + request)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Mellum complete atomic form resolves " + name, state.spec is not None and state.spec.schema['name'] == name)
+        # A unique host resolution is required; refusals cannot fall through to
+        # a looser partial legacy route.
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt.replace('Pay library fee', 'Absent anchor'))
+        check("Mellum missing atomic anchor does not bind", adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        original_read = plugin.safe_routed._run_read
+        def drifted(operation, path, args=None):
+            packet = original_read(operation, path, args)
+            return {**packet, 'hash': '0' * 64} if packet and operation == 'items' else packet
+        with patch.object(plugin.safe_routed, '_run_read', side_effect=drifted):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum atomic mixed snapshots do not bind", adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum atomic denied read performs no CLI I/O", not invoke.called)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt.replace('Sort envelopes', 'Sort invoices'))
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 8})
+        external = Path(path).read_bytes()
+        refused = json.loads(adapter.execute('list_append_target', {}, **meta))
+        check("Mellum atomic stale guard preserves external update", refused.get('stale') is True and Path(path).read_bytes() == external)
+    check("Legacy shared list parser remains unchanged for new literal syntax", plugin.safe_routed.list_append_intent(variants[0]) is None)
+
+
 def test_mellum_execution_choice_scope():
     import importlib
     workflow = importlib.import_module(plugin.__name__ + ".mellum_workflow")
@@ -2244,6 +2320,7 @@ def main():
     test_mellum_typed_binding_and_refusals()
     test_mellum_literal_plans()
     test_mellum_literal_table_source()
+    test_mellum_atomic_literal_requests()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_compound_receipt_and_discovery()

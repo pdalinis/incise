@@ -2939,6 +2939,7 @@ class SafeRoutedAdapter:
         from . import mellum_workflow, mellum_literal_plan, mellum_table
         literal_owned = self._mellum(model) and bool(mellum_literal_plan.body_literal(str(user_message or ""))
             or mellum_literal_plan.compound_literal(str(user_message or ""))
+            or mellum_literal_plan.atomic_literal(str(user_message or ""))
             or mellum_table.literal_cell(str(user_message or "")))
         continuation = (self._mellum(model) and mellum_workflow.needs_continuation(str(user_message or ""))
                         and frontmatter_release_intent(str(user_message or "")) is None

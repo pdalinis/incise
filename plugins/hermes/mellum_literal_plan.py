@@ -115,6 +115,98 @@ def compound_literal(prompt):
     return None
 
 
+def atomic_literal(prompt):
+    """Port the complete atomic forms already bound in Pi; no partial matches."""
+    text = request_text(prompt)
+    if not text:
+        return None
+    checked = checkbox_literal(text)
+    if checked:
+        return checked
+    unchecked = re.fullmatch(r'mark\s+"([^"\r\n]+)"\s+(?:as\s+)?not\s+done\s+in\s+'
+                             r'(.+?)(?:\.\s*preserve\s+the\s+nesting)?\s*[.!]?', text, re.I)
+    if unchecked and unchecked[1] == unchecked[1].strip() and title(unchecked[2]):
+        return {'kind': 'set-checked', 'list': title(unchecked[2]), 'item': unchecked[1], 'checked': False}
+    match = re.fullmatch(r'under\s+(.+?),\s*(?:insert|add)\s+"([^"\r\n]+)"\s+'
+                         r'(?:(?:immediately|directly)\s+)?after\s+"([^"\r\n]+)"'
+                         r'(?:\s+at\s+the\s+same\s+(?:indentation|depth))?\s*[.!]?', text, re.I)
+    if match:
+        heading = title(match[1])
+        if heading and match[2] == match[2].strip() and match[3] == match[3].strip():
+            return {'kind': 'add-item', 'list': heading, 'text': match[2], 'after': match[3]}
+        return None
+    match = re.fullmatch(r'append\s+(?:this\s+(?:exact\s+)?(?:sentence|line|text)\s+)?to\s+'
+                         r'(.+?):\s*"([^"\r\n]+)"\s*[.!]?', text, re.I)
+    if match and title(match[1]) and match[2] == match[2].strip():
+        return {'kind': 'append', 'section': title(match[1]), 'text': match[2]}
+    match = re.fullmatch(r'(?:make|set)\s+(.+?)\s+(?:to\s+)?(?:a\s+)?level-([1-6])\s+heading'
+                         r'(?:,\s*(?:retaining|keeping)\s+(?:its|the)\s+text)?\s*[.!]?', text, re.I)
+    if match and title(match[1]):
+        return {'kind': 'set-level', 'section': title(match[1]), 'level': int(match[2])}
+    match = re.fullmatch(r'(?:create|add|insert)\s+(?:a\s+)?(first|last|final)\s+'
+                         r'(?:child\s+(?:section|heading)|subsection)\s+(?:called|named)\s+"([^"\r\n]+)"\s+'
+                         r'(?:inside|under|within)\s+(.+?),\s*(?:containing(?:\s+only)?|with\s+(?:the\s+)?(?:body|text))'
+                         r'\s+"([^"\r\n]*)"\s*[.!]?', text, re.I)
+    if match and title(match[3]) and title(match[2]) == match[2]:
+        return {'kind': 'insert-child', 'section': title(match[3]), 'heading': match[2],
+                'position': 'first-child' if match[1].lower() == 'first' else 'last-child', 'body': match[4]}
+    return None
+
+
+def prepare_atomic(request, path):
+    from . import safe_routed as host
+    kind = request['kind']
+    if kind in {'append', 'set-level', 'insert-child'}:
+        packet = host._run_read('outline', path)
+        if not valid_hash(packet):
+            return None
+        target = host.resolve_outline_target(host.parse_outline(str(packet.get('text', ''))), request['section'])
+        if not target:
+            return None
+        if kind == 'append':
+            route, name, operation = 'section-append', 'section_append_target', 'section-append'
+            arguments = {'section': target, 'text': request['text']}
+        elif kind == 'set-level':
+            route, name, operation = 'section-set-level-target', 'section_set_level_target', 'section-set-level'
+            arguments = {'section': target, 'level': request['level'], 'subtree': True}
+        else:
+            route, name, operation = 'section-insert', 'section_insert_target', 'section-insert'
+            arguments = {'section': target, 'heading': request['heading'], 'position': request['position'], 'body': request['body']}
+        readers = 'outline'
+    else:
+        summary = host._run_read('lists', path)
+        if not valid_hash(summary):
+            return None
+        selected = host.resolve_list_entry(host.parse_list_summary(str(summary.get('text', ''))), request['list'])
+        if not selected:
+            return None
+        address = {'heading': selected.heading, 'ordinal': selected.ordinal}
+        packet = host._run_read('items', path, {'list': address})
+        if not valid_hash(packet) or packet['hash'] != summary['hash']:
+            return None
+        try:
+            matches = [item for item in host.list_items(packet, selected)
+                       if item.text == request['item' if kind == 'set-checked' else 'after']]
+        except ValueError:
+            return None
+        if len(matches) != 1:
+            return None
+        target, readers = selected.heading, 'lists and items'
+        if kind == 'set-checked':
+            if matches[0].checked is None or matches[0].checked == request['checked']:
+                return None
+            route, name, operation = 'list-set-checked-target', 'list_set_checked_target', 'list-set-checked'
+            arguments = {'list': address, 'match': request['item'], 'checked': request['checked']}
+        else:
+            route, name, operation = 'list-append-target', 'list_append_target', 'list-add-item'
+            arguments = {'list': address, 'text': request['text'], 'after': request['after']}
+    return host.RouteSpec(route, path,
+        host._schema(name, 'Apply the complete literal request to the target resolved by Incise. The host owns every argument; supply no arguments.'),
+        operation, True, lambda _params: dict(arguments),
+        f'Incise resolved the entire literal request through its {readers} readers. Use {name} once with no arguments; the host supplies the exact operation, address, values and input hash.',
+        hash=packet['hash'], inspection=f'Host inspection: {readers} at input hash {packet["hash"]}; unique target {json.dumps(target)}.')
+
+
 def valid_hash(packet):
     return isinstance(packet, dict) and re.fullmatch('[a-f0-9]{64}', str(packet.get('hash', ''))) is not None
 
@@ -122,13 +214,15 @@ def valid_hash(packet):
 def prepare(prompt, cwd):
     """Resolve a complete plan without editing. Imported lazily after adapter load."""
     from . import safe_routed as host
-    body, compound = body_literal(prompt), compound_literal(prompt)
+    body, compound, atomic = body_literal(prompt), compound_literal(prompt), atomic_literal(prompt)
     found = host.extract_markdown_path(prompt)
-    if not found or not (body or compound):
+    if not found or not (body or compound or atomic):
         return None
     path = str((Path(cwd) / found).resolve())
     if host.safety.check_read(path):
         return None
+    if atomic:
+        return prepare_atomic(atomic, path)
     if body:
         packet = host._run_read('outline', path)
         if not valid_hash(packet):
