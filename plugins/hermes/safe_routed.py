@@ -2964,7 +2964,14 @@ class SafeRoutedAdapter:
         cwd = self._cwd()
         routing_prompt = sensenova_routing_prompt(str(user_message or "")) if self._sense_nova(model) else str(user_message or "")
         spec = None
-        if self._enabled(model) and not continuation and (policy is None or policy.heading_condition is not None):
+        child_condition = None
+        if (self._mellum(model) and policy is not None and policy.kind == "condition"
+                and not policy.has_remaining_steps and not continuation):
+            child_condition = mellum_literal_plan.prepare_child_condition(routing_prompt, cwd)
+            if child_condition is not None:
+                spec, policy = child_condition
+        if (child_condition is None and self._enabled(model) and not continuation
+                and (policy is None or policy.heading_condition is not None)):
             if self._mellum(model):
                 spec = mellum_literal_plan.prepare(routing_prompt, cwd) or mellum_table.prepare(routing_prompt, cwd)
             if self._mellum(model):

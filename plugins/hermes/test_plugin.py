@@ -21,6 +21,7 @@ The corpus is frozen -- FINDINGS.md quotes per-file results against those files
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -2090,6 +2091,97 @@ def test_mellum_append_conditions_and_children():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_direct_child_condition():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+    base = ('Only if Beacon still contains a Dependencies child, append "Inspection booked." '
+            "to Beacon's own body. Otherwise leave everything alone.")
+    variants = (base, base.replace('Only if', 'If').replace('still ', ''),
+                base.replace('Beacon', '"Personal Atlas > Projects > Beacon"')
+                    .replace('a Dependencies child', 'the "Dependencies" child'),
+                base.replace('everything alone', 'the file unchanged'))
+    for request in variants:
+        parsed = literal.conditional_append_literal(request)
+        check("Mellum owns complete direct-child condition " + request, parsed is not None
+              and parsed['required_child'] == 'Dependencies' and parsed['text'] == 'Inspection booked.')
+    for request in (base + ' Then delete Journal.', 'Do not ' + base,
+                    base + '\nDelete Journal.', base.replace('contains', 'does not contain'),
+                    base.replace('contains', 'contains only if approved'),
+                    base.replace("to Beacon's", "to Journal's"),
+                    base.replace('Dependencies child', 'Dependencies and Notes child'),
+                    base.replace('Inspection booked.', ' Inspection booked.'),
+                    base.replace('Inspection booked.', r'Inspection\nbooked.'),
+                    base.replace('Inspection booked.', ''),
+                    base.replace('Otherwise leave everything alone.', 'Otherwise delete Journal.')):
+        check("Mellum declines partial or altered child condition " + request,
+              literal.conditional_append_literal(request) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_outline', 'section_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='direct-child-condition', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-v4-20261204/atlas.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for request in variants:
+            path = scratch(fixture);before = Path(path).read_bytes()
+            with patch.object(plugin.safe_routed, '_run_read', wraps=plugin.safe_routed._run_read) as reader:
+                adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + request)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Direct-child condition uses exactly one real semantic outline read",
+                  reader.call_count == 1 and reader.call_args.args[0] == 'outline'
+                  and Path(reader.call_args.args[1]).resolve() == Path(path).resolve())
+            check("Direct-child positive condition prepares only the unique parent append",
+                  state.policy is None and state.spec is not None and state.prepared_reply_only
+                  and state.spec.arguments({}) == {'section': 'Personal Atlas > Projects > Beacon', 'text': 'Inspection booked.'})
+            check("Direct-child preparation performs no edit", Path(path).read_bytes() == before)
+            result = json.loads(adapter.tool_execution('section_append_target', args={},
+                next_call=lambda args: adapter.execute('section_append_target', args, **meta), **meta))
+            marker = b'Budget: 240 credits. Owner: Mina.\n'
+            check("Direct-child append preserves every child and unrelated byte", 'error' not in result
+                  and Path(path).read_bytes() == before.replace(marker, marker + b'\nInspection booked.\n'))
+            check("Direct-child append returns actual final-hash checker receipt",
+                  result.get('verification', {}).get('verified') is True
+                  and result['verification']['report']['hash'] == result.get('hash'))
+        path = scratch(fixture);before = Path(path).read_bytes()
+        for name in ('Journal', 'Missing', 'Notes', 'Projects'):
+            prompt = f'In `{path}`: ' + base.replace('Beacon', name)
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Missing, ambiguous or non-direct relation stays guarded " + name,
+                  state.spec is None and state.policy is not None and Path(path).read_bytes() == before)
+            if name in ('Journal', 'Projects'):
+                check("Unmet direct-child observation is factual and input-hash bound " + name,
+                      '"direct_child_exists": false' in state.policy.context
+                      and '"hash": "' + hashlib.sha256(before).hexdigest() + '"' in state.policy.context)
+        prompt = f'In `{path}`: ' + base
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Denied child predicate read precedes CLI I/O", not invoke.called)
+        with patch.object(plugin.safe_routed, '_run_read', return_value={'hash': 'invalid', 'text': ''}):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Invalid outline receipt cannot lift prerequisite guard", state.spec is None and state.policy is not None)
+        for extra in (' Ask for my approval before editing.', ' Also read Journal.'):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt + extra)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Child predicate cannot consume approval or additional intent " + extra,
+                  state.spec is None and state.policy is not None)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        with patch.object(plugin.safety, 'check_write', return_value='Approval required.'), patch.object(plugin.runner, 'invoke') as invoke:
+            result = json.loads(adapter.execute('section_append_target', {}, **meta))
+            check("Direct-child prepared edit still requires write authorization", 'error' in result
+                  and not invoke.called and Path(path).read_bytes() == before)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 8})
+        external = Path(path).read_bytes()
+        result = json.loads(adapter.execute('section_append_target', {}, **meta))
+        check("Stale direct-child observation cannot edit changed bytes", result.get('stale') is True
+              and Path(path).read_bytes() == external)
+        for model in ('other', 'mellum21-thinking-q8', 'sensenova-loop-9b-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message=prompt)
+            check("Direct-child condition route stays exact-model scoped " + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+
+
 def test_mellum_literal_rename_preservation():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -3348,6 +3440,7 @@ def main():
     test_mellum_task_removal_scope()
     test_mellum_explicit_subtree_deletion()
     test_mellum_append_conditions_and_children()
+    test_mellum_direct_child_condition()
     test_mellum_literal_rename_preservation()
     test_mellum_discovery_catalogue_scope()
     test_mellum_execution_choice_scope()

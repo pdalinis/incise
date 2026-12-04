@@ -168,7 +168,7 @@ def prepare_section_compound(request, path):
 
 
 def conditional_append_literal(prompt):
-    """Bind a complete positive heading condition; existence is resolved later."""
+    """Bind a complete positive heading or direct-child existence condition."""
     text = request_text(prompt)
     if text is None:
         return None
@@ -176,16 +176,35 @@ def conditional_append_literal(prompt):
         r'if\s+(?:a|the)\s+heading\s+(?:named\s+)?"([^"\r\n]+)"\s+exists,\s*'
         r'append\s+("(?:[^"\\\r\n]|\\.)*")\s+to\s+it\.\s*otherwise\s+leave\s+'
         r'(?:everything|(?:the\s+)?file)\s+unchanged\s*[.!]?', text, re.I)
-    if not match or title(match[1]) != match[1] or '>' in match[1]:
-        return None
+    child = None
+    if match:
+        section, literal = match[1], match[2]
+        if title(section) != section or '>' in section:
+            return None
+    else:
+        match = re.fullmatch(
+            r"(?:only\s+)?if\s+(.+?)\s+(?:still\s+)?contains\s+(?:a|the)\s+(.+?)\s+child,\s*"
+            r'append\s+("(?:[^"\\\r\n]|\\.)*")\s+to\s+(.+?)[’\']s\s+own\s+body\.\s*'
+            r"otherwise\s+leave\s+(?:everything\s+alone|(?:the\s+)?file\s+unchanged)\s*[.!]?", text, re.I)
+        if not match:
+            return None
+        section, child, owner = (title(match[index]) for index in (1, 2, 4))
+        if (not section or not child or owner != section or '>' in child
+                or any(not match[index].startswith('"') and (
+                    re.search(r'[,?:]', match[index]) or re.search(
+                        r'\b(?:if|unless|then|and|also|before|after|when|wait|ask|not)\b', match[index], re.I))
+                       for index in (1, 2, 4))):
+            return None
+        literal = match[3]
     try:
-        payload = json.loads(match[2])
+        payload = json.loads(literal)
     except ValueError:
         return None
     if (not isinstance(payload, str) or not payload or payload != payload.strip()
             or len(payload) > 4000 or '\n' in payload or '\r' in payload):
         return None
-    return {'kind': 'append', 'section': match[1], 'text': payload}
+    return {'kind': 'append', 'section': section, 'text': payload,
+            **({'required_child': child} if child else {})}
 
 
 def task_literal(text):
@@ -296,11 +315,12 @@ def atomic_literal(prompt):
     return None
 
 
-def prepare_atomic(request, path):
+def prepare_atomic(request, path, *, packet=None):
     from . import safe_routed as host
     kind = request['kind']
     if kind in {'append', 'rename', 'set-level', 'insert-child', 'delete-subtree'}:
-        packet = host._run_read('outline', path)
+        if packet is None:
+            packet = host._run_read('outline', path)
         if not valid_hash(packet):
             return None
         outline = host.parse_outline(str(packet.get('text', '')))
@@ -309,6 +329,9 @@ def prepare_atomic(request, path):
             return None
         if request.get('preserved_child') and sum(
                 entry.path == target + ' > ' + request['preserved_child'] for entry in outline) != 1:
+            return None
+        if request.get('required_child') and not any(
+                entry.path == target + ' > ' + request['required_child'] for entry in outline):
             return None
         if kind == 'append':
             route, name, operation = 'section-append', 'section_append_target', 'section-append'
@@ -376,6 +399,43 @@ def prepare_atomic(request, path):
         operation, True, lambda _params: dict(arguments),
         f'Incise resolved the entire literal request through its {readers} readers. Use {name} once with no arguments; the host supplies the exact operation, address, values and input hash.',
         hash=packet['hash'], inspection=f'Host inspection: {readers} at input hash {packet["hash"]}; unique target {json.dumps(target)}.')
+
+def prepare_child_condition(prompt, cwd):
+    """Resolve an owned direct-child predicate with one actual outline read.
+
+    Return a prepared edit or an observed no-edit policy. Unknown or ambiguous
+    conditions retain the caller's existing conservative prerequisite policy.
+    """
+    from . import safe_routed as host
+    request = conditional_append_literal(prompt)
+    if not request or not request.get('required_child'):
+        return None
+    found = host.extract_markdown_path(prompt)
+    if not found:
+        return None
+    path = str((Path(cwd) / found).resolve())
+    if host.safety.check_read(path):
+        return None
+    packet = host._run_read('outline', path)
+    if not valid_hash(packet):
+        return None
+    outline = host.parse_outline(str(packet.get('text', '')))
+    target = host.resolve_outline_target(outline, request['section'])
+    if not target:
+        return None
+    child_path = target + ' > ' + request['required_child']
+    if any(entry.path == child_path for entry in outline):
+        spec = prepare_atomic(request, path, packet=packet)
+        return (spec, None) if spec else None
+    observation = {'path': path, 'hash': packet['hash'], 'section': target,
+                   'child': request['required_child'], 'direct_child_exists': False}
+    policy = host.request_policy.RequestPolicy(
+        'The host inspected the actual outline at the recorded input hash. The selected section '
+        'has no direct child with the requested heading. The condition is unmet; no edit was '
+        'performed. Briefly report that outcome and that the file was left unchanged. '
+        'Do not claim a structural check or a model-issued inspection. Host observation: '
+        + json.dumps(observation, ensure_ascii=False), reply_only=True)
+    return None, policy
 
 
 def valid_hash(packet):
