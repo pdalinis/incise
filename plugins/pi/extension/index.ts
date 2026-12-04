@@ -16,6 +16,7 @@ import { binaryVersion, processError, runIncise } from "./runner.ts";
 import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { installSenseNovaWorkflow } from "./sensenova-workflow.ts";
 import { installMellumWorkflow, MELLUM_COMPLETION } from "./mellum-workflow.ts";
+import { mellumCanFinish, mellumNeedsContinuation } from "./mellum-completion.ts";
 import { inspectBeforeEdit, type Inspection } from "./workflow-inspection.ts";
 import { installSafeRoutedProfile, type SafeRouteKind } from "./safe-routed.ts";
 import { loadMeasuredSchemas, PROMPT_METADATA, STRUCTURAL_READ_SCHEMAS, type ToolSchema } from "./schemas.ts";
@@ -229,9 +230,11 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		routeControl = installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
+			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt); },
 			prepareWholeTableRead(ctx) { return senseNovaModel(ctx) || mellumModel(ctx); },
 			prepareContextualTable(ctx) { return senseNovaModel(ctx) && process.env.INCISE_SENSENOVA_TOOL_ONLY === "1"; },
-			nativeCompletion(ctx, kind, prompt) {
+			nativeCompletion(ctx, kind, prompt, schema) {
+				if (mellumModel(ctx)) return mellumCanFinish(kind, prompt, schema);
 				if (!senseNovaModel(ctx)) return false;
 				if (kind === "condition-result" || kind === "approval-request") return true;
 				const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");

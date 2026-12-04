@@ -1583,9 +1583,10 @@ async function contextualTableRoute(pi: ExtensionAPI, binary: ResolvedBinary,
 }
 
 export interface SafeRoutedOptions {
+	canPrepare?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): boolean;
 	prepareWholeTableRead?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareContextualTable?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
-	nativeCompletion?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string): boolean;
+	nativeCompletion?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string, schema?: ToolSchema): boolean;
 	useOperationDelta?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	requestPolicy?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): PreparedRequestPolicy | undefined;
 	standardTools: string[];
@@ -1839,7 +1840,7 @@ export function installSafeRoutedProfile(
 			}
 		}
 		const routingPrompt = approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
-		const spec = !policy || conditionHash
+		const spec = (!policy || conditionHash) && options.canPrepare?.(ctx, event.prompt) !== false
 			? (contextual ? await contextualTableRoute(pi, binary, contextual, ctx.cwd) : undefined) ??
 				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx)) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
@@ -1945,7 +1946,7 @@ export function installSafeRoutedProfile(
 			return;
 		}
 		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx),
-			terminate: options.nativeCompletion?.(ctx, spec.kind, event.prompt) };
+			terminate: options.nativeCompletion?.(ctx, spec.kind, event.prompt, spec.schema) };
 		approvedFollowup = approvedPrompt !== undefined && spec.kind === "section-append" && spec.write;
 		registerRoute(spec);
 		options.onRoute?.(spec.kind);

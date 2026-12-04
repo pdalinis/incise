@@ -1,0 +1,29 @@
+import type { SafeRouteKind } from "./safe-routed.ts";
+import type { ToolSchema } from "./schemas.ts";
+
+function instructionsOf(prompt: string): string {
+	return prompt.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
+		.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
+		.replace(/(^|[\s([:])'[^'\n]*'(?=$|[\s)\],.!?:;])/g, " ");
+}
+
+/** A single prepared binding must not consume a request containing later steps. */
+export function mellumNeedsContinuation(prompt: string): boolean {
+	const instructions = instructionsOf(prompt);
+	return /\b(?:then|also|afterwards?|finally|both)\b/i.test(instructions) ||
+		/\b(?:and|plus)\s+(?:also\s+)?(?:add|append|insert|remove|delete|update|change|set|mark|rename|replace|promote|demote|clear|fill|create|read|inspect|verify|check|show|display|print|explain|summari[sz]e|compare|count|calculate|tell|report|find|search)\b/i.test(instructions);
+}
+
+/** A model may finish a simple request through the actual guarded tool result. */
+export function mellumCanFinish(kind: SafeRouteKind, prompt: string, schema?: ToolSchema): boolean {
+	if (["table-query", "condition-result", "approval-request", "list-inspection"].includes(kind)) return false;
+	const args = schema?.parameters;
+	if (!args || args.type !== "object" || !args.properties || typeof args.properties !== "object" ||
+		Array.isArray(args.properties) || Object.keys(args.properties).length !== 0 || args.additionalProperties !== false ||
+		(args.required !== undefined && (!Array.isArray(args.required) || args.required.length !== 0))) return false;
+	const instructions = instructionsOf(prompt);
+	// These requests need a model continuation after the first prepared operation.
+	if (mellumNeedsContinuation(prompt) ||
+		/\b(?:read|inspect|verify|check|show|display|print|explain|summari[sz]e|compare|count|calculate|tell|report|find|search)\b/i.test(instructions)) return false;
+	return true;
+}

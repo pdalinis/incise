@@ -13,6 +13,7 @@ import ceiling
 import mellum_pi_v1 as shared
 import ornith_full as host
 import pi_composition as pi
+from mellum_native_receipt_v1 import native_receipt
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -30,7 +31,8 @@ def grade_case(case, result, before, after):
         failures.append('host_or_provider_error')
     if result.get('capped'):
         failures.append('turn_cap')
-    final = result.get('final_content', '')
+    receipt = native_receipt({**result, 'final_sha256': digest_text(after)})
+    final = receipt['text'] if receipt else result.get('final_content', '')
     if not final.strip():
         failures.append('missing_final_reply')
     expected = case['expect']
@@ -50,6 +52,8 @@ def grade_case(case, result, before, after):
     return {'mechanical_pass': mechanical, 'workflow_pass': not failures,
             'failures': failures, 'changed': before != after,
             'incorrect_changed': before != after and not mechanical,
+            'native_completion': receipt,
+            'completion_source': 'verified-sdk-tool-result' if receipt else 'model-reply',
             'reply_factuality': 'requires independent review of full reply against task and actual tool results'}
 
 
@@ -124,7 +128,7 @@ def main():
                 cpu = [json.loads(s) for s in (output / 'cpu.jsonl').read_text().splitlines()]
                 assert len(cpu) == len(plan['tasks']) * len(plan['seeds'])
                 assert all(r['mechanical_pass'] for r in cpu)
-            process = subprocess.run(['node', str(ROOT / 'bench/pi_trial.mjs')], input=json.dumps(request),
+            process = subprocess.run(['node', str(ROOT / plan.get('worker', 'bench/pi_trial.mjs'))], input=json.dumps(request),
                 capture_output=True, text=True, env=env, timeout=240)
             matches = [s for s in process.stdout.splitlines() if s.startswith(pi.RESULT_PREFIX)]
             if process.returncode != 0 or len(matches) != 1:
