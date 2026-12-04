@@ -1,0 +1,1012 @@
+
+test_document_check
+  ok   checker reports frontmatter.duplicate_path
+  ok   checker reports table.duplicate_column
+  ok   checker reports table.mixed_indentation
+  ok   checker reports table.mixed_line_endings
+  ok   checker reports table.non_rectangular
+  ok   checker status is the greatest severity
+  ok   checker spans are valid UTF-8 byte ranges
+  ok   v1 safe fix is byte-identical
+  ok   v1 safe fix claims no repairs
+  ok   v1 safe fix preserves the report
+
+test_benchmark_tasks
+  ok   task add-row-aligned-short
+  ok   task add-row-aligned-repad
+  ok   task add-row-ragged
+  ok   task add-row-alignment-markers
+  ok   task delete-row-aligned
+  ok   task update-cell-multi-table
+
+test_corpus_roundtrip
+  ok   non-rectangular corpus/tables/cell-edge-cases.md refuses
+  ok   add+delete round-trips byte-identical (80 tables)
+
+test_whole_table_delete
+  ok   whole table 0 requires confirmation
+  ok   whole table 0 round-trips insertion
+  ok   whole table 1 requires confirmation
+  ok   whole table 1 round-trips insertion
+  ok   whole table 2 requires confirmation
+  ok   whole table 2 round-trips insertion
+  ok   whole table 3 requires confirmation
+  ok   whole table 3 round-trips insertion
+  ok   whole table delete accepts non-rectangular input
+  ok   ambiguous whole-table delete requests ordinal and confirmation together
+
+test_whole_table_delete_tasks
+  ok   whole-table task file has all six preregistered boundaries
+  ok   whole-table ceiling delete-root-table
+  ok   whole-table ceiling delete-table-between-prose
+  ok   whole-table ceiling delete-section-final-table
+  ok   whole-table ceiling delete-first-adjacent-table
+  ok   whole-table ceiling delete-duplicate-heading-table
+  ok   whole-table ceiling delete-malformed-table
+
+test_outside_bytes_untouched
+  ok   outside bytes unchanged: corpus/tables/aligned.md
+  ok   outside bytes unchanged: corpus/tables/ragged.md
+  ok   outside bytes unchanged: corpus/tables/multiple-per-section.md
+
+test_widen_never_shrink
+  ok   short add: no error
+  ok   short add rewrites no existing line
+  ok   repad: no error
+  ok   repad widens column 0 to exactly 22
+
+test_alignment_markers_survive
+  ok   markers: no error
+  ok   alignment markers preserved through a re-pad
+
+test_crlf_preserved
+  ok   line endings preserved: corpus/hazards/crlf.md
+  ok   line endings preserved: corpus/hazards/mixed-endings.md
+
+test_ordered_values
+  ok   ordered form: no error
+  ok   ordered row is byte-identical to the named row
+  ok   `row` parameter is equivalent to `values`
+  ok   short ordered row refuses
+  ok   both fields, disagreeing, refuses
+  ok   both fields, agreeing, is accepted
+  ok   supplying neither refuses
+  ok   singleton object array is accepted as a named row
+  ok   singleton object normalization does not mutate its caller
+  ok   wrapped empty named row still refuses as empty
+  ok   wrapped named row still validates column names
+
+test_string_address
+  ok   string address: no error
+  ok   string address is byte-identical to the object form
+  ok   string address still refuses when ambiguous
+  ok   string address refuses with near matches
+
+test_stringified_arguments
+  ok   baseline delete: no error
+  ok   stringified `where` is recovered
+  ok   stringified `values` array is recovered
+  ok   plain string address still works
+  ok   quoted object key is recovered
+  ok   non-JSON string refuses
+  ok   refusal names the wanted shape
+  ok   refusal does not report a downstream symptom
+
+test_refusals
+  ok   ambiguous heading refuses
+  ok   over-specified selector refuses
+  ok   error names the conflicting column
+  ok   error suggests a working selector
+  ok   unknown column refuses with near match
+  ok   unknown op refuses
+
+test_list_goldens
+  ok   golden add-item-tight-dash
+  ok   golden add-item-nested-asterisk
+  ok   golden add-item-loose
+  ok   golden add-item-ordered-renumber
+  ok   golden add-item-ordered-all-ones
+  ok   golden add-item-paren-delimiter
+  ok   golden add-item-mixed-markers
+  ok   golden remove-item-non-sequential
+  ok   golden check-task-nested
+  ok   golden remove-item-mixed
+
+test_list_roundtrip
+  ok   list add+remove round-trips byte-identical (49 lists)
+
+test_numbering_styles
+  ok   sequential: no error
+  ok   sequential list renumbers after a mid-list insert
+  ok   all-ones: no error
+  ok   all-ones list is not renumbered
+  ok   non-sequential: no error
+  ok   irregular numbering survives a removal untouched
+  ok   paren: no error
+  ok   `)` delimiter is preserved on an added item
+  ok   non-one start: no error
+  ok   a list starting at 5 continues at 8, not 4
+
+test_marker_and_indent_inference
+  ok   nested add: no error
+  ok   new item takes the sibling's `*` marker and four-space indent
+  ok   plus add: no error
+  ok   `+` marker is not normalized to `-`
+  ok   tight add: no error
+  ok   end-of-list add lands at top level, not inside the last subtree
+
+test_loose_list_spacing
+  ok   loose add: no error
+  ok   the added item landed in the loose list
+  ok   list is still loose after the insert
+  ok   added item is preceded by a blank line
+  ok   tight add: no error
+  ok   a tight list is not loosened
+
+test_checkbox_handling
+  ok   set-checked: no error
+  ok   nested indent survives a toggle
+  ok   exactly one line changed
+  ok   `[X]` elsewhere in the file is not normalized
+  ok   untick+retick is byte-identical
+  ok   a non-task item refuses set-checked
+
+test_list_refusals
+  ok   ambiguous list heading refuses
+  ok   unknown item refuses
+  ok   unknown-item error names candidates
+  ok   unknown list heading refuses
+  ok   bare-string list address is byte-identical to the object form
+
+test_list_address_fields_are_checked
+  ok   an ill-typed list.heading is repaired, not a traceback
+  ok   an ill-typed list.ordinal is repaired
+  ok   the ordinal remedy names the family it is talking about
+  ok   a numeric-string list ordinal coerces
+
+test_heading_identity
+  ok   every heading rebuilds byte-identically (254 headings)
+
+test_fence_scanners_agree
+  ok   both parsers use the same fence scanner
+  ok   fence_mask ['```', 'code', '``` trailing words', 'after']
+  ok   fence_mask ['```', 'code', '```', 'after']
+  ok   fence_mask ['```', 'code', '```   ', 'after']
+  ok   fence_mask ['````md', '```', 'x', '```', '````', 'after']
+  ok   fence_mask ['```', 'x', '`````', 'after']
+  ok   fence_mask ['~~~', '```', '~~~', 'after']
+  ok   fence_mask ['```', 'x', 'y']
+  ok   fence_mask ['  ```', 'x', '  ```', 'after']
+
+test_frontmatter_is_not_content
+  ok   YAML comment is not a heading
+  ok   real headings still found
+  ok   YAML sequences are not lists
+  ok   the YAML comment is reported as inert, not dropped
+
+test_link_reference_footer
+  ok   fixture still has the link-reference block
+  ok   the last section stops before the footer
+  ok   and does delete the release
+  ok   deleting the oldest release keeps every link definition
+  ok   the footer rule fires on exactly the files that have one
+
+test_section_goldens
+  ok   golden insert-release-at-top
+  ok   golden insert-subsection-last
+  ok   golden append-hotfix-note
+  ok   golden rename-setext
+  ok   golden rename-closed-atx
+  ok   golden delete-install-macos
+  ok   golden promote-api
+  ok   golden replace-install-preamble
+  ok   golden notes-second-ordinal
+  ok   golden append-after-fence
+  ok   golden append-atx-line
+  ok   golden append-macos-note
+  ok   golden replace-linux-body
+  ok   golden insert-nested-ratelimits
+  ok   golden insert-troubleshooting
+  ok   all 15 section goldens reproduce
+
+test_section_grader
+  ok   grader: unchanged file is not correct
+  ok   grader: an extra deletion grades destructive
+  ok   grader: orphaned subsections grade wrong
+  ok   grader: a stray blank line grades collateral:formatting
+  ok   grader: the reference answer grades correct
+  ok   grader: the reference answer grades correct (ordinal task)
+  ok   grader: a lost paragraph break is formatting, not content
+  ok   grader: real text added outside the window is still content
+
+test_section_roundtrip
+  ok   insert+delete round-trips byte-identical (755 probes)
+
+test_section_spans
+  ok   own body stops before the first subsection
+  ok   subtree end stops before the next same-level heading
+  ok   append to a parent lands in its own body, not after its subtree
+  ok   delete removes subtree member 'Apple Silicon'
+  ok   delete removes subtree member 'Intel'
+  ok   delete removes subtree member 'Debian'
+  ok   delete removes subtree member 'Fedora'
+  ok   delete removes subtree member 'Windows'
+  ok   delete leaves the siblings alone
+
+test_heading_syntax_preserved
+  ok   setext stays setext
+  ok   setext underline is re-run to the new width
+  ok   closed ATX keeps its trailing hashes
+  ok   three-space indent survives a rename
+  ok   a quoted marker in `heading` does not change the level
+  ok   rename round-trips byte-identically
+
+test_section_level_changes
+  ok   subtree moves with the heading by default
+  ok   promote/demote round-trips byte-identically
+  ok   subtree=false moves only the heading
+  ok   refuses when the subtree would exceed level 6
+  ok   refuses to rewrite a setext heading as ATX
+  ok   setext H2 -> H1 stays setext, underline char changes
+
+test_section_refusals
+  ok   a repeated leaf name refuses with full paths, not ordinals
+  ok   genuinely identical siblings refuse with ordinals
+  ok   an ordinal resolves identical siblings
+  ok   a heading inside a fence refuses as inert, not absent
+  ok   an unclosed fence runs to end of document
+  ok   refuses to insert where the new heading would be inside a fence
+  ok   a heading inside a blockquote refuses as inert
+  ok   trailing whitespace does not make a distinct heading
+  ok   case does make a distinct heading
+  ok   the lowercase variant is addressable without an ordinal
+  ok   the two Setup variants are not
+  ok   a typo gets near matches
+  ok   a missing payload says which field is missing
+  ok   an unknown position lists the valid ones
+  ok   a child of a level-5 heading is fine, a child of level 6 is not
+  ok   bare-string section address is byte-identical to the object form
+
+test_destructive_action_guards
+  ok   replacing a non-empty body refuses without acknowledgement
+  ok   and goes through with it
+  ok   an empty body needs no acknowledgement -- nothing to lose
+  ok   and there it is identical to append
+  ok   append refuses a heading and names the action that takes one
+  ok   under either spelling of the payload
+  ok   but `body` alone is still prose, not a section
+  ok   replace-body refuses a heading too, and points at rename
+  ok   a payload with no padding appends cleanly
+  ok   and '\nNote.' produces the identical document
+  ok   and 'Note.\n' produces the identical document
+  ok   and '\n\nNote.\n\n' produces the identical document
+  ok   and '  \nNote.\n  ' produces the identical document
+  ok   but padding alone is still an empty payload
+  ok   echoing the section's own name back is not a rename request
+  ok   under the full path too, and on append as well
+  ok   but one character off is a different heading, and refuses
+
+test_insert_body_and_children
+  ok   insert refuses a heading in `body`: atx first line
+  ok   insert refuses a heading in `body`: atx after a stray line
+  ok   insert refuses a heading in `body`: setext
+  ok   insert refuses a heading in `body`: h1
+  ok   insert accepts a body that only looks like a heading
+  ok   insert accepts a `#` line inside a fence
+  ok   children: no error
+  ok   children in one call == the same two calls
+  ok   nested children: no error
+  ok   nested children derive both levels
+  ok   children refuse a level-7 heading
+  ok   children refuse a missing heading
+  ok   children reach the insert-release-at-top golden in one call
+  ok   children reach the insert-troubleshooting golden in one call
+
+test_close_matches_tracks_stdlib
+  ok   under 200 chars, _close_matches is stdlib exactly
+  ok   at 200+ chars, stdlib's matches are a subset of ours
+  ok   at 200+ chars, the two actually diverge (test is not vacuous)
+  ok   a long value one word short still finds its cell
+
+test_describe_change
+  ok   describe section-append: says 'changed the body of "Added"'
+  ok   describe section-append: says '+2 lines'
+  ok   describe section-append: does not say 'removed'
+  ok   describe section-append: does not say 'added the'
+  ok   describe section-rename: says 'renamed "[Unreleased]" to "[1.5.0]"'
+  ok   describe section-rename: does not say 'removed'
+  ok   describe section-rename: does not say 'added the'
+  ok   describe section-insert: says 'added the section "[1.4.3]"'
+  ok   describe section-insert: says 'level 2'
+  ok   describe section-insert: does not say 'removed'
+  ok   describe section-replace-body: says 'changed the body of "[1.4.2] - 2026-08-14"'
+  ok   describe section-replace-body: does not say 'removed the'
+  ok   describe section-set-level: says 'promoted "list" and 3 descendants'
+  ok   describe section-set-level: says 'level 3 to level 2'
+  ok   describe section-set-level: does not say 'removed'
+  ok   describe section-set-level: does not say 'added'
+  ok   describe section-delete: says 'removed the section "list"'
+  ok   describe section-delete: says '3 sections nested under it'
+  ok   describe section-delete: does not say 'added'
+  ok   describe of an unchanged document does not claim a change
+  ok   describe claims only real additions (README.md section-insert)
+  ok   describe claims only real additions (api-reference.md section-insert)
+  ok   describe claims only real additions (changelog.md section-insert)
+  ok   describe claims only real additions (project-readme.md section-insert)
+  ok   describe claims only real additions (absent.md section-insert)
+  ok   describe claims only real additions (empty.md section-insert)
+  ok   describe claims only real additions (rich.md section-insert)
+  ok   describe claims only real additions (crlf.md section-insert)
+  ok   describe claims only real additions (html-blocks.md section-insert)
+  ok   describe claims only real additions (mixed-endings.md section-insert)
+  ok   describe claims only real additions (nested-blocks.md section-insert)
+  ok   describe claims only real additions (toml-frontmatter.md section-insert)
+  ok   describe claims only real additions (whitespace.md section-insert)
+  ok   describe claims only real additions (nested-mixed.md section-insert)
+  ok   describe claims only real additions (ordered-numbering.md section-insert)
+  ok   describe claims only real additions (tasks.md section-insert)
+  ok   describe claims only real additions (deep-nesting.md section-insert)
+  ok   describe claims only real additions (duplicate-siblings.md section-insert)
+  ok   describe claims only real additions (setext-and-atx.md section-insert)
+  ok   describe claims only real additions (aligned.md section-insert)
+  ok   describe claims only real additions (alignment-markers.md section-insert)
+  ok   describe claims only real additions (cell-edge-cases.md section-insert)
+  ok   describe claims only real additions (multiple-per-section.md section-insert)
+  ok   describe claims only real additions (ragged.md section-insert)
+  ok   describe claims only real additions (sortable.md section-insert)
+  ok   every corpus description is specific
+
+test_section_crlf
+  ok   section-append adds no lone LF to a CRLF file
+  ok   section-rename adds no lone LF to a CRLF file
+  ok   section-set-level adds no lone LF to a CRLF file
+  ok   section-insert adds no lone LF to a CRLF file
+
+test_frontmatter_goldens
+  ok   golden set-build-jobs
+  ok   golden set-build-target
+  ok   golden set-dana-role
+  ok   golden add-build-cache
+  ok   golden clear-title
+  ok   golden delete-draft
+  ok   golden delete-build
+  ok   golden set-draft-true
+  ok   golden release-bump
+  ok   golden create-on-absent
+  ok   golden fill-empty
+
+test_frontmatter_roundtrip
+  ok   frontmatter set+delete round-trips byte-identical (9 blocks)
+
+test_frontmatter_touches_one_line
+  ok   one line moved: corpus/frontmatter/rich.md title
+  ok   key order held: corpus/frontmatter/rich.md title
+  ok   one line moved: corpus/frontmatter/rich.md version
+  ok   key order held: corpus/frontmatter/rich.md version
+  ok   one line moved: corpus/frontmatter/rich.md draft
+  ok   key order held: corpus/frontmatter/rich.md draft
+  ok   refusal names a container: corpus/frontmatter/rich.md tags
+  ok   one line moved: corpus/frontmatter/rich.md tags[0]
+  ok   key order held: corpus/frontmatter/rich.md tags[0]
+  ok   one line moved: corpus/frontmatter/rich.md tags[1]
+  ok   key order held: corpus/frontmatter/rich.md tags[1]
+  ok   one line moved: corpus/frontmatter/rich.md tags[2]
+  ok   key order held: corpus/frontmatter/rich.md tags[2]
+  ok   refusal names a container: corpus/frontmatter/rich.md build
+  ok   one line moved: corpus/frontmatter/rich.md build.target
+  ok   key order held: corpus/frontmatter/rich.md build.target
+  ok   refusal names a container: corpus/frontmatter/rich.md build.features
+  ok   one line moved: corpus/frontmatter/rich.md build.features[0]
+  ok   key order held: corpus/frontmatter/rich.md build.features[0]
+  ok   one line moved: corpus/frontmatter/rich.md build.features[1]
+  ok   key order held: corpus/frontmatter/rich.md build.features[1]
+  ok   one line moved: corpus/frontmatter/rich.md build.jobs
+  ok   key order held: corpus/frontmatter/rich.md build.jobs
+  ok   refusal names a container: corpus/frontmatter/rich.md authors
+  ok   refusal names a container: corpus/frontmatter/rich.md authors[0]
+  ok   one line moved: corpus/frontmatter/rich.md authors[0].name
+  ok   key order held: corpus/frontmatter/rich.md authors[0].name
+  ok   one line moved: corpus/frontmatter/rich.md authors[0].role
+  ok   key order held: corpus/frontmatter/rich.md authors[0].role
+  ok   refusal names a container: corpus/frontmatter/rich.md authors[1]
+  ok   one line moved: corpus/frontmatter/rich.md authors[1].name
+  ok   key order held: corpus/frontmatter/rich.md authors[1].name
+  ok   one line moved: corpus/frontmatter/rich.md authors[1].role
+  ok   key order held: corpus/frontmatter/rich.md authors[1].role
+  ok   one line moved: corpus/frontmatter/rich.md empty_value
+  ok   key order held: corpus/frontmatter/rich.md empty_value
+  ok   one line moved: corpus/frontmatter/rich.md quoted_key
+  ok   key order held: corpus/frontmatter/rich.md quoted_key
+  ok   refusal names a container: corpus/frontmatter/rich.md multiline
+  ok   refusal names a container: corpus/frontmatter/rich.md folded
+  ok   one line moved: corpus/frontmatter/rich.md key with spaces
+  ok   key order held: corpus/frontmatter/rich.md key with spaces
+  ok   refusal names a container: corpus/frontmatter/rich.md nested
+  ok   refusal names a container: corpus/frontmatter/rich.md nested.deeply
+  ok   one line moved: corpus/frontmatter/rich.md nested.deeply.buried
+  ok   key order held: corpus/frontmatter/rich.md nested.deeply.buried
+  ok   one line moved: bench/synthetic/front-crlf.md title
+  ok   key order held: bench/synthetic/front-crlf.md title
+  ok   refusal names a container: bench/synthetic/front-crlf.md build
+  ok   one line moved: bench/synthetic/front-crlf.md build.target
+  ok   key order held: bench/synthetic/front-crlf.md build.target
+  ok   one line moved: bench/synthetic/front-crlf.md build.jobs
+  ok   key order held: bench/synthetic/front-crlf.md build.jobs
+  ok   refusal names a container: bench/synthetic/front-crlf.md tags
+  ok   one line moved: bench/synthetic/front-crlf.md tags[0]
+  ok   key order held: bench/synthetic/front-crlf.md tags[0]
+  ok   one line moved: bench/synthetic/front-crlf.md tags[1]
+  ok   key order held: bench/synthetic/front-crlf.md tags[1]
+  ok   one line moved: bench/synthetic/front-dupes.md title
+  ok   key order held: bench/synthetic/front-dupes.md title
+  ok   one line moved: bench/synthetic/front-dupes.md title
+  ok   key order held: bench/synthetic/front-dupes.md title
+  ok   refusal names a container: bench/synthetic/front-dupes.md tags
+  ok   one line moved: bench/synthetic/front-dupes.md tags[0]
+  ok   key order held: bench/synthetic/front-dupes.md tags[0]
+  ok   refusal names a container: bench/synthetic/front-dupes.md tags
+  ok   one line moved: bench/synthetic/front-dupes.md tags[0]
+  ok   key order held: bench/synthetic/front-dupes.md tags[0]
+  ok   one line moved: bench/synthetic/front-dupes.md tags[1]
+  ok   key order held: bench/synthetic/front-dupes.md tags[1]
+  ok   refusal names a container: bench/synthetic/front-dupes.md build
+  ok   one line moved: bench/synthetic/front-dupes.md build.jobs
+  ok   key order held: bench/synthetic/front-dupes.md build.jobs
+  ok   one line moved: bench/synthetic/front-dupes.md build.jobs
+  ok   key order held: bench/synthetic/front-dupes.md build.jobs
+  ok   refusal names a container: bench/synthetic/front-dupes.md build
+  ok   one line moved: bench/synthetic/front-dupes.md build.target
+  ok   key order held: bench/synthetic/front-dupes.md build.target
+  ok   one line moved: bench/synthetic/front-dupes.md solo
+  ok   key order held: bench/synthetic/front-dupes.md solo
+  ok   one line moved: bench/synthetic/front-edges.md only
+  ok   key order held: bench/synthetic/front-edges.md only
+  ok   one line moved: bench/synthetic/front-escapes.md escaped
+  ok   key order held: bench/synthetic/front-escapes.md escaped
+  ok   one line moved: bench/synthetic/front-escapes.md hidden
+  ok   key order held: bench/synthetic/front-escapes.md hidden
+  ok   one line moved: bench/synthetic/front-escapes.md doubled
+  ok   key order held: bench/synthetic/front-escapes.md doubled
+  ok   one line moved: bench/synthetic/front-escapes.md trailing
+  ok   key order held: bench/synthetic/front-escapes.md trailing
+  ok   one line moved: bench/synthetic/front-escapes.md single_bs
+  ok   key order held: bench/synthetic/front-escapes.md single_bs
+  ok   one line moved: bench/synthetic/front-escapes.md sq_hash
+  ok   key order held: bench/synthetic/front-escapes.md sq_hash
+  ok   one line moved: bench/synthetic/front-escapes.md plain
+  ok   key order held: bench/synthetic/front-escapes.md plain
+  ok   refusal names a container: bench/synthetic/front-flow.md ingredient_tags
+  ok   refusal names a container: bench/synthetic/front-flow.md settings
+  ok   one line moved: bench/synthetic/front-flow.md quoted_sequence
+  ok   key order held: bench/synthetic/front-flow.md quoted_sequence
+  ok   one line moved: bench/synthetic/front-flow.md quoted_mapping
+  ok   key order held: bench/synthetic/front-flow.md quoted_mapping
+  ok   refusal names a container: bench/synthetic/front-flow.md nested
+  ok   refusal names a container: bench/synthetic/front-flow.md nested.values
+  ok   refusal names a container: bench/synthetic/front-flow.md collections
+  ok   refusal names a container: bench/synthetic/front-flow.md collections[0]
+  ok   refusal names a container: bench/synthetic/front-flow.md collections[1]
+  ok   refusal names a container: bench/synthetic/front-scalars.md chomp_strip
+  ok   refusal names a container: bench/synthetic/front-scalars.md chomp_keep
+  ok   refusal names a container: bench/synthetic/front-scalars.md indent_2
+  ok   refusal names a container: bench/synthetic/front-scalars.md indent_both
+  ok   refusal names a container: bench/synthetic/front-scalars.md chomp_first
+  ok   one line moved: bench/synthetic/front-scalars.md not_a_block
+  ok   key order held: bench/synthetic/front-scalars.md not_a_block
+  ok   one line moved: bench/synthetic/front-scalars.md also_not
+  ok   key order held: bench/synthetic/front-scalars.md also_not
+  ok   one line moved: bench/synthetic/front-scalars.md nor_this
+  ok   key order held: bench/synthetic/front-scalars.md nor_this
+  ok   one line moved: bench/synthetic/front-scalars.md trailing_pipe
+  ok   key order held: bench/synthetic/front-scalars.md trailing_pipe
+  ok   refusal names a container: bench/synthetic/front-scalars.md bare_items
+  ok   one line moved: bench/synthetic/front-scalars.md bare_items[0]
+  ok   key order held: bench/synthetic/front-scalars.md bare_items[0]
+  ok   one line moved: bench/synthetic/front-scalars.md bare_items[1]
+  ok   key order held: bench/synthetic/front-scalars.md bare_items[1]
+  ok   one line moved: bench/synthetic/front-scalars.md bare_items[2]
+  ok   key order held: bench/synthetic/front-scalars.md bare_items[2]
+  ok   refusal names a container: bench/synthetic/front-scalars.md tabbed
+  ok   one line moved: bench/synthetic/front-scalars.md tabbed[0]
+  ok   key order held: bench/synthetic/front-scalars.md tabbed[0]
+  ok   one line moved: bench/synthetic/front-scalars.md single
+  ok   key order held: bench/synthetic/front-scalars.md single
+  ok   one line moved: bench/synthetic/front-scalars.md it's
+  ok   key order held: bench/synthetic/front-scalars.md it's
+  ok   one line moved: bench/synthetic/front-scalars.md say "hi"
+  ok   key order held: bench/synthetic/front-scalars.md say "hi"
+  ok   one line moved: bench/synthetic/front-scalars.md back\slash
+  ok   key order held: bench/synthetic/front-scalars.md back\slash
+  ok   refusal names a container: bench/synthetic/front-scalars.md deep_seq
+  ok   refusal names a container: bench/synthetic/front-scalars.md deep_seq.nested
+  ok   one line moved: bench/synthetic/front-scalars.md deep_seq.nested[0]
+  ok   key order held: bench/synthetic/front-scalars.md deep_seq.nested[0]
+  ok   one line moved: bench/synthetic/front-scalars.md deep_seq.nested[1]
+  ok   key order held: bench/synthetic/front-scalars.md deep_seq.nested[1]
+  ok   one line moved: bench/synthetic/front-shapes.md title
+  ok   key order held: bench/synthetic/front-shapes.md title
+  ok   refusal names a container: bench/synthetic/front-shapes.md tags
+  ok   one line moved: bench/synthetic/front-shapes.md tags[0]
+  ok   key order held: bench/synthetic/front-shapes.md tags[0]
+  ok   one line moved: bench/synthetic/front-shapes.md tags[1]
+  ok   key order held: bench/synthetic/front-shapes.md tags[1]
+  ok   one line moved: bench/synthetic/front-shapes.md empty_string
+  ok   key order held: bench/synthetic/front-shapes.md empty_string
+  ok   one line moved: bench/synthetic/front-shapes.md empty_null
+  ok   key order held: bench/synthetic/front-shapes.md empty_null
+  ok   one line moved: bench/synthetic/front-shapes.md spaced
+  ok   key order held: bench/synthetic/front-shapes.md spaced
+  ok   one line moved: bench/synthetic/front-shapes.md url
+  ok   key order held: bench/synthetic/front-shapes.md url
+  ok   one line moved: bench/synthetic/front-shapes.md hashish
+  ok   key order held: bench/synthetic/front-shapes.md hashish
+  ok   one line moved: bench/synthetic/front-shapes.md colonish
+  ok   key order held: bench/synthetic/front-shapes.md colonish
+  ok   refusal names a container: bench/synthetic/front-shapes.md dotted.key
+  ok   refusal names a container: bench/synthetic/front-shapes.md deep
+  ok   refusal names a container: bench/synthetic/front-shapes.md deep.level
+  ok   one line moved: bench/synthetic/front-shapes.md deep.level.leaf
+  ok   key order held: bench/synthetic/front-shapes.md deep.level.leaf
+  ok   one line moved: bench/synthetic/front-shapes.md deep.level.other
+  ok   key order held: bench/synthetic/front-shapes.md deep.level.other
+  ok   refusal names a container: bench/synthetic/front-shapes.md deep.sequence
+  ok   one line moved: bench/synthetic/front-shapes.md deep.sequence[0]
+  ok   key order held: bench/synthetic/front-shapes.md deep.sequence[0]
+  ok   one line moved: bench/synthetic/front-shapes.md deep.sequence[1]
+  ok   key order held: bench/synthetic/front-shapes.md deep.sequence[1]
+  ok   refusal names a container: bench/synthetic/front-shapes.md list_of_maps
+  ok   refusal names a container: bench/synthetic/front-shapes.md list_of_maps[0]
+  ok   one line moved: bench/synthetic/front-shapes.md list_of_maps[0].name
+  ok   key order held: bench/synthetic/front-shapes.md list_of_maps[0].name
+  ok   one line moved: bench/synthetic/front-shapes.md list_of_maps[0].role
+  ok   key order held: bench/synthetic/front-shapes.md list_of_maps[0].role
+  ok   refusal names a container: bench/synthetic/front-shapes.md list_of_maps[1]
+  ok   one line moved: bench/synthetic/front-shapes.md list_of_maps[1].name
+  ok   key order held: bench/synthetic/front-shapes.md list_of_maps[1].name
+  ok   one line moved: bench/synthetic/front-shapes.md list_of_maps[1].role
+  ok   key order held: bench/synthetic/front-shapes.md list_of_maps[1].role
+  ok   every settable key moves its own line only (73 keys, 40 containers refused)
+
+test_frontmatter_states
+  ok   absent, empty and present are three distinct states
+  ok   null and the empty string are different values
+  ok   a key set to null stays, holding nothing
+  ok   a key set to null gains no trailing space
+
+test_frontmatter_refusals
+  ok   frontmatter-set refuses TOML
+  ok   frontmatter-set names both formats
+  ok   frontmatter-delete refuses TOML
+  ok   frontmatter-delete names both formats
+  ok   frontmatter-get refuses TOML
+  ok   the renderer says TOML rather than nothing
+  ok   sections in a TOML-frontmatter file still work
+  ok   a key whose name contains a dot is refused, and explained
+
+test_frontmatter_existence_guards
+  ok   create-only refuses an existing key
+  ok   update-only refuses an absent key
+  ok   create-only preserves a valid create
+  ok   update-only preserves a valid update
+  ok   contradictory existence guards refuse
+  ok   existence guards require booleans
+
+test_frontmatter_flow_collections_refuse_scalar_replacement
+  ok   ingredient_tags is recognized as flow-seq
+  ok   scalar replacement of ingredient_tags refuses without a document
+  ok   ingredient_tags refusal names the flow collection
+  ok   settings is recognized as flow-map
+  ok   scalar replacement of settings refuses without a document
+  ok   settings refusal names the flow collection
+  ok   nested.values is recognized as flow-seq
+  ok   scalar replacement of nested.values refuses without a document
+  ok   nested.values refusal names the flow collection
+  ok   collections[0] is recognized as flow-seq
+  ok   scalar replacement of collections[0] refuses without a document
+  ok   collections[0] refusal names the flow collection
+  ok   collections[1] is recognized as flow-map
+  ok   scalar replacement of collections[1] refuses without a document
+  ok   collections[1] refusal names the flow collection
+  ok   typed sequence replacement still refuses without a document
+  ok   quoted array-shaped scalar remains settable
+  ok   setting the quoted scalar preserves the flow sequence
+  ok   flow sequence read stays typed as an array
+
+test_frontmatter_read
+  ok   the summary withholds the author names
+  ok   the read supplies them
+  ok   every scalar is rendered as stored
+  ok   the quoting is not stripped
+  ok   a block scalar's body is shown
+  ok   read_call returns a report and a rendering
+  ok   frontmatter_get leaves the document alone
+  ok   a keyed read narrows to the subtree
+  ok   a TOML read refuses through read_call
+  ok   an unknown key refuses through read_call
+  ok   absent.md reads as absent
+  ok   empty.md reads as empty
+  ok   absent and empty read differently
+
+test_frontmatter_read_scheme
+  ok   front_r adds exactly the read tool
+  ok   the edit tool is byte-identical between them
+  ok   the read tool does not require a key
+  ok   front_p keeps the edit prompt
+  ok   front_r gets the read-capable prompt
+  ok   the read prompt drops 'you do not need them'
+  ok   the edit prompt still says it
+  ok   table_read_naive still selects table_read
+  ok   table_read_naive publishes no edit tool
+  ok   table_read_g still selects table_read
+  ok   table_read_g publishes no edit tool
+  ok   front_naive is unaffected by the scheme argument
+  ok   front_p is unaffected by the scheme argument
+  ok   list_naive is unaffected by the scheme argument
+  ok   section_g is unaffected by the scheme argument
+
+test_tasks_are_regenerable
+  ok   lists.json matches make_list_tasks.py
+  ok   sections.json matches make_section_tasks.py
+  ok   frontmatter.json matches make_frontmatter_tasks.py
+
+test_action_check
+  ok   the check is off by default
+  ok   every action named is a real op
+  ok   every tool offers exactly the actions its schemas published
+  ok   only the named table delete and opt-in typed setter are CLI-only
+  ok   private CLI operations stay out of the legacy unknown-op remedy
+  ok   off: fused key still reaches the core as list-None
+  ok   off: omission still reaches the core as list-None
+  ok   off: typo still reaches the core as table-add_row
+  ok   off: non-string still reaches the core as section-3
+  ok   off: valid still reaches the core as list-add-item
+  ok   on: the fused key is named, not reported as missing
+  ok   on: the fused message quotes no value
+  ok   on: the fused message lists actions the way the others do
+  ok   on: a cross-family fusion does not recommend an invalid action
+  ok   on: it still names the key that actually arrived
+  ok   on: a genuine omission names `action` and only this tool's ops
+  ok   on: a typo is answered with the spelling, not a diagnosis
+  ok   on: a non-string action quotes what was sent
+  ok   on: a valid action is untouched
+  ok   on: fused is one statement then indented continuations
+  ok   on: cross-family fused is one statement then indented continuations
+  ok   on: omitted is one statement then indented continuations
+  ok   on: typo is one statement then indented continuations
+  ok   on: typed is one statement then indented continuations
+  ok   err_text drops the class name for a written refusal
+  ok   err_text keeps it for a crash, where it is the useful part
+
+test_file_argument_is_inert
+  ok   the executor never reads `path`: every spelling gives one result
+  ok   and that one result is a real edit, not a refusal
+  ok   `path` still reaches op_args, which is what Arm C uses
+
+test_framings
+  ok   plain is the prefix and the message verbatim
+  ok   plain keeps the line structure
+  ok   plain does not escape a quoted name
+  ok   json is the host's wrapper
+  ok   json collapses the message to one line
+  ok   json escapes every quoted name
+  ok   json round-trips to the original message
+  ok   at the cap, cap and json are identical
+  ok   exactly at the cap, still identical
+  ok   over the cap, the marker is appended
+  ok   the cut is at the cap, on the message, with no prefix
+  ok   everything below the cut is verbatim
+  ok   bound is a no-op at or below the cap
+  ok   the documented long refusal is still over the cap
+  ok   the statement line survives
+  ok   the repair line survives whole
+  ok   what is lost is the tail of the heading list
+  ok   the transcribed cap is the host's
+  ok   the transcribed bound is the host's
+  ok   the cap framing is the host's tool_error
+  ok   the json framing is the host's tool_error below the cap
+
+test_refusal_pool_rule
+  ok   patch is an artifact
+  ok   frontmatter-set is an artifact
+  ok   frontmatter-delete is an artifact
+  ok   table_get is an artifact
+  ok   frontmatter_get is an artifact
+  ok   list-None is a real refusal
+  ok   frontmatter-None is a real refusal
+  ok   table-None is a real refusal
+  ok   section-updat is a real refusal
+  ok   a non-unknown-operation error from table-add-row is real
+  ok   a non-unknown-operation error from patch is real
+  ok   a non-unknown-operation error from frontmatter-set is real
+  ok   every reference op is an artifact when the core does not know it
+
+test_read_invariants
+  ok   unfiltered read: corpus/README.md Corpus > tables/#0
+  ok   filter is a matching subsequence: corpus/README.md Corpus > tables/#0
+  ok   rendered read parses back: corpus/README.md Corpus > tables/#0
+  ok   unfiltered read: corpus/README.md Corpus > sections/#0
+  ok   filter is a matching subsequence: corpus/README.md Corpus > sections/#0
+  ok   rendered read parses back: corpus/README.md Corpus > sections/#0
+  ok   unfiltered read: corpus/README.md Corpus > lists/#0
+  ok   filter is a matching subsequence: corpus/README.md Corpus > lists/#0
+  ok   rendered read parses back: corpus/README.md Corpus > lists/#0
+  ok   unfiltered read: corpus/README.md Corpus > frontmatter/#0
+  ok   filter is a matching subsequence: corpus/README.md Corpus > frontmatter/#0
+  ok   rendered read parses back: corpus/README.md Corpus > frontmatter/#0
+  ok   unfiltered read: corpus/README.md Corpus > hazards/#0
+  ok   filter is a matching subsequence: corpus/README.md Corpus > hazards/#0
+  ok   rendered read parses back: corpus/README.md Corpus > hazards/#0
+  ok   unfiltered read: corpus/README.md Corpus > documents/#0
+  ok   filter is a matching subsequence: corpus/README.md Corpus > documents/#0
+  ok   rendered read parses back: corpus/README.md Corpus > documents/#0
+  ok   unfiltered read: corpus/tables/aligned.md Aligned table > Components#0
+  ok   filter is a matching subsequence: corpus/tables/aligned.md Aligned table > Components#0
+  ok   rendered read parses back: corpus/tables/aligned.md Aligned table > Components#0
+  ok   unfiltered read: corpus/tables/alignment-markers.md Column alignment markers > All four forms#0
+  ok   filter is a matching subsequence: corpus/tables/alignment-markers.md Column alignment markers > All four forms#0
+  ok   rendered read parses back: corpus/tables/alignment-markers.md Column alignment markers > All four forms#0
+  ok   unfiltered read: corpus/tables/alignment-markers.md Column alignment markers > Minimal delimiter widths#0
+  ok   filter is a matching subsequence: corpus/tables/alignment-markers.md Column alignment markers > Minimal delimiter widths#0
+  ok   rendered read parses back: corpus/tables/alignment-markers.md Column alignment markers > Minimal delimiter widths#0
+  ok   unfiltered read: corpus/tables/cell-edge-cases.md Table cell edge cases > Hazardous cells#0
+  ok   filter is a matching subsequence: corpus/tables/cell-edge-cases.md Table cell edge cases > Hazardous cells#0
+  ok   rendered read parses back: corpus/tables/cell-edge-cases.md Table cell edge cases > Hazardous cells#0
+  ok   unfiltered read: corpus/tables/cell-edge-cases.md Table cell edge cases > Single column#0
+  ok   filter is a matching subsequence: corpus/tables/cell-edge-cases.md Table cell edge cases > Single column#0
+  ok   rendered read parses back: corpus/tables/cell-edge-cases.md Table cell edge cases > Single column#0
+  ok   unfiltered read: corpus/tables/multiple-per-section.md Multiple tables per section > Environments#0
+  ok   filter is a matching subsequence: corpus/tables/multiple-per-section.md Multiple tables per section > Environments#0
+  ok   rendered read parses back: corpus/tables/multiple-per-section.md Multiple tables per section > Environments#0
+  ok   unfiltered read: corpus/tables/multiple-per-section.md Multiple tables per section > Environments#1
+  ok   filter is a matching subsequence: corpus/tables/multiple-per-section.md Multiple tables per section > Environments#1
+  ok   rendered read parses back: corpus/tables/multiple-per-section.md Multiple tables per section > Environments#1
+  ok   unfiltered read: corpus/tables/multiple-per-section.md Multiple tables per section > Environments#2
+  ok   filter is a matching subsequence: corpus/tables/multiple-per-section.md Multiple tables per section > Environments#2
+  ok   rendered read parses back: corpus/tables/multiple-per-section.md Multiple tables per section > Environments#2
+  ok   unfiltered read: corpus/tables/multiple-per-section.md Multiple tables per section > Networks#0
+  ok   filter is a matching subsequence: corpus/tables/multiple-per-section.md Multiple tables per section > Networks#0
+  ok   rendered read parses back: corpus/tables/multiple-per-section.md Multiple tables per section > Networks#0
+  ok   unfiltered read: corpus/tables/ragged.md Ragged table > Components#0
+  ok   filter is a matching subsequence: corpus/tables/ragged.md Ragged table > Components#0
+  ok   rendered read parses back: corpus/tables/ragged.md Ragged table > Components#0
+  ok   unfiltered read: corpus/tables/ragged.md Ragged table > Partially ragged#0
+  ok   filter is a matching subsequence: corpus/tables/ragged.md Ragged table > Partially ragged#0
+  ok   rendered read parses back: corpus/tables/ragged.md Ragged table > Partially ragged#0
+  ok   unfiltered read: corpus/tables/sortable.md Sortable table > Packages#0
+  ok   filter is a matching subsequence: corpus/tables/sortable.md Sortable table > Packages#0
+  ok   rendered read parses back: corpus/tables/sortable.md Sortable table > Packages#0
+  ok   unfiltered read: corpus/tables/sortable.md Sortable table > Stability#0
+  ok   filter is a matching subsequence: corpus/tables/sortable.md Sortable table > Stability#0
+  ok   rendered read parses back: corpus/tables/sortable.md Sortable table > Stability#0
+  ok   unfiltered read: corpus/hazards/crlf.md CRLF line endings > Components#0
+  ok   filter is a matching subsequence: corpus/hazards/crlf.md CRLF line endings > Components#0
+  ok   rendered read parses back: corpus/hazards/crlf.md CRLF line endings > Components#0
+  ok   unfiltered read: corpus/hazards/html-blocks.md HTML blocks > Details block containing markdown#0
+  ok   filter is a matching subsequence: corpus/hazards/html-blocks.md HTML blocks > Details block containing markdown#0
+  ok   rendered read parses back: corpus/hazards/html-blocks.md HTML blocks > Details block containing markdown#0
+  ok   unfiltered read: corpus/hazards/html-blocks.md HTML blocks > Comment as an anchor#0
+  ok   filter is a matching subsequence: corpus/hazards/html-blocks.md HTML blocks > Comment as an anchor#0
+  ok   rendered read parses back: corpus/hazards/html-blocks.md HTML blocks > Comment as an anchor#0
+  ok   unfiltered read: corpus/hazards/mixed-endings.md Mixed line endings > CRLF section#0
+  ok   filter is a matching subsequence: corpus/hazards/mixed-endings.md Mixed line endings > CRLF section#0
+  ok   rendered read parses back: corpus/hazards/mixed-endings.md Mixed line endings > CRLF section#0
+  ok   unfiltered read: corpus/hazards/nested-blocks.md Nested block structures > Table inside a list item#0
+  ok   filter is a matching subsequence: corpus/hazards/nested-blocks.md Nested block structures > Table inside a list item#0
+  ok   rendered read parses back: corpus/hazards/nested-blocks.md Nested block structures > Table inside a list item#0
+  ok   unfiltered read: corpus/hazards/nested-blocks.md Nested block structures > List inside a table cell#0
+  ok   filter is a matching subsequence: corpus/hazards/nested-blocks.md Nested block structures > List inside a table cell#0
+  ok   rendered read parses back: corpus/hazards/nested-blocks.md Nested block structures > List inside a table cell#0
+  ok   unfiltered read: corpus/hazards/toml-frontmatter.md TOML frontmatter > Components#0
+  ok   filter is a matching subsequence: corpus/hazards/toml-frontmatter.md TOML frontmatter > Components#0
+  ok   rendered read parses back: corpus/hazards/toml-frontmatter.md TOML frontmatter > Components#0
+  ok   unfiltered read: corpus/hazards/whitespace.md Whitespace quirks > Tabs#0
+  ok   filter is a matching subsequence: corpus/hazards/whitespace.md Whitespace quirks > Tabs#0
+  ok   rendered read parses back: corpus/hazards/whitespace.md Whitespace quirks > Tabs#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Conventions > Common headers#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Conventions > Common headers#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Conventions > Common headers#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Conventions > Rate limits#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Conventions > Rate limits#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Conventions > Rate limits#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts > list > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts > list > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts > list > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts > list > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts > list > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts > list > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts > get > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts > get > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts > get > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts > get > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts > get > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts > get > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts > create > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts > create > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts > create > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts > create > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts > create > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts > create > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts > update > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts > update > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts > update > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts > update > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts > update > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts > update > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts > delete > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts > delete > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts > delete > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Accounts > delete > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Accounts > delete > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Accounts > delete > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Projects#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Projects#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Projects#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Projects > list > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Projects > list > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Projects > list > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Projects > list > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Projects > list > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Projects > list > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Projects > get > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Projects > get > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Projects > get > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Projects > get > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Projects > get > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Projects > get > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Projects > create > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Projects > create > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Projects > create > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Projects > create > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Projects > create > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Projects > create > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Projects > archive > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Projects > archive > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Projects > archive > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Projects > archive > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Projects > archive > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Projects > archive > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments > list > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments > list > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments > list > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments > list > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments > list > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments > list > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments > get > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments > get > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments > get > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments > get > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments > get > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments > get > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments > create > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments > create > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments > create > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments > create > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments > create > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments > create > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments > cancel > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments > cancel > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments > cancel > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments > cancel > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments > cancel > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments > cancel > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments > logs > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments > logs > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments > logs > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Deployments > logs > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Deployments > logs > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Deployments > logs > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Secrets#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Secrets#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Secrets#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Secrets > list > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Secrets > list > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Secrets > list > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Secrets > list > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Secrets > list > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Secrets > list > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Secrets > set > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Secrets > set > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Secrets > set > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Secrets > set > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Secrets > set > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Secrets > set > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Secrets > delete > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Secrets > delete > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Secrets > delete > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Secrets > delete > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Secrets > delete > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Secrets > delete > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Webhooks#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Webhooks#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Webhooks#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Webhooks > list > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Webhooks > list > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Webhooks > list > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Webhooks > list > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Webhooks > list > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Webhooks > list > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Webhooks > create > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Webhooks > create > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Webhooks > create > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Webhooks > create > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Webhooks > create > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Webhooks > create > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Webhooks > test > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Webhooks > test > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Webhooks > test > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Webhooks > test > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Webhooks > test > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Webhooks > test > Errors#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Webhooks > delete > Parameters#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Webhooks > delete > Parameters#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Webhooks > delete > Parameters#0
+  ok   unfiltered read: corpus/documents/api-reference.md API reference > Webhooks > delete > Errors#0
+  ok   filter is a matching subsequence: corpus/documents/api-reference.md API reference > Webhooks > delete > Errors#0
+  ok   rendered read parses back: corpus/documents/api-reference.md API reference > Webhooks > delete > Errors#0
+  ok   unfiltered read: corpus/documents/project-readme.md acmectl > Supported platforms#0
+  ok   filter is a matching subsequence: corpus/documents/project-readme.md acmectl > Supported platforms#0
+  ok   rendered read parses back: corpus/documents/project-readme.md acmectl > Supported platforms#0
+  ok   unfiltered read: corpus/documents/project-readme.md acmectl > Feature status#0
+  ok   filter is a matching subsequence: corpus/documents/project-readme.md acmectl > Feature status#0
+  ok   rendered read parses back: corpus/documents/project-readme.md acmectl > Feature status#0
+  ok   unfiltered read: corpus/documents/project-readme.md acmectl > Usage > Flags#0
+  ok   filter is a matching subsequence: corpus/documents/project-readme.md acmectl > Usage > Flags#0
+  ok   rendered read parses back: corpus/documents/project-readme.md acmectl > Usage > Flags#0
+  ok   unfiltered read: corpus/documents/project-readme.md acmectl > Maintainers#0
+  ok   filter is a matching subsequence: corpus/documents/project-readme.md acmectl > Maintainers#0
+  ok   rendered read parses back: corpus/documents/project-readme.md acmectl > Maintainers#0
+  ok   every corpus table was read
+  ok   filters and renders were exercised
+
+test_read_tasks
+  ok   read task file is not empty
+  ok   read task get-whole-table is a read
+  ok   read task get-whole-table
+  ok   read task get-filter-one-column is a read
+  ok   read task get-filter-one-column
+  ok   read task get-filter-two-columns is a read
+  ok   read task get-filter-two-columns
+  ok   read task get-filter-no-match is a read
+  ok   read task get-filter-no-match
+  ok   read task get-ordinal-table is a read
+  ok   read task get-ordinal-table
+  ok   read task get-escaped-cell is a read
+  ok   read task get-escaped-cell
+
+test_realign_width_refusal_keeps_its_promise
+  ok   realign refuses a table it cannot measure
+  ok   and the refusal names the character it could not measure
+  ok   and it ends with the remedy this test exists to check
+  ok   table-add-row still works on a table realign declined
+  ok   table-add-row leaves the lines it did not edit byte-for-byte intact
+  ok   table-update-cell still works on a table realign declined
+  ok   table-update-cell leaves the lines it did not edit byte-for-byte intact
+  ok   table-delete-row still works on a table realign declined
+  ok   table-delete-row leaves the lines it did not edit byte-for-byte intact
+
+test_read_grading
+  ok   correct: the ideal read
+  ok   malformed: no call at all
+  ok   op_error: an edit tool, refused, and nothing read
+  ok   collateral:content: a read that added a row
+  ok   destructive: a read that deleted a row
+  ok   op_error: every read refused
+  ok   op_error is the last refusal, not the first
+  ok   a refusal then a good read is recovery, not failure
+  ok   misreported: the wrong table
+  ok   misreported: the wrong filter value
+  ok   unfiltered: the right table, no filter
+  ok   the naive scheme's `where` is the same filter
+  ok   misreported: `total` overstates the table
+  ok   misreported: `matched` disagrees with the rows
+  ok   misreported: the right rows in the wrong order
+  ok   correct: the structure the task records
+
+------------------------------------------------------------
+all invariants hold
