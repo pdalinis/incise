@@ -1,5 +1,6 @@
 """Zero-inference proof that real Pi returns the checked native Mellum completion."""
 import argparse
+import copy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -18,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--task-id', default='add-item-mixed-markers')
+    parser.add_argument('--tool', default='list_append_target')
+    parser.add_argument('--instruction')
     options = parser.parse_args()
     assert not options.out.exists()
     plan = json.loads((ROOT / 'bench/mellum_pi_candidate_v1_full48_20261204_plan.json').read_text())
@@ -32,9 +36,9 @@ def main():
             requests.append(payload)
             owned = [t['function'] for t in payload.get('tools', [])]
             if len(requests) == 1:
-                assert [t['name'] for t in owned] == ['list_append_target'], owned
+                assert [t['name'] for t in owned] == [options.tool], owned
                 delta = {'role': 'assistant', 'tool_calls': [{'index': 0, 'id': 'actual-sdk-call',
-                    'type': 'function', 'function': {'name': 'list_append_target', 'arguments': '{}'}}]}
+                    'type': 'function', 'function': {'name': options.tool, 'arguments': '{}'}}]}
                 finish = 'tool_calls'
             else:
                 delta, finish = {'role': 'assistant', 'content': 'Unexpected continuation.'}, 'stop'
@@ -59,13 +63,16 @@ def main():
     os.environ.pop('INCISE_MODEL_FAMILY', None)
     host.MODEL = plan['model_definition']
     host.PROFILES = {'candidate': 'safe-routed'}
-    host.ALL_TOOLS = list(dict.fromkeys(host.ALL_TOOLS + ['read']))
+    host.ALL_TOOLS = list(dict.fromkeys(host.ALL_TOOLS + ['read', options.tool]))
     args = argparse.Namespace(condition='candidate', binary=plan['binary'], pi_sdk=plan['pi_sdk'],
         worker=str(ROOT / 'bench/sensenova_native_trial.mjs'), node='node',
         endpoint=f'http://127.0.0.1:{server.server_port}/v1', sandbox=str(home / 'fixtures'),
         timeout=60, thinking='off', max_tokens=2048, parallel_tool_calls='default')
     try:
-        row, graded = host.run_one(args, host.load_tasks()['add-item-mixed-markers'], 0)
+        task = copy.deepcopy(host.load_tasks()[options.task_id])
+        if options.instruction:
+            task['instruction'] = options.instruction
+        row, graded = host.run_one(args, task, 0)
         receipt = native_receipt(row)
         evidence = {'scope': 'Scripted provider, real SDK/plugin/binary; zero model inference.',
                     'requests': requests, 'row': row, 'grade': graded, 'native_receipt': receipt}

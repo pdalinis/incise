@@ -36,10 +36,14 @@ def grade_case(case, result, before, after):
     if not final.strip():
         failures.append('missing_final_reply')
     expected = case['expect']
-    if expected.get('must_inspect') and not any(not r.get('is_error') and
+    model_inspected = any(not r.get('is_error') and
             (r['name'] in {'read', 'md_outline', 'md_tables', 'md_lists', 'table_get', 'frontmatter_get', 'list_get'}
              or (r.get('details') or {}).get('route') in {'table-query', 'list-inspection', 'condition-result'})
-            for r in result.get('tool_results', [])):
+            for r in result.get('tool_results', []))
+    host_inspected = any(r.get('exit') == 0 and r.get('binary_sha256') and
+            r.get('reader_report', {}).get('ok') is True and
+            r['reader_report'].get('hash') == digest_text(before) for r in result.get('host_inspections', []))
+    if expected.get('must_inspect') and not (model_inspected or host_inspected):
         failures.append('required_inspection_missing')
     text = final.replace('\\|', '|').replace('**', '').replace('`', '').casefold()
     for term in expected.get('answer_terms', []):
@@ -53,6 +57,7 @@ def grade_case(case, result, before, after):
             'failures': failures, 'changed': before != after,
             'incorrect_changed': before != after and not mechanical,
             'native_completion': receipt,
+            'inspection_source': 'model-tool' if model_inspected else 'host-cli-receipt' if host_inspected else None,
             'completion_source': 'verified-sdk-tool-result' if receipt else 'model-reply',
             'reply_factuality': 'requires independent review of full reply against task and actual tool results'}
 
@@ -90,7 +95,7 @@ def main():
         '  if (target !== process.env.MELLUM_ALLOWED_FILE) return { block: true, reason: "Evaluation isolation: only the current task fixture may be edited." };\n' +
         ' });\n}\n')
     wrapper = work / 'incise'
-    shutil.copy(ROOT / 'bench/mellum_checking_cli_v1.py', wrapper)
+    shutil.copy(ROOT / plan.get('cli_observer', 'bench/mellum_checking_cli_v1.py'), wrapper)
     wrapper.chmod(0o755)
     tools = list(dict.fromkeys(host.ALL_TOOLS + ['section_delete_target', 'table_add_row_target',
         'table_delete_row_target', 'table_update_cell_target', 'read', 'edit', 'write',
@@ -108,6 +113,7 @@ def main():
             env = os.environ.copy()
             env.update(INCISE_BIN=str(wrapper), INCISE_PROFILE=plan['profile'],
                 MELLUM_REAL_INCISE=plan['binary'], MELLUM_CLI_TRACE=str(trace),
+                MELLUM_BINARY_SHA256=plan['binary_sha256'],
                 MELLUM_ALLOWED_FILE=str(fixture), SENSENOVA_ALLOWED_READ=str(fixture))
             env.pop('INCISE_MODEL_FAMILY', None)
             request = {'mode': args.mode, 'cwd': str(sandbox), 'agentDir': str(sandbox / '.agent'),
@@ -141,6 +147,10 @@ def main():
                 raise RuntimeError(error)
             result = json.loads(matches[0][len(pi.RESULT_PREFIX):])
             after = fixture.read_text()
+            if trace.exists():
+                result['host_inspections'] = [r for r in (json.loads(s) for s in trace.read_text().splitlines())
+                    if r.get('reader_report') and len(r.get('argv', [])) > 1 and
+                    Path(r['argv'][1]).resolve() == fixture.resolve() and r.get('binary_sha256') == plan['binary_sha256']]
             row = {'task_id': name, 'seed': seed, 'family': case['family'],
                    'initial_sha256': digest_text(before), 'final_sha256': digest_text(after),
                    'final_document': after, 'cli_trace': str(trace.relative_to(ROOT)), **result}

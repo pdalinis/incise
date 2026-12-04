@@ -321,9 +321,19 @@ export function sectionAppendIntent(
 export function sectionDeleteIntent(
 	prompt: string,
 	entries: OutlineEntry[],
+	explicitSubtree = false,
 ): SectionDeleteIntent | undefined {
 	const request = sectionInsertionRequest(prompt).trim();
 	if (/\b(?:do\s+not|don't|must\s+not)\s+delete\b/i.test(request)) return undefined;
+	if (explicitSubtree) {
+		const unframed = request.replace(/^in\s+`[^`\n]+\.md`\s*:\s*/i, "");
+		const whole = /^(?:delete|remove)\s+(?:the\s+)?(?:named\s+)?(.+?)\s+section\s+(?:and\s+all\s+(?:of\s+)?its\s+(?:descendants|subsections)|including\s+all\s+(?:of\s+)?its\s+(?:descendants|subsections))\s*[.!]?(?:\s+(?:leave|keep)\s+(?:the\s+)?(?:other|remaining)\s+[^.!?\n]+?\s+(?:intact|unchanged)\s*[.!]?)?$/i.exec(unframed);
+		if (whole) {
+			const requested = whole[1].trim().replace(/^["“']|["”']$/g, "");
+			const target = requested.length <= 240 ? resolveOutlineTarget(entries, requested) : undefined;
+			return target ? { target } : undefined;
+		}
+	}
 	const match = request.match(
 		/^delete\s+the\s+([^\n]+?)\s+section\s+under\s+([^\n,]+?),\s*including\s+everything\s+in\s+it\s*[.!]?$/i,
 	);
@@ -1009,6 +1019,7 @@ async function routeForPrompt(
 	prompt: string,
 	cwd: string,
 	wholeTableRead = false,
+	explicitSubtree = false,
 ): Promise<RouteSpec | undefined> {
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
@@ -1021,7 +1032,7 @@ async function routeForPrompt(
 	const mayAppend = /\badd\b[^\n]*\b(?:section|sections|release\s+itself)\b/i.test(insertionRequest);
 	const mayDelete = /^delete\s+the\s+[^\n]+?\s+section\s+under\s+[^\n,]+?,\s*including\s+everything\s+in\s+it\s*[.!]?$/i.test(
 		insertionRequest.trim(),
-	);
+	) || (explicitSubtree && /\b(?:delete|remove)\b[^\n]*\bsection\b[^\n]*\b(?:descendants|subsections)\b/i.test(insertionRequest));
 	const maySetLevel = /\bpromote\s+the\s+[^\n]+?\s+heading\s+under\s+[^\n]+?\s+to\s+a\s+(?:first|second|third|fourth|fifth|sixth)-level\s+heading\b/i.test(
 		insertionRequest,
 	);
@@ -1090,7 +1101,7 @@ async function routeForPrompt(
 				systemPrompt: `Incise resolved the requested section and exact quoted sentence, and activated section_append_target. Use section_append_target once with no arguments; the host supplies the file, section, and literal text.`,
 			};
 		}
-		const deletion = sectionDeleteIntent(prompt, entries);
+		const deletion = sectionDeleteIntent(prompt, entries, explicitSubtree);
 		if (deletion) {
 			const schema = sectionDeleteSchema(deletion);
 			return {
@@ -1584,6 +1595,7 @@ async function contextualTableRoute(pi: ExtensionAPI, binary: ResolvedBinary,
 
 export interface SafeRoutedOptions {
 	canPrepare?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): boolean;
+	prepareExplicitSubtreeDelete?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareWholeTableRead?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareContextualTable?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	nativeCompletion?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string, schema?: ToolSchema): boolean;
@@ -1842,7 +1854,7 @@ export function installSafeRoutedProfile(
 		const routingPrompt = approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
 		const spec = (!policy || conditionHash) && options.canPrepare?.(ctx, event.prompt) !== false
 			? (contextual ? await contextualTableRoute(pi, binary, contextual, ctx.cwd) : undefined) ??
-				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx)) : undefined;
+				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx)) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		policyState = { policy };
 		if (policy) {

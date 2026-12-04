@@ -6,6 +6,7 @@ import type { ResolvedBinary } from "./binary.ts";
 import { genericChange, remedy } from "./markdown-guard.ts";
 import { policyAllowsTool, policyToolRefusal, senseNovaRequestPolicy, type PreparedRequestPolicy } from "./request-policy.ts";
 import { runIncise } from "./runner.ts";
+import { mellumArgumentRemedy } from "./mellum-arguments.ts";
 
 export const MELLUM_COMPLETION = "The Incise operation has completed. Report only the change or read result " +
 	"established by its actual result, in one short sentence unless the user requested more detail. " +
@@ -27,6 +28,9 @@ export function installMellumWorkflow(
 			"before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. " +
 			"A structural check does not prove that every requested edit is complete. Report actual changes " +
 			"and literal check status, preserving exact user-provided text and JSON value types. " +
+			"For a new child section, explicitly use first-child or last-child relative to its existing parent; " +
+			"before and after create siblings. When deleting a section, subtree=true also authorizes deleting " +
+			"its descendants, and is required if the user explicitly requests that complete deletion. " +
 			"Wait when approval is required and finish all requested steps before claiming completion.";
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
 			event.systemPromptOptions.sections.incise_workflow = guidance;
@@ -40,6 +44,10 @@ export function installMellumWorkflow(
 		const policy = resolved ? resolved.policy : senseNovaRequestPolicy(prompt);
 		if (policy && !policyAllowsTool(event.toolName, event.input)) {
 			return { block: true, reason: policyToolRefusal(policy) };
+		}
+		if (event.input && typeof event.input === "object" && !Array.isArray(event.input)) {
+			const refusal = mellumArgumentRemedy(prompt, event.toolName, event.input as Record<string, unknown>);
+			if (refusal) return { block: true, reason: refusal };
 		}
 		if (!["edit", "write", "patch", "write_file"].includes(event.toolName)) return;
 		const args = event.input as Record<string, unknown>;

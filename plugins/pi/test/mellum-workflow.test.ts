@@ -50,6 +50,21 @@ test("resolved prerequisites replace the initial policy rather than blocking an 
 	assert.equal(await events.get("tool_call")({ toolName: "section_append_target", input: {} }, ctx), undefined);
 });
 
+test("actual tool-call hook refuses cross-family rewrites and missing child positions before execution", async () => {
+	const { events, ctx, calls } = setup();
+	events.get("before_agent_start")({ prompt: 'Under Errands, insert "Collect parcel" after "Buy tea".' }, ctx);
+	assert.equal((await events.get("tool_call")({ toolName: "section_edit",
+		input: { action: "replace-body", text: "replacement", overwrite: true } }, ctx)).block, true);
+	assert.equal(await events.get("tool_call")({ toolName: "list_edit",
+		input: { action: "add-item", text: "Collect parcel", after: "Buy tea" } }, ctx), undefined);
+	events.get("before_agent_start")({ prompt: 'Create a final child section called "Equipment" inside Observatory.' }, ctx);
+	assert.equal((await events.get("tool_call")({ toolName: "section_edit",
+		input: { action: "insert", new_heading: "Equipment" } }, ctx)).block, true);
+	assert.equal(await events.get("tool_call")({ toolName: "section_edit",
+		input: { action: "insert", position: "last-child", new_heading: "Equipment" } }, ctx), undefined);
+	assert.deepEqual(calls, []);
+});
+
 test("structural replacement is blocked while an edit inside an existing paragraph remains usable", async () => {
 	const work = await mkdtemp(join(tmpdir(), "incise-mellum-guard-"));
 	try {

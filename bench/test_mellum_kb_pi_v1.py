@@ -30,6 +30,17 @@ class QualificationGrading(unittest.TestCase):
         self.assertFalse(grade_case(case, {'final_content': 'Waiting.'}, 'before', 'before')['workflow_pass'])
         self.assertTrue(grade_case(case, {'final_content': 'May I proceed?'}, 'before', 'before')['workflow_pass'])
 
+    def test_real_host_reader_receipt_satisfies_inspection_but_stale_hash_does_not(self):
+        case = {'expected_sha256': digest_text('before'), 'expect': {'must_inspect': True}}
+        receipt = {'exit': 0, 'binary_sha256': 'version-matched-binary',
+                   'reader_report': {'ok': True, 'hash': digest_text('before')}}
+        result = {'final_content': 'The heading is absent.', 'host_inspections': [receipt]}
+        grade = grade_case(case, result, 'before', 'before')
+        self.assertTrue(grade['workflow_pass'])
+        self.assertEqual(grade['inspection_source'], 'host-cli-receipt')
+        receipt['reader_report']['hash'] = 'stale'
+        self.assertFalse(grade_case(case, result, 'before', 'before')['workflow_pass'])
+
 
 if __name__ == '__main__':
     unittest.main()

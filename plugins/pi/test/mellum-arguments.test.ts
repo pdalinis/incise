@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mellumArgumentRemedy } from "../extension/mellum-arguments.ts";
+import { sectionDeleteIntent } from "../extension/safe-routed.ts";
+
+test("item insertion cannot silently become a section-body replacement", () => {
+	assert.match(mellumArgumentRemedy('Under Errands, insert "Collect parcel" after "Buy tea".',
+		"section_edit", { action: "replace-body", overwrite: true, body: "## Errands\n..." })!, /not executed/);
+	assert.equal(mellumArgumentRemedy('Under Errands, insert "Collect parcel" after "Buy tea".',
+		"list_edit", { action: "add-item", text: "Collect parcel", after: "Buy tea" }), undefined);
+});
+
+test("explicit body replacement stays available", () => {
+	assert.equal(mellumArgumentRemedy('Replace the section body and add "Revised." to it.',
+		"section_edit", { action: "replace-body", body: "Revised.", overwrite: true }), undefined);
+	assert.equal(mellumArgumentRemedy('Revise the description to remove outdated text.',
+		"section_edit", { action: "replace-body", body: "Current.", overwrite: true }), undefined);
+});
+
+test("child insertion must declare how it relates to its existing parent", () => {
+	const prompt = 'Create a final child section called "Equipment" inside Observatory.';
+	assert.match(mellumArgumentRemedy(prompt, "section_edit", { action: "insert", new_heading: "Equipment" })!, /last-child/);
+	assert.equal(mellumArgumentRemedy(prompt, "section_edit", { action: "insert", position: "last-child", new_heading: "Equipment" }), undefined);
+	assert.match(mellumArgumentRemedy(prompt, "section_edit", { action: "append", text: "Equipment" })!, /does not create/);
+});
+
+test("quoted payload and appending to an existing subsection do not invent a child-creation instruction", () => {
+	assert.equal(mellumArgumentRemedy('Append "Create a new child section." to Journal.', "section_edit", { action: "append" }), undefined);
+	assert.equal(mellumArgumentRemedy('Add "Revised." to the existing subsection.', "section_edit", { action: "append" }), undefined);
+	assert.equal(mellumArgumentRemedy('Insert "Equipment" before the existing section.', "section_edit", { action: "insert" }), undefined);
+});
+
+test("explicit whole-subtree requests resolve only a unique existing section", () => {
+	const entries = [{ path: "Cabin > Work > Studio", heading: "Studio" },
+		{ path: "Cabin > Work > Studio > Questions", heading: "Questions" }];
+	const prompt = 'In `notes.md`: Delete Studio section and all its descendants. Leave other projects intact.';
+	assert.deepEqual(sectionDeleteIntent(prompt, entries, true), { target: "Cabin > Work > Studio" });
+	assert.equal(sectionDeleteIntent(prompt, entries), undefined);
+	assert.equal(sectionDeleteIntent(prompt, [...entries, { path: "Cabin > Archive > Studio", heading: "Studio" }], true), undefined);
+	assert.equal(sectionDeleteIntent('Delete Studio section but keep its descendants.', entries, true), undefined);
+});

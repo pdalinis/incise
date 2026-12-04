@@ -231,6 +231,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		routeControl = installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
 			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt); },
+			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx); },
 			prepareWholeTableRead(ctx) { return senseNovaModel(ctx) || mellumModel(ctx); },
 			prepareContextualTable(ctx) { return senseNovaModel(ctx) && process.env.INCISE_SENSENOVA_TOOL_ONLY === "1"; },
 			nativeCompletion(ctx, kind, prompt, schema) {
