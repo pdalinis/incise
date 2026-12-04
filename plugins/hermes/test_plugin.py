@@ -1233,6 +1233,66 @@ def test_mellum_literal_plans():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_literal_table_source():
+    from unittest.mock import patch
+    from incise import mellum_table
+
+    check("Mellum literal cell parser keeps the complete human request", mellum_table.literal_cell(
+        'In `office.md`: In the Supplies table, change Progress for "Paper | toner" to "ordered". Keep its title and owner.') == {
+        'table': 'Supplies', 'column': 'Progress', 'label': 'Paper | toner', 'value': 'ordered'})
+    for prompt in ('In Supplies table, change Progress for "Paper" to "new | cell".',
+                   'In Supplies table, change Progress for "Paper" to "ordered". Then delete Notes.',
+                   'In Supplies table, change Progress for "Paper" to "ordered". Keep Progress unchanged.',
+                   'In Supplies table, change Progress for "Paper" to "ordered". Keep title and also rename Notes.',
+                   'In Supplies table, change Progress for "Paper" to "new\\ncell".'):
+        check("Mellum literal cell refuses unsafe or partial source request " + prompt,
+              mellum_table.literal_cell(prompt) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['table_edit', 'table_get', 'md_tables'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='literal-cell', task_id='task', turn_id='turn')
+    path = scratch('bench/synthetic/mellum-kb-v4-20261204/atlas.md')
+    prompt = f'In `{path}`: In the Reading table, change the Status for "Maps | trails" to "finished". Keep its title and owner.'
+    before = Path(path).read_bytes()
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        state = adapter._states[(meta['session_id'], meta['task_id'])]
+        check("Mellum literal cell preparation leaves file unchanged", Path(path).read_bytes() == before)
+        check("Mellum literal cell copies the actual stored source selector", state.spec is not None
+              and state.spec.arguments({}) == {'table': {'heading': 'Personal Atlas > Reading', 'ordinal': 0},
+                  'where': {'Book': 'Maps \\| trails'}, 'column': 'Status', 'value': 'finished'})
+        refused = call('table_edit', {'path': path, 'action': 'update-cell', 'table': {'heading': 'Personal Atlas > Reading'},
+                                     'where': {'Book': 'Maps | trails'}, 'column': 'Status', 'value': 'finished'})
+        check("Mellum does not silently escape caller source selectors", 'contains a `|`' in refused.get('error', '')
+              and Path(path).read_bytes() == before)
+        result = json.loads(adapter.tool_execution('table_update_cell_target', args={},
+            next_call=lambda args: adapter.execute('table_update_cell_target', args, **meta), **meta))
+        check("Mellum bound cell update changes only requested cell", 'error' not in result
+              and Path(path).read_bytes() == before.replace(b'| Maps \\| trails | reading | Jo |', b'| Maps \\| trails | finished | Jo |'))
+        check("Mellum bound cell result has actual final-hash check", result.get('verification', {}).get('verified') is True
+              and result['verification']['report']['hash'] == result.get('hash'))
+        ambiguous = prompt.replace('Maps | trails', 'Mina')
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=ambiguous)
+        check("Mellum ambiguous displayed identity does not bind", adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        original_read = plugin.safe_routed._run_read
+        def drifted_read(operation, path, args=None):
+            p = original_read(operation, path, args)
+            return {**p, 'hash': '0' * 64} if p and operation == 'rows' else p
+        with patch.object(plugin.safe_routed, '_run_read', side_effect=drifted_read):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum mismatched table/row snapshot does not bind", adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum cell preparation honors denied reads before CLI I/O", not invoke.called)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt.replace('finished', 'queued'))
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 9})
+        external = Path(path).read_bytes()
+        checked = plugin.runner.invoke(['check', path])[1]
+        stale = json.loads(adapter.execute('table_update_cell_target', {}, **meta))
+        check("Mellum cell stale guard preserves external mutation", stale.get('stale') is True
+              and Path(path).read_bytes() == external and checked.get('hash') is not None)
+
+
 def test_mellum_execution_choice_scope():
     import importlib
     workflow = importlib.import_module(plugin.__name__ + ".mellum_workflow")
@@ -2183,6 +2243,7 @@ def main():
     test_mellum_typed_metadata_scope()
     test_mellum_typed_binding_and_refusals()
     test_mellum_literal_plans()
+    test_mellum_literal_table_source()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_compound_receipt_and_discovery()

@@ -2936,9 +2936,10 @@ class SafeRoutedAdapter:
     ) -> Optional[Dict[str, str]]:
         key = self._key(session_id, task_id)
         policy = request_policy.classify(str(user_message or "")) if (self._sense_nova(model) or self._mellum(model)) else None
-        from . import mellum_workflow, mellum_literal_plan
+        from . import mellum_workflow, mellum_literal_plan, mellum_table
         literal_owned = self._mellum(model) and bool(mellum_literal_plan.body_literal(str(user_message or ""))
-            or mellum_literal_plan.compound_literal(str(user_message or "")))
+            or mellum_literal_plan.compound_literal(str(user_message or ""))
+            or mellum_table.literal_cell(str(user_message or "")))
         continuation = (self._mellum(model) and mellum_workflow.needs_continuation(str(user_message or ""))
                         and frontmatter_release_intent(str(user_message or "")) is None
                         and mellum_literal_plan.compound_literal(str(user_message or "")) is None)
@@ -2951,7 +2952,7 @@ class SafeRoutedAdapter:
         spec = None
         if self._enabled(model) and not continuation and (policy is None or policy.heading_condition is not None):
             if self._mellum(model):
-                spec = mellum_literal_plan.prepare(routing_prompt, cwd)
+                spec = mellum_literal_plan.prepare(routing_prompt, cwd) or mellum_table.prepare(routing_prompt, cwd)
             if self._mellum(model):
                 from . import mellum_typed
                 typed = mellum_typed.literal(routing_prompt)

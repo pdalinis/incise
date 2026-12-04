@@ -1,0 +1,99 @@
+"""Private complete literal cell binding; default source-selector semantics stay intact."""
+import json
+from pathlib import Path
+import re
+
+from .mellum_literal_plan import request_text, title, valid_hash
+
+
+def bare_pipe(text):
+    index = 0
+    while index < len(text):
+        if text[index] == '\\':
+            index += 2
+        elif text[index] == '|':
+            return True
+        else:
+            index += 1
+    return False
+
+
+def literal_cell(prompt):
+    text = request_text(prompt)
+    if text is None:
+        return None
+    match = re.fullmatch(
+        r'in\s+(?:the\s+)?(.+?)\s+table,\s*(?:change|set|update)\s+(?:the\s+)?(.+?)\s+for\s+'
+        r'("(?:[^"\\\r\n]|\\.)*")\s+to\s+("(?:[^"\\\r\n]|\\.)*")\s*[.!]?'
+        r'(?:\s+(?:keep|preserve)\s+(.+?)\s*[.!]?)?', text, re.I)
+    if not match:
+        return None
+    table, column, preserve = title(match[1]), title(match[2]), match[5]
+    if not table or not column:
+        return None
+    if preserve:
+        if len(preserve) > 500 or re.search(r'[.!?;\r\n]', preserve) or re.search(
+                r'\b(?:then|also|plus|or|ask|wait|read|inspect|verify|check|confirm|report|explain|summari[sz]e|'
+                r'change|set|update|rename|remove|delete|add|insert|mark|append)\b', preserve, re.I):
+            return None
+        nouns = re.sub(r'\b(?:its|the|unchanged)\b', '', preserve, flags=re.I)
+        if any(part.strip().strip('"').lower() == column.lower() for part in re.split(r'\s+and\s+|,', nouns, flags=re.I)):
+            return None
+    try:
+        label, value = json.loads(match[3]), json.loads(match[4])
+    except ValueError:
+        return None
+    if (not isinstance(label, str) or not label or re.search(r'[\r\n]', label)
+            or not isinstance(value, str) or re.search(r'[\r\n]', value) or bare_pipe(value)):
+        return None
+    return {'table': table, 'column': column, 'label': label, 'value': value}
+
+
+def prepare(prompt, cwd):
+    from . import safe_routed as host
+    request = literal_cell(prompt)
+    found = host.extract_markdown_path(prompt)
+    if not request or not found:
+        return None
+    path = str((Path(cwd) / found).resolve())
+    if host.safety.check_read(path):
+        return None
+    summary = host._run_read('tables', path)
+    if not valid_hash(summary):
+        return None
+    table = host.resolve_table_entry(host.parse_table_summary(str(summary.get('text', ''))), request['table'])
+    if not table:
+        return None
+    packet = host._run_read('rows', path, {'table': {'heading': table.heading, 'ordinal': table.ordinal}})
+    if not valid_hash(packet) or packet['hash'] != summary['hash']:
+        return None
+    data = packet.get('rows')
+    if not isinstance(data, dict) or data.get('heading') != table.heading:
+        return None
+    columns, rows = data.get('columns'), data.get('rows')
+    if (not isinstance(columns, list) or not columns or not all(isinstance(c, str) for c in columns)
+            or len(set(columns)) != len(columns) or columns != list(table.columns)
+            or not isinstance(rows, list) or data.get('total') != len(rows) or data.get('matched') != len(rows)
+            or not all(isinstance(row, list) and len(row) == len(columns)
+                       and all(isinstance(cell, str) for cell in row) for row in rows)):
+        return None
+    possible = [index for index, column in enumerate(columns) if column.lower() == request['column'].lower()]
+    output = columns.index(request['column']) if request['column'] in columns else possible[0] if len(possible) == 1 else None
+    if output is None:
+        return None
+    matches = []
+    for row in rows:
+        for key, cell in enumerate(row):
+            if cell == request['label'] or ('\\' not in request['label'] and '|' in request['label']
+                    and cell.replace('\\|', '|') == request['label']):
+                matches.append((row, key))
+    if len(matches) != 1:
+        return None
+    row, key = matches[0]
+    arguments = {'table': {'heading': table.heading, 'ordinal': table.ordinal},
+                 'where': {columns[key]: row[key]}, 'column': columns[output], 'value': request['value']}
+    return host.RouteSpec('table-update-cell-target', path,
+        host._schema('table_update_cell_target', 'Apply the complete literal cell update. Stored selectors come from the actual reader; supply no arguments.'),
+        'table-update-cell', True, lambda _params: dict(arguments),
+        "Incise resolved the complete cell request through tables and unfiltered rows at one input hash. Use table_update_cell_target once with no arguments. The host copies the exact stored-source selector and preserves the user's replacement value without escaping it.",
+        hash=packet['hash'], inspection=f"Host inspection: tables and rows agree at input hash {packet['hash']}; unique row and output column resolved.")
