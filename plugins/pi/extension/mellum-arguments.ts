@@ -4,10 +4,22 @@ import { typedLiteralRemedy } from "./mellum-typed.ts";
 export function mellumArgumentRemedy(prompt: string, toolName: string, args: Record<string, unknown>): string | undefined {
 	const typed = typedLiteralRemedy(prompt, toolName, args);
 	if (typed) return typed;
-	if (toolName !== "section_edit") return;
 	const instructions = prompt.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
 		.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
 		.replace(/(^|[\s([:])'[^'\n]*'(?=$|[\s)\],.!?:;])/g, " ");
+	if (["edit", "patch", "write", "write_file"].includes(toolName) && /\.(?:md|markdown)$/i.test(String(args.path ?? args.file_path ?? ""))) {
+		for (const action of instructions.matchAll(/\b(?:replace|rewrite|overwrite|clear|empty)\b/gi)) {
+			if (/\b(?:do\s+not|don't|never)\s*$/i.test(instructions.slice(0, action.index))) continue;
+			const clause = instructions.slice(action.index! + action[0].length).split(/[.!?;\n]/, 1)[0];
+			if (/\b(?:body|contents?)\b.*\b(?:under|beneath|section|heading)\b/i.test(clause) ||
+				/\b(?:section|heading)\b.*\b(?:body|contents?)\b/i.test(clause)) {
+				return "This request replaces a section body. Use md_outline and section_edit action replace-body " +
+					"with overwrite=true for a nonempty body. The semantic operation preserves descendants. " +
+					"A generic paragraph edit does not perform this request through the required structured interface. This call was not executed.";
+			}
+		}
+	}
+	if (toolName !== "section_edit") return;
 	if (args.action === "replace-body" && /\b(?:add|insert|append|remove|delete|mark)\b/i.test(instructions) &&
 		!/\b(?:replace|rewrite|overwrite|revise)\b/i.test(instructions)) {
 		return "This request adds, removes or updates an item; replacing the section body would rewrite unrelated structure. " +

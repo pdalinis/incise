@@ -93,6 +93,32 @@ test("structural replacement is blocked while an edit inside an existing paragra
 	} finally { await rm(work, { recursive: true, force: true }); }
 });
 
+test("a refused generic task edit gets one corrective selection, preserving policy and caller choice", async () => {
+	const work = await mkdtemp(join(tmpdir(), "incise-mellum-recovery-"));
+	try {
+		const path = join(work, "note.md");
+		await writeFile(path, "# Errands\n\n- [ ] Buy tea\n");
+		const { events, ctx } = setup();
+		const start = (prompt: string) => events.get("before_agent_start")({ prompt }, ctx);
+		const call = { toolName: "edit", input: { path, edits: [{ oldText: "- [ ] Buy tea", newText: "- [x] Buy tea" }] } };
+		const payload = { tools: [{ type: "function", function: { name: "list_edit" } }] };
+		start('Mark "Buy tea" done, then update metadata.');
+		assert.equal((await events.get("tool_call")(call, ctx)).block, true);
+		for (const tool_choice of ["none", "required", { type: "function", function: { name: "read" } }])
+			assert.equal(events.get("before_provider_request")({ payload: { ...payload, tool_choice } }, ctx), undefined);
+		assert.equal(events.get("before_provider_request")({ payload }, { ...ctx, model: { id: "other" } }), undefined);
+		assert.deepEqual(events.get("before_provider_request")({ payload }, ctx), { ...payload,
+			tool_choice: { type: "function", function: { name: "list_edit" } } });
+		assert.equal(events.get("before_provider_request")({ payload }, ctx), undefined);
+		assert.equal((await events.get("tool_call")(call, ctx)).block, true);
+		start("Inspect the note without editing.");
+		assert.equal(events.get("before_provider_request")({ payload }, ctx), undefined);
+		start("Ask me for approval before editing. Do not edit yet.");
+		assert.equal((await events.get("tool_call")(call, ctx)).block, true);
+		assert.equal(events.get("before_provider_request")({ payload }, ctx), undefined);
+	} finally { await rm(work, { recursive: true, force: true }); }
+});
+
 test("checker receipts retain findings, refuse stale-hash claims and never repair", async () => {
 	for (const hash of ["same", "changed-externally"]) {
 		const report = { schema_version: 1, hash, status: "info", findings: [{ code: "table.ragged_alignment", repair_class: "explicit" }] };

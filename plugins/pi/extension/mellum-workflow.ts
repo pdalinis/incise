@@ -4,11 +4,12 @@ import { resolve } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 import type { ResolvedBinary } from "./binary.ts";
-import { genericChange, remedy } from "./markdown-guard.ts";
+import { genericChange, remedy, type Family } from "./markdown-guard.ts";
 import { policyAllowsTool, policyToolRefusal, senseNovaRequestPolicy, type PreparedRequestPolicy } from "./request-policy.ts";
 import { runIncise } from "./runner.ts";
 import { mellumArgumentRemedy } from "./mellum-arguments.ts";
 import { MELLUM_ACTION_NAMES, mellumBaseCall } from "./mellum-tools.ts";
+import { mellumRecoveryRequest } from "./mellum-recovery.ts";
 
 export const MELLUM_COMPLETION = "The Incise operation has completed. Report only the change or read result " +
 	"established by its actual result, in one short sentence unless the user requested more detail. " +
@@ -23,11 +24,13 @@ export function installMellumWorkflow(
 	preparedRemedy: (name: string) => string | undefined,
 ): void {
 	let prompt = "";
+	let pendingRecovery: Family | undefined;
 	const proseEdits = new Map<string, { path: string; hash?: string }>();
 	const actionNames = new Set<string>(MELLUM_ACTION_NAMES);
 	pi.on("before_agent_start", (event, ctx) => {
 		prompt = "prompt" in event ? event.prompt : "";
 		proseEdits.clear();
+		pendingRecovery = undefined;
 		if (!enabled(ctx)) return;
 		const guidance = "Use Incise for structured Markdown edits. Its host performs structural inspection " +
 			"before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. " +
@@ -44,8 +47,15 @@ export function installMellumWorkflow(
 		}
 		return { systemPrompt: `${event.systemPrompt}\n\n${guidance}` };
 	});
+	pi.on("before_provider_request", (event, ctx) => {
+		if (!enabled(ctx) || !pendingRecovery) return;
+		const request = mellumRecoveryRequest(event.payload, pendingRecovery);
+		if (request) pendingRecovery = undefined; // One bounded corrective selection, never an edit or retry loop.
+		return request;
+	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx)) return;
+		if (pendingRecovery && event.toolName === `${pendingRecovery}_edit`) pendingRecovery = undefined;
 		const resolved = policyState();
 		const policy = resolved ? resolved.policy : senseNovaRequestPolicy(prompt);
 		if (policy && !policyAllowsTool(event.toolName, event.input)) {
@@ -58,7 +68,10 @@ export function installMellumWorkflow(
 				if (prepared) return { block: true, reason: prepared };
 			}
 			const refusal = mellumArgumentRemedy(prompt, bound?.name ?? event.toolName, bound?.args ?? event.input as Record<string, unknown>);
-			if (refusal) return { block: true, reason: refusal };
+			if (refusal) {
+				if (["edit", "write", "patch", "write_file"].includes(event.toolName)) pendingRecovery = "section";
+				return { block: true, reason: refusal };
+			}
 		}
 		if (!["edit", "write", "patch", "write_file"].includes(event.toolName)) return;
 		const args = event.input as Record<string, unknown>;
@@ -73,7 +86,10 @@ export function installMellumWorkflow(
 			else return { block: true, reason: "Cannot inspect these Markdown bytes safely. Use the Incise structural readers before editing." };
 		}
 		const family = genericChange(event.toolName, args, before, exists);
-		if (family) return { block: true, reason: remedy(family) };
+		if (family) {
+			pendingRecovery = family;
+			return { block: true, reason: remedy(family) };
+		}
 		proseEdits.set(event.toolCallId, { path: resolve(ctx.cwd, path),
 			...(exists ? { hash: createHash("sha256").update(before).digest("hex") } : {}) });
 	});

@@ -3,6 +3,18 @@ import test from "node:test";
 import { mellumArgumentRemedy } from "../extension/mellum-arguments.ts";
 import { sectionDeleteIntent } from "../extension/safe-routed.ts";
 
+test("explicit section-body operations cannot become generic paragraph edits", () => {
+	for (const prompt of ['Replace only the body directly under Lantern with "New budget." Keep its children.',
+		'Rewrite the Summary section body as "New summary."', 'Clear the contents beneath Summary.']) {
+		assert.match(mellumArgumentRemedy(prompt, "edit", { path: "note.md" })!, /section_edit action replace-body/);
+		assert.equal(mellumArgumentRemedy(prompt, "section_edit", { action: "replace-body", overwrite: true }), undefined);
+		assert.equal(mellumArgumentRemedy(prompt, "edit", { path: "app.py" }), undefined);
+	}
+	for (const prompt of ['Correct the spelling inside the existing paragraph under Summary.',
+		'Do not replace the body under Summary; correct one spelling.', 'Append "Replace the body under Summary" to the diary.'])
+		assert.equal(mellumArgumentRemedy(prompt, "edit", { path: "note.md" }), undefined);
+});
+
 test("item insertion cannot silently become a section-body replacement", () => {
 	assert.match(mellumArgumentRemedy('Under Errands, insert "Collect parcel" after "Buy tea".',
 		"section_edit", { action: "replace-body", overwrite: true, body: "## Errands\n..." })!, /not executed/);
