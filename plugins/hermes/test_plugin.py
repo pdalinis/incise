@@ -1065,6 +1065,11 @@ def test_mellum_typed_metadata_scope():
         except RuntimeError:
             pass
         check("typed context restored after exception", mellum_typed.core_operation("frontmatter-set") == "frontmatter-set")
+        with patch.object(plugin.safety, "check_read", return_value="Denied by host policy."), \
+                patch.object(plugin.runner, "invoke") as invoke:
+            adapter.pre_llm_call(**meta, model="mellum21-instruct-q8",
+                user_message=f'In `{path}`: Set draft to the literal string "true".')
+            check("Mellum typed preparation respects host read denial before CLI I/O", not invoke.called)
 
 
 def test_mellum_typed_binding_and_refusals():

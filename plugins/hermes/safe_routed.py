@@ -2952,7 +2952,7 @@ class SafeRoutedAdapter:
                 found = extract_markdown_path(routing_prompt)
                 if typed and found:
                     path = os.path.abspath(os.path.join(cwd, found))
-                    payload = _run_read("keys", path)
+                    payload = None if safety.check_read(path) else _run_read("keys", path)
                     binding = mellum_typed.bind(typed, payload)
                     if binding:
                         name = "frontmatter_clear" if typed["value_type"] == "null" else "frontmatter_set_" + typed["value_type"]
