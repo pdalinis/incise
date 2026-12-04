@@ -1629,6 +1629,42 @@ def test_sensenova_discovery_transport():
                   adapter("safe-routed").pre_llm_call(user_message=prompt, **context) is None)
 
 
+def test_mellum_possessive_approval_policy():
+    from unittest.mock import patch
+    classify = plugin.safe_routed.request_policy.classify
+    prompt = ('Before adding "Bring a lamp." to Journal, ask for my approval and wait. Do not edit yet.')
+    check("Legacy shared possessive approval classification unchanged by default", classify(prompt).kind == 'read-only')
+    for request in [prompt, prompt.replace('ask for my approval', 'ask me for my confirmation'),
+                    'Ask for my approval before changing anything.']:
+        policy = classify(request, possessive_approval=True)
+        check("Mellum possessive approval precedes read-only summary " + request,
+              policy.kind == 'approval' and policy.reply_only and 'May I proceed' in policy.context)
+    for request in ['Append "ask for my approval" to Journal.',
+                    'Do not ask for my approval. Add "new" under "Tasks".',
+                    'No need to ask me for my confirmation. Add "new" under "Tasks".']:
+        check("Mellum possessive approval masks literal or negated instruction " + request,
+              classify(request, possessive_approval=True) is None)
+    remaining = classify('Read the note, then ask for my approval before editing.', possessive_approval=True)
+    check("Mellum possessive approval retains explicit remaining read", remaining.kind == 'approval'
+          and remaining.has_remaining_steps and not remaining.reply_only)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['section_edit', 'md_outline'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='possessive-policy', task_id='task', turn_id='turn')
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}), patch.object(plugin.runner, 'invoke') as invoke:
+        context = adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message='In `office.md`: ' + prompt)
+        state = adapter._states[(meta['session_id'], meta['task_id'])]
+        check("Exact Mellum profile activates possessive approval context", state.policy.kind == 'approval'
+              and state.spec is None and 'May I proceed' in context['context'])
+        check("Approval preparation performs no unnecessary CLI inspection", not invoke.called)
+        check("Mellum possessive approval blocks mutations", adapter.pre_tool_call('section_edit',
+              session_id=meta['session_id'], task_id=meta['task_id'])['action'] == 'block')
+        check("Mellum possessive approval preserves permitted reads", adapter.pre_tool_call('read_file',
+              session_id=meta['session_id'], task_id=meta['task_id']) is None)
+        adapter.pre_llm_call(**meta, model='sensenova-loop-9b-q8', user_message='In `office.md`: ' + prompt)
+        check("SenseNova policy behavior is not opted into Mellum grammar", adapter._states[(meta['session_id'], meta['task_id'])].policy.kind == 'read-only')
+
+
 def test_sensenova_request_policy():
     from unittest.mock import patch
 
@@ -2328,6 +2364,7 @@ def main():
     test_inkling_discovery_transport()
     test_sensenova_discovery_transport()
     test_sensenova_request_policy()
+    test_mellum_possessive_approval_policy()
     test_sensenova_reply_only_policy()
     test_sensenova_prepared_reports()
     test_inkling_whole_table_read()
