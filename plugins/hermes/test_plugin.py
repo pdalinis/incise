@@ -1234,6 +1234,116 @@ def test_mellum_literal_plans():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_complete_metadata_deletion():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+    variants = (
+        'Remove the visits key entirely from frontmatter.',
+        'Delete visits entry from the frontmatter!',
+        'Drop the `visits` key completely from the frontmatter.',
+        'Delete the frontmatter key visits.',
+        'Remove frontmatter entry `visits`.',
+    )
+    for request in variants:
+        check('Complete metadata deletion owns exact key ' + request,
+              literal.metadata_delete_literal(request) == {'key': 'visits'})
+    for request in (variants[0] + ' Then delete Journal.', 'Do not ' + variants[0],
+                    variants[0] + '\nAlso remove draft.', variants[0] + ' Ask me first.',
+                    'If visits exists, ' + variants[0],
+                    variants[0].replace('visits', '`visits'),
+                    variants[0].replace('visits', 'visits`'),
+                    variants[0].replace('visits', 'visits and draft'),
+                    variants[0].replace('visits', 'authors[-1].role')):
+        check('Metadata deletion declines incomplete or extra intent ' + request,
+              literal.metadata_delete_literal(request) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_frontmatter', 'frontmatter_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='complete-metadata-delete', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-v4-20261204/atlas.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for request in variants:
+            path = scratch(fixture); before = Path(path).read_bytes()
+            with patch.object(plugin.safe_routed, '_run_read', wraps=plugin.safe_routed._run_read) as reader:
+                adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + request)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check('Metadata deletion uses one actual keys read', reader.call_count == 1
+                  and reader.call_args.args == ('keys', str(Path(path).resolve())))
+            check('Metadata deletion prepares complete hash-bound request without writing',
+                  state.spec is not None and state.spec.arguments({}) == {'key': 'visits'}
+                  and state.spec.hash == hashlib.sha256(before).hexdigest()
+                  and state.prepared_reply_only and Path(path).read_bytes() == before)
+            value = json.loads(adapter.tool_execution('frontmatter_delete_target', args={},
+                next_call=lambda args: adapter.execute('frontmatter_delete_target', args, **meta), **meta))
+            check('Metadata deletion preserves every other byte', 'error' not in value
+                  and Path(path).read_bytes() == before.replace(b'visits: 3\n', b''))
+            check('Metadata deletion returns actual final-hash checker',
+                  value.get('verification', {}).get('verified') is True
+                  and value['verification']['report']['hash'] == value.get('hash'))
+        # Purpose-built temporary file covers whole containers and nested paths.
+        initial = (b'---\r\n# keep comment\r\nvisits: 3\r\nbuild:\r\n  target: mac # retain\r\n'
+                   b'authors:\r\n  - role: editor\r\nflow: [one, two]\r\n---\r\n# Body\r\nUntouched.  \r\n')
+        for key, removed in (
+                ('visits', b'visits: 3\r\n'),
+                ('build', b'build:\r\n  target: mac # retain\r\n'),
+                ('build.target', b'  target: mac # retain\r\n'),
+                ('authors[0]', b'  - role: editor\r\n'),
+                ('authors[0].role', b'  - role: editor\r\n'),
+                ('flow', b'flow: [one, two]\r\n')):
+            path = scratch(fixture); Path(path).write_bytes(initial)
+            prompt = f'In `{path}`: Delete frontmatter key `{key}`.'
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check('Metadata deletion resolves actual typed/container key ' + key,
+                  state.spec is not None and state.spec.arguments({}) == {'key': key})
+            result = json.loads(adapter.tool_execution('frontmatter_delete_target', args={},
+                next_call=lambda args: adapter.execute('frontmatter_delete_target', args, **meta), **meta))
+            if key == 'authors[0].role':
+                check('Metadata deletion retains CLI refusal for a key on an item marker',
+                      'deleting it alone would take the item marker with it' in result.get('error', '')
+                      and Path(path).read_bytes() == initial)
+            else:
+                check('Metadata deletion preserves CRLF and unrelated bytes ' + key,
+                      'error' not in result and Path(path).read_bytes() == initial.replace(removed, b''))
+        path = scratch(fixture); before = Path(path).read_bytes()
+        prompt = f'In `{path}`: ' + variants[0]
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check('Metadata deletion read denial precedes CLI', not invoke.called)
+        for packet in ({'hash': 'invalid'}, {'hash': '0' * 64, 'frontmatter': {'keys': []}}):
+            with patch.object(plugin.safe_routed, '_run_read', return_value=packet) as reader:
+                adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+                check('Missing/invalid key inspection never falls back to another prepared route',
+                      adapter._states[(meta['session_id'], meta['task_id'])].spec is None
+                      and reader.call_count == 1)
+        packet = plugin.safe_routed._run_read('keys', path)
+        packet['frontmatter']['keys'] *= 2
+        with patch.object(plugin.safe_routed, '_run_read', return_value=packet):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check('Duplicate key observations never prepare deletion',
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        with patch.object(plugin.safety, 'check_write', return_value='Approval required.'), patch.object(plugin.runner, 'invoke') as invoke:
+            result = json.loads(adapter.execute('frontmatter_delete_target', {}, **meta))
+            check('Metadata deletion still requires write authorization', 'error' in result
+                  and not invoke.called and Path(path).read_bytes() == before)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 8})
+        external = Path(path).read_bytes()
+        result = json.loads(adapter.execute('frontmatter_delete_target', {}, **meta))
+        check('Metadata deletion refuses stale file and preserves external change',
+              result.get('stale') is True and Path(path).read_bytes() == external)
+        for extra in (' Ask for approval before editing.', ' Also read Journal.'):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt + extra)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check('Metadata deletion cannot own appended intent ' + extra,
+                  state.spec is None and not state.prepared_reply_only)
+        for model in ('other', 'mellum21-thinking-q8', 'sensenova-loop-9b-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message=prompt)
+            check('Complete metadata deletion stays exact-model scoped ' + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+
+
 def test_mellum_section_compound_binding():
     from unittest.mock import patch
     from incise import mellum_literal_plan as plans
@@ -3430,6 +3540,7 @@ def main():
     test_mellum_typed_metadata_scope()
     test_mellum_typed_binding_and_refusals()
     test_mellum_literal_plans()
+    test_mellum_complete_metadata_deletion()
     test_mellum_section_compound_binding()
     test_mellum_literal_table_source()
     test_mellum_named_row_assignment()

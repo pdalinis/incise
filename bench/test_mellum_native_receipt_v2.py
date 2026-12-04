@@ -63,6 +63,19 @@ class PolicyReceiptTests(unittest.TestCase):
                 container['content'][0]['text'] = container['content'][0]['text'].replace('Travel', 'Journal')
         self.assertIsNone(native_receipt(row))
 
+    def test_full_heading_path_absence_is_verified_independently(self):
+        for heading, absent in [('Notebook > Journal', False),
+                                ('Notebook > Journal > Travel', True),
+                                ('Notebook > Other > Journal', True)]:
+            row = policy_row('condition-result')
+            for container in [row['tool_results'][0], row['tool_execution_events'][0]['result']]:
+                if isinstance(container['content'], str):
+                    container['content'] = container['content'].replace('Travel', heading)
+                else:
+                    container['content'][0]['text'] = container['content'][0]['text'].replace('Travel', heading)
+            with self.subTest(heading=heading):
+                self.assertEqual(native_receipt(row) is not None, absent)
+
     def test_later_requests_changed_bytes_and_model_text_never_count(self):
         for change in [lambda r: r['provider_requests'].append({}),
                        lambda r: r.update(final_document='Changed.'),

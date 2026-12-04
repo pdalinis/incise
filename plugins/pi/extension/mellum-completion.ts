@@ -30,7 +30,7 @@ export function mellumCanFinish(kind: SafeRouteKind, prompt: string, schema?: To
 		if (mellumNeedsContinuation(prompt) ||
 			/\b(?:read|inspect|verify|check|show|display|print|explain|summari[sz]e|compare|count|calculate|tell|find|search|why)\b/i.test(text)) return false;
 		return kind === "approval-request" ? policy?.approvalRequired === true :
-			policy?.headingCondition !== undefined && conditionalAppend(prompt) !== undefined;
+			(policy?.headingCondition !== undefined || policy?.mode === "conditional" && conditionalAppend(prompt)?.requiredChild !== undefined) && conditionalAppend(prompt) !== undefined;
 	}
 	if (["table-query", "list-inspection"].includes(kind)) return false;
 	const args = schema?.parameters;

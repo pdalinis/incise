@@ -1,6 +1,6 @@
 /** Literal atomic requests only. Addresses are resolved separately by real Incise readers. */
 export type LiteralRequest =
-	| { kind: "append"; section: string; text: string }
+	| { kind: "append"; section: string; text: string; requiredChild?: string }
 	| { kind: "insert-child"; section: string; heading: string; position: "first-child" | "last-child"; body: string }
 	| { kind: "set-level"; section: string; level: number }
 	| { kind: "rename"; section: string; heading: string }
@@ -95,4 +95,16 @@ export function conditionalAppend(prompt: string): Extract<LiteralRequest, { kin
 	if (match && title('"' + match[1] + '"') === match[1] && match[2] === match[2].trim()) {
 		return { kind: "append", section: match[1], text: match[2] };
 	}
+	if (/[\r\n]/.test(request)) return;
+	const child = /^(?:only\s+)?if\s+(.+?)\s+(?:still\s+)?contains\s+(?:a|the)\s+(.+?)\s+child,\s*append\s+("(?:[^"\\\r\n]|\\.)*")\s+to\s+(.+?)[’']s\s+own\s+body\.\s*otherwise\s+leave\s+(?:everything\s+alone|(?:the\s+)?file\s+unchanged)\s*[.!]?$/i.exec(request);
+	if (!child) return;
+	const section = title(child[1]), requiredChild = title(child[2]), owner = title(child[4]);
+	if (!section || !requiredChild || owner !== section || requiredChild.includes(">") ||
+		section.split(">").some(part => !part.trim()) || [1, 2, 4].some(index =>
+			!/^["“]/.test(child[index]) && (/[,:?]/.test(child[index]) ||
+			/\b(?:if|unless|then|and|also|before|after|when|wait|ask|not)\b/i.test(child[index])))) return;
+	let text: unknown;
+	try { text = JSON.parse(child[3]); } catch { return; }
+	if (typeof text !== "string" || !text || text !== text.trim() || text.length > 4000 || /[\r\n]/.test(text)) return;
+	return { kind: "append", section, text, requiredChild };
 }

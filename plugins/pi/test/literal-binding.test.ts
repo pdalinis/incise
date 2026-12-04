@@ -123,3 +123,18 @@ test("a reader hash mismatch and a later external change both prevent mutation",
 		assert.equal(readFileSync(path, "utf8"), external);
 	} finally { rmSync(work, { recursive: true, force: true }); }
 });
+
+test("direct-child predicate rejects descendants, other parents and ambiguous parent paths", async () => {
+	const request = { kind: "append" as const, section: "Guide", requiredChild: "Notes", text: "Approved." };
+	const hash = "a".repeat(64);
+	const bind = (paths: string[]) => bindLiteralRequest(request, {
+		async outline() { return { hash, value: paths.map(path => ({ path })) }; },
+		async lists() { throw new Error("not a list request"); }, async items() { throw new Error("not a list request"); },
+	});
+	assert.equal((await bind(["Notebook > Guide", "Notebook > Guide > Notes"]))?.target, "Notebook > Guide");
+	for (const paths of [["Notebook > Guide", "Notebook > Other > Notes"],
+		["Notebook > Guide", "Notebook > Guide > Nested > Notes"],
+		["Notebook > Guide", "Other > Guide", "Notebook > Guide > Notes"], ["Notebook > Other > Notes"]]) {
+		assert.equal(await bind(paths), undefined);
+	}
+});

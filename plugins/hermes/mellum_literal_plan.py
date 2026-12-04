@@ -62,6 +62,45 @@ def metadata_literal(text):
     return {'key': match[1].strip('`'), 'value': value, 'value_type': kind} if kind else None
 
 
+def metadata_delete_literal(prompt):
+    """Own an entire explicit key deletion, without consuming other intent."""
+    text = request_text(prompt)
+    if not text:
+        return None
+    key = r'(`?[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\d+\])*`?)'
+    match = re.fullmatch(
+        r'(?:remove|delete|drop)\s+(?:the\s+)?' + key
+        + r'\s+(?:key|entry)\s+(?:(?:entirely|completely)\s+)?from\s+(?:the\s+)?frontmatter\s*[.!]?',
+        text, re.I)
+    if not match:
+        match = re.fullmatch(
+            r'(?:remove|delete|drop)\s+(?:the\s+)?frontmatter\s+(?:key|entry)\s+'
+            + key + r'\s*[.!]?', text, re.I)
+    if not match or match[1].startswith('`') != match[1].endswith('`'):
+        return None
+    return {'key': match[1].strip('`')}
+
+
+def prepare_metadata_delete(request, path):
+    from . import safe_routed as host
+    packet = host._run_read('keys', path)
+    if not valid_hash(packet):
+        return None
+    matches = [entry for entry in host.frontmatter_entries(packet) if entry['path'] == request['key']]
+    if len(matches) != 1:
+        return None
+    key = matches[0]['path']
+    return host.RouteSpec('frontmatter-delete', path,
+        host._schema('frontmatter_delete_target',
+            'Delete the complete frontmatter key resolved by Incise. The host owns the exact key; supply no arguments.'),
+        'frontmatter-delete', True, lambda _params: {'key': key},
+        'Incise resolved the entire deletion request through its keys reader. Use frontmatter_delete_target '
+        'once with no arguments; the host supplies the existing key and guarded input hash. '
+        'Report the actual operation and checker result without inferring a remaining-key count.',
+        hash=packet['hash'],
+        inspection=f'Host inspection: keys at input hash {packet["hash"]}; unique existing key {json.dumps(key)}.')
+
+
 def checkbox_literal(text):
     match = re.fullmatch(r'mark\s+"([^"\r\n]+)"\s+(?:as\s+)?(done|complete|completed|pending|checked|unchecked)\s+in\s+'
                          r'(.+?)(?:\.\s*preserve\s+the\s+nesting)?\s*[.!]?', text, re.I)
@@ -447,12 +486,15 @@ def prepare(prompt, cwd):
     from . import safe_routed as host
     body, compound, atomic = body_literal(prompt), compound_literal(prompt), atomic_literal(prompt)
     section_compound = section_compound_literal(prompt)
+    deletion = metadata_delete_literal(prompt)
     found = host.extract_markdown_path(prompt)
-    if not found or not (body or compound or atomic or section_compound):
+    if not found or not (body or compound or atomic or section_compound or deletion):
         return None
     path = str((Path(cwd) / found).resolve())
     if host.safety.check_read(path):
         return None
+    if deletion:
+        return prepare_metadata_delete(deletion, path)
     if section_compound:
         return prepare_section_compound(section_compound, path)
     if atomic:

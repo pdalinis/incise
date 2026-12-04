@@ -286,3 +286,61 @@ test("compound refusal restores the exact preimage and preserves concurrent exte
 	assert.equal(concurrent.routing.preparedWriteBinding(), undefined);
 	assert.equal((await concurrent.checkNative()).hash, createHash("sha256").update(await readFile(concurrent.path)).digest("hex"));
 });
+
+test("Mellum direct-child condition prepares a complete hash-guarded own-body append", async t => {
+	const prompt = `In guide.md: Only if Guide still contains a Notes child, append "Inspection booked." to Guide's own body. Otherwise leave everything alone.`;
+	const h = await harness(t, true, false, before, "guide.md", "mellum21-instruct-q8");
+	await h.start(prompt);
+	assert.equal(h.routing.requestPolicyState()?.policy, undefined);
+	assert.equal(h.routing.preparedWriteBinding(), "section_append_target");
+	assert.equal(await readFile(h.path, "utf8"), before);
+	const result = await h.tools.get("section_append_target").execute("test", {}, undefined, undefined, h.ctx);
+	assert.equal(await readFile(h.path, "utf8"), before.replace("# Guide\n\n", "# Guide\n\nInspection booked.\n\n"));
+	const check = await h.checkNative();
+	assert.equal(check.hash, result.details.hash);
+	assert.equal(check.hash, createHash("sha256").update(await readFile(h.path)).digest("hex"));
+});
+
+test("Mellum absent direct child reports its full scoped path without editing", async t => {
+	const h = await harness(t, true, false, before, "guide.md", "mellum21-instruct-q8");
+	await h.start(`In guide.md: Only if Notes contains a Tasks child, append "Inspection booked." to Notes's own body. Otherwise leave everything alone.`);
+	assert.equal(h.routing.preparedWriteBinding(), undefined);
+	const tool = h.tools.get("condition_result_target");
+	assert.ok(tool);
+	const result = await tool.execute("test", {}, undefined, undefined, h.ctx);
+	assert.equal(result.details.changed, false);
+	assert.match(result.content[0].text, /Guide > Notes > Tasks/);
+	assert.equal(await readFile(h.path, "utf8"), before);
+});
+
+test("Mellum child condition keeps approval, extra-intent and missing-file guards", async t => {
+	const base = `Only if Guide contains a Notes child, append "Inspection booked." to Guide's own body. Otherwise leave everything alone.`;
+	for (const prompt of [base + " Ask for approval before editing.", base + " Also read Notes.", base.replace("Guide's", "Other's")]) {
+		const h = await harness(t, true, false, before, "guide.md", "mellum21-instruct-q8");
+		await h.start("In guide.md: " + prompt);
+		assert.equal(h.routing.preparedWriteBinding(), undefined);
+		assert.ok(h.routing.requestPolicyState()?.policy);
+		assert.equal(await readFile(h.path, "utf8"), before);
+	}
+	const h = await harness(t, true, false, before, "guide.md", "mellum21-instruct-q8");
+	await h.start("In missing.md: " + base);
+	assert.equal(h.routing.preparedWriteBinding(), undefined);
+	assert.ok(h.routing.requestPolicyState()?.policy);
+});
+
+test("direct-child preparation remains Mellum-scoped and stale observations refuse edits", async t => {
+	const prompt = `In guide.md: Only if Guide contains a Notes child, append "Inspection booked." to Guide's own body. Otherwise leave everything alone.`;
+	const other = await harness(t, true, false, before, "guide.md", "sensenova-loop-9b-q8");
+	await other.start(prompt);
+	assert.equal(other.routing.preparedWriteBinding(), undefined);
+	const h = await harness(t, true, false, before, "guide.md", "mellum21-instruct-q8");
+	await h.start(prompt);
+	const binary = resolve(process.cwd(), "../../target/debug/incise");
+	const snapshot = JSON.parse((await execute(binary, ["outline", h.path, "--json"], { encoding: "utf8" })).stdout);
+	await execute(binary, ["section-append", h.path, "--args", JSON.stringify({ section: { heading: "Guide > Notes" }, text: "External edit." }), "--if-match", snapshot.hash, "--json"], { encoding: "utf8" });
+	const check = await h.checkNative();
+	assert.equal(check.hash, createHash("sha256").update(await readFile(h.path)).digest("hex"));
+	const external = await readFile(h.path, "utf8");
+	await assert.rejects(() => h.tools.get("section_append_target").execute("test", {}, undefined, undefined, h.ctx));
+	assert.equal(await readFile(h.path, "utf8"), external);
+});

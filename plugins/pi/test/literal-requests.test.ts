@@ -78,3 +78,21 @@ test("task binding refuses extra steps, negation, conditions and ambiguous unquo
 		'Drop Label jars task only. Preserve the rest of Errands.\nSet draft to true.',
 	]) assert.equal(literalRequest(prompt), undefined, prompt);
 });
+
+test("direct-child conditional append owns all names, literal text and no-edit alternative", () => {
+	const base = `Only if Guide still contains a Notes child, append "Inspection booked." to Guide's own body. Otherwise leave everything alone.`;
+	for (const prompt of [base, base.replace("Only if", "If").replace("still ", ""),
+		base.replaceAll("Guide", '"Notebook > Guide"').replace("a Notes", 'the "Notes"'),
+		base.replace("everything alone", "the file unchanged")]) {
+		const value = literalRequest(prompt)!;
+		assert.equal(value.kind, "append");
+		if (value.kind === "append") { assert.equal(value.requiredChild, "Notes"); assert.equal(value.text, "Inspection booked."); }
+	}
+	for (const prompt of ["Do not " + base, base + " Then delete Notes.", base + "\nDelete Notes.",
+		base.replace("contains", "does not contain"), base.replace("contains", "contains only if approved"),
+		base.replace("to Guide's", "to Other's"), base.replace("Notes child", "Notes and Tasks child"),
+		base.replace("Inspection booked.", " Inspection booked."), base.replace("Inspection booked.", ""),
+		base.replace("Inspection booked.", "Inspection\\nbooked."), base.replace("Otherwise leave everything alone.", "Otherwise delete Notes.")]) {
+		assert.equal(literalRequest(prompt), undefined, prompt);
+	}
+});

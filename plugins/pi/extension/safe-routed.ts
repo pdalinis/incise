@@ -18,7 +18,7 @@ import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { approvedSectionAppendPrompt } from "./approved-followup.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
-import { literalRequest } from "./literal-requests.ts";
+import { conditionalAppend, literalRequest } from "./literal-requests.ts";
 import { bindLiteralRequest, type LiteralBinding } from "./literal-binding.ts";
 import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
 import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
@@ -1028,6 +1028,7 @@ async function routeForPrompt(
 	wholeTableRead = false,
 	explicitSubtree = false,
 	literalRequests = false,
+	literalOutline?: { path: string; hash: string; value: OutlineEntry[] },
 ): Promise<RouteSpec | undefined> {
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
@@ -1096,7 +1097,8 @@ async function routeForPrompt(
 			return result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" ? result.payload : undefined;
 		};
 		const binding = await bindLiteralRequest(literal, {
-			async outline() { const result = await read("outline"); return result ? { hash: result.hash as string, value: parseOutline(String(result.text ?? "")) } : undefined; },
+			async outline() { if (literalOutline?.path === path) return literalOutline;
+				const result = await read("outline"); return result ? { hash: result.hash as string, value: parseOutline(String(result.text ?? "")) } : undefined; },
 			async lists() { const result = await read("lists"); return result ? { hash: result.hash as string, value: parseListSummary(String(result.text ?? "")) } : undefined; },
 			async items(list) { const result = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });
 				return result ? { hash: result.hash as string, value: listItems(result, list) } : undefined; },
@@ -1941,6 +1943,7 @@ export function installSafeRoutedProfile(
 			? contextualTableRequest(event.prompt, ctx.sessionManager.getBranch(), ctx.cwd) : undefined;
 		let policy = options.requestPolicy?.(ctx, event.prompt);
 		let conditionHash: string | undefined;
+		let conditionOutline: { path: string; hash: string; value: OutlineEntry[] } | undefined;
 		let falseCondition: { path: string; hash: string; heading: string } | undefined;
 		let sectionAmbiguity: { path: string; hash: string; heading: string; candidates: string[] } | undefined;
 		if (policy?.sectionClarification) {
@@ -1976,10 +1979,37 @@ export function installSafeRoutedProfile(
 				}
 			}
 		}
+		if (policy?.mode === "conditional" && options.prepareLiteralRequests?.(ctx)) {
+			const request = conditionalAppend(event.prompt);
+			const found = request?.requiredChild ? extractMarkdownPath(event.prompt) : undefined;
+			if (request?.requiredChild && found) {
+				const path = resolve(ctx.cwd, found);
+				const result = await runIncise(pi.exec.bind(pi), binary.path, ["outline", path]);
+				if (result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" &&
+					/^[a-f0-9]{64}$/.test(result.payload.hash)) {
+					const entries = parseOutline(String(result.payload.text ?? ""));
+					const parent = resolveOutlineTarget(entries, request.section);
+					if (parent) {
+						const child = parent + " > " + request.requiredChild;
+						if (entries.some(entry => entry.path === child)) {
+							conditionHash = result.payload.hash;
+							conditionOutline = { path, hash: result.payload.hash, value: entries };
+						} else {
+							falseCondition = { path, hash: result.payload.hash, heading: child };
+							policy = { mode: "read-only", inspectionComplete: true, context:
+								`The host inspected the actual outline at input hash ${result.payload.hash}. ` +
+								`The unique section ${JSON.stringify(parent)} has no direct child ${JSON.stringify(request.requiredChild)}. ` +
+								"The condition is false; no edit was performed. Report that the file was left unchanged. " +
+								"Do not claim a model-issued inspection or structural check." };
+						}
+					}
+				}
+			}
+		}
 		const routingPrompt = approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
 		const spec = (!policy || conditionHash) && options.canPrepare?.(ctx, event.prompt) !== false
 			? (contextual ? await contextualTableRoute(pi, binary, contextual, ctx.cwd) : undefined) ??
-				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx), options.prepareLiteralRequests?.(ctx)) : undefined;
+				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx), options.prepareLiteralRequests?.(ctx), conditionOutline) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		policyState = { policy };
 		if (policy) {

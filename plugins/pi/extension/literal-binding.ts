@@ -35,6 +35,8 @@ export async function bindLiteralRequest(request: LiteralRequest, readers: Liter
 		const found = outline.value.filter(entry => matches(entry.path, request.section));
 		if (found.length !== 1) return;
 		const section = found[0].path;
+		if (request.kind === "append" && request.requiredChild &&
+			!outline.value.some(entry => entry.path === section + " > " + request.requiredChild)) return;
 		return { operation: request.kind === "append" ? "section-append" : request.kind === "set-level" ? "section-set-level" : request.kind === "rename" ? "section-rename" : "section-insert",
 			arguments: request.kind === "append" ? { section, text: request.text } : request.kind === "set-level" ?
 				{ section, level: request.level, subtree: true } : request.kind === "rename" ? { section, heading: request.heading } :

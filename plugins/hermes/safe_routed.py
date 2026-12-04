@@ -2946,6 +2946,7 @@ class SafeRoutedAdapter:
         policy = request_policy.classify(str(user_message or ""), possessive_approval=self._mellum(model)) if (self._sense_nova(model) or self._mellum(model)) else None
         from . import mellum_workflow, mellum_literal_plan, mellum_table
         literal_owned = self._mellum(model) and bool(mellum_literal_plan.body_literal(str(user_message or ""))
+            or mellum_literal_plan.metadata_delete_literal(str(user_message or ""))
             or mellum_literal_plan.compound_literal(str(user_message or ""))
             or mellum_literal_plan.section_compound_literal(str(user_message or ""))
             or mellum_literal_plan.atomic_literal(str(user_message or ""))

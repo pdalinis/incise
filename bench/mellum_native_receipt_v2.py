@@ -77,7 +77,7 @@ def native_receipt(row):
             return None
         if (not isinstance(heading, str)
                 or text[len(prefix) + end:] != ' does not exist. The requested condition is false; no edit was performed.'
-                or any(entry['text'] == heading for entry in section_outline(document))):
+                or any(entry['text'] == heading or entry['path'] == heading for entry in section_outline(document))):
             return None
         observed = False
         for reader in row.get('host_inspections', []):
