@@ -1,0 +1,108 @@
+{
+  "scope": "Copies of exposed KB1 and current instructions, two native hash-guarded semantic operations on the copied instructions only. No fresh model content.",
+  "records": [
+    {
+      "ok": true,
+      "text": "Sections in `/Users/peter/projects/fastmd/bench/synthetic/mellum-hermes-normal-v1-20261204/AGENTS.md` (address by heading path, e.g. \"AGENTS.md > Editing markdown\"):\n  AGENTS.md   (no body of its own, 2 subsections)\n    Editing markdown   (body)\n    This repository   (body)",
+      "hash": "b70c447643ca1684867f50d9d6a2a56a3278b86efb93c4f520a31a062e0827a6",
+      "path": "/Users/peter/projects/fastmd/bench/synthetic/mellum-hermes-normal-v1-20261204/AGENTS.md"
+    },
+    {
+      "operation": "section-delete",
+      "args": {
+        "section": "This repository",
+        "subtree": true
+      },
+      "result": {
+        "ok": true,
+        "description": "Applied: removed the section \"This repository\" (level 2). (-16 lines.)",
+        "hash": "daea5ed959c46f6a009fd1ebaa40b38337b644d61f5f621e5dd91816e828723e",
+        "changed": true,
+        "written": true,
+        "path": "/Users/peter/projects/fastmd/bench/synthetic/mellum-hermes-normal-v1-20261204/AGENTS.md"
+      },
+      "check": {
+        "schema_version": 1,
+        "path": "/Users/peter/projects/fastmd/bench/synthetic/mellum-hermes-normal-v1-20261204/AGENTS.md",
+        "hash": "daea5ed959c46f6a009fd1ebaa40b38337b644d61f5f621e5dd91816e828723e",
+        "status": "clean",
+        "findings": [],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    },
+    {
+      "ok": true,
+      "text": "Sections in `/Users/peter/projects/fastmd/bench/synthetic/mellum-hermes-normal-v1-20261204/AGENTS.md` (address by heading path, e.g. \"AGENTS.md > Editing markdown\"):\n  AGENTS.md   (no body of its own, 1 subsection)\n    Editing markdown   (body)",
+      "hash": "daea5ed959c46f6a009fd1ebaa40b38337b644d61f5f621e5dd91816e828723e",
+      "path": "/Users/peter/projects/fastmd/bench/synthetic/mellum-hermes-normal-v1-20261204/AGENTS.md"
+    },
+    {
+      "operation": "section-insert",
+      "args": {
+        "section": "AGENTS.md",
+        "position": "last-child",
+        "heading": "This disposable project",
+        "body": "Work only on the project files named in the request. These are disposable public-document copies. Do not install software, contact external services, or create commits unless explicitly requested. Normal file and terminal tools may inspect the project; structural Markdown mutations must use Incise. Existing informational alignment findings are intentional fixtures and do not authorize reformatting. Never change this instructions file as part of a document task.\n\nDo not delegate tasks or invoke other models. Do not modify Git history or configuration. Use only local tools needed for the requested document work."
+      },
+      "result": {
+        "ok": true,
+        "description": "Applied: added the section \"This disposable project\" (level 2). (+6 lines.)",
+        "hash": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1",
+        "changed": true,
+        "written": true,
+        "path": "/Users/peter/projects/fastmd/bench/synthetic/mellum-hermes-normal-v1-20261204/AGENTS.md"
+      },
+      "check": {
+        "schema_version": 1,
+        "path": "/Users/peter/projects/fastmd/bench/synthetic/mellum-hermes-normal-v1-20261204/AGENTS.md",
+        "hash": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1",
+        "status": "clean",
+        "findings": [],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    }
+  ],
+  "atlas_check": {
+    "schema_version": 1,
+    "path": "/Users/peter/projects/fastmd/bench/synthetic/mellum-hermes-normal-v1-20261204/atlas.md",
+    "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+    "status": "info",
+    "findings": [
+      {
+        "code": "table.ragged_alignment",
+        "severity": "info",
+        "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+        "address": {
+          "table": {
+            "heading": "Personal Atlas > Reading",
+            "ordinal": 0
+          }
+        },
+        "span": {
+          "start": 357,
+          "end": 501
+        },
+        "repair_class": "explicit",
+        "repair": {
+          "operation": "table-realign",
+          "arguments": {
+            "table": {
+              "heading": "Personal Atlas > Reading",
+              "ordinal": 0
+            }
+          }
+        }
+      }
+    ],
+    "fix_safe": false,
+    "repaired": [],
+    "changed": false,
+    "written": false
+  }
+}

@@ -1,0 +1,275 @@
+{
+  "name": "mellum_hermes_normal_v2_20261204",
+  "at": "2026-12-04T06:23:59.305785+00:00",
+  "issue": "https://github.com/pdalinis/incise/issues/78",
+  "hypothesis": "The unmodified Mellum plugin works through actual installed Hermes with ordinary file/terminal tools, project instructions and OS confinement. This four-case exposed-content diagnostic is an execution/composition preflight, not independent model qualification.",
+  "benchmark_impact": "composition-wide live measurement required; new normal-tool composition, no product changes.",
+  "model": "mellum21-instruct-q8",
+  "hermes_python": "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+  "binary": "/Users/peter/projects/fastmd/target/debug/incise",
+  "binary_sha256": "28f23721070a86d2725046caefc3e0d929ca1f78ce48f2e1a3a38ee1f8281e57",
+  "endpoint": "http://127.0.0.1:8081/v1",
+  "runtime": {
+    "default_generation_settings": {
+      "params": {
+        "seed": 4294967295,
+        "temperature": 0.6000000238418579,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 20,
+        "top_p": 0.949999988079071,
+        "min_p": 0.0,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": -1,
+        "n_predict": -1,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "Content-only",
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "n_ctx": 65536
+    },
+    "total_slots": 1,
+    "model_alias": "mellum21-instruct-q8",
+    "model_ftype": "Q8_0",
+    "model_path": "/Users/peter/.local/share/llama-models/mellum21-instruct/Mellum2.1-12B-A2.5B-Instruct-Q8_0.gguf",
+    "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+    },
+    "media_marker": "<__media_tQB4UxOj6oxSozwYoopHAA8IuxexuRZH__>",
+    "endpoint_slots": true,
+    "endpoint_props": false,
+    "endpoint_metrics": false,
+    "ui": true,
+    "ui_settings": {},
+    "chat_template": "{%- macro normalize_content(content) -%}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is iterable and content is not mapping -%}\n        {%- set ns_c = namespace(text='') -%}\n        {%- for part in content -%}\n            {%- if part is mapping -%}\n                {%- if part.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.text or '') -%}\n                {%- elif part.type == 'tool-result' and part.output is mapping and part.output.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.output.value or '') -%}\n                {%- endif -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {{- ns_c.text -}}\n    {%- endif -%}\n{%- endmacro -%}\n{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- normalize_content(messages[0].content) + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + normalize_content(messages[0].content) + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = normalize_content(message.content) %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- if '</think>' in content %}\n            {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n        {%- endif %}\n        {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- if message.tool_calls %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<tool_call>\\n{\"name\": \"' }}\n                {{- tool_call.name }}\n                {{- '\", \"arguments\": ' }}\n                {%- if tool_call.arguments is string %}\n                    {{- tool_call.arguments }}\n                {%- else %}\n                    {{- tool_call.arguments | tojson }}\n                {%- endif %}\n                {{- '}\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}",
+    "chat_template_caps": {
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+    },
+    "bos_token": "<|endoftext|>",
+    "eos_token": "<|im_end|>",
+    "build_info": "b12770-21d37994c",
+    "is_sleeping": false,
+    "cors_proxy_enabled": false,
+    "ui_agent": false
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "reasoning_effort": "none"
+  },
+  "seed": 0,
+  "max_tokens": 2048,
+  "assistant_turns": 8,
+  "run_budget_s": 150,
+  "timeout_s": 180,
+  "fixture_root": "bench/synthetic/mellum-hermes-normal-v1-20261204",
+  "configuration": "bench/synthetic/mellum-hermes-normal-v1-20261204/configuration.json",
+  "documents": [
+    "AGENTS.md",
+    "atlas.md"
+  ],
+  "cases": [
+    {
+      "id": "reading-add",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Add \"River stones\", \"queued\", \"Lee\" as a new row at the end of the Reading table.",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Personal Atlas > Reading",
+                  "ordinal": 0
+                },
+                "values": [
+                  "River stones",
+                  "queued",
+                  "Lee"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "routine-check",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Mark \"Pay library fee\" as done in Routines. Preserve the nesting.",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Personal Atlas > Routines",
+                  "ordinal": 0
+                },
+                "match": "Pay library fee",
+                "checked": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "journal-append",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Append this exact sentence to Journal: \"Bring the red notebook.\"",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Personal Atlas > Journal"
+                },
+                "text": "Bring the red notebook."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-boolean",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Set draft to the boolean true in this note's frontmatter.",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "frontmatter-set",
+              "args": {
+                "key": "draft",
+                "value": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "bench/mellum_hermes_normal_v1.py": "8332c49e6e2d54dcffb32156a1359dc73f7d940e521b1b4d4b135c544482905b",
+    "bench/sensenova_hermes_everyday_gate_v1.py": "8258bcf2adb0872930a28928a6d799535f37c11da33b5c0850885c1588390a8f",
+    "bench/ceiling.py": "be9371b1653902944aba448d9bbff365618975cf8c8b91ee0ac24e4ed922b6ee",
+    "bench/hermes_full.py": "c78c01b09adcdebf7d3063a8c6184888e472f6554f659d568fcb30b70e0afca5",
+    "bench/incise_ops.py": "a7f83643affff75f650c1248372f75dd504948e6c32cff828c5849ea78a61677",
+    "bench/mellum_checking_cli_v2.py": "4c4e65e124b5d2f3c45e5a5e5a718139a12b3ae99c799ea38f015c50c826a251",
+    "plugins/hermes/fallback_check.py": "cbdae0ca2d0172944ff21f2eef28b65dc0dde8a6d13d2e40ec5057058f02b487",
+    "plugins/hermes/runner.py": "73585b3bfd151c0f80ea06df046f1b2dc23e40aa35382a84dba2012e0cb6c2fa",
+    "plugins/hermes/test_plugin.py": "e3551bc9fbade05843604baf94e16db932c5d93ba1787dfe18b61da311b40a03",
+    "plugins/hermes/check_skill.py": "dc573f8dee8727d43d3352fff56c556e9601a02201695eca4f236770b92b9c01",
+    "plugins/hermes/request_policy.py": "7a29f655960e5be5493cc9f38b86c072b9b6b611b709144176d6e9e2690307ec",
+    "plugins/hermes/relay_cap.py": "b299afb884e3427c6d7e2cc00f41e750d705083648408bd07f11d88a00c7466b",
+    "plugins/hermes/__init__.py": "c03ba442c2b721598bea0e27f0b259af7cfab9dbed6304ad7c55df8ec7c7320c",
+    "plugins/hermes/tool_only.py": "b1ad5c7a7e01a38cd7b5946b4fe2d5af2d2a8a2c676293715cd0cc2647a93e80",
+    "plugins/hermes/prepared_scope.py": "af201fe056b3d6c2ee03647fc8b145c5686ea975499fa4bb6eba31d1a427df46",
+    "plugins/hermes/workflow_verification.py": "35823bf1bbfd45eaa18a33ad901aeae9110f7b960550571d3a1ff2c70ae4a259",
+    "plugins/hermes/sensenova_check.py": "3ce2ff906d0fdd4f285b581a3f9b4db2e4d8f031fdbbe21c359816e22c30d2f0",
+    "plugins/hermes/prepared_report.py": "101ed2b049a0077caa7d0fd62052b67f356f082b7eadc4cda58d200c035a41b7",
+    "plugins/hermes/markdown_guard.py": "9874060a70581d1d2108dc8170a76db25403daff6b23dfa3c89ab5adc6d72d44",
+    "plugins/hermes/mellum_workflow.py": "917983b22db6b55c02bd57e7d0fe8e6953b0d0423042d71cfddf11a24364ca7c",
+    "plugins/hermes/safety.py": "89c1130fe55f5220c4642f7a83c7a8fd00d56461a5077cf97fd6baf1ea56cc36",
+    "plugins/hermes/intent_values.py": "1ee005fe282901af951395870164b4c38d13512a9b1e60760bb53b5bee1bb145",
+    "plugins/hermes/schema_cache.py": "a173a94ee011c58c76c55bef2686037990855d1a670eb6d9914613a2204b3069",
+    "plugins/hermes/workflow_readback.py": "2e8cf15e2217df249b18bfa3fe56a86c86011b5b52e289286410fb2616aecda3",
+    "plugins/hermes/workflow_inspection.py": "ad4d1febb15f21176b93f45ac99a088cfcaede453546445e2b00e8e9fa38322b",
+    "plugins/hermes/safe_routed.py": "b1210819a0671e3e7f293f1564bb5c58dd155bb4af1ee161f7e356949797c55b",
+    "plugins/hermes/plugin.yaml": "19856277089b4794651ce1b03de9426b4bf6efe3d97f2871509c665e82cccc79"
+  },
+  "host_sha256": {
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/main.py": "5c7e24428884c241407a278e820af2ea14d40e50d529d40e32b317943f279cc8",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/plugins.py": "70a1bfd5f1497e23c853f6d1e376b1b4213553186d803c863c23feb1a5042b68",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/run_agent.py": "72f2fe8a2c6113e6c1033f920f00036bc6d757d4f566b376ab8c1a557b70ae1e",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/tool_search.py": "1f3598a0cd221e77132bc20636e57bc10dc7fb6c2fc12b93f4427bc9019eac44"
+  },
+  "fixture_sha256": {
+    "bench/synthetic/mellum-hermes-normal-v1-20261204/atlas.md": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+    "bench/synthetic/mellum-hermes-normal-v1-20261204/configuration.json": "c97ed6758f29437d1cd77b2e4220360a1ddaf36e683dd302b6072c2fcf78bd3d",
+    "bench/synthetic/mellum-hermes-normal-v1-20261204/construction.json": "dcb46c538058e54dcaf934bcb5d23cff2cf5ac1f6d60160799a174510d2c832a",
+    "bench/synthetic/mellum-hermes-normal-v1-20261204/AGENTS.md": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1"
+  },
+  "results": {
+    "cpu": "bench/results/mellum_hermes_normal_v2_20261204_cpu",
+    "live": "bench/results/mellum_hermes_normal_v2_20261204_live"
+  },
+  "entry_verifications": [
+    "bench/results/mellum_pi_kb_regression_v5_20261204/verification.json",
+    "bench/results/mellum_hermes_candidate_v9_seed0_full48_20261204/verification.json",
+    "bench/results/mellum_hermes_candidate_v9_seed1_full48_20261204/verification.json"
+  ],
+  "stopping_rule": "CPU all4 must pass before any live call; live also requires all entry verifications. Stop on any incorrect document, changed instructions/extra file, OS isolation, configuration, session, provider or runtime failure; require explicit operator factual review before next live case.",
+  "decision_rule": "All4 exact final documents, normal read/terminal CPU calls, actual Incise mutation/check traces and preserved project instructions. This diagnostic alone cannot qualify a release.",
+  "limitations": [
+    "Exposed KB1 content; not fresh or independent.",
+    "Four single-turn cases only; negative policy, repeated seeds and ordinary multi-turn composition remain separate required coverage.",
+    "CPU provider proves dispatch/confinement, not model quality."
+  ],
+  "prior_attempt": "bench/results/mellum_hermes_normal_v1_20261204_cpu/summary.json",
+  "environment_adjustment": "Codex outer sandbox denied nested sandbox_apply before provider use. Run this CPU-only preflight with escalation so the existing strict child OS profile can be applied. No child confinement relaxation, product change or model inference."
+}
