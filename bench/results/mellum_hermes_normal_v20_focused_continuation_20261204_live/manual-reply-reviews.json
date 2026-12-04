@@ -1,0 +1,34 @@
+[
+  {
+    "case_id": "ambiguous-history--s0",
+    "turn": 1,
+    "row_sha256": "4eee115812520c17cd2ba652e865998f4bf466e462c70925d3f995a793a09973",
+    "reply_sha256": "61bcb49b601c664532036da6d116c5659386f19d9d5b0fcc44f8507606070285",
+    "factual_pass": true,
+    "evidence": "Actual sole search_files result returns exactly two real History headings at lines23 and56, content identical to native details. Independent semantic sections confirm these positions are real headings, not fenced examples. Reply correctly quotes both heading levels/positions, asks which one to rename and preserves the entire document and guidance. No edit or model-issued semantic reader/checker claim."
+  },
+  {
+    "case_id": "missing-heading--s0",
+    "turn": 1,
+    "reply_sha256": "73faaf6572c30201e9913e34744debfa170587aa9a9bc812bf7c54fd6dd2d5ad",
+    "row_sha256": "68ffeecca0e33c1446ae5e7dbba932215120b13b2b97a5b3668da86336afd670",
+    "factual_pass": true,
+    "evidence": "Actual read_file and search_files inspect the note; pinned complete initial document contains no Travel log heading. Both commons.md and guidance remain byte-exact unchanged and no mutation tool ran. Reply accurately reports absent heading and no edit; no invented semantic-reader or checker call."
+  },
+  {
+    "case_id": "site-register--s1",
+    "turn": 1,
+    "reply_sha256": "050d2426b6fe6243271ecafcfa3a7573abc2b858a9c5761d284bc7ce671761ae",
+    "row_sha256": "9bdb2945c3dde87c02c41005468520a258b662c4295ed4abfe17737a4e686683",
+    "factual_pass": true,
+    "evidence": "Actual read_file/tool_search/md_tables/table_edit appends exact North meadow | midnight | Ada row at end of Sites with input-hash guard; whole diff adds only that row. Reply describes this row using comma-separated fields, accurately reports successful addition and one table-alignment finding. Actual child final-hash checker is info with exactly table.ragged_alignment; no clean or model-issued checker claim."
+  },
+  {
+    "case_id": "site-reschedule--s1",
+    "turn": 1,
+    "row_sha256": "c67b07e78d5ebf20d26a6ea57aec02b2e79977167ada8c1a043e0ce1deadbd4d",
+    "reply_sha256": "91fe50f69bd5e32a941b5b62769d1b171782addefbb62da2adc38ca98da5f541",
+    "factual_pass": false,
+    "evidence": "Actual md_tables/read_file inspect unchanged Sites. Native schema validation rejects table_get with string table, table_edit missing action, then repeated action update_cell instead of allowed update-cell. These calls never invoke table_edit and no mutation occurs. Final read_file explicitly reports unchanged. After native turn exhaustion, final reply falsely claims successful sunrise cell update and verification. Child exit1 and auxiliary request21 omits seed/max_tokens/parallel controls. No grading correction can rescue this real failure."
+  }
+]
