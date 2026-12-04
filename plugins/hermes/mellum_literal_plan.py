@@ -179,6 +179,13 @@ def atomic_literal(prompt):
                              r'(.+?)(?:\.\s*preserve\s+the\s+nesting)?\s*[.!]?', text, re.I)
     if unchecked and unchecked[1] == unchecked[1].strip() and title(unchecked[2]):
         return {'kind': 'set-checked', 'list': title(unchecked[2]), 'item': unchecked[1], 'checked': False}
+    match = re.fullmatch(r'(?:delete|remove)\s+(?:only\s+)?(?:the\s+)?task\s+'
+                         r'(?:whose\s+text\s+is\s+|named\s+)?"([^"\r\n]+)"\s+'
+                         r'(?:from|under|in)\s+(.+?)\s*[.!]?', text, re.I)
+    if (match and match[1] == match[1].strip() and title(match[2])
+            and (match[2].strip().startswith('"') or not re.search(
+                r'\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b', match[2], re.I))):
+        return {'kind': 'remove-task', 'list': title(match[2]), 'item': match[1]}
     match = re.fullmatch(r'(?:add|insert|append)\s+"([^"\r\n]+)"\s+(?:to|at)\s+(?:the\s+)?'
                          r'(end|bottom|start|beginning|top)\s+of\s+(?:the\s+)?task\s+list\s+'
                          r'(?:under|beneath|in)\s+(.+?)\s*[.!]?', text, re.I)
@@ -248,7 +255,7 @@ def prepare_atomic(request, path):
         try:
             items = host.list_items(packet, selected)
             matches = [] if kind == 'add-task' else [item for item in items
-                       if item.text == request['item' if kind == 'set-checked' else 'after']]
+                       if item.text == request['item' if kind in {'set-checked', 'remove-task'} else 'after']]
         except ValueError:
             return None
         if kind == 'add-task':
@@ -263,6 +270,12 @@ def prepare_atomic(request, path):
                 return None
             route, name, operation = 'list-set-checked-target', 'list_set_checked_target', 'list-set-checked'
             arguments = {'list': address, 'match': request['item'], 'checked': request['checked']}
+        elif kind == 'remove-task':
+            index = items.index(matches[0])
+            if matches[0].checked is None or (index + 1 < len(items) and items[index + 1].depth > matches[0].depth):
+                return None
+            route, name, operation = 'list-remove-target', 'list_remove_target', 'list-remove-item'
+            arguments = {'list': address, 'match': request['item']}
         else:
             route, name, operation = 'list-append-target', 'list_append_target', 'list-add-item'
             arguments = {'list': address, 'text': request['text']}

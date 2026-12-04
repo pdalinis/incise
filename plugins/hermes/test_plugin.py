@@ -1538,6 +1538,110 @@ def test_mellum_task_list_boundaries():
           plugin.safe_routed.list_append_intent(base) is None)
 
 
+
+def test_mellum_task_removal_scope():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    requests = [
+        'Delete the task whose text is "Water orchids" from Routines.',
+        'Remove only the task named "Water orchids" under "Personal Atlas > Routines".',
+        'Delete task "Pay library fee" in Routines.',
+    ]
+    for request in requests:
+        parsed = literal.atomic_literal(request)
+        check("Mellum owns complete task removal " + request, parsed is not None
+              and parsed['kind'] == 'remove-task' and parsed['item'] in {'Water orchids', 'Pay library fee'})
+    base = requests[0]
+    for request in ('Do not ' + base, base + ' Then delete Journal.',
+                    base + '\nSet visits to 9.', base.replace('Water orchids', ' Water orchids'),
+                    base.replace('Routines', 'Routines if approved'), 'If approved, ' + base):
+        check("Mellum task removal declines partial or conditional instructions " + request,
+              literal.atomic_literal(request) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_lists', 'list_get', 'list_edit', 'section_edit', 'table_edit', 'frontmatter_edit'],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='task-removal', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-v4-20261204/atlas.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for request in requests:
+            path = scratch(fixture)
+            before = Path(path).read_bytes()
+            prompt = f'In `{path}`: ' + request
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            item = literal.atomic_literal(request)['item']
+            check("Mellum removal resolves exact observed task and no-argument tool " + item,
+                  state.spec is not None and state.spec.schema['name'] == 'list_remove_target'
+                  and state.prepared_reply_only and state.spec.arguments({}) == {
+                      'list': {'heading': 'Personal Atlas > Routines', 'ordinal': 0}, 'match': item})
+            check("Mellum removal preparation preserves bytes", Path(path).read_bytes() == before)
+            calls = []
+            deleted = {'path': path, 'action': 'delete', 'section': {'path': 'Routines'}}
+            blocked = adapter.tool_execution('section_edit', args=deleted,
+                next_call=lambda args: calls.append(args), **meta)
+            check("Mellum captured destructive call blocked before dispatch", not calls
+                  and 'error' in json.loads(blocked) and Path(path).read_bytes() == before)
+            result = json.loads(adapter.tool_execution('list_remove_target', args={},
+                next_call=lambda args: adapter.execute('list_remove_target', args, **meta), **meta))
+            removed = b'- [ ] Water orchids\n' if item == 'Water orchids' else b'  - [ ] Pay library fee\n'
+            check("Mellum removal preserves section, other tasks and all unrelated bytes " + item,
+                  'error' not in result and Path(path).read_bytes() == before.replace(removed, b''))
+            check("Mellum removal returns actual final-hash checker", result.get('verification', {}).get('verified') is True
+                  and result['verification']['report']['hash'] == result.get('hash'))
+        path = scratch(fixture)
+        prompt = f'In `{path}`: ' + base
+        for request in (prompt.replace('Water orchids', 'Missing task'),
+                        prompt.replace('Water orchids', 'Review notes'),
+                        prompt.replace('Routines', 'Missing list')):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=request)
+            check("Mellum missing or parent task cannot produce leaf removal binding",
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        original_read = plugin.safe_routed._run_read
+        def drifted(operation, path, args=None):
+            packet = original_read(operation, path, args)
+            return {**packet, 'hash': '0' * 64} if packet and operation == 'items' else packet
+        with patch.object(plugin.safe_routed, '_run_read', side_effect=drifted):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum removal rejects mixed reader hashes", adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum removal denied before CLI I/O", not invoke.called)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 8})
+        external = Path(path).read_bytes()
+        refused = json.loads(adapter.execute('list_remove_target', {}, **meta))
+        check("Mellum removal stale hash preserves external bytes", refused.get('stale') is True
+              and Path(path).read_bytes() == external)
+        path = scratch(fixture)
+        call('list_edit', {'path': path, 'action': 'add-item', 'list': {'heading': 'Routines'},
+                          'text': 'Water orchids', 'checked': False})
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + base)
+        check("Mellum duplicate exact task does not bind", adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        # The scope guard also protects unbound normal-tool requests. It does
+        # not depend on successful target resolution or the new parser.
+        for request in ('Delete the task matching orchids from Routines.',
+                        'Remove the final row from the Reading table.',
+                        'Delete draft from frontmatter.'):
+            path = scratch(fixture)
+            before = Path(path).read_bytes()
+            with patch.object(literal, 'prepare', return_value=None), patch.object(plugin.safe_routed, 'route_for_prompt', return_value=None):
+                adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + request)
+            args = {'path': path, 'action': 'delete', 'section': {'path': 'Routines'}}
+            calls = []
+            blocked = adapter.tool_execution('section_edit', args=args, next_call=lambda args: calls.append(args), **meta)
+            check("Mellum unbound content request blocks whole-section delete " + request,
+                  not calls and 'error' in json.loads(blocked) and Path(path).read_bytes() == before)
+        for model in ('other', 'mellum21-thinking-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message=f'In `{path}`: ' + base)
+            check("Mellum removal binding and guard stay model-scoped " + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None
+                  and adapter.pre_tool_call('section_edit', args=args, **meta) is None)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8',
+            user_message=f'In `{path}`: Delete the Routines section.')
+        check("Mellum explicit section removal remains available", adapter.pre_tool_call('section_edit', args=args, **meta) is None)
+
+
 def test_mellum_execution_choice_scope():
     import importlib
     workflow = importlib.import_module(plugin.__name__ + ".mellum_workflow")
@@ -2628,6 +2732,7 @@ def main():
     test_mellum_literal_table_source()
     test_mellum_atomic_literal_requests()
     test_mellum_task_list_boundaries()
+    test_mellum_task_removal_scope()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_compound_receipt_and_discovery()

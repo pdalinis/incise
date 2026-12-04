@@ -2888,6 +2888,13 @@ class SafeRoutedAdapter:
         if blocked:
             return blocked
         if state and state.mellum:
+            if (tool_name == "section_edit" and isinstance(_kwargs.get("args"), dict)
+                    and _kwargs["args"].get("action") == "delete"
+                    and state.family in {"list", "table", "frontmatter"}):
+                return {"action": "block", "message":
+                    "This request is scoped to " + state.family + " content, not deletion of its containing section. "
+                    "Use the corresponding Incise reader and " + state.family + "_edit for the requested change. "
+                    "This call was not executed."}
             from . import mellum_workflow
             refusal = mellum_workflow.argument_remedy(state.request_prompt, tool_name, _kwargs.get("args"))
             if refusal:
