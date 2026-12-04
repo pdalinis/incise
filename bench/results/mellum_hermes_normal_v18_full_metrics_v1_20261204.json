@@ -1,0 +1,80 @@
+{
+  "scope": "Descriptive actual installed-Hermes metrics for complete v18 full development cohort, all72 turns and all retries/auxiliary calls. Development regression passed72/72; independent model qualification remains required. Not a release qualification or causal comparison with Pi/Gemma.",
+  "candidate_gate": false,
+  "plan": "bench/mellum_hermes_normal_v18_full_20261204_plan.json",
+  "plan_sha256": "239fcaa208f7aa94371977307b76347bf811da6db63b99d59335183289dc18bc",
+  "raw_sha256": "c64522511d10a904d2e3eac79aa606754ca3c28ef48bb97aeee328075342f277",
+  "sampler_verified_on_every_call": true,
+  "wire_deviations": [],
+  "all_attempted": {
+    "workflow_turns": 72,
+    "requested_atomic_mutations": 70,
+    "actual_provider_requests_including_retries_and_auxiliary": 181,
+    "completion_tokens": 6258,
+    "mean_completion_tokens_per_workflow_turn": 86.91666666666667,
+    "completion_tokens_per_requested_mutation": 89.4,
+    "mean_host_seconds": 42.40470833333333,
+    "median_host_seconds": 44.319,
+    "nearest_rank_p95_host_seconds": 50.227,
+    "median_server_decode_tokens_per_second": 35.092209942242356,
+    "weighted_server_decode_tokens_per_second": 35.04934572411045
+  },
+  "editing_attempts": {
+    "workflow_turns": 62,
+    "requested_atomic_mutations": 70,
+    "actual_provider_requests_including_retries_and_auxiliary": 167,
+    "completion_tokens": 5900,
+    "mean_completion_tokens_per_workflow_turn": 95.16129032258064,
+    "completion_tokens_per_requested_mutation": 84.28571428571429,
+    "mean_host_seconds": 44.80648387096774,
+    "median_host_seconds": 44.477000000000004,
+    "nearest_rank_p95_host_seconds": 50.227,
+    "median_server_decode_tokens_per_second": 35.034245975440996,
+    "weighted_server_decode_tokens_per_second": 35.032088366362245
+  },
+  "read_policy_attempts": {
+    "workflow_turns": 10,
+    "requested_atomic_mutations": 0,
+    "actual_provider_requests_including_retries_and_auxiliary": 14,
+    "completion_tokens": 358,
+    "mean_completion_tokens_per_workflow_turn": 35.8,
+    "completion_tokens_per_requested_mutation": null,
+    "mean_host_seconds": 27.5137,
+    "median_host_seconds": 26.29,
+    "nearest_rank_p95_host_seconds": 30.417,
+    "median_server_decode_tokens_per_second": 35.344020371551466,
+    "weighted_server_decode_tokens_per_second": 35.339475210847745
+  },
+  "fresh_turns": {
+    "workflow_turns": 64,
+    "requested_atomic_mutations": 62,
+    "actual_provider_requests_including_retries_and_auxiliary": 165,
+    "completion_tokens": 5811,
+    "mean_completion_tokens_per_workflow_turn": 90.796875,
+    "completion_tokens_per_requested_mutation": 93.7258064516129,
+    "mean_host_seconds": 42.725796875,
+    "median_host_seconds": 44.402,
+    "nearest_rank_p95_host_seconds": 50.227,
+    "median_server_decode_tokens_per_second": 35.11863226669394,
+    "weighted_server_decode_tokens_per_second": 35.10032423038607
+  },
+  "resumed_turns": {
+    "workflow_turns": 8,
+    "requested_atomic_mutations": 8,
+    "actual_provider_requests_including_retries_and_auxiliary": 16,
+    "completion_tokens": 447,
+    "mean_completion_tokens_per_workflow_turn": 55.875,
+    "completion_tokens_per_requested_mutation": 55.875,
+    "mean_host_seconds": 39.836,
+    "median_host_seconds": 39.84,
+    "nearest_rank_p95_host_seconds": 41.09,
+    "median_server_decode_tokens_per_second": 34.30714132732352,
+    "weighted_server_decode_tokens_per_second": 34.39495915139735
+  },
+  "limitations": [
+    "72/72 strict development workflow passes and exact final documents. Every recorded provider call, including refused tool attempts and retries, remains in denominators. Requested atomic mutations are user intent, not actual tool calls.",
+    "Wire sampler/cap deviations are checked for every recorded provider call. Accurate terse final replies satisfy the existing factual gate but do not establish detailed completion narration.",
+    "Descriptive latency includes CLI startup, prompt processing, tool work, caching and generation. No controlled cross-host/model comparison.",
+    "Decode rate uses predicted_n minus one over predicted_ms; server first token has no preceding decode interval."
+  ]
+}
