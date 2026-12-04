@@ -276,6 +276,9 @@ jobs:
             plugins/hermes/safety.py \
             plugins/hermes/safe_routed.py \
             plugins/hermes/mellum_workflow.py \
+            plugins/hermes/mellum_typed.py \
+            plugins/hermes/mellum_literal_plan.py \
+            plugins/hermes/mellum_table.py \
             plugins/hermes/relay_cap.py \
             plugins/hermes/tool_only.py \
             plugins/hermes/prepared_report.py \
@@ -307,6 +310,9 @@ jobs:
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/plugin.yaml$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/request_policy.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/mellum_workflow.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/mellum_typed.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/mellum_literal_plan.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/mellum_table.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/sensenova_check.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/tool_only.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/prepared_report.py$')" -eq 1
