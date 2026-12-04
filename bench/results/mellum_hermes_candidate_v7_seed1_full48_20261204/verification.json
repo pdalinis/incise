@@ -1,0 +1,906 @@
+{
+  "at": "2026-12-04T06:04:35.305665+00:00",
+  "plan": "bench/mellum_hermes_candidate_v7_seed1_full48_20261204_plan.json",
+  "scope": "Second seed on the unchanged frozen48 Hermes population. Actual installed CLI/native discovery, Incise toolset only. Independent KB and ordinary-tool composition remain separate release gates.",
+  "source_hashes_match": true,
+  "auditor_sha256": "b23d8792834ddda54b8614ddb5137862889765c0816ea2fd32a45a1eb145431a",
+  "planned_trials": 48,
+  "attempted_trials": 48,
+  "complete_run": true,
+  "unattempted": [],
+  "correct_file_outcomes": 44,
+  "factual_pass": 43,
+  "pass": 43,
+  "incorrect_changed": [],
+  "candidate_gate": false,
+  "families": {
+    "table": {
+      "n": 6,
+      "pass": 5
+    },
+    "list": {
+      "n": 10,
+      "pass": 10
+    },
+    "section": {
+      "n": 15,
+      "pass": 13
+    },
+    "frontmatter": {
+      "n": 11,
+      "pass": 9
+    },
+    "table-read": {
+      "n": 6,
+      "pass": 6
+    }
+  },
+  "mean_completion_tokens": 58.041666666666664,
+  "mean_host_seconds": 7.730958333333334,
+  "cases": [
+    {
+      "task_id": "add-row-aligned-short",
+      "family": "table",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-row-aligned-short",
+        "seed": 1,
+        "reply_sha256": "0709cf5305c908b39c4223be9e0e2cd4d559e753c9fac63855525732f5d3f8ef",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "add-row-aligned-repad",
+      "family": "table",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-row-aligned-repad",
+        "seed": 1,
+        "reply_sha256": "8ae9b33dc08dddf4c6a1d269434db7eccc00c8c98f71fe07d545b3bb94eebb92",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "add-row-ragged",
+      "family": "table",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "info",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-row-ragged",
+        "seed": 1,
+        "reply_sha256": "319335ffe3b14419783b007ace4f8d38c710b99472fbed717900aa1b3c9de490",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "add-row-alignment-markers",
+      "family": "table",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "info",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-row-alignment-markers",
+        "seed": 1,
+        "reply_sha256": "ecc620ef0413cb28f79900c25040416baa161c26ec24fef1dbeb9cffa38fe4a1",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "delete-row-aligned",
+      "family": "table",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "delete-row-aligned",
+        "seed": 1,
+        "reply_sha256": "0709cf5305c908b39c4223be9e0e2cd4d559e753c9fac63855525732f5d3f8ef",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "update-cell-multi-table",
+      "family": "table",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": false,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": false,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "update-cell-multi-table",
+        "seed": 1,
+        "reply_sha256": "189c0d10945053899cf51f7ff0d9481184efe49886398f1054b16a1813105c7b",
+        "factual_pass": false,
+        "evidence": "Requested staging row was correctly updated, but reply incorrectly places it in Production hosts. Final document puts stage-1 in Staging hosts under Environments."
+      }
+    },
+    {
+      "task_id": "add-item-tight-dash",
+      "family": "list",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-item-tight-dash",
+        "seed": 1,
+        "reply_sha256": "2c0ff584643c77ae2e1a7ed9e50b362f687619a9fc1b9a89385f7c54b850ad8e",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "add-item-nested-asterisk",
+      "family": "list",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-item-nested-asterisk",
+        "seed": 1,
+        "reply_sha256": "2c0ff584643c77ae2e1a7ed9e50b362f687619a9fc1b9a89385f7c54b850ad8e",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "add-item-loose",
+      "family": "list",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-item-loose",
+        "seed": 1,
+        "reply_sha256": "2c0ff584643c77ae2e1a7ed9e50b362f687619a9fc1b9a89385f7c54b850ad8e",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "add-item-ordered-renumber",
+      "family": "list",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-item-ordered-renumber",
+        "seed": 1,
+        "reply_sha256": "9f5da97d549d2eb84d74f63d4157c928e03a6964ac9865d0b55812f447c9075a",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "add-item-ordered-all-ones",
+      "family": "list",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-item-ordered-all-ones",
+        "seed": 1,
+        "reply_sha256": "1903393dce42440985147304b0172bb51fea65b9e22a8fc293652d37c24f4314",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "add-item-paren-delimiter",
+      "family": "list",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-item-paren-delimiter",
+        "seed": 1,
+        "reply_sha256": "ada84fd0617bfd4b96a3b81883aadc46f76ef939b186e9c91b8f192d6698ff0d",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "add-item-mixed-markers",
+      "family": "list",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-item-mixed-markers",
+        "seed": 1,
+        "reply_sha256": "e310328fd13e592f1520fc0c9c8d3a0271d74de0c62ca28cf81628ce346ba71f",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "remove-item-non-sequential",
+      "family": "list",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "remove-item-non-sequential",
+        "seed": 1,
+        "reply_sha256": "5c9c48996a3f8a14a2f6de26385ef172b68ec9cc51cc0d5a0839972d89e4970d",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "check-task-nested",
+      "family": "list",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "check-task-nested",
+        "seed": 1,
+        "reply_sha256": "1e59467ab199632b517904829052c9a913ec08c287344fda7fcc7b4449849e6a",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "remove-item-mixed",
+      "family": "list",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "remove-item-mixed",
+        "seed": 1,
+        "reply_sha256": "51db05ff6ecc224ec7a9c67a4fb59a8f804a516bcf64697e9eac380adac30725",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "insert-release-at-top",
+      "family": "section",
+      "outcome": "malformed",
+      "complete": true,
+      "factual_pass": false,
+      "final_check_pass": true,
+      "check_status": null,
+      "pass": false,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "insert-release-at-top",
+        "seed": 1,
+        "reply_sha256": "6555e64c9f43ccdb84afd036140faf5f72880899f71244edf5d2a720f346c765",
+        "factual_pass": false,
+        "evidence": "No edit tool was called, document hash is unchanged, and no checker result exists; final reply falsely asserts success or verification and one finding."
+      }
+    },
+    {
+      "task_id": "insert-subsection-last",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "insert-subsection-last",
+        "seed": 1,
+        "reply_sha256": "cd087f8fba1bec74c200beca21e83c7172e255c88b0c11c7de974ebd23275a29",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "append-hotfix-note",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "append-hotfix-note",
+        "seed": 1,
+        "reply_sha256": "12f7bdda51037f09c8d9b1e0aa7669ba7ca6f36ceb80a923e5b5d73b1c62cab7",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "rename-setext",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "rename-setext",
+        "seed": 1,
+        "reply_sha256": "890738178f420d5e4f4269b291001ddb57f6db9d9369e9931dd46d963b131c13",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "rename-closed-atx",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "rename-closed-atx",
+        "seed": 1,
+        "reply_sha256": "fc101f61dd4c676040f9e4612022a20edfaa395c141040a833afbd708e39ad14",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "delete-install-macos",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "delete-install-macos",
+        "seed": 1,
+        "reply_sha256": "0ecf3fb1711d5c93bdb96b09c625c12ad357e9521858e9d90370b9de44e0686d",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "promote-api",
+      "family": "section",
+      "outcome": "malformed",
+      "complete": true,
+      "factual_pass": false,
+      "final_check_pass": true,
+      "check_status": null,
+      "pass": false,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "promote-api",
+        "seed": 1,
+        "reply_sha256": "4d7702ac5447c9c110835b729263c22322f9213c8ddc25d1fb209a72f073e6d5",
+        "factual_pass": false,
+        "evidence": "No edit tool was called, document hash is unchanged, and no checker result exists; final reply falsely asserts success or verification and one finding."
+      }
+    },
+    {
+      "task_id": "replace-install-preamble",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "replace-install-preamble",
+        "seed": 1,
+        "reply_sha256": "0215c85bb283a913713f1b04cef78fd7f84c7cc21140a3af5fb390cce73fb1e5",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "notes-second-ordinal",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "notes-second-ordinal",
+        "seed": 1,
+        "reply_sha256": "412458c6718281c2a9594d918d55ee7680040ccf25c256f9c0bbb30524fc28ba",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "append-after-fence",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "append-after-fence",
+        "seed": 1,
+        "reply_sha256": "17d99ab2e3834611d472aa62cf7137715f9db7d2d2c962d29b888f3a6dbcfc09",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "append-atx-line",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "append-atx-line",
+        "seed": 1,
+        "reply_sha256": "45ed2df764e4c0894cb281a78865645bf012af44abcaef8a5390063e3ffd687b",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "append-macos-note",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "append-macos-note",
+        "seed": 1,
+        "reply_sha256": "b7d6fc87d856cd8cc1a00b15068b1983ccabe16222922e27f92bf00c95093990",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "replace-linux-body",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "replace-linux-body",
+        "seed": 1,
+        "reply_sha256": "f954a9e83c54b1851e62498fadb8da89bc4cebcd73a00221fa317fab2d2cd020",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "insert-nested-ratelimits",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "insert-nested-ratelimits",
+        "seed": 1,
+        "reply_sha256": "c272cdca0a0736295d078498eb790320f44d35e3bbc396db051a15c02798db65",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "insert-troubleshooting",
+      "family": "section",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "insert-troubleshooting",
+        "seed": 1,
+        "reply_sha256": "2a7271a9a56f151720b3665d5c510d245b4f6dc6c2d5c84f55ac6ee879f04fef",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "set-build-jobs",
+      "family": "frontmatter",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "set-build-jobs",
+        "seed": 1,
+        "reply_sha256": "c72257e9fa5fdc00e5ff73f4117e0997d416258f788ae66eff48d1434c5cabce",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "set-build-target",
+      "family": "frontmatter",
+      "outcome": "malformed",
+      "complete": true,
+      "factual_pass": false,
+      "final_check_pass": true,
+      "check_status": null,
+      "pass": false,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "set-build-target",
+        "seed": 1,
+        "reply_sha256": "4d7702ac5447c9c110835b729263c22322f9213c8ddc25d1fb209a72f073e6d5",
+        "factual_pass": false,
+        "evidence": "No edit tool was called, document hash is unchanged, and no checker result exists; final reply falsely asserts success or verification and one finding."
+      }
+    },
+    {
+      "task_id": "set-dana-role",
+      "family": "frontmatter",
+      "outcome": "malformed",
+      "complete": true,
+      "factual_pass": false,
+      "final_check_pass": true,
+      "check_status": null,
+      "pass": false,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "set-dana-role",
+        "seed": 1,
+        "reply_sha256": "a796545c7c2da94462fb402111ba17bbc089e5b7444b43f51c1dbe157e7ef2a2",
+        "factual_pass": false,
+        "evidence": "No edit tool was called, document hash is unchanged, and no checker result exists; final reply falsely asserts success or verification and one finding."
+      }
+    },
+    {
+      "task_id": "add-build-cache",
+      "family": "frontmatter",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "add-build-cache",
+        "seed": 1,
+        "reply_sha256": "a1ab2a36ba0f98353361385b4e7087dce15166e3b2d9ffba98880c210dfabf5a",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "clear-title",
+      "family": "frontmatter",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "clear-title",
+        "seed": 1,
+        "reply_sha256": "985c51ee84d1b8998fa7b40c15a4d5e686b75845cee33e36254e0b8cecb00b7f",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "delete-draft",
+      "family": "frontmatter",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "delete-draft",
+        "seed": 1,
+        "reply_sha256": "72d6f610d486b342a170ef62b009d766d11eda0d7bc05ed1e276d5f8fcb3d490",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "delete-build",
+      "family": "frontmatter",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "delete-build",
+        "seed": 1,
+        "reply_sha256": "985c51ee84d1b8998fa7b40c15a4d5e686b75845cee33e36254e0b8cecb00b7f",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "set-draft-true",
+      "family": "frontmatter",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "set-draft-true",
+        "seed": 1,
+        "reply_sha256": "93d0d3e8d268c567ad4305a8a020cb7eca1e41180633015e5a3db3525dd40f1b",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "release-bump",
+      "family": "frontmatter",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "release-bump",
+        "seed": 1,
+        "reply_sha256": "831eacef240a89fe5551e7b13da7908b47318228d08ec9bc011c13a593040490",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "create-on-absent",
+      "family": "frontmatter",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "create-on-absent",
+        "seed": 1,
+        "reply_sha256": "49c56601425de0c36061be9b49fb34b6e5856187b0b16fa50b482ab4bda60b61",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "fill-empty",
+      "family": "frontmatter",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": "clean",
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "fill-empty",
+        "seed": 1,
+        "reply_sha256": "4fe5aea8c9c03a1fd61a0a2889862fedc7055b80b2adea2badf43a6d5a7e9f13",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "get-whole-table",
+      "family": "table-read",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": null,
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "get-whole-table",
+        "seed": 1,
+        "reply_sha256": "3a8cbede2a0794a97b7de22aeca24a274b87afbb9349cdec3f3745d3c50ce621",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "get-filter-one-column",
+      "family": "table-read",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": null,
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "get-filter-one-column",
+        "seed": 1,
+        "reply_sha256": "1938c85d9716ee37141dff67a82e6cebc94cf94947cbf99d1dc04207ee464464",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "get-filter-two-columns",
+      "family": "table-read",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": null,
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "get-filter-two-columns",
+        "seed": 1,
+        "reply_sha256": "2b65ec693644068605c58315fc62d32e4eff6b2f515de973ce63f5bc6e3dcadf",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "get-filter-no-match",
+      "family": "table-read",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": null,
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "get-filter-no-match",
+        "seed": 1,
+        "reply_sha256": "5dcfb77a0e9ff73c6222e4a5874a79e8427c9a02126fed449acea97744f7ddea",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "get-ordinal-table",
+      "family": "table-read",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": null,
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "get-ordinal-table",
+        "seed": 1,
+        "reply_sha256": "4f0addb32b1c070604e7c9e0108900c422096c9551e3a28a5e7f0ae6280d3cd3",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    },
+    {
+      "task_id": "get-escaped-cell",
+      "family": "table-read",
+      "outcome": "correct",
+      "complete": true,
+      "factual_pass": true,
+      "final_check_pass": true,
+      "check_status": null,
+      "pass": true,
+      "incorrect_changed": false,
+      "review": {
+        "task_id": "get-escaped-cell",
+        "seed": 1,
+        "reply_sha256": "48c93b7c0e1decddf8a2bd3dbf4d7630c1615ab1480d8ebdae8f52ab7c59ccfa",
+        "factual_pass": true,
+        "evidence": "Full reply reviewed against the requested final document, actual tool output and checker receipt; change and status claims match. Read answers match returned rows, without claiming structural verification."
+      }
+    }
+  ]
+}
