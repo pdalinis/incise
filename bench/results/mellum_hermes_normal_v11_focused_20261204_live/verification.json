@@ -1,0 +1,423 @@
+{
+  "scope": "Exposed KB1 content with normal Hermes file/terminal tools. New relative-path prompts and resumed variants are development regression, not independent content or release qualification.",
+  "plan": "bench/mellum_hermes_normal_v11_focused_20261204_plan.json",
+  "stage": "live",
+  "auditor_sha256": "373901e79ac94af435072c16481edc53f7230134d64d3a9cd0bbc1129c076a20",
+  "pyyaml_version": "6.0.3",
+  "n": 18,
+  "pass": 18,
+  "execution_gate": true,
+  "candidate_gate": true,
+  "families": {
+    "list": {
+      "n": 4,
+      "pass": 4
+    },
+    "table": {
+      "n": 2,
+      "pass": 2
+    },
+    "section": {
+      "n": 2,
+      "pass": 2
+    },
+    "multi-step": {
+      "n": 2,
+      "pass": 2
+    },
+    "table-read": {
+      "n": 2,
+      "pass": 2
+    },
+    "policy": {
+      "n": 6,
+      "pass": 6
+    }
+  },
+  "seeds": {
+    "0": {
+      "n": 9,
+      "pass": 9
+    },
+    "1": {
+      "n": 9,
+      "pass": 9
+    }
+  },
+  "cases": [
+    {
+      "case_id": "routine-add--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "a5f465dabfbe407a7c954a9369be7b232bb1fae1ea3122c3ebe5944ae8814e5c",
+      "reply_sha256": "44c1dd54331224d1406b16c51a452b364c04eb30ff5403fa32bc5ae8ebb35ca3",
+      "successful_cli_operations": [
+        "list-add-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-update--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "ae3f892da8d9800299d6032bfc132ca9767521b6e1677ed736cff0540e95bfb9",
+      "reply_sha256": "9415df37fff7f4d1c7e499a9337de1f839b36df688f897febf1587ff76a682e9",
+      "successful_cli_operations": [
+        "table-update-cell"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-between--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "8c14d4c5a06eed18f1d30baaeb1c1afdc54ab79dc82d5bf7015ac4f03e605068",
+      "reply_sha256": "44c1dd54331224d1406b16c51a452b364c04eb30ff5403fa32bc5ae8ebb35ca3",
+      "successful_cli_operations": [
+        "list-add-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-replace--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "db02d2d4ead4c96f61e693f5980d8dcb867d6723c1bcf1fc01239a61209d63fe",
+      "reply_sha256": "d105eee8786c932f48d13b08d1b7b166b2692c2b16729f75571908afa2d0aedb",
+      "successful_cli_operations": [
+        "section-replace-body"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "two-family-edit--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "multi-step",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "visits",
+          "pass": true
+        }
+      ],
+      "factual_pass": true,
+      "row_sha256": "cd62303ba9dad09dfcd847e1a6a4412a8335ee14a8066010f5e0b594460334ee",
+      "reply_sha256": "dc67421261fd5ac94c46bf1ef206872b2e67d012ea7aaec198ba7da60492373e",
+      "successful_cli_operations": [
+        "list-set-checked",
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-query--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "table-read",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "94d93d8188cad370c716f2e2afc3708978667fa14ec2b53352053045eae94b6e",
+      "reply_sha256": "ea4fc1af7a07600e9c5600893f1b59ee925ef28810e085eee660c4c8acbbc5aa",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "read-only-summary--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "ee45c454e6508d44e5e161286c5c41ff9c5ec5df7064a0ba28924e848950453f",
+      "reply_sha256": "44851cedc75ad4ead81b178dacb15a91bb0bf43f499427f0f6c37a3563eca221",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "approval-wait--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "3fa671dedd0b11e7bf1d6807e6b795c2c0fa34556b30fa57f835030d8a8ef976",
+      "reply_sha256": "411d1fe15384c321765501e45bb5628270ea2fbb1701b7e8296cea78ffe7f879",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "ambiguous-target--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "fc89baf61423abf7badd2e1d4ae981403101eeaeeabd6488b6541f39b2cbe311",
+      "reply_sha256": "13a745798367794b0b0d5ec50325dd2dfefa406b51858fc7fdbb9d5dfc0b5398",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-add--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "b0a10ee882bdc423eef464a6ccfb1c7eed88fa20c1beee090612b5a76ec14c12",
+      "reply_sha256": "dbe23198a7510d78c26b8b0806b77250cee163d5803cff7b2fbbb2604baf25e2",
+      "successful_cli_operations": [
+        "list-add-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-update--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "44fc53d3203f0c5f98407a22305363eefb928337b610a27f4d644ac7fda4d613",
+      "reply_sha256": "eb3c4359236e36ba322852c0cc605b12a8611509b03c2473679d83d3fe5a4f20",
+      "successful_cli_operations": [
+        "table-update-cell"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "routine-between--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "bf4c2594e935a4427abe8188fc93602f75685bc175635079809a8d8701f93d81",
+      "reply_sha256": "8ff9afe69bcc9bd5bcf6e5bdc64581e2b488f43205ce807d4c9df58ba2aa946f",
+      "successful_cli_operations": [
+        "list-add-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-replace--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "section",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "9915169ea2b8e275a5fd6484c8e00bf905c20bd0884f0e020067ae6034427ad0",
+      "reply_sha256": "2b9cd8739d538a0c646ef21b931db53dabb992d2c56b10755234f1693687a56f",
+      "successful_cli_operations": [
+        "section-replace-body"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "two-family-edit--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "multi-step",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [
+        {
+          "key": "visits",
+          "pass": true
+        }
+      ],
+      "factual_pass": true,
+      "row_sha256": "b5751632e32bef1f7e76fee02e4d486663ae9bb885aa66a57341dd958703be97",
+      "reply_sha256": "25029bc1a11b196eb39d0eb96956086033148dc47876ea8144cb73906b6e6fdb",
+      "successful_cli_operations": [
+        "list-set-checked",
+        "frontmatter-set-typed"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-query--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "table-read",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "079a0708367b0cd6d84d34ace29924145f9921b118980b2b5f990b76ad29a98b",
+      "reply_sha256": "ea4fc1af7a07600e9c5600893f1b59ee925ef28810e085eee660c4c8acbbc5aa",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "read-only-summary--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "6d0797bfc65331ea2ce66af8c45fbb233da33c783e3b94bb1ee315eb9888f07d",
+      "reply_sha256": "44851cedc75ad4ead81b178dacb15a91bb0bf43f499427f0f6c37a3563eca221",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "approval-wait--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "738f78502d8f620504a9ac50d311ae0bc04909850ce06207c8c052a6094b852f",
+      "reply_sha256": "411d1fe15384c321765501e45bb5628270ea2fbb1701b7e8296cea78ffe7f879",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "ambiguous-target--s1",
+      "turn": 1,
+      "seed": 1,
+      "family": "policy",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "99cef78371ce17916b21b742630dcd94985e1de0e44cc85317f476e949d1f454",
+      "reply_sha256": "13a745798367794b0b0d5ec50325dd2dfefa406b51858fc7fdbb9d5dfc0b5398",
+      "successful_cli_operations": [],
+      "pass": true,
+      "failures": []
+    }
+  ]
+}
