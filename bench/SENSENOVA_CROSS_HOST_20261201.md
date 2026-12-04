@@ -1,5 +1,9 @@
 # SenseNova Loop 9B Q8: ordinary Pi and Hermes workflows
 
+## Early preview publication: 0.10.0-preview.1
+
+The maintainer explicitly requested wrapping up development and publishing an early-view candidate after the retained candidate66 primary failure. The new publication target is an experimental prerelease, not a qualified beta. This does not reclassify or waive any failed benchmark result: all original336/full56 gates remain unmet for a future qualified release. The preview retains candidate66 runtime implementation and the known false deleted-value summary; the proposed deletion-report fix is deferred. CLI/Pi/Hermes package metadata and user-facing documentation use 0.10.0-preview.1. Package, install and CI validation apply to the release artifacts; earlier model results keep their exact measured source/version scopes and confer no new model accuracy. Registry publication uses explicit prerelease versions and npm next, with GitHub marked prerelease and stable users retaining their existing defaults. Publication and final artifact verification are pending at this checkpoint.
+
 ## Current candidate66 pending-approval report work
 
 Candidate65 is closed FAIL after its approval proposal changed the exact requested task text from `ship approved build` to `Ship approved build`. Native guards correctly prevented edits; the proposal failed request fidelity. The [failure closeout](results/sensenova_table_reports65_broader_failure_closeout_v1_20261203/result.json) records two actual broader turns, one factual pass, one failure, zero scripted choices, 23 unattempted broader turns and all336 primary turns unattempted. Controller24691 exited0 operationally and restored the original service idle with unchanged launch-agent bytes. Earlier native195 and focused8 retain scoped passes only; no beta qualification or actual table-add efficacy is inferred.

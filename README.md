@@ -23,13 +23,18 @@ Result:        One targeted edit; unrelated bytes stay unchanged.
 <a id="sensenova-loop-9b-experimental-pi-integration"></a>
 <a id="sensenova-loop-9b-qualified-pi-and-hermes-profiles"></a>
 
-Incise 0.10 extends the exact `sensenova-loop-9b-q8` integration to ordinary Pi and Hermes file/terminal workflows. Select `INCISE_PROFILE=auto`, keep project instructions and normal tools, and let Incise handle structural discovery, guarded writes and matching-hash checks. Explicit typed values and unambiguous quoted-item content are checked before writing; values are never silently rewritten.
+**Early preview: `0.10.0-preview.1`.** Try the exact local `sensenova-loop-9b-q8` model in ordinary Pi and Hermes coding sessions, with normal file/terminal tools, project instructions and session history. Incise resolves structural targets, performs guarded edits and returns checks bound to the resulting bytes.
 
-Use matching 0.10 CLI/plugin packages. Pi's npm package is also 0.10.0. The [Pi guide](plugins/pi/README.md#sensenova-loop-9b-q8) covers SDK 1.7.0, provider setup and normal sessions; the [Hermes guide](plugins/hermes/README.md#sensenova-loop-9b-q8-qualification) covers the required middleware capabilities, direct-tool recipe and read-only setup check. The [cross-host report](bench/SENSENOVA_CROSS_HOST_20261201.md) records the candidate's current qualification status and retained failures.
+```bash
+cargo install incise-cli --version 0.10.0-preview.1 --locked
+pi install npm:pi-incise@0.10.0-preview.1
+```
 
-Earlier restricted profiles each passed **144/144 frozen-task workflows**, including **18/18 table reads**, in their original host/version/settings. Pi used native executor results; Hermes produced model-written final replies. The [Pi audit](bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json) and [Hermes audit](bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json) preserve those scopes and narration caveats. These historical counts do not establish 0.10 ordinary-session accuracy, unseen-task generalization or support for other SenseNova identities/configurations.
+Use the matching [Hermes plugin archive](https://github.com/pdalinis/incise/releases/download/v0.10.0-preview.1/incise-hermes-v0.10.0-preview.1.tar.gz), [Pi setup](plugins/pi/README.md#sensenova-loop-9b-q8) or [Hermes setup](plugins/hermes/README.md#sensenova-loop-9b-q8-qualification). SenseNova's optional strict-tool and verified-report paths require the [pinned experimental llama.cpp runtime](plugins/pi/README.md#experimental-serving-runtime); the plugin does not install it or change your server. The standard interface remains the package default.
 
-Current ordinary-session SenseNova development uses a [pinned experimental llama.cpp runtime](plugins/pi/README.md#experimental-serving-runtime). Pi additionally opts into `INCISE_SENSENOVA_TOOL_ONLY=1` for eligible actions; Hermes uses the corrected runtime's normal parser branch. The complete Pi twenty-turn development screen and Hermes eight-turn retention screen pass at their recorded scopes. The original 336-turn cross-host release qualification remains open, and those development results do not establish stock-server support. Prepared actions may return actual native Incise receipts; those endpoints are distinct from model-written narration.
+**Known limitation:** correct edits can still receive false model-written summaries. Candidate66 passed its 25-turn broader prerequisite run, then made all 37 attempted primary edits correctly; the 37th reply claimed it deleted `draft: true` when the source contained `draft: false`. The run stopped, leaving 299 primary turns unattempted. No complete 56-turn latency verdict or full 336-turn qualification exists. Inspect native edit/check receipts and review the actual diff when accuracy matters; a clean structural check does not prove requested content correctness.
+
+This is an opt-in experimental preview, not a qualified beta. The [release notes](.github/release-notes/v0.10.0-preview.1.md) and [retained cross-host report](bench/SENSENOVA_CROSS_HOST_20261201.md) explain the evidence and limitations. The earlier restricted Pi 0.8 and Hermes 0.9 profiles each passed 144/144 workflows in their original settings; those historical results do not qualify ordinary preview sessions. Earlier model findings retain their original versions and scope.
 
 ## New in 0.6: put Inkling to work on Markdown
 

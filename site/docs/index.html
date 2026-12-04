@@ -15,6 +15,14 @@
     <div class="eyebrow">Documentation</div><h1>Install once. Edit Markdown safely.</h1>
     <p class="lede">Use Incise from the command line, install the native Pi package, or connect the version-matched Hermes plugin. Pi and Hermes provide measured automatic profiles for Inkling 2 Mini, MiniCPM, Ornith, and Gemma; unknown models keep the stable standard interface.</p>
 
+    <section id="early-preview">
+      <h2>SenseNova early preview</h2>
+      <p><strong>0.10.0-preview.1 is experimental, not a qualified beta.</strong> It adds ordinary Pi/Hermes workflows and optional strict-tool/verified-report paths. The required patched serving runtime is a separate installation. A known failure can describe a deleted value incorrectly despite a correct edit; review the native result and diff.</p>
+      <pre><code>cargo install incise-cli --version 0.10.0-preview.1 --locked
+pi install npm:pi-incise@0.10.0-preview.1</code></pre>
+      <p>Download the matching Hermes archive from the <a href="https://github.com/pdalinis/incise/releases/tag/v0.10.0-preview.1">preview release</a>, then follow the <a href="https://github.com/pdalinis/incise/blob/v0.10.0-preview.1/plugins/hermes/README.md#sensenova-loop-9b-q8-qualification">Hermes preview guide</a> or <a href="https://github.com/pdalinis/incise/blob/v0.10.0-preview.1/plugins/pi/README.md#sensenova-loop-9b-q8">Pi preview guide</a>. The <a href="/incise/models/sensenova-loop-9b/#ordinary-workflows">model page</a> explains tested scope and limitations. Stable install commands and historical profiles follow below.</p>
+    </section>
+
     <section id="inkling">
       <h2>Start with Inkling 2 Mini</h2>
       <p>Install the integration below, select your Inkling model in the host, then enable <code>INCISE_PROFILE=auto</code>. Incise recognizes Inkling 2 Mini identities; for a generic alias add <code>INCISE_MODEL_FAMILY=inkling</code>. Other Inkling generations keep the standard interface.</p>
@@ -30,7 +38,7 @@ INCISE_PROFILE=auto pi --thinking off</code></pre><p>The recorded Q3 qualificati
 
     <section id="sensenova">
       <h2>SenseNova Loop 9B: measured Pi profile</h2>
-      <p><strong>Version scope:</strong> the recipe below describes the published restricted Pi 0.8 profile. The 0.10 development candidate adds an ordinary coding workflow with a pinned experimental server and an additional Pi opt-in flag. Its full release qualification is still open; see the <a href="/incise/models/sensenova-loop-9b/#ordinary-workflows">ordinary-workflow development status</a> before choosing a setup.</p>
+      <p><strong>Version scope:</strong> the recipe below describes the published restricted Pi 0.8 profile. The 0.10 early preview adds an ordinary coding workflow with a pinned experimental server and an additional Pi opt-in flag. Its full release qualification is still open; see the <a href="/incise/models/sensenova-loop-9b/#ordinary-workflows">early-preview status and known limitations</a> before choosing a setup.</p>
       <p>Use exact model ID <code>sensenova-loop-9b-q8</code>, Pi SDK 1.7.0 and explicit <code>INCISE_PROFILE=safe-routed</code>. Keep the built-in reader available, use Incise for writes and send <code>chat_template_kwargs.enable_thinking=false</code> in the provider configuration. Prepared edits finish with the actual Incise operation result through Pi's native completion API. <code>auto</code> keeps standard tools for this identity.</p>
       <p>The three-seed qualification passed 144/144 workflows and all 18 reads, with no incorrectly changed documents. It repeats the same 48 frozen tasks at each seed, with fixture isolation and no other filesystem tools, skills or external context. Native executor results are distinct from model-written summaries. For scripting use <code>--mode json -p</code>; plain print omits native tool reports. Unrestricted interactive Pi remains unqualified. Hermes has its own restricted profile below. The <a href="/incise/models/sensenova-loop-9b/">SenseNova model page</a> links setup, audits and retained failures.</p>
     </section>
