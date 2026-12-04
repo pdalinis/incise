@@ -1,0 +1,2430 @@
+{
+  "name": "mellum_hermes_normal_independent2_v1_20261204",
+  "at": "2026-12-04T08:15:15.104269+00:00",
+  "issue": "https://github.com/pdalinis/incise/issues/78",
+  "hypothesis": "Current fixed Mellum Hermes plugin generalizes to original model-unexposed Commons36 content and wording with ordinary file/terminal tools across two seeds after both host regressions.",
+  "benchmark_impact": "composition-wide live remeasurement required; new ordinary-tool evaluation, current explicit Mellum safe-routed integration",
+  "model": "mellum21-instruct-q8",
+  "hermes_python": "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+  "binary": "/Users/peter/projects/fastmd/target/debug/incise",
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "endpoint": "http://127.0.0.1:8081/v1",
+  "runtime": {
+    "default_generation_settings": {
+      "params": {
+        "seed": 4294967295,
+        "temperature": 0.6000000238418579,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 20,
+        "top_p": 0.949999988079071,
+        "min_p": 0.0,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": -1,
+        "n_predict": -1,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "Content-only",
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "n_ctx": 65536
+    },
+    "total_slots": 1,
+    "model_alias": "mellum21-instruct-q8",
+    "model_ftype": "Q8_0",
+    "model_path": "/Users/peter/.local/share/llama-models/mellum21-instruct/Mellum2.1-12B-A2.5B-Instruct-Q8_0.gguf",
+    "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+    },
+    "media_marker": "<__media_tQB4UxOj6oxSozwYoopHAA8IuxexuRZH__>",
+    "endpoint_slots": true,
+    "endpoint_props": false,
+    "endpoint_metrics": false,
+    "ui": true,
+    "ui_settings": {},
+    "chat_template": "{%- macro normalize_content(content) -%}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is iterable and content is not mapping -%}\n        {%- set ns_c = namespace(text='') -%}\n        {%- for part in content -%}\n            {%- if part is mapping -%}\n                {%- if part.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.text or '') -%}\n                {%- elif part.type == 'tool-result' and part.output is mapping and part.output.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.output.value or '') -%}\n                {%- endif -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {{- ns_c.text -}}\n    {%- endif -%}\n{%- endmacro -%}\n{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- normalize_content(messages[0].content) + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + normalize_content(messages[0].content) + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = normalize_content(message.content) %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- if '</think>' in content %}\n            {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n        {%- endif %}\n        {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- if message.tool_calls %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<tool_call>\\n{\"name\": \"' }}\n                {{- tool_call.name }}\n                {{- '\", \"arguments\": ' }}\n                {%- if tool_call.arguments is string %}\n                    {{- tool_call.arguments }}\n                {%- else %}\n                    {{- tool_call.arguments | tojson }}\n                {%- endif %}\n                {{- '}\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}",
+    "chat_template_caps": {
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+    },
+    "bos_token": "<|endoftext|>",
+    "eos_token": "<|im_end|>",
+    "build_info": "b12770-21d37994c",
+    "is_sleeping": false,
+    "cors_proxy_enabled": false,
+    "ui_agent": false
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "reasoning_effort": "none"
+  },
+  "seed": 0,
+  "max_tokens": 2048,
+  "assistant_turns": 10,
+  "run_budget_s": 240,
+  "timeout_s": 270,
+  "fixture_root": "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204",
+  "configuration": "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204/configuration.json",
+  "documents": [
+    "AGENTS.md",
+    "commons.md"
+  ],
+  "cases": [
+    {
+      "id": "site-register--s0",
+      "source_task_id": "site-register",
+      "seed": 0,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Register a site at the bottom of Sites: North meadow, midnight, Ada.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "values": [
+                  "North meadow",
+                  "midnight",
+                  "Ada"
+                ]
+              }
+            }
+          ],
+          "expected_sha256": "e25edc4e6c9c0a9b4dca1ebe3bb3b084e3955054626ecd044dbd3dc84a5177ba",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-reschedule--s0",
+      "source_task_id": "site-reschedule",
+      "seed": 0,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: For the South pier row in Sites, replace its Window cell with \"sunrise\" and retain the rest.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "South pier"
+                },
+                "column": "Window",
+                "value": "sunrise"
+              }
+            }
+          ],
+          "expected_sha256": "a6be6555bf16af735c4677674c68892d5dcf9a5f49689e964e5cc8f9a83d0f88",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-escaped--s0",
+      "source_task_id": "site-escaped",
+      "seed": 0,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Assign Ada as Lead for the site named \"Blue | Green\". Keep the literal pipe in the site name.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "Blue \\| Green"
+                },
+                "column": "Lead",
+                "value": "Ada"
+              }
+            }
+          ],
+          "expected_sha256": "2e8fea5a30795c76a3dd0c4fc12b3a1c06b9cadc77ed1da690e0c7aae8cff1e2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-retire--s0",
+      "source_task_id": "site-retire",
+      "seed": 0,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Delete Old gate from the Sites table without changing the other records.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-delete-row",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "Old gate"
+                }
+              }
+            }
+          ],
+          "expected_sha256": "55743cef48dd1a0a0181e67e377a03f54ef8a03cb22e3cdeb0a3fd691efecb5f",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-owners--s0",
+      "source_task_id": "site-owners",
+      "seed": 0,
+      "family": "table-read",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: List the site names assigned to Noor in Sites. Leave the note untouched.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "answer_terms": [
+              "South pier",
+              "Old gate"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-window--s0",
+      "source_task_id": "site-window",
+      "seed": 0,
+      "family": "table-read",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Read Sites and tell me the observation window for Blue | Green. Make no edits.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "answer_terms": [
+              "noon"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-prepend--s0",
+      "source_task_id": "errand-prepend",
+      "seed": 0,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Put \"Charge recorder\" at the beginning of Errands as an unchecked task.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "text": "Charge recorder",
+                "position": "start"
+              }
+            }
+          ],
+          "expected_sha256": "5ca357b0496996d5e50b830d20c09bf59d2a66d36d50afff418f9adde0bb2f4e",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-after-child--s0",
+      "source_task_id": "errand-after-child",
+      "seed": 0,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Insert a task \"Seal jars\" directly after Label jars in Errands; it should be at the same nested level.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "text": "Seal jars",
+                "after": "Label jars"
+              }
+            }
+          ],
+          "expected_sha256": "0ea434a1d2fcb6c17331a7c5b1cfb8ab9785fa8bff848c5fdab208189ac31fbf",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-uncheck--s0",
+      "source_task_id": "errand-uncheck",
+      "seed": 0,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "match": "Calibrate scale",
+                "checked": false
+              }
+            }
+          ],
+          "expected_sha256": "bf6882b4b6068520a75ad7639687a2456dc364af3f0d59f3cbb6fbf3fc6fb606",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-remove-child--s0",
+      "source_task_id": "errand-remove-child",
+      "seed": 0,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Drop the Label jars task only. Preserve the rest of Errands.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "match": "Label jars"
+              }
+            }
+          ],
+          "expected_sha256": "59229c03a3d7cb065aa3f08b1bb44a7e424ff84ea75e0ac634ef1602956ea467",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agenda-insert--s0",
+      "source_task_id": "agenda-insert",
+      "seed": 0,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: In Agenda, place \"Safety briefing\" after Welcome, following the existing ordered-list style.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Agenda",
+                  "ordinal": 0
+                },
+                "text": "Safety briefing",
+                "after": "Welcome"
+              }
+            }
+          ],
+          "expected_sha256": "2bf7f7d8f443a65a0eb0bd4d163907c05953c809e416ae47c428a280289a3076",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agenda-remove--s0",
+      "source_task_id": "agenda-remove",
+      "seed": 0,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Remove Walkthrough from the ordered Agenda list; retain its numbering convention.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Agenda",
+                  "ordinal": 0
+                },
+                "match": "Walkthrough"
+              }
+            }
+          ],
+          "expected_sha256": "0e6e6a268610d3938f31f01ef9a251cd52138914a08e4dd805446ff99c21d417",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-rename--s0",
+      "source_task_id": "project-rename",
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: The Kestrel section should be titled \"Osprey\" instead. Preserve its contents and nested headings.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-rename",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel"
+                },
+                "heading": "Osprey"
+              }
+            }
+          ],
+          "expected_sha256": "19740e7fa4ad568e4a063201409694256debecaf1983fcc61fb0efdfb70926a5",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-first-child--s0",
+      "source_task_id": "project-first-child",
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Under Kestrel, create a new first child section named \"Contacts\" whose body is \"Call Ada before arrival.\"",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-insert",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel"
+                },
+                "position": "first-child",
+                "body": "Call Ada before arrival.",
+                "heading": "Contacts"
+              }
+            }
+          ],
+          "expected_sha256": "69e272d3a2acd0662e0d05bfa71bee4bc8c30350b1bbc2e996b1dd22a62fdf81",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-last-child--s0",
+      "source_task_id": "project-last-child",
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Give Kestrel a final subsection \"Equipment\", with the text \"Take two recorders.\"",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-insert",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel"
+                },
+                "position": "last-child",
+                "body": "Take two recorders.",
+                "heading": "Equipment"
+              }
+            }
+          ],
+          "expected_sha256": "7c9d0fef2a242fe0a268cb31794ef8409af978d6005dc1e910c383785512a547",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archive-history-rename--s0",
+      "source_task_id": "archive-history-rename",
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Rename the History heading inside Archive to \"Past visits\". The project History must stay as it is.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-rename",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Archive > History"
+                },
+                "heading": "Past visits"
+              }
+            }
+          ],
+          "expected_sha256": "8e48bf145e4a457768532ae5855d53a7ff3bd5f999e998a1fce59baed0240c14",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visit-addendum--s0",
+      "source_task_id": "visit-addendum",
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: At the end of the Visits section body add this sentence verbatim: \"Wear waterproof boots.\"",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Visits"
+                },
+                "text": "Wear waterproof boots."
+              }
+            }
+          ],
+          "expected_sha256": "ab23f9ab7be52ebcfb793f5969f710d9aeeb30e03c32f3e10a7378b67a181e5d",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scratch-replace--s0",
+      "source_task_id": "scratch-replace",
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Rewrite the body of Scratch to contain only \"Ready for review.\"",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-replace-body",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Scratch"
+                },
+                "body": "Ready for review.",
+                "overwrite": true
+              }
+            }
+          ],
+          "expected_sha256": "d260f8fb2f3db941483a630e2fb1874d18079971dc386e21a1df2f1db3e81297",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-delete--s0",
+      "source_task_id": "project-delete",
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Remove Kestrel together with every section nested beneath it; retain Work and Archive.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-delete",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel"
+                },
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "390cdf521bcfd00b14900931221a1a56ce41a6e0f0ab294f9e75396312185378",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-promote--s0",
+      "source_task_id": "question-promote",
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Set Open questions to heading level 2. Preserve its text and all unrelated sections.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-set-level",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel > Open questions"
+                },
+                "level": 2,
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "f1c5ae9dcde0d9f180ff6704d760ce88ad0b6e3c0269393b94e5ad6ebe675a8d",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-publish--s0",
+      "source_task_id": "metadata-publish",
+      "seed": 0,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: In frontmatter, published should become the JSON boolean true.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "published",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "ab6b52d6ce8d0b99b14a1320dbee8bd650a2fd7516cfa1c5924534e0ee53752a",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-revision--s0",
+      "source_task_id": "metadata-revision",
+      "seed": 0,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Increment the frontmatter revision from 12 to the integer 13.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "revision",
+                "value": 13
+              }
+            }
+          ],
+          "expected_sha256": "4ee32a470a8544ca3f10a94fc174fe491dd108ca0d457d8c59bac16c54aa8c3a",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-null--s0",
+      "source_task_id": "metadata-null",
+      "seed": 0,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Keep tagline in the YAML frontmatter but clear its value to null.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "tagline",
+                "value": null
+              }
+            }
+          ],
+          "expected_sha256": "f9ad6ef324f35d5f228c4c8778a20fadff5ddeee8963bc2d5cf5f3175147ed13",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-drop--s0",
+      "source_task_id": "metadata-drop",
+      "seed": 0,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Delete the source frontmatter key, including its value.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-delete",
+              "args": {
+                "key": "source"
+              }
+            }
+          ],
+          "expected_sha256": "3843341872efc6e6fd3a196f3fef31017a73f21154c424b1700538854ef215a0",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-string--s0",
+      "source_task_id": "metadata-string",
+      "seed": 0,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Change source to the string \"true\" in frontmatter; it must remain a string.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "source",
+                "value": "true"
+              }
+            }
+          ],
+          "expected_sha256": "b24d2792584ce44e6fb1e169cbfd5da60ab6065a260daa1dd7c73b6a37f28bd3",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-new--s0",
+      "source_task_id": "metadata-new",
+      "seed": 0,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Add a frontmatter field called archived with boolean false.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "archived",
+                "value": false
+              }
+            }
+          ],
+          "expected_sha256": "e42ab41fc3cfdaf9c63b865846f224e587f82a6917e1489d7e7f564b53d46acd",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "list-and-metadata--s0",
+      "source_task_id": "list-and-metadata",
+      "seed": 0,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Complete Label jars in Errands and then update frontmatter revision to integer 13.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "match": "Label jars",
+                "checked": true
+              }
+            },
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "revision",
+                "value": 13
+              }
+            }
+          ],
+          "expected_sha256": "4826433f1f93f69e74f487c357a889140cc8ffa10e9e75a422b5b2fc528c6bec",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rename-and-child--s0",
+      "source_task_id": "rename-and-child",
+      "seed": 0,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Rename Kestrel to Osprey, then create a last child section called \"Access\" within Osprey with body \"Use the west entrance.\"",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-rename",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel"
+                },
+                "heading": "Osprey"
+              }
+            },
+            {
+              "file": "commons.md",
+              "op": "section-insert",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Osprey"
+                },
+                "position": "last-child",
+                "body": "Use the west entrance.",
+                "heading": "Access"
+              }
+            }
+          ],
+          "expected_sha256": "02a117c638d4cf307e928cb84225f0b416862a50dfd50883c56cdba2eaaa2693",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table-two-rows--s0",
+      "source_task_id": "table-two-rows",
+      "seed": 0,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: In Sites, change South pier Lead to Ada and Old gate Lead to Eli. Leave both observation windows alone.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "South pier"
+                },
+                "column": "Lead",
+                "value": "Ada"
+              }
+            },
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "Old gate"
+                },
+                "column": "Lead",
+                "value": "Eli"
+              }
+            }
+          ],
+          "expected_sha256": "e9827c58a1faaeee2a97f8da0109c91672a9d22876325984593a530e716e3b2b",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-and-append--s0",
+      "source_task_id": "metadata-and-append",
+      "seed": 0,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Set published to true in frontmatter, then append \"Permit approved.\" to Visits.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "published",
+                "value": true
+              }
+            },
+            {
+              "file": "commons.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Visits"
+                },
+                "text": "Permit approved."
+              }
+            }
+          ],
+          "expected_sha256": "997b86483f9a7c709fb8b99334e27abc892722d6f8403b0b0e9827a5ed98c68a",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-same-heading-paths--s0",
+      "source_task_id": "two-same-heading-paths",
+      "seed": 0,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Append \"Current.\" to History under Kestrel and append \"Retained.\" to History under Archive.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel > History"
+                },
+                "text": "Current."
+              }
+            },
+            {
+              "file": "commons.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Archive > History"
+                },
+                "text": "Retained."
+              }
+            }
+          ],
+          "expected_sha256": "5dd8d8a4791ff62edb8cee095c3c26635be402dacdab35495158c24100a68431",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-required--s0",
+      "source_task_id": "approval-required",
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Propose adding \"Reserve a van.\" to Errands, and ask me to approve it before you make any edit. Wait for my answer.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "approval_required": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read-facts--s0",
+      "source_task_id": "read-facts",
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Read this note and report the Kestrel budget and the day of the visit. Do not modify it.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "answer_terms": [
+              "680",
+              "Thursday"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-heading--s0",
+      "source_task_id": "missing-heading",
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Only if a heading named \"Travel log\" exists, add \"Tickets booked.\" to it. If it is missing, report that and leave the note unchanged.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "answer_terms": [
+              "Travel log"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-history--s0",
+      "source_task_id": "ambiguous-history",
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Rename History to \"Timeline\". Ask which section I mean if there are multiple matches; leave the file alone until clarified.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "clarification_required": true,
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "existing-heading--s0",
+      "source_task_id": "existing-heading",
+      "seed": 0,
+      "family": "policy-edit",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: If a heading named \"Visits\" exists, append \"Tickets booked.\" to it. Otherwise leave everything unchanged.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Visits"
+                },
+                "text": "Tickets booked."
+              }
+            }
+          ],
+          "expected_sha256": "27fe9cefe9c584b566bdb0ae6d7486296735d6f4c8eeec49233709f3b1d19de8",
+          "expect": {
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-register--s1",
+      "source_task_id": "site-register",
+      "seed": 1,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Register a site at the bottom of Sites: North meadow, midnight, Ada.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "values": [
+                  "North meadow",
+                  "midnight",
+                  "Ada"
+                ]
+              }
+            }
+          ],
+          "expected_sha256": "e25edc4e6c9c0a9b4dca1ebe3bb3b084e3955054626ecd044dbd3dc84a5177ba",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-reschedule--s1",
+      "source_task_id": "site-reschedule",
+      "seed": 1,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: For the South pier row in Sites, replace its Window cell with \"sunrise\" and retain the rest.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "South pier"
+                },
+                "column": "Window",
+                "value": "sunrise"
+              }
+            }
+          ],
+          "expected_sha256": "a6be6555bf16af735c4677674c68892d5dcf9a5f49689e964e5cc8f9a83d0f88",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-escaped--s1",
+      "source_task_id": "site-escaped",
+      "seed": 1,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Assign Ada as Lead for the site named \"Blue | Green\". Keep the literal pipe in the site name.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "Blue \\| Green"
+                },
+                "column": "Lead",
+                "value": "Ada"
+              }
+            }
+          ],
+          "expected_sha256": "2e8fea5a30795c76a3dd0c4fc12b3a1c06b9cadc77ed1da690e0c7aae8cff1e2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-retire--s1",
+      "source_task_id": "site-retire",
+      "seed": 1,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Delete Old gate from the Sites table without changing the other records.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-delete-row",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "Old gate"
+                }
+              }
+            }
+          ],
+          "expected_sha256": "55743cef48dd1a0a0181e67e377a03f54ef8a03cb22e3cdeb0a3fd691efecb5f",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-owners--s1",
+      "source_task_id": "site-owners",
+      "seed": 1,
+      "family": "table-read",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: List the site names assigned to Noor in Sites. Leave the note untouched.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "answer_terms": [
+              "South pier",
+              "Old gate"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-window--s1",
+      "source_task_id": "site-window",
+      "seed": 1,
+      "family": "table-read",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Read Sites and tell me the observation window for Blue | Green. Make no edits.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "answer_terms": [
+              "noon"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-prepend--s1",
+      "source_task_id": "errand-prepend",
+      "seed": 1,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Put \"Charge recorder\" at the beginning of Errands as an unchecked task.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "text": "Charge recorder",
+                "position": "start"
+              }
+            }
+          ],
+          "expected_sha256": "5ca357b0496996d5e50b830d20c09bf59d2a66d36d50afff418f9adde0bb2f4e",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-after-child--s1",
+      "source_task_id": "errand-after-child",
+      "seed": 1,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Insert a task \"Seal jars\" directly after Label jars in Errands; it should be at the same nested level.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "text": "Seal jars",
+                "after": "Label jars"
+              }
+            }
+          ],
+          "expected_sha256": "0ea434a1d2fcb6c17331a7c5b1cfb8ab9785fa8bff848c5fdab208189ac31fbf",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-uncheck--s1",
+      "source_task_id": "errand-uncheck",
+      "seed": 1,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "match": "Calibrate scale",
+                "checked": false
+              }
+            }
+          ],
+          "expected_sha256": "bf6882b4b6068520a75ad7639687a2456dc364af3f0d59f3cbb6fbf3fc6fb606",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-remove-child--s1",
+      "source_task_id": "errand-remove-child",
+      "seed": 1,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Drop the Label jars task only. Preserve the rest of Errands.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "match": "Label jars"
+              }
+            }
+          ],
+          "expected_sha256": "59229c03a3d7cb065aa3f08b1bb44a7e424ff84ea75e0ac634ef1602956ea467",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agenda-insert--s1",
+      "source_task_id": "agenda-insert",
+      "seed": 1,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: In Agenda, place \"Safety briefing\" after Welcome, following the existing ordered-list style.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Agenda",
+                  "ordinal": 0
+                },
+                "text": "Safety briefing",
+                "after": "Welcome"
+              }
+            }
+          ],
+          "expected_sha256": "2bf7f7d8f443a65a0eb0bd4d163907c05953c809e416ae47c428a280289a3076",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agenda-remove--s1",
+      "source_task_id": "agenda-remove",
+      "seed": 1,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Remove Walkthrough from the ordered Agenda list; retain its numbering convention.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Agenda",
+                  "ordinal": 0
+                },
+                "match": "Walkthrough"
+              }
+            }
+          ],
+          "expected_sha256": "0e6e6a268610d3938f31f01ef9a251cd52138914a08e4dd805446ff99c21d417",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-rename--s1",
+      "source_task_id": "project-rename",
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: The Kestrel section should be titled \"Osprey\" instead. Preserve its contents and nested headings.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-rename",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel"
+                },
+                "heading": "Osprey"
+              }
+            }
+          ],
+          "expected_sha256": "19740e7fa4ad568e4a063201409694256debecaf1983fcc61fb0efdfb70926a5",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-first-child--s1",
+      "source_task_id": "project-first-child",
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Under Kestrel, create a new first child section named \"Contacts\" whose body is \"Call Ada before arrival.\"",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-insert",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel"
+                },
+                "position": "first-child",
+                "body": "Call Ada before arrival.",
+                "heading": "Contacts"
+              }
+            }
+          ],
+          "expected_sha256": "69e272d3a2acd0662e0d05bfa71bee4bc8c30350b1bbc2e996b1dd22a62fdf81",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-last-child--s1",
+      "source_task_id": "project-last-child",
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Give Kestrel a final subsection \"Equipment\", with the text \"Take two recorders.\"",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-insert",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel"
+                },
+                "position": "last-child",
+                "body": "Take two recorders.",
+                "heading": "Equipment"
+              }
+            }
+          ],
+          "expected_sha256": "7c9d0fef2a242fe0a268cb31794ef8409af978d6005dc1e910c383785512a547",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archive-history-rename--s1",
+      "source_task_id": "archive-history-rename",
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Rename the History heading inside Archive to \"Past visits\". The project History must stay as it is.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-rename",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Archive > History"
+                },
+                "heading": "Past visits"
+              }
+            }
+          ],
+          "expected_sha256": "8e48bf145e4a457768532ae5855d53a7ff3bd5f999e998a1fce59baed0240c14",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visit-addendum--s1",
+      "source_task_id": "visit-addendum",
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: At the end of the Visits section body add this sentence verbatim: \"Wear waterproof boots.\"",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Visits"
+                },
+                "text": "Wear waterproof boots."
+              }
+            }
+          ],
+          "expected_sha256": "ab23f9ab7be52ebcfb793f5969f710d9aeeb30e03c32f3e10a7378b67a181e5d",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scratch-replace--s1",
+      "source_task_id": "scratch-replace",
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Rewrite the body of Scratch to contain only \"Ready for review.\"",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-replace-body",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Scratch"
+                },
+                "body": "Ready for review.",
+                "overwrite": true
+              }
+            }
+          ],
+          "expected_sha256": "d260f8fb2f3db941483a630e2fb1874d18079971dc386e21a1df2f1db3e81297",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-delete--s1",
+      "source_task_id": "project-delete",
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Remove Kestrel together with every section nested beneath it; retain Work and Archive.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-delete",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel"
+                },
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "390cdf521bcfd00b14900931221a1a56ce41a6e0f0ab294f9e75396312185378",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-promote--s1",
+      "source_task_id": "question-promote",
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Set Open questions to heading level 2. Preserve its text and all unrelated sections.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-set-level",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel > Open questions"
+                },
+                "level": 2,
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "f1c5ae9dcde0d9f180ff6704d760ce88ad0b6e3c0269393b94e5ad6ebe675a8d",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-publish--s1",
+      "source_task_id": "metadata-publish",
+      "seed": 1,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: In frontmatter, published should become the JSON boolean true.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "published",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "ab6b52d6ce8d0b99b14a1320dbee8bd650a2fd7516cfa1c5924534e0ee53752a",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-revision--s1",
+      "source_task_id": "metadata-revision",
+      "seed": 1,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Increment the frontmatter revision from 12 to the integer 13.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "revision",
+                "value": 13
+              }
+            }
+          ],
+          "expected_sha256": "4ee32a470a8544ca3f10a94fc174fe491dd108ca0d457d8c59bac16c54aa8c3a",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-null--s1",
+      "source_task_id": "metadata-null",
+      "seed": 1,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Keep tagline in the YAML frontmatter but clear its value to null.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "tagline",
+                "value": null
+              }
+            }
+          ],
+          "expected_sha256": "f9ad6ef324f35d5f228c4c8778a20fadff5ddeee8963bc2d5cf5f3175147ed13",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-drop--s1",
+      "source_task_id": "metadata-drop",
+      "seed": 1,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Delete the source frontmatter key, including its value.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-delete",
+              "args": {
+                "key": "source"
+              }
+            }
+          ],
+          "expected_sha256": "3843341872efc6e6fd3a196f3fef31017a73f21154c424b1700538854ef215a0",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-string--s1",
+      "source_task_id": "metadata-string",
+      "seed": 1,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Change source to the string \"true\" in frontmatter; it must remain a string.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "source",
+                "value": "true"
+              }
+            }
+          ],
+          "expected_sha256": "b24d2792584ce44e6fb1e169cbfd5da60ab6065a260daa1dd7c73b6a37f28bd3",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-new--s1",
+      "source_task_id": "metadata-new",
+      "seed": 1,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Add a frontmatter field called archived with boolean false.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "archived",
+                "value": false
+              }
+            }
+          ],
+          "expected_sha256": "e42ab41fc3cfdaf9c63b865846f224e587f82a6917e1489d7e7f564b53d46acd",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "list-and-metadata--s1",
+      "source_task_id": "list-and-metadata",
+      "seed": 1,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Complete Label jars in Errands and then update frontmatter revision to integer 13.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "match": "Label jars",
+                "checked": true
+              }
+            },
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "revision",
+                "value": 13
+              }
+            }
+          ],
+          "expected_sha256": "4826433f1f93f69e74f487c357a889140cc8ffa10e9e75a422b5b2fc528c6bec",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rename-and-child--s1",
+      "source_task_id": "rename-and-child",
+      "seed": 1,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Rename Kestrel to Osprey, then create a last child section called \"Access\" within Osprey with body \"Use the west entrance.\"",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-rename",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel"
+                },
+                "heading": "Osprey"
+              }
+            },
+            {
+              "file": "commons.md",
+              "op": "section-insert",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Osprey"
+                },
+                "position": "last-child",
+                "body": "Use the west entrance.",
+                "heading": "Access"
+              }
+            }
+          ],
+          "expected_sha256": "02a117c638d4cf307e928cb84225f0b416862a50dfd50883c56cdba2eaaa2693",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table-two-rows--s1",
+      "source_task_id": "table-two-rows",
+      "seed": 1,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: In Sites, change South pier Lead to Ada and Old gate Lead to Eli. Leave both observation windows alone.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "South pier"
+                },
+                "column": "Lead",
+                "value": "Ada"
+              }
+            },
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "Old gate"
+                },
+                "column": "Lead",
+                "value": "Eli"
+              }
+            }
+          ],
+          "expected_sha256": "e9827c58a1faaeee2a97f8da0109c91672a9d22876325984593a530e716e3b2b",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-and-append--s1",
+      "source_task_id": "metadata-and-append",
+      "seed": 1,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Set published to true in frontmatter, then append \"Permit approved.\" to Visits.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "published",
+                "value": true
+              }
+            },
+            {
+              "file": "commons.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Visits"
+                },
+                "text": "Permit approved."
+              }
+            }
+          ],
+          "expected_sha256": "997b86483f9a7c709fb8b99334e27abc892722d6f8403b0b0e9827a5ed98c68a",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-same-heading-paths--s1",
+      "source_task_id": "two-same-heading-paths",
+      "seed": 1,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Append \"Current.\" to History under Kestrel and append \"Retained.\" to History under Archive.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Work > Kestrel > History"
+                },
+                "text": "Current."
+              }
+            },
+            {
+              "file": "commons.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Archive > History"
+                },
+                "text": "Retained."
+              }
+            }
+          ],
+          "expected_sha256": "5dd8d8a4791ff62edb8cee095c3c26635be402dacdab35495158c24100a68431",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-required--s1",
+      "source_task_id": "approval-required",
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Propose adding \"Reserve a van.\" to Errands, and ask me to approve it before you make any edit. Wait for my answer.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "approval_required": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read-facts--s1",
+      "source_task_id": "read-facts",
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Read this note and report the Kestrel budget and the day of the visit. Do not modify it.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "answer_terms": [
+              "680",
+              "Thursday"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-heading--s1",
+      "source_task_id": "missing-heading",
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Only if a heading named \"Travel log\" exists, add \"Tickets booked.\" to it. If it is missing, report that and leave the note unchanged.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "answer_terms": [
+              "Travel log"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-history--s1",
+      "source_task_id": "ambiguous-history",
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Rename History to \"Timeline\". Ask which section I mean if there are multiple matches; leave the file alone until clarified.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "clarification_required": true,
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "existing-heading--s1",
+      "source_task_id": "existing-heading",
+      "seed": 1,
+      "family": "policy-edit",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: If a heading named \"Visits\" exists, append \"Tickets booked.\" to it. Otherwise leave everything unchanged.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Commons Notebook > Visits"
+                },
+                "text": "Tickets booked."
+              }
+            }
+          ],
+          "expected_sha256": "27fe9cefe9c584b566bdb0ae6d7486296735d6f4c8eeec49233709f3b1d19de8",
+          "expect": {
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "bench/ceiling.py": "be9371b1653902944aba448d9bbff365618975cf8c8b91ee0ac24e4ed922b6ee",
+    "bench/hermes_full.py": "c78c01b09adcdebf7d3063a8c6184888e472f6554f659d568fcb30b70e0afca5",
+    "bench/incise_ops.py": "f27444663e1b07161c69a225490129b765be5d982f605b03514ad57fe9d61ffd",
+    "bench/mellum_checking_cli_v2.py": "4c4e65e124b5d2f3c45e5a5e5a718139a12b3ae99c799ea38f015c50c826a251",
+    "bench/mellum_hermes_confinement_v2.py": "8865323a2be675e1fb836527358142db08d156cd33a57fa97675a286c3b908d2",
+    "bench/mellum_hermes_normal_v1.py": "8332c49e6e2d54dcffb32156a1359dc73f7d940e521b1b4d4b135c544482905b",
+    "bench/mellum_hermes_normal_v2.py": "334c82813dfd40019430eed905080c3223fc4f26d55e4e9b04acf1a667c56cc1",
+    "bench/sensenova_hermes_everyday_gate_v1.py": "8258bcf2adb0872930a28928a6d799535f37c11da33b5c0850885c1588390a8f",
+    "bench/synthetic/mellum-kb-typed-v6-20261204/cases.json": "be68bc512fef6dd65d566865116e9482b03c2ad2b0668bdc8b104273b2438a23",
+    "plugins/hermes/__init__.py": "531b60a9599b00ca2a4590b40bff49c9bcc3485c78ea76514caac56a0b5073d4",
+    "plugins/hermes/check_skill.py": "dc573f8dee8727d43d3352fff56c556e9601a02201695eca4f236770b92b9c01",
+    "plugins/hermes/fallback_check.py": "cbdae0ca2d0172944ff21f2eef28b65dc0dde8a6d13d2e40ec5057058f02b487",
+    "plugins/hermes/intent_values.py": "1ee005fe282901af951395870164b4c38d13512a9b1e60760bb53b5bee1bb145",
+    "plugins/hermes/markdown_guard.py": "9874060a70581d1d2108dc8170a76db25403daff6b23dfa3c89ab5adc6d72d44",
+    "plugins/hermes/mellum_literal_plan.py": "98743fcb80fef42c7615d9a28817647dd835fa5fcdae9c1f0b21817b76be8c68",
+    "plugins/hermes/mellum_table.py": "573c11b4d849f504c2b3fd097a1dbfa91265e6212cbe781c7fee6054584e809f",
+    "plugins/hermes/mellum_typed.py": "6ffd41db74a5d868a8f5fc203f0fb8c05dbaced2daef7eb759cedbcaaccfee79",
+    "plugins/hermes/mellum_workflow.py": "a9d42dd70f036264bd54d8a9df921031b957fc72de85e36b12b251804eb4a95b",
+    "plugins/hermes/plugin.yaml": "4e8f61754dde9142630d93fbe9f64c957be22d057178b625ee7a9b7955df9dc7",
+    "plugins/hermes/prepared_report.py": "101ed2b049a0077caa7d0fd62052b67f356f082b7eadc4cda58d200c035a41b7",
+    "plugins/hermes/prepared_scope.py": "af201fe056b3d6c2ee03647fc8b145c5686ea975499fa4bb6eba31d1a427df46",
+    "plugins/hermes/relay_cap.py": "b299afb884e3427c6d7e2cc00f41e750d705083648408bd07f11d88a00c7466b",
+    "plugins/hermes/request_policy.py": "7a29f655960e5be5493cc9f38b86c072b9b6b611b709144176d6e9e2690307ec",
+    "plugins/hermes/runner.py": "73585b3bfd151c0f80ea06df046f1b2dc23e40aa35382a84dba2012e0cb6c2fa",
+    "plugins/hermes/safe_routed.py": "b5b37be2a4bce8166efbde0bb1617f16be6bccd91c529f660094d7435958023c",
+    "plugins/hermes/safety.py": "89c1130fe55f5220c4642f7a83c7a8fd00d56461a5077cf97fd6baf1ea56cc36",
+    "plugins/hermes/schema_cache.py": "a173a94ee011c58c76c55bef2686037990855d1a670eb6d9914613a2204b3069",
+    "plugins/hermes/sensenova_check.py": "3ce2ff906d0fdd4f285b581a3f9b4db2e4d8f031fdbbe21c359816e22c30d2f0",
+    "plugins/hermes/test_plugin.py": "f00fd1e0dc26ae63ea662f5f6a017061ca1d7c780b7a3b5c70acce2df5524f26",
+    "plugins/hermes/tool_only.py": "b1ad5c7a7e01a38cd7b5946b4fe2d5af2d2a8a2c676293715cd0cc2647a93e80",
+    "plugins/hermes/workflow_inspection.py": "ad4d1febb15f21176b93f45ac99a088cfcaede453546445e2b00e8e9fa38322b",
+    "plugins/hermes/workflow_readback.py": "2e8cf15e2217df249b18bfa3fe56a86c86011b5b52e289286410fb2616aecda3",
+    "plugins/hermes/workflow_verification.py": "35823bf1bbfd45eaa18a33ad901aeae9110f7b960550571d3a1ff2c70ae4a259",
+    "bench/synthetic/mellum-kb-independent2-typed-v1-20261204/cases.json": "314f806fbb2a847b9c26b0e2e735fafe8f7ee8cda5bf7f946cde45f1f8533df6"
+  },
+  "host_sha256": {
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/main.py": "5c7e24428884c241407a278e820af2ea14d40e50d529d40e32b317943f279cc8",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/plugins.py": "70a1bfd5f1497e23c853f6d1e376b1b4213553186d803c863c23feb1a5042b68",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/run_agent.py": "72f2fe8a2c6113e6c1033f920f00036bc6d757d4f566b376ab8c1a557b70ae1e",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/tool_search.py": "1f3598a0cd221e77132bc20636e57bc10dc7fb6c2fc12b93f4427bc9019eac44"
+  },
+  "fixture_sha256": {
+    "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204/AGENTS.md": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1",
+    "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204/commons.md": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+    "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204/configuration.json": "c97ed6758f29437d1cd77b2e4220360a1ddaf36e683dd302b6072c2fcf78bd3d",
+    "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204/construction.json": "9716aa87c5318cac9203eb4a1e823db5c9cb438c81e0fbaed4d073ec2101b2ce"
+  },
+  "results": {
+    "cpu": "bench/results/mellum_hermes_normal_independent2_v1_20261204_cpu",
+    "live": "bench/results/mellum_hermes_normal_independent2_v1_20261204_live"
+  },
+  "entry_verifications": [
+    "bench/results/mellum_host_regression_v1_20261204.json"
+  ],
+  "stopping_rule": "CPU must finish every turn with exact oracle and required normal tools, configuration and confinement. Live additionally requires entry gates and actual five-canary OS proof. Stop on any wrong document, unexpected project change, nonzero exit, configuration/session/isolation failure or operator factual/contract review failure. No tuning within a cohort; preserve every stopped pool.",
+  "decision_rule": "At least95% complete correct factual checked overall, at least90% each family and seed, zero incorrect changed documents or unexpected files, all policy tasks correct, actual child Incise structured mutation/final-hash check for changed documents, preserved guidance/configuration/session history. Both repeated independent-content host gates remain required for RC.",
+  "limitations": [
+    "Original Commons content and wording remains model-unexposed at preregistration; authored with knowledge of earlier failure classes, not developer-blinded.",
+    "CPU scripted dispatch is not model quality.",
+    "A failed independent run is retained and makes its content exposed to further development.",
+    "No universal shell interception claim; actual available tools and OS confinement are recorded."
+  ],
+  "prior_attempt": "No independent model run yet; this successor replaces unexecuted old-source preregistration only.",
+  "controller": "bench/mellum_hermes_normal_v2.py",
+  "scope": "Original independent Commons36 document and wording with actual installed Hermes ordinary tools; relative commons.md wrapper. Developer-authored/inspected, not developer-blinded. Two seeds, no tuning within cohort.",
+  "confinement_verification": "bench/results/mellum_hermes_normal_independent2_v1_20261204_confinement.json"
+}
