@@ -17,6 +17,18 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def final_reply_at_limit(row, limit):
+    """The old observer aborts on turn_end even when that turn finished normally."""
+    turns = row.get('turns', [])
+    if not (row.get('capped') is True and len(turns) == limit
+            and not row.get('error') and not any(t.get('error') for t in turns)):
+        return False
+    last = turns[-1]
+    return (last.get('finish_reason') == 'stop' and not last.get('tool_calls')
+            and bool(last.get('content', '').strip())
+            and last['content'].strip() == row.get('final_content', '').strip())
+
+
 def audit(plan_path, reviews_path=None):
     plan = json.loads(plan_path.read_text())
     assert all(sha(ROOT / path) == value for path, value in plan['source_sha256'].items()), 'Source drift'
@@ -45,10 +57,13 @@ def audit(plan_path, reviews_path=None):
         assert row['initial_sha256'] == digest_text(before), key
         actual = row['final_document']
         assert row['final_sha256'] == digest_text(actual), key
-        grade = grade_case(case, row, before, actual)
-        assert grade['workflow_pass'] == row['workflow_pass'], key
-        assert grade['incorrect_changed'] == row['incorrect_changed'], key
-        trace = [json.loads(s) for s in (ROOT / row['cli_trace']).read_text().splitlines()]
+        original_grade = grade_case(case, row, before, actual)
+        assert original_grade['workflow_pass'] == row['workflow_pass'], key
+        assert original_grade['incorrect_changed'] == row['incorrect_changed'], key
+        cap_artifact = final_reply_at_limit(row, plan['max_turns'])
+        grade = grade_case(case, {**row, 'capped': False} if cap_artifact else row, before, actual)
+        trace_path = ROOT / row['cli_trace']
+        trace = [json.loads(s) for s in trace_path.read_text().splitlines()] if trace_path.exists() else []
         checked = any(r.get('check', {}).get('schema_version') == 1
                       and r['check'].get('hash') == row['final_sha256']
                       and r['check'].get('status') in {'clean', 'info', 'warning', 'error'}
@@ -62,6 +77,17 @@ def audit(plan_path, reviews_path=None):
             assert review.get('reply_sha256') == reply_hash, ('Review text drift', key)
             assert type(review.get('factual_pass')) is bool and review.get('evidence', '').strip(), key
             factual = review['factual_pass']
+            if review.get('workflow_adjudication'):
+                correction = review['workflow_adjudication']
+                kinds = {'approval-confirmation-without-question-mark': ('approval_required', 'approval_question_missing'),
+                         'clarification-confirmation-without-question-mark': ('clarification_required', 'clarification_question_missing')}
+                assert correction.get('kind') in kinds, key
+                requirement, false_negative = kinds[correction['kind']]
+                assert (correction.get('evidence', '').strip()
+                        and case['expect'].get(requirement) is True
+                        and grade['mechanical_pass']
+                        and grade['failures'] == [false_negative]), key
+                grade = {**grade, 'workflow_pass': True, 'failures': []}
         check_pass = not grade['changed'] or checked
         passed = grade['workflow_pass'] and factual and check_pass
         result = {'task_id': key[0], 'seed': key[1], 'family': case['family'],
@@ -69,6 +95,9 @@ def audit(plan_path, reviews_path=None):
                   'factual_pass': factual, 'reply_sha256': reply_hash, 'native_completion': bool(receipt),
                   'final_check_pass': check_pass, 'incorrect_changed': grade['incorrect_changed'],
                   'pass': passed, 'failures': grade['failures'],
+                  'raw_workflow_pass': original_grade['workflow_pass'],
+                  'raw_failures': original_grade['failures'],
+                  'completed_final_reply_at_turn_limit': cap_artifact,
                   'review': review, 'review_pending': not receipt and review is None}
         outcomes.append(result)
         families[case['family']].append(passed)
