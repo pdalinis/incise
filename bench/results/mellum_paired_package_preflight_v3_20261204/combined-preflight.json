@@ -1,0 +1,50 @@
+{
+  "scope": "Combined deterministic source and private paired-version package preflight. Completed checks at the explicitly recorded versions/contexts; no full model, independent model, final RC or remote CI qualification claim.",
+  "prospective_version": "0.10.0-preview.2",
+  "private_source_root": "/private/tmp/incise-mellum-paired-package-preflight-v1",
+  "private_only_version_patch": "bench/results/mellum_paired_package_preflight_v1_20261204/prospective-version.patch",
+  "production_source_hashes_still_match_private_preparation": true,
+  "root_model_source_union_and_measured_binary_unchanged": true,
+  "passed": {
+    "rust_tests": 150,
+    "python_invariant_assertions": 899,
+    "optimized_release_differential_cases": 137622,
+    "schema_checks": true,
+    "recorded_call_replay_agreement": true,
+    "hermes_plugin_assertions": 760,
+    "pi_tests": 191,
+    "pi_typecheck": true,
+    "pi_pack_files": 34,
+    "pi_offline_native_install_darwin_arm64": true,
+    "hermes_archive_runtime_modules": 22,
+    "hermes_packaged_schema_bootstrap": true,
+    "cli_schema_profiles_byte_equal_to_measured": 2,
+    "sensenova_current_source_boundary_tests": 425,
+    "mellum_current_source_boundary_tests": 36,
+    "private_matched_version_actual_config_tests": 2,
+    "format_clippy_rustdoc": true
+  },
+  "versions": "Rust/core, differential, invariant, schema, Hermes plugin, Pi tests/install checks use the private prospective preview2 build. Current-source425 SenseNova and36 Mellum boundary suites use measured preview1 CLI with preview1 manifest. Two actual version-coupled configuration tests separately pass against private preview2 CLI/manifest. Do not claim all425 boundary cases executed with private preview2.",
+  "retained_failures": [
+    "bench/results/mellum_paired_package_preflight_v1_20261204/closeout.json",
+    "bench/results/mellum_paired_package_preflight_v2_20261204/closeout.json"
+  ],
+  "evidence_sha256": {
+    "bench/results/mellum_paired_package_preflight_v1_20261204/preparation.json": "06ab63712dfb55a39413c195e50692f967941d1063b5a8c18941aa37ec6ce477",
+    "bench/results/mellum_paired_package_preflight_v1_20261204/rust-checks.json": "d575589e377653c393b22e5fcc3206c4d53800718c8c385b3cd6fb68849a0e39",
+    "bench/results/mellum_paired_package_preflight_v1_20261204/hermes-package-proof.json": "f5c64a50be42e8239f98f2c71229a0fd67d414e22e2006cfb8f3304c50a39b0f",
+    "bench/results/mellum_paired_package_preflight_v1_20261204/native-install.log": "05519852a3618d0100d9748421a879cc09d86dc91971c802e55601944533382b",
+    "bench/results/mellum_paired_package_preflight_v1_20261204/pack-check.log": "92f14c6ffe058aa18df58a5f1056d1e7e54193c808c2179ff25a63f531a06c20",
+    "bench/results/mellum_paired_package_preflight_v2_20261204/python-checks.json": "960d324693c81db01b3b7cc32b50a8007f97feda39a174958454983352eb7fb7",
+    "bench/results/mellum_paired_package_preflight_v2_20261204/pi-checks.json": "4d0b2f31e55256e584403f922ff891b60fad321b8de4322735c6c76413cd90aa",
+    "bench/results/mellum_paired_package_preflight_v3_20261204/verification.json": "0e0e447ceb2c6a99f11dc5771cb65bb09e40ad642542d6e73dbe8d04a4e160ba"
+  },
+  "still_required": [
+    "Complete current full Hermes actual-model regression",
+    "Both original independent actual-model cohorts with frozen host source union",
+    "Apply real paired versions only after qualification and verify matching final artifacts/source bridge",
+    "Remote CI/platform validation",
+    "Final documentation/site promotion and publication"
+  ],
+  "candidate_gate": false
+}

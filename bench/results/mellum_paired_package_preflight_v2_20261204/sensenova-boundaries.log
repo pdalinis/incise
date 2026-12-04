@@ -1,0 +1,33 @@
+..........................................F....................................F.........................................................................................................................................................................................................................................................................................................................................................
+======================================================================
+FAIL: test_main_reports_prerequisites_separately_from_dispatch (test_sensenova_cap_config_check_v1.CapConfigTests.test_main_reports_prerequisites_separately_from_dispatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_cap_config_check_v1.py", line 130, in test_main_reports_prerequisites_separately_from_dispatch
+    self.assertEqual(code, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_actual_cli (test_sensenova_config_check.ConfigTests.test_actual_cli)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_config_check.py", line 143, in test_actual_cli
+    self.assertEqual(check.inspect_binary(BINARY, VERSION), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'code': 'binary.version', 'severity': 'e[92 chars]e.'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'code': 'binary.version', 'severity': 'error', 'field': 'INCISE_BIN', 'message': 'Use the CLI and Hermes plugin from the same release.'}
+
++ []
+- [{'code': 'binary.version',
+-   'field': 'INCISE_BIN',
+-   'message': 'Use the CLI and Hermes plugin from the same release.',
+-   'severity': 'error'}]
+
+----------------------------------------------------------------------
+Ran 425 tests in 9.474s
+
+FAILED (failures=2)
