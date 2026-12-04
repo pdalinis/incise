@@ -73,6 +73,7 @@ ROUTED_TOOL_NAMES = (
     "frontmatter_create_target",
     "frontmatter_delete_target",
     "frontmatter_release_target",
+    "literal_compound_target",
     "list_remove_target",
     "list_append_target",
     "list_set_checked_target",
@@ -2935,9 +2936,12 @@ class SafeRoutedAdapter:
     ) -> Optional[Dict[str, str]]:
         key = self._key(session_id, task_id)
         policy = request_policy.classify(str(user_message or "")) if (self._sense_nova(model) or self._mellum(model)) else None
-        from . import mellum_workflow
+        from . import mellum_workflow, mellum_literal_plan
+        literal_owned = self._mellum(model) and bool(mellum_literal_plan.body_literal(str(user_message or ""))
+            or mellum_literal_plan.compound_literal(str(user_message or "")))
         continuation = (self._mellum(model) and mellum_workflow.needs_continuation(str(user_message or ""))
-                        and frontmatter_release_intent(str(user_message or "")) is None)
+                        and frontmatter_release_intent(str(user_message or "")) is None
+                        and mellum_literal_plan.compound_literal(str(user_message or "")) is None)
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy, sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None)
             if len(self._states) > 256:
@@ -2947,10 +2951,12 @@ class SafeRoutedAdapter:
         spec = None
         if self._enabled(model) and not continuation and (policy is None or policy.heading_condition is not None):
             if self._mellum(model):
+                spec = mellum_literal_plan.prepare(routing_prompt, cwd)
+            if self._mellum(model):
                 from . import mellum_typed
                 typed = mellum_typed.literal(routing_prompt)
                 found = extract_markdown_path(routing_prompt)
-                if typed and found:
+                if typed and found and spec is None:
                     path = os.path.abspath(os.path.join(cwd, found))
                     payload = None if safety.check_read(path) else _run_read("keys", path)
                     binding = mellum_typed.bind(typed, payload)
@@ -2961,13 +2967,13 @@ class SafeRoutedAdapter:
                             lambda _params, binding=binding: dict(binding["arguments"]),
                             f"Incise resolved the typed assignment through its keys reader. Use {name} once with no arguments; the host supplies the key, JSON value, existence requirement and input hash.",
                             hash=binding["hash"], inspection=f"Host inspection: keys at file hash {binding['hash']}; unique scalar key {json.dumps(typed['key'])}.")
-            if spec is None:
+            if spec is None and not literal_owned:
                 spec = route_for_prompt(routing_prompt, cwd)
         if policy is not None:
             policy = self._resolve_policy(policy, spec, str(user_message or ""), cwd)
             if policy is not None:
                 spec = None
-        if (spec is None and policy is None and self._enabled(model) and not continuation
+        if (spec is None and not literal_owned and policy is None and self._enabled(model) and not continuation
                 and (model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in {"inkling", "mellum"} or self._sense_nova(model))):
             if self._sense_nova(model):
                 spec = sensenova_string_group_route(str(user_message or ""), cwd)
@@ -2985,7 +2991,7 @@ class SafeRoutedAdapter:
                 table_progress=TableProgress.for_request(str(user_message or "")) if self._sense_nova(model) and policy is None and spec is None else None,
                 sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None, prepared_reply_only=bool(
                     (self._sense_nova(model) or self._mellum(model)) and spec and (
-                        (self._mellum(model) and spec.kind == "frontmatter-release") or not request_policy.continuation_required(
+                        (self._mellum(model) and spec.kind in {"frontmatter-release", "literal-compound"}) or not request_policy.continuation_required(
                         str(user_message or ""), write=spec.write))))
             self._states[key].promotion_scope = prepared_report.scope_for_request(
                 sensenova_routing_prompt(str(user_message or "")), cwd, spec, model)
@@ -3278,6 +3284,7 @@ class SafeRoutedAdapter:
             expected_hash = spec.hash
             result: Tuple[int, Dict[str, Any]] = (runner.EXIT_USAGE, {"ok": False, "error": "Routed Incise request had no operations."})
             descriptions: List[str] = []
+            any_changed = False
             for index, operation in enumerate(operations):
                 argv: List[Any] = [
                     operation["operation"], spec.path,
@@ -3306,7 +3313,10 @@ class SafeRoutedAdapter:
                     break
                 if isinstance(payload.get("description"), str) and payload["description"].strip():
                     descriptions.append(payload["description"].strip())
+                any_changed = any_changed or payload.get('changed') is True
                 expected_hash = payload.get("hash") if isinstance(payload.get("hash"), str) else None
+            if spec.kind == 'literal-compound' and result[0] == runner.EXIT_OK and result[1].get('ok') is not False:
+                result[1]['changed'] = any_changed
             return result[0], result[1], descriptions
 
         if spec.write:

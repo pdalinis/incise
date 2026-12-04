@@ -1123,6 +1123,116 @@ def test_mellum_typed_binding_and_refusals():
               and Path(path).read_bytes() == external)
 
 
+def test_mellum_literal_plans():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as plans
+
+    body_prompt = 'Replace only the body directly under Lantern with "Cost: 25. Owner: Ari." Keep Risks unchanged.'
+    check("Mellum body parser owns exact text and named child", plans.body_literal(body_prompt) == {
+        'section': 'Lantern', 'body': 'Cost: 25. Owner: Ari.', 'preserved_child': 'Risks'})
+    check("Mellum body parser preserves JSON escapes", plans.body_literal(
+        'Rewrite own body beneath "Research > Draft" with "First.\\nSecond." Preserve all descendants.') == {
+        'section': 'Research > Draft', 'body': 'First.\nSecond.'})
+    for prompt in ('Do not replace body under Summary with "Changed".',
+                   'Replace body under Summary with "Changed". Then delete Risks.',
+                   'Replace body under Summary with "Changed".\n\nSet draft to true.',
+                   'Replace body under Summary with "".',
+                   'Replace body under Summary with "Changed". Keep Summary unchanged.'):
+        check("Mellum body declines incomplete or contradictory ownership " + prompt, plans.body_literal(prompt) is None)
+    parsed = plans.compound_literal('Mark "Print and file" done in Admin, then set frontmatter counter to 42. Complete both edits.')
+    check("Mellum compound owns both values and their order", parsed == [
+        {'kind': 'set-checked', 'list': 'Admin', 'item': 'Print and file', 'checked': True},
+        {'key': 'counter', 'value': 42, 'value_type': 'integer'}])
+    reverse = plans.compound_literal('Set frontmatter enabled to boolean false and then mark "Read then write" pending in Tasks.')
+    check("Mellum compound preserves reversed operation order", reverse == [
+        {'key': 'enabled', 'value': False, 'value_type': 'boolean'},
+        {'kind': 'set-checked', 'list': 'Tasks', 'item': 'Read then write', 'checked': False}])
+    for prompt in ('Mark "Print" done in Tasks then set count to 7.',
+                   'Do not mark "Print" done in Tasks then set frontmatter count to 7.',
+                   'Mark "Print" done in Tasks then set frontmatter count to 7 then delete Notes.',
+                   'Mark "Print" done in Tasks then set frontmatter count to {"value":7}.',
+                   'Mark "Print" done in Tasks then set frontmatter count to 9007199254740992.',
+                   'Mark "Print" done in Tasks.\n\nSet frontmatter count to 7.',
+                   'Mark "Print" done in Tasks then set frontmatter count to 7. Ask before editing.'):
+        check("Mellum compound declines partial ownership " + prompt, plans.compound_literal(prompt) is None)
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['frontmatter_edit', 'section_edit', 'list_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='literal-plans', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-v4-20261204/atlas.md'
+    compound = 'Mark "Pay library fee" done in Routines, then set frontmatter visits to 7. Complete both edits.'
+    body = 'Replace only the body directly under Beacon with "Budget: 300 credits. Owner: Jo." Keep Dependencies unchanged.'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        path = scratch(fixture)
+        before = Path(path).read_bytes()
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {body}')
+        state = adapter._states[(meta['session_id'], meta['task_id'])]
+        check("Mellum body preparation does not edit", Path(path).read_bytes() == before)
+        check("Mellum body uses a complete literal argument binding", state.spec is not None
+              and state.spec.arguments({}) == {'section': 'Personal Atlas > Projects > Beacon',
+                  'text': 'Budget: 300 credits. Owner: Jo.', 'overwrite': True})
+        value = json.loads(adapter.tool_execution('section_replace_target', args={},
+            next_call=lambda args: adapter.execute('section_replace_target', args, **meta), **meta))
+        check("Mellum body binding retains the child exactly once and changes only its own body", 'error' not in value
+              and Path(path).read_bytes() == before.replace(b'Budget: 240 credits. Owner: Mina.', b'Budget: 300 credits. Owner: Jo.')
+              and Path(path).read_text().count('#### Dependencies') == 1)
+        check("Mellum body result has final-hash verification", value.get('verification', {}).get('verified') is True
+              and value['verification']['report']['hash'] == value.get('hash'))
+        for initial_checkbox, initial_metadata in ((False, False), (False, True), (True, False), (True, True)):
+            path = scratch(fixture)
+            before = Path(path).read_text()
+            if initial_checkbox:
+                call('list_edit', {'path': path, 'action': 'set-checked', 'list': {'heading': 'Personal Atlas > Routines'},
+                                  'match': 'Pay library fee', 'checked': True})
+            if initial_metadata:
+                call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 7})
+            checked = plugin.runner.invoke(['check', path])[1]
+            check("Mellum literal no-op fixture has an actual checker hash", checked.get('hash') is not None)
+            initial = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {compound}')
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Mellum complete compound is prepared despite continuation wording", state.spec is not None
+                  and state.spec.kind == 'literal-compound' and state.prepared_reply_only
+                  and Path(path).read_bytes() == initial)
+            value = json.loads(adapter.tool_execution('literal_compound_target', args={},
+                next_call=lambda args: adapter.execute('literal_compound_target', args, **meta), **meta))
+            label = str((initial_checkbox, initial_metadata))
+            check("Mellum compound exact document " + label, 'error' not in value and Path(path).read_text() ==
+                  before.replace('[ ] Pay library fee', '[x] Pay library fee').replace('visits: 3', 'visits: 7'))
+            if initial_checkbox and initial_metadata:
+                check("Mellum all-no-op preserves bytes without invented verification", value.get('changed') is False
+                      and Path(path).read_bytes() == initial and not value.get('verification'))
+            else:
+                check("Mellum compound aggregates changes before final metadata no-op " + label, value.get('changed') is True
+                      and value.get('verification', {}).get('verified') is True
+                      and value['verification']['report']['hash'] == value.get('hash'))
+        path = scratch(fixture)
+        prompt = f'In `{path}`: {compound}'
+        original_read = plugin.safe_routed._run_read
+        def drifted_read(operation, path, arguments=None):
+            packet = original_read(operation, path, arguments)
+            return {**packet, 'hash': '0' * 64} if packet and operation == 'keys' else packet
+        with patch.object(plugin.safe_routed, '_run_read', side_effect=drifted_read):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum readers at different hashes never produce a partial binding",
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        with patch.object(plugin.safety, 'check_read', return_value='Denied.'), patch.object(plugin.runner, 'invoke') as invoke:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check("Mellum compound preparation observes read denial before CLI I/O", not invoke.called)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'category', 'value': 'external'})
+        external = Path(path).read_bytes()
+        checked = plugin.runner.invoke(['check', path])[1]
+        result = json.loads(adapter.execute('literal_compound_target', {}, **meta))
+        check("Mellum compound refuses stale input and preserves the external document", result.get('stale') is True
+              and Path(path).read_bytes() == external and checked.get('hash') is not None)
+        for model in ('other', 'mellum21-thinking-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message=prompt)
+            check("Mellum compound capability stays model-scoped " + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+
+
 def test_mellum_execution_choice_scope():
     import importlib
     workflow = importlib.import_module(plugin.__name__ + ".mellum_workflow")
@@ -2072,6 +2182,7 @@ def main():
     test_mellum_identity_and_discovery_transport()
     test_mellum_typed_metadata_scope()
     test_mellum_typed_binding_and_refusals()
+    test_mellum_literal_plans()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_compound_receipt_and_discovery()
