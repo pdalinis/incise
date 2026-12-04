@@ -3121,11 +3121,22 @@ class SafeRoutedAdapter:
                     guidance = ("The prepared edit returned, but a current final checker receipt is unavailable. "
                         "Report only the actual edit result and that its current check status is unknown.")
             guidance = mellum_workflow.GUIDANCE + ("\n\n" + guidance if guidance else "")
+            if state.completed:
+                guidance += "\n\n" + mellum_workflow.REPORT_GUIDANCE
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
         updated["tools"] = narrowed
         if not narrowed:
             updated.pop("tool_choice", None)
+        elif (state and state.mellum and self._mellum(model) and state.spec and state.spec.write
+                and state.prepared_reply_only and not state.completed and state.policy is None
+                and updated.get("tool_choice") in (None, "auto")):
+            from . import mellum_workflow
+            choice = mellum_workflow.execution_tool_choice(
+                state.spec.schema, {_tool_name(tool) for tool in narrowed}, discovery)
+            if choice is not None:
+                updated["tool_choice"] = choice
+                changed = True
         if menu_guidance:
             updated["messages"] = list(request.get("messages") or []) + [
                 {"role": "user", "content": menu_guidance}]

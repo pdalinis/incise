@@ -1021,9 +1021,34 @@ def test_mellum_identity_and_discovery_transport():
         check("Mellum uses only executable native Hermes bridge tools", updated["tools"] == foreign)
         invocation = json.loads(updated["messages"][-1]["content"].split("exactly ", 1)[1].split(". The host", 1)[0])
         check("Mellum bridge preserves the actual prepared operation", invocation == {"calls": [{"name": "list_append_target", "arguments": {}}]})
+        check("Mellum pending binding requires its executable bridge", updated.get("tool_choice") == {
+            "type": "function", "function": {"name": "tool_call"}})
+        for explicit in ("none", "required", {"type": "function", "function": {"name": "tool_search"}}):
+            preserved = adapter.llm_request(request={"tools": foreign, "messages": [], "tool_choice": explicit},
+                session_id="mellum", task_id="task", turn_id="turn", model="mellum21-instruct-q8")["request"]
+            check("Mellum preserves caller explicit choice: " + str(explicit), preserved.get("tool_choice") == explicit)
+        check("Mellum preparation never performs the edit", "beta-three" not in Path(path).read_text())
         automatic = plugin.safe_routed.SafeRoutedAdapter(requested_profile="auto", standard_tools=["list_edit"],
             serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
         check("Mellum Hermes auto remains unpromoted during qualification", not automatic._enabled("mellum21-instruct-q8"))
+
+
+def test_mellum_execution_choice_scope():
+    import importlib
+    workflow = importlib.import_module(plugin.__name__ + ".mellum_workflow")
+    schema = {"name": "prepared", "parameters": {"type": "object", "properties": {}, "additionalProperties": False}}
+    check("Mellum direct binding chooses a declared function", workflow.execution_tool_choice(
+        schema, {"prepared"}, False) == {"type": "function", "function": {"name": "prepared"}})
+    check("Mellum choice cannot require undeclared bridge", workflow.execution_tool_choice(schema, {"prepared"}, True) is None)
+    authored = {**schema, "parameters": {**schema["parameters"], "properties": {"body": {"type": "string"}}}}
+    check("Mellum authored payload cannot become forced binding", workflow.execution_tool_choice(authored, {"tool_call"}, True) is None)
+    for prompt in ('In `notes.md`: Rename API to Interface.\n\nAppend a note to Journal.',
+                   'Set version to 1.0.0. Ensure released is true.'):
+        check("Mellum separate imperative steps require continuation: " + prompt,
+              workflow.needs_continuation(prompt))
+    check("Mellum quoted imperative payload remains one operation", not workflow.needs_continuation(
+        'In `notes.md`: Append "Set version. Ensure released." to Journal.'))
+    check("Mellum pending guidance omits completed verification examples", "verified=true" not in workflow.GUIDANCE)
 
 
 def test_mellum_workflow_guards_and_receipts():
@@ -1098,7 +1123,8 @@ def test_mellum_compound_receipt_and_discovery():
               and receipt.get("hash") == result.get("hash") and receipt.get("finding_count") == 0)
         final = adapter.llm_request(request=request, model="mellum21-instruct-q8", **meta)["request"]
         check("Mellum final context carries positive checked evidence", final["tools"] == []
-              and '"check_status": "clean"' in final["messages"][-1]["content"])
+              and '"check_status": "clean"' in final["messages"][-1]["content"]
+              and "tool_choice" not in final)
         call("frontmatter_edit", {"path": path, "action": "set", "key": "version", "value": "0.6.0"})
         stale = adapter.llm_request(request=request, model="mellum21-instruct-q8", **meta)["request"]
         check("Mellum never presents a stale receipt as current", "current check status is unknown" in stale["messages"][-1]["content"]
@@ -1933,6 +1959,7 @@ def main():
     print("plugin: auto fallback profile")
     test_inkling_identity()
     test_mellum_identity_and_discovery_transport()
+    test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_compound_receipt_and_discovery()
     test_route_manifest_declarations()

@@ -4,19 +4,37 @@ import json
 
 GUIDANCE = (
     "Use Incise for structured Markdown edits and finish every requested step. "
+    "Preparing a binding does not execute it. Invoke the advertised tool before reporting an edit. "
     "The host inspects structural addresses before edits and checks the resulting hash; "
     "host receipts are not model-issued reader calls. A structural check does not prove task completion. "
     "For child sections explicitly use first-child or last-child relative to the existing parent; "
     "before and after create siblings. Deleting a section and its descendants requires subtree=true. "
     "Preserve literal text and JSON value types. Wait when approval is required. "
-    "After completion, give a short report using only actual result descriptions and literal checker status. "
     "Do not infer list renumbering, previous values, or parent-child relationships from the request. "
-    "A verification with verified=true and a matching report hash establishes that structural check. "
-    "Copy its actual report.status and finding count; info is not clean. "
     "For local tools, send one entry in tool_call.calls per invocation. "
     "Use separate invocations for multiple steps. A refused call did not perform its requested edit; "
     "correct the call and finish remaining steps before claiming completion."
 )
+
+REPORT_GUIDANCE = (
+    "Report only actual result descriptions and literal checker status. "
+    "A verification with verified=true and a matching report hash establishes that structural check. "
+    "Use its actual report.status and finding count; info is not clean. "
+    "Omit locations, previous values and other details not established by the result."
+)
+
+
+def execution_tool_choice(schema, tool_names, discovery):
+    """Require only an executable, completely host-bound function."""
+    parameters = schema.get('parameters', {})
+    if (parameters.get('type') != 'object' or parameters.get('properties') != {}
+            or parameters.get('additionalProperties') is not False
+            or parameters.get('required', []) != []):
+        return None
+    name = 'tool_call' if discovery else schema.get('name')
+    if not isinstance(name, str) or name not in tool_names:
+        return None
+    return {'type': 'function', 'function': {'name': name}}
 
 
 def completion_receipt(value):
@@ -66,6 +84,12 @@ def instructions(prompt):
 
 def needs_continuation(prompt):
     text = instructions(prompt)
+    parts = re.split(r'(?:[.!?;]\s+|\r?\n[ \t]*\r?\n)', text)
+    commands = [part for part in parts if re.match(
+        r'^(?:add|append|insert|remove|delete|update|change|set|mark|rename|replace|promote|demote|clear|fill|create|make|ensure|confirm|read|inspect|verify|check|show|display|print|explain|summari[sz]e)\b',
+        re.sub(r'^in\b[^:,\n]*[:,]\s*', '', part.strip(), flags=re.I), re.I)]
+    if len(commands) > 1:
+        return True
     return bool(re.search(r"\b(?:then|also|afterwards?|finally|both)\b", text, re.I) or re.search(
         r"\b(?:and|plus)\s+(?:also\s+)?(?:add|append|insert|remove|delete|update|change|set|mark|rename|replace|promote|demote|clear|fill|create|read|inspect|verify|check|show|display|print|explain|summari[sz]e|compare|count|calculate|tell|report|find|search)\b",
         text, re.I))
