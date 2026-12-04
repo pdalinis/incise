@@ -1,0 +1,190 @@
+{
+  "at": "2026-12-04T17:51:48.642530+00:00",
+  "scope": "Complete scoped row-cell replacement in both exact-Mellum safe-routed integrations; named assignments require unambiguous actual naming column and globally unique matching row. Ambiguous/unknown naming fields in another matching table cannot be ignored. Hermes gains already-tested complete task-state/leaf-removal forms, with existing semantic binding/leaf/read/write/hash/check guards. No core, default schema, other-model or invalid caller-selector changes.",
+  "benchmark_impact": "Composition-wide live remeasurement required in both hosts after focused exposed regression. Original independent and focused failures remain retained. No RC qualification from deterministic tests.",
+  "hermes_assertions": 829,
+  "pi_tests": 205,
+  "pi_typecheck": true,
+  "mutations": [
+    {
+      "host": "hermes",
+      "mutation": "naming-column",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "host": "hermes",
+      "mutation": "uncertain-other-table",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "host": "hermes",
+      "mutation": "global-unique-row",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "host": "hermes",
+      "mutation": "source-selector",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "host": "hermes",
+      "mutation": "explicit-false",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "host": "hermes",
+      "mutation": "same-hash",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "host": "pi",
+      "mutation": "naming-column",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "host": "pi",
+      "mutation": "uncertain-other-table",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "host": "pi",
+      "mutation": "global-unique-row",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "host": "pi",
+      "mutation": "source-selector",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "host": "pi",
+      "mutation": "same-hash",
+      "killed": true,
+      "exit": 1
+    }
+  ],
+  "source_sha256": {
+    "plugins/hermes/mellum_literal_plan.py": "469c18cc9673321612ba6c6551eac6e77c8dd430fa2944a47ea483c0ff56c842",
+    "plugins/hermes/mellum_table.py": "445d36b1d8f98f025497aa6b4328564f076c7c5de3715c9d2ddf504a669633fc",
+    "plugins/hermes/safe_routed.py": "1bbfb23a4a69bc7c1871a6874eaf8e9cf10e8d460c0023257586679618a8c44b",
+    "plugins/hermes/test_plugin.py": "cc38f21a65f57030873d794cecd71ac11fdd2dcbadad46de55dbaf4fd2c03598",
+    "plugins/pi/extension/mellum-table.ts": "0f2aaf78f288d1e638a3a4ef261a1179b7062123f9955fc5a7791f32287c72c1",
+    "plugins/pi/extension/safe-routed.ts": "b345e8965d807205ace92f22a1af0a22bee8f78780da5d18ad3804d210b5bafc",
+    "plugins/pi/test/mellum-table.test.ts": "f656351a69a9e7700300a7d073e6c785189fa75ea6272299c46447d5944b8344",
+    "plugins/pi/test/prepared-writes.test.ts": "c3b7a20bc5a21655eb5c65cf5fd8148e37819b888babece87c57869b721c29bf"
+  },
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "production_source_unchanged_by_mutants": true,
+  "naming_counterexample_now_declines": true,
+  "reach": [
+    {
+      "plan": "bench/mellum_hermes_normal_v18_full_20261204_plan.json",
+      "plan_sha256": "239fcaa208f7aa94371977307b76347bf811da6db63b99d59335183289dc18bc",
+      "matching_turns": []
+    },
+    {
+      "plan": "bench/mellum_hermes_normal_v19_focused_20261204_plan.json",
+      "plan_sha256": "b203be572c30dcd3a749a4f40153b12aafffed2865278223c8cb174986b2209d",
+      "matching_turns": [
+        {
+          "case_id": "site-reschedule--s0",
+          "turn": 1,
+          "surface": "scoped-row-cell"
+        },
+        {
+          "case_id": "site-escaped--s0",
+          "turn": 1,
+          "surface": "named-assignment-safety"
+        },
+        {
+          "case_id": "errand-uncheck--s0",
+          "turn": 1,
+          "surface": "complete-task"
+        },
+        {
+          "case_id": "errand-remove-child--s0",
+          "turn": 1,
+          "surface": "complete-task"
+        },
+        {
+          "case_id": "site-reschedule--s1",
+          "turn": 1,
+          "surface": "scoped-row-cell"
+        },
+        {
+          "case_id": "site-escaped--s1",
+          "turn": 1,
+          "surface": "named-assignment-safety"
+        },
+        {
+          "case_id": "errand-uncheck--s1",
+          "turn": 1,
+          "surface": "complete-task"
+        },
+        {
+          "case_id": "errand-remove-child--s1",
+          "turn": 1,
+          "surface": "complete-task"
+        }
+      ]
+    },
+    {
+      "plan": "bench/mellum_hermes_normal_independent2_v8_20261204_plan.json",
+      "plan_sha256": "4ab9ac3838d71f9751addb2318ceae61d3f8ed9f941dd6554678beff881c6731",
+      "matching_turns": [
+        {
+          "case_id": "site-reschedule--s0",
+          "turn": 1,
+          "surface": "scoped-row-cell"
+        },
+        {
+          "case_id": "site-escaped--s0",
+          "turn": 1,
+          "surface": "named-assignment-safety"
+        },
+        {
+          "case_id": "errand-uncheck--s0",
+          "turn": 1,
+          "surface": "complete-task"
+        },
+        {
+          "case_id": "errand-remove-child--s0",
+          "turn": 1,
+          "surface": "complete-task"
+        },
+        {
+          "case_id": "site-reschedule--s1",
+          "turn": 1,
+          "surface": "scoped-row-cell"
+        },
+        {
+          "case_id": "site-escaped--s1",
+          "turn": 1,
+          "surface": "named-assignment-safety"
+        },
+        {
+          "case_id": "errand-uncheck--s1",
+          "turn": 1,
+          "surface": "complete-task"
+        },
+        {
+          "case_id": "errand-remove-child--s1",
+          "turn": 1,
+          "surface": "complete-task"
+        }
+      ]
+    }
+  ],
+  "model_calls": 0,
+  "candidate_gate": false
+}

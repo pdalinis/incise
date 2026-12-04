@@ -22,7 +22,7 @@ import { literalRequest } from "./literal-requests.ts";
 import { bindLiteralRequest, type LiteralBinding } from "./literal-binding.ts";
 import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
 import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
-import { literalCell, bindLiteralCell } from "./mellum-table.ts";
+import { literalCell, literalAssignment, literalRowCell, bindLiteralCell } from "./mellum-table.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
@@ -1032,7 +1032,7 @@ async function routeForPrompt(
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
-	const cell = literalRequests ? literalCell(prompt) : undefined;
+	const cell = literalRequests ? (literalCell(prompt) ?? literalAssignment(prompt) ?? literalRowCell(prompt)) : undefined;
 	if (cell) {
 		const binding = await bindLiteralCell(cell, {
 			async tables() { const r = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);

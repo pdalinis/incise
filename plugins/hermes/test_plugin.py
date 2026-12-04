@@ -1391,10 +1391,10 @@ def test_mellum_named_row_assignment():
     request = 'Assign Ada as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.'
     check("Mellum owns a complete assignment without guessing a table name",
           mellum_table.literal_assignment(request) == {
-              'table': None, 'column': 'Lead', 'label': 'Blue | Green', 'value': 'Ada', 'preserve_label': True})
+              'table': None, 'column': 'Lead', 'label': 'Blue | Green', 'value': 'Ada', 'identity': 'site', 'preserve_label': True})
     check("Mellum assignment vocabulary is independent of the observed fixture",
           mellum_table.literal_assignment('Assign "Ari Chen" as "Responsible person" for the supplier named "Paper | toner".') == {
-              'table': None, 'column': 'Responsible person', 'label': 'Paper | toner', 'value': 'Ari Chen', 'preserve_label': False})
+              'table': None, 'column': 'Responsible person', 'label': 'Paper | toner', 'value': 'Ari Chen', 'identity': 'supplier', 'preserve_label': False})
     for prompt in ('Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
                    request + '\nSet visits to 9.', request.replace('Ada as', 'Ada and Eli as'),
                    request.replace('Lead for', 'Lead if approved for'),
@@ -1456,6 +1456,16 @@ def test_mellum_named_row_assignment():
                   prepare(target) is None and target.read_bytes() == original)
         unrelated = fresh(document + '\n## Elsewhere\n\n| Name | Owner |\n| --- | --- |\n| Blue \\| Green | Someone |\n')
         check("Mellum assignment excludes tables without requested output column", prepare(unrelated) is not None)
+        for body, reason in (
+                ('| Site | Window | Lead |\n| --- | --- | --- |\n| Other place | Blue \\| Green | Eli |\n', 'unrelated Window value'),
+                ('| Site | Name | Lead |\n| --- | --- | --- |\n| Blue \\| Green | Other name | Eli |\n', 'ambiguous naming captions'),
+                ('| Code | Lead |\n| --- | --- |\n| Blue \\| Green | Eli |\n', 'unknown naming caption')):
+            target = fresh('# Notebook\n\n## Roster\n\n' + body)
+            check("Mellum assignment refuses " + reason, prepare(target) is None)
+            valid = '| Site | Lead |\n| --- | --- |\n| Blue \\| Green | Eli |\n'
+            target = fresh('# Notebook\n\n## Roster\n\n' + body + '\n## Other\n\n' + valid)
+            check("Mellum assignment cannot ignore another uncertain matching table " + reason,
+                  prepare(target) is None if reason != 'unrelated Window value' else prepare(target) is not None)
         target = fresh()
         check("Mellum literal-pipe preservation rejects changing the identity column",
               prepare(target, request.replace('as Lead', 'as Name')) is None)
@@ -1479,6 +1489,68 @@ def test_mellum_named_row_assignment():
               value.get('stale') is True and target.read_bytes() == external)
         for model in ('other', 'mellum21-thinking-q8'):
             check("Mellum assignment remains exact-model scoped " + model, prepare(target, model=model) is None)
+
+
+def test_mellum_scoped_row_and_task_forms():
+    from unittest.mock import patch
+    from incise import mellum_table, mellum_literal_plan
+
+    row_request = 'For the South pier row in Sites, replace its Window cell with "sunrise" and retain the rest.'
+    check("Mellum owns the complete observed scoped replacement", mellum_table.literal_row_cell(row_request) == {
+        'table': 'Sites', 'column': 'Window', 'label': 'South pier', 'value': 'sunrise'})
+    check("Mellum scoped replacement is independent of fixture vocabulary", mellum_table.literal_row_cell(
+        'For "Paper | toner" row in "Office > Supplies", replace the "Lead owner" cell with "Ari" and preserve the rest.') == {
+        'table': 'Office > Supplies', 'column': 'Lead owner', 'label': 'Paper | toner', 'value': 'Ari'})
+    unchecked = 'Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.'
+    removal = 'Drop the Label jars task only. Preserve the rest of Errands.'
+    check("Mellum owns explicit false before model argument selection", mellum_literal_plan.atomic_literal(unchecked) == {
+        'kind': 'set-checked', 'list': 'Errands', 'item': 'Calibrate scale', 'checked': False})
+    check("Mellum owns leaf removal without a checkbox mutation", mellum_literal_plan.atomic_literal(removal) == {
+        'kind': 'remove-task', 'list': 'Errands', 'item': 'Label jars'})
+    for original, parse in ((row_request, mellum_table.literal_row_cell),
+                            (unchecked, mellum_literal_plan.atomic_literal), (removal, mellum_literal_plan.atomic_literal)):
+        for bad in ('Do not ' + original, 'If approved, ' + original,
+                    original + ' Then delete Archive.', original + '\nSet revision to 7.'):
+            check("Mellum complete row/task parser refuses partial intent " + bad, parse(bad) is None)
+    for bad in (row_request.replace('South pier', 'South pier if approved'),
+                row_request.replace('Sites,', 'Sites if approved,'),
+                row_request.replace('"sunrise"', '"bad | cell"')):
+        check("Mellum row replacement refuses unsafe arguments " + bad, mellum_table.literal_row_cell(bad) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['table_edit', 'list_edit', 'md_tables', 'md_lists'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='scoped-row-task', task_id='task', turn_id='turn')
+    cases = [(row_request, 'table_update_cell_target', 'table-update-cell', b'| South pier | dawn | Noor |', b'| South pier | sunrise | Noor |'),
+             (unchecked, 'list_set_checked_target', 'list-set-checked', b'[x] Calibrate scale', b'[ ] Calibrate scale'),
+             (removal, 'list_remove_target', 'list-remove-item', b'  - [ ] Label jars\n', b'')]
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for request, tool, operation, old, new in cases:
+            path = scratch('bench/synthetic/mellum-kb-independent2-20261204/commons.md')
+            before = Path(path).read_bytes()
+            prompt = f'In `{path}`: {request}'
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Mellum row/task binding resolves complete operation " + operation,
+                  state.spec is not None and state.spec.operation == operation and state.spec.schema['name'] == tool
+                  and Path(path).read_bytes() == before)
+            dispatched = []
+            blocked = json.loads(adapter.tool_execution('patch', args={'path': path, 'patch': 'irrelevant'},
+                next_call=lambda args: dispatched.append(args), **meta))
+            check("Mellum prepared row/task blocks raw fallback " + operation, blocked.get('error') and not dispatched)
+            value = json.loads(adapter.tool_execution(tool, args={},
+                next_call=lambda args: adapter.execute(tool, args, **meta), **meta))
+            check("Mellum prepared row/task changes only requested bytes " + operation,
+                  'error' not in value and Path(path).read_bytes() == before.replace(old, new))
+            check("Mellum prepared row/task retains real final-hash checker " + operation,
+                  value.get('verification', {}).get('verified') is True
+                  and value['verification']['report']['hash'] == value.get('hash'))
+        for request in (removal.replace('Label jars', 'Collect samples'),
+                        row_request.replace('South pier', 'Missing'), unchecked.replace('Calibrate scale', 'Missing')):
+            path = scratch('bench/synthetic/mellum-kb-independent2-20261204/commons.md')
+            before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {request}')
+            check("Mellum row/task declines non-leaf or missing target " + request,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None and Path(path).read_bytes() == before)
 
 
 def test_mellum_same_row_compound():
@@ -3265,6 +3337,7 @@ def main():
     test_mellum_section_compound_binding()
     test_mellum_literal_table_source()
     test_mellum_named_row_assignment()
+    test_mellum_scoped_row_and_task_forms()
     test_mellum_same_row_compound()
     test_mellum_atomic_literal_requests()
     test_mellum_task_list_boundaries()

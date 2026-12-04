@@ -107,6 +107,39 @@ test("Mellum task preparation preserves approvals, model scope and intervening e
 	assert.equal(h.routing.preparedWriteBinding(), undefined);
 });
 
+test("Mellum named-row assignment bypasses malformed model selectors and retains actual checks", async t => {
+	const initial = "# Notebook\n\n## Sites\n\n| Site | Window | Lead |\n| --- | --- | --- |\n| Blue \\| Green | noon | Eli |\n| South pier | dawn | Noor |\n";
+	const prompt = 'In note.md: Assign Ada as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.';
+	const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await h.start(prompt);
+	assert.equal(h.routing.preparedWriteBinding(), "table_update_cell_target");
+	assert.deepEqual(h.tools.get("table_update_cell_target").parameters.properties, {});
+	assert.match(h.routing.markdownMutationRemedy("table_edit") ?? "", /table_update_cell_target/);
+	const result = await h.tools.get("table_update_cell_target").execute("named-row", {}, undefined, undefined, h.ctx);
+	assert.equal(result.terminate, true);
+	assert.equal(await readFile(h.path, "utf8"), initial.replace("Green | noon | Eli", "Green | noon | Ada"));
+	const checked = await h.emit("tool_result", { toolName: "table_update_cell_target", ...result, isError: false });
+	assert.equal(checked.details.verification.verified, true);
+	assert.equal(checked.details.verification.report.hash, (await h.checkNative()).hash);
+	const other = await harness(t, true, false, initial, "note.md", "other");
+	await other.start(prompt);
+	assert.equal(other.routing.preparedWriteBinding(), undefined);
+	assert.equal(await readFile(other.path, "utf8"), initial);
+});
+
+test("Mellum scoped cell replacement resolves the operation before action-enum selection", async t => {
+	const initial = "# Notebook\n\n## Sites\n\n| Site | Window | Lead |\n| --- | --- | --- |\n| South pier | dawn | Noor |\n";
+	const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await h.start('In note.md: For the South pier row in Sites, replace its Window cell with "sunrise" and retain the rest.');
+	assert.equal(h.routing.preparedWriteBinding(), "table_update_cell_target");
+	const result = await h.tools.get("table_update_cell_target").execute("replace-cell", {}, undefined, undefined, h.ctx);
+	assert.equal(result.terminate, true);
+	assert.equal(await readFile(h.path, "utf8"), initial.replace("South pier | dawn", "South pier | sunrise"));
+	const checked = await h.emit("tool_result", { toolName: "table_update_cell_target", ...result, isError: false });
+	assert.equal(checked.details.verification.verified, true);
+	assert.equal(checked.details.verification.report.hash, (await h.checkNative()).hash);
+});
+
 test("complete prepared writes across all four families resolve only user values and retain final-hash checks", async t => {
 	const cases = [
 		{ name: "frontmatter_set_integer", prompt: "In guide.md.\n\nThe build should run with 8 parallel jobs instead of 4.",

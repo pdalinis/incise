@@ -1,0 +1,60 @@
+✔ named assignment owns the full value, column, entity and preservation constraint (1.10325ms)
+✔ scoped row replacement owns the literal value and refuses partial instructions (0.342834ms)
+✔ named binding uses the actual naming column and preserves exact stored source (61.704416ms)
+✖ a value in an unrelated column cannot masquerade as a named site (53.482208ms)
+✔ literal cell requests own the complete column, identity and source replacement (0.531916ms)
+✔ private row binding copies actual stored selectors; the default source contract still refuses bare pipes (57.807791ms)
+✔ Mellum captured task requests become complete guarded operations before model argument selection (41.6245ms)
+✔ Mellum task preparation preserves approvals, model scope and intervening external edits (20.953333ms)
+✔ Mellum named-row assignment bypasses malformed model selectors and retains actual checks (18.342458ms)
+✔ Mellum scoped cell replacement resolves the operation before action-enum selection (16.664958ms)
+✔ complete prepared writes across all four families resolve only user values and retain final-hash checks (54.092292ms)
+✔ failed current-hash attempts release selection; a new turn must resolve current bytes again (13.765292ms)
+✔ nonterminal requests and argument-bearing or altered schemas never become complete bindings (8.324042ms)
+✔ a resumed contextual table request becomes one fresh hash-guarded compound write (33.036209ms)
+✔ contextual routing declines wrong parents, duplicate identities, multiple eligible tables and default mode (50.060167ms)
+✔ contextual writes refuse stale bytes and a mismatched session cwd (22.70225ms)
+✔ compound refusal restores the exact preimage and preserves concurrent external edits (46.490667ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 643.870167
+
+✖ failing tests:
+
+test at test/mellum-table.test.ts:88:1
+✖ a value in an unrelated column cannot masquerade as a named site (53.482208ms)
+  AssertionError [ERR_ASSERTION]: an uncertain matching naming field in another table cannot be ignored
+  + actual - expected
+  
+  + {
+  +   arguments: {
+  +     column: 'Lead',
+  +     table: {
+  +       heading: 'Notebook > Second',
+  +       ordinal: 0
+  +     },
+  +     value: 'Ada',
+  +     where: {
+  +       Site: 'Blue \\| Green'
+  +     }
+  +   },
+  +   hash: '560f8cf6f48cc47a9b509c23f4820338a80928b4b93fcaab0324e0569c8dbc9a',
+  +   unchanged: false
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-complete-row-mutant-a3cqou3t/plugins/pi/test/mellum-table.test.ts:119:11)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hash: '560f8cf6f48cc47a9b509c23f4820338a80928b4b93fcaab0324e0569c8dbc9a', arguments: { table: [Object], where: [Object], column: 'Lead', value: 'Ada' }, unchanged: false },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

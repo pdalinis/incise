@@ -1,0 +1,60 @@
+✔ named assignment owns the full value, column, entity and preservation constraint (1.107083ms)
+✔ scoped row replacement owns the literal value and refuses partial instructions (0.339125ms)
+✖ named binding uses the actual naming column and preserves exact stored source (42.964375ms)
+✔ a value in an unrelated column cannot masquerade as a named site (60.224292ms)
+✔ literal cell requests own the complete column, identity and source replacement (0.674ms)
+✔ private row binding copies actual stored selectors; the default source contract still refuses bare pipes (52.196375ms)
+✔ Mellum captured task requests become complete guarded operations before model argument selection (41.831167ms)
+✔ Mellum task preparation preserves approvals, model scope and intervening external edits (20.581625ms)
+✔ Mellum named-row assignment bypasses malformed model selectors and retains actual checks (18.23625ms)
+✔ Mellum scoped cell replacement resolves the operation before action-enum selection (16.878542ms)
+✔ complete prepared writes across all four families resolve only user values and retain final-hash checks (54.10575ms)
+✔ failed current-hash attempts release selection; a new turn must resolve current bytes again (18.704042ms)
+✔ nonterminal requests and argument-bearing or altered schemas never become complete bindings (5.635125ms)
+✔ a resumed contextual table request becomes one fresh hash-guarded compound write (31.314042ms)
+✔ contextual routing declines wrong parents, duplicate identities, multiple eligible tables and default mode (49.379625ms)
+✔ contextual writes refuse stale bytes and a mismatched session cwd (22.631709ms)
+✔ compound refusal restores the exact preimage and preserves concurrent external edits (44.681583ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 648.177417
+
+✖ failing tests:
+
+test at test/mellum-table.test.ts:51:1
+✖ named binding uses the actual naming column and preserves exact stored source (42.964375ms)
+  AssertionError [ERR_ASSERTION]: a self-consistent later row snapshot still cannot bind to an earlier table catalogue
+  + actual - expected
+  
+  + {
+  +   arguments: {
+  +     column: 'Lead',
+  +     table: {
+  +       heading: 'Commons Notebook > Sites',
+  +       ordinal: 0
+  +     },
+  +     value: 'Ada',
+  +     where: {
+  +       Site: 'Blue \\| Green'
+  +     }
+  +   },
+  +   hash: '0000000000000000000000000000000000000000000000000000000000000000',
+  +   unchanged: true
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-complete-row-mutant-2ke3rixi/plugins/pi/test/mellum-table.test.ts:75:10)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hash: '0000000000000000000000000000000000000000000000000000000000000000', arguments: { table: [Object], where: [Object], column: 'Lead', value: 'Ada' }, unchanged: true },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

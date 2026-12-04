@@ -108,15 +108,42 @@ def literal_assignment(prompt):
     if (not column or not label or re.search(r'[\r\n]', label)
             or not isinstance(value, str) or re.search(r'[\r\n]', value) or bare_pipe(value)):
         return None
-    return {'table': None, 'column': column, 'label': label, 'value': value,
+    return {'table': None, 'column': column, 'label': label, 'value': value, 'identity': match['entity'],
             'preserve_label': match['preserve'] is not None}
+
+
+def literal_row_cell(prompt):
+    text = request_text(prompt)
+    if text is None:
+        return None
+    match = re.fullmatch(
+        r'for\s+(?:the\s+)?(.+?)\s+row\s+in\s+(?:the\s+)?(.+?)(?:\s+table)?,\s*'
+        r'replace\s+(?:its|the)\s+(.+?)\s+cell\s+with\s+("(?:[^"\\\r\n]|\\.)*")\s+'
+        r'and\s+(?:retain|keep|preserve)\s+the\s+rest\s*[.!]?', text, re.I)
+    if not match:
+        return None
+    for name in (match[1], match[2], match[3]):
+        if not name.startswith('"') and re.search(r'\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b', name, re.I):
+            return None
+    table, column = title(match[2]), title(match[3])
+    try:
+        label = json.loads(match[1]) if match[1].startswith('"') else title(match[1])
+        value = json.loads(match[4])
+    except ValueError:
+        return None
+    if (not table or not column or not isinstance(label, str) or not label or re.search(r'[\r\n]', label)
+            or not isinstance(value, str) or re.search(r'[\r\n]', value) or bare_pipe(value)):
+        return None
+    return {'table': table, 'column': column, 'label': label, 'value': value}
 
 
 def prepare(prompt, cwd):
     from . import safe_routed as host
-    request = literal_cell(prompt) or literal_cells(prompt) or literal_assignment(prompt)
+    request = literal_cell(prompt) or literal_cells(prompt) or literal_assignment(prompt) or literal_row_cell(prompt)
     found = host.extract_markdown_path(prompt)
     if not request or not found:
+        return None
+    if request['table'] is None and not request.get('identity'):
         return None
     path = str((Path(cwd) / found).resolve())
     if host.safety.check_read(path):
@@ -154,10 +181,24 @@ def prepare(prompt, cwd):
             if output is None or output in outputs:
                 return None
             outputs.append(output)
+        def matches_label(cell):
+            return cell == request['label'] or ('\\' not in request['label'] and '|' in request['label']
+                                               and cell.replace('\\|', '|') == request['label'])
+        identity = None
+        if request.get('identity'):
+            named = [index for index, column in enumerate(columns)
+                     if column.lower() == request['identity'].lower() or column.lower() in {'name', 'title', 'label'}]
+            if len(named) != 1:
+                possible = named if named else list(range(len(columns)))
+                if any(matches_label(row[index]) for row in rows for index in possible):
+                    return None
+                continue
+            identity = named[0]
         for row in rows:
             for key, cell in enumerate(row):
-                if cell == request['label'] or ('\\' not in request['label'] and '|' in request['label']
-                        and cell.replace('\\|', '|') == request['label']):
+                if identity is not None and key != identity:
+                    continue
+                if matches_label(cell):
                     if request.get('preserve_label') and key in outputs and row[key] != request['value']:
                         return None
                     candidates.append((table, packet, columns, outputs, row, key))

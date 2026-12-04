@@ -188,11 +188,37 @@ def conditional_append_literal(prompt):
     return {'kind': 'append', 'section': match[1], 'text': payload}
 
 
+def task_literal(text):
+    def name(raw):
+        quoted = re.fullmatch(r'(?:"([^"\r\n]+)"|“([^”\r\n]+)”)', raw.strip())
+        value = title('"' + (quoted[1] or quoted[2]) + '"') if quoted else title(raw)
+        if (not value or (not quoted and (re.search(r'[,:]', raw) or re.search(
+                r'\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b', raw, re.I)))):
+            return None
+        return value
+    match = re.fullmatch(
+        r'(?:change|set)\s+(.+?)\s+(?:back\s+)?to\s+(checked|unchecked)\s+in\s+(.+?)'
+        r'(?:,\s*keeping\s+every\s+task\s+in\s+its\s+current\s+position)?\s*[.!]?', text, re.I)
+    if match:
+        item, heading = name(match[1]), name(match[3])
+        return {'kind': 'set-checked', 'list': heading, 'item': item, 'checked': match[2].lower() == 'checked'} if item and heading else None
+    match = re.fullmatch(
+        r'(?:delete|remove|drop)\s+(?:the\s+)?(.+?)\s+task\s+only\.\s*'
+        r'(?:keep|preserve)\s+(?:the\s+)?rest\s+of\s+(.+?)\s*[.!]?', text, re.I)
+    if match:
+        item, heading = name(match[1]), name(match[2])
+        return {'kind': 'remove-task', 'list': heading, 'item': item} if item and heading else None
+    return None
+
+
 def atomic_literal(prompt):
     """Own complete literal operations only; never bind part of a request."""
     text = request_text(prompt)
     if not text:
         return None
+    task = task_literal(text)
+    if task:
+        return task
     conditional = conditional_append_literal(prompt)
     if conditional:
         return conditional

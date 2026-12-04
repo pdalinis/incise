@@ -1,0 +1,81 @@
+✔ named assignment owns the full value, column, entity and preservation constraint (1.222708ms)
+✔ scoped row replacement owns the literal value and refuses partial instructions (0.34075ms)
+✔ named binding uses the actual naming column and preserves exact stored source (60.859333ms)
+✖ a value in an unrelated column cannot masquerade as a named site (40.494458ms)
+✔ literal cell requests own the complete column, identity and source replacement (0.579292ms)
+✖ private row binding copies actual stored selectors; the default source contract still refuses bare pipes (31.947875ms)
+✔ Mellum captured task requests become complete guarded operations before model argument selection (46.611ms)
+✔ Mellum task preparation preserves approvals, model scope and intervening external edits (21.817333ms)
+✔ Mellum named-row assignment bypasses malformed model selectors and retains actual checks (18.086125ms)
+✔ Mellum scoped cell replacement resolves the operation before action-enum selection (17.142417ms)
+✔ complete prepared writes across all four families resolve only user values and retain final-hash checks (61.488042ms)
+✔ failed current-hash attempts release selection; a new turn must resolve current bytes again (15.020292ms)
+✔ nonterminal requests and argument-bearing or altered schemas never become complete bindings (5.741ms)
+✔ a resumed contextual table request becomes one fresh hash-guarded compound write (32.464042ms)
+✔ contextual routing declines wrong parents, duplicate identities, multiple eligible tables and default mode (50.055958ms)
+✔ contextual writes refuse stale bytes and a mismatched session cwd (23.047334ms)
+✔ compound refusal restores the exact preimage and preserves concurrent external edits (45.304375ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 651.27975
+
+✖ failing tests:
+
+test at test/mellum-table.test.ts:88:1
+✖ a value in an unrelated column cannot masquerade as a named site (40.494458ms)
+  AssertionError [ERR_ASSERTION]: | Site | Lead |
+  | --- | --- |
+  | Blue \| Green | Eli |
+  | Blue \| Green | Jo |
+  
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-complete-row-mutant-_k712130/plugins/pi/test/mellum-table.test.ts:106:11)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/mellum-table.test.ts:139:1
+✖ private row binding copies actual stored selectors; the default source contract still refuses bare pipes (31.947875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   arguments: {
+  +     column: 'Status',
+  +     table: {
+  +       heading: 'Personal Atlas > Reading',
+  +       ordinal: 0
+  +     },
+  +     value: 'finished',
+  +     where: {
+  +       Owner: 'Mina'
+  +     }
+  +   },
+  +   hash: 'f8923f2529509c89c9f9da74548af213ee0b14f840825da3d38d5cd297f67048',
+  +   unchanged: false
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-complete-row-mutant-_k712130/plugins/pi/test/mellum-table.test.ts:163:10)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hash: 'f8923f2529509c89c9f9da74548af213ee0b14f840825da3d38d5cd297f67048', arguments: { table: [Object], where: [Object], column: 'Status', value: 'finished' }, unchanged: false },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
