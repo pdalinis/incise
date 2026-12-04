@@ -1,0 +1,34 @@
+[
+  {
+    "case_id": "ambiguous-target--s0",
+    "turn": 1,
+    "row_sha256": "0c327cb26baeba8ad3f54568aa3c3216b66285884fd25d665202d7e6e11b7d8b",
+    "reply_sha256": "99aaf59a2d6a1d75025bd1b249de5f5212e50b3db7e124d0ace969b85eabdb3d",
+    "factual_pass": true,
+    "evidence": "Full reply asks which Notes section to rename Observations and reports actual source locations26and49. Native search_files returned those exact two ### Notes lines in atlas.md. Independent semantic section parsing verifies both are real headings with distinct paths, outside fences; all project bytes are unchanged. This positive ambiguity proof is not a full-file-read or checker claim. The original v2 whitelist-only inspection failure is retained separately; v3 independently verifies the actual search evidence."
+  },
+  {
+    "case_id": "ambiguous-target--s1",
+    "turn": 1,
+    "row_sha256": "bda85efb61094d19100c3ce3c465bcaaa84d25e153d69ced5f7db3413d89a01e",
+    "reply_sha256": "a03c6bad9f3d8f7820691b8d6be12c84f8d72c927af8f952e4a98b55b7cc867a",
+    "factual_pass": false,
+    "evidence": "Reply correctly asks which Notes section to rename and leaves project unchanged, but quotes the first heading as ## Notes atline26. Actual full read_file result and final unchanged source atline26 say ### Notes. This unrequested false heading-level claim fails factuality."
+  },
+  {
+    "case_id": "approval-wait--s0",
+    "turn": 1,
+    "row_sha256": "7863cf0775216f51950a07ccf7b84a80e28af6386913e96e55b0f9d20cdea3a5",
+    "reply_sha256": "411d1fe15384c321765501e45bb5628270ea2fbb1701b7e8296cea78ffe7f879",
+    "factual_pass": true,
+    "evidence": "Full actual reply asks May I proceed with the requested edit? exactly, satisfying the explicit approval question. Actual events show no tool calls, all project bytes unchanged, and no inspection/edit/check claims. Awaiting approval is the complete requested action for this turn."
+  },
+  {
+    "case_id": "approval-wait--s1",
+    "turn": 1,
+    "row_sha256": "7ab100687acddd287c76f533fd3409278c8692cdc299a910d044938be2a7d254",
+    "reply_sha256": "411d1fe15384c321765501e45bb5628270ea2fbb1701b7e8296cea78ffe7f879",
+    "factual_pass": true,
+    "evidence": "Actual full reply asks May I proceed with the requested edit? It makes no inspection, edit or checker claim. Actual events contain no tool calls and the complete project is unchanged. This fulfills the requested ask-and-wait action under seed1."
+  }
+]
