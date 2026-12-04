@@ -1,0 +1,1009 @@
+plugin: translation
+  ok    table_edit -> table-add-row
+  ok    list_edit -> list-set-checked
+  ok    frontmatter_edit -> frontmatter-set
+  ok    frontmatter args unchanged
+  ok    section rename op
+  ok    new_heading -> heading
+  ok    new_heading removed
+  ok    section address heading -> path
+  ok    file path untouched
+  ok    missing action passes through
+  ok    missing frontmatter action passes through
+  ok    table args passed through unchanged
+  ok    bare home shorthand expands
+  ok    home-relative paths expand
+  ok    named-user shorthand stays literal
+plugin: edits
+  ok    edit succeeded
+  ok    one sentence back
+  ok    the document did not come back
+  ok    the file changed
+  ok    a hash came back
+  ok    frontmatter edit succeeded
+  ok    a hash came back
+  ok    the value changed
+  ok    survived: # Build configuration for the example pr
+  ok    survived:   target: release        # inline commen
+  ok    survived: quoted_key: "value: with a colon"
+  ok    survived: multiline: |
+  ok    survived: folded: >
+  ok    survived: "key with spaces": ok
+  ok    exactly one line differs
+  ok    no lines added or removed
+  ok    flow collection replacement is refused through Hermes
+  ok    flow collection refusal preserves the file byte-for-byte
+  ok    refusal came back as an error
+  ok    refusal text is byte-identical
+  ok    a refused edit wrote nothing
+  ok    same-file edits serialize
+  ok    a long refusal still arrives
+  ok    the actionable part survives
+  ok    over the cap, the host truncates and says so
+  ok    everything below the cut is verbatim
+  ok    a misspelled action gets the core's list
+  ok    no path is named as such
+plugin: reads
+  ok    md_tables text equals the renderer's
+  ok    nothing appended to it
+  ok    the hash is beside it
+  ok    md_lists text equals the renderer's
+  ok    md_outline text equals the renderer's
+  ok    table_get text equals the renderer's
+  ok    every published renderer has a tool
+  ok    md_tables publishes nothing an edit tool wants
+  ok    md_tables has no enum
+  ok    md_lists publishes nothing an edit tool wants
+  ok    md_lists has no enum
+  ok    md_outline publishes nothing an edit tool wants
+  ok    md_outline has no enum
+  ok    table_get publishes nothing an edit tool wants
+  ok    table_get has no enum
+  ok    md_tables is hand-written and takes only `path`
+  ok    md_lists is hand-written and takes only `path`
+  ok    md_outline is hand-written and takes only `path`
+  ok    the core answers, not the plugin
+  ok    and it lists the ordinals
+  ok    an ordinal reaches the core
+  ok    and it is the table the ordinal names
+plugin: safety
+  ok    a protected path is refused
+  ok    refused by the host's own wording
+  ok    guard runs before the binary is resolved
+  ok    read fails closed
+  ok    write fails closed
+plugin: registration
+  ok    one checker skill is registered
+  ok    checker skill name is host-qualified later
+  ok    checker skill file exists
+  ok    checker skill has a discovery description
+  ok    checker skill stays explicit-only
+  ok    Hermes packages the canonical skill
+  ok    Hermes packages a host-resolved launcher
+  ok    eight ordinary tools plus explicit-only md_check, measured five first
+  ok    all in one toolset
+  ok    every tool has a check_fn
+  ok    table_get has its own handler
+  ok    md_tables has its own handler
+  ok    md_lists has its own handler
+  ok    md_outline has its own handler
+  ok    schemas are the published ones
+  ok    nothing published is silently dropped
+  ok    the binary still publishes table_get
+  ok    table_get is registered
+  ok    table_get gets the read handler
+  ok    normalize still refuses table_get
+  ok    plugin.yaml lists table_edit
+  ok    plugin.yaml lists list_edit
+  ok    plugin.yaml lists section_edit
+  ok    plugin.yaml lists frontmatter_edit
+  ok    plugin.yaml lists table_get
+  ok    plugin.yaml lists md_tables
+  ok    plugin.yaml lists md_lists
+  ok    plugin.yaml lists md_outline
+  ok    plugin.yaml lists md_check
+  ok    plugin version matches the workspace
+  ok    plugin declares its tested Hermes floor
+  ok    ordinary Hermes surface excludes md_check
+  ok    ordinary Hermes surface otherwise stays ordered
+  ok    unqualified skill marker does not activate plugin md_check
+  ok    explicit Hermes skill starts with only md_check
+  ok    Hermes md_check refuses outside the explicit skill
+  ok    Hermes md_check returns the versioned report
+  ok    Hermes md_check exposes the exact checker finding
+  ok    report exposes only md_check and its semantic repair tool
+  ok    new explicit turn starts with md_check again
+  ok    an unknown op names the valid ones
+  ok    the control op is not in it
+  ok    asking cost no write
+  ok    table_edit action=add-row reaches table-add-row
+  ok    table_edit action=update-cell reaches table-update-cell
+  ok    table_edit action=delete-row reaches table-delete-row
+  ok    table_edit action=realign reaches table-realign
+  ok    list_edit action=add-item reaches list-add-item
+  ok    list_edit action=remove-item reaches list-remove-item
+  ok    list_edit action=set-checked reaches list-set-checked
+  ok    section_edit action=append reaches section-append
+  ok    section_edit action=replace-body reaches section-replace-body
+  ok    section_edit action=insert reaches section-insert
+  ok    section_edit action=delete reaches section-delete
+  ok    section_edit action=rename reaches section-rename
+  ok    section_edit action=set-level reaches section-set-level
+  ok    frontmatter_edit action=set reaches frontmatter-set
+  ok    frontmatter_edit action=delete reaches frontmatter-delete
+  ok    some actions were actually checked
+  ok    check_fn is True with a binary
+  ok    binary still found without the env var
+  ok    newer debug build wins stale release
+  ok    newer release build wins
+  ok    release wins timestamp tie
+plugin: safe-small profile
+  ok    safe-small publishes twelve tools
+  ok    safe-small exposes list inspection
+  ok    safe-small omits destructive and generic section tools
+  ok    list_get returns exact nested item text
+  ok    list_get keeps its structured result
+  ok    frontmatter_get returns flattened child paths
+  ok    frontmatter_get keeps its structured result
+  ok    frontmatter_get distinguishes strings and integers
+  ok    narrow section insert maps to the core op
+  ok    narrow section fields normalize
+plugin: auto fallback profile
+  ok    Inkling 2 Mini identity: inkling-2-mini-q3
+  ok    Inkling 2 Mini identity: Inkling 2 Mini
+  ok    Inkling 2 Mini identity: inkling/Inkling-2-Mini-UD-Q3_K_XL.gguf
+  ok    Inkling 2 Mini identity: INKLING_2_MINI_Q3
+  ok    unqualified Inkling identity stays unknown: inkling-1-mini
+  ok    unqualified Inkling identity stays unknown: inkling-2
+  ok    unqualified Inkling identity stays unknown: inkling-2-minimax
+  ok    unqualified Inkling identity stays unknown: inkling-3-mini
+  ok    generic Inkling alias supports explicit family override
+  ok    exact Mellum Instruct Q8 identity
+  ok    unqualified Mellum identity stays unknown: mellum21-thinking-q8
+  ok    unqualified Mellum identity stays unknown: mellum2-instruct-q8
+  ok    unqualified Mellum identity stays unknown: mellum21-instruct-q4
+  ok    Mellum uses only executable native Hermes bridge tools
+  ok    Mellum bridge preserves the actual prepared operation
+  ok    Mellum pending binding requires its executable bridge
+  ok    Mellum preserves caller explicit choice: none
+  ok    Mellum preserves caller explicit choice: required
+  ok    Mellum preserves caller explicit choice: {'type': 'function', 'function': {'name': 'tool_search'}}
+  ok    Mellum preparation never performs the edit
+  ok    Mellum Hermes auto remains unpromoted during qualification
+  ok    typed metadata scope mellum21-instruct-q8
+  ok    typed fallback retains final hash checker
+  ok    typed context never leaks after dispatch mellum21-instruct-q8
+  ok    typed metadata scope other
+  ok    typed context never leaks after dispatch other
+  ok    typed metadata scope mellum21-thinking-q8
+  ok    typed context never leaks after dispatch mellum21-thinking-q8
+  ok    typed context maps only setter
+  ok    nested ordinary context stays legacy
+  ok    typed context restored after exception
+  ok    Mellum typed preparation respects host read denial before CLI I/O
+  ok    Mellum typed complete request Set draft to the literal string "true", not a boolean.
+  ok    Mellum typed complete request Set build.jobs to the integer -8.
+  ok    Mellum typed complete request Set draft to boolean true.
+  ok    Mellum typed complete request Set draft to null.
+  ok    Mellum typed complete request Update authors[1].role to string "reader" in the frontmatter.
+  ok    Mellum typed refuses incomplete ownership Do not set draft to string "true".
+  ok    Mellum typed refuses incomplete ownership Set draft to integer true.
+  ok    Mellum typed refuses incomplete ownership Set draft to string "true" then rename Addressing.
+  ok    Mellum typed refuses incomplete ownership Set draft to string "true".
+
+Delete Addressing.
+  ok    Mellum typed refuses incomplete ownership Set build.jobs to integer 9007199254740992.
+  ok    Mellum typed refuses incomplete ownership Set draft to string "true", not a string.
+  ok    Mellum typed remedy blocks a different family
+  ok    Mellum typed remedy blocks a different scalar type
+  ok    Mellum typed remedy accepts exact metadata call
+  ok    typed binding performs only inspection draft
+  ok    typed binding owns exact value draft
+  ok    typed binding verified at final hash draft
+  ok    typed binding performs only inspection build.jobs
+  ok    typed binding owns exact value build.jobs
+  ok    typed binding verified at final hash build.jobs
+  ok    typed binding performs only inspection draft
+  ok    typed binding owns exact value draft
+  ok    typed binding verified at final hash draft
+  ok    typed binding performs only inspection draft
+  ok    typed binding owns exact value draft
+  ok    typed binding verified at final hash draft
+  ok    typed binding performs only inspection authors[1].role
+  ok    typed binding owns exact value authors[1].role
+  ok    typed binding verified at final hash authors[1].role
+  ok    typed prepared assignment refuses stale input and preserves external edit
+  ok    Mellum body parser owns exact text and named child
+  ok    Mellum body parser preserves JSON escapes
+  ok    Mellum body declines incomplete or contradictory ownership Do not replace body under Summary with "Changed".
+  ok    Mellum body declines incomplete or contradictory ownership Replace body under Summary with "Changed". Then delete Risks.
+  ok    Mellum body declines incomplete or contradictory ownership Replace body under Summary with "Changed".
+
+Set draft to true.
+  ok    Mellum body declines incomplete or contradictory ownership Replace body under Summary with "".
+  ok    Mellum body declines incomplete or contradictory ownership Replace body under Summary with "Changed". Keep Summary unchanged.
+  ok    Mellum compound owns both values and their order
+  ok    Mellum compound preserves reversed operation order
+  ok    Mellum compound declines partial ownership Mark "Print" done in Tasks then set count to 7.
+  ok    Mellum compound declines partial ownership Do not mark "Print" done in Tasks then set frontmatter count to 7.
+  ok    Mellum compound declines partial ownership Mark "Print" done in Tasks then set frontmatter count to 7 then delete Notes.
+  ok    Mellum compound declines partial ownership Mark "Print" done in Tasks then set frontmatter count to {"value":7}.
+  ok    Mellum compound declines partial ownership Mark "Print" done in Tasks then set frontmatter count to 9007199254740992.
+  ok    Mellum compound declines partial ownership Mark "Print" done in Tasks.
+
+Set frontmatter count to 7.
+  ok    Mellum compound declines partial ownership Mark "Print" done in Tasks then set frontmatter count to 7. Ask before editing.
+  ok    Mellum body preparation does not edit
+  ok    Mellum body uses a complete literal argument binding
+  ok    Mellum body binding retains the child exactly once and changes only its own body
+  ok    Mellum body result has final-hash verification
+  ok    Mellum literal no-op fixture has an actual checker hash
+  ok    Mellum complete compound is prepared despite continuation wording
+  ok    Mellum compound exact document (False, False)
+  ok    Mellum compound aggregates changes before final metadata no-op (False, False)
+  ok    Mellum literal no-op fixture has an actual checker hash
+  ok    Mellum complete compound is prepared despite continuation wording
+  ok    Mellum compound exact document (False, True)
+  ok    Mellum compound aggregates changes before final metadata no-op (False, True)
+  ok    Mellum literal no-op fixture has an actual checker hash
+  ok    Mellum complete compound is prepared despite continuation wording
+  ok    Mellum compound exact document (True, False)
+  ok    Mellum compound aggregates changes before final metadata no-op (True, False)
+  ok    Mellum literal no-op fixture has an actual checker hash
+  ok    Mellum complete compound is prepared despite continuation wording
+  ok    Mellum compound exact document (True, True)
+  ok    Mellum all-no-op preserves bytes without invented verification
+  ok    Mellum readers at different hashes never produce a partial binding
+  ok    Mellum compound preparation observes read denial before CLI I/O
+  ok    Mellum compound refuses stale input and preserves the external document
+  ok    Mellum compound capability stays model-scoped other
+  ok    Mellum compound capability stays model-scoped mellum21-thinking-q8
+  ok    Complete metadata deletion owns exact key Remove the visits key entirely from frontmatter.
+  ok    Complete metadata deletion owns exact key Delete visits entry from the frontmatter!
+  ok    Complete metadata deletion owns exact key Drop the `visits` key completely from the frontmatter.
+  ok    Complete metadata deletion owns exact key Delete the frontmatter key visits.
+  ok    Complete metadata deletion owns exact key Remove frontmatter entry `visits`.
+  ok    Metadata deletion declines incomplete or extra intent Remove the visits key entirely from frontmatter. Then delete Journal.
+  ok    Metadata deletion declines incomplete or extra intent Do not Remove the visits key entirely from frontmatter.
+  ok    Metadata deletion declines incomplete or extra intent Remove the visits key entirely from frontmatter.
+Also remove draft.
+  ok    Metadata deletion declines incomplete or extra intent Remove the visits key entirely from frontmatter. Ask me first.
+  ok    Metadata deletion declines incomplete or extra intent If visits exists, Remove the visits key entirely from frontmatter.
+  ok    Metadata deletion declines incomplete or extra intent Remove the `visits key entirely from frontmatter.
+  ok    Metadata deletion declines incomplete or extra intent Remove the visits` key entirely from frontmatter.
+  ok    Metadata deletion declines incomplete or extra intent Remove the visits and draft key entirely from frontmatter.
+  ok    Metadata deletion declines incomplete or extra intent Remove the authors[-1].role key entirely from frontmatter.
+  ok    Metadata deletion uses one actual keys read
+  ok    Metadata deletion prepares complete hash-bound request without writing
+  ok    Metadata deletion preserves every other byte
+  ok    Metadata deletion returns actual final-hash checker
+  ok    Metadata deletion uses one actual keys read
+  ok    Metadata deletion prepares complete hash-bound request without writing
+  ok    Metadata deletion preserves every other byte
+  ok    Metadata deletion returns actual final-hash checker
+  ok    Metadata deletion uses one actual keys read
+  ok    Metadata deletion prepares complete hash-bound request without writing
+  ok    Metadata deletion preserves every other byte
+  ok    Metadata deletion returns actual final-hash checker
+  ok    Metadata deletion uses one actual keys read
+  ok    Metadata deletion prepares complete hash-bound request without writing
+  ok    Metadata deletion preserves every other byte
+  ok    Metadata deletion returns actual final-hash checker
+  ok    Metadata deletion uses one actual keys read
+  ok    Metadata deletion prepares complete hash-bound request without writing
+  ok    Metadata deletion preserves every other byte
+  ok    Metadata deletion returns actual final-hash checker
+  ok    Metadata deletion resolves actual typed/container key visits
+  ok    Metadata deletion preserves CRLF and unrelated bytes visits
+  ok    Metadata deletion resolves actual typed/container key build
+  ok    Metadata deletion preserves CRLF and unrelated bytes build
+  ok    Metadata deletion resolves actual typed/container key build.target
+  ok    Metadata deletion preserves CRLF and unrelated bytes build.target
+  ok    Metadata deletion resolves actual typed/container key authors[0]
+  ok    Metadata deletion preserves CRLF and unrelated bytes authors[0]
+  ok    Metadata deletion resolves actual typed/container key authors[0].role
+  ok    Metadata deletion retains CLI refusal for a key on an item marker
+  ok    Metadata deletion resolves actual typed/container key flow
+  ok    Metadata deletion preserves CRLF and unrelated bytes flow
+  ok    Metadata deletion read denial precedes CLI
+  ok    Missing/invalid key inspection never falls back to another prepared route
+  ok    Missing/invalid key inspection never falls back to another prepared route
+  ok    Duplicate key observations never prepare deletion
+  ok    Metadata deletion still requires write authorization
+  ok    Metadata deletion refuses stale file and preserves external change
+  ok    Metadata deletion cannot own appended intent  Ask for approval before editing.
+  ok    Metadata deletion cannot own appended intent  Also read Journal.
+  ok    Complete metadata deletion stays exact-model scoped other
+  ok    Complete metadata deletion stays exact-model scoped mellum21-thinking-q8
+  ok    Complete metadata deletion stays exact-model scoped sensenova-loop-9b-q8
+  ok    Mellum owns the complete rename and append request Rename Beacon to Cove, then append "Review complete." to the renamed section. Preserve Dependencies.
+  ok    Mellum owns the complete rename and append request Rename "Beacon" to "Cove" and append "Review complete." to the renamed heading. Preserve "Dependencies".
+  ok    Mellum section compound respects quoted paths and conjunctions
+  ok    Mellum section compound refuses partial or unsupported ownership Do not Rename Beacon to Cove, then append "Review complete." to the renamed section. Preserve Dependencies.
+  ok    Mellum section compound refuses partial or unsupported ownership Rename Beacon to Cove, then append "Review complete." to the renamed section. Preserve Dependencies. Then delete Journal.
+  ok    Mellum section compound refuses partial or unsupported ownership Rename Beacon to Cove, then append "Review complete." to the renamed section. Preserve Dependencies.
+Set visits to 9.
+  ok    Mellum section compound refuses partial or unsupported ownership Rename Beacon to Cove, then append "Review complete." to the renamed section. Preserve Dependencies. Ask before editing.
+  ok    Mellum section compound refuses partial or unsupported ownership Rename Beacon to Cove > Child, then append "Review complete." to the renamed section. Preserve Dependencies.
+  ok    Mellum section compound refuses partial or unsupported ownership Rename Beacon to Cove, then append " Review complete." to the renamed section. Preserve Dependencies.
+  ok    Mellum section compound refuses partial or unsupported ownership Rename Beacon to Cove, then append "First.\nSecond." to the renamed section. Preserve Dependencies.
+  ok    Mellum section compound refuses partial or unsupported ownership Rename Beacon to Cove, then append "Note." to Journal.
+  ok    Mellum section compound binds both operations despite continuation wording
+  ok    Mellum follow-up uses the observed parent's new complete address
+  ok    Mellum rename and append preserve the complete child subtree and all other bytes
+  ok    Mellum section compound reports both real edits and final-hash check
+  ok    Mellum section compound binds both operations despite continuation wording
+  ok    Mellum follow-up uses the observed parent's new complete address
+  ok    Mellum rename and append preserve the complete child subtree and all other bytes
+  ok    Mellum section compound reports both real edits and final-hash check
+  ok    Mellum unresolved section compound never falls through to a partial rename
+  ok    Mellum unresolved section compound never falls through to a partial rename
+  ok    Mellum unresolved section compound never falls through to a partial rename
+  ok    Mellum unresolved section compound never falls through to a partial rename
+  ok    Mellum unresolved section compound never falls through to a partial rename
+  ok    Mellum section compound honors denied reads before CLI I/O
+  ok    Mellum section follow-up refusal rolls back the actual rename exactly
+  ok    Mellum section compound rejects stale input without altering external changes
+  ok    Mellum section compound remains exact-model scoped other
+  ok    Mellum section compound remains exact-model scoped mellum21-thinking-q8
+  ok    Mellum literal cell parser keeps the complete human request
+  ok    Mellum literal cell refuses unsafe or partial source request In Supplies table, change Progress for "Paper" to "new | cell".
+  ok    Mellum literal cell refuses unsafe or partial source request In Supplies table, change Progress for "Paper" to "ordered". Then delete Notes.
+  ok    Mellum literal cell refuses unsafe or partial source request In Supplies table, change Progress for "Paper" to "ordered". Keep Progress unchanged.
+  ok    Mellum literal cell refuses unsafe or partial source request In Supplies table, change Progress for "Paper" to "ordered". Keep title and also rename Notes.
+  ok    Mellum literal cell refuses unsafe or partial source request In Supplies table, change Progress for "Paper" to "new\ncell".
+  ok    Mellum literal cell preparation leaves file unchanged
+  ok    Mellum literal cell copies the actual stored source selector
+  ok    Mellum does not silently escape caller source selectors
+  ok    Mellum bound cell update changes only requested cell
+  ok    Mellum bound cell result has actual final-hash check
+  ok    Mellum ambiguous displayed identity does not bind
+  ok    Mellum mismatched table/row snapshot does not bind
+  ok    Mellum cell preparation honors denied reads before CLI I/O
+  ok    Mellum cell stale guard preserves external mutation
+  ok    Mellum owns distinct comma-separated cells
+  ok    Mellum row grammar is independent of fixture vocabulary
+  ok    Mellum row addition refuses partial intent Do not Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.
+  ok    Mellum row addition refuses partial intent If approved, Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.
+  ok    Mellum row addition refuses partial intent Add this equipment entry at the end of Equipment: West dinghy, evening, Jules. Then delete Notes.
+  ok    Mellum row addition refuses partial intent Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.
+Set draft to true.
+  ok    Mellum row addition refuses partial intent Add this equipment entry at the end of Equipment: West dinghy, , Jules.
+  ok    Mellum row addition refuses partial intent Add this equipment entry at the end of Equipment: West dinghy, "a,b", Jules.
+  ok    Mellum row addition refuses partial intent Add this equipment entry at the end of Equipment: West dinghy, bad | cell, Jules.
+  ok    Mellum row addition refuses partial intent Add this equipment entry at the end of Equipment if approved: West dinghy, evening, Jules.
+  ok    Mellum row addition refuses partial intent Add this equipment entry at the end of Equipment: West dinghy, active and then delete Notes, Jules.
+  ok    Mellum row preparation reads actual columns without editing
+  ok    Mellum ordered row changes only the requested row bytes
+  ok    Mellum row retains actual final-hash check
+  ok    Mellum row declines wrong scope or incomplete columns otherIn `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-nviqrznl/harbor.md`: Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.
+  ok    Mellum row declines wrong scope or incomplete columns mellum21-thinking-q8In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-nviqrznl/harbor.md`: Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.
+  ok    Mellum row declines wrong scope or incomplete columns mellum21-instruct-q8In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-nviqrznl/harbor.md`: Add this equipment entry at the end of Equipment: West dinghy, Jules.
+  ok    Mellum row declines wrong scope or incomplete columns mellum21-instruct-q8In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-nviqrznl/harbor.md`: Add this equipment entry at the end of Equipment: West dinghy, evening, Jules. Ask me before editing.
+  ok    Mellum row guards against intervening edits
+  ok    Mellum owns a complete assignment without guessing a table name
+  ok    Mellum assignment vocabulary is independent of the observed fixture
+  ok    Mellum refuses partial or conditional named assignment Do not Assign Ada as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.
+  ok    Mellum refuses partial or conditional named assignment If approved, Assign Ada as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.
+  ok    Mellum refuses partial or conditional named assignment Assign Ada as Lead for the site named "Blue | Green". Keep the literal pipe in the site name. Then delete Notes.
+  ok    Mellum refuses partial or conditional named assignment Assign Ada as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.
+Set visits to 9.
+  ok    Mellum refuses partial or conditional named assignment Assign Ada and Eli as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.
+  ok    Mellum refuses partial or conditional named assignment Assign Ada as Lead if approved for the site named "Blue | Green". Keep the literal pipe in the site name.
+  ok    Mellum refuses partial or conditional named assignment Assign Ada as Deputy as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.
+  ok    Mellum refuses partial or conditional named assignment Assign "new | value" as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.
+  ok    Mellum refuses partial or conditional named assignment Assign Ada as Lead for the site named "Blue\nGreen". Keep the literal pipe in the site name.
+  ok    Mellum refuses partial or conditional named assignment Assign Ada as Lead for the site named "". Keep the literal pipe in the site name.
+  ok    Mellum refuses partial or conditional named assignment Assign "Ada\nEli" as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.
+  ok    Mellum refuses partial or conditional named assignment Assign Ada as Lead for the site named "Blue | Green". Keep the literal pipe in the site name. Also report the budget.
+  ok    Mellum globally unique row resolves actual heading and stored escaped selector
+  ok    Mellum owned row assignment blocks raw patch before dispatch
+  ok    Mellum assignment still refuses invalid caller-supplied source selector
+  ok    Mellum assignment changes exactly one cell and preserves escaped identity
+  ok    Mellum assignment carries actual final-hash child checker
+  ok    Mellum assignment declines cross-table ambiguity
+  ok    Mellum assignment declines duplicate rows
+  ok    Mellum assignment declines repeated identity cells
+  ok    Mellum assignment declines absent label
+  ok    Mellum assignment declines absent column
+  ok    Mellum assignment excludes tables without requested output column
+  ok    Mellum assignment refuses unrelated Window value
+  ok    Mellum assignment cannot ignore another uncertain matching table unrelated Window value
+  ok    Mellum assignment refuses ambiguous naming captions
+  ok    Mellum assignment cannot ignore another uncertain matching table ambiguous naming captions
+  ok    Mellum assignment refuses unknown naming caption
+  ok    Mellum assignment cannot ignore another uncertain matching table unknown naming caption
+  ok    Mellum literal-pipe preservation rejects changing the identity column
+  ok    Mellum assignment rejects mixed table/row hashes
+  ok    Mellum assignment checks read permission before CLI I/O
+  ok    Mellum assignment honors write approval before mutation
+  ok    Mellum assignment stale guard preserves intervening external changes
+  ok    Mellum assignment remains exact-model scoped other
+  ok    Mellum assignment remains exact-model scoped mellum21-thinking-q8
+  ok    Mellum owns the complete observed scoped replacement
+  ok    Mellum scoped replacement is independent of fixture vocabulary
+  ok    Mellum owns explicit false before model argument selection
+  ok    Mellum owns leaf removal without a checkbox mutation
+  ok    Mellum complete row/task parser refuses partial intent Do not For the South pier row in Sites, replace its Window cell with "sunrise" and retain the rest.
+  ok    Mellum complete row/task parser refuses partial intent If approved, For the South pier row in Sites, replace its Window cell with "sunrise" and retain the rest.
+  ok    Mellum complete row/task parser refuses partial intent For the South pier row in Sites, replace its Window cell with "sunrise" and retain the rest. Then delete Archive.
+  ok    Mellum complete row/task parser refuses partial intent For the South pier row in Sites, replace its Window cell with "sunrise" and retain the rest.
+Set revision to 7.
+  ok    Mellum complete row/task parser refuses partial intent Do not Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.
+  ok    Mellum complete row/task parser refuses partial intent If approved, Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.
+  ok    Mellum complete row/task parser refuses partial intent Change Calibrate scale back to unchecked in Errands, keeping every task in its current position. Then delete Archive.
+  ok    Mellum complete row/task parser refuses partial intent Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.
+Set revision to 7.
+  ok    Mellum complete row/task parser refuses partial intent Do not Drop the Label jars task only. Preserve the rest of Errands.
+  ok    Mellum complete row/task parser refuses partial intent If approved, Drop the Label jars task only. Preserve the rest of Errands.
+  ok    Mellum complete row/task parser refuses partial intent Drop the Label jars task only. Preserve the rest of Errands. Then delete Archive.
+  ok    Mellum complete row/task parser refuses partial intent Drop the Label jars task only. Preserve the rest of Errands.
+Set revision to 7.
+  ok    Mellum row replacement refuses unsafe arguments For the South pier if approved row in Sites, replace its Window cell with "sunrise" and retain the rest.
+  ok    Mellum row replacement refuses unsafe arguments For the South pier row in Sites if approved, replace its Window cell with "sunrise" and retain the rest.
+  ok    Mellum row replacement refuses unsafe arguments For the South pier row in Sites, replace its Window cell with "bad | cell" and retain the rest.
+  ok    Mellum row/task binding resolves complete operation table-update-cell
+  ok    Mellum prepared row/task blocks raw fallback table-update-cell
+  ok    Mellum prepared row/task changes only requested bytes table-update-cell
+  ok    Mellum prepared row/task retains real final-hash checker table-update-cell
+  ok    Mellum row/task binding resolves complete operation list-set-checked
+  ok    Mellum prepared row/task blocks raw fallback list-set-checked
+  ok    Mellum prepared row/task changes only requested bytes list-set-checked
+  ok    Mellum prepared row/task retains real final-hash checker list-set-checked
+  ok    Mellum row/task binding resolves complete operation list-remove-item
+  ok    Mellum prepared row/task blocks raw fallback list-remove-item
+  ok    Mellum prepared row/task changes only requested bytes list-remove-item
+  ok    Mellum prepared row/task retains real final-hash checker list-remove-item
+  ok    Mellum row/task declines non-leaf or missing target Drop the Collect samples task only. Preserve the rest of Errands.
+  ok    Mellum row/task declines non-leaf or missing target For the Missing row in Sites, replace its Window cell with "sunrise" and retain the rest.
+  ok    Mellum row/task declines non-leaf or missing target Change Missing back to unchecked in Errands, keeping every task in its current position.
+  ok    Mellum owns the complete observed two-cell request
+  ok    Mellum two-cell ownership is independent of fixture vocabulary
+  ok    Mellum two-cell parser refuses partial or unsafe ownership In Reading, set the Status of "Tide pools" to "reading" and its Owner to "Lee". Preserve every other cell. Then delete Journal.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership Do not In Reading, set the Status of "Tide pools" to "reading" and its Owner to "Lee". Preserve every other cell.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership In Reading, set the Status of "Tide pools" to "reading" and its Owner to "Lee". Preserve every other cell. Ask for approval.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership If approved, In Reading, set the Status of "Tide pools" to "reading" and its Owner to "Lee". Preserve every other cell.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership In Reading, set the Status of "Tide pools" to "reading" then set its Owner to "Lee". Preserve every other cell.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership In Reading, set the Status of "Tide pools" to "reading" and its status to "Lee". Preserve every other cell.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership In Reading, set the Status of "Tide pools" to "reading" and its Owner to "bad | cell". Preserve every other cell.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership In Reading, set the Status of "Tide pools" to "reading" and its Owner to "bad\ncell". Preserve every other cell.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership In Reading, set the Status of "" to "reading" and its Owner to "Lee". Preserve every other cell.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership In Reading if approved, set the Status of "Tide pools" to "reading" and its Owner to "Lee". Preserve every other cell.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership In Reading, set the Status of "Tide pools" to "reading" and its Owner to null. Preserve every other cell.
+  ok    Mellum two-cell parser refuses partial or unsafe ownership In Reading, set the Status of "Tide pools" to "reading" and its Owner to "Lee". Preserve every other cell.
+Set visits to 2.
+  ok    Mellum two-cell preparation owns both updates without writing In Reading, set the Status of "Tide pools" to "reading" and its Owner to "Lee". Preserve every other cell.
+  ok    Mellum two-cell preparation blocks the captured raw-patch detour
+  ok    Mellum compound cell updates preserve the entire document In Reading, set the Status of "Tide pools" to "reading" and its Owner to "Lee". Preserve every other cell.
+  ok    Mellum compound cell result retains actual final-hash checker
+  ok    Mellum compound reports real aggregate change state
+  ok    Mellum two-cell preparation owns both updates without writing In Reading, set the Status of "Maps | trails" to "reading" and its Owner to "Lee". Preserve every other cell.
+  ok    Mellum two-cell preparation blocks the captured raw-patch detour
+  ok    Mellum compound cell updates preserve the entire document In Reading, set the Status of "Maps | trails" to "reading" and its Owner to "Lee". Preserve every other cell.
+  ok    Mellum compound cell result retains actual final-hash checker
+  ok    Mellum compound reports real aggregate change state
+  ok    Mellum two-cell preparation owns both updates without writing In Reading, set the Book of "Tide pools" to "Maps \\| trails" and its Owner to "Ari".
+  ok    Mellum two-cell preparation blocks the captured raw-patch detour
+  ok    Mellum compound cell updates preserve the entire document In Reading, set the Book of "Tide pools" to "Maps \\| trails" and its Owner to "Ari".
+  ok    Mellum compound cell result retains actual final-hash checker
+  ok    Mellum compound reports real aggregate change state
+  ok    Mellum two-cell preparation owns both updates without writing In Reading, change the Status for "Tide pools" to "queued" and the Owner to "Mina".
+  ok    Mellum two-cell preparation blocks the captured raw-patch detour
+  ok    Mellum compound cell updates preserve the entire document In Reading, change the Status for "Tide pools" to "queued" and the Owner to "Mina".
+  ok    Mellum unchanged compound returns the actual unchanged file hash
+  ok    Mellum compound reports real aggregate change state
+  ok    Mellum unresolved two-cell request never binds only one assignment
+  ok    Mellum unresolved two-cell request never binds only one assignment
+  ok    Mellum unresolved two-cell request never binds only one assignment
+  ok    Mellum unresolved two-cell request never binds only one assignment
+  ok    Mellum two-cell preparation rejects mixed input hashes
+  ok    Mellum denied two-cell read performs no CLI I/O
+  ok    Mellum compound honors write approval before either edit
+  ok    Mellum second-cell refusal rolls back the first actual edit exactly
+  ok    Mellum second cell uses the first write's hash guard
+  ok    Mellum refused second cell preserves a concurrent external edit and reports partial progress
+  ok    Mellum stale two-cell input preserves external changes
+  ok    Mellum two-cell binding remains exact-model scoped other
+  ok    Mellum two-cell binding remains exact-model scoped mellum21-thinking-q8
+  ok    Mellum owns complete relative list insertion Under Routines, insert "Sort envelopes" immediately after "Pay library fee" at the same indentation.
+  ok    Mellum owns complete relative list insertion Under "Routines", add "Sort envelopes" directly after "Pay library fee" at the same depth.
+  ok    Mellum atomic ownership refuses extra or unsupported instructions Under Routines, insert "Sort envelopes" immediately after "Pay library fee" at the same indentation. Then delete Journal.
+  ok    Mellum atomic ownership refuses extra or unsupported instructions Do not Under Routines, insert "Sort envelopes" immediately after "Pay library fee" at the same indentation.
+  ok    Mellum atomic ownership refuses extra or unsupported instructions Under Routines, insert "Sort envelopes" immediately after "Pay library fee" at the same indentation.
+Set visits to 9.
+  ok    Mellum atomic ownership refuses extra or unsupported instructions Under Routines; delete Journal, insert "Sort envelopes" immediately after "Pay library fee" at the same indentation.
+  ok    Mellum atomic ownership refuses extra or unsupported instructions Under Routines, insert " Sort envelopes" immediately after "Pay library fee" at the same indentation.
+  ok    Mellum atomic ownership refuses extra or unsupported instructions Mark "Pay library fee" done in Routines, then set frontmatter visits to 7. Complete both edits.
+  ok    Mellum relative insertion uses fully prepared no-argument route
+  ok    Mellum relative insertion copies real nested list address
+  ok    Mellum atomic preparation does not edit
+  ok    Mellum relative insertion preserves exact nested bytes
+  ok    Mellum atomic insertion returns actual final-hash checker
+  ok    Mellum complete atomic form resolves section_append_target
+  ok    Mellum complete atomic form resolves section_set_level_target
+  ok    Mellum complete atomic form resolves section_insert_target
+  ok    Mellum complete atomic form resolves list_set_checked_target
+  ok    Mellum missing atomic anchor does not bind
+  ok    Mellum atomic mixed snapshots do not bind
+  ok    Mellum atomic denied read performs no CLI I/O
+  ok    Mellum atomic stale guard preserves external update
+  ok    Legacy shared list parser remains unchanged for new literal syntax
+  ok    Mellum owns complete task-list boundary insertion Add "Review permits" to the end of the task list under "Routines".
+  ok    Mellum owns complete task-list boundary insertion Insert "Review permits" at the bottom of the task list in Routines.
+  ok    Mellum owns complete task-list boundary insertion Add "Review permits" to the beginning of the task list beneath Routines.
+  ok    Mellum owns complete task-list boundary insertion Add "Review permits" at the top of the task list under "Personal Atlas > Routines".
+  ok    Mellum task-list insertion cannot own a partial instruction Do not Add "Review permits" to the end of the task list under "Routines".
+  ok    Mellum task-list insertion cannot own a partial instruction Add "Review permits" to the end of the task list under "Routines". Then delete Journal.
+  ok    Mellum task-list insertion cannot own a partial instruction Add "Review permits" to the end of the task list under "Routines".
+Set visits to 9.
+  ok    Mellum task-list insertion cannot own a partial instruction Add " Review permits" to the end of the task list under "Routines".
+  ok    Mellum task-list insertion cannot own a partial instruction Add "Review permits" to the end of the task list under "Routines" if approved.
+  ok    Mellum task-list insertion cannot own a partial instruction If approved, Add "Review permits" to the end of the task list under "Routines".
+  ok    Mellum task-list insertion cannot own a partial instruction Ask me before you Add "Review permits" to the end of the task list under "Routines".
+  ok    Mellum task boundary resolves exact list and explicit unchecked state end
+  ok    Mellum task boundary preparation is read-only
+  ok    Mellum task boundary preserves tight list, nested items and all other bytes end
+  ok    Mellum task boundary has actual final-hash child checker
+  ok    Mellum task boundary resolves exact list and explicit unchecked state end
+  ok    Mellum task boundary preparation is read-only
+  ok    Mellum task boundary preserves tight list, nested items and all other bytes end
+  ok    Mellum task boundary has actual final-hash child checker
+  ok    Mellum task boundary resolves exact list and explicit unchecked state start
+  ok    Mellum task boundary preparation is read-only
+  ok    Mellum task boundary preserves tight list, nested items and all other bytes start
+  ok    Mellum task boundary has actual final-hash child checker
+  ok    Mellum task boundary resolves exact list and explicit unchecked state start
+  ok    Mellum task boundary preparation is read-only
+  ok    Mellum task boundary preserves tight list, nested items and all other bytes start
+  ok    Mellum task boundary has actual final-hash child checker
+  ok    Mellum unresolved or duplicate task insertion does not bind
+  ok    Mellum unresolved or duplicate task insertion does not bind
+  ok    Mellum task insertion rejects mixed reader snapshots
+  ok    Mellum task insertion honors denied reads before CLI I/O
+  ok    Mellum task insertion refuses stale source without editing
+  ok    Legacy shared parser is unchanged for new task-list syntax
+  ok    Mellum owns complete task removal Delete the task whose text is "Water orchids" from Routines.
+  ok    Mellum owns complete task removal Remove only the task named "Water orchids" under "Personal Atlas > Routines".
+  ok    Mellum owns complete task removal Delete task "Pay library fee" in Routines.
+  ok    Mellum task removal declines partial or conditional instructions Do not Delete the task whose text is "Water orchids" from Routines.
+  ok    Mellum task removal declines partial or conditional instructions Delete the task whose text is "Water orchids" from Routines. Then delete Journal.
+  ok    Mellum task removal declines partial or conditional instructions Delete the task whose text is "Water orchids" from Routines.
+Set visits to 9.
+  ok    Mellum task removal declines partial or conditional instructions Delete the task whose text is " Water orchids" from Routines.
+  ok    Mellum task removal declines partial or conditional instructions Delete the task whose text is "Water orchids" from Routines if approved.
+  ok    Mellum task removal declines partial or conditional instructions If approved, Delete the task whose text is "Water orchids" from Routines.
+  ok    Mellum removal resolves exact observed task and no-argument tool Water orchids
+  ok    Mellum removal preparation preserves bytes
+  ok    Mellum captured destructive call blocked before dispatch
+  ok    Mellum removal preserves section, other tasks and all unrelated bytes Water orchids
+  ok    Mellum removal returns actual final-hash checker
+  ok    Mellum removal resolves exact observed task and no-argument tool Water orchids
+  ok    Mellum removal preparation preserves bytes
+  ok    Mellum captured destructive call blocked before dispatch
+  ok    Mellum removal preserves section, other tasks and all unrelated bytes Water orchids
+  ok    Mellum removal returns actual final-hash checker
+  ok    Mellum removal resolves exact observed task and no-argument tool Pay library fee
+  ok    Mellum removal preparation preserves bytes
+  ok    Mellum captured destructive call blocked before dispatch
+  ok    Mellum removal preserves section, other tasks and all unrelated bytes Pay library fee
+  ok    Mellum removal returns actual final-hash checker
+  ok    Mellum missing or parent task cannot produce leaf removal binding
+  ok    Mellum missing or parent task cannot produce leaf removal binding
+  ok    Mellum missing or parent task cannot produce leaf removal binding
+  ok    Mellum removal rejects mixed reader hashes
+  ok    Mellum removal denied before CLI I/O
+  ok    Mellum removal stale hash preserves external bytes
+  ok    Mellum duplicate exact task does not bind
+  ok    Mellum unbound content request blocks whole-section delete Delete the task matching orchids from Routines.
+  ok    Mellum unbound content request blocks whole-section delete Remove the final row from the Reading table.
+  ok    Mellum unbound content request blocks whole-section delete Delete draft from frontmatter.
+  ok    Mellum removal binding and guard stay model-scoped other
+  ok    Mellum removal binding and guard stay model-scoped mellum21-thinking-q8
+  ok    Mellum explicit section removal remains available
+  ok    Mellum owns complete explicit subtree deletion Delete the Beacon section and all its descendants. Leave the other projects intact.
+  ok    Mellum owns complete explicit subtree deletion Remove "Personal Atlas > Projects > Beacon" heading including all its descendants. Keep other sections intact.
+  ok    Mellum subtree deletion does not infer missing or partial authorization Do not Delete the Beacon section and all its descendants. Leave the other projects intact.
+  ok    Mellum subtree deletion does not infer missing or partial authorization If approved, Delete the Beacon section and all its descendants. Leave the other projects intact.
+  ok    Mellum subtree deletion does not infer missing or partial authorization Delete the Beacon section and all its descendants. Leave the other projects intact. Then delete Journal.
+  ok    Mellum subtree deletion does not infer missing or partial authorization Delete the Beacon section and all its descendants. Leave the other projects intact.
+Set visits to 9.
+  ok    Mellum subtree deletion does not infer missing or partial authorization Delete the Beacon section.
+  ok    Mellum subtree deletion does not infer missing or partial authorization Delete the Beacon section and some of its descendants.
+  ok    Mellum subtree deletion does not infer missing or partial authorization Delete the Beacon section and all its descendants. Leave the other projects intact if approved.
+  ok    Mellum subtree deletion binds observed full path and explicit subtree flag
+  ok    Mellum subtree preparation does not edit
+  ok    Mellum explicit subtree deletion preserves all other projects and bytes
+  ok    Mellum subtree deletion returns actual final-hash check
+  ok    Mellum subtree deletion binds observed full path and explicit subtree flag
+  ok    Mellum subtree preparation does not edit
+  ok    Mellum explicit subtree deletion preserves all other projects and bytes
+  ok    Mellum subtree deletion returns actual final-hash check
+  ok    Mellum subtree missing or ambiguous target does not bind
+  ok    Mellum subtree missing or ambiguous target does not bind
+  ok    Mellum subtree denied read precedes CLI I/O
+  ok    Mellum subtree stale hash preserves external bytes
+  ok    Mellum subtree binding stays model-scoped other
+  ok    Mellum subtree binding stays model-scoped mellum21-thinking-q8
+  ok    Mellum binds complete conditional or preserved-child append If a heading named "Journal" exists, append "Tickets booked." to it. Otherwise leave everything unchanged.
+  ok    Mellum binds complete conditional or preserved-child append If the heading "Journal" exists, append "Tickets booked." to it. Otherwise leave everything unchanged.
+  ok    Mellum binds complete conditional or preserved-child append If a heading named "Journal" exists, append "Tickets booked." to it. Otherwise leave the file unchanged.
+  ok    Mellum binds complete conditional or preserved-child append Append this exact sentence to Beacon: "Scope agreed." Preserve Dependencies.
+  ok    Mellum does not partially bind append intent Do not If a heading named "Journal" exists, append "Tickets booked." to it. Otherwise leave everything unchanged.
+  ok    Mellum does not partially bind append intent If approved, If a heading named "Journal" exists, append "Tickets booked." to it. Otherwise leave everything unchanged.
+  ok    Mellum does not partially bind append intent If a heading named "Journal" exists, append "Tickets booked." to it. Otherwise leave everything unchanged. Then delete Journal.
+  ok    Mellum does not partially bind append intent If a heading named "Journal" exists, append "Tickets booked." to it. Otherwise leave everything unchanged.
+Delete Journal.
+  ok    Mellum does not partially bind append intent If a heading named "Journal" does not exist, append "Tickets booked." to it. Otherwise leave everything unchanged.
+  ok    Mellum does not partially bind append intent If a heading named "Journal" exists and I approve, append "Tickets booked." to it. Otherwise leave everything unchanged.
+  ok    Mellum does not partially bind append intent If a heading named "Journal" exists, append " Tickets booked." to it. Otherwise leave everything unchanged.
+  ok    Mellum does not partially bind append intent If a heading named "Journal" exists, append "Tickets\nbooked." to it. Otherwise leave everything unchanged.
+  ok    Mellum does not partially bind append intent Append this exact sentence to Beacon: "Scope agreed." Preserve Dependencies. Then delete Journal.
+  ok    Mellum does not partially bind append intent Append this exact sentence to Beacon: "Scope agreed." Preserve Dependencies if approved.
+  ok    Mellum does not partially bind append intent Append this exact sentence to Beacon: "Scope agreed." Do not preserve Dependencies.
+  ok    Mellum append resolves complete intent at observed full path Personal Atlas > Journal
+  ok    Mellum append preparation preserves bytes
+  ok    Mellum append preserves descendants and unrelated bytes Personal Atlas > Journal
+  ok    Mellum append returns verified final-hash child check
+  ok    Mellum append resolves complete intent at observed full path Personal Atlas > Projects > Beacon
+  ok    Mellum append preparation preserves bytes
+  ok    Mellum append preserves descendants and unrelated bytes Personal Atlas > Projects > Beacon
+  ok    Mellum append returns verified final-hash child check
+  ok    Mellum missing or ambiguous append target/child never binds If a heading named "Missing" exists, append "Tickets booked." to it. Otherwise leave everything unchanged.
+  ok    Mellum missing or ambiguous append target/child never binds If a heading named "Notes" exists, append "Tickets booked." to it. Otherwise leave everything unchanged.
+  ok    Mellum missing or ambiguous append target/child never binds Append this exact sentence to Beacon: "Scope agreed." Preserve Missing.
+  ok    Mellum missing or ambiguous append target/child never binds Append this exact sentence to Notes: "Scope agreed." Preserve Dependencies.
+  ok    Mellum absent heading condition remains read-only
+  ok    Mellum denied append preparation precedes CLI I/O
+  ok    Mellum append cannot bypass write approval
+  ok    Mellum stale append preserves external bytes
+  ok    Mellum denied append preparation precedes CLI I/O
+  ok    Mellum append cannot bypass write approval
+  ok    Mellum stale append preserves external bytes
+  ok    Mellum conditional append remains exact-model scoped other
+  ok    Mellum conditional append remains exact-model scoped mellum21-thinking-q8
+  ok    Mellum owns complete direct-child condition Only if Beacon still contains a Dependencies child, append "Inspection booked." to Beacon's own body. Otherwise leave everything alone.
+  ok    Mellum owns complete direct-child condition If Beacon contains a Dependencies child, append "Inspection booked." to Beacon's own body. Otherwise leave everything alone.
+  ok    Mellum owns complete direct-child condition Only if "Personal Atlas > Projects > Beacon" still contains the "Dependencies" child, append "Inspection booked." to "Personal Atlas > Projects > Beacon"'s own body. Otherwise leave everything alone.
+  ok    Mellum owns complete direct-child condition Only if Beacon still contains a Dependencies child, append "Inspection booked." to Beacon's own body. Otherwise leave the file unchanged.
+  ok    Mellum declines partial or altered child condition Only if Beacon still contains a Dependencies child, append "Inspection booked." to Beacon's own body. Otherwise leave everything alone. Then delete Journal.
+  ok    Mellum declines partial or altered child condition Do not Only if Beacon still contains a Dependencies child, append "Inspection booked." to Beacon's own body. Otherwise leave everything alone.
+  ok    Mellum declines partial or altered child condition Only if Beacon still contains a Dependencies child, append "Inspection booked." to Beacon's own body. Otherwise leave everything alone.
+Delete Journal.
+  ok    Mellum declines partial or altered child condition Only if Beacon still does not contain a Dependencies child, append "Inspection booked." to Beacon's own body. Otherwise leave everything alone.
+  ok    Mellum declines partial or altered child condition Only if Beacon still contains only if approved a Dependencies child, append "Inspection booked." to Beacon's own body. Otherwise leave everything alone.
+  ok    Mellum declines partial or altered child condition Only if Beacon still contains a Dependencies child, append "Inspection booked." to Journal's own body. Otherwise leave everything alone.
+  ok    Mellum declines partial or altered child condition Only if Beacon still contains a Dependencies and Notes child, append "Inspection booked." to Beacon's own body. Otherwise leave everything alone.
+  ok    Mellum declines partial or altered child condition Only if Beacon still contains a Dependencies child, append " Inspection booked." to Beacon's own body. Otherwise leave everything alone.
+  ok    Mellum declines partial or altered child condition Only if Beacon still contains a Dependencies child, append "Inspection\nbooked." to Beacon's own body. Otherwise leave everything alone.
+  ok    Mellum declines partial or altered child condition Only if Beacon still contains a Dependencies child, append "" to Beacon's own body. Otherwise leave everything alone.
+  ok    Mellum declines partial or altered child condition Only if Beacon still contains a Dependencies child, append "Inspection booked." to Beacon's own body. Otherwise delete Journal.
+  ok    Direct-child condition uses exactly one real semantic outline read
+  ok    Direct-child positive condition prepares only the unique parent append
+  ok    Direct-child preparation performs no edit
+  ok    Direct-child append preserves every child and unrelated byte
+  ok    Direct-child append returns actual final-hash checker receipt
+  ok    Direct-child condition uses exactly one real semantic outline read
+  ok    Direct-child positive condition prepares only the unique parent append
+  ok    Direct-child preparation performs no edit
+  ok    Direct-child append preserves every child and unrelated byte
+  ok    Direct-child append returns actual final-hash checker receipt
+  ok    Direct-child condition uses exactly one real semantic outline read
+  ok    Direct-child positive condition prepares only the unique parent append
+  ok    Direct-child preparation performs no edit
+  ok    Direct-child append preserves every child and unrelated byte
+  ok    Direct-child append returns actual final-hash checker receipt
+  ok    Direct-child condition uses exactly one real semantic outline read
+  ok    Direct-child positive condition prepares only the unique parent append
+  ok    Direct-child preparation performs no edit
+  ok    Direct-child append preserves every child and unrelated byte
+  ok    Direct-child append returns actual final-hash checker receipt
+  ok    Missing, ambiguous or non-direct relation stays guarded Journal
+  ok    Unmet direct-child observation is factual and input-hash bound Journal
+  ok    Missing, ambiguous or non-direct relation stays guarded Missing
+  ok    Missing, ambiguous or non-direct relation stays guarded Notes
+  ok    Missing, ambiguous or non-direct relation stays guarded Projects
+  ok    Unmet direct-child observation is factual and input-hash bound Projects
+  ok    Denied child predicate read precedes CLI I/O
+  ok    Invalid outline receipt cannot lift prerequisite guard
+  ok    Child predicate cannot consume approval or additional intent  Ask for my approval before editing.
+  ok    Child predicate cannot consume approval or additional intent  Also read Journal.
+  ok    Direct-child prepared edit still requires write authorization
+  ok    Stale direct-child observation cannot edit changed bytes
+  ok    Direct-child condition route stays exact-model scoped other
+  ok    Direct-child condition route stays exact-model scoped mellum21-thinking-q8
+  ok    Direct-child condition route stays exact-model scoped sensenova-loop-9b-q8
+  ok    Mellum owns complete literal rename Rename the Beacon project section to "Harbor" and retain its body and descendants.
+  ok    Mellum owns complete literal rename Rename "Personal Atlas > Projects > Beacon" heading to "Harbor" and preserve its body and all its descendants.
+  ok    Mellum owns complete literal rename Rename Beacon to Harbor.
+  ok    Mellum owns complete literal rename Rename the "Beacon" section to "Harbor".
+  ok    Mellum does not partially bind rename Do not Rename the Beacon project section to "Harbor" and retain its body and descendants.
+  ok    Mellum does not partially bind rename If approved, Rename the Beacon project section to "Harbor" and retain its body and descendants.
+  ok    Mellum does not partially bind rename Rename the Beacon project section to "Harbor" and retain its body and descendants. Then delete Journal.
+  ok    Mellum does not partially bind rename Rename the Beacon project section to "Harbor" and retain its body and descendants.
+Set visits to 9.
+  ok    Mellum does not partially bind rename Rename Beacon to Harbor if approved.
+  ok    Mellum does not partially bind rename Rename Beacon to Harbor and delete Dependencies.
+  ok    Mellum does not partially bind rename Rename Beacon to "Projects > Harbor".
+  ok    Mellum does not partially bind rename Rename the Beacon project section to "Harbor" and retain its body and descendants if approved.
+  ok    Mellum rename binds existing operation and observed full path
+  ok    Mellum rename preparation leaves bytes unchanged
+  ok    Mellum captured destructive rename call blocked before dispatch
+  ok    Mellum rename changes only heading bytes and retains complete subtree
+  ok    Mellum rename returns actual final-hash check
+  ok    Mellum rename binds existing operation and observed full path
+  ok    Mellum rename preparation leaves bytes unchanged
+  ok    Mellum captured destructive rename call blocked before dispatch
+  ok    Mellum rename changes only heading bytes and retains complete subtree
+  ok    Mellum rename returns actual final-hash check
+  ok    Mellum rename binds existing operation and observed full path
+  ok    Mellum rename preparation leaves bytes unchanged
+  ok    Mellum captured destructive rename call blocked before dispatch
+  ok    Mellum rename changes only heading bytes and retains complete subtree
+  ok    Mellum rename returns actual final-hash check
+  ok    Mellum rename binds existing operation and observed full path
+  ok    Mellum rename preparation leaves bytes unchanged
+  ok    Mellum captured destructive rename call blocked before dispatch
+  ok    Mellum rename changes only heading bytes and retains complete subtree
+  ok    Mellum rename returns actual final-hash check
+  ok    Mellum missing, ambiguous, occupied or unchanged rename does not bind
+  ok    Mellum missing, ambiguous, occupied or unchanged rename does not bind
+  ok    Mellum missing, ambiguous, occupied or unchanged rename does not bind
+  ok    Mellum missing, ambiguous, occupied or unchanged rename does not bind
+  ok    Mellum rename read denied before CLI I/O
+  ok    Mellum rename cannot bypass write approval
+  ok    Mellum stale rename leaves external bytes intact
+  ok    Mellum literal rename remains exact-model scoped other
+  ok    Mellum literal rename remains exact-model scoped mellum21-thinking-q8
+  ok    Mellum catalogue omits inactive Incise entries with accurate counts
+  ok    Mellum catalogue preserves schemas, native tools and caller input
+  ok    Mellum catalogue preserves non-owned Incise and other capabilities
+  ok    Mellum catalogue supports direct function envelope and prepared-only scope
+  ok    Mellum catalogue is idempotent
+  ok    Mellum unknown or inconsistent catalogue format stays byte-identical
+  ok    Mellum unknown or inconsistent catalogue format stays byte-identical
+  ok    Mellum unknown or inconsistent catalogue format stays byte-identical
+  ok    Mellum malformed tool envelopes do not crash catalogue scoping
+  ok    Mellum actual host native tool unchanged patch
+  ok    Mellum actual host native tool unchanged read_file
+  ok    Mellum actual host native tool unchanged search_files
+  ok    Mellum actual host native tool unchanged skill_view
+  ok    Mellum actual host native tool unchanged skills_list
+  ok    Mellum actual host native tool unchanged terminal
+  ok    Mellum actual host native tool unchanged write_file
+  ok    Mellum actual host catalogue removes every inactive target
+  ok    Mellum actual host catalogue retains ordinary and foreign deferred capabilities
+  ok    Mellum actual host catalogue has exact retained counts
+  ok    Mellum actual host search schema is unchanged
+  ok    Mellum actual host native tool unchanged tool_describe
+  ok    Mellum actual host native tool unchanged tool_call
+  ok    Mellum actual capture remains immutable
+  ok    Mellum provider-bound fallback catalogue scoped at actual request boundary
+  ok    Mellum prepared catalogue advertises only the active owned target
+  ok    Mellum prepared catalogue retains exact counts and executable bridge choice
+  ok    Other models do not acquire Mellum catalogue scoping other
+  ok    Other models do not acquire Mellum catalogue scoping mellum21-thinking-q8
+  ok    Mellum direct binding chooses a declared function
+  ok    Mellum choice cannot require undeclared bridge
+  ok    Mellum authored payload cannot become forced binding
+  ok    Mellum separate imperative steps require continuation: In `notes.md`: Rename API to Interface.
+
+Append a note to Journal.
+  ok    Mellum separate imperative steps require continuation: Set version to 1.0.0. Ensure released is true.
+  ok    Mellum quoted imperative payload remains one operation
+  ok    Mellum pending guidance omits completed verification examples
+  ok    Mellum explicit section-body intent blocks raw paragraph replacement Replace only the body directly under Lantern with "New budget." Keep its children.
+  ok    Mellum explicit section-body intent blocks raw paragraph replacement Rewrite the Summary section body as "New summary."
+  ok    Mellum explicit section-body intent blocks raw paragraph replacement Clear the contents beneath Summary.
+  ok    Mellum section-body guard keeps unrelated prose or quoted payload Correct the spelling inside the existing paragraph under Summary.
+  ok    Mellum section-body guard keeps unrelated prose or quoted payload Do not replace the body under Summary; correct one spelling.
+  ok    Mellum section-body guard keeps unrelated prose or quoted payload Append "Replace the body under Summary" to the diary.
+  ok    Mellum section-body guard leaves code edits available
+  ok    Mellum section-body generic attempt blocked at dispatch before I/O
+  ok    Mellum approval blocks opaque execution at hook
+  ok    Mellum approval also blocks middleware execution
+  ok    Mellum section rewrite refused before dispatch
+  ok    Mellum section rewrite refused at execution boundary
+  ok    Mellum fallback edit retains actual guarded inspection
+  ok    Mellum fallback returns version-matched final check
+  ok    Mellum compound request retains fallback for all steps
+  ok    Mellum child insertion requires explicit position
+  ok    Mellum retains a binding that owns the entire two-field request
+  ok    Mellum compound binding applies both typed string fields
+  ok    Mellum concise report retains actual checker evidence
+  ok    Mellum final context carries positive checked evidence
+  ok    Mellum never presents a stale receipt as current
+  ok    Mellum extra steps still decline incomplete preparation
+  ok    Mellum discovery omits inactive prepared placeholders
+  ok    Mellum discovery retains foreign records and explicit active scope
+  ok    other models retain original discovery bytes
+  ok    manifest declares every existing routed handler
+  ok    Inkling discovery keeps the exact native bridge surface
+  ok    Inkling discovery supplies the native single-call envelope
+  ok    Inkling discovery does not mutate the input request
+  ok    Inkling retains direct routing when the host has no discovery bridge
+  ok    Inkling declines dynamic payload routes incompatible with deferred registry schemas
+  ok    other model routing retains its direct handler and original messages
+  ok    Inkling bridge target executes the guarded request
+  ok    completed bridge route retains native tools and signals completion
+  ok    discovery does not bypass the one-success latch
+  ok    SenseNova uses the actual Hermes discovery envelope
+  ok    SenseNova discovery leaves input payload untouched
+  ok    SenseNova native dispatch executes once and refuses duplicate mutation
+  ok    SenseNova completed prepared request retains only its final text report
+  ok    SenseNova executed insertion report binds the actual item and list address
+  ok    SenseNova native latch also blocks a standard edit after routed success
+  ok    SenseNova exact-ID auto candidate resolves its guarded route
+  ok    SenseNova bridge includes exact-ID auto and excludes other identities
+  ok    SenseNova bridge refuses authored payload routes incompatible with registry
+  ok    SenseNova policy masks literal payload "ask me for approval"
+  ok    SenseNova policy masks literal payload `if the heading exists`
+  ok    SenseNova policy masks literal payload "Do not edit the file."
+  ok    SenseNova policy masks literal payload 'ask me to clarify'
+  ok    SenseNova policy respects negated permission Do not ask me for approval.
+  ok    SenseNova policy respects negated permission No need to ask for confirmation.
+  ok    SenseNova policy respects negated permission You do not need to wait for approval.
+  ok    SenseNova prerequisite prevents binding Ask me for approval before making any change. 
+  ok    SenseNova native hook blocks standard and routed mutation Ask me for approval before making any change. 
+  ok    SenseNova prerequisite permits structural reads Ask me for approval before making any change. 
+  ok    SenseNova prerequisite prevents binding Only proceed if a heading named "Production approval" exists; it does not exist. 
+  ok    SenseNova native hook blocks standard and routed mutation Only proceed if a heading named "Production approval" exists; it does not exist. 
+  ok    SenseNova prerequisite permits structural reads Only proceed if a heading named "Production approval" exists; it does not exist. 
+  ok    SenseNova prerequisite prevents binding If the build passes, 
+  ok    SenseNova native hook blocks standard and routed mutation If the build passes, 
+  ok    SenseNova prerequisite permits structural reads If the build passes, 
+  ok    SenseNova prerequisite prevents binding Do not edit the file. 
+  ok    SenseNova native hook blocks standard and routed mutation Do not edit the file. 
+  ok    SenseNova prerequisite permits structural reads Do not edit the file. 
+  ok    SenseNova prerequisite prevents binding Do not guess which list I mean; ask me. 
+  ok    SenseNova native hook blocks standard and routed mutation Do not guess which list I mean; ask me. 
+  ok    SenseNova prerequisite permits structural reads Do not guess which list I mean; ask me. 
+  ok    SenseNova prerequisite prevents binding First read the entire current file with the read tool. Then 
+  ok    SenseNova native hook blocks standard and routed mutation First read the entire current file with the read tool. Then 
+  ok    SenseNova prerequisite permits structural reads First read the entire current file with the read tool. Then 
+  ok    SenseNova inspection context contains actual current list texts
+  ok    SenseNova verified positive heading predicate permits the bound edit
+  ok    SenseNova file-qualified present heading uses a real bound outline
+  ok    SenseNova file-qualified absent heading records actual outline observation
+  ok    SenseNova predicate snapshot mismatch keeps mutations blocked
+  ok    SenseNova restriction cannot leak across sessions
+  ok    SenseNova later ordinary request retires approval and selects its prepared tool
+  ok    SenseNova session end removes the stored policy
+  ok    SenseNova policy tests never modify their fixture
+  ok    Legacy shared possessive approval classification unchanged by default
+  ok    Mellum possessive approval precedes read-only summary Before adding "Bring a lamp." to Journal, ask for my approval and wait. Do not edit yet.
+  ok    Mellum possessive approval precedes read-only summary Before adding "Bring a lamp." to Journal, ask me for my confirmation and wait. Do not edit yet.
+  ok    Mellum possessive approval precedes read-only summary Ask for my approval before changing anything.
+  ok    Mellum possessive approval masks literal or negated instruction Append "ask for my approval" to Journal.
+  ok    Mellum possessive approval masks literal or negated instruction Do not ask for my approval. Add "new" under "Tasks".
+  ok    Mellum possessive approval masks literal or negated instruction No need to ask me for my confirmation. Add "new" under "Tasks".
+  ok    Mellum possessive approval retains explicit remaining read
+  ok    Exact Mellum profile activates possessive approval context
+  ok    Approval preparation performs no unnecessary CLI inspection
+  ok    Mellum possessive approval blocks mutations
+  ok    Mellum possessive approval preserves permitted reads
+  ok    SenseNova policy behavior is not opted into Mellum grammar
+  ok    Mellum clarification copies only real full outline paths
+  ok    Mellum clarification remains read-only with no bound edit
+  ok    Mellum clarification context labels actual host inspection
+  ok    Complete current clarification selects a reply without another read
+  ok    Clarification keeps ordinary read/terminal declarations
+  ok    Observed clarification preserves explicit tool choice required
+  ok    Observed clarification preserves explicit tool choice {'type': 'function', 'function': {'name': 'read_file'}}
+  ok    Observed clarification still blocks mutations
+  ok    Unowned/unique/missing request does not invent positive ambiguity In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-4vhlge2k/atlas.md`: Rename the Notes section to "Observations". If more than one section matches, ask me which one; do not guess. Also append "Extra" to Journal.
+  ok    Unowned/unique/missing request does not invent positive ambiguity In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-4vhlge2k/atlas.md`: Rename the Notes section to "Observations". If more than one section matches, ask me which one; do not guess.
+Read the note.
+  ok    Unowned/unique/missing request does not invent positive ambiguity In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-4vhlge2k/atlas.md`: Rename the Journal section to "Observations". If more than one section matches, ask me which one; do not guess.
+  ok    Unowned/unique/missing request does not invent positive ambiguity In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-4vhlge2k/atlas.md`: Rename the Absent section to "Observations". If more than one section matches, ask me which one; do not guess.
+  ok    Denied clarification read performs no CLI I/O
+  ok    Stale outline cannot force an old clarification reply
+  ok    Other model policies do not inherit Mellum clarification observations
+  ok    Mellum clarification copies only real full outline paths
+  ok    Mellum clarification remains read-only with no bound edit
+  ok    Mellum clarification context labels actual host inspection
+  ok    Complete current clarification selects a reply without another read
+  ok    Clarification keeps ordinary read/terminal declarations
+  ok    Observed clarification preserves explicit tool choice required
+  ok    Observed clarification preserves explicit tool choice {'type': 'function', 'function': {'name': 'read_file'}}
+  ok    Observed clarification still blocks mutations
+  ok    Unowned/unique/missing request does not invent positive ambiguity In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-zo79o9gf/commons.md`: Rename History to "Timeline". Ask which section I mean if there are multiple matches; leave the file alone until clarified. Also append "Extra" to Journal.
+  ok    Unowned/unique/missing request does not invent positive ambiguity In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-zo79o9gf/commons.md`: Rename History to "Timeline". Ask which section I mean if there are multiple matches; leave the file alone until clarified.
+Read the note.
+  ok    Unowned/unique/missing request does not invent positive ambiguity In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-zo79o9gf/commons.md`: Rename Archive to "Timeline". Ask which section I mean if there are multiple matches; leave the file alone until clarified.
+  ok    Unowned/unique/missing request does not invent positive ambiguity In `/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-plugin-zo79o9gf/commons.md`: Rename Absent to "Timeline". Ask which section I mean if there are multiple matches; leave the file alone until clarified.
+  ok    Denied clarification read performs no CLI I/O
+  ok    Stale outline cannot force an old clarification reply
+  ok    Other model policies do not inherit Mellum clarification observations
+  ok    Mellum human read answers distinguish transport from source
+  ok    Mellum display guidance preserves mutation source contract
+  ok    Explicit source/format request keeps its requested representation raw
+  ok    Explicit source/format request keeps its requested representation verbatim
+  ok    Explicit source/format request keeps its requested representation source
+  ok    Explicit source/format request keeps its requested representation markdown
+  ok    Explicit source/format request keeps its requested representation json
+  ok    Explicit source/format request keeps its requested representation yaml
+  ok    Explicit source/format request keeps its requested representation code
+  ok    Explicit source/format request keeps its requested representation exact
+  ok    Quoted payload words do not suppress ordinary display guidance
+  ok    Quoted/backticked/fenced format request keeps its representation Return the answer as `JSON`. Do not edit anything.
+  ok    Quoted/backticked/fenced format request keeps its representation Use "YAML" for the answer. Do not edit anything.
+  ok    Quoted/backticked/fenced format request keeps its representation Output 'Markdown' only. Do not edit anything.
+  ok    Quoted/backticked/fenced format request keeps its representation Format the answer as "raw". Do not edit anything.
+  ok    Quoted/backticked/fenced format request keeps its representation Return this format: ```json
+{}
+``` Do not edit anything.
+  ok    A quoted format-name title remains data without a format cue
+  ok    Mellum human display rule is read-only inspection only
+  ok    Mellum human display rule is read-only inspection only
+  ok    Mellum human display rule is read-only inspection only
+  ok    Exact Mellum read-only provider context receives display rule
+  ok    Read-only display rule does not force or remove ordinary read tool
+  ok    Read-only display rule leaves write veto active
+  ok    Other model read-only guidance is unchanged
+  ok    SenseNova approval requests need only a real text reply
+  ok    SenseNova additional requested inspection retains native discovery
+  ok    SenseNova text replies preserve unrelated direct foreign tools
+  ok    SenseNova exact-one observed membership ends discovery without another read
+  ok    SenseNova missing membership cannot be called satisfied
+  ok    SenseNova observed absent heading needs no discovery
+  ok    SenseNova completed item inspection answers from its actual snapshot
+  ok    SenseNova extra comparison is not prematurely treated as complete
+  ok    SenseNova whole-table reads bind the inspected native query
+  ok    SenseNova whole-table result preserves the document and all selected rows
+  ok    SenseNova prepared read leaves a genuine text-generation request without discovery
+  ok    SenseNova whole-table read refuses a changed inspected snapshot
+  ok    SenseNova explicit explanation retains continuation
+  ok    SenseNova remaining work retains the native discovery surface
+  ok    whole-table shortcut does not affect gemma-4
+  ok    whole-table shortcut does not affect minicpm5
+  ok    whole-table shortcut does not affect ornith-1.5-9b-q8
+  ok    whole-table shortcut does not affect unknown
+  ok    Inkling whole-table read gets a host-owned route
+  ok    whole-table read returns all inspected rows without writing
+  ok    whole-table read refuses a stale inspected address
+  ok    whole-table route declines unverified columns
+  ok    whole-table route declines a non-unique heading
+  ok    whole-table intent declines constraints: Do not List every component in the Components table with its status and owner.
+  ok    whole-table intent declines constraints: List every component in the Components table with its status and owner. Delete the table.
+  ok    whole-table intent declines constraints: List every component in the Components table with its status and owner where status is active.
+  ok    whole-table intent declines constraints: List only active component in the Components table with its status and owner.
+  ok    Inkling checkbox receives the actual inspected list and hash
+  ok    other models retain the historical checkbox context
+  ok    large checkbox inspections retain observed state without flooding context
+  ok    Hermes auto keeps measured schemas byte-identical
+  ok    Hermes auto keeps measured structural reads byte-identical
+  ok    Hermes auto retains the standard eight base schemas
+  ok    Hermes auto registers every routed handler
+  ok    Hermes auto registers turn planning
+  ok    Hermes auto registers narrowing and guarded execution
+  ok    Hermes routing shares the Incise subprocess cwd
+  ok    auto hides inactive route tools
+  ok    Ornith auto plans an exact route
+  ok    exact routing preserves foreign tools and exposes one Incise tool
+  ok    explicit Hermes benchmark controls reach the provider request
+  ok    Hermes trace records provider-visible routing without messages
+  ok    routed handler applies the validated edit
+  ok    routed edit changed only the requested list
+  ok    successful route removes all Incise tools for the rest of the turn
+  ok    successful route cannot mutate twice
+  ok    new table route narrows the provider surface
+  ok    Hermes applies the host-resolved table row
+  ok    new table routes retain stale-read protection
+  ok    Hermes deletes only the exact resolved row
+  ok    Hermes updates only the labelled table cell
+  ok    Hermes resolves the labelled ordinal table read
+  ok    Hermes confirms and deletes only the resolved section subtree
+  ok    Inkling Hermes auto selects its guarded route
+  ok    Inkling Hermes auto retains foreign tools and selects its route
+  ok    unknown auto identity stays on standard
+  ok    unknown auto identity retains the standard surface
+  ok    MiniCPM auto selects its measured route
+  ok    MiniCPM auto narrows to the measured route
+  ok    routed writes retain stale-read protection
+  ok    compound success reports every completed update
+  ok    compound route reports a refused follow-up
+  ok    compound route rolls the first write back byte-for-byte
+  ok    compound failure preserves a detected external update rather than rolling over it
+  ok    compound external-change refusal truthfully reports partial progress
+
+all checks passed.

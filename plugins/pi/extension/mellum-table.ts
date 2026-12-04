@@ -6,6 +6,20 @@ import type { Snapshot } from "./literal-binding.ts";
 
 export interface LiteralCell { table: string | null; column: string; label: string; value: string; identity?: string; preserveLabel?: boolean }
 
+/** A complete, unquoted comma-separated row, in the inspected column order. */
+export function literalRowAdd(prompt: string): { heading: string; values: string[] } | undefined {
+	if (/[\r\n]/.test(prompt.trim())) return;
+	const text = prompt.trim().replace(/^in\s+(?:`[^`\r\n]+\.md`|@?[A-Za-z0-9_./-]+\.md)\s*[:,]\s*/i, "");
+	const match = /^add\s+(?:this|an?)\s+(?:[A-Za-z][A-Za-z-]*\s+)?(?:entry|row)\s+at\s+the\s+end\s+of\s+(.+?):\s*(.+?)\s*\.?$/i.exec(text);
+	if (!match) return;
+	const heading = title(match[1]);
+	const values = match[2].split(",").map(value => value.trim());
+	const unsafe = /["“”`\r\n.!?;:]|\b(?:if|unless|then|and|also|before|after|when|wait|ask|only|except)\b/i;
+	if (!heading || unsafe.test(heading) || values.length < 2 || values.length > 32 ||
+		values.some(value => !value || value.length > 240 || unsafe.test(value) || barePipe(value))) return;
+	return { heading, values };
+}
+
 function title(value: string): string | undefined {
 	const text = value.trim().replace(/^"([^"\r\n]+)"$/, "$1");
 	return text && text.length <= 240 && !/["\r\n.!?;]/.test(text) ? text : undefined;

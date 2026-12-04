@@ -4,11 +4,23 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { literalCell, literalAssignment, literalRowCell, bindLiteralCell } from "../extension/mellum-table.ts";
+import { literalCell, literalAssignment, literalRowCell, literalRowAdd, bindLiteralCell } from "../extension/mellum-table.ts";
 import { parseTableSummary, type TableEntry } from "../extension/safe-routed.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
 const binary = resolve(root, "target/debug/incise");
+
+test("ordered entry requests preserve distinct cells and own all instructions", () => {
+	assert.deepEqual(literalRowAdd('In `note.md`: Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.'),
+		{ heading: "Equipment", values: ["West dinghy", "evening", "Jules"] });
+	assert.deepEqual(literalRowAdd('Add a supplier row at the end of Vendors: Paper depot, open, Ari Chen.'),
+		{ heading: "Vendors", values: ["Paper depot", "open", "Ari Chen"] });
+	const request = 'Add this entry at the end of Roster: Finch, active, Sol.';
+	for (const bad of ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+		request + '\nSet draft to true.', request.replace('active', ''), request.replace('active', '"a,b"'),
+		request.replace('active', 'bad | cell'), request.replace('Roster', 'Roster if approved'),
+		request.replace('active', 'active and then delete Notes')]) assert.equal(literalRowAdd(bad), undefined, bad);
+});
 function cli(operation: string, file: string, args?: unknown, hash?: string) {
 	return JSON.parse(execFileSync(binary, [operation, file, ...(args ? ["--args", JSON.stringify(args)] : []),
 		...(hash ? ["--if-match", hash] : []), "--json"], { encoding: "utf8" }));

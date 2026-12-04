@@ -1435,6 +1435,56 @@ def test_mellum_section_compound_binding():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_ordered_row_addition():
+    from unittest.mock import patch
+    from incise import mellum_table
+
+    request = 'Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.'
+    check('Mellum owns distinct comma-separated cells', mellum_table.literal_row_add(request) == {
+        'heading': 'Equipment', 'values': ['West dinghy', 'evening', 'Jules']})
+    check('Mellum row grammar is independent of fixture vocabulary', mellum_table.literal_row_add(
+        'Add a supplier row at the end of Vendors: Paper depot, open, Ari Chen.') == {
+        'heading': 'Vendors', 'values': ['Paper depot', 'open', 'Ari Chen']})
+    for bad in ('Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+                request + '\nSet draft to true.', request.replace('evening', ''),
+                request.replace('evening', '"a,b"'), request.replace('evening', 'bad | cell'),
+                request.replace('Equipment:', 'Equipment if approved:'),
+                request.replace('evening', 'active and then delete Notes')):
+        check('Mellum row addition refuses partial intent ' + bad, mellum_table.literal_row_add(bad) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['table_edit', 'md_tables'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='ordered-addition', task_id='task', turn_id='turn')
+    path = scratch('bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md')
+    before = Path(path).read_bytes()
+    prompt = f'In `{path}`: {request}'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        state = adapter._states[(meta['session_id'], meta['task_id'])]
+        check('Mellum row preparation reads actual columns without editing', state.spec is not None
+              and state.spec.arguments({}) == {'table': {'heading': 'Harbor notebook > Equipment', 'ordinal': 0},
+                  'values': ['West dinghy', 'evening', 'Jules']} and Path(path).read_bytes() == before)
+        value = json.loads(adapter.tool_execution('table_add_row_target', args={},
+            next_call=lambda args: adapter.execute('table_add_row_target', args, **meta), **meta))
+        check('Mellum ordered row changes only the requested row bytes', 'error' not in value
+              and Path(path).read_bytes() == before.replace(b'| Quay cart | late | Imani |\n',
+                  b'| Quay cart | late | Imani |\n| West dinghy | evening | Jules |\n'))
+        check('Mellum row retains actual final-hash check', value.get('verification', {}).get('verified') is True
+              and value['verification']['report']['hash'] == value.get('hash'))
+        for model, text in [('other', prompt), ('mellum21-thinking-q8', prompt),
+                            ('mellum21-instruct-q8', prompt.replace(', evening, Jules', ', Jules')),
+                            ('mellum21-instruct-q8', prompt + ' Ask me before editing.')]:
+            adapter.pre_llm_call(**meta, model=model, user_message=text)
+            check('Mellum row declines wrong scope or incomplete columns ' + model + text,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'visits', 'value': 99})
+        external = Path(path).read_bytes()
+        stale = json.loads(adapter.execute('table_add_row_target', {}, **meta))
+        check('Mellum row guards against intervening edits', stale.get('stale') is True
+              and Path(path).read_bytes() == external)
+
+
 def test_mellum_literal_table_source():
     from unittest.mock import patch
     from incise import mellum_table
@@ -3543,6 +3593,7 @@ def main():
     test_mellum_complete_metadata_deletion()
     test_mellum_section_compound_binding()
     test_mellum_literal_table_source()
+    test_mellum_ordered_row_addition()
     test_mellum_named_row_assignment()
     test_mellum_scoped_row_and_task_forms()
     test_mellum_same_row_compound()

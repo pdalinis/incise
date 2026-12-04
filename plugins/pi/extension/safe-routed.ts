@@ -22,7 +22,7 @@ import { conditionalAppend, literalRequest } from "./literal-requests.ts";
 import { bindLiteralRequest, type LiteralBinding } from "./literal-binding.ts";
 import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
 import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
-import { literalCell, literalAssignment, literalRowCell, bindLiteralCell } from "./mellum-table.ts";
+import { literalCell, literalAssignment, literalRowCell, literalRowAdd, bindLiteralCell } from "./mellum-table.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
@@ -1033,6 +1033,21 @@ async function routeForPrompt(
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
+	const literalAdd = literalRequests ? literalRowAdd(prompt) : undefined;
+	if (literalAdd) {
+		const result = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);
+		if (result.code !== 0 || result.payload.ok === false ||
+			typeof result.payload.hash !== "string" || !/^[a-f0-9]{64}$/.test(result.payload.hash)) return;
+		const table = resolveTableEntry(parseTableSummary(String(result.payload.text ?? "")), literalAdd.heading);
+		if (!table || table.columns.length !== literalAdd.values.length || new Set(table.columns).size !== table.columns.length) return;
+		const schema = tableAddRowSchema(table);
+		return { kind: "table-add-row-target", path, hash: result.payload.hash, schema,
+			operation: "table-add-row", write: true,
+			arguments: () => ({ table: { heading: table.heading, ordinal: table.ordinal }, values: [...literalAdd.values] }),
+			inspection: `Host inspection: tables at input hash ${result.payload.hash}; one target with exactly ${table.columns.length} columns.`,
+			systemPrompt: `Incise resolved the complete comma-separated row against the inspected column order. Use ${schema.name} once with no arguments; the host supplies the exact cells and guarded input hash.`,
+		};
+	}
 	const cell = literalRequests ? (literalCell(prompt) ?? literalAssignment(prompt) ?? literalRowCell(prompt)) : undefined;
 	if (cell) {
 		const binding = await bindLiteralCell(cell, {

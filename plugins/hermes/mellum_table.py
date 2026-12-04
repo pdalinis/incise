@@ -18,6 +18,46 @@ def bare_pipe(text):
     return False
 
 
+def literal_row_add(prompt):
+    """Own one unquoted comma-separated row in the inspected column order."""
+    text = request_text(prompt)
+    if text is None:
+        return None
+    match = re.fullmatch(
+        r'add\s+(?:this|an?)\s+(?:[A-Za-z][A-Za-z-]*\s+)?(?:entry|row)\s+'
+        r'at\s+the\s+end\s+of\s+(.+?):\s*(.+?)\s*\.?', text, re.I)
+    if not match:
+        return None
+    heading = title(match[1])
+    values = [value.strip() for value in match[2].split(',')]
+    unsafe = r'["“”`\r\n.!?;:]|\b(?:if|unless|then|and|also|before|after|when|wait|ask|only|except)\b'
+    if (not heading or re.search(unsafe, heading, re.I) or not 2 <= len(values) <= 32
+            or any(not value or len(value) > 240 or re.search(unsafe, value, re.I)
+                   or bare_pipe(value) for value in values)):
+        return None
+    return {'heading': heading, 'values': values}
+
+
+def prepare_row_add(request, path):
+    from . import safe_routed as host
+    packet = host._run_read('tables', path)
+    if not valid_hash(packet):
+        return None
+    table = host.resolve_table_entry(host.parse_table_summary(str(packet.get('text', ''))), request['heading'])
+    if (not table or len(table.columns) != len(request['values'])
+            or len(set(table.columns)) != len(table.columns)):
+        return None
+    return host.RouteSpec('table-add-row-target', path,
+        host._schema('table_add_row_target',
+                     'Add the complete row in the inspected column order. The host owns every cell; supply no arguments.'),
+        'table-add-row', True, lambda _params: {
+            'table': {'heading': table.heading, 'ordinal': table.ordinal}, 'values': list(request['values'])},
+        'Incise resolved the complete comma-separated row against the inspected column order. '
+        'Use table_add_row_target once with no arguments; the host supplies the exact cells and guarded input hash.',
+        hash=packet['hash'], inspection=f'Host inspection: tables at input hash {packet["hash"]}; '
+        f'one target with exactly {len(table.columns)} columns.')
+
+
 def literal_cell(prompt):
     text = request_text(prompt)
     if text is None:
@@ -139,14 +179,17 @@ def literal_row_cell(prompt):
 
 def prepare(prompt, cwd):
     from . import safe_routed as host
+    addition = literal_row_add(prompt)
     request = literal_cell(prompt) or literal_cells(prompt) or literal_assignment(prompt) or literal_row_cell(prompt)
     found = host.extract_markdown_path(prompt)
-    if not request or not found:
-        return None
-    if request['table'] is None and not request.get('identity'):
+    if not (request or addition) or not found:
         return None
     path = str((Path(cwd) / found).resolve())
     if host.safety.check_read(path):
+        return None
+    if addition:
+        return prepare_row_add(addition, path)
+    if request['table'] is None and not request.get('identity'):
         return None
     summary = host._run_read('tables', path)
     if not valid_hash(summary):

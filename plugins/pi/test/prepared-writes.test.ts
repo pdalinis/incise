@@ -62,6 +62,38 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
 
+test("Mellum ordered row preparation preserves column boundaries, scope and stale guards", async t => {
+	const initial = "# Notes\n\n## Roster\n\n| Label | Slot | Owner |\n| --- | --- | --- |\n| Existing | noon | Ari |\n";
+	const request = "In note.md: Add this equipment entry at the end of Roster: New dinghy, evening, Jules.";
+	const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await h.start(request);
+	assert.equal(h.routing.preparedWriteBinding(), "table_add_row_target");
+	assert.equal(await readFile(h.path, "utf8"), initial);
+	const result = await h.tools.get("table_add_row_target").execute("row", {}, undefined, undefined, h.ctx);
+	assert.equal(await readFile(h.path, "utf8"), initial + "| New dinghy | evening | Jules |\n");
+	assert.equal(result.terminate, true);
+	const checked = await h.emit("tool_result", { toolName: "table_add_row_target", ...result, isError: false });
+	assert.equal(checked.details.verification.verified, true);
+	assert.equal(checked.details.verification.report.hash, (await h.checkNative()).hash);
+	for (const [document, model, prompt] of [
+		[initial, "other", request],
+		[initial, "mellum21-instruct-q8", request.replace(", evening, Jules", ", Jules")],
+		[initial + "\n## Other\n\n" + initial.slice(initial.indexOf("## Roster")), "mellum21-instruct-q8", request],
+		[initial, "mellum21-instruct-q8", request + " Ask me before editing."],
+	]) {
+		const declined = await harness(t, true, false, document, "note.md", model);
+		await declined.start(prompt);
+		assert.equal(declined.routing.preparedWriteBinding(), undefined);
+		assert.equal(await readFile(declined.path, "utf8"), document);
+	}
+	const stale = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await stale.start(request);
+	await writeFile(stale.path, initial + "\nExternal edit.\n");
+	await assert.rejects(stale.tools.get("table_add_row_target").execute("stale-row", {}, undefined, undefined, stale.ctx),
+		(error: any) => error.kind === "stale" && error.exitCode === 3);
+	assert.equal(await readFile(stale.path, "utf8"), initial + "\nExternal edit.\n");
+});
+
 test("Mellum captured task requests become complete guarded operations before model argument selection", async t => {
 	const initial = "# Notebook\n\n## Errands\n\n- [ ] Collect samples\n  - [ ] Label jars\n  - [x] Calibrate scale\n- [ ] Mail permits\n";
 	for (const sample of [

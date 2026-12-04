@@ -2953,6 +2953,7 @@ class SafeRoutedAdapter:
             or mellum_table.literal_cell(str(user_message or ""))
             or mellum_table.literal_cells(str(user_message or ""))
             or mellum_table.literal_assignment(str(user_message or ""))
+            or mellum_table.literal_row_add(str(user_message or ""))
             or mellum_table.literal_row_cell(str(user_message or "")))
         continuation = (self._mellum(model) and mellum_workflow.needs_continuation(str(user_message or ""))
                         and frontmatter_release_intent(str(user_message or "")) is None
