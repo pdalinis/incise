@@ -1,0 +1,35 @@
+{
+  "source": "actual-pi-sdk-termination",
+  "tool": "section_append_target",
+  "tool_call_id": "policy-sdk-call",
+  "text": "Applied: changed the body of \"Travel\" (+2 lines).\nIncise check: info; 1 finding(s), at the resulting file hash. No repairs applied.",
+  "hash": "6e114c5fb0bd803d9b73167c3c1486ad7e657f10717ae4088936fd951fdacc56",
+  "check_status": "info",
+  "findings": [
+    {
+      "code": "table.ragged_alignment",
+      "severity": "info",
+      "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+      "address": {
+        "table": {
+          "heading": "Personal Atlas > Reading",
+          "ordinal": 0
+        }
+      },
+      "span": {
+        "start": 357,
+        "end": 501
+      },
+      "repair_class": "explicit",
+      "repair": {
+        "operation": "table-realign",
+        "arguments": {
+          "table": {
+            "heading": "Personal Atlas > Reading",
+            "ordinal": 0
+          }
+        }
+      }
+    }
+  ]
+}

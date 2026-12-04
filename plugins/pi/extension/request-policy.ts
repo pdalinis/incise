@@ -1,9 +1,12 @@
+import { clarifyingRename } from "./literal-requests.ts";
+
 export interface PreparedRequestPolicy {
 	mode: "read-only" | "conditional";
 	headingCondition?: { heading: string; prepareWhenPresent: boolean };
 	context: string;
 	inspectionComplete?: boolean;
 	approvalRequired?: boolean;
+	sectionClarification?: string;
 	listInspection?: { heading: string; loose: boolean; exactlyOnce?: string };
 }
 
@@ -17,7 +20,7 @@ export function policyToolRefusal(policy: PreparedRequestPolicy): string {
 export function policyAllowsTool(toolName: string, input: unknown): boolean {
 	if (["read", "grep", "find", "ls", "table_get", "table_query", "frontmatter_get", "list_get", "section_get",
 		"md_tables", "md_lists", "md_outline", "md_check",
-		"approval_request_target", "condition_result_target", "list_inspection_target", "list_readback_target"].includes(toolName)) return true;
+		"approval_request_target", "condition_result_target", "section_clarification_target", "list_inspection_target", "list_readback_target"].includes(toolName)) return true;
 	if (toolName !== "bash" || !input || typeof input !== "object" || Array.isArray(input)) return false;
 	const arguments_ = input as Record<string, unknown>;
 	if (Object.keys(arguments_).some(key => !["command", "timeout"].includes(key))) return false;
@@ -28,7 +31,7 @@ export function policyAllowsTool(toolName: string, input: unknown): boolean {
 }
 
 /** Preserve prerequisites outside quoted item/heading/code data before preparing an edit. */
-export function senseNovaRequestPolicy(prompt: string, personalApproval = false): PreparedRequestPolicy | undefined {
+export function senseNovaRequestPolicy(prompt: string, mellumPolicies = false): PreparedRequestPolicy | undefined {
 	const instructions = prompt
 		.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, (text) => " ".repeat(text.length))
 		.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, (text) => " ".repeat(text.length))
@@ -36,7 +39,7 @@ export function senseNovaRequestPolicy(prompt: string, personalApproval = false)
 	const listTarget = /\b(loose|tight)\s+list\s+under\s+["“]([^"”\n]+)["”]/i.exec(prompt);
 	const listInspection = listTarget && /[a-z]/i.test(instructions[listTarget.index])
 		? { heading: listTarget[2], loose: listTarget[1].toLowerCase() === "loose" } : undefined;
-	const permission = (personalApproval ? instructions.replace(/\bask\s+for\s+my\s+(approval|confirmation)\b/gi, "ask for $1") : instructions)
+	const permission = (mellumPolicies ? instructions.replace(/\bask\s+for\s+my\s+(approval|confirmation)\b/gi, "ask for $1") : instructions)
 		.replace(/\b(?:do\s+not|don't|never)\s+(?:ask|wait)\b[^.!?\n]*/gi, " ")
 		.replace(/\b(?:no\s+need|you\s+(?:do\s+not|don't)\s+need|you\s+need\s+not)\s+to\s+(?:ask|wait)\b[^.!?\n]*/gi, " ");
 	const approval = /\bask(?:\s+me)?\s+(?:for\s+)?(?:approval|confirmation)\b/i.test(permission) ||
@@ -50,8 +53,10 @@ export function senseNovaRequestPolicy(prompt: string, personalApproval = false)
 			"Ask only whether to proceed with the requested edit, then wait. " +
 			"Incise mutation tools are withheld for this request.",
 	};
+	const clarification = mellumPolicies ? clarifyingRename(prompt) : undefined;
 	if (/\b(?:ask(?:\s+me)?\s+(?:which|to\s+clarify)|do\s+not\s+guess|don't\s+guess)\b/i.test(instructions)) return {
 		mode: "read-only",
+		...(clarification ? { sectionClarification: clarification.section } : {}),
 		context: "The user requires clarification rather than guessing a target. Ask the requested clarification and wait. " +
 			"Incise mutation tools are withheld for this request. Do not perform or claim an edit.",
 	};

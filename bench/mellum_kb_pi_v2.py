@@ -99,7 +99,7 @@ def main():
     wrapper.chmod(0o755)
     tools = list(dict.fromkeys(host.ALL_TOOLS + ['section_delete_target', 'table_add_row_target',
         'table_delete_row_target', 'table_update_cell_target', 'read', 'edit', 'write',
-        'list_readback_target', 'condition_result_target', 'approval_request_target', 'list_inspection_target']))
+        'list_readback_target', 'condition_result_target', 'approval_request_target', 'section_clarification_target', 'list_inspection_target']))
     if plan.get('action_tools'):
         tools += [operation.replace('-', '_') for operation in (
             'table-add-row', 'table-update-cell', 'table-delete-row', 'table-realign',

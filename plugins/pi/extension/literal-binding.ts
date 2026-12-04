@@ -8,7 +8,7 @@ export interface LiteralReaders {
 	items(list: ListEntry): Promise<Snapshot<ListItem[]> | undefined>;
 }
 export interface LiteralBinding {
-	operation: "section-append" | "section-insert" | "section-set-level" | "list-add-item" | "list-set-checked";
+	operation: "section-append" | "section-insert" | "section-set-level" | "section-rename" | "list-add-item" | "list-set-checked";
 	arguments: Record<string, unknown>;
 	hash: string;
 	readers: string[];
@@ -28,15 +28,15 @@ function valid<T>(snapshot: Snapshot<T> | undefined): snapshot is Snapshot<T> {
 
 /** Resolve only real, unique reader addresses. The executor must retain this hash guard. */
 export async function bindLiteralRequest(request: LiteralRequest, readers: LiteralReaders): Promise<LiteralBinding | undefined> {
-	if (request.kind === "append" || request.kind === "insert-child" || request.kind === "set-level") {
+	if (request.kind === "append" || request.kind === "insert-child" || request.kind === "set-level" || request.kind === "rename") {
 		const outline = await readers.outline();
 		if (!valid(outline)) return;
 		const found = outline.value.filter(entry => matches(entry.path, request.section));
 		if (found.length !== 1) return;
 		const section = found[0].path;
-		return { operation: request.kind === "append" ? "section-append" : request.kind === "set-level" ? "section-set-level" : "section-insert",
+		return { operation: request.kind === "append" ? "section-append" : request.kind === "set-level" ? "section-set-level" : request.kind === "rename" ? "section-rename" : "section-insert",
 			arguments: request.kind === "append" ? { section, text: request.text } : request.kind === "set-level" ?
-				{ section, level: request.level, subtree: true } :
+				{ section, level: request.level, subtree: true } : request.kind === "rename" ? { section, heading: request.heading } :
 				{ section, position: request.position, heading: request.heading, body: request.body },
 			hash: outline.hash, readers: ["outline"], target: section };
 	}

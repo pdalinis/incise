@@ -27,6 +27,24 @@ def policy_row(route):
 
 
 class PolicyReceiptTests(unittest.TestCase):
+    def test_ambiguity_question_must_match_actual_outline_candidates(self):
+        row = policy_row('approval-request')
+        document = '# Notebook\n\n## Work\n\n### Notes\n\nFirst.\n\n## Home\n\n### Notes\n\nSecond.\n'
+        digest = hashlib.sha256(document.encode()).hexdigest()
+        candidates = ['Notebook > Work > Notes', 'Notebook > Home > Notes']
+        details = {'route': 'section-clarification', 'changed': False, 'validated': True,
+                   'path': '/tmp/policy-proof.md', 'hash': digest, 'heading': 'Notes', 'candidates': candidates}
+        text = 'Unchanged: more than one section matches "Notes":\n' + '\n'.join('- ' + p for p in candidates) + '\nWhich section should I rename?'
+        result = {'terminate': True, 'content': [{'type': 'text', 'text': text}], 'details': details}
+        row.update(initial_sha256=digest, final_sha256=digest, final_document=document)
+        row['tool_execution_events'][0].update(name='section_clarification_target', result=copy.deepcopy(result))
+        row['tool_results'][0].update(name='section_clarification_target', content=text, details=details)
+        row['host_inspections'][0]['reader_report']['hash'] = digest
+        self.assertEqual(native_receipt(row)['policy_route'], 'section-clarification')
+        for record in [row['tool_results'][0]['details'], row['tool_execution_events'][0]['result']['details']]:
+            record['candidates'][1] = 'Notebook > Dependencies'
+        self.assertIsNone(native_receipt(row))
+
     def test_approval_is_an_actual_question_without_a_checker_claim(self):
         receipt = native_receipt(policy_row('approval-request'))
         self.assertEqual(receipt['policy_route'], 'approval-request')

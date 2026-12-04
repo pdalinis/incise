@@ -3,6 +3,7 @@ export type LiteralRequest =
 	| { kind: "append"; section: string; text: string }
 	| { kind: "insert-child"; section: string; heading: string; position: "first-child" | "last-child"; body: string }
 	| { kind: "set-level"; section: string; level: number }
+	| { kind: "rename"; section: string; heading: string }
 	| { kind: "add-item"; list: string; text: string; after: string }
 	| { kind: "set-checked"; list: string; item: string; checked: boolean };
 
@@ -18,6 +19,10 @@ export function literalRequest(prompt: string): LiteralRequest | undefined {
 	// Never discard another paragraph: it might contain an earlier requested step.
 	if (/[\r\n]/.test(prompt.trim())) return;
 	const request = prompt.trim().replace(/^in\s+(?:`[^`\r\n]+\.md`|@?[A-Za-z0-9_./-]+\.md)\s*[:,]\s*/i, "");
+	const rename = clarifyingRename(prompt);
+	if (rename) return rename;
+	const conditional = conditionalAppend(prompt);
+	if (conditional) return conditional;
 	let match = /^append\s+(?:this\s+(?:exact\s+)?(?:sentence|line|text)\s+)?to\s+(.+?):\s*"([^"\r\n]+)"\s*[.!]?$/i.exec(request);
 	if (match) {
 		const section = title(match[1]);
@@ -48,4 +53,22 @@ export function literalRequest(prompt: string): LiteralRequest | undefined {
 			checked: !["pending", "unchecked"].includes(match[2].toLowerCase()) };
 	}
 	return undefined;
+}
+
+/** The entire rename and ambiguity instruction must be owned before narrowing. */
+export function clarifyingRename(prompt: string): Extract<LiteralRequest, { kind: "rename" }> | undefined {
+	const request = prompt.trim().replace(/^in\s+(?:`[^`\r\n]+\.md`|@?[A-Za-z0-9_./-]+\.md)\s*[:,]\s*/i, "");
+	const match = /^rename\s+(?:the\s+)?(.+?)\s+(?:section|heading)\s+to\s+"([^"\r\n]+)"\.\s*if\s+more\s+than\s+one\s+(?:section|heading)\s+matches,\s*ask\s+me\s+which\s+one;\s*do\s+not\s+guess\s*[.!]?$/i.exec(request);
+	if (!match) return;
+	const section = title(match[1]), heading = title('"' + match[2] + '"');
+	if (section && heading) return { kind: "rename", section, heading };
+}
+
+/** A single positive heading predicate, its literal append and an optional no-edit else. */
+export function conditionalAppend(prompt: string): Extract<LiteralRequest, { kind: "append" }> | undefined {
+	const request = prompt.trim().replace(/^in\s+(?:`[^`\r\n]+\.md`|@?[A-Za-z0-9_./-]+\.md)\s*[:,]\s*/i, "");
+	const match = /^if\s+(?:a|the)\s+heading\s+(?:named\s+)?["“]([^"”\r\n]+)["”]\s+exists,\s*append\s+["“]([^"”\r\n]+)["”]\s+to\s+(?:it|(?:that|the)\s+(?:heading|section))\s*\.(?:\s*otherwise\s+(?:report\s+that\s+it\s+is\s+absent\s+and\s+make\s+no\s+changes|leave\s+(?:the\s+file\s+)?unchanged)\s*\.)?$/i.exec(request);
+	if (match && title('"' + match[1] + '"') === match[1] && match[2] === match[2].trim()) {
+		return { kind: "append", section: match[1], text: match[2] };
+	}
 }

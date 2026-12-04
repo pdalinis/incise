@@ -43,6 +43,27 @@ def native_receipt(row):
         if (returned['name'] != 'approval_request_target'
                 or text != 'No Incise edit was performed. May I proceed with your requested edit?'):
             return None
+    elif route == 'section-clarification':
+        heading, candidates = details.get('heading'), details.get('candidates')
+        if (returned['name'] != 'section_clarification_target' or details.get('hash') != final_hash
+                or not isinstance(heading, str) or not isinstance(candidates, list)):
+            return None
+        expected = [entry['path'] for entry in section_outline(document)
+                    if entry['text'] == heading or entry['path'] == heading]
+        if len(expected) < 2 or len(set(expected)) != len(expected) or candidates != expected:
+            return None
+        actual_text = ('Unchanged: more than one section matches ' + json.dumps(heading, ensure_ascii=False)
+                       + ':\n' + '\n'.join('- ' + path for path in expected) + '\nWhich section should I rename?')
+        if text != actual_text or not isinstance(details.get('path'), str):
+            return None
+        path = Path(details['path']).resolve()
+        if not any(reader.get('exit') == 0 and reader.get('argv', [None])[0] == 'outline'
+                   and reader.get('binary_sha256') and reader.get('reader_report', {}).get('ok') is True
+                   and reader['reader_report'].get('hash') == final_hash
+                   and isinstance(reader['reader_report'].get('path'), str)
+                   and Path(reader['reader_report']['path']).resolve() == path
+                   for reader in row.get('host_inspections', [])):
+            return None
     elif route == 'condition-result':
         if returned['name'] != 'condition_result_target' or details.get('hash') != final_hash:
             return None

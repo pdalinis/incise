@@ -39,3 +39,15 @@ test("additional steps, missing placement and negation never become a partial bi
 		'Mark "Collect passport" done in Trips. Then archive Trips.',
 	]) assert.equal(literalRequest(prompt), undefined, prompt);
 });
+test("conditional rename owns the full request and preserves extra-step fallback", () => {
+	assert.deepEqual(literalRequest('In `notes.md`: Rename the Notes section to "Observations". If more than one section matches, ask me which one; do not guess.'),
+		{ kind: "rename", section: "Notes", heading: "Observations" });
+	assert.equal(literalRequest('Rename the Notes section to "Observations". If more than one section matches, ask me which one; do not guess. Also update draft.'), undefined);
+});
+
+test("conditional append owns both the positive action and no-edit else", () => {
+	assert.deepEqual(literalRequest('In `trip.md`: If the heading named "Visits" exists, append "Arrived." to it. Otherwise leave the file unchanged.'),
+		{ kind: "append", section: "Visits", text: "Arrived." });
+	assert.equal(literalRequest('If the heading "Visits" exists, append "Arrived." to it. Otherwise delete Journal.'), undefined);
+	assert.equal(literalRequest('If the heading "Visits" exists, append "Arrived." to it. Also mark tasks done.'), undefined);
+});

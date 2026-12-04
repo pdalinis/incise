@@ -1,6 +1,7 @@
 import type { SafeRouteKind } from "./safe-routed.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { senseNovaRequestPolicy } from "./request-policy.ts";
+import { conditionalAppend } from "./literal-requests.ts";
 
 function instructionsOf(prompt: string): string {
 	return prompt.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
@@ -21,18 +22,21 @@ export function mellumNeedsContinuation(prompt: string): boolean {
 
 /** A model may finish a simple request through the actual guarded tool result. */
 export function mellumCanFinish(kind: SafeRouteKind, prompt: string, schema?: ToolSchema): boolean {
+	if (kind === "section-clarification") return senseNovaRequestPolicy(prompt, true)?.sectionClarification !== undefined;
 	if (kind === "approval-request" || kind === "condition-result") {
 		const policy = senseNovaRequestPolicy(prompt, true);
 		const text = instructionsOf(prompt);
 		if (mellumNeedsContinuation(prompt) ||
 			/\b(?:read|inspect|verify|check|show|display|print|explain|summari[sz]e|compare|count|calculate|tell|find|search|why)\b/i.test(text)) return false;
-		return kind === "approval-request" ? policy?.approvalRequired === true : policy?.headingCondition !== undefined;
+		return kind === "approval-request" ? policy?.approvalRequired === true :
+			policy?.headingCondition !== undefined && conditionalAppend(prompt) !== undefined;
 	}
 	if (["table-query", "list-inspection"].includes(kind)) return false;
 	const args = schema?.parameters;
 	if (!args || args.type !== "object" || !args.properties || typeof args.properties !== "object" ||
 		Array.isArray(args.properties) || Object.keys(args.properties).length !== 0 || args.additionalProperties !== false ||
 		(args.required !== undefined && (!Array.isArray(args.required) || args.required.length !== 0))) return false;
+	if (kind === "section-append" && conditionalAppend(prompt)) return true;
 	const instructions = instructionsOf(prompt);
 	// These requests need a model continuation after the first prepared operation.
 	if (mellumNeedsContinuation(prompt) ||

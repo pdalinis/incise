@@ -27,7 +27,7 @@ export type SafeRouteKind = "section-rename" | "section-replace-body" | "section
 	"frontmatter-release" | "list-remove-target" |
 	"list-append-target" | "list-set-checked-target" |
 	"table-add-row-target" | "table-delete-row-target" |
-	"table-update-cell-target" | "table-update-values-target" | "table-query" | "condition-result" | "approval-request" | "list-inspection";
+	"table-update-cell-target" | "table-update-values-target" | "table-query" | "condition-result" | "approval-request" | "section-clarification" | "list-inspection";
 
 export interface OutlineEntry {
 	path: string;
@@ -1047,6 +1047,7 @@ async function routeForPrompt(
 			"section-append": { kind: "section-append", name: "section_append_target" },
 			"section-insert": { kind: "section-insert", name: "section_insert_target" },
 			"section-set-level": { kind: "section-set-level-target", name: "section_set_level_target" },
+			"section-rename": { kind: "section-rename", name: "section_rename_target" },
 			"list-add-item": { kind: "list-append-target", name: "list_append_target" },
 			"list-set-checked": { kind: "list-set-checked-target", name: "list_set_checked_target" },
 		};
@@ -1658,7 +1659,7 @@ export function installSafeRoutedProfile(
 	options: SafeRoutedOptions,
 ): { markdownMutationRemedy(toolName: string): string | undefined; requestPolicyState(): { policy: PreparedRequestPolicy | undefined } | undefined; preparedReadBinding(): string | undefined; approvedFollowupBinding(): string | undefined; preparedWriteBinding(): string | undefined } {
 	const routedNames = new Set([
-		"list_readback_target", "condition_result_target", "approval_request_target", "list_inspection_target",
+		"list_readback_target", "condition_result_target", "approval_request_target", "section_clarification_target", "list_inspection_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
 		"section_append_target", "section_delete_target", "section_set_level_target",
 		"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
@@ -1872,6 +1873,23 @@ export function installSafeRoutedProfile(
 		let policy = options.requestPolicy?.(ctx, event.prompt);
 		let conditionHash: string | undefined;
 		let falseCondition: { path: string; hash: string; heading: string } | undefined;
+		let sectionAmbiguity: { path: string; hash: string; heading: string; candidates: string[] } | undefined;
+		if (policy?.sectionClarification) {
+			const found = extractMarkdownPath(event.prompt);
+			if (found) {
+				const path = resolve(ctx.cwd, found);
+				const result = await runIncise(pi.exec.bind(pi), binary.path, ["outline", path]);
+				if (result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string") {
+					const heading = policy.sectionClarification;
+					const candidates = parseOutline(String(result.payload.text ?? "")).filter(entry => entry.heading === heading || entry.path === heading).map(entry => entry.path);
+					if (candidates.length === 1) conditionHash = result.payload.hash;
+					else if (candidates.length > 1 && new Set(candidates).size === candidates.length) {
+						sectionAmbiguity = { path, hash: result.payload.hash, heading, candidates };
+						policy = { ...policy, inspectionComplete: true };
+					}
+				}
+			}
+		}
 		if (policy?.mode === "conditional" && policy.headingCondition) {
 			const found = extractMarkdownPath(event.prompt);
 			if (found) {
@@ -1898,6 +1916,29 @@ export function installSafeRoutedProfile(
 		if (policy) {
 			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
 			activate(policy.inspectionComplete ? [] : options.standardTools.filter((name) => reads.has(name)));
+			if (sectionAmbiguity && options.nativeCompletion?.(ctx, "section-clarification", event.prompt)) {
+				const decision = sectionAmbiguity;
+				const token = decisionToken = {};
+				const description = "Ask which of the actual inspected matching sections to rename, without editing. Supply no arguments; ends the turn with the factual candidates and question.";
+				pi.registerTool({ name: "section_clarification_target", label: "section_clarification_target", description,
+					parameters: { type: "object", properties: {}, additionalProperties: false } as TSchema,
+					async execute(_id, params, signal) {
+						if (decisionToken !== token) throw new Error("This clarification is no longer active.");
+						if (Object.keys(params as Record<string, unknown>).length) throw new Error("The resolved clarification takes no arguments.");
+						const current = await runIncise(pi.exec.bind(pi), binary.path, ["outline", decision.path], signal);
+						if (current.code !== 0 || current.payload.ok === false) throw processError(current);
+						if (current.payload.hash !== decision.hash) throw new Error("The document changed after ambiguity inspection; request a fresh evaluation.");
+						decisionToken = undefined;
+						const text = `Unchanged: more than one section matches ${JSON.stringify(decision.heading)}:\n` +
+							decision.candidates.map(path => `- ${path}`).join("\n") + "\nWhich section should I rename?";
+						return { ...toolResult(text, { path: decision.path, hash: decision.hash, changed: false, validated: true,
+							route: "section-clarification", heading: decision.heading, candidates: decision.candidates }), terminate: true };
+					},
+				});
+				activate(["section_clarification_target"]);
+				policy.context = "Incise inspected the requested heading and found multiple actual candidates. Use section_clarification_target once with no arguments to ask which one, without editing.";
+				if (event.systemPromptOptions) event.systemPromptOptions.toolSnippets.section_clarification_target = description;
+			}
 			if (policy.listInspection && options.nativeCompletion?.(ctx, "list-inspection", event.prompt)) {
 				const found = extractMarkdownPath(event.prompt);
 				if (found) {

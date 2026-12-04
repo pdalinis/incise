@@ -1,0 +1,447 @@
+{
+  "scope": "Actual SDK/plugin/CLI with scripted provider; zero model inference.",
+  "requests": [
+    {
+      "model": "mellum21-instruct-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- section_clarification_target: Ask which of the actual inspected matching sections to rename, without editing. Supply no arguments; ends the turn with the factual candidates and question.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-policy-sdk-niviplo_\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nIncise inspected the requested heading and found multiple actual candidates. Use section_clarification_target once with no arguments to ask which one, without editing.\n</incise_route>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In `bench/synthetic/mellum-kb-v4-20261204/atlas.md`: Rename the Notes section to \"Observations\". If more than one section matches, ask me which one; do not guess."
+            }
+          ]
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 2048,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "edits"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to edit (relative or absolute)"
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "properties": {
+                      "oldText": {
+                        "type": "string",
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                      },
+                      "newText": {
+                        "type": "string",
+                        "description": "Replacement text for this targeted edit."
+                      }
+                    }
+                  },
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "write",
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to write (relative or absolute)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Content to write to the file"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "section_clarification_target",
+            "description": "Ask which of the actual inspected matching sections to rename, without editing. Supply no arguments; ends the turn with the factual candidates and question.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "seed": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0
+    }
+  ],
+  "row": {
+    "mode": "run",
+    "capped": false,
+    "elapsed_s": 0.12,
+    "completion_tokens": 1,
+    "input_tokens": 1,
+    "reasoning_tokens": 0,
+    "reasoning_characters": 0,
+    "n_turns": 1,
+    "turns": [
+      {
+        "content": "",
+        "reasoning_content": "",
+        "reasoning_characters": 0,
+        "tool_calls": [
+          {
+            "id": "policy-sdk-call",
+            "type": "function",
+            "function": {
+              "name": "section_clarification_target",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "finish_reason": "toolUse",
+        "completion_tokens": 1,
+        "reasoning_tokens": 0
+      }
+    ],
+    "tool_calls": [
+      {
+        "id": "policy-sdk-call",
+        "type": "function",
+        "function": {
+          "name": "section_clarification_target",
+          "arguments": "{}"
+        }
+      }
+    ],
+    "tool_results": [
+      {
+        "tool_call_id": "policy-sdk-call",
+        "name": "section_clarification_target",
+        "is_error": false,
+        "content": "Unchanged: more than one section matches \"Notes\":\n- Personal Atlas > Projects > Notes\n- Personal Atlas > Journal > Notes\nWhich section should I rename?",
+        "details": {
+          "path": "/private/tmp/incise-mellum-policy-sdk-niviplo_/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+          "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+          "changed": false,
+          "validated": true,
+          "route": "section-clarification",
+          "heading": "Notes",
+          "candidates": [
+            "Personal Atlas > Projects > Notes",
+            "Personal Atlas > Journal > Notes"
+          ]
+        }
+      }
+    ],
+    "tool_execution_events": [
+      {
+        "tool_call_id": "policy-sdk-call",
+        "name": "section_clarification_target",
+        "is_error": false,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Unchanged: more than one section matches \"Notes\":\n- Personal Atlas > Projects > Notes\n- Personal Atlas > Journal > Notes\nWhich section should I rename?"
+            }
+          ],
+          "details": {
+            "path": "/private/tmp/incise-mellum-policy-sdk-niviplo_/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+            "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+            "changed": false,
+            "validated": true,
+            "route": "section-clarification",
+            "heading": "Notes",
+            "candidates": [
+              "Personal Atlas > Projects > Notes",
+              "Personal Atlas > Journal > Notes"
+            ]
+          },
+          "terminate": true
+        },
+        "provider_request_count": 1
+      }
+    ],
+    "final_content": "",
+    "active_tools": [
+      {
+        "event": "turn_start",
+        "tools": [
+          "edit",
+          "write",
+          "section_clarification_target"
+        ]
+      },
+      {
+        "event": "tool_execution_start",
+        "tools": [
+          "edit",
+          "write",
+          "section_clarification_target"
+        ]
+      }
+    ],
+    "provider_requests": [
+      {
+        "payload": {
+          "model": "mellum21-instruct-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- section_clarification_target: Ask which of the actual inspected matching sections to rename, without editing. Supply no arguments; ends the turn with the factual candidates and question.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-policy-sdk-niviplo_\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nIncise inspected the requested heading and found multiple actual candidates. Use section_clarification_target once with no arguments to ask which one, without editing.\n</incise_route>"
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "In `bench/synthetic/mellum-kb-v4-20261204/atlas.md`: Rename the Notes section to \"Observations\". If more than one section matches, ask me which one; do not guess."
+                }
+              ]
+            }
+          ],
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          },
+          "store": false,
+          "max_tokens": 2048,
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "edit",
+                "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+                "parameters": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "edits"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "Path to the file to edit (relative or absolute)"
+                    },
+                    "edits": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "oldText",
+                          "newText"
+                        ],
+                        "properties": {
+                          "oldText": {
+                            "type": "string",
+                            "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                          },
+                          "newText": {
+                            "type": "string",
+                            "description": "Replacement text for this targeted edit."
+                          }
+                        }
+                      },
+                      "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "write",
+                "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+                "parameters": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "content"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "Path to the file to write (relative or absolute)"
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "Content to write to the file"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "section_clarification_target",
+                "description": "Ask which of the actual inspected matching sections to rename, without editing. Supply no arguments; ends the turn with the factual candidates and question.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            }
+          ],
+          "seed": 0,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "temperature": 0.6,
+          "top_p": 0.95,
+          "top_k": 20,
+          "min_p": 0,
+          "repeat_penalty": 1,
+          "presence_penalty": 0
+        },
+        "model": "mellum21-instruct-q8",
+        "active_tools": [
+          "edit",
+          "write",
+          "section_clarification_target"
+        ],
+        "tool_choice": null,
+        "seed": 0,
+        "max_tokens": 2048,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repeat_penalty": 1,
+        "parallel_tool_calls": null,
+        "cache_prompt": null,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "tools": [
+          "edit",
+          "write",
+          "section_clarification_target"
+        ],
+        "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- section_clarification_target: Ask which of the actual inspected matching sections to rename, without editing. Supply no arguments; ends the turn with the factual candidates and question.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-policy-sdk-niviplo_\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nIncise inspected the requested heading and found multiple actual candidates. Use section_clarification_target once with no arguments to ask which one, without editing.\n</incise_route>",
+        "system_prompt_sha256": "6a0b9a5be3886d7c53627c4a1c6b873e7bedfcffac84eab3ea88be60c73810a9",
+        "system_prompt_bytes": 3380
+      }
+    ],
+    "initial_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+    "final_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+    "final_document": "---\ntitle: Personal Atlas\ndraft: false\nvisits: 3\ncategory: notes\n---\n\n# Personal Atlas\n\n## Inbox\n\nCapture ideas here before sorting them.\n\n## Projects\n\nKeep project decisions separate from tasks.\n\n### Beacon\n\nBudget: 240 credits. Owner: Mina.\n\n#### Dependencies\n\nAwait the revised floor plan.\n\n### Notes\n\nProject notes stay with their project.\n\n## Reading\n\n| Book | Status | Owner |\n| --- | --- | --- |\n| Tide pools | queued | Mina |\n| Maps \\| trails | reading | Jo |\n| Old clocks | finished | Mina |\n\n## Routines\n\n- [ ] Review notes\n  - [ ] Pay library fee\n  - [x] Back up archive\n- [ ] Water orchids\n\n## Journal\n\nThe observatory visit is scheduled for Saturday.\n\n### Notes\n\nJournal notes stay with their date.\n",
+    "host_inspections": [
+      {
+        "argv": [
+          "outline",
+          "/private/tmp/incise-mellum-policy-sdk-niviplo_/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+          "--json"
+        ],
+        "exit": 0,
+        "reader_report": {
+          "ok": true,
+          "text": "Sections in `/private/tmp/incise-mellum-policy-sdk-niviplo_/bench/synthetic/mellum-kb-v4-20261204/atlas.md` (address by heading path, e.g. \"Personal Atlas > Inbox\"):\n  Personal Atlas   (no body of its own, 5 subsections)\n    Inbox   (body)\n    Projects   (body, 2 subsections)\n      Beacon   (body, 1 subsection)\n        Dependencies   (body)\n      Notes   (body)\n    Reading   (body)\n    Routines   (body)\n    Journal   (body, 1 subsection)\n      Notes   (body)",
+          "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+          "path": "/private/tmp/incise-mellum-policy-sdk-niviplo_/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+        },
+        "binary_sha256": "28f23721070a86d2725046caefc3e0d929ca1f78ce48f2e1a3a38ee1f8281e57"
+      },
+      {
+        "argv": [
+          "outline",
+          "/private/tmp/incise-mellum-policy-sdk-niviplo_/bench/synthetic/mellum-kb-v4-20261204/atlas.md",
+          "--json"
+        ],
+        "exit": 0,
+        "reader_report": {
+          "ok": true,
+          "text": "Sections in `/private/tmp/incise-mellum-policy-sdk-niviplo_/bench/synthetic/mellum-kb-v4-20261204/atlas.md` (address by heading path, e.g. \"Personal Atlas > Inbox\"):\n  Personal Atlas   (no body of its own, 5 subsections)\n    Inbox   (body)\n    Projects   (body, 2 subsections)\n      Beacon   (body, 1 subsection)\n        Dependencies   (body)\n      Notes   (body)\n    Reading   (body)\n    Routines   (body)\n    Journal   (body, 1 subsection)\n      Notes   (body)",
+          "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+          "path": "/private/tmp/incise-mellum-policy-sdk-niviplo_/bench/synthetic/mellum-kb-v4-20261204/atlas.md"
+        },
+        "binary_sha256": "28f23721070a86d2725046caefc3e0d929ca1f78ce48f2e1a3a38ee1f8281e57"
+      }
+    ]
+  },
+  "native_receipt": {
+    "source": "actual-pi-sdk-termination",
+    "tool": "section_clarification_target",
+    "tool_call_id": "policy-sdk-call",
+    "text": "Unchanged: more than one section matches \"Notes\":\n- Personal Atlas > Projects > Notes\n- Personal Atlas > Journal > Notes\nWhich section should I rename?",
+    "hash": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+    "policy_route": "section-clarification",
+    "check_status": null,
+    "findings": []
+  },
+  "external_writer": {},
+  "binary_sha256": "28f23721070a86d2725046caefc3e0d929ca1f78ce48f2e1a3a38ee1f8281e57",
+  "source_sha256": {
+    "plugins/pi/extension/approved-followup.ts": "687a926e161ed8d2dc31cc29660bb9031c2636268cd89d9dafb92786687e42c7",
+    "plugins/pi/extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5",
+    "plugins/pi/extension/check-skill.ts": "d37b61fa4e74f15acc2e09b52df9c12a99148c85f6f1d6d0f5d1d9ec7a645293",
+    "plugins/pi/extension/contextual-table.ts": "8467c2ea33651b5b67e0c99b8621b470fd12b2c195a93b5d8901bee0c593e9c0",
+    "plugins/pi/extension/index.ts": "e5c5e0266ff7aa4b1813a3bd9c9f6fe5136bf6d4d55a3599fe879e952e0ebc60",
+    "plugins/pi/extension/intent-values.ts": "8f9c48eca58ca6dca7dab92a6044ba030364b65294961599872debde218265d2",
+    "plugins/pi/extension/literal-binding.ts": "f3e0fa6920d619af28b0b8d23a6bc664a1b9c1a04314c73c696b364de8843996",
+    "plugins/pi/extension/literal-requests.ts": "644425212c05be94f28e82e7f2cc7b272951a3ab777c45c4d801e34f201e0b06",
+    "plugins/pi/extension/markdown-guard.ts": "310013aec00b0805e91af906c9b86b09c31c2106bbd9e392734d7686494f58c5",
+    "plugins/pi/extension/mellum-arguments.ts": "3a6dadadd47da24e2941b2a4f51523e11e319c95a0fc68ae7ae0db78274752ad",
+    "plugins/pi/extension/mellum-completion.ts": "bdd47acd58ece003284f428fd8dd2ef97a12240352e472c672ed2408415667f8",
+    "plugins/pi/extension/mellum-tools.ts": "bff4d6900b138a866ce797f1527ff24ab9dc6a7bdc3ea3a19cb51afa6888d9f3",
+    "plugins/pi/extension/mellum-workflow.ts": "810a5aae0e92f898b44cdf3e3c123fe0cc1be6ec9f2a58de7352c6f8b81135b6",
+    "plugins/pi/extension/minicpm-list.ts": "9dae60ef90148f210c41675fb8a7b848087ec85f18c0c932e988c3f559faab45",
+    "plugins/pi/extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "plugins/pi/extension/profiles.ts": "52e5186149769c6a307954c4fa8b98701ab60ca2618849b2766dc89733d66956",
+    "plugins/pi/extension/request-policy.ts": "a8fcf559769e23c1430186a9ee01aee6354be118aa5e4399fcfbc223d33d1feb",
+    "plugins/pi/extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+    "plugins/pi/extension/safe-routed.ts": "a3f520bea4ad076bc30ebadc84bd6718dcaa1c05a07bbb4facd63523dae5c05d",
+    "plugins/pi/extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+    "plugins/pi/extension/sensenova-workflow.ts": "5ca8f447830b77c5604af75eef2f5c96e45806bfe982294681ab2dc2ce1e4859",
+    "plugins/pi/extension/tool-only.ts": "c91e2cf514f4ea7abc7e7c6750446675e123559ba93e1746f73452724161f46e",
+    "plugins/pi/extension/workflow-inspection.ts": "37f37c5806adfc2e9cc9737c57a41462a52f8daf3180bafc648b83abad69e1a4",
+    "bench/mellum_policy_sdk_smoke_v1.py": "fa5f95f2d7515c53f9913a2cbd60d2828988e696ffe7d1ab4bcfdcca72303ee9",
+    "bench/mellum_native_trial_v2.mjs": "b465348ce22955a031df3e8b21e2615fcf9ef3fac15d3a3ceaa39f1c4f3d6918",
+    "bench/mellum_native_receipt_v2.py": "c924de73b7afc8727a003cd196fde11236b09c9abfe08b7094ab626f4c556b86",
+    "bench/mellum_checking_cli_v2.py": "4c4e65e124b5d2f3c45e5a5e5a718139a12b3ae99c799ea38f015c50c826a251"
+  }
+}

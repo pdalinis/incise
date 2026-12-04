@@ -49,6 +49,14 @@ test("explicit approval and an inspected false prerequisite can finish with thei
 	assert.equal(mellumCanFinish("approval-request", 'Show the preview, then ask for approval.'), false);
 	assert.equal(mellumCanFinish("condition-result", 'If the file is ready, edit it.'), false);
 	assert.equal(mellumCanFinish("condition-result", 'If a heading named "Travel" exists, append "Ready". Also count all tasks.'), false);
+	assert.equal(mellumCanFinish("section-append", 'If a heading named "Travel" exists, append "Pack a compass." to it. Otherwise report that it is absent and make no changes.', bound), true);
+	assert.equal(mellumCanFinish("condition-result", 'If a heading named "Travel" exists, append "Ready." to it. Otherwise schedule a reminder.'), false);
+});
+
+test("resolved ambiguous rename can finish only the completely owned clarification request", () => {
+	const prompt = 'Rename the Notes section to "Observations". If more than one section matches, ask me which one; do not guess.';
+	assert.equal(mellumCanFinish("section-clarification", prompt), true);
+	assert.equal(mellumCanFinish("section-clarification", prompt + ' Also show all tasks.'), false);
 });
 
 test("compound requests remain available for all requested edits and answers", () => {
