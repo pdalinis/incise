@@ -9,13 +9,14 @@ import test from "node:test";
 import { SessionManager, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { installSafeRoutedProfile } from "../extension/safe-routed.ts";
 import { installSenseNovaWorkflow } from "../extension/sensenova-workflow.ts";
+import { installMellumWorkflow } from "../extension/mellum-workflow.ts";
 import { senseNovaRequestPolicy } from "../extension/request-policy.ts";
 
 const before = "---\nbuild:\n  jobs: 4\n---\n\n# Guide\n\n## Notes\n\nKeep.\n\n## Tasks\n\n- first\n- third\n\n## Components\n\n| Component | State   |\n| --------- | ------- |\n| gadget    | retired |\n| widget    | active  |\n";
 const standard = ["section_edit", "table_edit", "list_edit", "frontmatter_edit", "md_outline", "md_tables", "md_lists", "table_get"];
 const execute = promisify(execFile);
 
-async function harness(t: any, terminal = true, contextual = false, initial = before, filename = "guide.md") {
+async function harness(t: any, terminal = true, contextual = false, initial = before, filename = "guide.md", model = "sensenova-loop-9b-q8") {
 	const directory = await mkdtemp(join(tmpdir(), "incise-prepared-write-"));
 	t.after(() => rm(directory, { recursive: true, force: true }));
 	const path = join(directory, filename);
@@ -43,10 +44,13 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 	let routing: ReturnType<typeof installSafeRoutedProfile>;
 	installSenseNovaWorkflow(pi, binary, name => routing.markdownMutationRemedy(name), () => routing.requestPolicyState(),
 		() => routing.preparedReadBinding(), () => routing.approvedFollowupBinding(), () => routing.preparedWriteBinding());
+	installMellumWorkflow(pi, binary, ctx => ctx.model?.id === "mellum21-instruct-q8",
+		() => routing.requestPolicyState(), name => routing.markdownMutationRemedy(name), () => routing.preparedWriteBinding());
 	routing = installSafeRoutedProfile(pi, binary, { standardTools: standard, isEnabled: () => true,
 		requestPolicy: (_ctx, prompt) => senseNovaRequestPolicy(prompt), nativeCompletion: () => terminal,
+		prepareLiteralRequests: ctx => ctx.model?.id === "mellum21-instruct-q8",
 		prepareContextualTable: () => contextual, useOperationDelta: () => true });
-	const ctx = { cwd: directory, model: { id: "sensenova-loop-9b-q8" },
+	const ctx = { cwd: directory, model: { id: model },
 		sessionManager: SessionManager.create(directory, join(directory, "sessions")) };
 	const emit = async (name: string, event: any) => {
 		let result: any;
@@ -57,6 +61,51 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 		async checkNative() { return JSON.parse((await execute(binary.path, ["check", path, "--json"], { encoding: "utf8" })).stdout); },
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
+
+test("Mellum captured task requests become complete guarded operations before model argument selection", async t => {
+	const initial = "# Notebook\n\n## Errands\n\n- [ ] Collect samples\n  - [ ] Label jars\n  - [x] Calibrate scale\n- [ ] Mail permits\n";
+	for (const sample of [
+		{ prompt: "Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.",
+			name: "list_set_checked_target", after: initial.replace("[x] Calibrate scale", "[ ] Calibrate scale") },
+		{ prompt: "Drop the Label jars task only. Preserve the rest of Errands.",
+			name: "list_remove_target", after: initial.replace("  - [ ] Label jars\n", "") },
+	]) {
+		const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+		await h.start(`In note.md: ${sample.prompt}`);
+		assert.equal(h.routing.preparedWriteBinding(), sample.name);
+		assert.equal(await readFile(h.path, "utf8"), initial);
+		assert.match(h.routing.markdownMutationRemedy("list_edit") ?? "", new RegExp(sample.name));
+		const result = await h.tools.get(sample.name).execute("prepared-task", {}, undefined, undefined, h.ctx);
+		assert.equal(await readFile(h.path, "utf8"), sample.after);
+		assert.equal(result.terminate, true);
+		const checked = await h.emit("tool_result", { toolName: sample.name, ...result, isError: false });
+		assert.equal(checked.details.verification.verified, true);
+		assert.equal(checked.details.verification.report.hash, (await h.checkNative()).hash);
+		assert.equal(h.routing.preparedWriteBinding(), undefined);
+	}
+});
+
+test("Mellum task preparation preserves approvals, model scope and intervening external edits", async t => {
+	const initial = "# Notebook\n\n## Errands\n\n- [ ] Collect samples\n  - [ ] Label jars\n  - [x] Calibrate scale\n";
+	const prompt = "In note.md: Drop the Label jars task only. Preserve the rest of Errands.";
+	const foreign = await harness(t, true, false, initial, "note.md", "other");
+	await foreign.start(prompt);
+	assert.equal(foreign.routing.preparedWriteBinding(), undefined);
+	assert.equal(await readFile(foreign.path, "utf8"), initial);
+	const approval = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await approval.start(prompt + " Ask me before making any change.");
+	assert.equal(approval.routing.preparedWriteBinding(), undefined);
+	assert.equal(await readFile(approval.path, "utf8"), initial);
+	const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await h.start(prompt);
+	assert.equal(h.routing.preparedWriteBinding(), "list_remove_target");
+	await execute(resolve(process.cwd(), "../../target/debug/incise"), ["frontmatter-set", h.path,
+		"--args", JSON.stringify({ key: "external", value: true }), "--json"]);
+	const changed = await readFile(h.path, "utf8");
+	await assert.rejects(() => h.tools.get("list_remove_target").execute("stale-task", {}, undefined, undefined, h.ctx), /changed|hash|stale|match/i);
+	assert.equal(await readFile(h.path, "utf8"), changed);
+	assert.equal(h.routing.preparedWriteBinding(), undefined);
+});
 
 test("complete prepared writes across all four families resolve only user values and retain final-hash checks", async t => {
 	const cases = [

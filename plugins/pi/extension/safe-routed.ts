@@ -1111,6 +1111,7 @@ async function routeForPrompt(
 			"section-rename": { kind: "section-rename", name: "section_rename_target" },
 			"list-add-item": { kind: "list-append-target", name: "list_append_target" },
 			"list-set-checked": { kind: "list-set-checked-target", name: "list_set_checked_target" },
+			"list-remove-item": { kind: "list-remove-target", name: "list_remove_target" },
 		};
 		const route = routes[binding.operation];
 		return { kind: route.kind, path, hash: binding.hash, operation: binding.operation, write: true,

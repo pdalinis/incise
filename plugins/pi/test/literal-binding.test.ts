@@ -43,6 +43,58 @@ test("a grounded checkbox binding changes its state without moving the nested it
 	} finally { rmSync(work, { recursive: true, force: true }); }
 });
 
+test("unquoted state changes use the actual nested task and an explicit false boolean", async () => {
+	const work = mkdtempSync(resolve(tmpdir(), "incise-literal-uncheck-"));
+	try {
+		const path = resolve(work, "note.md");
+		copyFileSync(resolve(root, "corpus/lists/tasks.md"), path);
+		const before = readFileSync(path, "utf8");
+		const request = literalRequest('Change child done back to unchecked in Nested, keeping every task in its current position.')!;
+		const binding = (await bindLiteralRequest(request, readers(path)))!;
+		assert.equal(binding.operation, "list-set-checked");
+		assert.deepEqual(binding.arguments, { list: { heading: "Task lists > Nested", ordinal: 0 }, match: "child done", checked: false });
+		apply(path, binding);
+		assert.equal(readFileSync(path, "utf8"), before.replace("[x] child done", "[ ] child done"));
+		assert.equal(await bindLiteralRequest(request, readers(path)), undefined, "already-correct state declines a redundant mutation");
+	} finally { rmSync(work, { recursive: true, force: true }); }
+});
+
+test("leaf removal preserves the parent checkbox, sibling subtree and every other byte", async () => {
+	const work = mkdtempSync(resolve(tmpdir(), "incise-literal-remove-"));
+	try {
+		const path = resolve(work, "note.md");
+		copyFileSync(resolve(root, "corpus/lists/tasks.md"), path);
+		const before = readFileSync(path, "utf8");
+		const request = literalRequest('Drop the child done task only. Preserve the rest of Nested.')!;
+		const binding = (await bindLiteralRequest(request, readers(path)))!;
+		assert.equal(binding.operation, "list-remove-item");
+		assert.deepEqual(binding.arguments, { list: { heading: "Task lists > Nested", ordinal: 0 }, match: "child done" });
+		apply(path, binding);
+		assert.equal(readFileSync(path, "utf8"), before.replace("  - [x] child done\n", ""));
+	} finally { rmSync(work, { recursive: true, force: true }); }
+});
+
+test("task removal declines parents, plain items, missing targets, ambiguity and mixed snapshots", async () => {
+	const actual = readers(resolve(root, "corpus/lists/tasks.md"));
+	for (const prompt of ['Drop parent task task only. Preserve the rest of Nested.',
+		'Drop child pending task only. Preserve the rest of Nested.',
+		'Drop not a task, just an item task only. Preserve the rest of "Mixed with plain items".',
+		'Drop missing task only. Preserve the rest of Nested.']) {
+		const request = literalRequest(prompt);
+		assert.equal(request ? await bindLiteralRequest(request, actual) : undefined, undefined, prompt);
+	}
+	const request = literalRequest('Drop child done task only. Preserve the rest of Nested.')!;
+	assert.equal(await bindLiteralRequest(request, { ...actual, async lists() {
+		const packet = (await actual.lists())!; return { ...packet, value: [...packet.value, ...packet.value] };
+	} }), undefined);
+	assert.equal(await bindLiteralRequest(request, { ...actual, async items(list) {
+		const packet = (await actual.items(list))!; return { ...packet, value: [...packet.value, ...packet.value] };
+	} }), undefined);
+	assert.equal(await bindLiteralRequest(request, { ...actual, async items(list) {
+		const packet = (await actual.items(list))!; return { ...packet, hash: "0".repeat(64) };
+	} }), undefined);
+});
+
 test("actual ambiguous headings and multiple lists do not produce a binding", async () => {
 	assert.equal(await bindLiteralRequest({ kind: "append", section: "Notes", text: "New." },
 		readers(resolve(root, "corpus/sections/duplicate-siblings.md"))), undefined);

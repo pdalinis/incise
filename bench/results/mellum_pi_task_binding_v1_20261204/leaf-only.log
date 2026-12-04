@@ -1,0 +1,60 @@
+✔ a grounded checkbox binding changes its state without moving the nested item (19.418916ms)
+✔ unquoted state changes use the actual nested task and an explicit false boolean (20.068083ms)
+✔ leaf removal preserves the parent checkbox, sibling subtree and every other byte (14.556041ms)
+✖ task removal declines parents, plain items, missing targets, ambiguity and mixed snapshots (5.294375ms)
+✔ actual ambiguous headings and multiple lists do not produce a binding (4.713333ms)
+✔ a reader hash mismatch and a later external change both prevent mutation (20.912167ms)
+✔ file context does not become part of a literal semantic address (3.144375ms)
+✔ quoted content remains literal even when it contains edit verbs (0.205791ms)
+✔ checkbox intent retains the exact item and requested boolean state (0.234792ms)
+✔ literal heading levels do not absorb unrelated requested changes (0.070375ms)
+✔ additional steps, missing placement and negation never become a partial binding (0.076958ms)
+✔ conditional rename owns the full request and preserves extra-step fallback (0.085709ms)
+✔ conditional append owns both the positive action and no-edit else (0.063833ms)
+✔ unquoted task state owns the exact item, boolean and preservation clause (0.169ms)
+✔ task removal owns the whole request without choosing a checkbox action (0.06825ms)
+✔ task binding refuses extra steps, negation, conditions and ambiguous unquoted clauses (0.093459ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 399.153333
+
+✖ failing tests:
+
+test at test/literal-binding.test.ts:77:1
+✖ task removal declines parents, plain items, missing targets, ambiguity and mixed snapshots (5.294375ms)
+  AssertionError [ERR_ASSERTION]: Drop parent task task only. Preserve the rest of Nested.
+  + actual - expected
+  
+  + {
+  +   arguments: {
+  +     list: {
+  +       heading: 'Task lists > Nested',
+  +       ordinal: 0
+  +     },
+  +     match: 'parent task'
+  +   },
+  +   hash: 'e688f36170860be653c158e4916ebd75615641687c707aeb2b1bdbd50dbf0815',
+  +   operation: 'list-remove-item',
+  +   readers: [
+  +     'lists',
+  +     'items'
+  +   ],
+  +   target: 'Task lists > Nested'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-pi-task-mutant-glw8t2kl/plugins/pi/test/literal-binding.test.ts:84:10)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { operation: 'list-remove-item', arguments: { list: [Object], match: 'parent task' }, hash: 'e688f36170860be653c158e4916ebd75615641687c707aeb2b1bdbd50dbf0815', readers: [ 'lists', 'items' ], target: 'Task lists > Nested' },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

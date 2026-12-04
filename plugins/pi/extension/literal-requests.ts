@@ -5,6 +5,7 @@ export type LiteralRequest =
 	| { kind: "set-level"; section: string; level: number }
 	| { kind: "rename"; section: string; heading: string }
 	| { kind: "add-item"; list: string; text: string; after: string }
+	| { kind: "remove-task"; list: string; item: string }
 	| { kind: "set-checked"; list: string; item: string; checked: boolean };
 
 function title(value: string): string | undefined {
@@ -19,6 +20,8 @@ export function literalRequest(prompt: string): LiteralRequest | undefined {
 	// Never discard another paragraph: it might contain an earlier requested step.
 	if (/[\r\n]/.test(prompt.trim())) return;
 	const request = prompt.trim().replace(/^in\s+(?:`[^`\r\n]+\.md`|@?[A-Za-z0-9_./-]+\.md)\s*[:,]\s*/i, "");
+	const task = literalTaskRequest(request);
+	if (task) return task;
 	const rename = clarifyingRename(prompt);
 	if (rename) return rename;
 	const conditional = conditionalAppend(prompt);
@@ -53,6 +56,27 @@ export function literalRequest(prompt: string): LiteralRequest | undefined {
 			checked: !["pending", "unchecked"].includes(match[2].toLowerCase()) };
 	}
 	return undefined;
+}
+
+/** Complete task requests only; unquoted names cannot absorb another clause. */
+function literalTaskRequest(request: string): Extract<LiteralRequest, { kind: "set-checked" | "remove-task" }> | undefined {
+	const name = (raw: string): string | undefined => {
+		const value = title(raw);
+		if (!value || (!/^["“]/.test(raw.trim()) && (/[,:]/.test(raw) ||
+			/\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b/i.test(raw)))) return;
+		return value;
+	};
+	let match = /^(?:change|set)\s+(.+?)\s+(?:back\s+)?to\s+(checked|unchecked)\s+in\s+(.+?)(?:,\s*keeping\s+every\s+task\s+in\s+its\s+current\s+position)?\s*[.!]?$/i.exec(request);
+	if (match) {
+		const item = name(match[1]), list = name(match[3]);
+		if (item && list) return { kind: "set-checked", list, item, checked: match[2].toLowerCase() === "checked" };
+		return;
+	}
+	match = /^(?:delete|remove|drop)\s+(?:the\s+)?(.+?)\s+task\s+only\.\s*(?:keep|preserve)\s+(?:the\s+)?rest\s+of\s+(.+?)\s*[.!]?$/i.exec(request);
+	if (match) {
+		const item = name(match[1]), list = name(match[2]);
+		if (item && list) return { kind: "remove-task", list, item };
+	}
 }
 
 /** The entire rename and ambiguity instruction must be owned before narrowing. */

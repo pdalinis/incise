@@ -8,7 +8,7 @@ export interface LiteralReaders {
 	items(list: ListEntry): Promise<Snapshot<ListItem[]> | undefined>;
 }
 export interface LiteralBinding {
-	operation: "section-append" | "section-insert" | "section-set-level" | "section-rename" | "list-add-item" | "list-set-checked";
+	operation: "section-append" | "section-insert" | "section-set-level" | "section-rename" | "list-add-item" | "list-set-checked" | "list-remove-item";
 	arguments: Record<string, unknown>;
 	hash: string;
 	readers: string[];
@@ -48,15 +48,20 @@ export async function bindLiteralRequest(request: LiteralRequest, readers: Liter
 	const selected = found[0];
 	const current = await readers.items(selected);
 	if (!valid(current) || current.hash !== summary.hash) return;
-	const anchor = request.kind === "set-checked" ? request.item : request.after;
+	const anchor = request.kind === "set-checked" || request.kind === "remove-task" ? request.item : request.after;
 	const items = current.value.filter(item => item.text === anchor);
 	if (items.length !== 1) return;
 	if (request.kind === "set-checked" &&
 		(items[0].checked === null || (!allowUnchanged && items[0].checked === request.checked))) return;
-	return { operation: request.kind === "set-checked" ? "list-set-checked" : "list-add-item",
+	if (request.kind === "remove-task") {
+		const index = current.value.indexOf(items[0]);
+		if (items[0].checked === null || (index + 1 < current.value.length &&
+			current.value[index + 1].depth > items[0].depth)) return;
+	}
+	return { operation: request.kind === "set-checked" ? "list-set-checked" : request.kind === "remove-task" ? "list-remove-item" : "list-add-item",
 		arguments: { list: { heading: selected.heading, ordinal: selected.ordinal },
 			...(request.kind === "set-checked" ? { match: request.item, checked: request.checked } :
-				{ text: request.text, after: request.after }) },
+				request.kind === "remove-task" ? { match: request.item } : { text: request.text, after: request.after }) },
 		hash: current.hash, readers: ["lists", "items"], target: selected.heading,
 		...(request.kind === "set-checked" && allowUnchanged ? { unchanged: items[0].checked === request.checked } : {}) };
 }

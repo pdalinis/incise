@@ -51,3 +51,30 @@ test("conditional append owns both the positive action and no-edit else", () => 
 	assert.equal(literalRequest('If the heading "Visits" exists, append "Arrived." to it. Otherwise delete Journal.'), undefined);
 	assert.equal(literalRequest('If the heading "Visits" exists, append "Arrived." to it. Also mark tasks done.'), undefined);
 });
+
+test("unquoted task state owns the exact item, boolean and preservation clause", () => {
+	assert.deepEqual(literalRequest('In `note.md`: Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.'),
+		{ kind: "set-checked", list: "Errands", item: "Calibrate scale", checked: false });
+	assert.deepEqual(literalRequest('Set "Read and file" to checked in "Office > Tasks".'),
+		{ kind: "set-checked", list: "Office > Tasks", item: "Read and file", checked: true });
+});
+
+test("task removal owns the whole request without choosing a checkbox action", () => {
+	assert.deepEqual(literalRequest('Drop the Label jars task only. Preserve the rest of Errands.'),
+		{ kind: "remove-task", list: "Errands", item: "Label jars" });
+	assert.deepEqual(literalRequest('Remove "Read then file" task only. Keep the rest of "Office > Tasks".'),
+		{ kind: "remove-task", list: "Office > Tasks", item: "Read then file" });
+});
+
+test("task binding refuses extra steps, negation, conditions and ambiguous unquoted clauses", () => {
+	for (const prompt of [
+		'Do not change Calibrate scale to unchecked in Errands.',
+		'Change Calibrate scale to unchecked in Errands if approved.',
+		'Change Calibrate scale to unchecked in Errands, then delete Notes.',
+		'Change Calibrate scale to unchecked in Errands. Also report the budget.',
+		'Drop Label jars task only. Preserve the rest of Errands. Then check Collect samples.',
+		'Drop Label jars and Collect samples task only. Preserve the rest of Errands.',
+		'If approved, drop Label jars task only. Preserve the rest of Errands.',
+		'Drop Label jars task only. Preserve the rest of Errands.\nSet draft to true.',
+	]) assert.equal(literalRequest(prompt), undefined, prompt);
+});
