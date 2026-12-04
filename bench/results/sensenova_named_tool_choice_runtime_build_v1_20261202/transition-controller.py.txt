@@ -1,0 +1,55 @@
+"""Temporarily compare isolated runtime; always restore original launchd service."""
+import hashlib,json,os,plistlib,signal,subprocess,sys,time,urllib.request
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');plan_path=root/'bench/sensenova_named_tool_choice_patched_runtime_v1_20261202_plan.json';plan=json.loads(plan_path.read_text());out=root/'bench/results/sensenova_named_tool_choice_runtime_transition_v1_20261202';assert not out.exists();out.mkdir();(out/'controller.py.txt').write_bytes(Path(__file__).read_bytes());(out/'plan.json').write_bytes(plan_path.read_bytes());endpoint=plan['endpoint'];plist=Path(plan['launch_agent']);original=plistlib.loads(plist.read_bytes());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();uid=os.getuid();label=f"gui/{uid}/"+original['Label'];stopped=False;child=None;restored=False
+assert sha(plist)==plan['launch_agent_sha256']
+assert sha(plan['binary'])==plan['binary_sha256']
+def get(path):
+ with urllib.request.urlopen(endpoint+path,timeout=3) as r:return json.load(r)
+def ready(build,seconds):
+ end=time.time()+seconds
+ while time.time()<end:
+  if child is not None and child.poll() is not None and build==plan['build']:raise RuntimeError('Isolated server exited during load')
+  try:
+   props=get('/props')
+   if props['build_info']==build and all(not s['is_processing'] for s in get('/slots')):return props
+  except (OSError,urllib.error.URLError,TimeoutError):pass
+  time.sleep(.25)
+ raise RuntimeError('Server readiness deadline exceeded: '+build)
+def interrupted(signum,frame):raise SystemExit('Controller interrupted; restoring original service')
+signal.signal(signal.SIGTERM,interrupted)
+state={'scope':'Temporary user-authorized runtime comparison; original launch-agent plist never edited. Returned functions never executed.'}
+try:
+ before=ready(plan['baseline_build'],10);assert before['model_path']==plan['baseline_model_path'];state['baseline_props']=before
+ assert sha(plist)==plan['launch_agent_sha256']
+ subprocess.run(['launchctl','bootout',label],check=True);stopped=True;print('Original launchd service stopped',flush=True)
+ end=time.time()+20
+ while time.time()<end:
+  try:get('/health')
+  except OSError:break
+  time.sleep(.25)
+ else:raise RuntimeError('Original endpoint did not close; do not start competing server')
+ args=[plan['binary'],*original['ProgramArguments'][1:]]
+ env={**os.environ,**original.get('EnvironmentVariables',{})}
+ with (out/'patched-server.log').open('x') as log:
+  child=subprocess.Popen(args,cwd=original.get('WorkingDirectory'),env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  after=ready(plan['build'],180);print('Patched runtime ready',after['build_info'],flush=True)
+  state['patched_props']=after
+  keys=['model_path','model_alias','chat_template','chat_template_caps','total_slots','default_generation_settings'];state['unchanged_fields']={k:before.get(k)==after.get(k) for k in keys};assert all(state['unchanged_fields'].values()),state['unchanged_fields']
+  with (out/'probe.log').open('x') as probe_log:subprocess.run([sys.executable,str(root/'bench/sensenova_named_tool_choice_probe_v1.py'),'--plan',str(plan_path)],cwd=root,stdout=probe_log,stderr=subprocess.STDOUT,check=True,timeout=650)
+  result=json.loads((Path(plan['output'])/'result.json').read_text());state['probe_result']=result;assert result['cases']==8 and result['satisfied']==8 and result['named_cases']==4 and result['named_satisfied']==4,result
+  state['decision']='PASS patched server protocol8/8; host/release qualification remains unverified'
+finally:
+ if child is not None:
+  if child.poll() is None:
+   child.terminate()
+   try:child.wait(timeout=30)
+   except subprocess.TimeoutExpired:child.kill();child.wait(timeout=10)
+  state['patched_process_exit_code']=child.returncode
+  print('Isolated server stopped',flush=True)
+ if stopped:
+  child=None
+  r=subprocess.run(['launchctl','bootstrap',f'gui/{uid}',str(plist)],capture_output=True,text=True);state['bootstrap_returncode']=r.returncode;state['bootstrap_stderr']=r.stderr
+  restored_props=ready(plan['baseline_build'],180);state['restored_build']=restored_props['build_info'];state['launch_agent_unchanged']=sha(plist)==plan['launch_agent_sha256'];assert state['launch_agent_unchanged'];restored=True;print('Original launchd service restored and idle',flush=True)
+ state['restored']=restored;state['observed_unix']=time.time();(out/'result.json').write_text(json.dumps(state,indent=2)+'\n')
+print(state.get('decision','INCOMPLETE; inspect preserved logs'),flush=True)

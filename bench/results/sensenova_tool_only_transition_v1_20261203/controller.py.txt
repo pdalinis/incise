@@ -1,0 +1,54 @@
+"""Load isolated tool-only runtime, qualify HTTP contract, await committed plan, restore original."""
+import copy,hashlib,json,os,plistlib,signal,subprocess,sys,time,urllib.request,urllib.error
+from pathlib import Path
+r=Path('/Users/peter/projects/fastmd');o=r/'bench/results/sensenova_tool_only_transition_v1_20261203';assert not o.exists();o.mkdir();(o/'controller.py.txt').write_bytes(Path(__file__).read_bytes());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();old=json.load(open(r/'bench/sensenova_approved_followup_campaign_v50_20261202.json'));artifact=json.load(open(r/'bench/results/sensenova_tool_only_runtime_build_v2_20261203/artifacts.json'));plist=Path(old['launch_agent']);spec=plistlib.loads(plist.read_bytes());label=f"gui/{os.getuid()}/"+spec['Label'];endpoint='http://127.0.0.1:8081';deadline=time.time()+5400;child=None;active=None;stopped=False;state={'actual_model_requests_started':False,'scope':'New active goal, isolated protocol experiment only; previous goals/timeboxes remain closed.'};readyfile=Path('/private/tmp/incise-tool-only-launch-v1.json');assert not readyfile.exists()
+def get(path):
+ with urllib.request.urlopen(endpoint+path,timeout=5) as response:return json.load(response)
+def wait_ready(build,limit=180):
+ end=min(time.time()+limit,deadline)
+ while time.time()<end:
+  if child is not None and child.poll() is not None:raise RuntimeError('Experimental server exited')
+  try:
+   props=get('/props')
+   if props['build_info']==build and all(not x['is_processing'] for x in get('/slots')):return props
+  except OSError:pass
+  time.sleep(.25)
+ raise RuntimeError('Runtime readiness timeout')
+def stop_group(proc):
+ if proc is not None and proc.poll() is None:
+  os.killpg(proc.pid,signal.SIGTERM)
+  try:proc.wait(timeout=20)
+  except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait(timeout=10)
+def interrupted(_sig,_frame):raise SystemExit('Interrupted: restore original model service')
+signal.signal(signal.SIGTERM,interrupted)
+try:
+ assert sha(plist)==old['launch_agent_sha256'];assert sha(artifact['binary'])==artifact['binary_sha256'];assert 'DYLD_LIBRARY_PATH' not in os.environ;before=wait_ready(old['baseline_build']);(o/'original-before.json').write_text(json.dumps(before,indent=2)+'\n');assert before['model_path']==old['model_path'];subprocess.run(['launchctl','bootout',label],check=True);stopped=True;print('Original idle service stopped',flush=True)
+ with (o/'experimental-server.log').open('x') as log:
+  child=subprocess.Popen([artifact['binary'],*spec['ProgramArguments'][1:]],cwd=spec.get('WorkingDirectory'),env={**os.environ,**spec.get('EnvironmentVariables',{})},stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  props=wait_ready('b0-unknown');(o/'captured-runtime.json').write_text(json.dumps(props,indent=2)+'\n');(o/'bootstrap.json').write_text(json.dumps({'deadline_unix':deadline,'binary':artifact['binary'],'binary_sha256':artifact['binary_sha256'],'launch_agent':str(plist),'launch_agent_sha256':sha(plist),'baseline_build':old['baseline_build'],'runtime':props},indent=2)+'\n');a=dict(before);b=dict(props)
+  for key in ['build_info','media_marker']:a.pop(key,None);b.pop(key,None)
+  assert a==b,'Non-build/non-nonce serving configuration changed';rows=[json.loads(l) for l in (r/'bench/results/sensenova_pi_candidate010_approved_followup_paired_v50_20261202_live/raw.jsonl').read_text().splitlines()];original=rows[0]['provider_requests'][0]['payload'];tests=[]
+  def apply(name,payload,status_expected):
+   req=urllib.request.Request(endpoint+'/apply-template',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json'})
+   try:
+    with urllib.request.urlopen(req,timeout=15) as response:status=response.status;body=response.read().decode()
+   except urllib.error.HTTPError as error:status=error.code;body=error.read().decode()
+   item={'name':name,'request':payload,'status':status,'body':body,'expected_status':status_expected};tests.append(item);(o/'http-template-checks.json').write_text(json.dumps(tests,indent=2)+'\n');assert status==status_expected,(name,status,body)
+   if status==400:assert 'incise_tool_only' in body,(name,body)
+   assert all(not x['is_processing'] for x in get('/slots'));return json.loads(body) if status==200 else None
+  control=apply('named-default',copy.deepcopy(original),200);strict=copy.deepcopy(original);strict['chat_template_kwargs']['incise_tool_only']=True;result=apply('named-strict',strict,200);assert control['prompt']==result['prompt'],'Opt-in flag changed model prompt';auto=copy.deepcopy(strict);auto['tool_choice']='auto';apply('reject-auto',auto,400);bad=copy.deepcopy(strict);bad['chat_template_kwargs']['incise_tool_only']='true';apply('reject-string-flag',bad,400);bad=copy.deepcopy(strict);selected=bad['tool_choice']['function']['name'];tool=next(t for t in bad['tools'] if t['function']['name']==selected);tool['function']['parameters']['properties']['path']={'type':'string'};apply('reject-argument-schema',bad,400);false=copy.deepcopy(auto);false['chat_template_kwargs']['incise_tool_only']=False;none=copy.deepcopy(auto);none['chat_template_kwargs'].pop('incise_tool_only');false_render=apply('auto-false',false,200);default_render=apply('auto-default',none,200);assert false_render['prompt']==default_render['prompt'];(o/'http-contract.json').write_text(json.dumps({'decision':'PASS opt-in HTTP contract with zero generation','requests':len(tests),'actual_model_requests':0,'strict_and_default_prompts_equal':True,'invalid_options_refused_before_generation':True},indent=2)+'\n');print('HTTP template/invalid-option contract passes; waiting for committed plan, no model generation',flush=True)
+  while not readyfile.exists():
+   assert time.time()<deadline,'Protocol setup deadline';time.sleep(.25)
+  launch=json.loads(readyfile.read_text());planpath=r/launch['plan'];assert sha(planpath)==launch['plan_sha256'];plan=json.load(open(planpath));assert plan['runtime']==props;assert plan['binary_sha256']==artifact['binary_sha256'];assert sha(__file__)==plan['transition_controller_sha256'];state['prepared_commit']=launch['commit'];state['actual_model_requests_started']=True
+  with (o/'protocol.log').open('x') as log:
+   active=subprocess.Popen([sys.executable,str(r/'bench/sensenova_tool_only_protocol_v1.py'),'--plan',str(planpath)],cwd=r,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+   try:rc=active.wait(timeout=max(1,deadline-time.time()))
+   finally:stop_group(active);active=None
+  state['protocol_exit_code']=rc;state['protocol_result']=json.load(open(Path(plan['output'])/'result.json'));print(state['protocol_result']['decision'],flush=True)
+except BaseException as error:
+ state['error']=repr(error);raise
+finally:
+ stop_group(active);stop_group(child);child=None
+ if stopped:
+  proc=subprocess.run(['launchctl','bootstrap',f'gui/{os.getuid()}',str(plist)],capture_output=True,text=True);state['bootstrap_returncode']=proc.returncode;restored=wait_ready(old['baseline_build']);(o/'original-restored.json').write_text(json.dumps(restored,indent=2)+'\n');a=dict(before);b=dict(restored);a.pop('media_marker',None);b.pop('media_marker',None);assert a==b,'Original serving configuration not restored';assert sha(plist)==old['launch_agent_sha256'];state['restored']=True;state['launch_agent_unchanged']=True;print('Original service restored healthy and idle',flush=True)
+ state['closed_at_unix']=time.time();(o/'result.json').write_text(json.dumps(state,indent=2)+'\n')

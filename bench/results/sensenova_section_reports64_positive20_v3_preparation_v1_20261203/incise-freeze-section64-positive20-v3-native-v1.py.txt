@@ -1,0 +1,25 @@
+"""Freeze a genuinely new full20native control before any scripted choices."""
+import copy,hashlib,importlib.util,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+b=load('/private/tmp/incise-section64-positive20-v3-bootstrap-v1.json');assert sha(b['registration'])==b['registration_sha256'];reg=load(b['registration'])
+for path,v in reg['helpers'].items():assert sha(path)==v['sha256']
+spec=importlib.util.spec_from_file_location('inputs',b['inputs']);inputs=importlib.util.module_from_spec(spec);spec.loader.exec_module(inputs)
+manifest=load(b['candidate_manifest']);package=manifest['hosts']['hermes'];package_root=Path(package['plugin_package']);assert {str(p.relative_to(package_root)):sha(p) for p in package_root.rglob('*') if p.is_file()}==package['package_sha256'];assert sha(package['plugin_archive'])==package['plugin_archive_sha256']
+base,parent=inputs.module('reference').verify('positive');runtime=load(R/'bench/results/sensenova_section_reports64_positive20_v3_transition_v1_20261203/captured-runtime.json');cp=load(b['checkpoint_record']);assert sha(b['checkpoint_record'])==b['checkpoint_record_sha256']
+added={b['registration']:b['registration_sha256'],b['checkpoint_record']:b['checkpoint_record_sha256'],b['inputs']:b['inputs_sha256']}
+for path,digest in inputs.HELPERS.values():
+ if path not in base['source_sha256']:added[path]=digest
+ else:assert base['source_sha256'][path]==digest
+p=copy.deepcopy(base)
+p.update(runtime=runtime,deadline_unix=b['deadline_unix'],checkpoint_identity_record=cp,checkpoint_scope='Fresh unchanged checkpoint before additionalnative20; not model accuracy.',objective='Create one additional genuine full20native control/summary for unchanged strictcollector liveentryguard.',hypothesis='Original20native cases will pass current independent audits, enabling only previously unattempted actualpositive20 without fabricating merged14plus6summary.',choices='All CPUchoices explicitly scripted and not forwarded to model. No actual accuracy claim.',scope='Additional repeated native20 only; original195unique coverage and interrupted14/no-summary/6tail remain unchanged.',stopping_rule='Stop on native/hash/oracle/runtime/policy/continuation/report/guard failure; retain all records and restore originalservice.',native_equivalence={})
+p['source_sha256']={**base['source_sha256'],**added};p['results']={'cpu':str(R/'bench/results/sensenova_hermes_section_reports64_positive20_v3_s2647_native_v1_20261203_cpu'),'live':str(R/'bench/results/sensenova_hermes_section_reports64_positive20_v3_s2647_nativeplan_unused_v1_20261203_live')}
+assert all(not Path(x).exists() for x in p['results'].values())
+proof=inputs.compare_control(base,p,added);p['native_equivalence']={**proof,'parent_reference':parent};inputs.verify_native_plan(p)
+path=R/'bench/sensenova_hermes_section_reports64_positive20_v3_s2647_native_v1_20261203_plan.json'
+with path.open('x') as f:json.dump(p,f,indent=2);f.write('\n')
+entry={'path':str(path.relative_to(R)),'sha256':sha(path),'seed':2647,'turns':20,'stage':'cpu'}
+c=copy.deepcopy(b);c.update(runtime=runtime,native_plan=entry,allowed_stages=['cpu'],snapshot=p['source_snapshot_root'],snapshot_manifest_sha256=sha(Path(p['source_snapshot_root'])/'snapshot.json'))
+path=R/'bench/sensenova_section_reports64_positive20_v3_native_campaign_v1_20261203.json'
+with path.open('x') as f:json.dump(c,f,indent=2);f.write('\n')
+print(json.dumps({'native_campaign':str(path),'sha256':sha(path),'native_plan':entry,'scope':'Frozen nativeinputs only. Commit before explicitnative marker; no native/model choices yet.'}))

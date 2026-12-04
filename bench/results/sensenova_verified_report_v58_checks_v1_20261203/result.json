@@ -1,0 +1,134 @@
+{
+  "source_commit": "34aee3ea60b8e89235703f93e5222a599e1a0d28",
+  "checks": [
+    {
+      "check": "sensenova-units",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_sensenova_*.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 6.037741184234619
+    },
+    {
+      "check": "pi-tests",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 2.2005202770233154
+    },
+    {
+      "check": "pi-types",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 2.2040021419525146
+    },
+    {
+      "check": "pi-pack",
+      "argv": [
+        "npm",
+        "run",
+        "pack:check"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.3504149913787842
+    },
+    {
+      "check": "fmt",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.2954401969909668
+    },
+    {
+      "check": "clippy",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.2635648250579834
+    },
+    {
+      "check": "cargo-test",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 20.768847227096558
+    },
+    {
+      "check": "python-invariants",
+      "argv": [
+        "python3",
+        "bench/test_incise_ops.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 24.00645685195923
+    },
+    {
+      "check": "differential",
+      "argv": [
+        "python3",
+        "bench/difftest.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 45.020719051361084
+    },
+    {
+      "check": "schema",
+      "argv": [
+        "python3",
+        "bench/schematest.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.14586591720581055
+    },
+    {
+      "check": "replay",
+      "argv": [
+        "python3",
+        "bench/replaycheck.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.9178149700164795
+    },
+    {
+      "check": "hermes",
+      "argv": [
+        "python3",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.8310768604278564
+    }
+  ],
+  "complete": true,
+  "pass": true
+}

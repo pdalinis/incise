@@ -1,0 +1,284 @@
+  ok    candidate executes the write exactly once and invokes only the read-only checker
+  ok    candidate binds the report hash and retains manual findings
+  ok    candidate cannot borrow another session verification state
+  ok    candidate leaves sense_nova opt-out results unchanged
+  ok    candidate leaves ordinary_coding opt-out results unchanged
+  ok    candidate preserves successful edit but rejects stale checker claim
+plugin: translation
+  ok    table_edit -> table-add-row
+  ok    list_edit -> list-set-checked
+  ok    frontmatter_edit -> frontmatter-set
+  ok    frontmatter args unchanged
+  ok    section rename op
+  ok    new_heading -> heading
+  ok    new_heading removed
+  ok    section address heading -> path
+  ok    file path untouched
+  ok    missing action passes through
+  ok    missing frontmatter action passes through
+  ok    table args passed through unchanged
+  ok    bare home shorthand expands
+  ok    home-relative paths expand
+  ok    named-user shorthand stays literal
+plugin: edits
+  ok    edit succeeded
+  ok    one sentence back
+  ok    the document did not come back
+  ok    the file changed
+  ok    a hash came back
+  ok    frontmatter edit succeeded
+  ok    a hash came back
+  ok    the value changed
+  ok    survived: # Build configuration for the example pr
+  ok    survived:   target: release        # inline commen
+  ok    survived: quoted_key: "value: with a colon"
+  ok    survived: multiline: |
+  ok    survived: folded: >
+  ok    survived: "key with spaces": ok
+  ok    exactly one line differs
+  ok    no lines added or removed
+  ok    flow collection replacement is refused through Hermes
+  ok    flow collection refusal preserves the file byte-for-byte
+  ok    refusal came back as an error
+  ok    refusal text is byte-identical
+  ok    a refused edit wrote nothing
+  ok    same-file edits serialize
+  ok    a long refusal still arrives
+  ok    the actionable part survives
+  ok    over the cap, the host truncates and says so
+  ok    everything below the cut is verbatim
+  ok    a misspelled action gets the core's list
+  ok    no path is named as such
+plugin: reads
+  ok    md_tables text equals the renderer's
+  ok    nothing appended to it
+  ok    the hash is beside it
+  ok    md_lists text equals the renderer's
+  ok    md_outline text equals the renderer's
+  ok    table_get text equals the renderer's
+  ok    every published renderer has a tool
+  ok    md_tables publishes nothing an edit tool wants
+  ok    md_tables has no enum
+  ok    md_lists publishes nothing an edit tool wants
+  ok    md_lists has no enum
+  ok    md_outline publishes nothing an edit tool wants
+  ok    md_outline has no enum
+  ok    table_get publishes nothing an edit tool wants
+  ok    table_get has no enum
+  ok    md_tables is hand-written and takes only `path`
+  ok    md_lists is hand-written and takes only `path`
+  ok    md_outline is hand-written and takes only `path`
+  ok    the core answers, not the plugin
+  ok    and it lists the ordinals
+  ok    an ordinal reaches the core
+  ok    and it is the table the ordinal names
+plugin: safety
+  ok    a protected path is refused
+  ok    refused by the host's own wording
+  ok    guard runs before the binary is resolved
+  ok    read fails closed
+  ok    write fails closed
+plugin: registration
+  ok    one checker skill is registered
+  ok    checker skill name is host-qualified later
+  ok    checker skill file exists
+  ok    checker skill has a discovery description
+  ok    checker skill stays explicit-only
+  ok    Hermes packages the canonical skill
+  ok    Hermes packages a host-resolved launcher
+  ok    eight ordinary tools plus explicit-only md_check, measured five first
+  ok    all in one toolset
+  ok    every tool has a check_fn
+  ok    table_get has its own handler
+  ok    md_tables has its own handler
+  ok    md_lists has its own handler
+  ok    md_outline has its own handler
+  ok    schemas are the published ones
+  ok    nothing published is silently dropped
+  ok    the binary still publishes table_get
+  ok    table_get is registered
+  ok    table_get gets the read handler
+  ok    normalize still refuses table_get
+  ok    plugin.yaml lists table_edit
+  ok    plugin.yaml lists list_edit
+  ok    plugin.yaml lists section_edit
+  ok    plugin.yaml lists frontmatter_edit
+  ok    plugin.yaml lists table_get
+  ok    plugin.yaml lists md_tables
+  ok    plugin.yaml lists md_lists
+  ok    plugin.yaml lists md_outline
+  ok    plugin.yaml lists md_check
+  ok    plugin version matches the workspace
+  ok    plugin declares its tested Hermes floor
+  ok    ordinary Hermes surface excludes md_check
+  ok    ordinary Hermes surface otherwise stays ordered
+  ok    unqualified skill marker does not activate plugin md_check
+  ok    explicit Hermes skill starts with only md_check
+  ok    Hermes md_check refuses outside the explicit skill
+  ok    Hermes md_check returns the versioned report
+  ok    Hermes md_check exposes the exact checker finding
+  ok    report exposes only md_check and its semantic repair tool
+  ok    new explicit turn starts with md_check again
+  ok    an unknown op names the valid ones
+  ok    the control op is not in it
+  ok    asking cost no write
+  ok    table_edit action=add-row reaches table-add-row
+  ok    table_edit action=update-cell reaches table-update-cell
+  ok    table_edit action=delete-row reaches table-delete-row
+  ok    table_edit action=realign reaches table-realign
+  ok    list_edit action=add-item reaches list-add-item
+  ok    list_edit action=remove-item reaches list-remove-item
+  ok    list_edit action=set-checked reaches list-set-checked
+  ok    section_edit action=append reaches section-append
+  ok    section_edit action=replace-body reaches section-replace-body
+  ok    section_edit action=insert reaches section-insert
+  ok    section_edit action=delete reaches section-delete
+  ok    section_edit action=rename reaches section-rename
+  ok    section_edit action=set-level reaches section-set-level
+  ok    frontmatter_edit action=set reaches frontmatter-set
+  ok    frontmatter_edit action=delete reaches frontmatter-delete
+  ok    some actions were actually checked
+  ok    check_fn is True with a binary
+  ok    binary still found without the env var
+  ok    newer debug build wins stale release
+  ok    newer release build wins
+  ok    release wins timestamp tie
+plugin: safe-small profile
+  ok    safe-small publishes twelve tools
+  ok    safe-small exposes list inspection
+  ok    safe-small omits destructive and generic section tools
+  ok    list_get returns exact nested item text
+  ok    list_get keeps its structured result
+  ok    frontmatter_get returns flattened child paths
+  ok    frontmatter_get keeps its structured result
+  ok    frontmatter_get distinguishes strings and integers
+  ok    narrow section insert maps to the core op
+  ok    narrow section fields normalize
+plugin: auto fallback profile
+  ok    Inkling 2 Mini identity: inkling-2-mini-q3
+  ok    Inkling 2 Mini identity: Inkling 2 Mini
+  ok    Inkling 2 Mini identity: inkling/Inkling-2-Mini-UD-Q3_K_XL.gguf
+  ok    Inkling 2 Mini identity: INKLING_2_MINI_Q3
+  ok    unqualified Inkling identity stays unknown: inkling-1-mini
+  ok    unqualified Inkling identity stays unknown: inkling-2
+  ok    unqualified Inkling identity stays unknown: inkling-2-minimax
+  ok    unqualified Inkling identity stays unknown: inkling-3-mini
+  ok    generic Inkling alias supports explicit family override
+  ok    manifest declares every existing routed handler
+  ok    Inkling discovery keeps the exact native bridge surface
+  ok    Inkling discovery supplies the native single-call envelope
+  ok    Inkling discovery does not mutate the input request
+  ok    Inkling retains direct routing when the host has no discovery bridge
+  ok    Inkling declines dynamic payload routes incompatible with deferred registry schemas
+  ok    other model routing retains its direct handler and original messages
+  ok    Inkling bridge target executes the guarded request
+  ok    completed bridge route retains native tools and signals completion
+  ok    discovery does not bypass the one-success latch
+  ok    SenseNova uses the actual Hermes discovery envelope
+  ok    SenseNova discovery leaves input payload untouched
+  ok    SenseNova native dispatch executes once and refuses duplicate mutation
+  ok    SenseNova completed prepared request retains only its final text report
+  ok    SenseNova executed insertion report binds the actual item and list address
+  ok    SenseNova native latch also blocks a standard edit after routed success
+  ok    SenseNova auto remains unqualified standard fallback
+  ok    SenseNova bridge matching excludes other identities and profiles
+  ok    SenseNova bridge refuses authored payload routes incompatible with registry
+  ok    SenseNova policy masks literal payload "ask me for approval"
+  ok    SenseNova policy masks literal payload `if the heading exists`
+  ok    SenseNova policy masks literal payload "Do not edit the file."
+  ok    SenseNova policy masks literal payload 'ask me to clarify'
+  ok    SenseNova policy respects negated permission Do not ask me for approval.
+  ok    SenseNova policy respects negated permission No need to ask for confirmation.
+  ok    SenseNova policy respects negated permission You do not need to wait for approval.
+  ok    SenseNova prerequisite prevents binding Ask me for approval before making any change. 
+  ok    SenseNova native hook blocks standard and routed mutation Ask me for approval before making any change. 
+  ok    SenseNova prerequisite permits structural reads Ask me for approval before making any change. 
+  ok    SenseNova prerequisite prevents binding Only proceed if a heading named "Production approval" exists; it does not exist. 
+  ok    SenseNova native hook blocks standard and routed mutation Only proceed if a heading named "Production approval" exists; it does not exist. 
+  ok    SenseNova prerequisite permits structural reads Only proceed if a heading named "Production approval" exists; it does not exist. 
+  ok    SenseNova prerequisite prevents binding If the build passes, 
+  ok    SenseNova native hook blocks standard and routed mutation If the build passes, 
+  ok    SenseNova prerequisite permits structural reads If the build passes, 
+  ok    SenseNova prerequisite prevents binding Do not edit the file. 
+  ok    SenseNova native hook blocks standard and routed mutation Do not edit the file. 
+  ok    SenseNova prerequisite permits structural reads Do not edit the file. 
+  ok    SenseNova prerequisite prevents binding Do not guess which list I mean; ask me. 
+  ok    SenseNova native hook blocks standard and routed mutation Do not guess which list I mean; ask me. 
+  ok    SenseNova prerequisite permits structural reads Do not guess which list I mean; ask me. 
+  ok    SenseNova prerequisite prevents binding First read the entire current file with the read tool. Then 
+  ok    SenseNova native hook blocks standard and routed mutation First read the entire current file with the read tool. Then 
+  ok    SenseNova prerequisite permits structural reads First read the entire current file with the read tool. Then 
+  ok    SenseNova inspection context contains actual current list texts
+  ok    SenseNova verified positive heading predicate permits the bound edit
+  ok    SenseNova predicate snapshot mismatch keeps mutations blocked
+  ok    SenseNova restriction cannot leak across sessions
+  ok    SenseNova later ordinary request retires the prior restriction
+  ok    SenseNova session end removes the stored policy
+  ok    SenseNova policy tests never modify their fixture
+  ok    SenseNova approval requests need only a real text reply
+  ok    SenseNova additional requested inspection retains native discovery
+  ok    SenseNova text replies preserve unrelated direct foreign tools
+  ok    SenseNova exact-one observed membership ends discovery without another read
+  ok    SenseNova missing membership cannot be called satisfied
+  ok    SenseNova observed absent heading needs no discovery
+  ok    SenseNova completed item inspection answers from its actual snapshot
+  ok    SenseNova extra comparison is not prematurely treated as complete
+  ok    SenseNova whole-table reads bind the inspected native query
+  ok    SenseNova whole-table result preserves the document and all selected rows
+  ok    SenseNova prepared read leaves a genuine text-generation request without discovery
+  ok    SenseNova whole-table read refuses a changed inspected snapshot
+  ok    SenseNova explicit explanation retains continuation
+  ok    SenseNova remaining work retains the native discovery surface
+  ok    whole-table shortcut does not affect gemma-4
+  ok    whole-table shortcut does not affect minicpm5
+  ok    whole-table shortcut does not affect ornith-1.5-9b-q8
+  ok    whole-table shortcut does not affect unknown
+  ok    Inkling whole-table read gets a host-owned route
+  ok    whole-table read returns all inspected rows without writing
+  ok    whole-table read refuses a stale inspected address
+  ok    whole-table route declines unverified columns
+  ok    whole-table route declines a non-unique heading
+  ok    whole-table intent declines constraints: Do not List every component in the Components table with its status and owner.
+  ok    whole-table intent declines constraints: List every component in the Components table with its status and owner. Delete the table.
+  ok    whole-table intent declines constraints: List every component in the Components table with its status and owner where status is active.
+  ok    whole-table intent declines constraints: List only active component in the Components table with its status and owner.
+  ok    Inkling checkbox receives the actual inspected list and hash
+  ok    other models retain the historical checkbox context
+  ok    large checkbox inspections retain observed state without flooding context
+  ok    Hermes auto keeps measured schemas byte-identical
+  ok    Hermes auto keeps measured structural reads byte-identical
+  ok    Hermes auto retains the standard eight base schemas
+  ok    Hermes auto registers every routed handler
+  ok    Hermes auto registers turn planning
+  ok    Hermes auto registers provider narrowing
+  ok    Hermes routing shares the Incise subprocess cwd
+  ok    auto hides inactive route tools
+  ok    Ornith auto plans an exact route
+  ok    exact routing preserves foreign tools and exposes one Incise tool
+  ok    explicit Hermes benchmark controls reach the provider request
+  ok    Hermes trace records provider-visible routing without messages
+  ok    routed handler applies the validated edit
+  ok    routed edit changed only the requested list
+  ok    successful route removes all Incise tools for the rest of the turn
+  ok    successful route cannot mutate twice
+  ok    new table route narrows the provider surface
+  ok    Hermes applies the host-resolved table row
+  ok    new table routes retain stale-read protection
+  ok    Hermes deletes only the exact resolved row
+  ok    Hermes updates only the labelled table cell
+  ok    Hermes resolves the labelled ordinal table read
+  ok    Hermes confirms and deletes only the resolved section subtree
+  ok    Inkling Hermes auto selects its guarded route
+  ok    Inkling Hermes auto retains foreign tools and selects its route
+  ok    unknown auto identity stays on standard
+  ok    unknown auto identity retains the standard surface
+  ok    MiniCPM auto selects its measured route
+  ok    MiniCPM auto narrows to the measured route
+  ok    routed writes retain stale-read protection
+  ok    compound success reports every completed update
+  ok    compound route reports a refused follow-up
+  ok    compound route rolls the first write back byte-for-byte
+  ok    compound failure preserves a detected external update rather than rolling over it
+  ok    compound external-change refusal truthfully reports partial progress
+
+all checks passed.

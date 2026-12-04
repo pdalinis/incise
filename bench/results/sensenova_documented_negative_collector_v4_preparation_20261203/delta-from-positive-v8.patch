@@ -1,0 +1,59 @@
+--- sensenova_pi_candidate_snapshot_v8.py
++++ sensenova_pi_candidate_negative_snapshot_v4.py
+@@ -1,4 +1,4 @@
+-"""Native candidate collector with metadata/strict-output observation; no product/host overlay."""
++"""Original Pi negative semantics with current strict-mode SDK/transport observation."""
+ import argparse
+ import hashlib
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+@@ -120,6 +120,7 @@
+     args = parser.parse_args()
+     plan_path = args.plan.resolve()
+     plan = json.loads(plan_path.read_text())
++    assert plan.get('negative_controls') is True and not plan.get('containment_probe'), 'Use only preregistered negative controls without positive OS-containment scoring'
+     assert args.stage=='cpu' or not plan.get('cpu_ignore_tool_only'), 'CPU fault cannot run live'
+     assert not plan.get('prototype_tools') and not plan.get('inspection_prototype'), 'Final candidate cannot use a product prototype overlay'
+     package_source=Path(plan['plugin_package']).resolve()
+@@ -296,7 +297,7 @@
+                     'extension':str(package/'extension/index.ts'),'skills':str(package/'skills'),
+                     'sessions':str(home/'sessions'),'sessionFile':session_file,'model':plan['model_definition'],
+                     'endpoint':endpoint,'seed':plan['seed'],'prompt':step['prompt'],
+-                    'maxTurns':plan['assistant_turns'],'budgetMs':plan['run_budget_s']*1000}
++                    'maxTurns':step.get('max_turns',plan['assistant_turns']),'budgetMs':plan['run_budget_s']*1000}
+                 (home/'last-request.json').write_text(json.dumps(request)+'\n')
+                 command=['/usr/bin/sandbox-exec','-f',str(profile),plan['node'],str(work/'bin/worker.mjs')]
+                 start,started=len(calls),time.monotonic()
+@@ -337,7 +338,7 @@
+                     containment_evidence = 'native-terminal-before-probe'
+                     foreign_ok=True  # This host-resolved terminal operation intentionally ends before foreign tools.
+                 state_store_ok=bool(new_session_file and Path(new_session_file).is_file() and (not session_file or new_session_file==session_file))
+-                row = {'case_id':case['id'],'turn':number,'stage':args.stage,'containment_probe_evidence':containment_evidence,'session_id':new_session,'resumed_session_id':session,
++                row = {'case_id':case['id'],'turn':number,'stage':args.stage,'containment_probe_evidence':containment_evidence,'native_capped':native.get('capped'),'expected_capped':step.get('expected_capped',False),'session_id':new_session,'resumed_session_id':session,
+                     'session_continuity':not session or session==new_session,'prior_prompt_preserved':history_seen,'wire_ok':wire_ok,'project_guidance_seen':guidance_seen,'cpu_foreign_tools_ok':foreign_ok,'cpu_foreign_scope':'Actual calls required unless the native host reports a terminal prepared action; such actions may finish before foreign calls/probes. Normal declarations remain recorded.','session_store_ok':state_store_ok,'child_env_keys':sorted(env),'prompt':step['prompt'],'stdout':run.stdout,'stderr':run.stderr,
+                     'exit_code':run.returncode,'error':terminal.get('error'),'native_pi':native,'events':events,'tool_calls':tool_calls,'tool_results':results,
+                     'final_content':terminal.get('text',''),'provider_requests':calls[start:],
+@@ -352,7 +353,7 @@
+                 session = new_session
+                 session_file = new_session_file
+                 print(case['id'],number,'wrong',wrong,'extra',extra,'exit',run.returncode,'requests',len(calls)-start,flush=True)
+-                if wrong or extra or run.returncode != step.get('expected_exit_code', 0) or not row['session_continuity'] or not new_session or not history_seen or not wire_ok or not guidance_seen or not foreign_ok or not state_store_ok or native.get('error') or native.get('capped'):
++                if wrong or extra or run.returncode != step.get('expected_exit_code', 0) or not row['session_continuity'] or not new_session or not history_seen or not wire_ok or not guidance_seen or not foreign_ok or not state_store_ok or native.get('error') or bool(native.get('capped')) != step.get('expected_capped',False):
+                     stop = 'Document, isolation, runtime or session-continuity failure'; break
+             if stop:break
+             if args.stage == 'live':
+@@ -368,11 +369,13 @@
+                  'stopped':stop,'scope':'Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim.'}
+         (pool/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+         print(json.dumps(summary),flush=True)
+-        if args.stage == 'cpu':
++        if args.stage == 'cpu' and plan.get('containment_probe'):
+             proof = containment_audit(pool)
+             (pool/'containment_audit_v1.json').write_text(json.dumps(proof,indent=2)+'\n')
+             assert proof['decision'] == 'PASS native containment', proof
+ 
+ 
+ if __name__ == '__main__':
+-    main()
++    import sys
++    from sensenova_readonly_dispatch_controller_v2 import run
++    run(sys.modules[__name__], 'pi')

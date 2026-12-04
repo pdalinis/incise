@@ -1,0 +1,53 @@
+{
+  "decision": "FAIL native guarded family prefix",
+  "errors": [
+    [
+      "table-read-then-update",
+      "Native declarations/system/history prefix differ"
+    ]
+  ],
+  "evidence": [
+    {
+      "case": "table-read-then-update",
+      "exact_tools_equal": true,
+      "exact_system_equal": true,
+      "first_four_history_messages_equal": false,
+      "resumed_first_request_index": 1,
+      "timings": {
+        "cache_n": 8801,
+        "prompt_n": 112,
+        "prompt_ms": 1527.378,
+        "prompt_per_token_ms": 13.637303571428571,
+        "prompt_per_second": 73.32827891982208,
+        "predicted_n": 79,
+        "predicted_ms": 4946.372,
+        "predicted_per_token_ms": 63.41502564102564,
+        "predicted_per_second": 15.769133417381466,
+        "draft_n": 60,
+        "draft_n_accepted": 57
+      }
+    },
+    {
+      "case": "task-idempotence",
+      "exact_tools_equal": true,
+      "exact_system_equal": true,
+      "first_four_history_messages_equal": true,
+      "resumed_first_request_index": 9,
+      "timings": {
+        "cache_n": 8415,
+        "prompt_n": 12374,
+        "prompt_ms": 130516.854,
+        "prompt_per_token_ms": 10.547668821722969,
+        "prompt_per_second": 94.80767901438998,
+        "predicted_n": 103,
+        "predicted_ms": 7576.902,
+        "predicted_per_token_ms": 74.28335294117647,
+        "predicted_per_second": 13.461966381510543,
+        "draft_n": 81,
+        "draft_n_accepted": 73
+      }
+    }
+  ],
+  "responses_sha256": "08d396af8cd5d4643e1f1d98e8ff95ab2f792abd8ca4e8ea0a581712e6bb7e0d",
+  "scope": "Supplementary repeated-seed native cache mechanism observation only; preserve all timings, no causal speed or independent accuracy claim. Original factual/workflow/final56 gates still apply."
+}

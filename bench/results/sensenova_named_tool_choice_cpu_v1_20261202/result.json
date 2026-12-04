@@ -1,0 +1,61 @@
+{
+  "decision": "PASS isolated generated-grammar regression comparison,5 modes; fixed live server not yet tested",
+  "observed_at_utc": "2026-12-02T17:18:57.546865+00:00",
+  "base_commit": "c5d9ad5764cec6fc9d4db2f49bd9765fcbe66809",
+  "original_library": "/Users/peter/.local/opt/llama.cpp-sensenova-c5d9ad576/bin/libllama-common.1.1.0.dylib",
+  "original_library_sha256": "8a8fecbb3fee6892c702f7be91b8c18c279eb1641d553d9ddcc13f618785dd07",
+  "compare_cpp_sha256": "abcfcb692cd1b690abfb7cdab75e51eddb689f5adf43ba1d113001c1983d612c",
+  "comparison_sha256": "42b0cd2fb34d91bc9619b316dd8aa0bb8217e616f5d90a54cddea1ab37dcac36",
+  "native_exit_code": 0,
+  "compile_exit_code": 0,
+  "cases": [
+    {
+      "mode": "named-alpha",
+      "before_alpha": true,
+      "before_beta": true,
+      "after_alpha": true,
+      "after_beta": false,
+      "grammar_bytes_identical": false,
+      "pass": true
+    },
+    {
+      "mode": "named-beta",
+      "before_alpha": true,
+      "before_beta": true,
+      "after_alpha": false,
+      "after_beta": true,
+      "grammar_bytes_identical": false,
+      "pass": true
+    },
+    {
+      "mode": "auto",
+      "before_alpha": true,
+      "before_beta": true,
+      "after_alpha": true,
+      "after_beta": true,
+      "grammar_bytes_identical": true,
+      "pass": true
+    },
+    {
+      "mode": "required",
+      "before_alpha": true,
+      "before_beta": true,
+      "after_alpha": true,
+      "after_beta": true,
+      "grammar_bytes_identical": true,
+      "pass": true
+    },
+    {
+      "mode": "none",
+      "before_alpha": false,
+      "before_beta": false,
+      "after_alpha": false,
+      "after_beta": false,
+      "grammar_bytes_identical": true,
+      "pass": true
+    }
+  ],
+  "method": "Link exact installed runtime library, construct actual SenseNova template from archived props, compare original exported Qwen3-Coder parser against a separately compiled/renamed copy with one-line allowed-function filter. No model/vocab loading, no returned tool execution, no inference. Auto/required/none grammar bytes identical; both named grammars change from both function names to selected name only.",
+  "operator_error": "Initial comparison harness used istream>> with custom common_json and failed compilation. Initial compile.log preserved; harness corrected to json::parse, final compile succeeds. No runtime/model result changed or retried.",
+  "limits": "This proves grammar construction behavior, not patched-server sampling, speculative decoding integration, full parser fuzz coverage, Pi/Hermes accuracy or release qualification."
+}

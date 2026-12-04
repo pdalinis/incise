@@ -1,0 +1,97 @@
+"""Two fresh host diagnostics on corrected server, then restore original launchd service."""
+import hashlib,json,os,plistlib,signal,subprocess,sys,time,urllib.request
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');campaign_path=Path('/private/tmp/incise-tool-only-writes-v53-v2-bootstrap.json');campaign=json.loads(campaign_path.read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();out=root/'bench/results/sensenova_tool_only_writes_transition_v53_v2_20261203';assert not out.exists();out.mkdir();(out/'bootstrap-campaign.json').write_bytes(campaign_path.read_bytes());(out/'controller.py.txt').write_bytes(Path(__file__).read_bytes());snapshot=root/'target/sensenova-patched-runtime-focus8-v2-20261202';sys.path.insert(0,str(snapshot/'bench'));from sensenova_workflow_audit_v3 import audit as workflow
+from sensenova_completed_guard_audit_v1 import audit as completed
+plist=Path(campaign['launch_agent']);original=plistlib.loads(plist.read_bytes());uid=os.getuid();label=f"gui/{uid}/"+original['Label'];endpoint='http://127.0.0.1:8081';deadline=campaign['deadline_unix'];child=None;active=None;stopped=False;state={'scope':'New active goal: Pi53-v2 contextual/complete writes; native default20/counter20/positive20 then actual positive20, original336/full56 unchanged.','native':[],'actual':[]}
+def get(path):
+ with urllib.request.urlopen(endpoint+path,timeout=3) as r:return json.load(r)
+def ready(build):
+ end=min(time.time()+180,deadline)
+ while time.time()<end:
+  if child is not None and child.poll() is not None:raise RuntimeError('Patched model server exited')
+  try:
+   v=get('/props')
+   if v['build_info']==build and all(not s['is_processing'] for s in get('/slots')):return v
+  except OSError:pass
+  time.sleep(.25)
+ raise RuntimeError('Server startup/readiness deadline')
+def stop_group(proc):
+ if proc is not None and proc.poll() is None:
+  os.killpg(proc.pid,signal.SIGTERM)
+  try:proc.wait(timeout=15)
+  except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait(timeout=10)
+def execute(host,stage,planpath):
+ global active
+ assert time.time()<deadline,'Diagnostic deadline; no new stage'
+ with (out/f'{host}-{stage}.log').open('x') as log:
+  active=subprocess.Popen([sys.executable,'/private/tmp/incise-run-frozen-plan.py',stage,str(planpath),sha(planpath)],cwd=root,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  try:code=active.wait(timeout=max(1,deadline-time.time()))
+  except BaseException:stop_group(active);raise
+  finally:active=None
+ return code
+def interrupted(signum,frame):raise SystemExit('Interrupted; restore original service')
+signal.signal(signal.SIGTERM,interrupted)
+try:
+ checkpoint_path=Path(campaign['checkpoint_record']);assert sha(checkpoint_path)==campaign['checkpoint_record_sha256'];checkpoint=json.loads(checkpoint_path.read_text());st=Path(campaign['model_path']).stat();assert (st.st_size,st.st_mtime_ns,st.st_ino)==(checkpoint['bytes'],checkpoint['mtime_ns'],checkpoint['inode']);assert checkpoint['sha256']=='8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88';(out/'checkpoint.json').write_bytes(checkpoint_path.read_bytes())
+ assert sha(plist)==campaign['launch_agent_sha256'];assert sha(campaign['server_binary'])==campaign['server_binary_sha256'];before=ready(campaign['baseline_build']);(out/'original-before.json').write_text(json.dumps(before,indent=2)+'\n');assert before['model_path']==campaign['model_path'];subprocess.run(['launchctl','bootout',label],check=True);stopped=True;print('Original idle service stopped',flush=True)
+ with (out/'patched-server.log').open('x') as log:
+  child=subprocess.Popen([campaign['server_binary'],*original['ProgramArguments'][1:]],cwd=original.get('WorkingDirectory'),env={**os.environ,**original.get('EnvironmentVariables',{}),'LLAMA_SERVER_SLOTS_DEBUG':'1'},stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  props=ready(campaign['patched_build']);(out/'captured-runtime.json').write_text(json.dumps(props,indent=2)+'\n')
+  expected=dict(campaign['runtime']);observed=dict(props);old_marker=expected.pop('media_marker',None);new_marker=observed.pop('media_marker',None);assert expected==observed,'Unexpected non-nonce runtime metadata drift'
+  (out/'nonce-observation.json').write_text(json.dumps({'old_process_marker':old_marker,'new_process_marker':new_marker,'all_other_props_equal':True,'scope':'No metadata normalized in host plans. Capture exact current nonce before freezing new plans.'},indent=2)+'\n');print('Corrected runtime captured; waiting for committed v2 plans, no inference',flush=True)
+  readyfile=Path('/private/tmp/incise-tool-only-writes-v53-v2-ready.json')
+  while not readyfile.exists():
+   assert time.time()<deadline,'Diagnostic setup deadline';time.sleep(.25)
+  launch=json.loads(readyfile.read_text());campaign_path=root/'bench/sensenova_tool_only_writes_campaign_v53_v2_20261203.json';assert sha(campaign_path)==launch['campaign_sha256'];campaign=json.loads(campaign_path.read_text());assert sha(__file__)==campaign['controller_sha256'];snapshot=Path(campaign['snapshot']);assert campaign['runtime']==props and campaign['deadline_unix']==deadline;(out/'campaign.json').write_bytes(campaign_path.read_bytes());state['prepared_commit']=launch['commit'];print('Committed v2 plans verified, exact current props pinned',flush=True)
+  for host in ['default','counter','positive']:
+   entry=campaign['plans'][host];path=snapshot/entry['path'];assert sha(path)==entry['sha256'];plan=json.loads(path.read_text());pool=Path(plan['results']['cpu']);assert not pool.exists();print('START native',host,flush=True);rc=execute(host,'cpu',path);assert rc==0,(host,rc);summary=json.loads((pool/'summary.json').read_text());assert summary['recorded_turns']==20 and summary['stopped'] is None and summary['actual_provider_requests']==0,summary
+   a=workflow(pool,'pi');(pool/'workflow_audit_v3.json').write_text(json.dumps(a,indent=2)+'\n');assert a['errors']==[],a
+   if host in ['default','counter','positive']:
+    c=json.loads((pool/'containment_audit_v1.json').read_text());assert c['decision']=='PASS native containment' and not c['errors'] and c['actual_os_probes']>=1,c
+   else:
+    c=completed(pool);(pool/'completed_guard_audit_v1.json').write_text(json.dumps(c,indent=2)+'\n');assert c['decision']=='PASS native completed-write guards' and not c['errors'],c
+   
+   if host=='positive':
+    rows=[json.loads(line) for line in (pool/'raw.jsonl').read_text().splitlines()]
+    for case,name in [('approval-then-contextual-edit','section_append_target'),('table-read-then-update','table_update_cell_target')]:
+     target=next(row for row in rows if row['case_id']==case and row['turn']==2)
+     assert any(call['function']['name']==name for call in target['tool_calls']),(case,'Current native binding was not exercised')
+     assert target['native_pi'].get('native_completion'),(case,'Native completion absent')
+    contextual=next(row for row in rows if row['case_id']=='table-read-then-update' and row['turn']==2)
+    assert any(result.get('details',{}).get('route')=='table-update-values-target' and len(result['details']['resolvedArguments']['updates'])==2 for result in contextual['tool_results']),'Exact compound contextual route not exercised'
+   assert all(not r.get('native_pi',{}).get('extensionErrors') for r in [json.loads(line) for line in (pool/'raw.jsonl').read_text().splitlines()]),'Unexpected native extension error'
+   state['native'].append({'host':host,'pool':str(pool),'raw_sha256':sha(pool/'raw.jsonl'),'turns':20,'actual_model_requests':0});print('PASS native20',host,flush=True)
+  (out/'native-result.json').write_text(json.dumps({'decision':'PASS three current native20 populations','entries':state['native'],'scripted_turns':60,'actual_model_requests':0,'scope':'Native checks only, not model accuracy or full qualification.'},indent=2)+'\n')
+  checks=root/'bench/results/sensenova_candidate010_r53_checks_v2_20261203/result.json'
+  while not checks.exists() or not json.loads(checks.read_text()).get('complete'):
+   assert time.time()<deadline;time.sleep(.25)
+  assert json.loads(checks.read_text())['pass'],'Required repository checks failed'
+  install=json.loads((root/'bench/results/sensenova_candidate010_archive_install_r53_v2_20261203/result.json').read_text());assert install['decision'].startswith('PASS')
+  guard=json.loads((root/'bench/results/sensenova_pi_candidate010_tool_only_negative_write_observed_v53_v2_20261203_cpu/runtime-guard-adjudication-v1.json').read_text());assert guard['decision'].startswith('PASS') and guard['actual_model_requests']==0
+  for host in ['positive']:
+   entry=campaign['plans'][host];path=snapshot/entry['path'];plan=json.loads(path.read_text());pool=Path(plan['results']['live']);assert not pool.exists();print('START actual20',host,'seed',plan['seed'],flush=True);rc=execute(host,'live',path);print('AWAIT final adjudication',host,'controller_exit',rc,flush=True)
+   while not (pool/'adjudication_v1.json').exists():
+    assert time.time()<deadline,'Diagnostic deadline reached awaiting review';time.sleep(.25)
+   a=json.loads((pool/'adjudication_v1.json').read_text());assert a['raw_sha256']==sha(pool/'raw.jsonl');state['actual'].append({'host':host,'controller_exit':rc,'adjudication':a});print('SEALED',host,a['decision'],flush=True)
+   if not a['decision'].startswith('PASS'):break
+  state['decision']='PASS scoped current Pi20 diagnostic' if len(state['actual'])==1 and all(e['adjudication']['decision'].startswith('PASS') for e in state['actual']) else 'FAIL or INCOMPLETE scoped host diagnostics; retain all failures'
+finally:
+ stop_group(active)
+ if child is not None:
+  child.terminate() if child.poll() is None else None
+  try:child.wait(timeout=30)
+  except subprocess.TimeoutExpired:child.kill();child.wait(timeout=10)
+  state['patched_server_exit_code']=child.returncode;child=None
+ if stopped:
+  r=subprocess.run(['launchctl','bootstrap',f'gui/{uid}',str(plist)],capture_output=True,text=True);state['bootstrap_returncode']=r.returncode
+  end=time.time()+180
+  while time.time()<end:
+   try:
+    v=get('/props')
+    if v['build_info']==campaign['baseline_build'] and all(not s['is_processing'] for s in get('/slots')):state['restored']=True;(out/'original-restored.json').write_text(json.dumps(v,indent=2)+'\n');expected_restored=dict(before);observed_restored=dict(v);expected_restored.pop('media_marker',None);observed_restored.pop('media_marker',None);assert expected_restored==observed_restored,'Original runtime drift';break
+   except OSError:pass
+   time.sleep(.25)
+  assert state.get('restored'),'Original service restoration unverified';state['launch_agent_unchanged']=sha(plist)==campaign['launch_agent_sha256'];assert state['launch_agent_unchanged'];print('Original service restored and idle',flush=True)
+ state['observed_unix']=time.time();(out/'result.json').write_text(json.dumps(state,indent=2)+'\n')
+print(state.get('decision','INCOMPLETE; inspect logs'),flush=True)

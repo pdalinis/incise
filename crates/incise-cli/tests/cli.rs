@@ -680,6 +680,109 @@ fn rows_takes_the_whole_argument_object_as_json() {
     assert!(bad.out.contains("\"usage\": true"), "{}", bad.out);
 }
 
+#[test]
+fn mutation_ordinal_flags_match_json_and_preserve_dry_run_bytes() {
+    let s = Scratch::of("sections/duplicate-siblings.md");
+    let flags = [
+        "section-append",
+        "@",
+        "--section",
+        "Duplicate sibling headings > Notes",
+        "--ordinal",
+        "1",
+        "--text",
+        "Superseded.",
+        "--json",
+    ];
+    let mut dry_flags = flags.to_vec();
+    dry_flags.push("--dry-run");
+    let dry = s.run(&dry_flags);
+    assert_eq!(dry.code, 0, "{}", dry.err);
+    assert!(s.is_untouched());
+    let object = r#"{"section":{"heading":"Duplicate sibling headings > Notes","ordinal":1},"text":"Superseded."}"#;
+    let json_dry = s.run(&[
+        "section-append",
+        "@",
+        "--args",
+        object,
+        "--json",
+        "--dry-run",
+    ]);
+    assert_eq!(dry.out, json_dry.out);
+    assert!(s.is_untouched());
+    let reference = Scratch::of("sections/duplicate-siblings.md");
+    assert_eq!(
+        reference
+            .run(&["section-append", "@", "--args", object])
+            .code,
+        0
+    );
+    assert_eq!(s.run(&flags).code, 0);
+    assert_eq!(s.now(), reference.now());
+    assert_eq!(s.text().matches("Superseded.").count(), 1);
+}
+
+#[test]
+fn mutation_level_flags_match_json_and_move_descendants() {
+    let s = Scratch::of("sections/deep-nesting.md");
+    let flags = [
+        "section-set-level",
+        "@",
+        "--section",
+        "Deep heading nesting > Reference > API",
+        "--level",
+        "2",
+        "--subtree",
+        "true",
+        "--json",
+    ];
+    let mut dry_flags = flags.to_vec();
+    dry_flags.push("--dry-run");
+    let dry = s.run(&dry_flags);
+    assert_eq!(dry.code, 0, "{}", dry.err);
+    assert!(s.is_untouched());
+    let object = r#"{"section":"Deep heading nesting > Reference > API","level":2,"subtree":true}"#;
+    let json_dry = s.run(&[
+        "section-set-level",
+        "@",
+        "--args",
+        object,
+        "--json",
+        "--dry-run",
+    ]);
+    assert_eq!(dry.out, json_dry.out);
+    let reference = Scratch::of("sections/deep-nesting.md");
+    assert_eq!(
+        reference
+            .run(&["section-set-level", "@", "--args", object])
+            .code,
+        0
+    );
+    assert_eq!(s.run(&flags).code, 0);
+    assert_eq!(s.now(), reference.now());
+    assert!(s
+        .text()
+        .contains("## API\n\n### Endpoints\n\n#### Authentication"));
+}
+
+#[test]
+fn mutation_ordinal_without_an_address_is_a_usage_error() {
+    let s = Scratch::of("sections/duplicate-siblings.md");
+    let result = s.run(&[
+        "section-append",
+        "@",
+        "--ordinal",
+        "1",
+        "--text",
+        "Superseded.",
+    ]);
+    assert_eq!(result.code, 2, "{}", result.err);
+    assert!(result
+        .err
+        .contains("needs one of --table, --list or --section"));
+    assert!(s.is_untouched());
+}
+
 /// `rows --json` carries the structure beside the string, and they agree.
 ///
 /// Section 6.1 defers letting a *model* choose an output shape and says the

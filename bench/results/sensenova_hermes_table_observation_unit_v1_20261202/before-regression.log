@@ -1,0 +1,61 @@
+test_ambiguous_wrong_parent_large_and_nonrectangular_tables_keep_fallback (test_sensenova_table_observation_v1.TableObservationTests.test_ambiguous_wrong_parent_large_and_nonrectangular_tables_keep_fallback) ... ok
+test_empty_table_is_complete_not_a_refusal (test_sensenova_table_observation_v1.TableObservationTests.test_empty_table_is_complete_not_a_refusal) ... ERROR
+test_other_models_approval_and_remaining_steps_are_not_short_circuited (test_sensenova_table_observation_v1.TableObservationTests.test_other_models_approval_and_remaining_steps_are_not_short_circuited) ... FAIL
+test_policy_fields_menus_and_both_write_guards_survive_observation (test_sensenova_table_observation_v1.TableObservationTests.test_policy_fields_menus_and_both_write_guards_survive_observation) ... ok
+test_quoted_decoys_cannot_override_the_requested_parent (test_sensenova_table_observation_v1.TableObservationTests.test_quoted_decoys_cannot_override_the_requested_parent) ... ERROR
+test_real_complete_rows_last_row_and_hash_without_changing_files (test_sensenova_table_observation_v1.TableObservationTests.test_real_complete_rows_last_row_and_hash_without_changing_files) ... FAIL
+test_stale_partial_wrong_path_and_refused_reads_do_not_publish_observations (test_sensenova_table_observation_v1.TableObservationTests.test_stale_partial_wrong_path_and_refused_reads_do_not_publish_observations) ... ok
+
+======================================================================
+ERROR: test_empty_table_is_complete_not_a_refusal (test_sensenova_table_observation_v1.TableObservationTests.test_empty_table_is_complete_not_a_refusal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_table_observation_v1.py", line 101, in test_empty_table_is_complete_not_a_refusal
+    observation = self.observation(self.prepare())
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_table_observation_v1.py", line 40, in observation
+    return json.loads(policy.context.split('Actual table observation: ', 1)[1])
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_quoted_decoys_cannot_override_the_requested_parent (test_sensenova_table_observation_v1.TableObservationTests.test_quoted_decoys_cannot_override_the_requested_parent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_table_observation_v1.py", line 114, in test_quoted_decoys_cannot_override_the_requested_parent
+    self.assertEqual(self.observation(self.prepare(decoy))['total'], 3)
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_table_observation_v1.py", line 40, in observation
+    return json.loads(policy.context.split('Actual table observation: ', 1)[1])
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_other_models_approval_and_remaining_steps_are_not_short_circuited (test_sensenova_table_observation_v1.TableObservationTests.test_other_models_approval_and_remaining_steps_are_not_short_circuited)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_table_observation_v1.py", line 153, in test_other_models_approval_and_remaining_steps_are_not_short_circuited
+    self.assertIn('Actual table observation:', policy.context)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Actual table observation:' not found in 'The user requested inspection without editing. Answer from the inspected snapshot. Do not perform or claim an edit. Incise mutations are blocked for this request.'
+
+======================================================================
+FAIL: test_real_complete_rows_last_row_and_hash_without_changing_files (test_sensenova_table_observation_v1.TableObservationTests.test_real_complete_rows_last_row_and_hash_without_changing_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_table_observation_v1.py", line 46, in test_real_complete_rows_last_row_and_hash_without_changing_files
+    self.assertEqual([c.args[0] for c in reads.call_args_list], ['tables', 'rows'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['tables', 'rows']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'tables'
+
+- []
++ ['tables', 'rows']
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.051s
+
+FAILED (failures=2, errors=2)
+PRE_FIX_EXPECTED_FAILURES 4

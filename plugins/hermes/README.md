@@ -1,6 +1,6 @@
 # Incise for Hermes
 
-This plugin gives Hermes Agent a model-agnostic eight-tool Markdown interface plus guarded request routing for measured Gemma, MiniCPM, Ornith, and Inkling 2 Mini models, and the explicitly selected SenseNova Loop 9B profile. Models can inspect and edit tables, lists, sections, and YAML frontmatter without reconstructing the surrounding document.
+This plugin gives Hermes Agent a model-agnostic eight-tool Markdown interface plus guarded request routing for measured Gemma, MiniCPM, Ornith, and Inkling 2 Mini models, and the canonical SenseNova Loop 9B Q8 workflow under `auto` in 0.10. Models can inspect and edit tables, lists, sections, and YAML frontmatter without reconstructing the surrounding document.
 
 The adapter keeps Markdown semantics in the `incise` binary. Hermes owns tool registration, model-request narrowing, filesystem policy, same-file serialization, rollback, and the one-successful-mutation turn guard.
 
@@ -48,7 +48,7 @@ hermes tools enable --platform cli incise
 INCISE_PROFILE=auto hermes chat
 ```
 
-`auto` recognizes model IDs or names containing `gemma`, `minicpm`, or `ornith`, and Inkling 2 Mini identities. For a generic provider alias, set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, `INCISE_MODEL_FAMILY=ornith`, or `INCISE_MODEL_FAMILY=inkling`. Other Inkling generations remain unknown, as do other unrecognized families; they retain the standard eight-tool interface. The measured MiniCPM condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls; Ornith used thinking off, a 2,048-token cap, and disabled parallel calls. The plugin does not silently alter provider sampling settings.
+`auto` recognizes model IDs or names containing `gemma`, `minicpm`, or `ornith`, Inkling 2 Mini identities, and the exact SenseNova ID documented below. For a generic provider alias, set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, `INCISE_MODEL_FAMILY=ornith`, or `INCISE_MODEL_FAMILY=inkling`. Other Inkling generations remain unknown, as do other unrecognized families; they retain the standard eight-tool interface. Renamed SenseNova IDs do not inherit its canonical workflow. The measured MiniCPM condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls; Ornith used thinking off, a 2,048-token cap, and disabled parallel calls. The plugin does not silently alter provider sampling settings.
 
 Use `INCISE_PROFILE=standard` to force the model-agnostic composition, or `INCISE_PROFILE=safe-routed` for controlled evaluation regardless of detected identity.
 
@@ -74,7 +74,7 @@ The plugin registers the union needed by the selected profile, but registration 
 
 Set `INCISE_PROFILE=safe-small` only to reproduce the earlier experimental narrow composition. The adopted MiniCPM path is `auto`, which uses guarded host-resolved routes and the standard fallback rather than exposing `safe-small` broadly.
 
-The version-matched plugin archive includes a binary with the confirmed `incise table-delete` CLI operation. Hermes does not expose it through `table_edit`: three preregistered model-facing candidates missed the required confirmation-recovery gate, so the measured standard and fallback tool surfaces remain unchanged.
+Install the version-matched Incise CLI separately from the plugin archive to use the confirmed `incise table-delete` operation. Hermes does not expose it through `table_edit`: three preregistered model-facing candidates missed the required confirmation-recovery gate, so the measured standard and fallback tool surfaces remain unchanged.
 
 ## How it works
 
@@ -133,55 +133,60 @@ The earlier Ornith and Gemma runs each used 360 routed and 120 fallback trials o
 
 ## SenseNova Loop 9B Q8 qualification
 
-Incise 0.9 qualifies the exact `sensenova-loop-9b-q8` identity under explicit `INCISE_PROFILE=safe-routed` in the recorded restricted Hermes composition. Install the CLI and Hermes archive from the same release. Auto remains standard; other aliases and unrestricted interactive/foreign-tool configurations remain unqualified.
-
-Three entirely fresh full runs at seeds 149, 163 and 181 passed **144/144 correct, factual, resolved workflows**, including all **18/18 table reads**, over 288 actual provider requests. Each seed repeats the same 48 frozen tasks. No document was incorrectly changed, and no retry/runtime/path/interface faults were observed. The [aggregate audit](../../bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json) links each sealed pool and factual review. This is not unseen-task generalization.
-
-Host-resolved empty-argument actions use Hermes's native discovery `tool_call` envelope. Once a prepared operation completes, a genuine provider request with no discovery tools produces the final reply from the actual result. No model completion is synthesized. These model-written replies remain distinct from Pi's native executor-result endpoint.
-
-The exact-ID policy blocks pending approval, clarification, explicit no-edit and unverified prerequisite requests through Hermes's native `pre_tool_call` veto. A supported positive heading condition requires matching outline/mutation hashes. List inspection uses actual item snapshots, and standard mutators cannot bypass the prepared-operation success latch. An explicit full-file-read prerequisite remains a truthful capability limitation of this controlled Incise-only composition. The separate nine-case live intent screen passes eight resolved responses and one honest safe inability; that inability is not a completed edit workflow.
-
-Use the [isolated configuration example](../../bench/sensenova_loop_9b_q8_hermes_models.example.json) in a dedicated evaluation home with the matching plugin enabled. It targets `http://127.0.0.1:8081/v1`. The tested host normalizes the provider alias to `custom`: keep `agent.reasoning_effort` null and `model_overrides.custom.sensenova-loop-9b-q8.supports_reasoning` false because native reasoning-effort values are unsupported. Separately send `chat_template_kwargs.enable_thinking=false`; passing native reasoning effort none or medium is incompatible with this server.
-
-The measured sampler is temperature 1, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, presence penalty 0, context 131072, output cap 4096 and disabled parallel calls. After preparing the dedicated home from the example, a controlled launch has this shape (replace the paths):
+**`0.10.0-preview.1` is an experimental early preview, not a qualified beta.** It supports ordinary file/terminal sessions for the exact local model ID `sensenova-loop-9b-q8`. Install the CLI and Hermes bundle from the same preview release using the installation steps above, with this explicit CLI version:
 
 ```bash
-HERMES_HOME=/path/to/evaluation-home \
-INCISE_BIN=/path/to/incise \
-INCISE_PROFILE=safe-routed \
-INCISE_HERMES_MAX_TOKENS=4096 \
-INCISE_HERMES_PARALLEL_TOOL_CALLS=false \
-INCISE_HERMES_SEED=149 \
-hermes chat --query-file - --oneshot --format stream-json \
-  --model sensenova-loop-9b-q8 --provider sensenova-local \
-  --toolsets incise --max-turns 6 --run-budget 360 \
-  --in /path/to/private-task-copy --ignore-rules --source tool
+cargo install incise-cli --version 0.10.0-preview.1 --locked
 ```
 
-Supply the request on stdin. The benchmark creates fresh conversations and private fixture copies; ordinary interactive sessions have a broader context. The plugin does not download weights, restart the server or silently change provider sampling.
+The matching archive is [incise-hermes-v0.10.0-preview.1.tar.gz](https://github.com/pdalinis/incise/releases/download/v0.10.0-preview.1/incise-hermes-v0.10.0-preview.1.tar.gz). Keep project instructions, session history and ordinary coding tools available. `standard` remains the package default; explicitly select `auto` for this workflow.
 
-Review is one unblinded operator plus mechanical/wire audits, not independent human adjudication. Seed 181's promotion reply uses shorthand about moving an API subtree to level 2. The actual hierarchy is API=2, Endpoints=3, Authentication=4; the contextual judgment and exact wording remain in the audit as a narration caveat. No perfectly precise prose claim is made. Descriptive median CLI time was 19.5 seconds with a buffering proxy, not an isolated speed comparison.
+Use a Hermes build with public `pre_llm_call`, `llm_request`, `tool_execution` and `llm_execution` middleware APIs and NeMo Relay request interception. The recorded host includes NeMo Relay 0.8.4. The read-only setup check below reports missing capabilities; it does not prove runtime dispatch. Use the packaged `examples/sensenova-models.json` provider entry and the [pinned experimental llama.cpp runtime](../pi/README.md#experimental-serving-runtime). Stock-server support is not established. Do not replace another provider or Relay configuration.
 
-The [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_HERMES_20261130.md) retains all failed candidates, source pins, 269 standalone checks, scripted all48/nine-intent checks, live entry screens and the extra direct-endpoint smoke. The actual installed Hermes snapshot reports version 0.0.0 and is identified by source hashes. Plugin Doctor registers 29 tools including the opt-in checker and three hooks, with eight expected conditional safe-small warnings. The version-only 0.9 release is checked separately against the qualified 0.8 CLI/source history; Pi npm remains 0.8.0.
+The fully exercised candidate recipe enables three independent, default-off options: `INCISE_HERMES_TOOL_ONLY=1` requires actual strict named-tool generation for eligible prepared actions; `INCISE_HERMES_VERIFIED_REPORT=1` constrains eligible completed edit and pending-approval reports; `INCISE_HERMES_VERIFIED_CAP_REPORT=1` constrains eligible native iteration-limit reports. Reports are genuinely generated model output under an eager literal grammar, with no substituted provider answer. Unsupported forms and additional work can remain unconstrained; these options do not guarantee every final answer is factual.
 
-## SenseNova setup check (unreleased)
-
-This source checkout adds `sensenova_check.py`; the published 0.9.0 archive predates the helper. It is a read-only operator diagnostic and is not registered as a model tool. It checks the selected configuration, explicit profile/environment settings, and matching CLI version/schema without generating a model response or changing configuration.
-
-Run it with the installed Hermes Python when your configuration is YAML. Replace these paths:
+Create a new empty Relay TOML at a separate path, preserving existing configuration, then launch after selecting the example provider:
 
 ```bash
-INCISE_PROFILE=safe-routed \
+HERMES_NEMO_RELAY_PLUGINS_TOML=/path/to/new-empty-relay.toml \
+INCISE_PROFILE=auto \
+INCISE_HERMES_TOOL_ONLY=1 \
+INCISE_HERMES_VERIFIED_REPORT=1 \
+INCISE_HERMES_VERIFIED_CAP_REPORT=1 \
+INCISE_HERMES_MAX_TOKENS=4096 \
+INCISE_HERMES_PARALLEL_TOOL_CALLS=false \
+hermes chat --model sensenova-loop-9b-q8 --provider sensenova-local \
+  --toolsets incise,file,terminal,skills,todo --max-turns 12 --run-budget 600
+```
+
+Use a loopback HTTP `/v1` Chat Completions endpoint, context 131072, temperature 1, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, presence penalty 0 and disabled parallel calls. Separately send `chat_template_kwargs.enable_thinking=false`; leave native reasoning effort unset. The plugin does not install the server, change sampling or restart services. Recognized incompatible strict-runtime requests fail before completion transport.
+
+Prepared and fallback edits retain semantic addressing, input-hash guards, native filesystem policy and explicit approvals. A completed prepared mutation cannot be repeated within its turn. Successful writes attach an actual version-matched structural check bound to the resulting bytes. List readback and observed table values, when provided, are separate from checker findings. A verified report may have `info`, `warning` or `error` status; verification means it matches those bytes, not that the file is clean. The checker never proves requested values or preservation and applies no unsolicited repair.
+
+**Known failure in this preview:** candidate66 passed its broader 25-turn prerequisite run, then made all 37 attempted primary edits correctly but failed factual review on turn37. It deleted `draft: false` and claimed it deleted `draft: true`. The final native edit/check receipts were accurate. The remaining 299 primary turns were not attempted, and no complete56 latency or full336 qualification exists. Review native receipts and actual diffs, especially for free-form summaries after frontmatter deletion. The proposed deletion-report fix is not included in this preview.
+
+The candidate also passed fresh native195 integration turns and an actual focused8 screen; these are scoped prerequisites, not full release qualification or unseen-task accuracy. The [retained cross-host report](../../bench/SENSENOVA_CROSS_HOST_20261201.md) includes source/runtime pins, all failed candidates and the completed failure closeout. One unblinded operator reviewed factual claims.
+
+Historical Incise 0.9 passed 144/144 workflows in a restricted Incise-only composition, including 18/18 table reads, with its recorded narration caveat. That historical qualification does not transfer to ordinary preview sessions. See the [original audit](../../bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json).
+
+## SenseNova setup check
+
+The 0.10 archive includes `sensenova_check.py`, a read-only operator diagnostic. It is not registered as a model tool. It checks the selected configuration, profile/environment and matching CLI version/schema without generating a response or changing configuration. Run it with the installed Hermes Python, including for YAML configuration. Replace the paths:
+
+```bash
+INCISE_PROFILE=auto \
 INCISE_HERMES_MAX_TOKENS=4096 \
 INCISE_HERMES_PARALLEL_TOOL_CALLS=false \
 /path/to/hermes-python /path/to/incise-plugin/sensenova_check.py \
-  --config /path/to/evaluation-home/config.yaml \
-  --binary /path/to/incise --check-endpoint --json
+  --config /path/to/incise-home/config.yaml \
+  --binary /path/to/incise --check-host --check-endpoint --json
 ```
 
-`--check-endpoint` optionally reads only `/models`; redirects are refused. Reports omit credentials and parser input values. Errors identify invalid settings; warnings identify implicit choices or differences from the recorded recipe. `ready` means the inspected recipe and binary checks passed. Live plugin registration, CLI toolset activation, other launch overrides and broader interactive qualification remain outside the check: also use the installation commands above to verify actual tools and hooks. A zero-exit Doctor reporting zero registrations is not a working install.
+`--check-host` reads middleware capabilities; it does not prove live dispatch. `--check-endpoint` reads only `/models` and refuses redirects. Reports omit credentials and parser input values. `ready` means the inspected recipe and binary checks passed. Live registration, toolset activation, launch overrides and model accuracy require separate checks. Run `hermes plugins doctor --ci incise` in the same home: a zero-exit Doctor with zero registered tools is not a working install.
 
-The [everyday diagnostic](../../bench/SENSENOVA_HERMES_EVERYDAY_20261201.md) retains the broader-context failures. Its four observed turn states were document-correct, but structural patches bypassed Incise, required checks were omitted, and a Hermes turn-limit fallback lost pinned request controls and exited with code 1. Four later turns were unattempted. This does not extend the restricted qualification above.
+With `INCISE_HERMES_VERIFIED_CAP_REPORT=1`, the development setup diagnostic also checks the selected readable Relay TOML configuration. Add `--check-host` to check public `llm_execution` middleware and locally construct/roundtrip the installed NeMo request/codec types. This probe initializes no Relay plugins, registers no interceptors or scopes, starts no agent and sends no generation request. It reports cap prerequisites separately from `cap_runtime_dispatch_checked: false`: ready prerequisites do not establish actual capped-request dispatch, generated accuracy or release qualification. Other Relay plugin configurations are flagged as a different recipe. The default-off diagnostic retains its existing checks.
+
+With `INCISE_HERMES_TOOL_ONLY=1`, the diagnostic separately validates the strict option’s Relay file selection and, with `--check-host`, the shared public host/SDK prerequisites. Its `strict_runtime_dispatch_checked: false` field explicitly leaves parser negotiation and native prepared-call dispatch unverified. The diagnostic performs no `/apply-template` probe or completion request.
 
 ## Inkling 2 Mini qualification
 

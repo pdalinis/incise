@@ -1,0 +1,20 @@
+import hashlib,json,os,signal,subprocess,sys,time
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');parent=79140;child=82858
+out=root/'bench/results/sensenova_candidate010_r28_native_closeout_v1_20261202';out.mkdir();(out/'script.py.txt').write_text(Path(__file__).read_text());(out/'intent.json').write_text(json.dumps({'supervisor_pid':parent,'child_pid':child,'action':'Only stopped obsolete supervisor; finish current native20 child, audit it and stop supervisor before any obsolete full56 starts.','scope':'Historical CPU only; no actual inference/host/server/user process interrupted.'},indent=2)+'\n')
+while True:
+ p=subprocess.run(['ps','-p',str(child),'-o','stat='],capture_output=True,text=True)
+ if p.returncode or 'Z' in p.stdout:break
+ assert time.time()<1796226276;time.sleep(1)
+sys.path.insert(0,str(root/'target/sensenova-cross-host-qualification-v28-20261202/bench'))
+from sensenova_workflow_audit_v3 import audit as workflow
+from sensenova_completed_guard_audit_v1 import audit as completed
+pool=root/'bench/results/sensenova_hermes_candidate010_screen20_v28_20261202_cpu';s=json.loads((pool/'summary.json').read_text());assert s['recorded_turns']==20 and s['actual_provider_requests']==0 and s['stopped'] is None
+for name,a in [('workflow_audit_v3.json',workflow(pool,'hermes')),('completed_guard_audit_v1.json',completed(pool))]:
+ assert not a['errors'],a;f=pool/name
+ if f.exists():assert json.loads(f.read_text())==a
+ else:f.write_text(json.dumps(a,indent=2)+'\n')
+for seed in [307,331,353]:assert not (root/f'bench/results/sensenova_hermes_candidate010_full56_s{seed}_v28_20261202_cpu').exists()
+assert '/private/tmp/incise-010-r28-hermes-native-matrix.py' in subprocess.check_output(['ps','-p',str(parent),'-o','command='],text=True)
+assert 'T' in subprocess.check_output(['ps','-p',str(parent),'-o','stat='],text=True);os.kill(parent,signal.SIGKILL)
+r={'decision':'PASS completed historical native20; obsolete supervisor terminated','source_commit':'85c35ed08b7f4f19c62606ae7b463081c146d914','supervisor_pid':parent,'supervisor_termination':'SIGKILL after child terminal; outer expected137, not normal complete matrix.','child_pid':child,'child_terminal':'Confirmed missing/zombie; wait status unavailable to non-parent watcher. Complete native20 summary and original audits retained.','pool':str(pool.relative_to(root)),'raw_sha256':hashlib.sha256((pool/'raw.jsonl').read_bytes()).hexdigest(),'unrun_full_seeds':[307,331,353],'scope':'r28 fails actual repeated cap factual report; completed CPU controls retain original scope, no qualification/new-model pass transfer. No actual inference/server/user process touched.'};(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))

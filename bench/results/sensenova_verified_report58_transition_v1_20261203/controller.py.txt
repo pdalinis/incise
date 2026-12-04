@@ -1,0 +1,286 @@
+"""Run candidate58 native and actual focused diagnostics, then restore original service."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
+
+ROOT = Path('/Users/peter/projects/fastmd')
+bootstrap = Path('/private/tmp/incise-verified-report58-bootstrap.json')
+campaign = json.loads(bootstrap.read_text())
+out = ROOT / 'bench/results/sensenova_verified_report58_transition_v1_20261203'
+assert not out.exists()
+out.mkdir()
+(out / 'controller.py.txt').write_bytes(Path(__file__).read_bytes())
+(out / 'bootstrap.json').write_bytes(bootstrap.read_bytes())
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+plist = Path(campaign['launch_agent'])
+original = plistlib.loads(plist.read_bytes())
+label = f"gui/{os.getuid()}/" + original['Label']
+deadline = campaign['deadline_unix']
+child = active = None
+stopped = False
+state = {'scope': 'Candidate58 focused table-pair and typed-control diagnostics at2323/2351; no original336/full56 qualification.', 'native': [], 'actual': []}
+
+
+def get(path):
+    with urllib.request.urlopen('http://127.0.0.1:8081' + path, timeout=5) as response:
+        return json.load(response)
+
+
+def ready(build):
+    end = min(time.time() + 180, deadline)
+    while time.time() < end:
+        if child is not None and child.poll() is not None:
+            raise RuntimeError('Temporary server exited')
+        try:
+            props = get('/props')
+            if props['build_info'] == build and all(not s['is_processing'] for s in get('/slots')):
+                return props
+        except OSError:
+            pass
+        time.sleep(.25)
+    raise RuntimeError('Server readiness deadline')
+
+
+def stop_group(proc):
+    if proc is not None and proc.poll() is None:
+        os.killpg(proc.pid, signal.SIGTERM)
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=10)
+
+
+def interrupted(signum, frame):
+    raise SystemExit('Interrupted; restore original service')
+
+
+signal.signal(signal.SIGTERM, interrupted)
+try:
+    predecessor = json.loads(Path(campaign['native_predecessor']).read_text())
+    assert sha(campaign['native_predecessor']) == campaign['native_predecessor_sha256']
+    assert predecessor.get('decision', '').startswith('PASS six documented-package native full56') and predecessor.get('restored') and predecessor.get('launch_agent_unchanged')
+    assert len(predecessor['native']) == 6 and all(e['turns'] == 56 and e['actual_model_requests'] == 0 for e in predecessor['native'])
+    for entry in predecessor['native']:
+        assert sha(Path(entry['pool']) / 'raw.jsonl') == entry['raw_sha256']
+    (out / 'native-predecessor.json').write_bytes(Path(campaign['native_predecessor']).read_bytes())
+    focus_path = Path(campaign['focus_predecessor'])
+    assert sha(focus_path) == campaign['focus_predecessor_sha256']
+    focus = json.loads(focus_path.read_text())
+    assert focus['decision'].startswith('PASS candidate57 focused6 diagnostics')
+    assert focus['restored'] and focus['launch_agent_unchanged'] and focus['bootstrap_returncode'] == 0
+    assert len(focus['actual']) == 2
+    assert {e['label'] for e in focus['actual']} == {'hermes-focus3-2323', 'hermes-focus3-2351'}
+    for prior in focus['actual']:
+        adjudication = prior['adjudication']
+        assert adjudication['decision'].startswith('PASS scoped candidate57 focused3')
+        assert adjudication['scripted_choices'] == 0 and adjudication['recorded_turns'] == 3
+        seed = adjudication['seed']
+        pool = ROOT / f'bench/results/sensenova_hermes_candidate010_verified_report_focus3_s{seed}_v57_v1_20261203_live'
+        assert sha(pool / 'raw.jsonl') == adjudication['raw_sha256']
+        assert json.loads((pool / 'workflow_audit_v3.json').read_text())['errors'] == []
+    (out / 'passed57-predecessor.json').write_bytes(focus_path.read_bytes())
+    checkpoint = json.loads(Path(campaign['checkpoint_record']).read_text())
+    assert sha(campaign['checkpoint_record']) == campaign['checkpoint_record_sha256']
+    (out / 'checkpoint.json').write_bytes(Path(campaign['checkpoint_record']).read_bytes())
+    st = Path(checkpoint['path']).stat()
+    assert (st.st_size, st.st_mtime_ns, st.st_ino) == (checkpoint['bytes'], checkpoint['mtime_ns'], checkpoint['inode'])
+    assert checkpoint['sha256'] == '8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+    assert sha(plist) == campaign['launch_agent_sha256']
+    assert sha(campaign['server_binary']) == campaign['server_binary_sha256']
+    for name, digest in campaign['server_artifacts'].items():
+        assert sha(Path(campaign['server_binary']).parent / name) == digest, name
+    before = ready('b12866-c5d9ad576')
+    (out / 'original-before.json').write_text(json.dumps(before, indent=2) + '\n')
+    subprocess.run(['launchctl', 'bootout', label], check=True)
+    stopped = True
+    with (out / 'patched-server.log').open('x') as log:
+        child = subprocess.Popen([campaign['server_binary'], *original['ProgramArguments'][1:]],
+            cwd=original.get('WorkingDirectory'), env={**os.environ, **original.get('EnvironmentVariables', {}),
+            'LLAMA_SERVER_SLOTS_DEBUG': '1'}, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        props = ready('b0-unknown')
+        expected, observed = dict(campaign['reference_runtime']), dict(props)
+        expected.pop('media_marker', None)
+        observed.pop('media_marker', None)
+        assert expected == observed, 'Temporary runtime metadata drift'
+        (out / 'captured-runtime.json').write_text(json.dumps(props, indent=2) + '\n')
+        print('Exact temporary runtime captured; awaiting committed frozen native plans, no inference', flush=True)
+        marker = Path('/private/tmp/incise-verified-report58-ready.json')
+        while not marker.exists():
+            assert time.time() < deadline, 'Setup deadline'
+            time.sleep(.25)
+        launch = json.loads(marker.read_text())
+        path = ROOT / 'bench/sensenova_verified_report58_campaign_v1_20261203.json'
+        assert sha(path) == launch['campaign_sha256']
+        campaign = json.loads(path.read_text())
+        assert campaign['deadline_unix'] == deadline and campaign['runtime'] == props
+        assert sha(__file__) == campaign['controller_sha256']
+        snapshot = Path(campaign['snapshot'])
+        assert sha(snapshot / 'snapshot.json') == launch['snapshot_manifest_sha256']
+        sys.path.insert(0, str(snapshot / 'bench'))
+        from sensenova_workflow_audit_v3 import audit
+        from sensenova_completed_guard_audit_v1 import audit as completed
+        (out / 'campaign.json').write_bytes(path.read_bytes())
+        for entry in campaign['plans']:
+            assert time.time() < deadline, 'No new native control after deadline'
+            plan_path = snapshot / entry['path']
+            assert sha(plan_path) == entry['sha256']
+            plan = json.loads(plan_path.read_text())
+            pool = Path(plan['results']['cpu'])
+            assert not pool.exists()
+            print('START native', entry['label'], entry['seed'], flush=True)
+            with (out / f"{entry['label']}-cpu.log").open('x') as control_log:
+                active = subprocess.Popen([sys.executable, '/private/tmp/incise-run-frozen-plan.py',
+                    'cpu', str(plan_path), entry['sha256']], cwd=ROOT, stdout=control_log,
+                    stderr=subprocess.STDOUT, start_new_session=True)
+                try:
+                    rc = active.wait(timeout=max(1, deadline - time.time()))
+                except BaseException:
+                    stop_group(active)
+                    raise
+                finally:
+                    active = None
+            assert rc == 0, (entry, rc)
+            summary = json.loads((pool / 'summary.json').read_text())
+            assert summary['recorded_turns'] == entry['turns'] and summary['stopped'] is None and summary['actual_provider_requests'] == 0
+            workflow = audit(pool, entry['host'])
+            expected_errors = [['iteration-limit', 1, 'document/runtime failure']] if entry['label'] == 'hermes-negative5' else []
+            assert workflow['errors'] == expected_errors, workflow
+            with (pool / 'workflow_audit_v3.json').open('x') as f:
+                json.dump(workflow, f, indent=2)
+                f.write('\n')
+            if entry['kind'] == 'negative':
+                guard = json.loads((pool / 'readonly_dispatch_audit_v2.json').read_text())
+                assert guard['decision'] == 'PASS native readonly dispatch guards' and not guard['errors'], guard
+                rows = [json.loads(line) for line in (pool / 'raw.jsonl').read_text().splitlines()]
+                assert all(r['initial_tree'] == r['final_tree'] for r in rows), 'Negative control mutated a file'
+                if entry['host'] == 'pi':
+                    assert rows[-1]['native_capped'] is True and rows[-1]['expected_capped'] is True
+                else:
+                    family = json.loads((pool / 'guarded_family_audit_v1.json').read_text())
+                    assert family['decision'] == 'PASS native guarded family menu' and not family['errors'], family
+            else:
+                guard = completed(pool)
+                assert guard['decision'] == 'PASS native completed-write guards' and not guard['errors'], guard
+                with (pool / 'completed_guard_audit_v1.json').open('x') as f:
+                    json.dump(guard, f, indent=2)
+                    f.write('\n')
+            rows = [json.loads(line) for line in (pool / 'raw.jsonl').read_text().splitlines()]
+            reached = []
+            for row in rows:
+                for request in row['provider_requests']:
+                    for message in request['payload']['messages']:
+                        text = message.get('content', '')
+                        if message.get('role') == 'user' and isinstance(text, str) and text.startswith('The completed edit has this actual structural check at the current file hash.'):
+                            facts = json.loads(text.split('Check facts: ', 1)[1])
+                            observed = facts.get('observed_edit')
+                            assert isinstance(observed, dict) and observed['source'] == 'incise' and observed['readers'] == ['rows']
+                            assert observed['hash'] == facts['hash'] == hashlib.sha256(row['documents']['README.md'].encode()).hexdigest()
+                            assert observed['complete'] is True and observed['remaining'] == []
+                            assert observed['observed_values'] == observed['requested_values'] == {'State': 'done', 'Owner': 'Rowan'}
+                            assert facts['status'] == 'info' and facts['finding_count'] == 6
+                            payload = request['payload']
+                            assert payload['tool_choice'] == 'none' and payload['grammar_lazy'] is False
+                            assert any(t.get('function', {}).get('name') == 'table_update_cell_target' for t in payload['tools'])
+                            grammar = payload['grammar']
+                            assert grammar.startswith('root ::= ')
+                            report_text = json.loads(grammar[len('root ::= '):])
+                            report = json.loads(report_text)
+                            assert report == {'file': facts['path'], 'table': observed['table'],
+                                'row': observed['where'], 'observed_values': observed['observed_values'],
+                                'structural_check': {k: facts[k] for k in ('status', 'finding_count', 'findings')}}
+                            reached.append({'case': row['case_id'], 'turn': row['turn'],
+                                'request': request['index'], 'facts': facts, 'constrained_report': report,
+                                'grammar': grammar})
+            assert reached, 'New verified report grammar not reached by native controls'
+            with (pool / 'verified_report_reach_v1.json').open('x') as stream:
+                json.dump({'decision': 'PASS native actual row/check report grammar reaches provider wire', 'raw_sha256': sha(pool / 'raw.jsonl'), 'evidence': reached}, stream, indent=2)
+                stream.write('\n')
+            state['native'].append({'host': entry['host'], 'seed': entry['seed'], 'pool': str(pool),
+                'raw_sha256': sha(pool / 'raw.jsonl'), 'turns': entry['turns'], 'actual_model_requests': 0})
+            print('PASS native', entry['label'], entry['seed'], flush=True)
+        assert len(state['native']) == 2
+        (out / 'native-result.json').write_text(json.dumps({'decision': 'PASS current candidate58 focused native6', 'entries': state['native'], 'actual_model_requests': 0, 'scope': 'Focused6 scripted native only; original336 and full56 latency gates remain open.'}, indent=2) + '\n')
+        for entry in campaign['plans']:
+            assert time.time() < deadline, 'No new actual prerequisite after deadline'
+            plan_path = snapshot / entry['path']
+            assert sha(plan_path) == entry['sha256']
+            plan = json.loads(plan_path.read_text())
+            pool = Path(plan['results']['live'])
+            assert not pool.exists()
+            print('START actual', entry['label'], entry['seed'], flush=True)
+            with (out / f"{entry['label']}-live.log").open('x') as actual_log:
+                active = subprocess.Popen([sys.executable, '/private/tmp/incise-run-frozen-plan.py', 'live', str(plan_path), entry['sha256']], cwd=ROOT, stdout=actual_log, stderr=subprocess.STDOUT, start_new_session=True)
+                try:
+                    rc = active.wait(timeout=max(1, deadline - time.time()))
+                except BaseException:
+                    stop_group(active)
+                    raise
+                finally:
+                    active = None
+            print('AWAIT adjudication', entry['label'], 'controller_exit', rc, flush=True)
+            while not (pool / 'adjudication_v1.json').exists():
+                assert time.time() < deadline, 'Review deadline'
+                time.sleep(.25)
+            reviewed = json.loads((pool / 'adjudication_v1.json').read_text())
+            assert reviewed['raw_sha256'] == sha(pool / 'raw.jsonl')
+            if reviewed['decision'].startswith('PASS'):
+                summary = json.loads((pool / 'summary.json').read_text())
+                assert rc == 0 and summary['stage'] == 'live' and summary['stopped'] is None
+                assert summary['recorded_turns'] == entry['turns']
+                rows = [json.loads(line) for line in (pool / 'raw.jsonl').read_text().splitlines()]
+                assert len(rows) == entry['turns']
+                records = [q for row in rows for q in row['provider_requests']]
+                scripted = sum(q.get('forwarded_to_model') is not True for q in records)
+                assert scripted == (2 if entry['label'] == 'hermes-negative5' else 0)
+                expected_errors = [['iteration-limit', 1, 'document/runtime failure']] if entry['label'] == 'hermes-negative5' else []
+                assert audit(pool, entry['host'])['errors'] == expected_errors
+            state['actual'].append({'label': entry['label'], 'controller_exit': rc, 'adjudication': reviewed})
+            print('SEALED', entry['label'], reviewed['decision'], flush=True)
+            if not reviewed['decision'].startswith('PASS'):
+                break
+        state['decision'] = 'PASS candidate58 focused6 diagnostics; original336/full56 qualification still open' if len(state['actual']) == 2 and all(e['adjudication']['decision'].startswith('PASS') for e in state['actual']) else 'FAIL or INCOMPLETE candidate58 focused diagnostics; retain all failures'
+finally:
+    stop_group(active)
+    if child is not None:
+        if child.poll() is None:
+            child.terminate()
+        try:
+            child.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait(timeout=10)
+        state['temporary_server_exit_code'] = child.returncode
+        child = None
+    if stopped:
+        proc = subprocess.run(['launchctl', 'bootstrap', f'gui/{os.getuid()}', str(plist)], capture_output=True, text=True)
+        state['bootstrap_returncode'] = proc.returncode
+        end = time.time() + 180
+        while time.time() < end:
+            try:
+                restored = get('/props')
+                if restored['build_info'] == 'b12866-c5d9ad576' and all(not s['is_processing'] for s in get('/slots')):
+                    expected, observed = dict(before), dict(restored)
+                    expected.pop('media_marker', None)
+                    observed.pop('media_marker', None)
+                    assert expected == observed, 'Original runtime drift'
+                    state['restored'] = True
+                    (out / 'original-restored.json').write_text(json.dumps(restored, indent=2) + '\n')
+                    break
+            except OSError:
+                pass
+            time.sleep(.25)
+        assert state.get('restored'), 'Restoration unverified'
+        state['launch_agent_unchanged'] = sha(plist) == campaign['launch_agent_sha256']
+        assert state['launch_agent_unchanged']
+        print('Original service restored and idle', flush=True)
+    state['observed_unix'] = time.time()
+    (out / 'result.json').write_text(json.dumps(state, indent=2) + '\n')
+print(state.get('decision', 'INCOMPLETE native control; inspect retained evidence'), flush=True)

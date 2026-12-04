@@ -1,0 +1,42 @@
+"""Read-only Pi source/package/native reach extension; no new inference."""
+import copy,hashlib,importlib.util,json,subprocess,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text())
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def sdk(directory):
+ value=hashlib.sha256()
+ for f in sorted(Path(directory).rglob('*')):
+  if f.is_file():value.update(str(f.relative_to(directory)).encode()+b'\0'+bytes.fromhex(sha(f)))
+ return value.hexdigest()
+old_path=Path('/private/tmp/incise-010-candidate-r65-v1/manifest.json');new_path=Path('/private/tmp/incise-010-candidate-r66-v1/manifest.json')
+assert sha(old_path)=='2c4c35cc70acb8aa079c1826b8c8fcef421305d8be3be1ed304a9a0bc5db77ee' and sha(new_path)=='6ff7250598b5b2bcec5af80bf63b04cbba6cfe85f0cdda3362df80f6f1d9de68';a,b=load(old_path),load(new_path)
+for key in ['binary_sha256','cli_archive_sha256','native_archive_sha256']:assert a[key]==b[key]
+for key in set(a['hosts']['pi'])-{'plugin_package','plugin_archive'}:assert a['hosts']['pi'][key]==b['hosts']['pi'][key]
+prior_native=R/'bench/results/sensenova_pi_native54_to65_reach_v1_20261203/result.json';prior_negative=R/'bench/results/sensenova_pi_negative54_to65_reach_v1_20261203/result.json'
+assert sha(prior_native)=='e764cd8c09add93746a63a76fbad0ee09987a3282ee515e03365c6dded7d4706' and sha(prior_negative)=='9888dd82dc3643a023157fabc4a7c4a6fff3060017cfdaf2fa66c514d1ab723a';native,negative=load(prior_native),load(prior_negative)
+snapshot=R/'target/sensenova-approval-reports66-stock-v2-20261203';assert sha(snapshot/'snapshot.json')=='bb4106b76e038e0d63cbb0f53491f4d6bafaf2c15ab92bed7ec1616c55a6e552'
+closure={**native['unchanged_static_local_import_closure'],**negative['unchanged_local_imports']}
+for name,digest in native['unchanged_static_local_import_closure'].items():assert closure[name]==digest
+for name,digest in closure.items():assert sha(snapshot/name)==digest,('Pi import change',name)
+assert not {'plugins/hermes/prepared_report.py','plugins/hermes/safe_routed.py'}.intersection(closure)
+artifacts=R/'bench/results/sensenova_approval_reports66_artifacts_v1_20261203/result.json';assert load(artifacts)['hermes_changed_files']==['README.md','prepared_report.py','safe_routed.py']
+# Execute the independently frozen prior read-only native-reference checks.
+reference=Path('/private/tmp/incise-section64-primary-native-reference-v1.py');assert sha(reference)=='871b56609a88d99d4a318785328d4d0933d995b1c63d49120e88d5484dadd520';spec=importlib.util.spec_from_file_location('prior_pi64_reference',reference);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+references=[];sdk_roots={snapshot/'plugins/pi/node_modules'}
+for seed in [307,331,353]:
+ plan,proof=m.reference('pi',seed);references.append(proof);sdk_roots.add(Path(plan['source_snapshot_root'])/'plugins/pi/node_modules')
+ assert plan['package_sha256']==b['hosts']['pi']['package_sha256'] and plan['plugin_archive_sha256']==b['hosts']['pi']['plugin_archive_sha256']
+for root in sdk_roots:assert sdk(root)==native['sdk_sha256']==load(snapshot/'snapshot.json')['sdk_sha256']
+inputs_path=Path('/private/tmp/incise-approval66-native195-inputs-v1.py');reg=load(R/'bench/sensenova_approval_reports66_native195_v1_20261203_addendum.json');assert sha(inputs_path)==reg['helpers'][str(inputs_path)];spec=importlib.util.spec_from_file_location('pi65_package',inputs_path);inputs=importlib.util.module_from_spec(spec);spec.loader.exec_module(inputs);inputs.package_bytes()
+node=native['records'][0]['current_node'];assert sha(node['path'])==node['sha256'] and subprocess.check_output([node['path'],'--version'],text=True).strip()==node['version'] and node['historical_hash_available'] is False
+for entry in negative['proofs']:assert sha(R/entry['pool']/'raw.jsonl')==entry['raw_sha256']
+new_native_path=None
+for label,prior,path in [('native',native,prior_native),('negative',negative,prior_negative)]:
+ x=copy.deepcopy(prior);x.update(target_candidate=66,target_manifest=str(new_path),target_manifest_sha256=sha(new_path),target_source_commit=b['source_commit'],prior65_scoped_assessment=str(path.relative_to(R)),prior65_scoped_assessment_sha256=sha(path),new66_surfaces_outside_pi_import_closure=['plugins/hermes/README.md','plugins/hermes/prepared_report.py','plugins/hermes/safe_routed.py'],new66_unchanged_closure_members_checked=len(closure),new66_sdk_roots_verified=[str(p) for p in sorted(sdk_roots)],new66_package_proof=str(artifacts.relative_to(R)),new66_package_proof_sha256=sha(artifacts),new66_native_references=references)
+ x['scope']+=' Candidate66 extension is a read-only source/package/SDK/import/native reach check only. Every historical limitation remains, including unavailable historical Node binary digest. No new native turn, model request or accuracy credit. Fresh current-Node pin and all168actual Pi turns plus overall336/full56/release gates remain mandatory.'
+ if label=='negative':x.update(native_carry_assessment=str(new_native_path.relative_to(R)),native_carry_assessment_sha256=sha(new_native_path))
+ out=R/f'bench/results/sensenova_pi_{label}54_to66_reach_v1_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());result=out/'result.json';result.write_text(json.dumps(x,indent=2)+'\n')
+ if label=='native':new_native_path=result
+ print(label,x['decision'],'target66; no new inference')

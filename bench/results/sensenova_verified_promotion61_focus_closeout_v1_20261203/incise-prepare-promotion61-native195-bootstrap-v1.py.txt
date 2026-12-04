@@ -1,0 +1,24 @@
+"""Prepare native195 only after actual focus terminal restoration proof."""
+import copy,hashlib,json,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+f=load(R/'bench/sensenova_verified_promotion61_focus_campaign_v1_20261203.json')
+focus=R/'bench/results/sensenova_verified_promotion61_focus_transition_v1_20261203/result.json';v=load(focus)
+assert v['decision'].startswith('PASS candidate61 focused6') and len(v['actual'])==2 and v['restored'] and v['launch_agent_unchanged'] and v['bootstrap_returncode']==0
+for e in v['actual']:
+ p=Path(e['pool']);a=load(p/'adjudication_v1.json');assert a['raw_sha256']==sha(p/'raw.jsonl') and a['decision'].startswith('PASS candidate61 actual focused3') and a['scripted_choices']==0
+assert sha(f['candidate_manifest'])==f['candidate_manifest_sha256']
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as s:props=json.load(s)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as s:assert all(not x['is_processing'] for x in json.load(s))
+assert props['build_info']=='b12866-c5d9ad576'
+a,z=dict(props),dict(f['original_runtime']);a.pop('media_marker',None);z.pop('media_marker',None);assert a==z
+prior=load(f['checkpoint_record']);mp=Path(prior['path']);st=mp.stat();assert (st.st_size,st.st_mtime_ns,st.st_ino)==(prior['bytes'],prior['mtime_ns'],prior['inode'])
+t=time.monotonic()
+with mp.open('rb') as s:digest=hashlib.file_digest(s,'sha256').hexdigest()
+assert digest==prior['sha256'];check={**prior,'elapsed_s':round(time.monotonic()-t,3),'scope':'Fresh bounded streaming model identity before candidate61 native195 only; original model bytes/stat unchanged.'}
+checkpoint=Path('/private/tmp/incise-promotion61-native195-checkpoint-v1.json');assert not checkpoint.exists();checkpoint.write_text(json.dumps(check,indent=2)+'\n')
+keys=['server_binary','server_binary_sha256','server_artifacts','launch_agent','launch_agent_sha256','candidate_manifest','candidate_manifest_sha256','package_source_commit','reference_runtime','snapshot','snapshot_manifest_sha256','promotion_audit','promotion_audit_sha256']
+b={k:copy.deepcopy(f[k]) for k in keys};controller=Path('/private/tmp/incise-promotion61-native195-controller-v1.py');b.update(deadline_unix=time.time()+10800,controller_sha256=sha(controller),checkpoint_record=str(checkpoint),checkpoint_record_sha256=sha(checkpoint),focus_closeout=str(focus),focus_closeout_sha256=sha(focus),scope='Candidate61 native195 only, zero actual inference; automatic restoration, all original release gates pending.')
+proofs=[R/'bench/results'/n/'result.json' for n in ['sensenova_verified_promotion61_checks_v1_20261203','sensenova_verified_promotion61_package_v1_20261203','sensenova_candidate010_hermes_doctor_r61_20261203','sensenova_verified_promotion61_audit_checks_v1_20261203']]+[focus]
+b['required_proofs']={str(p):sha(p) for p in proofs}
+p=Path('/private/tmp/incise-promotion61-native195-bootstrap.json');assert not p.exists();p.write_text(json.dumps(b,indent=2)+'\n');print(json.dumps({'bootstrap':str(p),'sha256':sha(p),'model_hash_s':check['elapsed_s']}))

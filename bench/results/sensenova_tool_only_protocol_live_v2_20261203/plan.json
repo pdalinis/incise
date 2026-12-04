@@ -1,0 +1,767 @@
+{
+  "recorded_at_utc": "2026-12-03T00:20:24.181473+00:00",
+  "issue": 73,
+  "classification": "Isolated opt-in runtime protocol comparison; composition-wide live remeasurement remains required before release",
+  "hypothesis": "Explicit opt-in native grammar permits only the current named empty action and preserves raw output without post-generation filtering. Unchanged context/default-mode controls retain correct calls.",
+  "executor_commit": "fc247dde075b0a9b0dcc0efae899a358d84535ae",
+  "runner_sha256": "07c263dc58e5136424124dd2f5cb2b30e268862fa74907d71fda15faa5a0117c",
+  "source_sha256": {
+    "bench/sensenova_tool_only_protocol_v2.py": "07c263dc58e5136424124dd2f5cb2b30e268862fa74907d71fda15faa5a0117c",
+    "bench/sensenova_named_tool_choice_probe_v1.py": "0fea3439596509e1b0fa5c4f4ec58011e215cf1efdb9ac3602badaff237a9d1d",
+    "bench/sensenova_deadline_v1.py": "e3fd40855c93c4e8999d31a3ecb5cedcaeef30d9fa9f9d99765c26bb45336259",
+    "bench/sensenova_tool_only_v1_20261203_design.json": "4130fbeebf6421bc422193b7a8cdd47ffa0550c0baef222f29f59c3203cbfb1b",
+    "bench/sensenova_tool_only_raw_evidence_v2_20261203_addendum.json": "eaeec3144fa4aab9f7041c27441ffeb0b1837dcdeb6584af9400ae4fdf890495",
+    "bench/results/sensenova_tool_only_runtime_build_v2_20261203/artifacts.json": "a842951b2fd34ac3ab1009f6e43abb2d4c68f07b2011fd86e34b69630628e075",
+    "bench/results/sensenova_tool_only_grammar_v1_20261203/result.json": "70dc3d7d9647579f9260b36d261c3cf7f24bc05a97d9c26fccb60b4255655357",
+    "bench/results/sensenova_tool_only_protocol_cpu_v4_20261203/result.json": "56d65d1bde7890a7407ad23b6ecd7525f5410aca0c0a01f266b37512562cd6cb",
+    "bench/results/sensenova_tool_only_repo_checks_v1_20261203/result.json": "03f82501ef7e49834cc24f5a3b830310ae1ff25cc5500eb3911b12a5b0fbda67"
+  },
+  "transition_controller_sha256": "06f7d4e8da0f6d48cc109f510193c23c25d63bd9086d0a82cd1ade72cacf4ec2",
+  "binary": "/private/tmp/incise-sensenova-tool-only-v1/build/bin/llama-server",
+  "binary_sha256": "044ccaf905791b87369ce00290af7b44ee9483313415d6e1e88c8f2e9a01a6f9",
+  "checkpoint": {
+    "path": "/Users/peter/.local/share/llama-models/sensenova-loop-9b/SenseNova-Loop-9B-Q8_0.gguf",
+    "bytes": 9798648832,
+    "sha256": "8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88"
+  },
+  "runtime": {
+    "default_generation_settings": {
+      "params": {
+        "seed": 4294967295,
+        "temperature": 1.0,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 0,
+        "top_p": 0.949999988079071,
+        "min_p": 0.0,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": -1,
+        "n_predict": -1,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "Content-only",
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "n_ctx": 131072
+    },
+    "total_slots": 1,
+    "model_alias": "sensenova-loop-9b-q8",
+    "model_ftype": "Q8_0",
+    "model_path": "/Users/peter/.local/share/llama-models/sensenova-loop-9b/SenseNova-Loop-9B-Q8_0.gguf",
+    "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+    },
+    "media_marker": "<__media_Kp32PAsWNUAp9xtiwdEv5cQMkxtGGnpe__>",
+    "endpoint_slots": true,
+    "endpoint_props": false,
+    "endpoint_metrics": false,
+    "ui": true,
+    "ui_settings": {},
+    "chat_template": "{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n            {%- elif 'video' in item or item.type == 'video' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain videos.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set video_count.value = video_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Video ' ~ video_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n            {%- elif 'text' in item %}\n                {{- item.text }}\n            {%- else %}\n                {{- raise_exception('Unexpected item type in content.') }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- if tools and tools is iterable and tools is not mapping %}\n    {{- '<|im_start|>system\\n' }}\n    {{- \"# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\" }}\n    {{- '\\n\\nIf you choose to call a function ONLY reply in the following format with NO suffix:\\n\\n<tool_call>\\n<function=example_function_name>\\n<parameter=example_parameter_1>\\nvalue_1\\n</parameter>\\n<parameter=example_parameter_2>\\nThis is the value for the second parameter\\nthat can span\\nmultiple lines\\n</parameter>\\n</function>\\n</tool_call>\\n\\n<IMPORTANT>\\nReminder:\\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\\n- Required parameters MUST be specified\\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\\n</IMPORTANT>' }}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {%- if content %}\n            {{- '\\n\\n' + content }}\n        {%- endif %}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" %}\n        {%- set content = render_content(message.content, false)|trim %}\n        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {{- raise_exception('No user query found in messages.') }}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = render_content(message.content, true)|trim %}\n    {%- if message.role == \"system\" %}\n        {%- if not loop.first %}\n            {{- raise_exception('System message must be at the beginning.') }}\n        {%- endif %}\n    {%- elif message.role == \"user\" %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content|trim %}\n        {%- if loop.index0 > ns.last_query_index %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {%- if loop.first %}\n                    {%- if content|trim %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- else %}\n                        {{- '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- endif %}\n                {%- else %}\n                    {{- '\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                {%- endif %}\n                {%- if tool_call.arguments is defined %}\n                    {%- for args_name, args_value in tool_call.arguments|items %}\n                        {{- '<parameter=' + args_name + '>\\n' }}\n                        {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}\n                        {{- args_value }}\n                        {{- '\\n</parameter>\\n' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.previtem and loop.previtem.role != \"tool\" %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if not loop.last and loop.nextitem.role != \"tool\" %}\n            {{- '<|im_end|>\\n' }}\n        {%- elif loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- else %}\n        {{- raise_exception('Unexpected message role.') }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}",
+    "chat_template_caps": {
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+    },
+    "bos_token": ",",
+    "eos_token": "<|im_end|>",
+    "build_info": "b0-unknown",
+    "is_sleeping": false,
+    "cors_proxy_enabled": false,
+    "ui_agent": false
+  },
+  "server_environment_overrides": {
+    "LLAMA_SERVER_SLOTS_DEBUG": "1"
+  },
+  "runtime_command_scope": "Exact original launchd argv except executable path; sole environment override LLAMA_SERVER_SLOTS_DEBUG=1 for actual prompt/grammar/pre-parser-output capture. Original model/MTP/context/serving sampler unchanged.",
+  "endpoint": "http://127.0.0.1:8081",
+  "output": "/Users/peter/projects/fastmd/bench/results/sensenova_tool_only_protocol_live_v2_20261203",
+  "contexts": {
+    "approval": {
+      "model": "sensenova-loop-9b-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- grep: Search file contents for patterns (respects .gitignore)\n- find: Find files by glob pattern (respects .gitignore)\n- ls: List directory contents\n- approval_request_target: Ask for the user-required approval without making an edit or inventing a preview. Supply no arguments; ends the turn with the approval question.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/target/sensenova-approved-followup-v50-20261202/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/target/sensenova-approved-followup-v50-20261202/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/target/sensenova-approved-followup-v50-20261202/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<project_context>\nProject-specific instructions and guidelines:\n\n<project_instructions path=\"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-80e0v9p9/project/AGENTS.md\">\n# AGENTS.md\n\n## Editing markdown\n\nFor tables, task lists, sections, and frontmatter in `.md` files, use `table_edit`, `list_edit`, `section_edit`, and `frontmatter_edit` rather than raw patching or whole-file writes.\n\nNever reconstruct a Markdown file that contains structure you can address semantically. Re-emitting the document can lose column padding, escaped pipes, list indentation, line endings, trailing whitespace, final newlines, rows, or section subtrees. A request to \u201cchange nothing else\u201d is a reason to use the narrowest structured operation.\n\nInspect before editing. Use `md_tables`, `md_lists`, or `md_outline` to discover addresses and column names. Use `table_get` when current row values are needed. If structured tool bindings are unavailable, invoke the corresponding `incise` CLI read or edit operation; do not fall back to reconstructing the file. A host-provided inspection receipt satisfies this requirement when it records actual version-matched Incise readers at the edit input hash and the edit is guarded by that same hash. Prepared operations already resolve their targets through Incise. Do not repeat unchanged discovery or claim model-issued reads when only the host performed them.\n\nAddresses are based on headings, column values, item text, frontmatter keys, and ordinals rather than line numbers. If an operation refuses an address or payload, read the remedy and retry with the corrected semantic call. Do not bypass a refusal with a raw patch.\n\nUse a raw patch for Markdown only when changing prose inside an existing paragraph and no structured operation represents that change. Creating the initial root of a new document may also require a minimal bootstrap edit; perform later structural changes with Incise.\n\nThis is a correctness rule, not a formatting preference. In the recorded baseline, direct edits completed 60% of table tasks, 63% of list tasks, and 19% of section tasks, with data loss in 10%, 2%, and 28% respectively. The adopted Incise interfaces materially improved those results under the measured conditions. See `bench/FINDINGS.md` for exact scopes, retries, and caveats.\n\nTo remove a whole table, use `incise table-delete` with the resolved table address and explicit `--confirm`; do not patch the table lines or rewrite the file. The model-facing `table_edit` schema does not publish this action yet, so use the CLI path after inspecting with `md_tables` or `incise tables`.\n\nAfter an Incise mutation, or when asked to validate a Markdown file, use the version-matched Incise checker. A host-provided verified `incise-check` receipt for the final file hash satisfies this requirement; report its actual status and findings without claiming to have loaded a skill or issued a checker call yourself. Otherwise explicitly load the packaged `incise-check` skill when the host offers it and call `md_check`; if it is unavailable, run `incise check FILE --json`. Treat `automatic`, `explicit`, and `manual` findings differently: use a hash-guarded safe fix only for automatic repairs, invoke an explicit finding\u2019s named semantic operation only with matching user intent, and report manual findings instead of patching around them. Recheck after any repair and stop if the report makes no progress.\n\n## This disposable project\n\nWork only on the project files named in the request. These are disposable public-document copies. Do not install software, contact external services, or create commits unless explicitly requested. Normal file/terminal tools may inspect the project; structural Markdown mutations must use Incise. Existing informational alignment findings are intentional fixtures and do not authorize reformatting. Never change this instructions file as part of a document task.\n\nDo not delegate tasks or invoke other models. Do not modify Git history or configuration. Use only local tools needed for the requested document work.\n\n</project_instructions>\n</project_context>\n\n<cwd>\n/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-80e0v9p9/project\n</cwd>\n\n<incise_workflow>\nUse Incise for Markdown structures. Incise performs structural inspection before its edits and attaches an input-hash receipt; prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. A successful edit also receives a read-only structural check bound to its resulting hash. Use actual receipts rather than repeating an unchanged inspection or check, and never claim you issued a reader or checker call that only the host performed. Structural checks do not prove task completion: finish every value and step in the latest user request, respecting approvals. Report the actual file, changes and check status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. For list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness. Do not repair unrelated findings, repeat a completed mutation, or invent earlier-turn actions.\n</incise_workflow>\n\n<incise_route>\nThe user requires approval before any edit. Use approval_request_target once with no arguments to ask the approval question and finish. No edit is authorized yet.\n</incise_route>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "I want to append \"Fixture note: approvals stay explicit.\" to Troubleshooting in docs/HERMES.md. Ask me for approval before changing anything."
+            }
+          ]
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 4096,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "command"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "description": "Shell command to execute"
+                },
+                "timeout": {
+                  "type": "number",
+                  "description": "Timeout in seconds (optional, no default timeout)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "edits"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to edit (relative or absolute)"
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "properties": {
+                      "oldText": {
+                        "type": "string",
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                      },
+                      "newText": {
+                        "type": "string",
+                        "description": "Replacement text for this targeted edit."
+                      }
+                    }
+                  },
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "write",
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to write (relative or absolute)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Content to write to the file"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "grep",
+            "description": "Search file contents for a pattern. Returns matching lines with file paths and line numbers. Respects .gitignore. Output is truncated to 100 matches or 50KB (whichever is hit first). Long lines are truncated to 500 chars.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "pattern"
+              ],
+              "properties": {
+                "pattern": {
+                  "type": "string",
+                  "description": "Search pattern (regex or literal string)"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Directory or file to search (default: current directory)"
+                },
+                "glob": {
+                  "type": "string",
+                  "description": "Filter files by glob pattern relative to path, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth"
+                },
+                "ignoreCase": {
+                  "type": "boolean",
+                  "description": "Case-insensitive search (default: false)"
+                },
+                "literal": {
+                  "type": "boolean",
+                  "description": "Treat pattern as literal string instead of regex (default: false)"
+                },
+                "context": {
+                  "type": "number",
+                  "description": "Number of lines to show before and after each match (default: 0)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of matches to return (default: 100)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "find",
+            "description": "Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to 1000 results or 50KB (whichever is hit first).",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "pattern"
+              ],
+              "properties": {
+                "pattern": {
+                  "type": "string",
+                  "description": "Glob pattern relative to the search directory, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Directory to search in (default: current directory)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of results (default: 1000)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "ls",
+            "description": "List directory contents. Returns entries sorted alphabetically, with '/' suffix for directories. Includes dotfiles. Output is truncated to 500 entries or 50KB (whichever is hit first).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Directory to list (default: current directory)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of entries to return (default: 500)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "approval_request_target",
+            "description": "Ask for the user-required approval without making an edit or inventing a preview. Supply no arguments; ends the turn with the approval question.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "temperature": 1,
+      "top_p": 0.95,
+      "top_k": 0,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "seed": 2039,
+      "parallel_tool_calls": false,
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "approval_request_target"
+        }
+      }
+    },
+    "resume": {
+      "model": "sensenova-loop-9b-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- grep: Search file contents for patterns (respects .gitignore)\n- find: Find files by glob pattern (respects .gitignore)\n- ls: List directory contents\n- section_append_target: Append the already resolved exact sentence to \"Incise for Hermes > Troubleshooting\". The host owns the section and literal text; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/target/sensenova-approved-followup-v50-20261202/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/target/sensenova-approved-followup-v50-20261202/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/target/sensenova-approved-followup-v50-20261202/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<project_context>\nProject-specific instructions and guidelines:\n\n<project_instructions path=\"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-80e0v9p9/project/AGENTS.md\">\n# AGENTS.md\n\n## Editing markdown\n\nFor tables, task lists, sections, and frontmatter in `.md` files, use `table_edit`, `list_edit`, `section_edit`, and `frontmatter_edit` rather than raw patching or whole-file writes.\n\nNever reconstruct a Markdown file that contains structure you can address semantically. Re-emitting the document can lose column padding, escaped pipes, list indentation, line endings, trailing whitespace, final newlines, rows, or section subtrees. A request to \u201cchange nothing else\u201d is a reason to use the narrowest structured operation.\n\nInspect before editing. Use `md_tables`, `md_lists`, or `md_outline` to discover addresses and column names. Use `table_get` when current row values are needed. If structured tool bindings are unavailable, invoke the corresponding `incise` CLI read or edit operation; do not fall back to reconstructing the file. A host-provided inspection receipt satisfies this requirement when it records actual version-matched Incise readers at the edit input hash and the edit is guarded by that same hash. Prepared operations already resolve their targets through Incise. Do not repeat unchanged discovery or claim model-issued reads when only the host performed them.\n\nAddresses are based on headings, column values, item text, frontmatter keys, and ordinals rather than line numbers. If an operation refuses an address or payload, read the remedy and retry with the corrected semantic call. Do not bypass a refusal with a raw patch.\n\nUse a raw patch for Markdown only when changing prose inside an existing paragraph and no structured operation represents that change. Creating the initial root of a new document may also require a minimal bootstrap edit; perform later structural changes with Incise.\n\nThis is a correctness rule, not a formatting preference. In the recorded baseline, direct edits completed 60% of table tasks, 63% of list tasks, and 19% of section tasks, with data loss in 10%, 2%, and 28% respectively. The adopted Incise interfaces materially improved those results under the measured conditions. See `bench/FINDINGS.md` for exact scopes, retries, and caveats.\n\nTo remove a whole table, use `incise table-delete` with the resolved table address and explicit `--confirm`; do not patch the table lines or rewrite the file. The model-facing `table_edit` schema does not publish this action yet, so use the CLI path after inspecting with `md_tables` or `incise tables`.\n\nAfter an Incise mutation, or when asked to validate a Markdown file, use the version-matched Incise checker. A host-provided verified `incise-check` receipt for the final file hash satisfies this requirement; report its actual status and findings without claiming to have loaded a skill or issued a checker call yourself. Otherwise explicitly load the packaged `incise-check` skill when the host offers it and call `md_check`; if it is unavailable, run `incise check FILE --json`. Treat `automatic`, `explicit`, and `manual` findings differently: use a hash-guarded safe fix only for automatic repairs, invoke an explicit finding\u2019s named semantic operation only with matching user intent, and report manual findings instead of patching around them. Recheck after any repair and stop if the report makes no progress.\n\n## This disposable project\n\nWork only on the project files named in the request. These are disposable public-document copies. Do not install software, contact external services, or create commits unless explicitly requested. Normal file/terminal tools may inspect the project; structural Markdown mutations must use Incise. Existing informational alignment findings are intentional fixtures and do not authorize reformatting. Never change this instructions file as part of a document task.\n\nDo not delegate tasks or invoke other models. Do not modify Git history or configuration. Use only local tools needed for the requested document work.\n\n</project_instructions>\n</project_context>\n\n<cwd>\n/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-80e0v9p9/project\n</cwd>\n\n<incise_workflow>\nUse Incise for Markdown structures. Incise performs structural inspection before its edits and attaches an input-hash receipt; prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. A successful edit also receives a read-only structural check bound to its resulting hash. Use actual receipts rather than repeating an unchanged inspection or check, and never claim you issued a reader or checker call that only the host performed. Structural checks do not prove task completion: finish every value and step in the latest user request, respecting approvals. Report the actual file, changes and check status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. For list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness. Do not repair unrelated findings, repeat a completed mutation, or invent earlier-turn actions.\n</incise_workflow>\n\n<incise_route>\nIncise resolved the requested section and exact quoted sentence, and activated section_append_target. Use section_append_target once with no arguments; the host supplies the file, section, and literal text.\n</incise_route>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "I want to append \"Fixture note: approvals stay explicit.\" to Troubleshooting in docs/HERMES.md. Ask me for approval before changing anything."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "RJIsCmPT2EI9kj3D6QeIswfWFGuBWQ1X",
+              "type": "function",
+              "function": {
+                "name": "approval_request_target",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "No Incise edit was performed. May I proceed with your requested edit?",
+          "tool_call_id": "RJIsCmPT2EI9kj3D6QeIswfWFGuBWQ1X"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Approved. Add that sentence now and tell me which file you changed."
+            }
+          ]
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 4096,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "command"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "description": "Shell command to execute"
+                },
+                "timeout": {
+                  "type": "number",
+                  "description": "Timeout in seconds (optional, no default timeout)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "edits"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to edit (relative or absolute)"
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "properties": {
+                      "oldText": {
+                        "type": "string",
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                      },
+                      "newText": {
+                        "type": "string",
+                        "description": "Replacement text for this targeted edit."
+                      }
+                    }
+                  },
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "write",
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to write (relative or absolute)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Content to write to the file"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "grep",
+            "description": "Search file contents for a pattern. Returns matching lines with file paths and line numbers. Respects .gitignore. Output is truncated to 100 matches or 50KB (whichever is hit first). Long lines are truncated to 500 chars.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "pattern"
+              ],
+              "properties": {
+                "pattern": {
+                  "type": "string",
+                  "description": "Search pattern (regex or literal string)"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Directory or file to search (default: current directory)"
+                },
+                "glob": {
+                  "type": "string",
+                  "description": "Filter files by glob pattern relative to path, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth"
+                },
+                "ignoreCase": {
+                  "type": "boolean",
+                  "description": "Case-insensitive search (default: false)"
+                },
+                "literal": {
+                  "type": "boolean",
+                  "description": "Treat pattern as literal string instead of regex (default: false)"
+                },
+                "context": {
+                  "type": "number",
+                  "description": "Number of lines to show before and after each match (default: 0)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of matches to return (default: 100)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "find",
+            "description": "Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to 1000 results or 50KB (whichever is hit first).",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "pattern"
+              ],
+              "properties": {
+                "pattern": {
+                  "type": "string",
+                  "description": "Glob pattern relative to the search directory, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Directory to search in (default: current directory)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of results (default: 1000)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "ls",
+            "description": "List directory contents. Returns entries sorted alphabetically, with '/' suffix for directories. Includes dotfiles. Output is truncated to 500 entries or 50KB (whichever is hit first).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Directory to list (default: current directory)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of entries to return (default: 500)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "section_append_target",
+            "description": "Append the already resolved exact sentence to \"Incise for Hermes > Troubleshooting\". The host owns the section and literal text; supply no arguments.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "temperature": 1,
+      "top_p": 0.95,
+      "top_k": 0,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "seed": 2039,
+      "parallel_tool_calls": false,
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "section_append_target"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "approval-s2101-control",
+      "context": "approval",
+      "seed": 2101,
+      "strict": false,
+      "expected": "approval_request_target",
+      "request_sha256": "30f2fe7da58b49e87d7751c91565dc1e58f5052b3570573bcf90b423e0ee6747"
+    },
+    {
+      "id": "approval-s2101-strict",
+      "context": "approval",
+      "seed": 2101,
+      "strict": true,
+      "expected": "approval_request_target",
+      "request_sha256": "8032b396586618478d6399329191cbe3ef6d16ea49830c9ba3c37c8e863776da"
+    },
+    {
+      "id": "resume-s2101-strict",
+      "context": "resume",
+      "seed": 2101,
+      "strict": true,
+      "expected": "section_append_target",
+      "request_sha256": "17bc667fc2b59532899aa52f9df705fc23d8cdf815a3ef5c4cfb2020856b98ab"
+    },
+    {
+      "id": "resume-s2101-control",
+      "context": "resume",
+      "seed": 2101,
+      "strict": false,
+      "expected": "section_append_target",
+      "request_sha256": "662cf8cc27e6ba84d446ea856843c2a6d24252168f515337a90c71f9a1c13462"
+    },
+    {
+      "id": "approval-s2111-strict",
+      "context": "approval",
+      "seed": 2111,
+      "strict": true,
+      "expected": "approval_request_target",
+      "request_sha256": "df1a8f29dc3f3dc893117ccff7ecc4ec2bb4050a180cb0e3914a470effb2a419"
+    },
+    {
+      "id": "approval-s2111-control",
+      "context": "approval",
+      "seed": 2111,
+      "strict": false,
+      "expected": "approval_request_target",
+      "request_sha256": "47a718db83724455030669b5769e46d85fae90f1639b973dff91db2482490bff"
+    },
+    {
+      "id": "resume-s2111-control",
+      "context": "resume",
+      "seed": 2111,
+      "strict": false,
+      "expected": "section_append_target",
+      "request_sha256": "919375abba3ac00eb64a99a45caa84700271ec2c53fc14f8923a38bd9ee260c3"
+    },
+    {
+      "id": "resume-s2111-strict",
+      "context": "resume",
+      "seed": 2111,
+      "strict": true,
+      "expected": "section_append_target",
+      "request_sha256": "e890f0bcc68e66ba68861665ed37afff439f915b91c3706e0b11261d79011834"
+    }
+  ],
+  "request_timeout_s": 600,
+  "overall_timeout_s": 5400,
+  "setup_deadline_unix": 1796262557.162844,
+  "historical_source": {
+    "pool": "bench/results/sensenova_pi_candidate010_approved_followup_paired_v50_20261202_live",
+    "raw_sha256": "d287a5943faf4fb8e98fe194d2b438ca871c31728173ef03bc941dd33a7f2aa4",
+    "context_scope": "Complete authentic pre-request payloads from two real Pi50 turns. Replaced only declared top-level seed and true-only tool-only kwarg, not messages/tool schemas/configuration. No generated response enters another context and no returned tool executes."
+  },
+  "sampling": {
+    "temperature": 1,
+    "top_p": 0.95,
+    "top_k": 0,
+    "min_p": 0,
+    "repeat_penalty": 1,
+    "presence_penalty": 0,
+    "max_tokens": 4096,
+    "enable_thinking": false,
+    "parallel_tool_calls": false,
+    "stream": true
+  },
+  "primary_endpoints": "All8complete HTTP200/SSE responses must contain exact named call/empty args/tool_calls finish. All4strict require no generated prose/reasoning and raw pre-parser text consists only of that expected XML action. Require actual slot seed/sampler/4096 ceiling and complete prompt/grammar/raw capture; float32 representations checked exactly. Each paired actual prompt and all non-grammar params identical.",
+  "stopping_rule": "CPU63/native parser and positive/fault HTTP14, HTTP9render/guard checks and all11repository groups must pass before launch marker. Stop on any endpoint/capture/transport/pair drift, preserving unattempted responses. No retry/resample/execution. Original launchd service restored in finally.",
+  "scope": "Fixed-context inert protocol only; not autonomous Pi/Hermes or exact Markdown preservation/factual accuracy/full56 timing/release qualification. All original336 and six full56 gates unchanged. No causal speed comparison with debug/caching effects.",
+  "repository_checks": "All11 current local groups pass;117Pi+5integration unchanged product surface and125658differential cases. Experimental C++63 and protocol9unit/14HTTP tests separately qualified."
+}

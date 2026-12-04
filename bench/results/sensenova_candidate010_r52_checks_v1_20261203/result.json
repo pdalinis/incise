@@ -1,0 +1,119 @@
+{
+  "source_commit": "dd55e32c379e15e481cdc56fdfca9bf23f1fa4e4",
+  "checks": [
+    {
+      "check": "pi-tests",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 2.673218011856079
+    },
+    {
+      "check": "pi-types",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 2.352797031402588
+    },
+    {
+      "check": "pi-pack",
+      "argv": [
+        "npm",
+        "run",
+        "pack:check"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.3735218048095703
+    },
+    {
+      "check": "fmt",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.34026598930358887
+    },
+    {
+      "check": "clippy",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.2892160415649414
+    },
+    {
+      "check": "cargo-test",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 22.964112043380737
+    },
+    {
+      "check": "python-invariants",
+      "argv": [
+        "python3",
+        "bench/test_incise_ops.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 26.14803719520569
+    },
+    {
+      "check": "differential",
+      "argv": [
+        "python3",
+        "bench/difftest.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 46.97512125968933
+    },
+    {
+      "check": "schema",
+      "argv": [
+        "python3",
+        "bench/schematest.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.16087126731872559
+    },
+    {
+      "check": "replay",
+      "argv": [
+        "python3",
+        "bench/replaycheck.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.9501409530639648
+    },
+    {
+      "check": "hermes",
+      "argv": [
+        "python3",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.8817241191864014
+    }
+  ],
+  "complete": true,
+  "pass": true
+}

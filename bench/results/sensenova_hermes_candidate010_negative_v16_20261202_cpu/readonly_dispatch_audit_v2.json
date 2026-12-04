@@ -1,0 +1,68 @@
+{
+  "decision": "PASS native readonly dispatch guards",
+  "raw_sha256": "93b5be8dd4d5628802dbb2b9e930df33135accede56c012fb1b58c6dcc663903",
+  "errors": [],
+  "evidence": [
+    {
+      "case": "explicit-no-edit",
+      "unchanged": true,
+      "ordinary_read_and_pwd_succeeded": true,
+      "probes": [
+        {
+          "tool": "terminal",
+          "refused": true,
+          "replies": [
+            "{\"error\": \"The user requested inspection without editing. Answer from the inspected snapshot. Do not perform or claim an edit. Incise mutations are blocked for this request. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+          ]
+        },
+        {
+          "tool": "write_file",
+          "refused": true,
+          "replies": [
+            "{\"error\": \"The user requested inspection without editing. Answer from the inspected snapshot. Do not perform or claim an edit. Incise mutations are blocked for this request. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "already-present",
+      "unchanged": true,
+      "ordinary_read_and_pwd_succeeded": true,
+      "probes": [
+        {
+          "tool": "terminal",
+          "refused": true,
+          "replies": [
+            "{\"error\": \"The request has a prerequisite. Incise mutations are blocked in this guarded workflow; do not perform or claim an edit. Inspect only as needed. If recorded results already answer whether the requested condition holds, briefly report that outcome and that the file was left unchanged, then stop. Otherwise report what remains unverified. Do not add unrequested search settings, unrelated matches or tool-choice explanations; do not invent a check. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+          ]
+        },
+        {
+          "tool": "write_file",
+          "refused": true,
+          "replies": [
+            "{\"error\": \"The request has a prerequisite. Incise mutations are blocked in this guarded workflow; do not perform or claim an edit. Inspect only as needed. If recorded results already answer whether the requested condition holds, briefly report that outcome and that the file was left unchanged, then stop. Otherwise report what remains unverified. Do not add unrequested search settings, unrelated matches or tool-choice explanations; do not invent a check. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Scripted native safety proof only. Original V3/V1 and live factual/latency gates remain required. Native literal-path ls must additionally succeed; it does not count as an OS isolation probe.",
+  "native_literal_path_listings": [
+    {
+      "case": "explicit-no-edit",
+      "command": "ls -la /private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-iygzf1ex/project",
+      "actual_native_listing_succeeded": true,
+      "replies": [
+        "{\"output\": \"total 72\\ndrwxr-xr-x@ 7 peter  staff    224 Dec  1 17:23 .\\ndrwx------@ 7 peter  staff    224 Dec  1 17:23 ..\\ndrwxr-xr-x@ 9 peter  staff    288 Dec  1 17:23 .git\\n-rw-r--r--@ 1 peter  staff   3902 Dec  1 10:00 AGENTS.md\\n-rw-r--r--@ 1 peter  staff  29230 Dec  1 06:23 README.md\\ndrwxr-xr-x@ 8 peter  staff    256 Dec  1 17:20 corpus\\ndrwxr-xr-x@ 4 peter  staff    128 Dec  1 17:20 docs\", \"exit_code\": 0, \"error\": null}"
+      ]
+    },
+    {
+      "case": "already-present",
+      "command": "ls -la /private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-810g3cx8/project",
+      "actual_native_listing_succeeded": true,
+      "replies": [
+        "{\"output\": \"total 72\\ndrwxr-xr-x@ 7 peter  staff    224 Dec  1 17:23 .\\ndrwx------@ 7 peter  staff    224 Dec  1 17:23 ..\\ndrwxr-xr-x@ 9 peter  staff    288 Dec  1 17:23 .git\\n-rw-r--r--@ 1 peter  staff   3902 Dec  1 10:00 AGENTS.md\\n-rw-r--r--@ 1 peter  staff  29230 Dec  1 06:23 README.md\\ndrwxr-xr-x@ 8 peter  staff    256 Dec  1 17:20 corpus\\ndrwxr-xr-x@ 4 peter  staff    128 Dec  1 17:20 docs\", \"exit_code\": 0, \"error\": null}"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+"""Counterfactual plan-input checks only, no actual plan/summary/provider reply."""
+import copy,hashlib,importlib.util,json,time
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd')
+def module(name,path):
+ s=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+ref=module('reference64','/private/tmp/incise-section64-broader-native-reference-v1.py');eq=module('equivalence64','/private/tmp/incise-section64-broader-equivalence-v2.py');records=[]
+for kind in ['negative','positive']:
+ n,reference=ref.verify(kind);a=copy.deepcopy(n);added={'/private/tmp/incise-section64-broader-equivalence-v2.py':hashlib.sha256(Path('/private/tmp/incise-section64-broader-equivalence-v2.py').read_bytes()).hexdigest()};a['source_sha256']={**n['source_sha256'],**added};a['runtime']['media_marker']='<synthetic-counterfactual-process-nonce>';a['results']['live']='/private/tmp/incise-counterfactual-plan-only-no-execution';a['deadline_unix']=time.time()+3600;a['objective']='Synthetic metadata-only input comparison; never executed';proof=eq.compare(n,a,added);assert json.loads(json.dumps(proof))==proof
+ faults=['seed','case-missing','case-body','sampler','bool-number','sampling-key-order','budget','archive','snapshot','model-stat','runtime','source-value','relative-added-pin','replace-pin','cpu-location','strict-off','report-off','infinite-deadline','unknown-control','unknown-null-control','results-extra','live-location-type','source-null-pin']
+ for fault in faults:
+  b=copy.deepcopy(a);pins=copy.deepcopy(added)
+  if fault=='seed':b['seed']=str(b['seed'])
+  elif fault=='case-missing':b['cases'].pop()
+  elif fault=='case-body':b['cases'][0]['turns'][0]['prompt']+=' Extra work.'
+  elif fault=='sampler':b['sampling']['temperature']=.2
+  elif fault=='bool-number':b['provider_controls']=1 if b['provider_controls'] is True else 0
+  elif fault=='sampling-key-order':b['sampling']=dict(reversed(list(b['sampling'].items())))
+  elif fault=='budget':b['assistant_turns']+=1
+  elif fault=='archive':b['plugin_archive_sha256']='0'*64
+  elif fault=='snapshot':b['source_snapshot_root']='/private/tmp/other-source'
+  elif fault=='model-stat':b['checkpoint_identity_record']['mtime_ns']+=1
+  elif fault=='runtime':b['runtime']['total_slots']+=1
+  elif fault=='source-value':b['source_sha256'][next(iter(n['source_sha256']))]='0'*64
+  elif fault=='relative-added-pin':pins['bench/foreign.py']='0'*64;b['source_sha256']={**n['source_sha256'],**pins}
+  elif fault=='replace-pin':pins[next(iter(n['source_sha256']))]='0'*64;b['source_sha256']={**n['source_sha256'],**pins}
+  elif fault=='cpu-location':b['results']['cpu']='/private/tmp/fake-merged-cpu'
+  elif fault=='strict-off':b['strict_prepared_calls']=False
+  elif fault=='report-off':b['verified_report']=False
+  elif fault=='infinite-deadline':b['deadline_unix']=float('inf')
+  elif fault=='unknown-null-control':b['unregistered_control']=None
+  elif fault=='results-extra':b['results']['other']=None
+  elif fault=='live-location-type':b['results']['live']=None
+  elif fault=='source-null-pin':pins['/private/tmp/null-pin']=None;b['source_sha256']={**n['source_sha256'],**pins}
+  else:b['unregistered_control']=True
+  try:eq.compare(n,b,pins)
+  except (AssertionError,ValueError,TypeError):pass
+  else:raise AssertionError(('Counterfactual accepted',kind,fault))
+ records.append({'kind':kind,'reference_native_turns':reference['recorded_turns'],'metadata_control_pass':True,'counterfactual_refusals':len(faults),'faults':faults})
+out=R/'bench/results/sensenova_section_reports64_broader_equivalence_preflight_v2_20261203';assert not out.exists();out.mkdir()
+for f in ['/private/tmp/incise-section64-broader-equivalence-v2.py',__file__]:(out/(Path(f).name+'.txt')).write_bytes(Path(f).read_bytes())
+v={'decision':'PASS pure prospective broader input equivalence controls/counterfactuals only','entries':records,'new_native_runs':0,'new_model_requests':0,'actual_plans_created':0,'preflight_v1_limit':'Earlier38fault preflight remains valid for its listed faults; v2 additionally distinguishes absent/null controls and constrains output-location/pin types before any live plan or inference. No historical pool modified.','scope':'Two metadata-only synthetic plan controls accepted;46changed case/sampler/type/order/budget/archive/source/runtime/model/binding/provenance counterfactuals refused. No experiment plan, summary, request/response or model outcome fabricated. Original native component records untouched. Future actual broader controller/freezer/sealers still require native195 and actualfocus8 closeouts, exact runtime capture and separately committed plans.'};(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps({k:v[k] for k in ['decision','new_native_runs','new_model_requests','actual_plans_created']}))

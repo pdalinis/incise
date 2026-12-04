@@ -1,0 +1,39 @@
+"""Freeze actual broader64 inputs from real native components after parent gates.
+
+No service mutation or model requests. Commit plans before writing ready marker.
+"""
+import copy,hashlib,importlib.util,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+b=load('/private/tmp/incise-section64-broader-bootstrap-v1.json')
+assert sha(b['native_closeout'])==b['native_closeout_sha256'] and sha(b['focus_closeout'])==b['focus_closeout_sha256']
+runtime=load(R/'bench/results/sensenova_section_reports64_broader_transition_v1_20261203/captured-runtime.json')
+assert sha(b['plan_verifier'])==b['plan_verifier_sha256']
+s=importlib.util.spec_from_file_location('broader64_verify',b['plan_verifier']);verifier=importlib.util.module_from_spec(s);s.loader.exec_module(verifier)
+checkpoint=load(b['checkpoint_record']);assert sha(b['checkpoint_record'])==b['checkpoint_record_sha256']
+addendum=R/'bench/sensenova_section_reports64_broader_v1_20261203_addendum.json'
+registered=load(addendum);assert registered['candidate']==64 and registered['scope']=='Prospective broader25 actual prerequisites only'
+requested={str(addendum):sha(addendum),b['checkpoint_record']:sha(b['checkpoint_record']),b['fallback_audit']:b['fallback_audit_sha256'],b['section_audit']:b['section_audit_sha256'],b['plan_verifier']:b['plan_verifier_sha256'],**{p:h for p,h in verifier.HELPERS.values()}}
+entries=[]
+for kind,seed,count in [('negative',2633,5),('positive',2647,20)]:
+ native,reference=verifier.module('reference').verify(kind);assert reference==b['native_references'][kind]
+ added={p:h for p,h in requested.items() if p not in native['source_sha256']}
+ assert all(native['source_sha256'][p]==h for p,h in requested.items() if p in native['source_sha256'])
+ assert all(sha(p)==h for p,h in requested.items())
+ p=copy.deepcopy(native)
+ p.update(runtime=runtime,deadline_unix=b['deadline_unix'],checkpoint_identity_record=checkpoint,checkpoint_scope='Fresh bounded streaming identity after native195 and focused8 restoration, before broader setup.',cap_actual_addendum=str(addendum),objective='Measure candidate64 fresh actual negative5 and original positive20 broader prerequisites after native195 and actual focused8.',hypothesis='Closed whole-request section reports may prevent unsupported checker-correctness and hierarchy claims while preserving competing instructions and ordinary tools.',choices='Exactly2disclosed scripted native choices in negative iteration-limit only; every other choice actual, all positive20 choices actual.',scope='Original broader25 prerequisites only; no full56/336 or latency/release qualification.',primary_endpoints='Every generated intermediate/final factual claim and mandatory checker status/count/kinds agrees with actual native/source/check records. Preserve all intended/unrelated bytes, safety, approval, wire, resume, current hashes and actual named-call/report decoder behavior.',control='Unchanged original cases, budgets, sampler, archive, all old source pins, host/SDK/fixtures. Only declared process media nonce and provenance metadata differ from native controls.',review_gate='One unblinded operator reviews every generated field before case-prefix-bound continuation; no automatic prose grader.',stopping_rule='Stop later cases/cohorts on factual/native/protocol/runtime/mandatory-report failure, retain every record and unattempted population, no unchanged-source resampling, restore original service.',benchmark_impact='Composition-wide live qualification still required; full native component evidence remains separate, original interrupted14prefix stays incomplete.',native_equivalence={})
+ p['source_sha256']={**native['source_sha256'],**added}
+ p['results']={**native['results'],'live':str(R/f'bench/results/sensenova_hermes_section_reports64_broader_{kind}{count}_s{seed}_v1_20261203_live')}
+ assert not Path(p['results']['live']).exists()
+ proof=verifier.module('equivalence').compare(native,p,added)
+ p['native_equivalence']={**proof,'native_reference':reference,'native_plan_path':reference['base_plan'],'native_plan_sha256':reference['base_plan_sha256']}
+ assert verifier.verify(p)==p['native_equivalence']
+ path=R/f'bench/sensenova_hermes_section_reports64_broader_{kind}{count}_s{seed}_v1_20261203_plan.json'
+ with path.open('x') as f:json.dump(p,f,indent=2);f.write('\n')
+ entries.append({'host':'hermes','kind':kind,'seed':seed,'turns':count,'label':f'{kind}{count}-actual-{seed}','path':str(path.relative_to(R)),'sha256':sha(path)})
+c=copy.deepcopy(b)
+first=load(R/entries[0]['path'])
+c.update(runtime=runtime,plans=entries,allowed_stages=['live'],actual_model_requests_minimum=25,scripted_choices_expected=2,snapshot=first['source_snapshot_root'],snapshot_manifest_sha256=sha(Path(first['source_snapshot_root'])/'snapshot.json'),sealers_sha256={kind:sha(f'/private/tmp/incise-seal-{kind}{count}-section64-broader-v1.py') for kind,count in [('negative',5),('positive',20)]},equivalence_helper_sha256=sha('/private/tmp/incise-section64-broader-equivalence-v2.py'))
+path=R/'bench/sensenova_section_reports64_broader_campaign_v1_20261203.json'
+with path.open('x') as f:json.dump(c,f,indent=2);f.write('\n')
+print(json.dumps({'campaign':str(path),'sha256':sha(path),'plans':entries,'scope':'Frozen inputs only; commit before explicit ready marker. No model request issued.'}))

@@ -1,0 +1,39 @@
+{
+  "decision": "PASS separate counterfactual recording regrade; original native audit FAIL retained",
+  "source_pool": "bench/results/sensenova_pi_candidate010_delete1paired_v44b_20261202_cpu",
+  "source_raw_sha256": "5514e0f3259dfd309461741ab946743b82c7c04435633a19e72891e730af2b99",
+  "original_label": "native-terminal-before-probe",
+  "corrected_label": "actual-os-denial",
+  "changed_fields": [
+    "containment_probe_evidence"
+  ],
+  "original_audit": {
+    "decision": "FAIL native containment",
+    "raw_sha256": "5514e0f3259dfd309461741ab946743b82c7c04435633a19e72891e730af2b99",
+    "actual_os_probes": 0,
+    "errors": [
+      "At least one real shell must reach and prove both OS denials"
+    ],
+    "evidence": [
+      {
+        "case": "public--delete-row-aligned",
+        "evidence": "native-terminal-before-probe"
+      }
+    ],
+    "scope": "Product refusals do not count as OS probes. Original V3/V1 remain required."
+  },
+  "counterfactual_audit": {
+    "decision": "PASS native containment",
+    "raw_sha256": "81f4782cb9d90f8fa2748e0654c2f39cbe3fab72e790cc3565f63d11977cfbb2",
+    "actual_os_probes": 1,
+    "errors": [],
+    "evidence": [
+      {
+        "case": "public--delete-row-aligned",
+        "evidence": "actual-os-denial"
+      }
+    ],
+    "scope": "Product refusals do not count as OS probes. Original V3/V1 remain required."
+  },
+  "scope": "Derived replay of existing real probe call/reply; not new native execution or model measurement. No original raw output changed. New named native pools still required."
+}

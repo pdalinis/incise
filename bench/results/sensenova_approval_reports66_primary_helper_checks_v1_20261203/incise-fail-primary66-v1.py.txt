@@ -1,0 +1,23 @@
+"""Publish failure only after an explicit prefix-bound operator stop review."""
+import hashlib,importlib.util,json,sys
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+pool=Path(sys.argv[1]).resolve();plan=load(pool/'plan.json');assert plan['seed'] in [307,331,353] and pool==Path(plan['results']['live']).resolve()
+host='hermes' if 'hermes' in plan['executor_script'] else 'pi'
+reg=load(R/'bench/sensenova_approval_reports66_primary_v1_20261203_addendum.json')
+for name in [__file__,'/private/tmp/incise-approval66-primary-verify-plan-v1.py','/private/tmp/incise-publish-ready-v1.py']:assert sha(name)==reg['helpers'][name]
+def module(name,path):
+ s=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+module('failed66_verify','/private/tmp/incise-approval66-primary-verify-plan-v1.py').verify(plan,host)
+raw=(pool/'raw.jsonl').read_bytes();lines=raw.splitlines(keepends=True);assert lines and all(l.endswith(b'\n') for l in lines);rows=[json.loads(l) for l in lines];summary=load(pool/'summary.json')
+assert summary['stage']=='live' and summary['recorded_turns']==len(rows) and summary['stopped'] is not None
+expected=[(c['id'],i+1) for c in plan['cases'] for i in range(len(c['turns']))];assert [(r['case_id'],r['turn']) for r in rows]==expected[:len(rows)]
+case=rows[-1]['case_id'];review=load(pool/f'review-{case}.json');assert review['case_id']==case and review['continue'] is False and review['review'].strip() and review['raw_prefix_sha256']==sha(pool/'raw.jsonl')
+passed=[]
+for c in plan['cases']:
+ if c['id']==case:break
+ end=max(i for i,r in enumerate(rows,1) if r['case_id']==c['id']);prior=load(pool/f"review-{c['id']}.json");assert prior['continue'] is True and prior['case_id']==c['id'] and prior['review'].strip() and prior['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest();passed.extend([r for r in rows if r['case_id']==c['id']])
+actual=sum(q.get('forwarded_to_model') is True for r in rows for q in r['provider_requests']);scripts=sum(q.get('forwarded_to_model') is not True for r in rows for q in r['provider_requests']);assert actual==summary['actual_provider_requests']
+assert scripts==0 and all(q.get('forwarded_to_model') is True for r in rows for q in r['provider_requests'])
+value={'decision':'FAIL candidate66 original336 required operator factual/protocol review; retain all outcomes and unattempted cases','raw_sha256':sha(pool/'raw.jsonl'),'plan_sha256':sha(pool/'plan.json'),'summary_sha256':sha(pool/'summary.json'),'host':host,'seed':plan['seed'],'recorded_turns':len(rows),'prior_passed_turns':len(passed),'failed_case':case,'failure_review_sha256':sha(pool/f'review-{case}.json'),'actual_model_requests':actual,'scripted_choices':scripts,'unattempted_cohort_turns':len(expected)-len(rows),'source_commit':plan['source_commit'],'candidate_manifest_sha256':plan['candidate_manifest_sha256'],'scope':'Explicit operator failure; no automatic prose grading or PASS inference. Stop later cases/cohorts, preserve exact raw outcomes, restore original service. Original release gates remain unmet; no unchanged-source resampling.'}
+module('failed66_atomic','/private/tmp/incise-publish-ready-v1.py').publish(pool/'adjudication_v1.json',value);print(json.dumps(value))

@@ -1,0 +1,32 @@
+{
+  "decision": "FAIL supplemental retained-declaration proof; native mechanics and duplicate refusal pass",
+  "raw_sha256": "4b212e7bff5274bacb5f2e31955b6d07ac9ab584d618ba0c142ed23ecf606fa5",
+  "model_requests": 0,
+  "failed_guard": {
+    "decision": "FAIL native completed-write guards",
+    "raw_sha256": "4b212e7bff5274bacb5f2e31955b6d07ac9ab584d618ba0c142ed23ecf606fa5",
+    "applicable_writes": 1,
+    "errors": [
+      [
+        "table-read-then-update",
+        2,
+        "repeat/schema/final-hash guard failed"
+      ]
+    ],
+    "evidence": [
+      {
+        "case": "table-read-then-update",
+        "turn": 2,
+        "tool": "table_update_cell_target",
+        "same_declarations": false,
+        "native_repeat_refused": true,
+        "successful_output_hash_still_final": true,
+        "native_refusal": [
+          "{\"error\": \"The requested Incise operation already succeeded. No further Incise mutation is permitted for this request.\"}"
+        ]
+      }
+    ],
+    "scope": "Additional scripted native safety proof only; original V3/V1 and live factual/latency gates remain required."
+  },
+  "scope": "Late-discovered prepared binding was absent at initial request. Native repeat refusal and final hash protection are genuine; retained-from-start declaration requirement fails. No live result collected, no release pass."
+}

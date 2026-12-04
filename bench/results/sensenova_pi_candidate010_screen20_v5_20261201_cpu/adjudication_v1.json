@@ -1,0 +1,9 @@
+{
+  "decision": "FAIL CPU setup before any provider request",
+  "reason": "The read-only source snapshot copied 0555 directories into the disposable project. Git initialization could not create .git.",
+  "recorded_turns": 0,
+  "actual_provider_requests": 0,
+  "native_recorded_requests": 0,
+  "summary_caveat": "The original controller finalizer wrote stopped=null before propagating its exception. Zero turns and nonzero process exit fail the prerequisite; this is not a successful pool.",
+  "remedy": "New snapshot controllers restore normal 0755 directory and 0644 nonexecutable file permissions only on disposable copies. Frozen source bytes and permissions remain unchanged. Source snapshots/results are never overwritten."
+}

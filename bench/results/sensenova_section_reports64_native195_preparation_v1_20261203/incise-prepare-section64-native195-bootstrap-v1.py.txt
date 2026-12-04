@@ -1,0 +1,21 @@
+"""Prepare native195 identity and safety pins without changing the service."""
+import copy,hashlib,json,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+b=copy.deepcopy(load('/private/tmp/incise-current-tools63-native195-bootstrap.json'))
+mfile=Path('/private/tmp/incise-010-candidate-r64-v1/manifest.json');m=load(mfile)
+proofs=[R/'bench/results'/name/'result.json' for name in ['sensenova_section_reports64_engineering_v1_20261203','sensenova_section_reports64_package_controls_v1_20261203','sensenova_candidate010_hermes_doctor_r64_v2_20261203','sensenova_section_reports64_stock_native_closeout_v1_20261203']]
+for p in proofs:
+ v=load(p);assert v.get('decision','').startswith('PASS') or v.get('all_setup_status')=='ready',p
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not s['is_processing'] for s in json.load(f))
+assert props['build_info']=='b12866-c5d9ad576' and sha(b['launch_agent'])==b['launch_agent_sha256']
+for name,digest in b['server_artifacts'].items():assert sha(Path(b['server_binary']).parent/name)==digest
+prior=load(b['checkpoint_record']);model=Path(prior['path']);before=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(prior['bytes'],prior['mtime_ns'],prior['inode']);start=time.monotonic()
+with model.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
+after=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino) and digest==prior['sha256']
+cp=Path('/private/tmp/incise-section-reports64-native195-checkpoint-v1.json');assert not cp.exists();cp.write_text(json.dumps({**prior,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh bounded streaming checkpoint identity while idle before candidate64 native195; zero model inference.'},indent=2)+'\n')
+snapshot=R/'target/sensenova-section-reports64-v1-20261203';assert sha(snapshot/'snapshot.json')=='b7ffce1826a834863baec36ddbeb99d5ffe462e1a5b542438780cc70cc18b384'
+for key in ['focus_closeout','focus_closeout_sha256']:b.pop(key,None)
+b.update(candidate_manifest=str(mfile),candidate_manifest_sha256=sha(mfile),package_source_commit=m['source_commit'],snapshot=str(snapshot),snapshot_manifest_sha256=sha(snapshot/'snapshot.json'),fallback_audit=str(snapshot/'bench/sensenova_fallback_check_audit_v3.py'),fallback_audit_sha256=sha(snapshot/'bench/sensenova_fallback_check_audit_v3.py'),promotion_audit=str(snapshot/'bench/sensenova_verified_promotion_audit_v1.py'),promotion_audit_sha256=sha(snapshot/'bench/sensenova_verified_promotion_audit_v1.py'),section_report_audit=str(snapshot/'bench/sensenova_section_report_audit_v1.py'),section_report_audit_sha256=sha(snapshot/'bench/sensenova_section_report_audit_v1.py'),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),controller_sha256=sha('/private/tmp/incise-section-reports64-native195-controller-v1.py'),stock_closeout=str(proofs[-1]),stock_closeout_sha256=sha(proofs[-1]),required_proofs={str(p):sha(p) for p in proofs},deadline_unix=time.time()+10800,scope='Fresh candidate64 native195 only; zero actual choices; original source/cases retained and all actual/full56 release gates remain open.')
+p=Path('/private/tmp/incise-section-reports64-native195-bootstrap.json');assert not p.exists();p.write_text(json.dumps(b,indent=2)+'\n');print(json.dumps({'bootstrap':str(p),'sha256':sha(p),'hash_s':load(cp)['elapsed_s']}))

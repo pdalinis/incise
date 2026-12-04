@@ -1,0 +1,38 @@
+"""Retain failed package guard, then restore missing exact frozen archive members."""
+import hashlib,json,os,tarfile,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+transition=R/'bench/results/sensenova_section_reports64_positive20_v2_transition_v1_20261203';state=load(transition/'result.json');campaign_path=R/'bench/sensenova_section_reports64_positive20_v2_native_campaign_v1_20261203.json';c=load(campaign_path)
+assert sha(campaign_path)=='1bffbb5f91a7511185760e84ad4abdaf91b7598152fddcd4479b96fdb37f8c51'
+assert state['native'] is state['actual'] is None and state['error']=='AssertionError()' and state['restored'] is state['launch_agent_unchanged'] is True and state['bootstrap_returncode']==state['temporary_server_exit_code']==0
+p=load(R/c['native_plan']['path']);assert sha(R/c['native_plan']['path'])==c['native_plan']['sha256']
+assert not Path(p['results']['cpu']).exists() and not Path(p['results']['live']).exists()
+source=Path(p['source_snapshot_root'])/p['executor_script'];assert sha(source)==p['source_sha256'][p['executor_script']]
+s=source.read_text();assert s.index("assert package_hashes==plan['package_sha256']")<s.index('runtime = json.load(')<s.index("pool = ROOT / plan['results'][args.stage]")
+log=transition/'positive20-cpu.log';assert 'line 126, in main' in log.read_text() and 'Extracted package differs from the committed candidate' in log.read_text()
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not x['is_processing'] for x in json.load(f))
+assert props==load(transition/'original-restored.json') and props['build_info']=='b12866-c5d9ad576'
+archive=Path(p['plugin_archive']);assert sha(archive)==p['plugin_archive_sha256']=='7ee11053be078f97c0f88e03793ca2ebaf3f7d5fc3e1ee66f02f285e815fb0e5'
+root=Path(p['plugin_package']);expected=p['package_sha256'];before={str(x.relative_to(root)):sha(x) for x in root.rglob('*') if x.is_file()}
+missing=sorted(set(expected)-set(before));assert missing==sorted(['LICENSE','check_skill.py','runner.py','safety.py','schema_cache.py','skills/incise-check/SKILL.md','skills/incise-check/scripts/check.py'])
+assert not set(before)-set(expected) and all(before[n]==expected[n] for n in before)
+with tarfile.open(archive) as tar:
+ assert all(x.isfile() or x.isdir() for x in tar.getmembers())
+ members={m.name.removeprefix('incise/'):m for m in tar.getmembers() if m.isfile()};assert set(members)==set(expected)
+ data={name:tar.extractfile(member).read() for name,member in members.items()}
+ assert {n:hashlib.sha256(v).hexdigest() for n,v in data.items()}==expected
+ modes={n:m.mode & 0o777 for n,m in members.items()}
+prior=load(c['failure_closeout'])
+terminal={'controller_session_id':60011,'observed_terminal':True,'exit_code':1,'source':'Observed actual tools.write_stdin terminal1: START additional genuine native20; Original service restoration True; AssertionError at nativecollector exit1 check. Native log proves package guard failed before pool/proxy/model calls.','transition_result_sha256':sha(transition/'result.json'),'observed_unix':time.time()}
+out=R/'bench/results/sensenova_section_reports64_positive20_v2_failure_closeout_v1_20261203';out.mkdir(exist_ok=False);(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'terminal-receipt.json').write_text(json.dumps(terminal,indent=2)+'\n')
+failure={'decision':'FAIL positive20v2 package preflight; zero native/actual choices; original runtime restored idle','source_commit':c['package_source_commit'],'candidate_manifest_sha256':c['candidate_manifest_sha256'],'controller_session_id':60011,'controller_terminal_exit':1,'transition_result':str(transition/'result.json'),'transition_result_sha256':sha(transition/'result.json'),'native_pool_exists':False,'native_choices':0,'positive_live_pool_exists':False,'positive_actual_model_requests':0,'positive_unattempted_turns':20,'negative_pool':prior['negative_pool'],'negative_raw_sha256':prior['negative_raw_sha256'],'negative_adjudication_sha256':prior['negative_adjudication_sha256'],'prior_failure_closeout':c['failure_closeout'],'prior_failure_closeout_sha256':c['failure_closeout_sha256'],'collector_source_sha256':sha(source),'collector_failure_log_sha256':sha(log),'package_root':str(root),'missing_files':missing,'changed_files':[],'extra_files':[],'archive':str(archive),'archive_sha256':sha(archive),'extracted_file_hashes_before':before,'expected_package_hashes':expected,'restored':True,'launch_agent_unchanged':True,'bootstrap_returncode':0,'temporary_server_exit_code':0,'scope':'Unchanged collector stopped at extracted-package guard before any native or model choices. Pinned archive intact;7files absent, all17presentfiles exact. Cause of removal not established. Prior native195/focus8/negative5 retain historical scope; no current package-integrity carry without exact byte restoration. Retain all failed plans/outputs; no model resampling or quality waiver.'}
+(out/'result.json').write_text(json.dumps(failure,indent=2)+'\n')
+repair=R/'bench/results/sensenova_section_reports64_package_restore_v1_20261203';repair.mkdir(exist_ok=False);(repair/'before.json').write_text(json.dumps({'actual':before,'expected':expected,'missing':missing,'archive_sha256':sha(archive)},indent=2)+'\n')
+for name in missing:
+ target=root/name;assert target.resolve().is_relative_to(root.resolve());target.parent.mkdir(parents=True,exist_ok=True)
+ with target.open('xb') as f:f.write(data[name])
+ os.chmod(target,modes[name])
+after={str(x.relative_to(root)):sha(x) for x in root.rglob('*') if x.is_file()};assert after==expected and sha(archive)==p['plugin_archive_sha256']
+result={'decision':'PASS exact restoration of7missing frozen package files','package_root':str(root),'archive':str(archive),'archive_sha256':sha(archive),'restored_files':{n:after[n] for n in missing},'complete_package_file_count':len(after),'complete_package_hashes':after,'failure_closeout':str(out/'result.json'),'failure_closeout_sha256':sha(out/'result.json'),'new_native_choices':0,'new_model_requests':0,'source_or_archive_changed':False,'scope':'Copied only missing regular-file members from the original SHA-pinned24file archive. Existing17files unchanged; final full24file map exactly equals preregistered package. No refreshed expectation or product change. Removal cause unknown. New prospective continuation/runtime-bound plans still required; oldfailedv2notrerun or relabeled.'}
+(repair/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(repair/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'failure_closeout_sha256':sha(out/'result.json'),'repair_sha256':sha(repair/'result.json'),'restored_files':missing,'complete_files':len(after),'archive_sha256':sha(archive),'new_model_requests':0}))

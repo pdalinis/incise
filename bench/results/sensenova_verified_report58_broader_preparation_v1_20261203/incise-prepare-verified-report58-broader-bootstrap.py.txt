@@ -1,0 +1,34 @@
+import ast, hashlib, json, time
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+old=load('/private/tmp/incise-documented-prerequisites54-bootstrap.json')
+focus=root/'bench/results/sensenova_verified_report58_v2_transition_v1_20261203/result.json';prior=load(focus)
+assert prior['decision'].startswith('PASS candidate58-v2 focused6 diagnostics')
+assert prior['restored'] and prior['launch_agent_unchanged'] and prior['bootstrap_returncode']==0
+assert len(prior['actual'])==2 and all(e['adjudication']['decision'].startswith('PASS') for e in prior['actual'])
+assert all(e['adjudication']['scripted_choices']==0 and e['adjudication']['recorded_turns']==3 for e in prior['actual'])
+for e in prior['actual']:
+ pool=root/f"bench/results/sensenova_hermes_candidate010_verified_report_focus3_s{e['adjudication']['seed']}_v58_v2_20261203_live"
+ assert sha(pool/'raw.jsonl')==e['adjudication']['raw_sha256']
+ assert load(pool/'workflow_audit_v3.json')['errors']==[]
+checks=load(root/'bench/results/sensenova_verified_report_v58_checks_v1_20261203/result.json');assert checks['complete'] and checks['pass'] and len(checks['checks'])==12
+assert checks['source_commit']=='34aee3ea60b8e89235703f93e5222a599e1a0d28'
+assert load(root/'bench/results/sensenova_candidate010_hermes_doctor_r58_20261203/result.json')['setup_status']=='ready'
+m=load('/private/tmp/incise-010-candidate-r58-v1/manifest.json');assert sha(root/'plugins/hermes/safe_routed.py')==m['hosts']['hermes']['package_sha256']['safe_routed.py']
+assert sha(m['hosts']['hermes']['plugin_archive'])==m['hosts']['hermes']['plugin_archive_sha256']
+regrade=root/'bench/results/sensenova_completed_guard_anchor_v2_regrade_v1_20261203/result.json';regraded=load(regrade)
+assert regraded['decision'].startswith('PASS versioned completed-write audit') and regraded['old_applicable_probes_preserved']==135
+assert regraded['audit_sha256']==sha(root/'bench/sensenova_completed_guard_audit_v2.py')
+stop=root/'bench/results/sensenova_verified_report58_native_v1_closeout_v1_20261203/result.json';stopped58=load(stop)
+assert stopped58['actual_model_requests']==0 and stopped58['restored'] and stopped58['launch_agent_unchanged']
+controller=Path('/private/tmp/incise-verified-report58-broader-controller.py');ast.parse(controller.read_text())
+model=Path(load(old['checkpoint_record'])['path']);before=model.stat();digest=hashlib.sha256();start=time.time()
+with model.open('rb') as stream:
+ while chunk:=stream.read(8*1024*1024):digest.update(chunk)
+after=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino)
+assert digest.hexdigest()=='8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+checkpoint=Path('/private/tmp/incise-verified-report58-broader-checkpoint.json');record={'path':str(model),'bytes':before.st_size,'mtime_ns':before.st_mtime_ns,'inode':before.st_ino,'sha256':digest.hexdigest(),'elapsed_s':time.time()-start,'scope':'Fresh streaming checkpoint identity before candidate58 native193/live25 broader prerequisites; no inference.'}
+with checkpoint.open('x') as f:json.dump(record,f,indent=2);f.write('\n')
+b={k:old[k] for k in ['server_binary','server_binary_sha256','server_artifacts','launch_agent','launch_agent_sha256','reference_runtime','native_predecessor','native_predecessor_sha256']};b.update(controller_sha256=sha(controller),audit_regrade=str(regrade),audit_regrade_sha256=sha(regrade),stopped58_predecessor=str(stop),stopped58_predecessor_sha256=sha(stop),focus_predecessor=str(focus),focus_predecessor_sha256=sha(focus),checkpoint_record=str(checkpoint),checkpoint_record_sha256=sha(checkpoint),deadline_unix=time.time()+14400,snapshot=str(root/'target/sensenova-verified-report58-broader-20261203'),scope='New prospective4h process safety bound for candidate58 broader prerequisites. Focused58-v2 closedPASS/restored must precede setup; all193native controls must pass before negative5/positive20 actual. All original336/full56/factual/latency gates unchanged; old failures retained, no release from these prerequisites.')
+with Path('/private/tmp/incise-verified-report58-broader-bootstrap.json').open('x') as f:json.dump(b,f,indent=2);f.write('\n')
+print('Fresh checkpoint/native baseline/failure restoration/current engineering/archive/setup checked; no model requests or service operation')

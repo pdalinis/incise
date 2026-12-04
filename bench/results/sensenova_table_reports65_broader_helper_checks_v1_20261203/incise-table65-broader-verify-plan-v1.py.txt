@@ -1,0 +1,16 @@
+"""Verify candidate65 actual broader inputs against complete fresh native records."""
+import hashlib,importlib.util,json,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def module(kind):
+ path=Path('/private/tmp')/('incise-table65-broader-native-reference-v1.py' if kind=='reference' else 'incise-table65-broader-equivalence-v1.py');reg=load(R/'bench/sensenova_table_reports65_broader_v1_20261203_addendum.json');assert sha(path)==reg['helpers'][str(path)];s=importlib.util.spec_from_file_location('broader65_'+kind,path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+
+def verify(p,require_record=True):
+ kind={2633:'negative',2647:'positive'}[p['seed']];native,reference=module('reference').verify(kind)
+ added={k:v for k,v in p['source_sha256'].items() if k not in native['source_sha256']};proof=module('equivalence').compare(native,p,added)
+ snapshot=Path(p['source_snapshot_root'])
+ for name,digest in {**p['source_sha256'],**p['host_sha256'],**p['fixture_sha256']}.items():assert sha(Path(name) if Path(name).is_absolute() else snapshot/name)==digest,name
+ result={**proof,'native_reference':reference,'native_plan_path':reference['base_plan'],'native_plan_sha256':reference['base_plan_sha256']}
+ if require_record:assert p['native_equivalence']==result
+ return result

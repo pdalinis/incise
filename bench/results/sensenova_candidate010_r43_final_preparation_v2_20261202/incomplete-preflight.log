@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/private/tmp/incise-prepare-quiet-final-v31.py", line 85, in <module>
+    q=root/f'bench/results/sensenova_hermes_candidate010_{kind}_v{version}_20261202_live';p,s,rows=reviewed(q,count,current=not retained);assert s['stopped'] is None
+                                                                                                   ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/incise-prepare-quiet-final-v31.py", line 15, in reviewed
+    p=load(pool/'plan.json');raw=pin(pool/'raw.jsonl').read_bytes();lines=raw.splitlines(keepends=True);assert len(lines)==count
+                                 ~~~^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/incise-prepare-quiet-final-v31.py", line 11, in pin
+    p=Path(p).resolve();files[str(p)]=sha(p);return p
+                                      ~~~^^^
+  File "/private/tmp/incise-prepare-quiet-final-v31.py", line 9, in <lambda>
+    sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();files={}
+                                ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/peter/projects/fastmd/bench/results/sensenova_hermes_candidate010_readseq1_v43_20261202_live/raw.jsonl'

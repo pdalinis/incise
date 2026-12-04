@@ -1,0 +1,14 @@
+"""Seal completed seed331 cohort only; native168 controller remains active."""
+import hashlib,json,time
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+c=load(R/'bench/sensenova_current_tools63_native168_v3_campaign_v1_20261203.json');e=next(e for e in c['plans'] if e['seed']==331);p=load(R/e['path']);pool=Path(p['results']['cpu']);assert sha(pool/'plan.json')==e['sha256'];s=load(pool/'summary.json');rows=[json.loads(l) for l in (pool/'raw.jsonl').read_text().splitlines()]
+assert len(rows)==s['recorded_turns']==56 and s['stopped'] is None and s['actual_provider_requests']==0
+assert p['cases']==load(Path(c['snapshot'])/'bench/sensenova_hermes_full56_v2_20261201_plan.json')['cases'];assert all(r['mechanical_outcome']=='correct' and r['exit_code']==0 and r['error'] is None and not r['wrong_documents'] and not r['unexpected_changes'] and not r['exact_oracle_mismatches'] for r in rows)
+raw=sha(pool/'raw.jsonl');proofs={}
+for name in ['workflow_audit_v3.json','completed_guard_audit_v2.json','promotion_report_audit_v1.json','fallback_check_audit_v3.json','verified_report_reach_v1.json']:
+ v=load(pool/name);assert v['raw_sha256']==raw
+ if 'errors' in v:assert not v['errors']
+ proofs[name]=sha(pool/name)
+assert load(pool/'completed_guard_audit_v2.json')['applicable_writes']==44 and load(pool/'promotion_report_audit_v1.json')['eligible_writes']==1 and load(pool/'verified_report_reach_v1.json')['evidence'] and load(pool/'fallback_check_audit_v3.json')['decision']=='PASS fallback checker-context provenance'
+out=R/'bench/results/sensenova_current_tools63_native56_s331_audit_v3_v1_20261203';out.mkdir(exist_ok=False);v={'decision':'PASS seed331 native56 cohort only; controller/native168 restoration still pending','pool':str(pool),'raw_sha256':raw,'plan_sha256':e['sha256'],'source_commit':c['package_source_commit'],'candidate_manifest_sha256':c['candidate_manifest_sha256'],'snapshot_manifest_sha256':c['snapshot_manifest_sha256'],'native_turns':56,'scripted_choices':s['native_recorded_requests'],'actual_model_requests':0,'completed_write_probes':44,'proof_sha256':proofs,'scope':'Original complete56case-turns, real sandboxed installed host/CLI/handlers, scripted provider responses only. Parent controller advanced to353after rc0 and all audits; actual tool observation recorded PASS native331 and START native353. No actual model accuracy/latency, combined195/145 or original-server restoration claim; main controller35226 is still active.','observed_unix':time.time()};(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());print(json.dumps(v))

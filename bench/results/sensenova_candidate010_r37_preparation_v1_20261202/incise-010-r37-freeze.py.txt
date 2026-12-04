@@ -1,0 +1,7 @@
+from pathlib import Path
+import hashlib,json,shutil
+r=Path('/private/tmp/incise-010-candidate-r37');b=Path('target/sensenova-candidate-r37-backup-20261202');assert not b.exists();sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();files={str(p.relative_to(r)):sha(p) for p in r.rglob('*') if p.is_file()};shutil.copytree(r,b);assert files=={str(p.relative_to(b)):sha(p) for p in b.rglob('*') if p.is_file()}
+for base in [r,b]:
+ for p in sorted(base.rglob('*'),reverse=True):p.chmod(0o555 if p.is_dir() or p.stat().st_mode&0o111 else 0o444)
+ base.chmod(0o555)
+out=Path('bench/results/sensenova_candidate010_r37_persistent_backup_v1_20261202');out.mkdir();shutil.copyfile(r/'manifest.json',out/'manifest.json');(out/'backup-proof.json').write_text(json.dumps({'decision':'PASS exact persistent candidate backup','backup_root':str(b),'files':len(files),'manifest_sha256':sha(r/'manifest.json'),'scope':'Exact source37 artifact and unchanged CLI/native/Pi archive reuse; no actual qualification.'},indent=2)+'\n');print('frozen',len(files),'files')

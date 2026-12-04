@@ -1,0 +1,68 @@
+{
+  "decision": "PASS exact actual-shaped synthetic baseline and11sealer counterfactual refusals",
+  "checks": [
+    {
+      "case": "synthetic exact actual-shaped report accepted",
+      "exit_code": 0,
+      "expected_pass": true
+    },
+    {
+      "case": "false aggregate final rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    },
+    {
+      "case": "hidden reasoning rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    },
+    {
+      "case": "unexpected tool generation rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    },
+    {
+      "case": "refusal field rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    },
+    {
+      "case": "provider/native final mismatch rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    },
+    {
+      "case": "wrong choice finish rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    },
+    {
+      "case": "mutated document rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    },
+    {
+      "case": "extra model request rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    },
+    {
+      "case": "missing native owner trace rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    },
+    {
+      "case": "altered cap grammar rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    },
+    {
+      "case": "lost incomplete exit rejected",
+      "exit_code": 1,
+      "expected_pass": false
+    }
+  ],
+  "sealer_sha256": "b29b66b9a47390046f150a4cf319108ac94192a65dea151f3ac1bce0f6c7ae80",
+  "actual_model_requests": 0,
+  "scope": "Synthetic modified copies of native records under bench/synthetic/, removed after tests. This is acceptance-gate validation, not actual-model generation, review or qualification."
+}

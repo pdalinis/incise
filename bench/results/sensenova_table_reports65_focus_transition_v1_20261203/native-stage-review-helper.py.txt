@@ -1,0 +1,41 @@
+"""Verify extra focused native8 and actual-stage refusal controls; no inference."""
+import hashlib,importlib.util,json,os,subprocess,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+os.environ['PYTHONDONTWRITEBYTECODE']='1'
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+def verify():
+ campaign=R/'bench/sensenova_table_reports65_focus_campaign_v1_20261203.json';c=load(campaign);marker=load('/private/tmp/incise-table-reports65-focus-native-ready-v1.json');assert sha(campaign)==marker['campaign_sha256']
+ assert subprocess.check_output(['git','show','HEAD:'+str(campaign.relative_to(R))],cwd=R)==campaign.read_bytes()
+ assert c['package_source_commit']=='295bf00a0add516a633409ca529293284359738f' and c['candidate_manifest_sha256']=='2c4c35cc70acb8aa079c1826b8c8fcef421305d8be3be1ed304a9a0bc5db77ee'
+ transition=R/'bench/results/sensenova_table_reports65_focus_transition_v1_20261203';ready=load(transition/'native-ready.json');assert [e['seed'] for e in ready]==[2543,2617];records=[]
+ for e,bound in zip(c['plans'],ready):
+  path=R/e['path'];assert sha(path)==e['sha256'];p=load(path);pool=Path(p['results']['cpu']);assert load(pool/'plan.json')==p;summary=load(pool/'summary.json');raw=(pool/'raw.jsonl').read_bytes();assert raw.endswith(b'\n');rows=[json.loads(line) for line in raw.splitlines()]
+  assert summary['stage']=='cpu' and summary['recorded_turns']==len(rows)==4 and summary['actual_provider_requests']==0 and summary['stopped'] is None and sha(pool/'raw.jsonl')==bound['raw_sha256']
+  assert [(r['case_id'],r['turn']) for r in rows]==[(case['id'],i+1) for case in p['cases'] for i in range(len(case['turns']))]
+  assert [r['case_id'] for r in rows]==['metadata-across-documents','metadata-across-documents','public--set-build-jobs','public--get-whole-table']
+  for row in rows:
+   assert row['mechanical_outcome']=='correct' and row['exit_code']==0 and row['error'] is None and not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches']
+   assert all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen'])
+   assert all(q.get('forwarded_to_model') is False for q in row['provider_requests'])
+   assert {f:hashlib.sha256(v.encode()).hexdigest() for f,v in row['documents'].items()}==row['expected_sha256']==row['final_tree']
+  guard=load(pool/'completed_guard_audit_v2.json');workflow=load(pool/'original_v3_audit.json');fallback=load(pool/'fallback_check_audit_v3.json')
+  assert not guard['errors'] and guard['applicable_writes']==2 and not workflow['errors'] and not fallback['errors'] and fallback['context_frames']>=2
+  assert all(v['raw_sha256']==sha(pool/'raw.jsonl') for v in [guard,workflow,fallback])
+  records.append({'seed':e['seed'],'pool':str(pool),'raw_sha256':sha(pool/'raw.jsonl'),'native_turns':4,'scripted_choices':summary['native_recorded_requests'],'completed_write_probes':2,'fallback_context_frames':fallback['context_frames']})
+ # Use real current65CPU records to prove that actual-stage review/sealer refuse them.
+ pool=Path(records[0]['pool']);review=pool/'review-public--get-whole-table.json';assert not review.exists() and not (pool/'adjudication_v1.json').exists()
+ path=Path('/private/tmp/incise-table65-record-focus-review-v1.py');reg=load(c['runtime_addendum']);assert sha(path)==reg['helpers'][str(path)]
+ spec=importlib.util.spec_from_file_location('focus65_review',path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+ try:m.record(pool,'public--get-whole-table','TEST-ONLY refusal control; native CPU rows must not become actual reviews.')
+ except AssertionError:pass
+ else:raise AssertionError('Actual review accepted native records')
+ assert not review.exists()
+ sealer=Path('/private/tmp/incise-seal-table65-focus4-v1.py');assert sha(sealer)==reg['helpers'][str(sealer)]
+ refused=subprocess.run([sys.executable,str(sealer),str(pool)],capture_output=True,text=True,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'})
+ assert refused.returncode==1 and "summary['stage']=='live'" in refused.stderr and not (pool/'adjudication_v1.json').exists()
+ return {'decision':'PASS extra candidate65 native focused8 and actual-stage refusal controls only; no actual accuracy claim','campaign_sha256':sha(campaign),'native_ready_sha256':sha(transition/'native-ready.json'),'entries':records,'extra_native_turns':8,'completed_write_probes':4,'scripted_choices':sum(e['scripted_choices'] for e in records),'actual_model_requests':0,'review_and_sealer_refuse_native_as_actual':True,'controller_terminal_observed':False,'restoration_pending':True,'scope':'Two exact original focus4populations through installed sandboxed Hermes/CLI. Every completion scripted. These8extra controls add nothing to unique native195and establish no model decoder/factual/latency qualification. Actual8, broader25, original336/full56and final release gates remain open.'}
+
+if __name__=='__main__':
+ result=verify();out=R/'bench/results/sensenova_table_reports65_focus_native8_v1_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(result['decision'])

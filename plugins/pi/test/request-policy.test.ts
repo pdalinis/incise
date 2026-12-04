@@ -47,6 +47,13 @@ test("ordinary edits, granted or negated approval, and quoted data do not invent
  test("heading prerequisites preserve quoted data and require a single positive predicate", () => {
 	const known = senseNovaRequestPolicy('If a heading named "Loose vs tight" exists, ' + add);
 	assert.deepEqual(known?.headingCondition, { heading: "Loose vs tight", prepareWhenPresent: true });
+	for (const path of ["README.md", "docs/RELEASE.md", "`docs/Release notes.md`"]) {
+		assert.deepEqual(senseNovaRequestPolicy(`If a heading named "Ready" exists in ${path}, ${add}`)?.headingCondition,
+			{ heading: "Ready", prepareWhenPresent: true });
+		assert.deepEqual(senseNovaRequestPolicy(`Only proceed if a heading named "Ready" exists in ${path}; it does not. ${add}`)?.headingCondition,
+			{ heading: "Ready", prepareWhenPresent: false });
+	}
+	assert.equal(senseNovaRequestPolicy('If a heading named "Ready" exists in the project, ' + add)?.headingCondition, undefined);
 	assert.equal(senseNovaRequestPolicy('If a heading named "Notes" exists, and if approved, ' + add)?.headingCondition, undefined);
 	assert.equal(senseNovaRequestPolicy('Add an item "If a heading named \'Notes\' exists, wait" under "Notes".'), undefined);
  });

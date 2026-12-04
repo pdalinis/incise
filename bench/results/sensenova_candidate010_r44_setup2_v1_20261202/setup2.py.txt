@@ -1,0 +1,23 @@
+import hashlib,json,os,stat,subprocess,tarfile
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');candidate=Path('/private/tmp/incise-010-candidate-r44');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def tree(base):return {str(p.relative_to(base)):sha(p) for p in base.rglob('*') if p.is_file()}
+m=json.loads((candidate/'manifest.json').read_text());before=tree(candidate);modes=[]
+with tarfile.open(m['hosts']['pi']['plugin_archive']) as tar:
+ for member in tar.getmembers():
+  if not member.isdir():continue
+  p=candidate/'pi'/member.name;assert p.resolve().is_relative_to((candidate/'pi').resolve())
+  modes.append({'path':str(p),'before':oct(stat.S_IMODE(p.stat().st_mode)),'restored_archive_mode':oct(member.mode)})
+  p.chmod(member.mode)
+# npm omits directory headers; preserve the ordinary installed-directory mode for dependency links.
+for p in [candidate/'pi',*[p for p in (candidate/'pi/package').rglob('*') if p.is_dir()],candidate/'pi/package']:
+ if stat.S_IMODE(p.stat().st_mode)!=0o755:modes.append({'path':str(p),'before':oct(stat.S_IMODE(p.stat().st_mode)),'restored_installed_mode':'0o755'});p.chmod(0o755)
+assert tree(candidate)==before
+out=root/'bench/results/sensenova_candidate010_r44_setup2_v1_20261202';out.mkdir();(out/'setup2.py.txt').write_bytes(Path(__file__).read_bytes())
+original=root/'bench/sensenova_pi_candidate010_delete1paired_v44_20261202_plan.json';p=json.loads(original.read_text());snap=root/'target/sensenova-cross-host-qualification-v44b-20261202'
+p['source_snapshot_root']=str(snap);p['pi_sdk']=str(snap/'plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js')
+p['results']={k:str(root/'bench/results'/f'sensenova_pi_candidate010_delete1paired_v44b_20261202_{k}') for k in ['cpu','live']}
+p['setup_correction']='First current44 native paired pool consumed before requests/zero rows because frozen extracted package directories0555 copied that mode and prevented required SDK symlink. Restore ordinary installed-directory0755 only with complete candidate byte map before/after exact. Original archive/files/runtime/source/sampler/fixture unchanged. New named paired pool, no failed-pool restart.'
+new=root/'bench/sensenova_pi_candidate010_delete1paired_v44b_20261202_plan.json';assert not new.exists();new.write_text(json.dumps(p,indent=2)+'\n')
+v={'decision':'PASS byte-identical installed-directory mode correction before any inference','candidate_manifest_sha256':sha(candidate/'manifest.json'),'all_candidate_file_bytes_equal':True,'changed_directory_modes':modes,'failed_pool':'bench/results/sensenova_pi_candidate010_delete1paired_v44_20261202_cpu','failed_summary_sha256':sha(root/'bench/results/sensenova_pi_candidate010_delete1paired_v44_20261202_cpu/summary.json'),'failed_recorded_turns':0,'failed_actual_requests':0,'new_plan':str(new),'new_plan_sha256':sha(new),'scope':'Setup only, no product/archive/evaluator/source mutation or live retry. All original gates/deadline unchanged.'}
+(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps({'new_plan':str(new),'snapshot':str(snap)}))

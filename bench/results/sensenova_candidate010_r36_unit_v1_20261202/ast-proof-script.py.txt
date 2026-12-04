@@ -1,0 +1,30 @@
+import ast,hashlib,json,shutil
+from pathlib import Path
+old=Path('/private/tmp/incise-010-candidate-r35/hermes/incise/safe_routed.py');new=Path('plugins/hermes/safe_routed.py')
+a=ast.parse(old.read_text());b=ast.parse(new.read_text());adapter=next(n for n in a.body if isinstance(n,ast.ClassDef) and n.name=='SafeRoutedAdapter');observer=next(n for n in adapter.body if isinstance(n,ast.FunctionDef) and n.name=='_observed_table_binding')
+counts={'prior_parser':0,'prior_binding':0,'context_field':0,'observer_expansion':0,'remember_branch':0,'selected_file_wording':0}
+branch=ast.parse('''if state and state.sense_nova and state.table_progress and state.policy is None and state.spec is None:
+ with self._lock:
+  if self._states.get(self._key(session_id, task_id)) is state and state.table_context is None:
+   state.table_context = state.table_progress.prior_request(request.get("messages"))''').body[0]
+class Normalize(ast.NodeTransformer):
+ def visit_FunctionDef(self,n):
+  if n.name=='prior_request':counts['prior_parser']+=1;return None
+  if n.name=='bind_prior_request':counts['prior_binding']+=1;return None
+  if n.name=='_observed_table_binding':counts['observer_expansion']+=1;return observer
+  return self.generic_visit(n)
+ def visit_AnnAssign(self,n):
+  if ast.dump(n)==ast.dump(ast.parse('table_context: Optional[str] = None').body[0]):counts['context_field']+=1;return None
+  return self.generic_visit(n)
+ def visit_If(self,n):
+  if ast.dump(n)==ast.dump(branch):counts['remember_branch']+=1;return None
+  return self.generic_visit(n)
+ def visit_Constant(self,n):
+  if isinstance(n.value,str) and n.value.startswith('Incise inspected the selected file and completely read its one eligible table.'):
+   n.value=n.value.replace('Incise inspected the selected file','Incise inspected the model-selected file',1);counts['selected_file_wording']+=1
+  return n
+normalized=Normalize().visit(b);assert counts==dict.fromkeys(counts,1),counts;assert ast.dump(normalized)==ast.dump(a)
+log=Path('/private/tmp/incise-010-r36-unit.log');host=Path('/private/tmp/incise-010-r36-hermes-tests.log');assert 'Ran 203 tests' in log.read_text() and log.read_text().rstrip().endswith('OK') and host.read_text().rstrip().endswith('all checks passed.')
+out=Path('bench/results/sensenova_candidate010_r36_unit_v1_20261202');assert not out.exists();out.mkdir()
+for source,name in [(log,'sensenova-tests.log'),(host,'hermes-tests.log'),(Path(__file__),'ast-proof-script.py.txt'),(Path('/private/tmp/incise-010-r36-focused-first.log'),'focused-first.log')]:shutil.copyfile(source,out/name)
+v={'decision':'PASS fresh contextual table binding and protected original AST','old_runtime_sha256':hashlib.sha256(old.read_bytes()).hexdigest(),'runtime_sha256':hashlib.sha256(new.read_bytes()).hexdigest(),'normalized_ast_equal':True,'declared_nodes':counts,'sensenova_tests':203,'installed_hermes':'all checks passed','foreign_result_identity_and_initial_request_equality_tested':True,'scope':'Only previous-genuine-user parser/fresh resolver, state context field, observer expansion, one context-memory branch and selected-file wording differ. Original guards, policies, old read/edit receipt logic, system guidance, registry/schemas, samplers/caps and compound executor/checker unchanged. Native current context proof, actual repeated/fresh model trials and all original336 final turns remain required.'};(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

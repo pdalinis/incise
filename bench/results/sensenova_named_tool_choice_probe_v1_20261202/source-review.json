@@ -1,0 +1,10 @@
+{
+  "serving_commit": "c5d9ad5764cec6fc9d4db2f49bd9765fcbe66809",
+  "named_choice_fix_commit": "5bd90fa0e40b79af1f7e7e8b2802223c1b15d118",
+  "fix_is_ancestor": true,
+  "source_branch": "common/chat.cpp1517-1524 selects Qwen3-Coder for current template tool_call/function=/parameter= markers",
+  "defect": "common/parsers/qwen3-coder.cpp100 uses foreach_function(inputs.tools); that helper never consults inputs.tool_choice.allowed. common_chat_tool_choice_parse_oaicompat correctly sets allowed names; the specialized grammar ignores them.",
+  "proposed_correction": "Use existing common_chat_foreach_tool(inputs.tools, inputs.tool_choice, callback), retaining original tool indices and filtering to allowed functions.",
+  "patch_scope": "One-line upstream runtime patch; Incise runtime and user server unchanged. CPU comparison compilation pending; no fixed server inference yet.",
+  "upstream_patch": "qwen3-coder-named-tool-choice.patch"
+}

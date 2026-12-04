@@ -1,0 +1,187 @@
+bench/results/sensenova_named_tool_choice_cpu_v1_20261202/compare.cpp:11:26: error: invalid operands to binary expression ('std::ifstream' (aka 'basic_ifstream<char>') and 'json' (aka 'common_json'))
+   11 |     json props, plan; ps >> props; pn >> plan;
+      |                       ~~ ^  ~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:568:1: note: candidate function template not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned char *' for 2nd argument
+  568 | operator>>(basic_istream<char, _Traits>& __is, unsigned char* __s) {
+      | ^                                              ~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:574:1: note: candidate function template not viable: no known conversion from 'json' (aka 'common_json') to 'signed char *' for 2nd argument
+  574 | operator>>(basic_istream<char, _Traits>& __is, signed char* __s) {
+      | ^                                              ~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:609:1: note: candidate function template not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned char &' for 2nd argument
+  609 | operator>>(basic_istream<char, _Traits>& __is, unsigned char& __c) {
+      | ^                                              ~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:615:1: note: candidate function template not viable: no known conversion from 'json' (aka 'common_json') to 'signed char &' for 2nd argument
+  615 | operator>>(basic_istream<char, _Traits>& __is, signed char& __c) {
+      | ^                                              ~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:581:55: note: candidate template ignored: deduced conflicting types for parameter '_CharT' ('char' vs. 'json' (aka 'common_json'))
+  581 | _LIBCPP_HIDE_FROM_ABI basic_istream<_CharT, _Traits>& operator>>(basic_istream<_CharT, _Traits>& __is, _CharT& __c) {
+      |                                                       ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__cstddef/byte.h:73:38: note: candidate template ignored: requirement 'is_integral<common_json>::value' was not satisfied [with _Integer = json]
+   73 | _LIBCPP_HIDE_FROM_ABI constexpr byte operator>>(byte __lhs, _Integer __shift) noexcept {
+      |                                      ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__random/uniform_int_distribution.h:245:1: note: candidate template ignored: could not match 'uniform_int_distribution<_IT>' against 'json' (aka 'common_json')
+  245 | operator>>(basic_istream<_CharT, _Traits>& __is, uniform_int_distribution<_IT>& __x) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:559:1: note: candidate template ignored: could not match '_CharT *' against 'json' (aka 'common_json')
+  559 | operator>>(basic_istream<_CharT, _Traits>& __is, _CharT* __s) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:1171:33: note: candidate template ignored: requirement 'integral_constant<bool, false>::value' was not satisfied [with _Stream = std::ifstream &, _Tp = json &]
+ 1171 | _LIBCPP_HIDE_FROM_ABI _Stream&& operator>>(_Stream&& __is, _Tp&& __x) {
+      |                                 ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:1218:1: note: candidate template ignored: could not match 'basic_string<_CharT, _Traits, _Allocator>' against 'json' (aka 'common_json')
+ 1218 | operator>>(basic_istream<_CharT, _Traits>& __is, basic_string<_CharT, _Traits, _Allocator>& __str) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:1360:1: note: candidate template ignored: could not match 'bitset<_Size>' against 'json' (aka 'common_json')
+ 1360 | operator>>(basic_istream<_CharT, _Traits>& __is, bitset<_Size>& __x) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/iomanip:244:1: note: candidate template ignored: could not match '__iom_t7<_MoneyT>' against 'json' (aka 'common_json')
+  244 | operator>>(basic_istream<_CharT, _Traits>& __is, const __iom_t7<_MoneyT>& __x) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/iomanip:341:1: note: candidate template ignored: could not match '__iom_t9<_CharT>' against 'json' (aka 'common_json')
+  341 | operator>>(basic_istream<_CharT, _Traits>& __is, const __iom_t9<_CharT>& __x) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:237:59: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'istream &(*)(istream &)' for 1st argument
+  237 |   inline _LIBCPP_HIDE_FROM_ABI_SINCE_LLVM8 basic_istream& operator>>(basic_istream& (*__pf)(basic_istream&)) {
+      |                                                           ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:242:3: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'basic_ios<char_type, traits_type> &(*)(basic_ios<char_type, traits_type> &)' (aka 'basic_ios<char, std::char_traits<char>> &(*)(basic_ios<char, std::char_traits<char>> &)') for 1st argument
+  242 |   operator>>(basic_ios<char_type, traits_type>& (*__pf)(basic_ios<char_type, traits_type>&)) {
+      |   ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:247:59: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'ios_base &(*)(ios_base &)' for 1st argument
+  247 |   inline _LIBCPP_HIDE_FROM_ABI_SINCE_LLVM8 basic_istream& operator>>(ios_base& (*__pf)(ios_base&)) {
+      |                                                           ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:252:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'basic_streambuf<char_type, traits_type> *' (aka 'basic_streambuf<char, std::char_traits<char>> *') for 1st argument
+  252 |   basic_istream& operator>>(basic_streambuf<char_type, traits_type>* __sb);
+      |                  ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:253:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'bool &' for 1st argument
+  253 |   basic_istream& operator>>(bool& __n);
+      |                  ^          ~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:254:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'short &' for 1st argument
+  254 |   basic_istream& operator>>(short& __n);
+      |                  ^          ~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:255:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned short &' for 1st argument
+  255 |   basic_istream& operator>>(unsigned short& __n);
+      |                  ^          ~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:256:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'int &' for 1st argument
+  256 |   basic_istream& operator>>(int& __n);
+      |                  ^          ~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:257:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned int &' for 1st argument
+  257 |   basic_istream& operator>>(unsigned int& __n);
+      |                  ^          ~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:258:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'long &' for 1st argument
+  258 |   basic_istream& operator>>(long& __n);
+      |                  ^          ~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:259:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned long &' for 1st argument
+  259 |   basic_istream& operator>>(unsigned long& __n);
+      |                  ^          ~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:260:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'long long &' for 1st argument
+  260 |   basic_istream& operator>>(long long& __n);
+      |                  ^          ~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:261:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned long long &' for 1st argument
+  261 |   basic_istream& operator>>(unsigned long long& __n);
+      |                  ^          ~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:262:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'float &' for 1st argument
+  262 |   basic_istream& operator>>(float& __f);
+      |                  ^          ~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:263:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'double &' for 1st argument
+  263 |   basic_istream& operator>>(double& __f);
+      |                  ^          ~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:264:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'long double &' for 1st argument
+  264 |   basic_istream& operator>>(long double& __f);
+      |                  ^          ~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:265:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'void *&' for 1st argument
+  265 |   basic_istream& operator>>(void*& __p);
+      |                  ^          ~~~~~~~~~~
+bench/results/sensenova_named_tool_choice_cpu_v1_20261202/compare.cpp:11:39: error: invalid operands to binary expression ('std::ifstream' (aka 'basic_ifstream<char>') and 'json' (aka 'common_json'))
+   11 |     json props, plan; ps >> props; pn >> plan;
+      |                                    ~~ ^  ~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:568:1: note: candidate function template not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned char *' for 2nd argument
+  568 | operator>>(basic_istream<char, _Traits>& __is, unsigned char* __s) {
+      | ^                                              ~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:574:1: note: candidate function template not viable: no known conversion from 'json' (aka 'common_json') to 'signed char *' for 2nd argument
+  574 | operator>>(basic_istream<char, _Traits>& __is, signed char* __s) {
+      | ^                                              ~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:609:1: note: candidate function template not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned char &' for 2nd argument
+  609 | operator>>(basic_istream<char, _Traits>& __is, unsigned char& __c) {
+      | ^                                              ~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:615:1: note: candidate function template not viable: no known conversion from 'json' (aka 'common_json') to 'signed char &' for 2nd argument
+  615 | operator>>(basic_istream<char, _Traits>& __is, signed char& __c) {
+      | ^                                              ~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:581:55: note: candidate template ignored: deduced conflicting types for parameter '_CharT' ('char' vs. 'json' (aka 'common_json'))
+  581 | _LIBCPP_HIDE_FROM_ABI basic_istream<_CharT, _Traits>& operator>>(basic_istream<_CharT, _Traits>& __is, _CharT& __c) {
+      |                                                       ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__cstddef/byte.h:73:38: note: candidate template ignored: requirement 'is_integral<common_json>::value' was not satisfied [with _Integer = json]
+   73 | _LIBCPP_HIDE_FROM_ABI constexpr byte operator>>(byte __lhs, _Integer __shift) noexcept {
+      |                                      ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__random/uniform_int_distribution.h:245:1: note: candidate template ignored: could not match 'uniform_int_distribution<_IT>' against 'json' (aka 'common_json')
+  245 | operator>>(basic_istream<_CharT, _Traits>& __is, uniform_int_distribution<_IT>& __x) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:559:1: note: candidate template ignored: could not match '_CharT *' against 'json' (aka 'common_json')
+  559 | operator>>(basic_istream<_CharT, _Traits>& __is, _CharT* __s) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:1171:33: note: candidate template ignored: requirement 'integral_constant<bool, false>::value' was not satisfied [with _Stream = std::ifstream &, _Tp = json &]
+ 1171 | _LIBCPP_HIDE_FROM_ABI _Stream&& operator>>(_Stream&& __is, _Tp&& __x) {
+      |                                 ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:1218:1: note: candidate template ignored: could not match 'basic_string<_CharT, _Traits, _Allocator>' against 'json' (aka 'common_json')
+ 1218 | operator>>(basic_istream<_CharT, _Traits>& __is, basic_string<_CharT, _Traits, _Allocator>& __str) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:1360:1: note: candidate template ignored: could not match 'bitset<_Size>' against 'json' (aka 'common_json')
+ 1360 | operator>>(basic_istream<_CharT, _Traits>& __is, bitset<_Size>& __x) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/iomanip:244:1: note: candidate template ignored: could not match '__iom_t7<_MoneyT>' against 'json' (aka 'common_json')
+  244 | operator>>(basic_istream<_CharT, _Traits>& __is, const __iom_t7<_MoneyT>& __x) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/iomanip:341:1: note: candidate template ignored: could not match '__iom_t9<_CharT>' against 'json' (aka 'common_json')
+  341 | operator>>(basic_istream<_CharT, _Traits>& __is, const __iom_t9<_CharT>& __x) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:237:59: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'istream &(*)(istream &)' for 1st argument
+  237 |   inline _LIBCPP_HIDE_FROM_ABI_SINCE_LLVM8 basic_istream& operator>>(basic_istream& (*__pf)(basic_istream&)) {
+      |                                                           ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:242:3: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'basic_ios<char_type, traits_type> &(*)(basic_ios<char_type, traits_type> &)' (aka 'basic_ios<char, std::char_traits<char>> &(*)(basic_ios<char, std::char_traits<char>> &)') for 1st argument
+  242 |   operator>>(basic_ios<char_type, traits_type>& (*__pf)(basic_ios<char_type, traits_type>&)) {
+      |   ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:247:59: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'ios_base &(*)(ios_base &)' for 1st argument
+  247 |   inline _LIBCPP_HIDE_FROM_ABI_SINCE_LLVM8 basic_istream& operator>>(ios_base& (*__pf)(ios_base&)) {
+      |                                                           ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:252:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'basic_streambuf<char_type, traits_type> *' (aka 'basic_streambuf<char, std::char_traits<char>> *') for 1st argument
+  252 |   basic_istream& operator>>(basic_streambuf<char_type, traits_type>* __sb);
+      |                  ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:253:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'bool &' for 1st argument
+  253 |   basic_istream& operator>>(bool& __n);
+      |                  ^          ~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:254:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'short &' for 1st argument
+  254 |   basic_istream& operator>>(short& __n);
+      |                  ^          ~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:255:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned short &' for 1st argument
+  255 |   basic_istream& operator>>(unsigned short& __n);
+      |                  ^          ~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:256:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'int &' for 1st argument
+  256 |   basic_istream& operator>>(int& __n);
+      |                  ^          ~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:257:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned int &' for 1st argument
+  257 |   basic_istream& operator>>(unsigned int& __n);
+      |                  ^          ~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:258:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'long &' for 1st argument
+  258 |   basic_istream& operator>>(long& __n);
+      |                  ^          ~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:259:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned long &' for 1st argument
+  259 |   basic_istream& operator>>(unsigned long& __n);
+      |                  ^          ~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:260:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'long long &' for 1st argument
+  260 |   basic_istream& operator>>(long long& __n);
+      |                  ^          ~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:261:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'unsigned long long &' for 1st argument
+  261 |   basic_istream& operator>>(unsigned long long& __n);
+      |                  ^          ~~~~~~~~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:262:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'float &' for 1st argument
+  262 |   basic_istream& operator>>(float& __f);
+      |                  ^          ~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:263:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'double &' for 1st argument
+  263 |   basic_istream& operator>>(double& __f);
+      |                  ^          ~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:264:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'long double &' for 1st argument
+  264 |   basic_istream& operator>>(long double& __f);
+      |                  ^          ~~~~~~~~~~~~~~~~
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:265:18: note: candidate function not viable: no known conversion from 'json' (aka 'common_json') to 'void *&' for 1st argument
+  265 |   basic_istream& operator>>(void*& __p);
+      |                  ^          ~~~~~~~~~~
+2 errors generated.

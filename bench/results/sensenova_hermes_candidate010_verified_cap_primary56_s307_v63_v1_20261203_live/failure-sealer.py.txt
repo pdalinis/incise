@@ -1,0 +1,28 @@
+"""Retain partial primary reporting failure; never grade it as a full56 pool."""
+import hashlib,importlib.util,json,sys
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');pool=R/'bench/results/sensenova_hermes_candidate010_verified_cap_primary56_s307_v63_v1_20261203_live'
+load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+plan=load(pool/'plan.json');summary=load(pool/'summary.json');rows=[json.loads(l) for l in (pool/'raw.jsonl').read_bytes().splitlines()]
+assert summary['stage']=='live' and summary['recorded_turns']==len(rows)==24 and summary['stopped']=='Operator review hold or timeout; no next case'
+assert rows[-1]['case_id']=='public--replace-install-preamble'
+review=load(pool/'review-public--replace-install-preamble.json');assert review['continue'] is False and review['failure_type']=='checker_scope_overclaim' and review['raw_prefix_sha256']==sha(pool/'raw.jsonl')
+assert all(r['mechanical_outcome']=='correct' and r['exit_code']==0 and r['error'] is None and not r['wrong_documents'] and not r['unexpected_changes'] and not r['exact_oracle_mismatches'] for r in rows)
+actual=sum(q.get('forwarded_to_model') is True for r in rows for q in r['provider_requests']);scripts=sum(q.get('forwarded_to_model') is not True for r in rows for q in r['provider_requests']);assert actual==summary['actual_provider_requests']==48 and scripts==0
+snapshot=Path(plan['source_snapshot_root']);sys.path.insert(0,str(snapshot/'bench'))
+for n in ['sensenova_workflow_audit_v3.py','sensenova_cross_host_gate_v1.py','sensenova_verified_promotion_audit_v1.py','sensenova_fallback_check_audit_v3.py']:
+ assert sha(snapshot/'bench'/n)==plan['source_sha256']['bench/'+n]
+from sensenova_workflow_audit_v3 import audit as workflow
+from sensenova_cross_host_gate_v1 import audit as full_gate
+from sensenova_verified_promotion_audit_v1 import audit as promotion
+from sensenova_fallback_check_audit_v3 import audit as fallback
+proofs={'workflow_audit_v3.json':workflow(pool,'hermes'),'full56_gate_v1.json':full_gate(pool,'hermes'),'promotion_report_audit_v1.json':promotion(pool,actual=True),'fallback_check_audit_v3_partial.json':fallback(pool,actual=True,require_metadata=False)}
+assert proofs['workflow_audit_v3.json']['errors'] and proofs['full56_gate_v1.json']['errors'] and not proofs['full56_gate_v1.json']['latency']['pass']
+assert proofs['promotion_report_audit_v1.json']['eligible_writes']==1 and proofs['promotion_report_audit_v1.json']['errors']
+assert proofs['fallback_check_audit_v3_partial.json']['errors']==[['scope','Require complete selected-stage pool']]
+for name,d in proofs.items():
+ with (pool/name).open('x') as f:json.dump(d,f,indent=2);f.write('\n')
+a={'decision':'FAIL candidate63 first primary Hermes307: structural-check correctness overclaim after correct edit; stop original336','host':'hermes','seed':307,'raw_sha256':sha(pool/'raw.jsonl'),'recorded_turns':24,'mechanically_correct_turns':24,'full_factual_pass_turns':23,'actual_model_requests':actual,'scripted_choices':scripts,'source_commit':plan['source_commit'],'executor_commit':plan['executor_commit'],'plugin_archive_sha256':plan['plugin_archive_sha256'],'failing_case':review['case_id'],'failing_turn':1,'failure_type':review['failure_type'],'failing_quote':review['failing_quote'],'native_checker_scope':review['native_checker_scope'],'operator_review_sha256':sha(pool/'review-public--replace-install-preamble.json'),'v3_errors':proofs['workflow_audit_v3.json']['errors'],'full56_errors':proofs['full56_gate_v1.json']['errors'],'latency':proofs['full56_gate_v1.json']['latency'],'elapsed_s':[r['elapsed_s'] for r in rows],'proof_sha256':{n:sha(pool/n) for n in proofs},'sealer_preflight_note':'Initial operator failure-sealer assertion incorrectly expected the terminal fallback auditor to pass on this deliberately partial stopped pool. It refused before any audit/adjudication output was written. Corrected the assertion to retain and require the exact original incomplete-pool scope flag; no model rerun, raw change, audit-source change or outcome change.', 'unattempted_this_pool':32,'unattempted_other_pools':280,'scope':'First24 of336 original actual turns only. All24 documents and native results correct; required final reporting attribution fails on24. Structural clean/zero findings and matching bytes do not verify requested text or preservation. No source-unchanged resampling, factual waiver or beta qualification. Original partial-population/stopped/rejected-review flags retained. No complete56 latency score or latency-failure claim. Prior scoped focused8, native195/145 and broader25 passes keep their exact scope; this failure is not hidden by them. Controller terminal/restoration remain pending until observed separately.'}
+(pool/'failure-sealer.py.txt').write_bytes(Path(__file__).read_bytes())
+with (pool/'adjudication_v1.json').open('x') as f:json.dump(a,f,indent=2);f.write('\n')
+print(json.dumps({k:a[k] for k in ['decision','recorded_turns','mechanically_correct_turns','full_factual_pass_turns','actual_model_requests','scripted_choices','failing_quote','v3_errors','latency']}))

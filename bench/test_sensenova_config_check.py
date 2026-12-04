@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / 'plugins/hermes'
 BINARY = Path(os.environ.get('INCISE_BIN', str(ROOT / 'target/debug/incise')))
@@ -17,7 +19,7 @@ VERSION = re.search('^version: (.+)$', (PLUGIN / 'plugin.yaml').read_text(), re.
 spec = importlib.util.spec_from_file_location('check', PLUGIN / 'sensenova_check.py')
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
-CONFIG = json.loads((ROOT / 'bench/sensenova_loop_9b_q8_hermes_models.example.json').read_text())
+CONFIG = json.loads((PLUGIN / 'examples/sensenova-models.json').read_text())
 ENV = {'INCISE_PROFILE': 'safe-routed', 'INCISE_HERMES_MAX_TOKENS': '4096', 'INCISE_HERMES_PARALLEL_TOOL_CALLS': 'false'}
 
 class ConfigTests(unittest.TestCase):
@@ -27,6 +29,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_recorded_recipe(self):
         self.assertEqual(self.codes(), set())
+        self.assertEqual(CONFIG,json.loads((ROOT/'bench/sensenova_loop_9b_q8_hermes_models.example.json').read_text()))
 
     def test_native_none_is_not_template_thinking_off(self):
         c = copy.deepcopy(CONFIG)
@@ -47,7 +50,31 @@ class ConfigTests(unittest.TestCase):
         c = copy.deepcopy(CONFIG)
         c['model']['default'] = 'generic'
         self.assertIn('model.identity', self.codes(c))
-        self.assertIn('profile.explicit', self.codes(env={**ENV, 'INCISE_PROFILE': 'auto'}))
+        self.assertNotIn('profile.explicit', self.codes(env={**ENV, 'INCISE_PROFILE': 'auto'}))
+        self.assertIn('profile.explicit', self.codes(env={**ENV, 'INCISE_PROFILE': 'standard'}))
+
+    def test_auto_family_override_is_explicit(self):
+        self.assertIn('profile.override',self.codes(env={**ENV,'INCISE_PROFILE':'auto','INCISE_MODEL_FAMILY':'unknown'}))
+        self.assertNotIn('profile.override',self.codes(env={**ENV,'INCISE_PROFILE':'safe-routed','INCISE_MODEL_FAMILY':'unknown'}))
+
+    def test_summary_controls_need_provider_defaults(self):
+        config=copy.deepcopy(CONFIG);extra=config['providers']['sensenova-local']['extra_body']
+        extra.pop('max_tokens');extra.pop('parallel_tool_calls')
+        self.assertTrue({'output.provider','parallel.provider'}<=self.codes(config))
+        self.assertIn('seed.provider',self.codes(env={**ENV,'INCISE_HERMES_SEED':'307'}))
+        self.assertIn('seed.invalid',self.codes(env={**ENV,'INCISE_HERMES_SEED':'invalid'}))
+
+    def test_eager_composition_is_not_tool_search_mode(self):
+        config=copy.deepcopy(CONFIG);config['tools']['tool_search']={'mode':'off'}
+        self.assertIn('tools.eager',self.codes(config))
+
+    def test_host_capability_check_does_not_claim_dispatch(self):
+        with patch.object(check,'import_module',return_value=SimpleNamespace(VALID_MIDDLEWARE={'llm_request','tool_execution'})):
+            self.assertEqual(check.inspect_host(),[])
+        with patch.object(check,'import_module',return_value=SimpleNamespace(VALID_MIDDLEWARE={'llm_request'})):
+            self.assertEqual(check.inspect_host()[0]['code'],'host.middleware')
+        with patch.object(check,'import_module',side_effect=ImportError('DO_NOT_PRINT')):
+            findings=check.inspect_host();self.assertEqual(findings[0]['code'],'host.unavailable');self.assertNotIn('DO_NOT_PRINT',json.dumps(findings))
 
     def test_bad_cap_and_parallel(self):
         self.assertIn('output.invalid', self.codes(env={**ENV, 'INCISE_HERMES_MAX_TOKENS': 'bad'}))

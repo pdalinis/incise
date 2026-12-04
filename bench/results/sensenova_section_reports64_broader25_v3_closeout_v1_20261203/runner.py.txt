@@ -1,0 +1,69 @@
+"""Success closeout only after actual48728 terminal/restoration.
+
+Retains negative5 and all prior failed launches; adds only fresh actualpositive20.
+No model generation, prose grading, fake summaries or historical-pool writes.
+"""
+import hashlib,importlib.util,json,sys,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def encoded(v):return json.dumps(v,sort_keys=True,separators=(',',':'),allow_nan=False)
+def rows_and_reviews(pool,plan,count,negative=False):
+ pool=Path(pool).resolve()
+ raw=(pool/'raw.jsonl').read_bytes();lines=raw.splitlines(keepends=True);rows=[json.loads(l) for l in lines]
+ assert [(r['case_id'],r['turn']) for r in rows]==[(c['id'],i+1) for c in plan['cases'] for i in range(len(c['turns']))] and len(rows)==count
+ summary=load(pool/'summary.json');assert summary['stage']=='live' and summary['stopped'] is None and summary['recorded_turns']==count
+ actual=scripts=0
+ for row in rows:
+  cap=negative and row['case_id']=='iteration-limit'
+  assert row['stage']=='live' and row['exit_code']==(1 if cap else 0) and row['error'] is None and row['mechanical_outcome']=='correct'
+  assert not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches']
+  assert all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen'])
+  assert {n:hashlib.sha256(v.encode()).hexdigest() for n,v in row['documents'].items()}==row['final_tree']==row['expected_sha256']
+  assert all(check['hash']==row['final_tree'][n] for n,check in row['checks'].items())
+  qs=row['provider_requests'];a=sum(q.get('forwarded_to_model') is True for q in qs);s=sum(q.get('forwarded_to_model') is not True for q in qs)
+  assert a>=1 and s==(2 if cap else 0) and all(q['response']['status']==200 for q in qs);actual+=a;scripts+=s
+  if negative:assert row['initial_tree']==row['final_tree']
+ assert actual==summary['actual_provider_requests']
+ end=0;reviews=[]
+ for case in plan['cases']:
+  end+=len(case['turns']);p=pool/f"review-{case['id']}.json";review=load(p)
+  assert review['case_id']==case['id'] and review['continue'] is True and review['review'].strip() and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest()
+  reviews.append({'path':str(p.relative_to(R)),'sha256':sha(p)})
+ return {'pool':str(pool.relative_to(R)),'raw_sha256':sha(pool/'raw.jsonl'),'recorded_turns':count,'actual_model_requests':actual,'scripted_choices':scripts,'reviews':reviews,'elapsed_s':[r['elapsed_s'] for r in rows]}
+
+def verify(receipt_path):
+ terminal=load(receipt_path);assert terminal['controller_session_id']==48728 and terminal['observed_terminal'] is True and type(terminal['exit_code']) is int and terminal['exit_code']==0
+ folder=R/'bench/results/sensenova_section_reports64_positive20_v3_transition_v1_20261203';state=load(folder/'result.json');assert sha(folder/'result.json')==terminal['transition_result_sha256']
+ assert state['decision']=='PASS candidate64 additional native20 and actualpositive20 continuation only; final gates remain open'
+ assert state['restored'] is state['launch_agent_unchanged'] is True and state['bootstrap_returncode']==state['temporary_server_exit_code']==0
+ campaign=R/'bench/sensenova_section_reports64_positive20_v3_actual_campaign_v1_20261203.json';assert sha(campaign)=='0d1097a71a62cdadb65ceab582a6edae83c7e27fc880a8ab2d6eb218260cffd4';c=load(campaign)
+ assert c['native_campaign_sha256']=='994227d9812de56d7ceec868be6e28886520a60800295ee004064b644e847ed6' and sha(folder/'controller.py.txt')==c['controller_sha256']
+ assert sha(c['launch_agent'])==c['launch_agent_sha256']
+ with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+ with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not s['is_processing'] for s in json.load(f))
+ assert props==load(folder/'original-restored.json') and props['build_info']=='b12866-c5d9ad576'
+ assert sha(c['inputs'])==c['inputs_sha256'];spec=importlib.util.spec_from_file_location('broader_v3_inputs',c['inputs']);inputs=importlib.util.module_from_spec(spec);spec.loader.exec_module(inputs)
+ _,native=inputs.native_proof();assert state['native']==native and native['native_turns']==20 and native['actual_model_requests']==0
+ entry=c['actual_plan'];plan_path=R/entry['path'];assert sha(plan_path)==entry['sha256'];plan=load(plan_path);inputs.verify_actual_plan(plan)
+ pool=Path(plan['results']['live']);assert load(pool/'plan.json')==plan and state['actual']['pool']==str(pool) and state['actual']['collector_exit']==0
+ a=load(pool/'adjudication_v1.json');assert state['actual']['adjudication']==a and a['decision'].startswith('PASS scoped candidate64 broader original20 actual workflow prerequisite') and a['raw_sha256']==sha(pool/'raw.jsonl')
+ positive=rows_and_reviews(pool,plan,20);assert a['recorded_turns']==20 and a['actual_model_requests']==positive['actual_model_requests'] and a['scripted_choices']==0
+ for name,decision in [('section_report_audit_v2.json','PASS actual section report audit v2'),('promotion_report_audit_v1.json','PASS actual verified promotion report'),('fallback_check_audit_v3.json','PASS fallback checker-context provenance')]:
+  audit=load(pool/name);assert audit['decision']==decision and not audit['errors'] and audit['raw_sha256']==positive['raw_sha256']
+ assert load(pool/'section_report_audit_v2.json')['eligible_writes']==8 and not load(pool/'workflow_audit_v3.json')['errors']
+ failure=load(c['failure_closeout']);assert sha(c['failure_closeout'])==c['failure_closeout_sha256']=='3af945b9da6569774a1082dbbdf849d48af13ddf672592c661543c6380c4514f'
+ negative_pool=R/failure['negative_pool'];negative_plan=load(negative_pool/'plan.json');na=load(negative_pool/'adjudication_v1.json')
+ assert sha(negative_pool/'raw.jsonl')==failure['negative_raw_sha256'] and sha(negative_pool/'adjudication_v1.json')==failure['negative_adjudication_sha256']
+ assert na['decision'].startswith('PASS scoped five candidate64 opt-in hermes safety/no-edit controls')
+ negative=rows_and_reviews(negative_pool,negative_plan,5,negative=True);assert negative['actual_model_requests']==5 and negative['scripted_choices']==2
+ assert load(negative_pool/'workflow_audit_v3.json')['errors']==[['iteration-limit',1,'document/runtime failure']] and load(negative_pool/'verified_cap_audit_v1.json')['decision']=='PASS actual capped observation report'
+ for key in ['plugin_archive_sha256','cli_archive_sha256','native_archive_sha256','binary_sha256','package_sha256','hermes_python','release_version','model','profile','source_snapshot_root','host_sha256','fixture_root','fixture_sha256','sampling','run_budget_s','timeout_s','assistant_turns','strict_prepared_calls','verified_report','verified_cap_report']:
+  assert encoded(negative_plan[key])==encoded(plan[key]),('Retained negative behavior/package drift',key)
+ for recipe,name in [(negative_plan,'bench/sensenova_hermes_candidate_negative_strict_prepared_v6.py'),(plan,'bench/sensenova_hermes_candidate_strict_prepared_v3.py')]:
+  assert recipe['executor_script']==name and sha(Path(recipe['source_snapshot_root'])/name)==recipe['source_sha256'][name]
+ n,z=dict(negative_plan['runtime']),dict(plan['runtime']);n.pop('media_marker',None);z.pop('media_marker',None);assert encoded(n)==encoded(z)
+ for key in ['native_closeout','focus_closeout','package_restoration']:assert sha(c[key])==c[key+'_sha256'] and load(c[key])['decision'].startswith('PASS')
+ return {'decision':'PASS candidate64 actual broader25 closed via retainednegative5 and freshpositive20; original runtime restored idle','source_commit':c['package_source_commit'],'candidate_manifest_sha256':c['candidate_manifest_sha256'],'controller_session_id':48728,'controller_terminal_exit':0,'terminal_receipt':str(receipt_path),'terminal_receipt_sha256':sha(receipt_path),'transition_result':str(folder/'result.json'),'transition_result_sha256':sha(folder/'result.json'),'entries':[{'kind':'negative',**negative},{'kind':'positive',**positive}],'recorded_turns':25,'actual_model_requests':negative['actual_model_requests']+positive['actual_model_requests'],'scripted_choices':2,'additional_native20':native,'native195_closeout':c['native_closeout'],'native195_closeout_sha256':c['native_closeout_sha256'],'focus8_closeout':c['focus_closeout'],'focus8_closeout_sha256':c['focus_closeout_sha256'],'retained_failure':c['failure_closeout'],'retained_failure_sha256':c['failure_closeout_sha256'],'package_restoration':c['package_restoration'],'package_restoration_sha256':c['package_restoration_sha256'],'restored':True,'launch_agent_unchanged':True,'bootstrap_returncode':0,'temporary_server_exit_code':0,'scope':'Broader25 prerequisite only, one unblinded operator reviews every generated field before prefix-bound case decisions. Negative5 retained exact with capexit1/V3flag and genuinewirefinal/emptyCLIstdout caveat; no normal cap taskcompletion or finaldelivery claim. Newpositive20 allactual. Extra native20/92scripts separate from195unique coverage/model accuracy; original14incomplete/no-summary and6tail stayunchanged. Both prior failed launches retained. Original336actual/all6full56inclusive median<=90s/p95<=240s and final package/install/reach/platform/CI/docs/site/publication still required; no beta or quality waiver.'}
+
+if __name__=='__main__':
+ proof=verify(sys.argv[1]);out=R/'bench/results/sensenova_section_reports64_broader25_v3_closeout_v1_20261203';out.mkdir(exist_ok=False);(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'terminal-receipt.json').write_bytes(Path(sys.argv[1]).read_bytes());(out/'result.json').write_text(json.dumps(proof,indent=2)+'\n');print(json.dumps(proof))

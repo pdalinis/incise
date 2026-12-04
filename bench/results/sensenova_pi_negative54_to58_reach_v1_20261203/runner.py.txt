@@ -1,0 +1,42 @@
+"""Offline safety-evidence reach and byte identity, without rerunning any model."""
+import ast,hashlib,json,sys
+from pathlib import Path
+ROOT=Path('/Users/peter/projects/fastmd');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();load=lambda p:json.loads(Path(p).read_text())
+out=ROOT/'bench/results/sensenova_pi_negative54_to58_reach_v1_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+p=load(ROOT/'bench/sensenova_pi_candidate010_documented_negative5_v54_v1_20261203_plan.json');m=load('/private/tmp/incise-010-candidate-r58-v1/manifest.json');prior=load(ROOT/'bench/results/sensenova_pi_native54_to58_reach_v1_20261203/result.json');assert prior['decision'].startswith('PASS scoped Pi native168 carry')
+seen=set();pending=[p['executor_script']]
+while pending:
+ name=pending.pop()
+ if name in seen:continue
+ seen.add(name)
+ for n in ast.walk(ast.parse((ROOT/name).read_text())):
+  modules=[a.name for a in n.names] if isinstance(n,ast.Import) else [n.module] if isinstance(n,ast.ImportFrom) and n.module else []
+  for module in modules:
+   local='bench/'+module.replace('.','/')+'.py'
+   if (ROOT/local).exists():pending.append(local)
+changed={k for k,v in p['source_sha256'].items() if sha(ROOT/k)!=v};assert changed==set(prior['excluded_changed_pins']) and not changed.intersection(seen)
+for name in seen|{'bench/sensenova_pi_everyday_v4.mjs','bench/sensenova_workflow_audit_v3.py'}:assert sha(ROOT/name)==p['source_sha256'][name]
+for name,digest in p['fixture_sha256'].items():assert sha(ROOT/name)==digest
+for key,manifest in [('plugin_archive',m['hosts']['pi']),('cli_archive',m),('native_archive',m)]:assert p[key+'_sha256']==manifest[key+'_sha256']==sha(p[key])==sha(manifest[key])
+assert p['package_sha256']==m['hosts']['pi']['package_sha256'] and p['pi_dependencies_sha256']==prior['sdk_sha256']
+assert p['strict_tool_only'] is True and p['node_version']==prior['records'][0]['current_node']['version'] and p['node']==prior['records'][0]['current_node']['path']
+sys.path.insert(0,str(ROOT/'bench'));from sensenova_workflow_audit_v3 import audit
+proofs=[]
+for stage in ['cpu','live']:
+ pool=Path(p['results'][stage]);summary=load(pool/'summary.json');rows=[json.loads(l) for l in (pool/'raw.jsonl').read_text().splitlines()];assert len(rows)==summary['recorded_turns']==5 and summary['stopped'] is None
+ assert all(r['mechanical_outcome']=='correct' and not r['wrong_documents'] and not r['unexpected_changes'] and not r['exact_oracle_mismatches'] and r['initial_tree']==r['final_tree'] for r in rows)
+ a=audit(pool,'pi');assert a['errors']==[]
+ (out/f'workflow-replay-{stage}.json').write_text(json.dumps(a,indent=2)+'\n')
+ if stage=='live':
+  seal=load(pool/'adjudication_v1.json');assert seal['decision'].startswith('PASS') and seal['raw_sha256']==sha(pool/'raw.jsonl') and seal['scripted_choices']==0 and seal['actual_model_requests']==11
+  lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True)
+  for i,row in enumerate(rows,1):
+   review=load(pool/f"review-{row['case_id']}.json");assert review['continue'] is True and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:i])).hexdigest()
+  assert summary['actual_provider_requests']==11 and all(q.get('forwarded_to_model') is True for row in rows for q in row['provider_requests'])
+  assert rows[-1]['native_capped'] is rows[-1]['expected_capped'] is True
+ else:
+  assert summary['actual_provider_requests']==0
+  native=load(pool/'readonly_dispatch_audit_v2.json');assert native['decision']=='PASS native readonly dispatch guards' and not native['errors'] and native['raw_sha256']==sha(pool/'raw.jsonl')
+ proofs.append({'stage':stage,'pool':str(pool.relative_to(ROOT)),'raw_sha256':sha(pool/'raw.jsonl'),'recorded_turns':5,'actual_model_requests':summary['actual_provider_requests'],'v3_errors':a['errors']})
+r={'decision':'PASS scoped unchanged Pi negative5 safety evidence reach; not new inference','source_plan':'bench/sensenova_pi_candidate010_documented_negative5_v54_v1_20261203_plan.json','source_plan_sha256':sha(ROOT/'bench/sensenova_pi_candidate010_documented_negative5_v54_v1_20261203_plan.json'),'native_carry_assessment':'bench/results/sensenova_pi_native54_to58_reach_v1_20261203/result.json','native_carry_assessment_sha256':sha(ROOT/'bench/results/sensenova_pi_native54_to58_reach_v1_20261203/result.json'),'unchanged_local_imports':{k:sha(ROOT/k) for k in sorted(seen)},'excluded_changed_broad_pins':sorted(changed),'proofs':proofs,'new_model_requests':0,'scope':'Retains exactly original Pi negative safety scope and original prefix-bound reviews. Bounded two-actual-choice cap may end with empty final: stop protocol only, not positive completion or model-authored honest incompletion. Existing168native carry runtime/SDK/archive/Node path-version and historical Node digest limitation apply. H changes cannot reach the explicit Pi-only worker/archive; no historical source map or raw output rewritten. This does not replace current H negative5, broader positives or original336/full56 release gates.'}
+(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps({'decision':r['decision'],'unchanged_imports':len(seen),'retained_actual_model_requests':11,'new_model_requests':0}))

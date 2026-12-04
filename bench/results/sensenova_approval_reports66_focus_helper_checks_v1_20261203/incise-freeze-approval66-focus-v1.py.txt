@@ -1,0 +1,66 @@
+"""Freeze the original focused8 only after closed66native195 and runtime capture."""
+import copy,hashlib,json,subprocess,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd')
+load=lambda p:json.loads(Path(p).read_text())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+COMPARE=['sampling','assistant_turns','run_budget_s','timeout_s','guard_probe','require_repeat_probe',
+         'profile','provider_controls','strict_prepared_calls','verified_report','verified_cap_report']
+
+def make_plan(template,prior,seed,b,runtime,head):
+ assert seed in [2543,2617] and type(seed) is int and prior['seed']==seed
+ assert template['model']=='sensenova-loop-9b-q8'
+ assert template['source_commit']=='7e27cf5b90067ff93ed3c71afc2f1d25eaaa9823'
+ assert template['candidate_manifest_sha256']=='6ff7250598b5b2bcec5af80bf63b04cbba6cfe85f0cdda3362df80f6f1d9de68'
+ p=copy.deepcopy(template);checkpoint=load(b['checkpoint_record']);snapshot=Path(b['snapshot'])
+ wanted=['metadata-across-documents','public--set-build-jobs','public--get-whole-table']
+ cases=[copy.deepcopy(next(c for c in template['cases'] if c['id']==name)) for name in wanted]
+ assert json.dumps(cases)==json.dumps(prior['cases']) and sum(len(c['turns']) for c in cases)==4
+ for key in ['native195_addendum','native174_addendum','native_retained_prefix','native195_continuation_addendum']:p.pop(key,None)
+ p.update(runtime=runtime,cases=cases,seed=seed,deadline_unix=b['deadline_unix'],executor_commit=head,
+          checkpoint={k:checkpoint[k] for k in ['path','bytes','sha256']},checkpoint_identity_record=checkpoint,
+          checkpoint_rehashed_before_plan=True,checkpoint_scope='Fresh idle bounded hash after candidate66 native195 closed.')
+ for path in [b['runtime_addendum'],b['checkpoint_record'],b['native195_closeout']]:
+  assert path not in p['source_sha256'];p['source_sha256'][path]=sha(path)
+ for name,digest in p['source_sha256'].items():assert sha(Path(name) if Path(name).is_absolute() else snapshot/name)==digest,name
+ for key in COMPARE:assert json.dumps(p[key])==json.dumps(prior[key]),key
+ p['results']={stage:str(R/f'bench/results/sensenova_hermes_approval_reports66_focus4_s{seed}_v1_20261203_{stage}') for stage in ['cpu','live']}
+ p.update(objective='Fresh actual focused8 for candidate66 with native controls first; no earlier model accuracy carried.',
+          hypothesis='Pending-approval reporting extension retains original resumed metadata, integer and read controls.',
+          scope='Original metadata2+integer1+whole-table1 each at2543/2617; focused8 only, broader25/original336/full56/release gates separate.',
+          choices='Native choices scripted only; every live choice genuine inference, zero scripts.',
+          primary_endpoints=prior['primary_endpoints'],review_gate=prior['review_gate'],stopping_rule=prior['stopping_rule'],
+          cpu_scope='Eight extra native controls only; no addition to unique195coverage or model accuracy.',
+          control='Candidate66 archive and861file evaluator/SDK; exact original cases/seeds/settings/budgets.',
+          benchmark_impact='Composition-wide live remeasurement required; focused8 does not qualify release.',
+          strict_focus_runtime_addendum=b['runtime_addendum'])
+ return p
+
+def freeze():
+ b=load('/private/tmp/incise-approval-reports66-focus-bootstrap-v1.json')
+ runtime=load(R/'bench/results/sensenova_approval_reports66_focus_transition_v1_20261203/captured-runtime.json')
+ assert sha(Path(b['snapshot'])/'snapshot.json')==b['snapshot_manifest_sha256']
+ registry=load(R/'bench/sensenova_approval_reports66_native195_campaign_v1_20261203.json')
+ source=next(e for e in registry['plans'] if e['kind']=='native' and e['seed']==307)
+ assert sha(R/source['path'])==source['sha256'];template=load(R/source['path'])
+ registration=load(b['runtime_addendum']);head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()
+ pending=[]
+ for seed in [2543,2617]:
+  prior_path=f'bench/sensenova_hermes_section_reports64_focus4_s{seed}_v1_20261203_plan.json'
+  assert sha(R/prior_path)==registration['original_focus_sources'][prior_path]
+  p=make_plan(template,load(R/prior_path),seed,b,runtime,head)
+  path=R/f'bench/sensenova_hermes_approval_reports66_focus4_s{seed}_v1_20261203_plan.json'
+  assert not path.exists() and all(not Path(value).exists() for value in p['results'].values())
+  pending.append((seed,path,p))
+ campaign_path=R/'bench/sensenova_approval_reports66_focus_campaign_v1_20261203.json'
+ assert not campaign_path.exists();entries=[]
+ for seed,path,p in pending:
+  with path.open('x') as f:json.dump(p,f,indent=2);f.write('\n')
+  entries.append({'seed':seed,'label':f'focus4-s{seed}','path':str(path.relative_to(R)),'sha256':sha(path),'turns':4})
+ c={**b,'runtime':runtime,'plans':entries,'allowed_stages':['cpu','live'],'case_objects_exact_full56':True,
+    'actual_scripts_allowed':0,'native_before_actual':True}
+ with campaign_path.open('x') as f:json.dump(c,f,indent=2);f.write('\n')
+ print(json.dumps({'campaign':str(campaign_path),'sha256':sha(campaign_path),'plans':entries}))
+
+if __name__=='__main__':freeze()

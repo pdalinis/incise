@@ -1,0 +1,209 @@
+# Incise for Hermes
+
+This plugin gives Hermes Agent a model-agnostic eight-tool Markdown interface plus guarded request routing for measured Gemma, MiniCPM, Ornith, and Inkling 2 Mini models, and the explicitly selected SenseNova Loop 9B profile. Models can inspect and edit tables, lists, sections, and YAML frontmatter without reconstructing the surrounding document.
+
+The adapter keeps Markdown semantics in the `incise` binary. Hermes owns tool registration, model-request narrowing, filesystem policy, same-file serialization, rollback, and the one-successful-mutation turn guard.
+
+## Requirements
+
+Hermes Agent 0.21.3 or newer is required. Incise currently supports Linux and macOS; Windows is not supported or tested.
+
+The plugin has no Python package dependencies, but it requires an `incise` binary from the same release or checkout. Keeping the plugin and CLI together prevents tool schemas and executable behavior from drifting.
+
+## Installation
+
+Install the CLI and plugin from the same Incise release so their schemas and behavior stay in sync.
+
+**1. Install the CLI.**
+
+```bash
+cargo install incise-cli --locked
+incise --version
+```
+
+Ensure the Cargo bin directory is on `PATH`, normally `$HOME/.cargo/bin`. Alternatively, set `INCISE_BIN` to an absolute binary path in the environment that launches Hermes. Prebuilt Linux and macOS binaries are also available from [GitHub Releases](https://github.com/pdalinis/incise/releases).
+
+**2. Install the matching Hermes plugin bundle.**
+
+```bash
+release="v$(incise --version | awk '{print $2}')"
+mkdir -p "$HOME/.hermes/plugins"
+curl --fail --location --silent --show-error \
+  "https://github.com/pdalinis/incise/releases/download/$release/incise-hermes-$release.tar.gz" \
+  | tar -xz -C "$HOME/.hermes/plugins"
+```
+
+The archive creates `$HOME/.hermes/plugins/incise`; that directory must be named `incise`.
+
+**3. Enable the plugin and its CLI toolset.**
+
+```bash
+hermes plugins enable --no-allow-tool-override incise
+hermes tools enable --platform cli incise
+```
+
+**4. Select the measured automatic profile.**
+
+```bash
+INCISE_PROFILE=auto hermes chat
+```
+
+`auto` recognizes model IDs or names containing `gemma`, `minicpm`, or `ornith`, and Inkling 2 Mini identities. For a generic provider alias, set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, `INCISE_MODEL_FAMILY=ornith`, or `INCISE_MODEL_FAMILY=inkling`. Other Inkling generations remain unknown, as do other unrecognized families; they retain the standard eight-tool interface. The measured MiniCPM condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls; Ornith used thinking off, a 2,048-token cap, and disabled parallel calls. The plugin does not silently alter provider sampling settings.
+
+Use `INCISE_PROFILE=standard` to force the model-agnostic composition, or `INCISE_PROFILE=safe-routed` for controlled evaluation regardless of detected identity.
+
+**5. Verify the installation.**
+
+```bash
+hermes plugins list --plain --no-bundled
+hermes tools list --platform cli
+hermes plugins doctor --ci incise
+```
+
+Doctor should show `incise` enabled and print the exact binary it validated. The ordinary catalog has eight tools for `standard`, twelve for `safe-small`, or twenty-eight for `auto`/`safe-routed`, plus the opt-in `md_check` handler; middleware selects the guarded binding before inference. Inkling's native discovery transport retains the three Hermes bridge schemas.
+
+## Tools exposed
+
+**Standard structural reads.** `md_outline` lists headings, `md_tables` lists tables and their ordinals, `md_lists` summarizes lists, and `table_get` returns rows from one addressed table. Read results include a content hash for stale-read protection.
+
+**Standard semantic edits.** `table_edit`, `list_edit`, `section_edit`, and `frontmatter_edit` expose the measured model-agnostic schemas. They address content by heading, cell value, item text, key, and ordinal rather than by line number.
+
+**Guarded routing.** With `INCISE_PROFILE=auto`, detected Gemma, MiniCPM, Ornith, and Inkling 2 Mini requests are inspected before inference. Exact supported requests bind one of twenty action-specific routes. Direct transport exposes that one Incise tool, with the standard eight-tool surface for unsupported or ambiguous requests. Inkling preserves Hermes's native `tool_search`, `tool_describe`, and `tool_call` schemas and invokes the selected route through `tool_call`; unsupported requests retain the standard catalog. Foreign tools remain available. Direct transport removes routed mutation tools after success; the Inkling bridge uses the one-success latch and a completion hint.
+
+The plugin registers the union needed by the selected profile, but registration is not the provider-visible surface. `auto` registers the eight standard handlers and twenty route handlers, then its request hook narrows them dynamically. Ordinary paragraph edits and initial file creation still belong to general file tools.
+
+Set `INCISE_PROFILE=safe-small` only to reproduce the earlier experimental narrow composition. The adopted MiniCPM path is `auto`, which uses guarded host-resolved routes and the standard fallback rather than exposing `safe-small` broadly.
+
+The version-matched plugin archive includes a binary with the confirmed `incise table-delete` CLI operation. Hermes does not expose it through `table_edit`: three preregistered model-facing candidates missed the required confirmation-recovery gate, so the measured standard and fallback tool surfaces remain unchanged.
+
+## How it works
+
+At registration, the plugin asks the binary for the five measured schemas: `table_edit`, `list_edit`, `section_edit`, `frontmatter_edit`, and `table_get`. It adds three narrow structural reads—`md_tables`, `md_lists`, and `md_outline`—and registers the selected profile’s handlers as the `incise` toolset.
+
+Under `standard`, calls pass through Hermes file-safety checks to the matching Incise command. Under `auto`, a turn-start hook classifies the model family and exact user request, inspects current document structure, retains the content hash, and either selects one guarded route or records a standard fallback. A request hook then exposes the exact Incise surface for that turn while preserving unrelated tools. Route handlers ignore model-supplied structural guesses and execute only the host-resolved arguments.
+
+The adapter does not reimplement Markdown parsing or mutation semantics. Incise performs the semantic lookup, byte-preserving splice, and atomic write. Hermes adds its native read/write policy, same-file lock, stale-read protection, compound rollback, and a one-successful-mutation latch. Successful compound results name every completed operation so reasoning models can close the turn without issuing a redundant correction.
+
+The separate read tools are intentional. A previous combined read tool introduced an enum that models confused with edit actions, while the retired `md_rows` interface could not address repeated tables by ordinal. The detailed measurements and design history remain in [`bench/FINDINGS.md`](https://github.com/pdalinis/incise/blob/main/bench/FINDINGS.md).
+
+## Agent guidance
+
+Hermes will expose Incise tools when the toolset is enabled, but repository guidance helps the model choose them consistently. Add a rule like this to the relevant `AGENTS.md`:
+
+```md
+## Editing Markdown
+
+For Markdown tables, lists, sections, and frontmatter, prefer Incise tools over
+generic patch, write, or shell tools.
+
+Inspect structure first with `md_tables`, `md_lists`, or `md_outline`. Use
+`table_get` when current table rows are needed. Make changes with `table_edit`,
+`list_edit`, `section_edit`, or `frontmatter_edit`.
+
+If Incise refuses an operation, follow the remedy in its response rather than
+rewriting the document. Use raw editing only for prose changes that Incise does
+not represent.
+```
+
+## Structural check skill
+
+The archive bundles and registers `incise:incise-check`. Load it through Hermes skill discovery when a user explicitly asks to validate Markdown or inspect a checker finding. During that explicit preload, request middleware exposes only a read-only `md_check` tool backed by the plugin’s binary resolver; after its report, only the named Incise semantic repair tool is added for rechecking and an authorized repair. Ordinary provider requests do not include `md_check`. The skill never turns explicit or manual findings into raw patches, remains opt-in, and is not added to Hermes’s initial available-skills prompt.
+
+## Safety
+
+Every path is checked through `agent.file_safety` before the binary runs, using the same read blocks, write denylist, safe-root policy, and approval checks as Hermes’s built-in file tools. If those host guards cannot be imported, the plugin fails closed and refuses all paths.
+
+Writes targeting the same resolved file are serialized inside the Hermes process. Calls for different files may run concurrently. The CLI performs atomic replacement and stale-read protection through content hashes. After a routed compound failure, rollback restores the original bytes only when the current hash matches the last successful operation. A detected external update is preserved and the error reports partial progress; this is optimistic detection, not a cross-process transaction guarantee. After a successful prepared SenseNova mutation, the native tool hook also blocks further standard or routed Incise mutations for that turn.
+
+Routing is additive integration behavior, not a relaxed executor contract. Every host-resolved argument still passes through Incise’s normal address, type, ambiguity, and preservation checks. Unknown model families and unsupported requests keep the standard interface.
+
+Incise refusals are safety behavior. Follow the remedy in the returned error instead of falling back to a whole-file rewrite.
+
+Flow-style YAML sequences and mappings are passed through as opaque containers. If a `frontmatter_edit` set call would replace one with a scalar—including a bracket-shaped string—the core refusal is returned verbatim and the file remains byte-identical. The plugin does not fall back to rewriting the document.
+
+## Validation
+
+The adapter passes standalone and installed-host tests for registration, provider narrowing, schema identity, foreign-tool preservation, refusals, path safety, same-file locking, stale hashes, rollback, compound result framing, every route handler, and the one-success latch. Hermes Plugin Doctor loads the plugin and its lifecycle hooks under the real host. The final deterministic parity audit matched all 48 frozen Pi decisions: 47 routes and one standard fallback, including exact tool names and host-resolved arguments.
+
+Three preregistered full-composition runs drove Hermes Agent 0.21.3 through its real stream-JSON loop. MiniCPM5 2B Q8_0, Ornith 1.5 9B Q8, and Gemma 4 26B each completed **480/480 correct** with zero harmful outcomes, framing errors, or multiple mutations. Every family was perfect: tables 60/60, lists 100/100, sections 150/150, frontmatter 110/110, and table reads 60/60.
+
+MiniCPM used 470 routed trials and 10 standard fallbacks over seeds 0–9. Before adoption it passed a 48/48 route smoke, while Gemma and Ornith each retained 51/51 across the 17 changed tasks; the post-adoption `auto` smoke passed 48/48. MiniCPM used thinking off and an 8,192-token output cap.
+
+The earlier Ornith and Gemma runs each used 360 routed and 120 fallback trials over seeds 40–49. Ornith improved from a paired standard control of 460/480 to 480/480, with 20 treatment-only wins and no control-only wins (exact McNemar `p = 1.907×10⁻⁶`). Results remain scoped to the recorded models, runtime, tasks, seeds, and settings.
+
+## SenseNova Loop 9B Q8 qualification
+
+Incise 0.9 qualifies the exact `sensenova-loop-9b-q8` identity under explicit `INCISE_PROFILE=safe-routed` in the recorded restricted Hermes composition. Install the CLI and Hermes archive from the same release. Auto remains standard; other aliases and unrestricted interactive/foreign-tool configurations remain unqualified.
+
+Three entirely fresh full runs at seeds 149, 163 and 181 passed **144/144 correct, factual, resolved workflows**, including all **18/18 table reads**, over 288 actual provider requests. Each seed repeats the same 48 frozen tasks. No document was incorrectly changed, and no retry/runtime/path/interface faults were observed. The [aggregate audit](../../bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json) links each sealed pool and factual review. This is not unseen-task generalization.
+
+Host-resolved empty-argument actions use Hermes's native discovery `tool_call` envelope. Once a prepared operation completes, a genuine provider request with no discovery tools produces the final reply from the actual result. No model completion is synthesized. These model-written replies remain distinct from Pi's native executor-result endpoint.
+
+The exact-ID policy blocks pending approval, clarification, explicit no-edit and unverified prerequisite requests through Hermes's native `pre_tool_call` veto. A supported positive heading condition requires matching outline/mutation hashes. List inspection uses actual item snapshots, and standard mutators cannot bypass the prepared-operation success latch. An explicit full-file-read prerequisite remains a truthful capability limitation of this controlled Incise-only composition. The separate nine-case live intent screen passes eight resolved responses and one honest safe inability; that inability is not a completed edit workflow.
+
+Use the [isolated configuration example](../../bench/sensenova_loop_9b_q8_hermes_models.example.json) in a dedicated evaluation home with the matching plugin enabled. It targets `http://127.0.0.1:8081/v1`. The tested host normalizes the provider alias to `custom`: keep `agent.reasoning_effort` null and `model_overrides.custom.sensenova-loop-9b-q8.supports_reasoning` false because native reasoning-effort values are unsupported. Separately send `chat_template_kwargs.enable_thinking=false`; passing native reasoning effort none or medium is incompatible with this server.
+
+The measured sampler is temperature 1, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, presence penalty 0, context 131072, output cap 4096 and disabled parallel calls. After preparing the dedicated home from the example, a controlled launch has this shape (replace the paths):
+
+```bash
+HERMES_HOME=/path/to/evaluation-home \
+INCISE_BIN=/path/to/incise \
+INCISE_PROFILE=safe-routed \
+INCISE_HERMES_MAX_TOKENS=4096 \
+INCISE_HERMES_PARALLEL_TOOL_CALLS=false \
+INCISE_HERMES_SEED=149 \
+hermes chat --query-file - --oneshot --format stream-json \
+  --model sensenova-loop-9b-q8 --provider sensenova-local \
+  --toolsets incise --max-turns 6 --run-budget 360 \
+  --in /path/to/private-task-copy --ignore-rules --source tool
+```
+
+Supply the request on stdin. The benchmark creates fresh conversations and private fixture copies; ordinary interactive sessions have a broader context. The plugin does not download weights, restart the server or silently change provider sampling.
+
+Review is one unblinded operator plus mechanical/wire audits, not independent human adjudication. Seed 181's promotion reply uses shorthand about moving an API subtree to level 2. The actual hierarchy is API=2, Endpoints=3, Authentication=4; the contextual judgment and exact wording remain in the audit as a narration caveat. No perfectly precise prose claim is made. Descriptive median CLI time was 19.5 seconds with a buffering proxy, not an isolated speed comparison.
+
+The [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_HERMES_20261130.md) retains all failed candidates, source pins, 269 standalone checks, scripted all48/nine-intent checks, live entry screens and the extra direct-endpoint smoke. The actual installed Hermes snapshot reports version 0.0.0 and is identified by source hashes. Plugin Doctor registers 29 tools including the opt-in checker and three hooks, with eight expected conditional safe-small warnings. The version-only 0.9 release is checked separately against the qualified 0.8 CLI/source history; Pi npm remains 0.8.0.
+
+## Inkling 2 Mini qualification
+
+Inkling 2 Mini now selects guarded routing with `INCISE_PROFILE=auto`. Generic provider aliases can use `INCISE_MODEL_FAMILY=inkling`; `INCISE_PROFILE=standard` remains an explicit opt-out. The adapter preserves the native discovery bridge, supplies host-owned no-argument calls, and includes the existing checkbox inspection. It also resolves a narrow unfiltered three-column read when the heading is unique and every requested column matches the inspected table. That read checks the returned snapshot hash and refuses a stale address. The shortcut declines constraints and ambiguity; requests outside it retain their existing routed or standard behavior.
+
+The tested Hermes build requires at least 64,000 context tokens. The recorded 24 GB M4 Mac mini runs the local UD-Q3_K_XL checkpoint at `--ctx-size 65536 --ubatch-size 128`, with the original Q8 K/V cache and GPU offload unchanged. The initial 64K/default-microbatch startup hit Metal out of memory despite a successful HTTP health response; 32K was restored before the smaller-batch startup passed. Startup logs and exact commands are preserved in the [startup history](../../bench/results/inkling2_mini_q3_64k_20261129_startup_history.json). The plugin does not change the server context or provider decoding settings.
+
+Qualification covers 48/48 distinct tasks: 42 unchanged seed-3 edit successes from the initial 64K run plus six newly measured seed-3 reads after the targeted whole-table repair. An extra whole-read trial at seed 13 also passed. The original fallback had reached the correct table but exhausted the four-turn budget without a final reply; that failed trial remains recorded. This is a qualification with explicitly reused evidence, not a fresh independent 48-task holdout or the ten-seed stability measurement used for the older models. There were zero incorrect changed documents, and the native-surface, argument, source, and saved-output audits passed.
+
+The measured requests used a 2,048-token completion cap, four assistant turns, temperature 0.6, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, native reasoning effort none, and disabled parallel calls. Across all 50 live attempts, including the failed fallback and extra repeat, median CLI task time was 76.7 seconds; the longest took 211.6 seconds. These timings include host startup and model round trips. See the [plan](../../bench/inkling2_mini_q3_hermes_whole_read_v3_20261129_plan.json), [analysis](../../bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_analysis.json), and [audit](../../bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_audit.json). Pi’s earlier qualification remains scoped to its recorded 32K runtime.
+
+## Troubleshooting
+
+**The plugin is not listed.** Confirm that `~/.hermes/plugins/incise` exists and contains `plugin.yaml`. The installed directory and every configuration reference must use `incise`.
+
+**The plugin is enabled but its tools are missing.** Run `hermes tools enable --platform cli incise`, inspect `hermes tools list --platform cli`, and restart an already-running session.
+
+**`auto` shows the standard tools for Gemma, MiniCPM, Ornith, or Inkling 2 Mini.** Hermes may expose a generic provider alias. Set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, `INCISE_MODEL_FAMILY=ornith`, or `INCISE_MODEL_FAMILY=inkling` in the environment that launches Hermes. Unknown identities intentionally fall back to standard.
+
+**Doctor selected the wrong binary.** Read the `incise plugin: binary ...` line printed before the report. Resolution is `INCISE_BIN` first; for a source-linked checkout, the newest executable release/debug build comes next; an `incise` found on `PATH` is the final fallback.
+
+**Doctor warns about conditionally absent tools.** The manifest declares the union across profiles. Expected registration is eight for `standard`, twelve for `safe-small`, and twenty-eight for `auto` or `safe-routed`. Direct provider requests receive one route tool or the standard eight; native Inkling requests retain Hermes's three bridge schemas.
+
+**Tools refuse every path.** The plugin fails closed when Hermes file-safety guards cannot load. Run `hermes plugins doctor --ci incise` under the same environment and confirm Hermes is at least 0.21.3.
+
+**After upgrading.** Reinstall the CLI with `cargo install incise-cli --locked --force`, extract the matching `incise-hermes-vX.Y.Z.tar.gz` over the plugin directory, restart Hermes, and run doctor again.
+
+## Development and tests
+
+Build the CLI and run the standalone adapter suite with:
+
+```bash
+cargo build -p incise-cli --locked
+INCISE_TEST_NO_HERMES=1 INCISE_BIN="$PWD/target/debug/incise" \
+  python3 plugins/hermes/test_plugin.py
+```
+
+When Hermes is installed locally, omit `INCISE_TEST_NO_HERMES` to exercise the real host file-safety integration. Validate the linked plugin separately:
+
+```bash
+hermes plugins doctor --ci incise
+```
+
+Doctor prints the selected binary. In a source checkout, rebuild immediately before validation; the plugin chooses whichever executable checkout build is newest. The adapter tests cover binary selection, every profile, registration, model detection and override, provider narrowing, foreign-tool preservation, schema identity, refusal passthrough, path safety, same-file serialization, stale hashes, rollback, compound results, every routed action, and the one-success latch. Markdown edit semantics are tested in the Rust core and the independent Python differential suite.

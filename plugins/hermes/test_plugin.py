@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # The host, if it is here. Without it `safety` fails closed and every path is
 # refused, which is the right behaviour and an untestable one.
-HERMES = os.path.expanduser("~/.hermes/hermes-agent")
+HERMES = os.path.expanduser(os.environ.get("INCISE_TEST_HERMES_ROOT", "~/.hermes/hermes-agent"))
 HERMES_AVAILABLE = os.path.isdir(HERMES) and os.environ.get("INCISE_TEST_NO_HERMES") != "1"
 if HERMES_AVAILABLE:
     sys.path.insert(0, HERMES)
@@ -1111,12 +1111,13 @@ def test_sensenova_discovery_transport():
               '"Nested and mixed lists > Asterisk markers, four-space indent" (list ordinal 0).')
         check("SenseNova native latch also blocks a standard edit after routed success",
               routed.pre_tool_call("list_edit", session_id="sense", task_id="task")["action"] == "block")
+        shutil.copy2(os.path.join(ROOT, "corpus/lists/nested-mixed.md"), path)
         auto = adapter("auto")
-        check("SenseNova auto remains unqualified standard fallback",
-              auto.pre_llm_call(user_message=prompt, **context) is None)
-        check("SenseNova bridge matching excludes other identities and profiles",
+        check("SenseNova exact-ID auto candidate resolves its guarded route",
+              auto.pre_llm_call(user_message=prompt, **context) is not None)
+        check("SenseNova bridge includes exact-ID auto and excludes other identities",
               not routed._uses_discovery_bridge("sensenova-loop-9b-q4")
-              and not auto._uses_discovery_bridge("sensenova-loop-9b-q8")
+              and auto._uses_discovery_bridge("sensenova-loop-9b-q8")
               and not routed._uses_discovery_bridge("ornith-1.5-9b-q8"))
         schema = {**spec.schema, "parameters": {"type": "object", "required": ["body"],
                   "properties": {"body": {"type": "string"}}}}
@@ -1170,6 +1171,16 @@ def test_sensenova_request_policy():
         state = adapter._states[adapter._key("policy", "task")]
         check("SenseNova verified positive heading predicate permits the bound edit",
               state.policy is None and state.spec is not None and state.spec.hash is not None)
+        adapter.pre_llm_call(user_message=f'If a heading named "Loose vs tight" exists in `{path}`, ' + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova file-qualified present heading uses a real bound outline",
+              state.policy is None and state.spec is not None and state.spec.hash is not None)
+        adapter.pre_llm_call(user_message=f'Only proceed if a heading named "Production approval" exists in `{path}`; '
+                             'it does not exist. ' + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova file-qualified absent heading records actual outline observation",
+              state.policy is not None and state.spec is None
+              and '"exists": false' in state.policy.context and '"hash":' in state.policy.context)
         original_read = plugin.safe_routed._run_read
 
         def stale_outline(operation, *args, **kwargs):
@@ -1186,8 +1197,11 @@ def test_sensenova_request_policy():
         check("SenseNova restriction cannot leak across sessions",
               adapter.pre_tool_call("list_edit", session_id="other", task_id="task") is None)
         adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + edit, **kw)
-        check("SenseNova later ordinary request retires the prior restriction",
-              adapter.pre_tool_call("list_edit", session_id="policy", task_id="task") is None)
+        current = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova later ordinary request retires approval and selects its prepared tool",
+              current.policy is None and current.spec is not None and
+              adapter.pre_tool_call(current.spec.schema["name"], session_id="policy", task_id="task") is None and
+              current.spec.schema["name"] in adapter.pre_tool_call("list_edit", session_id="policy", task_id="task")["message"])
         adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\nAsk me for approval. ' + edit, **kw)
         adapter.on_session_end(session_id="policy")
         check("SenseNova session end removes the stored policy",
@@ -1406,8 +1420,8 @@ def test_auto_profile_falls_back_to_measured():
               + list(plugin.safe_routed.ROUTED_TOOL_NAMES), str(names))
         check("Hermes auto registers turn planning",
               set(ctx.hooks) == {"pre_llm_call", "pre_tool_call", "on_session_end"}, str(ctx.hooks))
-        check("Hermes auto registers provider narrowing",
-              set(ctx.middleware) == {"llm_request"}, str(ctx.middleware))
+        check("Hermes auto registers narrowing and guarded execution",
+              set(ctx.middleware) == {"llm_request", "tool_execution"}, str(ctx.middleware))
         check("Hermes routing shares the Incise subprocess cwd",
               plugin.safe_routed.SafeRoutedAdapter._cwd() == os.getcwd())
 

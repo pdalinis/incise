@@ -1,0 +1,21 @@
+"""Seal a broader outcome only after an observed real controller terminal receipt."""
+import hashlib,json,urllib.request,sys
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+terminal=load('/private/tmp/incise-promotion61-broader-terminal-v1.json');assert terminal['session_id']==int(sys.argv[1]) and isinstance(terminal['exit_code'],int) and terminal['observed_actual_tool_terminal'] is True
+folder=R/'bench/results/sensenova_verified_promotion61_broader_transition_v1_20261203';s=load(folder/'result.json');c=load(R/'bench/sensenova_verified_promotion61_broader_campaign_v1_20261203.json');assert sha(folder/'controller.py.txt')==c['controller_sha256']
+assert s['restored'] and s['launch_agent_unchanged'] and s['bootstrap_returncode']==0
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as r:props=json.load(r)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as r:slots=json.load(r)
+assert props==load(folder/'original-restored.json') and props['build_info']=='b12866-c5d9ad576' and all(not x['is_processing'] for x in slots)
+assert sha(c['launch_agent'])==c['launch_agent_sha256']
+entries=[]
+for e in s['actual']:
+ pool=Path(e['pool']);a=load(pool/'adjudication_v1.json');assert a==e['adjudication'] and a['raw_sha256']==sha(pool/'raw.jsonl');summary=load(pool/'summary.json');definition=next(x for x in c['plans'] if x['seed']==e['seed']);assert summary['stage']=='live';lines=(pool/'raw.jsonl').read_bytes().splitlines();rows=[json.loads(line) for line in lines];assert len(rows)==summary['recorded_turns'];actual=sum(q.get('forwarded_to_model') is True for row in rows for q in row['provider_requests']);scripts=sum(q.get('forwarded_to_model') is not True for row in rows for q in row['provider_requests']);assert actual==summary['actual_provider_requests']
+ if a['decision'].startswith('PASS'):
+  assert e['collector_exit']==0 and summary['stopped'] is None and len(rows)==definition['turns'] and actual==a['actual_model_requests'] and scripts==a['scripted_choices']==(2 if definition['kind']=='negative' else 0)
+ entries.append({'kind':definition['kind'],'seed':e['seed'],'pool':str(pool.relative_to(R)),'raw_sha256':a['raw_sha256'],'recorded_turns':len(rows),'actual_model_requests':actual,'scripted_choices':scripts,'decision':a['decision'],'collector_exit':e['collector_exit'],'summary_stopped':summary['stopped']})
+passed=s['decision'].startswith('PASS candidate61 actual broader25')
+if passed:assert terminal['exit_code']==0 and len(entries)==2 and [e['recorded_turns'] for e in entries]==[5,20] and all(e['decision'].startswith('PASS') for e in entries)
+out=R/'bench/results/sensenova_verified_promotion61_broader_closeout_v1_20261203';out.mkdir(exist_ok=False);(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'terminal-receipt.json').write_text(json.dumps(terminal,indent=2)+'\n')
+r={'decision':('PASS candidate61 actual broader25 closed' if passed else 'FAIL candidate61 actual broader prerequisites closed')+'; original runtime restored idle','controller_session_id':terminal['session_id'],'controller_terminal_exit':terminal['exit_code'],'transition_result_sha256':sha(folder/'result.json'),'native195_closeout':c['native_closeout'],'native195_closeout_sha256':c['native_closeout_sha256'],'focus6_closeout':c['focus_closeout'],'focus6_closeout_sha256':c['focus_closeout_sha256'],'entries':entries,'recorded_turns':sum(e['recorded_turns'] for e in entries),'actual_model_requests':sum(e['actual_model_requests'] for e in entries),'scripted_choices':sum(e['scripted_choices'] for e in entries),'restored':True,'launch_agent_unchanged':True,'bootstrap_returncode':0,'temporary_server_exit_code':s['temporary_server_exit_code'],'scope':'Fresh broader workflow prerequisites only. All actual intermediate/final text reviewed before per-case prefix-bound decisions; original full336, each full56 latency gate, final coherent packages/reach/install/platform/CI/docs/site/publication remain separate. Failed and unattempted cohorts retained; no gate waiver.'};(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))

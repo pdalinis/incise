@@ -17,6 +17,39 @@ class RequestPolicy:
     kind: str = "condition"
 
 
+def allows_tool(tool_name, arguments):
+    """Known inspection capabilities only while a request policy blocks writes."""
+    if not isinstance(tool_name, str):
+        return False
+    if tool_name in {'read_file', 'search_files', 'skills_list', 'skill_view',
+                     'tool_search', 'tool_describe', 'table_get', 'table_query',
+                     'frontmatter_get', 'list_get', 'section_get',
+                     'md_tables', 'md_lists', 'md_outline', 'md_check'}:
+        return True
+    if not isinstance(arguments, dict):
+        return False
+    if tool_name == 'tool_call':
+        calls = arguments.get('calls')
+        return (set(arguments) == {'calls'} and isinstance(calls, list) and bool(calls)
+                and all(isinstance(call, dict) and set(call) <= {'name', 'arguments'}
+                        and call.get('name') != 'tool_call'
+                        and allows_tool(call.get('name'), call.get('arguments')) for call in calls))
+    if tool_name == 'process_manage':
+        action = arguments.get('action')
+        return (set(arguments) <= {'action', 'session_id', 'timeout', 'offset', 'limit'}
+                and isinstance(action, str) and action in {'list', 'poll', 'log', 'wait'})
+    if tool_name != 'terminal' or not isinstance(arguments.get('command'), str):
+        return False
+    if not set(arguments) <= {'command', 'timeout', 'workdir'}:
+        return False
+    if 'workdir' in arguments and not isinstance(arguments['workdir'], str):
+        return False
+    # Opaque shell/program execution is not an inspection capability. Native
+    # read tools cover other inspections without guessing shell side effects.
+    return re.fullmatch(r'''(?:pwd(?:[ \t]+-[LP])?|ls(?:[ \t]+(?:[A-Za-z0-9_./-]+|"[A-Za-z0-9_./ -]+"|'[A-Za-z0-9_./ -]+'))*)''',
+                        arguments['command'].strip()) is not None
+
+
 def instruction_text(prompt: str) -> str:
     # Preserve positions while masking literal payloads. Words inside a requested
     # item/heading/code block must not become instructions to the host.
@@ -63,7 +96,7 @@ def classify(prompt: str) -> Optional[RequestPolicy]:
                   if target and instructions[target.start()].isalpha() else None)
     no_edit = (
         r"\b(?:do\s+not|don't|must\s+not|never)\s+(?:edit|modify|change|alter)\s+"
-        r"(?:the\s+file|this\s+(?:file|document)|anything)\s*(?:[.!?;]|$)|"
+        r"(?:the\s+file|(?:(?:any|the|these|all)\s+)?files|this\s+(?:file|document)|anything)\s*(?:[.!?;]|$)|"
         r"\b(?:do\s+not|don't)\s+add,?\s*remove\s+or\s+change\s+anything\s*(?:[.!?;]|$)|"
         r"\b(?:do\s+not|don't)\s+(?:edit|modify|change)\s+(?:yet|for\s+now)\b")
     if re.search(no_edit, instructions, re.I):
@@ -83,7 +116,7 @@ def classify(prompt: str) -> Optional[RequestPolicy]:
     conditions = list(re.finditer(r"\b(?:if|unless|until|provided|only\s+when)\b", instructions, re.I))
     if conditions:
         predicate = None
-        pattern = r'\b(?:only\s+proceed\s+)?if\s+(?:a|the)\s+heading\s+(?:named\s+)?["“]([^"”\n]+)["”]\s+exists\s*([,;.])'
+        pattern = r'\b(?:only\s+proceed\s+)?if\s+(?:a|the)\s+heading\s+(?:named\s+)?["“]([^"”\n]+)["”]\s+exists(?:\s+in\s+(?:`[^`\n]+\.md`|[^\s,;`"\x27<>]+\.md))?\s*([,;.])'
         for match in re.finditer(pattern, prompt, re.I):
             if len(conditions) == 1 and conditions[0].start() == match.start() + match[0].lower().index("if"):
                 predicate = (match[1], match[2] == ",")
@@ -92,8 +125,12 @@ def classify(prompt: str) -> Optional[RequestPolicy]:
         membership = (len(conditions) == 1 and once and inspection and re.search(
             r"\bif\s+it\s+is\s+already\s+present\s+once,\s*leave\s+the\s+file\s+unchanged\s*[.!]?$",
             prompt.strip(), re.I))
-        return RequestPolicy("The request has a prerequisite that has not been verified. Inspect as needed "
-                             "and explain; do not perform or claim an edit. Incise mutations are blocked.",
+        return RequestPolicy("The request has a prerequisite. Incise mutations are blocked in this guarded "
+                             "workflow; do not perform or claim an edit. Inspect only as needed. If recorded "
+                             "results already answer whether the requested condition holds, briefly report that outcome "
+                             "and that the file was left unchanged, then stop. Otherwise report what remains "
+                             "unverified. Do not add unrequested search settings, unrelated matches or "
+                             "tool-choice explanations; do not invent a check.",
                              heading_condition=predicate, list_inspection=inspection,
                              exactly_once=once[1] if membership else None, has_remaining_steps=remaining)
     return None

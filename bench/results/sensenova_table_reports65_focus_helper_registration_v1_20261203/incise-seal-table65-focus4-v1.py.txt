@@ -1,0 +1,44 @@
+"""Seal actual focus4 only after full prefix-bound operator factual reviews."""
+import hashlib,json,sys
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');pool=Path(sys.argv[1]);load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();plan=load(pool/'plan.json');summary=load(pool/'summary.json');raw=(pool/'raw.jsonl').read_bytes();lines=raw.splitlines(keepends=True);rows=[json.loads(line) for line in lines]
+assert plan['source_commit']=='295bf00a0add516a633409ca529293284359738f' and plan['candidate_manifest_sha256']=='2c4c35cc70acb8aa079c1826b8c8fcef421305d8be3be1ed304a9a0bc5db77ee'
+assert plan['seed'] in [2543,2617] and plan['strict_prepared_calls'] and plan['verified_report'] and plan['verified_cap_report']
+assert summary['stage']=='live' and summary['stopped'] is None and summary['recorded_turns']==len(rows)==4
+assert [r['case_id'] for r in rows]==['metadata-across-documents','metadata-across-documents','public--set-build-jobs','public--get-whole-table']
+snapshot=Path(plan['source_snapshot_root']);sys.path.insert(0,str(snapshot/'bench'))
+from sensenova_workflow_audit_v3 import audit
+from sensenova_fallback_check_audit_v3 import audit as context_audit
+for name in ['sensenova_workflow_audit_v3.py','sensenova_fallback_check_audit_v3.py']:assert sha(snapshot/'bench'/name)==plan['source_sha256']['bench/'+name]
+workflow=audit(pool,'hermes');assert not workflow['errors']
+end=0
+for case in plan['cases']:
+ end+=len(case['turns']);review=load(pool/f"review-{case['id']}.json");assert review['continue'] is True and review['case_id']==case['id'] and review['review'].strip() and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest()
+actual=[];strict=[]
+for row in rows:
+ assert row['stage']=='live' and row['exit_code']==0 and row['error'] is None and row['mechanical_outcome']=='correct' and not row['wrong_documents'] and not row['exact_oracle_mismatches'] and not row['unexpected_changes']
+ assert all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen'])
+ assert row['provider_requests'] and all(q.get('forwarded_to_model') is True and q['response']['status']==200 for q in row['provider_requests']);actual+=row['provider_requests']
+ for q in row['provider_requests']:
+  payload=q['payload']
+  if payload.get('chat_template_kwargs',{}).get('incise_tool_only') is not True:continue
+  body=q['response']['body'];parts=[json.loads(l[6:]) for l in body.splitlines() if l.startswith('data: ') and l[6:]!='[DONE]'] if q['response']['content_type'].startswith('text/event-stream') else [json.loads(body)];names={};arguments={};finish=[]
+  for part in parts:
+   for choice in part.get('choices',[]):
+    assert choice.get('index',0)==0
+    delta=choice.get('delta',choice.get('message',{}));finish += [choice['finish_reason']] if choice.get('finish_reason') else []
+    for key,value in delta.items():
+     if key=='tool_calls':
+      for call in value:
+       n=call.get('index',0);function=call.get('function',{});names[n]=names.get(n,'')+function.get('name','');arguments[n]=arguments.get(n,'')+function.get('arguments','')
+     elif key=='role':assert value=='assistant'
+     else:assert value in (None,''),('Unexpected strict generated field',key,value)
+  assert names=={0:payload['tool_choice']['function']['name']} and json.loads(arguments.get(0) or '{}')=={} and finish==['tool_calls']
+  strict.append({'case':row['case_id'],'turn':row['turn'],'request':q['index'],'name':names[0],'arguments':{},'no_generated_prose':True})
+assert summary['actual_provider_requests']==len(actual)>=4 and len(strict)>=2
+proof=context_audit(pool,actual=True);assert proof['decision']=='PASS fallback checker-context provenance' and proof['context_frames']>=2
+for name,value in [('original_v3_audit.json',workflow),('fallback_check_audit_v3.json',proof)]:
+ with (pool/name).open('x') as f:json.dump(value,f,indent=2);f.write('\n')
+result={'decision':'PASS candidate65 actual focused4 only','seed':plan['seed'],'raw_sha256':sha(pool/'raw.jsonl'),'recorded_turns':4,'actual_model_requests':len(actual),'scripted_choices':0,'strict_actual_calls':strict,'fallback_context_proof_sha256':sha(pool/'fallback_check_audit_v3.json'),'case_reviews':[f"review-{c['id']}.json" for c in plan['cases']],'elapsed_s':[r['elapsed_s'] for r in rows],'scope':'Original resumed metadata2+prepared integer1+whole table1. One unblinded operator reviewed every generated/native factual and mandatory-report field before prefix-bound case decisions. Independent context/strict/wire/current-check/oracle proofs pass. Not broader195/25, primary336/full56 latency or release qualification.'}
+with (pool/'adjudication_v1.json').open('x') as f:json.dump(result,f,indent=2);f.write('\n')
+print(json.dumps(result))

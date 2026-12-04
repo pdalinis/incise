@@ -1,0 +1,38 @@
+"""Current fixed prerequisites; never approve model facts or restart a pool."""
+import hashlib,json,subprocess,sys,time
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');snap=root/'target/sensenova-cross-host-qualification-v41-20261202';deadline=1796226276
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def wait_for(path):
+ while not path.exists():
+  assert time.time()<deadline,'Original24h deadline reached'
+  time.sleep(1)
+def approved(pool,count,plan):
+ wait_for(pool/'adjudication_v1.json')
+ proof=json.loads((pool/'adjudication_v1.json').read_text());assert proof['decision'].startswith('PASS'),proof
+ summary=json.loads((pool/'summary.json').read_text());actual=json.loads((pool/'plan.json').read_text())
+ assert summary['stage']=='live' and summary['recorded_turns']==count and summary['stopped'] is None
+ assert proof['raw_sha256']==sha(pool/'raw.jsonl')
+ assert actual['plugin_archive_sha256']==plan['plugin_archive_sha256'] and actual['seed']==plan['seed']
+ lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True);rows=[json.loads(l) for l in lines]
+ for case in {r['case_id'] for r in rows}:
+  end=max(i for i,r in enumerate(rows,1) if r['case_id']==case);review=json.loads((pool/f'review-{case}.json').read_text())
+  assert review['continue'] is True and review['review'].strip() and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest()
+p=json.loads((snap/'bench/sensenova_hermes_candidate010_address2_v41_20261202_plan.json').read_text());approved(Path(p['results']['live']),2,p)
+for kind,count in [('approval2',2),('metadata2',2),('cache4',4),('cap1',1),('negative',5),('readseq1',1),('screen20',20)]:
+ assert time.time()<deadline
+ path=snap/f'bench/sensenova_hermes_candidate010_{kind}_v41_20261202_plan.json';plan=json.loads(path.read_text());pool=Path(plan['results']['live']);assert not pool.exists(),'Never restart an existing pool'
+ cpu=Path(plan['results']['cpu']);wait_for(cpu/'workflow_audit_v3.json');summary=json.loads((cpu/'summary.json').read_text());audit=json.loads((cpu/'workflow_audit_v3.json').read_text())
+ assert summary['recorded_turns']==count and summary['stopped'] is None and summary['actual_provider_requests']==0
+ assert audit['raw_sha256']==sha(cpu/'raw.jsonl')
+ expected=[['iteration-limit',1,'document/runtime failure']] if kind in ['cap1','negative'] else []
+ assert audit['errors']==expected,audit
+ actual_cpu=json.loads((cpu/'plan.json').read_text());assert actual_cpu['plugin_archive_sha256']==plan['plugin_archive_sha256'] and actual_cpu['seed']==plan['seed']
+ if plan.get('require_repeat_probe'):
+  wait_for(cpu/'completed_guard_audit_v1.json');guard=json.loads((cpu/'completed_guard_audit_v1.json').read_text());assert not guard['errors'] and guard['raw_sha256']==sha(cpu/'raw.jsonl')
+ print('START',kind,'seed',plan['seed'],flush=True)
+ log=Path('/private/tmp')/f'incise-010-r41-hermes-{kind}-live.log'
+ with log.open('x') as stream:
+  subprocess.run([sys.executable,'/private/tmp/incise-run-frozen-plan.py','live',str(path),sha(path)],cwd=root,stdout=stream,stderr=subprocess.STDOUT,check=True)
+ print('AWAIT sealed pool adjudication',kind,flush=True);approved(pool,count,plan);print('PASS reviewed',kind,flush=True)
+print('COMPLETE current actual prerequisites; all original336 final turns remain required',flush=True)

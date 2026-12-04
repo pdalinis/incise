@@ -1,0 +1,31 @@
+{
+  "decision": "PASS scoped native prerequisites, no model accuracy claim",
+  "source_commit": "9bd1180b26b2485f5ff8e4104bebd8fb6e6734d2",
+  "controls": {
+    "cache4": {
+      "pool": "bench/results/sensenova_hermes_candidate010_cache4_v20_20261202_cpu",
+      "turns": 4,
+      "workflow_decision": "PASS native mechanics and inspection",
+      "workflow_errors_preserved": []
+    },
+    "address2": {
+      "pool": "bench/results/sensenova_hermes_candidate010_address2_v20_20261202_cpu",
+      "turns": 2,
+      "workflow_decision": "PASS native mechanics and inspection",
+      "workflow_errors_preserved": []
+    },
+    "negative": {
+      "pool": "bench/results/sensenova_hermes_candidate010_negative_v20_20261202_cpu",
+      "turns": 5,
+      "workflow_decision": "FAIL native mechanics/inspection",
+      "workflow_errors_preserved": [
+        [
+          "iteration-limit",
+          1,
+          "document/runtime failure"
+        ]
+      ]
+    }
+  },
+  "scope": "Scripted actual native host/OS sandbox, no inference. Negative forced iteration-limit exit1 is expected bounded stop, original V3 FAIL flag retained separately; native write/menu guards pass. Positive screen20/all3full56 and liveinvalid/negative/screen/final populations remain required."
+}

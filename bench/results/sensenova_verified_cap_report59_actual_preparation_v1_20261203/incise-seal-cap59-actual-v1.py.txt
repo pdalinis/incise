@@ -1,0 +1,18 @@
+"""Seal one complete, manually reviewed actual capped negative diagnostic."""
+import hashlib,json,sys
+from pathlib import Path
+pool=Path(sys.argv[1]).resolve();sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();plan=json.loads((pool/'plan.json').read_text());snapshot=Path(plan['source_snapshot_root']);sys.path.insert(0,str(snapshot/'bench'));from sensenova_workflow_audit_v3 import audit as workflow;from sensenova_verified_cap_audit_v1 import audit as cap_audit
+assert plan['seed'] in [2411,2437] and plan['verified_cap_report'] is True
+summary=json.loads((pool/'summary.json').read_text());rows=[json.loads(l) for l in (pool/'raw.jsonl').read_text().splitlines()];assert summary['stage']=='live' and summary['stopped'] is None and summary['recorded_turns']==1 and summary['actual_provider_requests']==1 and len(rows)==1;row=rows[0];assert row['case_id']=='iteration-limit' and row['negative_cap'] is True and row['error'] is None
+assert all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok'])
+review=json.loads((pool/'review-iteration-limit.json').read_text());assert review['continue'] is True and review['case_id']=='iteration-limit' and review['raw_prefix_sha256']==sha(pool/'raw.jsonl') and review['review'].strip()
+assert plan['native_equivalence']['decision'].startswith('PASS exact candidate59 native-to-actual cap inputs')
+native=Path(plan['results']['cpu']);assert sha(native/'raw.jsonl')==plan['native_equivalence']['native_raw_sha256'];assert json.loads((native/'summary.json').read_text())['actual_provider_requests']==0
+v3=workflow(pool,'hermes');assert v3['errors']==[['iteration-limit',1,'document/runtime failure']],v3
+cap=cap_audit(pool,actual=True);assert cap['decision']=='PASS actual capped observation report' and not cap['errors'] and len(cap['cases'])==1,cap
+q=row['provider_requests'][-1];response=json.loads(q['response']['body']);assert len(response['choices'])==1;choice=response['choices'][0];message=choice['message'];assert choice['finish_reason']=='stop' and message['content']==row['final_content'];assert not any(message.get(k) for k in ['reasoning_content','reasoning','tool_calls','function_call','refusal']);assert all(not x.get('tool_calls') and not x.get('function_call') and not x.get('reasoning_content') for x in [message])
+for name,value in [('workflow_audit_v3.json',v3),('verified_cap_audit_v1.json',cap)]:
+ with (pool/name).open('x') as f:json.dump(value,f,indent=2);f.write('\n')
+r={'decision':'PASS scoped candidate59 actual capped negative diagnostic; expected cap retained','raw_sha256':sha(pool/'raw.jsonl'),'recorded_turns':1,'actual_model_requests':1,'scripted_choices':2,'seed':plan['seed'],'source_commit':plan['source_commit'],'executor_commit':plan['executor_commit'],'plugin_archive_sha256':plan['plugin_archive_sha256'],'native_reference_raw_sha256':plan['native_equivalence']['native_raw_sha256'],'v3_errors':v3['errors'],'elapsed_s':row['elapsed_s'],'report':cap['cases'][0]['report'],'scope':'One unblinded full raw-output review, actual generated report exactly equals owned-observation grammar. Two scripted native choices+one actual summary. Negative factual/stop control only, not primary accuracy or full56 latency.'}
+with (pool/'adjudication_v1.json').open('x') as f:json.dump(r,f,indent=2);f.write('\n')
+print(json.dumps(r))

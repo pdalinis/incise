@@ -1,0 +1,51 @@
+test_ambiguous_quoted_wrong_and_oversized_targets_do_not_bind (test_sensenova_list_observation_v1.ListObservationTests.test_ambiguous_quoted_wrong_and_oversized_targets_do_not_bind) ... ok
+test_approval_external_predicates_and_other_models_keep_existing_policy (test_sensenova_list_observation_v1.ListObservationTests.test_approval_external_predicates_and_other_models_keep_existing_policy) ... ok
+test_item_count_differs_from_task_count_and_excludes_other_lists (test_sensenova_list_observation_v1.ListObservationTests.test_item_count_differs_from_task_count_and_excludes_other_lists) ... ERROR
+test_policy_fields_native_menus_and_both_write_guards_are_preserved (test_sensenova_list_observation_v1.ListObservationTests.test_policy_fields_native_menus_and_both_write_guards_are_preserved) ... ok
+test_readonly_inspection_has_complete_states_without_inventing_membership (test_sensenova_list_observation_v1.ListObservationTests.test_readonly_inspection_has_complete_states_without_inventing_membership) ... ERROR
+test_real_scoped_items_checkbox_states_and_current_hash (test_sensenova_list_observation_v1.ListObservationTests.test_real_scoped_items_checkbox_states_and_current_hash) ... FAIL
+test_stale_partial_wrong_path_malformed_and_refused_reads_keep_fallback (test_sensenova_list_observation_v1.ListObservationTests.test_stale_partial_wrong_path_malformed_and_refused_reads_keep_fallback) ... ok
+
+======================================================================
+ERROR: test_item_count_differs_from_task_count_and_excludes_other_lists (test_sensenova_list_observation_v1.ListObservationTests.test_item_count_differs_from_task_count_and_excludes_other_lists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_list_observation_v1.py", line 61, in test_item_count_differs_from_task_count_and_excludes_other_lists
+    observation = self.observation(self.prepare(self.prompt.replace('one task', 'one item')))
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_list_observation_v1.py", line 40, in observation
+    return json.loads(policy.context.split('Actual list observation: ', 1)[1])
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_readonly_inspection_has_complete_states_without_inventing_membership (test_sensenova_list_observation_v1.ListObservationTests.test_readonly_inspection_has_complete_states_without_inventing_membership)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_list_observation_v1.py", line 71, in test_readonly_inspection_has_complete_states_without_inventing_membership
+    observation = self.observation(policy)
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_list_observation_v1.py", line 40, in observation
+    return json.loads(policy.context.split('Actual list observation: ', 1)[1])
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_real_scoped_items_checkbox_states_and_current_hash (test_sensenova_list_observation_v1.ListObservationTests.test_real_scoped_items_checkbox_states_and_current_hash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_list_observation_v1.py", line 46, in test_real_scoped_items_checkbox_states_and_current_hash
+    self.assertEqual([c.args[0] for c in reads.call_args_list], ['lists', 'items'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['lists', 'items']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'lists'
+
+- []
++ ['lists', 'items']
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.087s
+
+FAILED (failures=1, errors=2)
+PRE_FIX_EXPECTED_FAILURES 3

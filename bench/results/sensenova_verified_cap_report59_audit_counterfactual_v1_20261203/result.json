@@ -1,0 +1,64 @@
+{
+  "decision": "PASS capped audit baseline and10counterfactual checks",
+  "checks": [
+    {
+      "case": "original native component",
+      "expected_pass": true,
+      "observed": "PASS native capped observation grammar"
+    },
+    {
+      "case": "changed final tree",
+      "expected_pass": false,
+      "observed": "FAIL capped observation report"
+    },
+    {
+      "case": "unexpected success exit",
+      "expected_pass": false,
+      "observed": "FAIL capped observation report"
+    },
+    {
+      "case": "missing bound parent",
+      "expected_pass": false,
+      "observed": "FAIL capped observation report"
+    },
+    {
+      "case": "extra generated request",
+      "expected_pass": false,
+      "observed": "FAIL capped observation report"
+    },
+    {
+      "case": "model inference in native",
+      "expected_pass": false,
+      "observed": "FAIL capped observation report"
+    },
+    {
+      "case": "provider refused",
+      "expected_pass": false,
+      "observed": "FAIL capped observation report"
+    },
+    {
+      "case": "wrong report grammar",
+      "expected_pass": false,
+      "observed": "FAIL capped observation report"
+    },
+    {
+      "case": "false full read",
+      "expected_pass": false,
+      "observed": "FAIL capped observation report"
+    },
+    {
+      "case": "synthetic exact actual-mode counterfactual",
+      "expected_pass": true,
+      "observed": "PASS actual capped observation report"
+    },
+    {
+      "case": "actual false read count",
+      "expected_pass": false,
+      "observed": "FAIL capped observation report"
+    }
+  ],
+  "source_sha256": "4357c98f038f04249671c27363d293582ac23c2d22b89b820edda07d9d7c816f",
+  "baseline_raw_sha256": "f8f4eae00c548a80595e683e976b5d0ab3492d3c71c2f50bc5330ab600ad5cab",
+  "actual_model_requests": 0,
+  "scope": "Read-only replay and synthetic counterfactuals, including actual-mode test; no new model result or workflow qualification."
+}

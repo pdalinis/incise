@@ -1,0 +1,25 @@
+import asyncio,copy,hashlib,importlib.metadata,json,sys
+from pathlib import Path
+import nemo_relay as relay
+from nemo_relay import intercepts
+root=Path('/Users/peter/projects/fastmd');out=root/'bench/results/sensenova_hermes_relay_cap_abi_v2_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+seen=[];events=[];marker='incise-cap-native-probe-v2'
+grammar='root ::= "native-probe"\n'
+def intercept(name,request,annotated):
+ assert annotated is not None;extra=copy.deepcopy(annotated.extra);extra['extra_body']={**extra.get('extra_body',{}),'grammar':grammar,'grammar_lazy':False};annotated.extra=extra;annotated.tool_choice='none';headers=dict(request.headers);headers['X-Incise-Cap-Probe']=marker;events.append({'name':name,'annotated':True});return relay.LLMRequestInterceptOutcome(relay.LLMRequest(headers,request.content),annotated)
+async def echo(request):
+ seen.append({'headers':dict(request.headers),'content':request.content});return {'ok':True}
+async def main():
+ report=await relay.plugin.initialize({})
+ intercepts.register_llm_request(marker,10,False,intercept)
+ try:
+  result=await relay.llm.execute('openai.chat_completions',relay.LLMRequest({}, {'model':'sensenova-loop-9b-q8','messages':[{'role':'user','content':'native-only echo'}],'extra_body':{'existing':'preserve'}}),echo,model_name='sensenova-loop-9b-q8',codec=relay.codecs.OpenAIChatCodec())
+ finally:removed=intercepts.deregister_llm_request(marker)
+ assert removed and len(seen)==len(events)==1 and result=={'ok':True};assert seen[0]['content']['tool_choice']=='none';assert seen[0]['headers']['X-Incise-Cap-Probe']==marker and seen[0]['content']['extra_body']=={'existing':'preserve','grammar':grammar,'grammar_lazy':False}
+ await relay.plugin.clear_async()
+ return {'decision':'PASS installed public Relay register/request/extra-body/cleanup ABI, no provider or model','nemo_version':importlib.metadata.version('nemo-relay'),'intercepts':events,'callback_requests':seen,'callback_result':result,'deregistered':removed,'actual_model_requests':0,'provider_network_requests':0,'echo_calls':1,'scope':'Public native binding feasibility only. Not proof of native Hermes cap reach or generation adherence. Isolated child process/global registry only; no installed source/config changes.'}
+try:
+ value=asyncio.run(main());code=0
+except BaseException as e:
+ value={'decision':'FAIL public Relay ABI probe','error':repr(e),'events':events,'callback_requests':seen,'actual_model_requests':0};code=1
+(out/'result.json').write_text(json.dumps(value,indent=2)+'\n');print(json.dumps(value));raise SystemExit(code)

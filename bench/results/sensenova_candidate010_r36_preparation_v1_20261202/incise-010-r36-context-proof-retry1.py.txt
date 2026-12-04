@@ -1,0 +1,21 @@
+import hashlib,json,os,sys,tempfile
+from pathlib import Path
+sys.dont_write_bytecode=True;root=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(root/'bench'))
+import sensenova_hermes_observation_replay_v1 as replay
+proof=json.loads((root/'bench/results/sensenova_candidate010_r36_unit_v1_20261202/result.json').read_text());assert proof['normalized_ast_equal']
+manifests=[json.loads(Path(f'/private/tmp/incise-010-candidate-r{v}/manifest.json').read_text()) for v in [35,36]];os.environ['INCISE_BIN']=manifests[1]['binary'];plugins=[replay.load(Path(m['hosts']['hermes']['plugin_package'])) for m in manifests];rows=[];reach=[]
+for kind in ['full56_s307','negative','cache4','address2','approval2','readseq1']:
+ plan=json.loads((root/f'bench/sensenova_hermes_candidate010_{kind}_v32_20261202_plan.json').read_text())
+ with tempfile.TemporaryDirectory(prefix='incise-table-progress-reach-') as t:
+  project=Path(t)/'project';replay.copy_fixture(root/plan['fixture_root'],project);before=replay.tree(project)
+  for case in plan['cases']:
+   for i,step in enumerate(case['turns'],1):
+    values=[replay.hooks(plugin,step['prompt'],project,plan['model']) for plugin in plugins];assert values[0]==values[1],(kind,case['id'],i)
+    row={'population':kind,'case':case['id'],'turn':i,'equal':True};rows.append(row)
+    if plugins[1].safe_routed.TableProgress.for_request(step['prompt']) is not None:reach.append(row)
+  assert replay.tree(project)==before
+assert [(r['population'],r['case'],r['turn']) for r in reach]==[('full56_s307','table-read-then-update',2),('cache4','table-read-then-update',2)],reach
+for m in manifests:assert replay.tree(Path(m['hosts']['hermes']['plugin_package']))==m['hosts']['hermes']['package_sha256']
+out=root/'bench/results/sensenova_hermes_observed_table_binding_reach_v36_retry1_20261202';assert not out.exists();out.mkdir();(out/'script.py.txt').write_bytes(Path(__file__).read_bytes())
+result={'decision':'PASS exact initial-hook parity and declared observed-table reach','source_commits':[m['source_commit'] for m in manifests],'archives':[m['hosts']['hermes']['plugin_archive_sha256'] for m in manifests],'rows':rows,'table_progress_parser_reach':reach,'reach_note':'Two population entries are the exact same table-read/resumed-update case and fixture. Reach population deliberately includes the identical duplicated case in full56 and cache4.','scope':'All70 initial native-shaped hooks/actual CLI observations exactly equal, zero normalization/edits/inference. Strict current-intent parser reaches only the contextual table followup, duplicated in cache4. New reference resolution also requires genuine immediately prior user history; this initial-hook replay does not supply that history. Separate real-CLI unit cases prove exact initial rendered-request equality with native-shaped history and foreign callback preservation. Binding can activate after the first actual native callback, or the existing md_tables-only path without prior history. No post-callback wire parity or accuracy is inferred. New binding is unreachable in cap/negative/normal-budget read-continuation components; read-receipt class and all other original runtime AST nodes unchanged. Prior actual passes retain original-source component scope, not fresh current-source accuracy/native-resume parity. Current native controls and targeted/fresh20/all336 finals remain required.'}
+(out/'analysis.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'decision':result['decision'],'initial_hooks':len(rows),'reachable':reach}))

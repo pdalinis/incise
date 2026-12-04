@@ -1,0 +1,35 @@
+import argparse,hashlib,json,subprocess,sys,time
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');snap=root/'target/sensenova-cross-host-qualification-v36-20261202';sys.path.insert(0,str(snap/'bench'))
+from sensenova_workflow_audit_v3 import audit as workflow
+from sensenova_completed_guard_audit_v1 import audit as completed
+from sensenova_guarded_family_prefix_v1 import audit as prefix
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+a=argparse.ArgumentParser();a.add_argument('group',choices=['short','full']);args=a.parse_args()
+if args.group=='full':
+ for kind,seed,count in [('table2',1567,2)]:
+  p=json.loads((snap/f'bench/sensenova_hermes_candidate010_{kind}_v36_20261202_plan.json').read_text());pool=Path(p['results']['live']);s=json.loads((pool/'summary.json').read_text());review=json.loads((pool/'adjudication_v1.json').read_text());actual_plan=json.loads((pool/'plan.json').read_text());assert s['recorded_turns']==count and s['stopped'] is None and review['decision'].startswith('PASS') and review['raw_sha256']==sha(pool/'raw.jsonl') and actual_plan['seed']==seed and actual_plan['plugin_archive_sha256']==p['plugin_archive_sha256']
+kinds=['cap1','metadata2','negative','address2','approval2','cache4','readseq1','screen20'] if args.group=='short' else ['full56_s307','full56_s331','full56_s353']
+for kind in kinds:
+ assert time.time()<1796226276
+ path=snap/f'bench/sensenova_hermes_candidate010_{kind}_v36_20261202_plan.json'
+ assert kind!='table2', 'Targeted native table2 already ran separately'
+ plan=json.loads(path.read_text());pool=Path(plan['results']['cpu']);assert not pool.exists(),'Never restart an existing control pool';print('START',kind,flush=True)
+ subprocess.run([sys.executable,'/private/tmp/incise-run-frozen-plan.py','cpu',str(path),sha(path)],cwd=root,check=True)
+ a=workflow(pool,'hermes');(pool/'workflow_audit_v3.json').write_text(json.dumps(a,indent=2)+'\n')
+ if kind in ['negative','cap1']:assert a['errors']==[['iteration-limit',1,'document/runtime failure']],a
+ else:assert not a['errors'],a
+ if plan.get('require_repeat_probe'):
+  b=completed(pool);(pool/'completed_guard_audit_v1.json').write_text(json.dumps(b,indent=2)+'\n');assert not b['errors'],b
+ if kind=='cache4':
+  b=prefix(pool);(pool/'guarded_family_prefix_v1.json').write_text(json.dumps(b,indent=2)+'\n');assert not b['errors'],b
+ if kind=='table2':
+  import importlib.util
+  spec=importlib.util.spec_from_file_location('table_proof','/private/tmp/incise-010-r36-table-native-proof.py');proof=importlib.util.module_from_spec(spec);spec.loader.exec_module(proof);proof.verify(pool)
+ if kind=='cap1':
+  records=[json.loads(s) for s in (pool/'responses.jsonl').read_text().splitlines()];assert len(records)==3 and not any(r.get('forwarded_to_model') for r in records);payload=records[-1]['payload'];unit=snap/'bench/results/sensenova_candidate010_r31_unit_v1_20261202/result.json';assert sha(unit)==plan['source_sha256'][str(unit.relative_to(snap))];guide=json.loads(unit.read_text())['added_guidance'];assert payload['messages'][-1]['content']==plan['native_summary_nudge'];assert sum(str(m.get('content','')).count(guide) for m in payload['messages'])==1
+  (pool/'persistent_provenance_v1.json').write_text(json.dumps({'decision':'PASS actual native cap-summary input carries declared provenance context','responses_sha256':sha(pool/'responses.jsonl'),'unit_source_sha256':sha(unit),'summary_payload_guidance_occurrences':1,'native_summary_nudge_unchanged':True,'executor':plan['executor_script'],'scope':'Real installed native Hermes CPU wire, zero model inference. Complete declared early context persists into bounded summary input. Actual report truth requires separate live review.'},indent=2)+'\n')
+  import importlib.util
+  spec=importlib.util.spec_from_file_location('receipt_proof','/private/tmp/incise-010-r31-receipt-proof.py');proof=importlib.util.module_from_spec(spec);spec.loader.exec_module(proof);proof.verify(pool,plan)
+ print('PASS',kind,'workflow:',a['decision'],flush=True)
+print('COMPLETE',args.group,'native controls; no model accuracy claim',flush=True)

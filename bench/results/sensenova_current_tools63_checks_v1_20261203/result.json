@@ -1,0 +1,146 @@
+{
+  "source_commit": "fa772d61efbf45603406db14f8157b2af2e65bfd",
+  "checks": [
+    {
+      "check": "sensenova-units",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_sensenova_*.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 8.124
+    },
+    {
+      "check": "pi-tests",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "cwd": "plugins/pi",
+      "exit_code": 0,
+      "elapsed_s": 2.277
+    },
+    {
+      "check": "pi-types",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "plugins/pi",
+      "exit_code": 0,
+      "elapsed_s": 2.167
+    },
+    {
+      "check": "pi-pack",
+      "argv": [
+        "npm",
+        "run",
+        "pack:check"
+      ],
+      "cwd": "plugins/pi",
+      "exit_code": 0,
+      "elapsed_s": 0.334
+    },
+    {
+      "check": "fmt",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 0.365
+    },
+    {
+      "check": "clippy",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 0.282
+    },
+    {
+      "check": "cargo-test",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 21.569
+    },
+    {
+      "check": "python-invariants",
+      "argv": [
+        "python3",
+        "bench/test_incise_ops.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 23.941
+    },
+    {
+      "check": "differential",
+      "argv": [
+        "python3",
+        "bench/difftest.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 43.617
+    },
+    {
+      "check": "schema",
+      "argv": [
+        "python3",
+        "bench/schematest.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 0.121
+    },
+    {
+      "check": "replay",
+      "argv": [
+        "python3",
+        "bench/replaycheck.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 0.928
+    },
+    {
+      "check": "hermes",
+      "argv": [
+        "python3",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_s": 0.806
+    }
+  ],
+  "complete": true,
+  "pass": true
+}

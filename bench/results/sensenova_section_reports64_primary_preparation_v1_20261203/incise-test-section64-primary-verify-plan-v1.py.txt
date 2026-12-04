@@ -1,0 +1,38 @@
+"""In-memory primary provenance controls; no actual-model results synthesized."""
+import copy,hashlib,importlib.util,json
+from pathlib import Path
+path=Path('/private/tmp/incise-section64-primary-verify-plan-v1.py')
+spec=importlib.util.spec_from_file_location('v64',path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+checks=[]
+for host in ['hermes','pi']:
+ for seed in [307,331,353]:
+  native,reference=m.module('reference').reference(host,seed)
+  actual=copy.deepcopy(native);added={str(path):m.sha(path),**{p:h for p,h in m.HELPERS.values()}}
+  actual['source_sha256']={**native['source_sha256'],**added};actual['results']={**native['results'],'live':f'/private/tmp/incise-primary64-proof-{host}-{seed}-metadata-only-not-a-pool'}
+  assert not Path(actual['results']['live']).exists()
+  actual['native_equivalence']={}
+  proof=m.module('equivalence').compare(native,actual,added,host)
+  actual['native_equivalence']={**proof,'native_reference':reference,'native_plan_path':reference['native_plan_path'],'native_plan_sha256':reference['native_plan_sha256'],'native_raw_sha256':reference['native_raw_sha256']}
+  assert m.verify(actual,host)==actual['native_equivalence'];checks.append([host,seed,'metadata-only positive control','PASS'])
+  faults={
+   'changed-native-reference-hash':lambda p:p['native_equivalence']['native_reference'].update(native_raw_sha256='0'*64),
+   'invented-native-actual':lambda p:p['native_equivalence']['native_reference'].update(actual_model_requests=1),
+   'changed-target-manifest':lambda p:p['native_equivalence']['native_reference'].update(target_manifest_sha256='0'*64),
+   'changed-native-path':lambda p:p['native_equivalence'].update(native_plan_path='changed'),
+   'changed-top-raw-hash':lambda p:p['native_equivalence'].update(native_raw_sha256='0'*64),
+   'unbound-proof-field':lambda p:p['native_equivalence'].update(extra=None),
+   'changed-cases':lambda p:p['cases'][0].update(id='changed'),
+   'verifier-pin-drift':lambda p:p['native_equivalence']['added_external_pins'].update({str(path):'0'*64}),
+   'lost-node-limitation':lambda p:p['native_equivalence']['native_reference'].update(node_limitation='silently replaced scope'),
+  }
+  for name,change in faults.items():
+   changed=copy.deepcopy(actual);change(changed)
+   try:m.verify(changed,host)
+   except (AssertionError,KeyError):checks.append([host,seed,name,'REFUSED'])
+   else:raise AssertionError((host,seed,name))
+  try:m.verify(actual,'pi' if host=='hermes' else 'hermes')
+  except (AssertionError,KeyError):checks.append([host,seed,'wrong-host','REFUSED'])
+  else:raise AssertionError('Wrong host accepted')
+result={'decision':'PASS metadata-only primary64 provenance verifier controls','positive_controls':6,'fault_refusals':len(checks)-6,'verifier_sha256':m.sha(path),'checks':checks,'actual_plans_created':0,'new_model_requests':0,'new_native_choices':0,'scope':'Uses6real recorded native reference proofs and in-memory metadata controls only. No actual plan, response, summary, review or result pool created. NativeH64 exact artifact source and scoped Pi54-to64 unchanged artifact/reach keep their separate provenance and historical Node limitation. Broader25closure/restoration and all original336actual/full56latency/finalrelease gates remain required.'}
+with Path('/private/tmp/incise-section64-primary-verify-plan-preflight-v1.json').open('x') as f:json.dump(result,f,indent=2);f.write('\n')
+print(json.dumps({k:v for k,v in result.items() if k!='checks'}))

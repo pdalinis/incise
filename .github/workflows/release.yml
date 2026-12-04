@@ -133,8 +133,8 @@ jobs:
       - name: Test Hermes plugin adapter
         run: python3 plugins/hermes/test_plugin.py
 
-      - name: Test SenseNova setup diagnostic
-        run: python3 -m unittest discover -s bench -p 'test_sensenova_config_check.py'
+      - name: Test SenseNova workflow and evaluation boundaries
+        run: python3 -m unittest discover -s bench -p 'test_sensenova_*.py'
 
       - name: Install Pi package development dependencies
         working-directory: plugins/pi
@@ -272,8 +272,18 @@ jobs:
             plugins/hermes/runner.py \
             plugins/hermes/safety.py \
             plugins/hermes/safe_routed.py \
+            plugins/hermes/relay_cap.py \
+            plugins/hermes/tool_only.py \
+            plugins/hermes/prepared_report.py \
+            plugins/hermes/prepared_scope.py \
+            plugins/hermes/fallback_check.py \
             plugins/hermes/request_policy.py \
             plugins/hermes/sensenova_check.py \
+            plugins/hermes/markdown_guard.py \
+            plugins/hermes/intent_values.py \
+            plugins/hermes/workflow_inspection.py \
+            plugins/hermes/workflow_verification.py \
+            plugins/hermes/workflow_readback.py \
             plugins/hermes/check_skill.py \
             plugins/hermes/schema_cache.py \
             staging/incise/
@@ -281,6 +291,8 @@ jobs:
           mkdir -p staging/incise/skills/incise-check/scripts
           cp skills/incise-check/SKILL.md staging/incise/skills/incise-check/SKILL.md
           cp plugins/hermes/skills/incise-check/scripts/check.py staging/incise/skills/incise-check/scripts/check.py
+          mkdir -p staging/incise/examples
+          cp plugins/hermes/examples/sensenova-models.json staging/incise/examples/sensenova-models.json
           tar -C staging -czf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" incise
 
       - name: Verify Hermes plugin archive
@@ -291,6 +303,16 @@ jobs:
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/plugin.yaml$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/request_policy.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/sensenova_check.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/tool_only.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/prepared_report.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/prepared_scope.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/fallback_check.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/markdown_guard.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/intent_values.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_inspection.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_verification.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_readback.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/examples/sensenova-models.json$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/skills/incise-check/SKILL.md$')" -eq 1
 
       - name: Upload Hermes plugin archive
@@ -452,4 +474,5 @@ jobs:
           files: dist/*
           body_path: release-notes.md
           draft: false
-          prerelease: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ contains(github.ref_name, '-') && 'false' || 'true' }}

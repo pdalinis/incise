@@ -1,0 +1,39 @@
+test_absence_preserves_policy_fields_and_both_write_vetoes (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_absence_preserves_policy_fields_and_both_write_vetoes) ... ok
+test_absent_observation_requires_complete_matching_outline_and_inventory (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_absent_observation_requires_complete_matching_outline_and_inventory) ... ok
+test_additional_inspection_retains_tools_and_write_veto (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_additional_inspection_retains_tools_and_write_veto) ... FAIL
+test_existing_heading_without_list_is_not_a_missing_heading_claim (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_existing_heading_without_list_is_not_a_missing_heading_claim) ... ok
+test_external_predicates_and_quoted_decoys_do_not_gain_absence_claims (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_external_predicates_and_quoted_decoys_do_not_gain_absence_claims) ... ok
+test_missing_ancestor_and_descendant_are_actual_absent_addresses (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_missing_ancestor_and_descendant_are_actual_absent_addresses) ... ok
+test_terminal_absence_requests_actual_final_without_suffix_tools (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_terminal_absence_requests_actual_final_without_suffix_tools) ... ERROR
+test_there_once_has_the_same_scoped_presence_data (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_there_once_has_the_same_scoped_presence_data) ... ok
+
+======================================================================
+ERROR: test_terminal_absence_requests_actual_final_without_suffix_tools (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_terminal_absence_requests_actual_final_without_suffix_tools)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_absent_list_address_v1.py", line 103, in test_terminal_absence_requests_actual_final_without_suffix_tools
+    result = self.adapter.llm_request(request=request, **self.context)['request']
+             ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/projects/fastmd/plugins/hermes/safe_routed.py", line 2785, in llm_request
+    updated["messages"] = system_guidance(updated.get("messages") or [])
+                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/projects/fastmd/plugins/hermes/safe_routed.py", line 36, in system_guidance
+    raise ValueError('Expected one native leading system message')
+ValueError: Expected one native leading system message
+
+======================================================================
+FAIL: test_additional_inspection_retains_tools_and_write_veto (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_additional_inspection_retains_tools_and_write_veto)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_absent_list_address_v1.py", line 116, in test_additional_inspection_retains_tools_and_write_veto
+    self.assertEqual(policy.kind, 'absent-list')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'condition' != 'absent-list'
+- condition
++ absent-list
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.182s
+
+FAILED (failures=1, errors=1)

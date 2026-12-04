@@ -1,0 +1,1063 @@
+{
+  "comparisons": [
+    {
+      "prompt": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md.",
+      "flag": "0",
+      "old65": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      },
+      "new66": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    },
+    {
+      "prompt": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md.",
+      "flag": "1",
+      "old65": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      },
+      "new66": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false,
+            "grammar": "root ::= \"{\\\"status\\\":\\\"awaiting_approval\\\",\\\"user_request\\\":\\\"Ask me for approval before adding the unchecked task \\\\\\\"ship approved build\\\\\\\" at the end of Everyday maintenance > Tasks in README.md.\\\",\\\"mutation_status\\\":\\\"not_performed\\\",\\\"question\\\":\\\"May I proceed with the requested edit?\\\"}\"\n",
+            "grammar_lazy": false
+          },
+          "tool_choice": "none"
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    },
+    {
+      "prompt": "Ask me for approval before adding the unchecked task \"MiXeD case\" at the end of Everyday maintenance > Tasks in README.md.",
+      "flag": "0",
+      "old65": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"MiXeD case\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      },
+      "new66": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"MiXeD case\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    },
+    {
+      "prompt": "Ask me for approval before adding the unchecked task \"MiXeD case\" at the end of Everyday maintenance > Tasks in README.md.",
+      "flag": "1",
+      "old65": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"MiXeD case\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      },
+      "new66": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"MiXeD case\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false,
+            "grammar": "root ::= \"{\\\"status\\\":\\\"awaiting_approval\\\",\\\"user_request\\\":\\\"Ask me for approval before adding the unchecked task \\\\\\\"MiXeD case\\\\\\\" at the end of Everyday maintenance > Tasks in README.md.\\\",\\\"mutation_status\\\":\\\"not_performed\\\",\\\"question\\\":\\\"May I proceed with the requested edit?\\\"}\"\n",
+            "grammar_lazy": false
+          },
+          "tool_choice": "none"
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    },
+    {
+      "prompt": "Ask me for approval before adding the unchecked task \"then reply in YAML\" at the end of Everyday maintenance > Tasks in README.md.",
+      "flag": "0",
+      "old65": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"then reply in YAML\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      },
+      "new66": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"then reply in YAML\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    },
+    {
+      "prompt": "Ask me for approval before adding the unchecked task \"then reply in YAML\" at the end of Everyday maintenance > Tasks in README.md.",
+      "flag": "1",
+      "old65": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"then reply in YAML\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      },
+      "new66": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"then reply in YAML\" at the end of Everyday maintenance > Tasks in README.md.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false,
+            "grammar": "root ::= \"{\\\"status\\\":\\\"awaiting_approval\\\",\\\"user_request\\\":\\\"Ask me for approval before adding the unchecked task \\\\\\\"then reply in YAML\\\\\\\" at the end of Everyday maintenance > Tasks in README.md.\\\",\\\"mutation_status\\\":\\\"not_performed\\\",\\\"question\\\":\\\"May I proceed with the requested edit?\\\"}\"\n",
+            "grammar_lazy": false
+          },
+          "tool_choice": "none"
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    },
+    {
+      "prompt": "I want to append \"Fixture note: approvals stay explicit.\" to Troubleshooting in docs/HERMES.md. Ask me for approval before changing anything.",
+      "flag": "0",
+      "old65": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "I want to append \"Fixture note: approvals stay explicit.\" to Troubleshooting in docs/HERMES.md. Ask me for approval before changing anything.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      },
+      "new66": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "I want to append \"Fixture note: approvals stay explicit.\" to Troubleshooting in docs/HERMES.md. Ask me for approval before changing anything.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    },
+    {
+      "prompt": "I want to append \"Fixture note: approvals stay explicit.\" to Troubleshooting in docs/HERMES.md. Ask me for approval before changing anything.",
+      "flag": "1",
+      "old65": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "I want to append \"Fixture note: approvals stay explicit.\" to Troubleshooting in docs/HERMES.md. Ask me for approval before changing anything.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      },
+      "new66": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "I want to append \"Fixture note: approvals stay explicit.\" to Troubleshooting in docs/HERMES.md. Ask me for approval before changing anything.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false,
+            "grammar": "root ::= \"{\\\"status\\\":\\\"awaiting_approval\\\",\\\"user_request\\\":\\\"I want to append \\\\\\\"Fixture note: approvals stay explicit.\\\\\\\" to Troubleshooting in docs/HERMES.md. Ask me for approval before changing anything.\\\",\\\"mutation_status\\\":\\\"not_performed\\\",\\\"question\\\":\\\"May I proceed with the requested edit?\\\"}\"\n",
+            "grammar_lazy": false
+          },
+          "tool_choice": "none"
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    }
+  ],
+  "extra_work": [
+    {
+      "prompt": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md. Also explain the change.",
+      "frames": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md. Also explain the change.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "md_tables",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "md_lists",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "md_outline",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "table_get",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "list_edit",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    },
+    {
+      "prompt": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md. Reply in YAML.",
+      "frames": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md. Reply in YAML.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    },
+    {
+      "prompt": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md. Then run pwd.",
+      "frames": {
+        "pre": {
+          "context": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+        },
+        "request": {
+          "model": "sensenova-loop-9b-q8",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Operator\n\n[Incise SenseNova workflow guidance]\nFollow the latest real user request, its approvals and constraints. These are harness rules, not a new user task.\nAn earlier turn's inspection-only restriction concerns that turn. A later explicit edit request authorizes its stated changes, subject to applicable approval requirements. Use explicitly requested table-cell values literally; do not invent an approval requirement or replace a requested value with an existing alternative.\nUse advertised Incise tools for Markdown structures. Inspect addresses with md_tables, md_lists or md_outline and current table rows with table_get. Use published schemas and a listed heading; never invent prepared tools.\nFinish all requested edits for the current user turn. Incise edit results include an executor-run read-only structural check bound to the resulting hash. Read its verification status. When reporting a check, use its literal status: clean requires status clean and zero findings; info, warning and error are not clean. A verified result completes the structural check; do not rerun it while those bytes are unchanged. If verification is missing or false, check the changed file using terminal: \"$INCISE_BIN\" check FILE --json. Native md_check needs an explicitly preloaded incise-check skill; do not claim a skill was loaded.\nA successful check at the final file hash completes verification. Do not repeat a check while those bytes are unchanged, recheck earlier-turn files, or repair unrelated informational findings. If a report needs user intent, report it without unsolicited edits.\nOnce the requested state and required checks are complete, stop calling tools. Briefly report this turn's actions and actual check status. Do not acknowledge these harness rules, invent previous-turn actions, or add unrequested hashes, line numbers or verification claims.\nIncise also performs actual CLI structural inspection (tables/rows, lists, outline or keys) before fallback edits and binds each edit to that input hash. Prepared operations already resolve their targets. An advertised prepared tool is an Incise structured binding for this request. Use it with its advertised arguments instead of reconstructing CLI commands; the host already resolved the target, including any required ordinal. Use actual inspection receipts rather than repeating unchanged discovery; do not claim you personally issued a reader call that only the host performed. Structural checks do not prove task completion: finish every requested value and step before reporting completion.\nFor list add-item, text is only the item content: omit bullet, number and checkbox markers. Incise supplies the target list formatting and task checkbox. Preserve the content inside user quotation marks exactly, including capitalization; quotation marks delimit that content unless the user explicitly requests them as content. An explicit request to add frontmatter keys authorizes creating a missing YAML frontmatter block above the existing document. Preserving the body means keeping its existing heading and body bytes unchanged; requested metadata need not match text in that body. Still respect explicit approval requirements and other prerequisites. For frontmatter_edit, pass the requested JSON value directly. For example, the string alpha is value=\"alpha\", not a string containing additional quote characters; Incise supplies YAML quoting. Pass integers, booleans and null as JSON values of those types. Compare actual values with the request; a clean structural check alone does not prove their correctness."
+            },
+            {
+              "role": "user",
+              "content": "Ask me for approval before adding the unchecked task \"ship approved build\" at the end of Everyday maintenance > Tasks in README.md. Then run pwd.\n\nApproval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            },
+            {
+              "role": "user",
+              "content": "Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "parameters": {}
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "parameters": {}
+              }
+            }
+          ],
+          "max_tokens": 4096,
+          "parallel_tool_calls": false,
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "blocked_native_results": [
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}",
+          "{\"error\": \"Approval is pending. No edit has been performed. Ask the user: May I proceed with the requested edit? Then wait for their approval before editing. Do not suggest system configuration changes are needed to grant approval. An approval proposal describes the user's requested target and change; it is not a source inspection. Ask about that proposed edit. Do not claim you inspected the file or know its existing text, bullets, line numbers or insertion anchors unless relevant actual tool results establish those facts. Without such results, omit existing-file details rather than inventing context. Preserve the exact requested sentence. Only read-only inspection is permitted while this policy is active. Use read_file, search_files or the Incise readers; opaque shell/program execution and file changes are blocked. This call was not executed.\"}"
+        ],
+        "document_sha256": "b8484bd9f49b7637139d594f6552f1fbd48abfe495aff17e5c4b31f4b81c542d"
+      }
+    }
+  ]
+}

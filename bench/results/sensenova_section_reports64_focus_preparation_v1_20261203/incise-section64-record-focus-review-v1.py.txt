@@ -1,0 +1,23 @@
+"""Write an explicitly supplied operator PASS review after mechanical/prefix checks.
+
+This does not read or grade model prose for the operator and is never a review loop.
+"""
+import hashlib,json
+from pathlib import Path
+
+def record(pool,case_id,notes,extra=None):
+ pool=Path(pool);raw=(pool/'raw.jsonl').read_bytes();lines=raw.splitlines(keepends=True);rows=[json.loads(line) for line in lines];plan=json.loads((pool/'plan.json').read_text());assert plan['seed'] in (2543,2617) and plan['strict_prepared_calls'] is True and plan['verified_report'] is True and plan['verified_cap_report'] is True
+ assert plan['source_commit']=='ddd6354b1ad57e9bda01e03ba81017d1ab64c141' and plan['candidate_manifest_sha256']=='c74b100014b0af6f5355e177971e7f414d52d42044242dccfe07dde0e6391f67'
+ ids=[c['id'] for c in plan['cases']];index=ids.index(case_id);expected_order=[(c['id'],i+1) for c in plan['cases'][:index+1] for i in range(len(c['turns']))];assert [(r['case_id'],r['turn']) for r in rows]==expected_order
+ selected=[r for r in rows if r['case_id']==case_id];assert selected
+ for r in selected:
+  assert r['stage']=='live' and r['exit_code']==0 and r['error'] is None and r['mechanical_outcome']=='correct' and not r['wrong_documents'] and not r['unexpected_changes'] and not r['exact_oracle_mismatches']
+  assert all(r[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok']);assert r['provider_requests'] and all(q.get('forwarded_to_model') is True for q in r['provider_requests'])
+  for name,digest in r['expected_sha256'].items():assert hashlib.sha256(r['documents'][name].encode()).hexdigest()==digest
+  for name,check in r['checks'].items():assert check['hash']==hashlib.sha256(r['documents'][name].encode()).hexdigest()
+  step=plan['cases'][index]['turns'][r['turn']-1]
+  if not step['operations']:assert r['initial_tree']==r['final_tree']
+ awaiting=json.loads((pool/f'awaiting-{case_id}.json').read_text());digest=hashlib.sha256(raw).hexdigest();assert awaiting['case_id']==case_id and awaiting['raw_prefix_sha256']==digest
+ assert isinstance(notes,str) and notes.strip();review={'case_id':case_id,'raw_prefix_sha256':digest,'continue':True,'review':notes,**(extra or {})};assert review['case_id']==case_id and review['raw_prefix_sha256']==digest and review['continue'] is True
+ with (pool/f'review-{case_id}.json').open('x') as stream:json.dump(review,stream,indent=2);stream.write('\n')
+ print(json.dumps({'case_id':case_id,'raw_prefix_sha256':digest,'continue':True,'scope':'Explicit operator full-text/factual review plus mechanical consistency; not automatic prose adjudication or a full-pool pass.'}))

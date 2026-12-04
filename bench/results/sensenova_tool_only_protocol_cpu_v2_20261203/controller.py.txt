@@ -1,0 +1,29 @@
+import hashlib,json,subprocess,sys,tempfile,threading
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+r=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(r/'bench'));from sensenova_tool_only_protocol_v2 import payload_for;from test_sensenova_tool_only_protocol_v1 import stream
+o=r/'bench/results/sensenova_tool_only_protocol_cpu_v2_20261203';o.mkdir();(o/'controller.py.txt').write_bytes(Path(__file__).read_bytes());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();rows=[json.loads(l) for l in (r/'bench/results/sensenova_pi_candidate010_approved_followup_paired_v50_20261202_live/raw.jsonl').read_text().splitlines()];contexts={str(i):row['provider_requests'][0]['payload'] for i,row in enumerate(rows)};received=[];condition={'mode':'positive'};state={'slot':None};runtime={'build_info':'scripted-no-model'}
+class Handler(BaseHTTPRequestHandler):
+ def log_message(self,*args):pass
+ def do_GET(self):
+  body=json.dumps(runtime if self.path=='/props' else [state['slot'] or {'is_processing':False}]).encode();self.send_response(200);self.end_headers();self.wfile.write(body)
+ def do_POST(self):
+  data=self.rfile.read(int(self.headers['Content-Length']));v=json.loads(data);received.append(v);name=v['tool_choice']['function']['name'];strict=v['chat_template_kwargs'].get('incise_tool_only') is True
+  if condition['mode']=='http-failure':body=b'{"error":"scripted transport counterexample"}';status=400
+  else:body=stream('False approval claim' if strict and condition['mode']=='bad-prose' else '' if strict else 'Scripted CPU response, no model generation',name=name).encode();status=200
+  if status==200:
+   params={key:v[key] for key in ['seed','temperature','top_p','top_k','min_p','repeat_penalty','presence_penalty']};params.update(n_predict=v['max_tokens'],generation_prompt='fixed header',grammar='strict' if strict else 'ordinary',grammar_triggers=[])
+   raw='<tool_call>\n<function='+name+'>\n</function>\n</tool_call>';raw=('False hidden prose\n'+raw) if strict and condition['mode'] in ['bad-raw','bad-prose'] else raw
+   state['slot']={'is_processing':False,'id_task':len(received),'prompt':json.dumps(v['messages'])+json.dumps(v['tools']),'generated':raw,'params':params}
+  self.send_response(status);self.send_header('Content-Type','text/event-stream' if status==200 else 'application/json');self.end_headers();self.wfile.write(body)
+server=ThreadingHTTPServer(('127.0.0.1',0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();results=[]
+try:
+ for mode,expected_count,expected_exit in [('positive',8,0),('bad-prose',2,1),('bad-raw',2,1),('http-failure',1,1)]:
+  condition['mode']=mode;received.clear();state['slot']=None;cases=[]
+  for i in range(8):
+   context=str(i//4);strict=bool(i%2);seed=2101 if i%4<2 else 2111;payload=payload_for(contexts[context],seed,strict);cases.append({'id':f'case{i}','context':context,'seed':seed,'strict':strict,'expected':payload['tool_choice']['function']['name'],'request_sha256':hashlib.sha256(json.dumps(payload).encode()).hexdigest()})
+  plan={'runner_sha256':sha(r/'bench/sensenova_tool_only_protocol_v2.py'),'source_sha256':{p:sha(r/p) for p in ['bench/sensenova_deadline_v1.py','bench/sensenova_named_tool_choice_probe_v1.py']},'binary':'/usr/bin/true','binary_sha256':sha(Path('/usr/bin/true')),'endpoint':'http://127.0.0.1:'+str(server.server_port),'runtime':runtime,'output':str(o/mode),'overall_timeout_s':15,'request_timeout_s':10,'contexts':contexts,'cases':cases};path=o/(mode+'-plan.json');path.write_text(json.dumps(plan,indent=2)+'\n')
+  with (o/(mode+'.log')).open('x') as log:proc=subprocess.run([sys.executable,str(r/'bench/sensenova_tool_only_protocol_v2.py'),'--plan',str(path)],cwd=r,stdout=log,stderr=subprocess.STDOUT,timeout=25)
+  assert proc.returncode==expected_exit,(mode,proc.returncode,(o/(mode+'.log')).read_text());result=json.load(open(o/mode/'result.json'));assert len(received)==result['actual_responses']==expected_count;expected=[payload_for(contexts[c['context']],c['seed'],c['strict']) for c in cases[:expected_count]];assert expected==received;(o/(mode+'-received.json')).write_text(json.dumps(received,indent=2)+'\n');results.append({'mode':mode,'scripted_http_responses':expected_count,'exit_code':proc.returncode,'requests_exact':True,'result':result})
+finally:server.shutdown();server.server_close();thread.join(timeout=5)
+v={'decision':'PASS raw-slot capture and transport/prose-counterexample CPU protocol qualification','entries':results,'scripted_http_responses':13,'actual_model_requests':0,'tool_executions':0,'scope':'Real HTTP runner, full authentic payload templates and wire hashes, fragmented streaming arguments, actual raw prose retention, correct stop-on-failure, raw hidden-prose detection and actual-parameter/prompt pairing checks. No model or native host sessions; direct protocol collector qualification only.'};(o/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps({'decision':v['decision'],'scripted_http_responses':13,'actual_model_requests':0}))

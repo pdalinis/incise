@@ -1,0 +1,35 @@
+import hashlib,json,shutil,subprocess
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');r=Path('/private/tmp/incise-010-candidate-r46');mp=r/'manifest.json';m=json.loads(mp.read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+backup=root/'target/sensenova-candidate-r46-backup-20261202';assert not backup.exists();files={str(p.relative_to(r)):sha(p) for p in r.rglob('*') if p.is_file()};shutil.copytree(r,backup);assert files=={str(p.relative_to(backup)):sha(p) for p in backup.rglob('*') if p.is_file()}
+for base in [r,backup]:
+ for p in sorted(base.rglob('*'),reverse=True):p.chmod(0o555 if p.is_dir() or p.stat().st_mode&0o111 else 0o444)
+ base.chmod(0o555)
+# Preserve ordinary installed directory modes in the runtime source, so copied packages can link their pinned peers.
+for p in [r/'pi',r/'pi/package',*[p for p in (r/'pi/package').rglob('*') if p.is_dir()]]:p.chmod(0o755)
+assert files=={str(p.relative_to(r)):sha(p) for p in r.rglob('*') if p.is_file()}
+out=root/'bench/results/sensenova_candidate010_r46_preparation_v1_20261202';out.mkdir();shutil.copyfile(mp,out/'manifest.json');shutil.copyfile(__file__,out/'prepare.py.txt');(out/'backup-proof.json').write_text(json.dumps({'decision':'PASS exact persistent candidate46 backup and installed runtime directory modes','files':len(files),'backup_root':str(backup),'manifest_sha256':sha(mp),'all_candidate_file_bytes_preserved':True},indent=2)+'\n')
+snap=root/'target/sensenova-cross-host-qualification-v46-20261202';base=json.loads((root/'bench/sensenova_pi_candidate010_screen20_v45_20261202_plan.json').read_text());sources={k:sha(root/k) for k in base['source_sha256'] if not Path(k).is_absolute()}
+for k in subprocess.check_output(['git','ls-files','--','bench/*.py','bench/*.ts','bench/*.mjs','plugins/pi/extension/*.ts'],cwd=root,text=True).splitlines():sources[k]=sha(root/k)
+for k in ['bench/sensenova_pi_bound_table_read_v1_20261202_addendum.json','bench/results/sensenova_candidate010_r46_unit_v1_20261202/result.json']:sources[k]=sha(root/k)
+config=m['hosts']['pi']['plugin_package']+'/examples/sensenova-models.json';sources[config]=sha(config)
+full=json.loads((root/'bench/sensenova_pi_candidate010_full56_s307_v45_20261202_plan.json').read_text());targets=[next(c for c in full['cases'] if c['id']==name) for name in ['public--get-whole-table','public--get-filter-one-column','public--set-build-jobs']];paths=[]
+for kind,seed in [('query3paired',1759),('query3fresh',1777),('screen20',1783),('negative',None),('full56_s307',307),('full56_s331',331),('full56_s353',353)]:
+ parent='screen20' if kind=='screen20' else (kind if kind.startswith('full56') else 'full56_s307');version=45
+ if kind=='negative':parent='negative';version=17
+ p=json.loads((root/f'bench/sensenova_pi_candidate010_{parent}_v{version}_20261202_plan.json').read_text());p.update(m['hosts']['pi']);seed=p['seed'] if seed is None else seed
+ for key in ['binary','binary_sha256','cli_archive','cli_archive_sha256','source_commit','native_archive','native_archive_sha256']:p[key]=m[key]
+ p.pop('retained_native_component',None)
+ p.update(seed=seed,executor_commit=m['source_commit'],candidate_manifest=str(mp),candidate_manifest_sha256=sha(mp),source_sha256=sources,source_snapshot_root=str(snap),pi_sdk=str(snap/'plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js'),configuration=config,bound_table_read_addendum='bench/sensenova_pi_bound_table_read_v1_20261202_addendum.json');p['model_definition']['samplingParams']['seed']=seed
+ p['objective']='Measure existing resolved native read binding policy without answer rewriting; preserve every original cross-host release gate.'
+ p['benchmark_impact']='Product-owned table_query choice/dispatch policy for already resolved terminating read-only requests. Initial tool declarations/messages/host/sampler/core/schema unchanged; tool_choice and competing-call refusal are new measured behavior. Real binding errors release policy. New current full qualification mandatory.'
+ p['control']='Preserve Pi44 screen1759 factual whitespace FAIL and all19 successful individual turns under original labels. No oldpool restart, scripted actual choices, synthetic result/final, normalization of false statements, or latency exclusion.1759 paired rerun is known seed/new runtime.'
+ if kind.startswith('query3'):p['cases']=targets;p['scope']='Targeted whole and filtered read plus integer edit/OS-containment control; not original full56 or primary qualification.'
+ stem=f'sensenova_pi_candidate010_{kind}_v46_20261202';p['results']={k:str(root/'bench/results'/(stem+'_'+k)) for k in ['cpu','live']};path=root/'bench'/f'{stem}_plan.json';assert not path.exists();path.write_text(json.dumps(p,indent=2)+'\n');paths.append(str(path))
+c=json.loads((root/'bench/sensenova_final_collection_order_v33_20261202_addendum.json').read_text());c['candidate_runtime_source']['pi']=m['source_commit'];c['archives']=str(mp);c['source_snapshot']['pi']=str(snap.relative_to(root));c['pi_evaluator_source']=m['source_commit']
+for item in c['order']:
+ if item['host']=='pi':item['plan']=item['plan'].replace('_v45_','_v46_')
+c['classification']='Product-owned Pi resolved terminating read binding choice/dispatch; exact CLI/native/Hermes archive reuse and unchanged initial declarations/messages. All336 current primary actual turns still required.'
+c['prerequisites']='Current Pi111/integration5/evaluation219 plus current CI, exact artifact installation, all199 current scripted native turns with original V3/containment/guards. Actual pairedquery3seed1759 then independentfresh1777 then freshscreen20seed1783, explicit factual reviews/oracles/checks. Explicit unchanged-component retention only; old failedscreen stays FAIL. All controllers terminal before strict quiet original336 qualification.'
+c['supersedes']='V33 candidate44 screen1759 completed20mechanically correct turns but failed final factual review (false trailing whitespace claim); controller50446terminal1. No primary44 pool launched. Earlier Pi307 missing-check failure retained. New paired1759 known-seed/new-runtime; gates/deadline unchanged.'
+c['bound_table_read_addendum']='bench/sensenova_pi_bound_table_read_v1_20261202_addendum.json';path=root/'bench/sensenova_final_collection_order_v34_20261202_addendum.json';assert not path.exists();path.write_text(json.dumps(c,indent=2)+'\n');(out/'plans.json').write_text(json.dumps({'plans':paths,'snapshot':str(snap)},indent=2)+'\n');print(json.dumps({'plans':len(paths),'snapshot':str(snap),'pi_archive':m['hosts']['pi']['plugin_archive_sha256']}))

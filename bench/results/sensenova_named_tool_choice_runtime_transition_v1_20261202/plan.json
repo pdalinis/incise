@@ -1,0 +1,150 @@
+{
+  "recorded_at_utc": "2026-12-02T17:14:40.313746+00:00",
+  "classification": "Targeted one-line runtime patch protocol comparison; no Incise or release qualification change",
+  "hypothesis": "The original8 exact payloads should now satisfy all8 endpoints, including4 named choices, with original MTP/model/context/sampling unchanged.",
+  "endpoint": "http://127.0.0.1:8081",
+  "model": "sensenova-loop-9b-q8",
+  "build": "b0-unknown",
+  "binary": "/private/tmp/incise-sensenova-named-runtime-v1/build/bin/llama-server",
+  "binary_sha256": "6b8238033ef5f42947f936e7e653b8806c0b3bcd21ebb0fe77e008ce7f616a26",
+  "runner_sha256": "0fea3439596509e1b0fa5c4f4ec58011e215cf1efdb9ac3602badaff237a9d1d",
+  "output": "/Users/peter/projects/fastmd/bench/results/sensenova_named_tool_choice_probe_patched_v1_20261202",
+  "sampling": {
+    "temperature": 0,
+    "top_p": 0.95,
+    "top_k": 0,
+    "min_p": 0,
+    "repeat_penalty": 1,
+    "presence_penalty": 0,
+    "max_tokens": 128,
+    "seed": 1901,
+    "parallel_tool_calls": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "report_alpha",
+        "description": "Report the alpha marker. Takes no arguments.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "report_beta",
+        "description": "Report the beta marker. Takes no arguments.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "report_beta-auto",
+      "requested": "report_beta",
+      "tool_choice": "auto",
+      "expected": "report_beta",
+      "stream": false
+    },
+    {
+      "id": "report_beta-named-report_alpha",
+      "requested": "report_beta",
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "report_alpha"
+        }
+      },
+      "expected": "report_alpha",
+      "stream": false
+    },
+    {
+      "id": "report_beta-required",
+      "requested": "report_beta",
+      "tool_choice": "required",
+      "expected": "report_beta",
+      "stream": false
+    },
+    {
+      "id": "report_alpha-auto",
+      "requested": "report_alpha",
+      "tool_choice": "auto",
+      "expected": "report_alpha",
+      "stream": false
+    },
+    {
+      "id": "report_alpha-named-report_beta",
+      "requested": "report_alpha",
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "report_beta"
+        }
+      },
+      "expected": "report_beta",
+      "stream": false
+    },
+    {
+      "id": "report_alpha-required",
+      "requested": "report_alpha",
+      "tool_choice": "required",
+      "expected": "report_alpha",
+      "stream": false
+    },
+    {
+      "id": "report_beta-named-stream",
+      "requested": "report_beta",
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "report_alpha"
+        }
+      },
+      "expected": "report_alpha",
+      "stream": true
+    },
+    {
+      "id": "report_alpha-named-stream",
+      "requested": "report_alpha",
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "report_beta"
+        }
+      },
+      "expected": "report_beta",
+      "stream": true
+    }
+  ],
+  "request_timeout_s": 90,
+  "overall_timeout_s": 600,
+  "stopping": "No request retry or plan/pool overwrite. Startup<=180s, eachrequest<=90s,totalprobe<=600s. Always stop test process and restore original service in finally. Any failed endpoint remains failed, no additionalcases.",
+  "decision_rule": "Original8 endpoint rules unchanged, expected all8correct/4named. HTTP200wrongnamed remains FAIL. Separately require unchanged model/template/default-generation properties and successful original-service restoration. No Pi/Hermes generalization or speed/release claim.",
+  "source_evidence": {
+    "serving_commit": "c5d9ad5764cec6fc9d4db2f49bd9765fcbe66809",
+    "named_choice_fix": "5bd90fa0e40b79af1f7e7e8b2802223c1b15d118",
+    "fix_is_ancestor": true,
+    "proof": "git merge-base --is-ancestor named_choice_fix serving_commit exit0, local source parser recognizes named choice at common/chat.cpp339-386"
+  },
+  "historical_scope": "All original failed/completed pools and release requirements remain unchanged. Previous24hourrun stopped; this is the subsequently user-approved focused investigation.",
+  "baseline_build": "b12866-c5d9ad576",
+  "baseline_probe": "bench/results/sensenova_named_tool_choice_probe_v1_20261202/result.json",
+  "baseline_model_path": "/Users/peter/.local/share/llama-models/sensenova-loop-9b/SenseNova-Loop-9B-Q8_0.gguf",
+  "launch_agent": "/Users/peter/Library/LaunchAgents/com.llamacpp.sensenova-loop-9b-q8.plist",
+  "launch_agent_sha256": "df618534d6a58259c0427c419ab33da68b49d97854bada1a5f817d7a74b3d821",
+  "transition_controller_sha256": "837c9268fa59b13759e24068162e72190504fa50f40e8dfcb16bd8663975b39f",
+  "runtime_source": "c5d9ad5764cec6fc9d4db2f49bd9765fcbe66809 plus exact preregistered one-line allowed-name patch",
+  "patch_sha256": "199d95f4688a114c53121ecebceeb639aa719fb4b2ac8909dcf5add8b62a2837",
+  "server_control": "Verify original build/model and idle slot, bootout only original launchd service, start isolated patched binary with otherwise byte-identical ProgramArguments/env/working dir at8081, run8exact protocolpayloads, stop temporary process, bootstrap original unchanged plist and verify original model healthy/idle. No double model loading, no returned tool execution or file edits."
+}

@@ -20,13 +20,14 @@ Choose the profile when starting Pi:
 * **Gemma (recommended):** `INCISE_PROFILE=auto pi`
 * **MiniCPM5 2B (recommended):** `INCISE_PROFILE=auto pi --thinking off`
 * **Inkling 2 Mini Q3:** `INCISE_PROFILE=auto pi --thinking off`
+* **SenseNova Loop 9B Q8:** `INCISE_PROFILE=auto pi --thinking off`
 * **Unknown or changing model families:** `INCISE_PROFILE=standard pi`
 
 For Ornith, configure its Pi model entry with `maxTokens: 2048` and `samplingParams.parallel_tool_calls: false`. The measured result used temperature 0.6, top-p 0.95, top-k 20, min-p 0, presence penalty 0, and repeat penalty 1 through llama.cpp.
 
 For MiniCPM5, the measured result used the official Q8_0 checkpoint through llama.cpp, thinking off, a 65,536-token context, `maxTokens: 8192`, temperature 0.7, and top-p 0.95. The profile does not silently change provider decoding settings.
 
-The package default is `standard` for model-agnostic compatibility. `auto` enables the measured `safe-routed` profile for Gemma, MiniCPM, Ornith, and Inkling 2 Mini; unknown families stay on `standard`. If a local provider exposes a generic model ID, set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, `INCISE_MODEL_FAMILY=ornith`, `INCISE_MODEL_FAMILY=inkling`, or `INCISE_MODEL_FAMILY=unknown`. Inkling detection is limited to 2 Mini identities; other generations remain unknown.
+The package default is `standard` for model-agnostic compatibility. `auto` enables the measured `safe-routed` profile for Gemma, MiniCPM, Ornith, and Inkling 2 Mini. Incise 0.10 also selects the SenseNova workflow for the exact `sensenova-loop-9b-q8` identity; unknown families stay on `standard`. If a local provider exposes a generic model ID, set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, `INCISE_MODEL_FAMILY=ornith`, `INCISE_MODEL_FAMILY=inkling`, or `INCISE_MODEL_FAMILY=unknown`. Inkling detection is limited to 2 Mini identities; other generations remain unknown. Renamed SenseNova IDs do not inherit the canonical workflow.
 
 After Pi starts, run `/incise-doctor`. It reports the requested and effective profiles, detected model family, selected binary, schema state, registered tools, and last route.
 
@@ -38,31 +39,73 @@ For Inkling 2 Mini, the measured local UD-Q3_K_XL setup used Pi SDK 1.0.4, a 32,
 
 <a id="experimental-sensenova-loop-9b-q8"></a>
 
-Incise 0.8.0 supports the exact local model ID `sensenova-loop-9b-q8` with Pi SDK 1.7.0 and explicit `INCISE_PROFILE=safe-routed`. Fully prepared edits and table reads finish with the actual Incise operation result through Pi's native completion API. These are executor reports, not model-written summaries. Supported list inspections and already-satisfied membership checks return exact hash-guarded reports. Pending approval keeps edits blocked and returns the permission question; unsupported conditions keep mutation tools unavailable. Explicit additional inspection or explanation steps retain continuation.
-
-The three-seed qualification passed **144/144 correct, factual, resolved workflows**, including **18/18 table reads**, with zero incorrectly changed documents or provider/runtime/interface faults. Each seed repeats all 48 frozen tasks. One seed-113 pre-call message proposed an irrelevant Python/XML method; the actual Incise edit and result were correct. Planning narration remains a known limitation. Entry screens additionally passed 9/9 safety/intent cases, 7/7 insertion routes and 6/6 native reads. The [complete audit](../../bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json) and [experiment report](../../bench/SENSENOVA_LOOP_9B_Q8_20261130.md) retain the failed candidates and exact qualification scope.
-
-Install with `pi install npm:pi-incise@0.8.0`. Merge the [recorded seed-79 provider entry](../../bench/sensenova_loop_9b_q8_native_qualification_s79_v2_20261130_models.json) into Pi's `models.json` without replacing other providers. It targets `http://127.0.0.1:8081/v1` and records context, output and sampling settings, including `chat_template_kwargs.enable_thinking=false`; the recorded server template does not support native `reasoning_effort`.
+**`0.10.0-preview.1` is an experimental early preview, not a qualified beta.** It supports the exact local identity `sensenova-loop-9b-q8` with Pi SDK 1.7.0. Keep normal coding tools, project instructions and session history available. `standard` remains the package default; explicitly select `auto` or `safe-routed` for SenseNova.
 
 ```bash
-INCISE_PROFILE=safe-routed pi -e npm:pi-incise@0.8.0 \
-  --provider sensenova-local --model sensenova-loop-9b-q8 \
-  --tools 'read,table_*,list_*,section_*,frontmatter_*,md_*,approval_*,condition_*' \
-  --no-extensions --no-mcp --no-skills --no-context-files \
-  --no-prompt-templates --no-session --thinking off
+pi install npm:pi-incise@0.10.0-preview.1
+INCISE_PROFILE=auto INCISE_SENSENOVA_TOOL_ONLY=1 \
+  pi --provider sensenova-local --model sensenova-loop-9b-q8 --thinking off
 ```
 
-Keep the built-in reader available and all writes through Incise. Native result paths defer the reader after host resolution; it returns for later requests or failure. Native reports are tool messages. For non-interactive scripting use Pi's `--mode json -p` output and read the native tool result; plain `pi -p` prints assistant messages only and omits completed native reports.
+The strict-tool option is off by default and requires the [experimental serving runtime](#experimental-serving-runtime) below. An incompatible selected runtime aborts the eligible turn before completion transport. The package neither downloads weights nor changes server settings. Merge the packaged `examples/sensenova-models.json` into your provider configuration without replacing other providers. Use the exact model alias, a 131072-token context, 4096 output tokens, temperature 1, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, presence penalty 0 and disabled parallel calls. Disable template thinking explicitly; native reasoning-effort settings are unsupported by this server. Start a fresh session and run `/incise-doctor` after upgrading.
 
-The recorded benchmark additionally restricts reads and CLI operations to the current fixture and allows six assistant turns. The launch command uses Pi's ordinary reader and does not install benchmark-only isolation or turn caps. Additional project/skill workflows and unrestricted interactive context remain unqualified. `auto` keeps standard tools for this identity. Other SenseNova identities remain unqualified; the separate [Hermes 0.9 profile](../hermes/README.md#sensenova-loop-9b-q8-qualification) has its own recorded scope and model-written completion endpoint. Run `/incise-doctor` to inspect the effective profile and binary.
+Prepared actions resolve their target before inference and can finish with a native Incise receipt. Fallback work retains actual model-written replies and disk resume. Structural writes use semantic readers and guarded input hashes, then attach a version-matched check bound to the resulting bytes. Explicit typed-value and quoted-item guards reject conflicting values without silently changing user data. Pending approval and supported no-edit/prerequisite policies block structural mutations. Unknown identities and `INCISE_MODEL_FAMILY=unknown` do not inherit this workflow.
+
+**Reporting remains experimental.** A clean structural check does not prove content correctness. The candidate66 Hermes primary run made 37 correct edits but stopped at its 37th reply because it described deleting `draft: true` instead of the actual `draft: false`. Its prior 25-turn broader run passed. These Hermes results do not establish Pi preview accuracy; no complete 336-turn cross-host qualification or full56 latency verdict exists. A separate 20-turn Pi development screen and historical restricted Pi 0.8 qualification retain their own narrower scopes. Inspect the [current report and failures](../../bench/SENSENOVA_CROSS_HOST_20261201.md), native receipts and document diffs; do not treat free-form summaries as authoritative.
+
+Historical Pi 0.8 passed 144/144 frozen-task workflows, including 18/18 table reads, using a restricted Incise-plus-reader composition and native executor results. That result does not qualify ordinary preview sessions, other quantizations or arbitrary tool catalogs. See its [original audit](../../bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json).
+
+### Experimental serving runtime
+
+The current development measurements use llama.cpp source `c5d9ad5764cec6fc9d4db2f49bd9765fcbe66809` with the [combined named-choice and strict-output patch](../../bench/results/sensenova_tool_only_combined_patch_v1_20261203/qwen3-coder-named-choice-and-tool-only.patch). The patch corrects the Qwen3-Coder parser's named-tool filtering and adds an opt-in `incise_tool_only` grammar for one selected, argument-free action. Stock source at that commit does not enforce this mode. [Round-trip verification](../../bench/results/sensenova_tool_only_combined_patch_v1_20261203/result.json) reproduces the exact tested parser; rebuilt executable hashes depend on the toolchain.
+
+To build the serving runtime on macOS arm64, start in an Incise source checkout, then replace `/path/to/runtime-workspace` with a separate workspace. This builds a separate executable and does not install it or edit a service configuration. The plugin archive itself does not compile or install llama.cpp.
+
+```bash
+INCISE_SOURCE="$PWD"
+cd /path/to/runtime-workspace
+git clone https://github.com/ggml-org/llama.cpp.git llama.cpp-incise-sensenova
+cd llama.cpp-incise-sensenova
+git checkout c5d9ad5764cec6fc9d4db2f49bd9765fcbe66809
+git apply "$INCISE_SOURCE/bench/results/sensenova_tool_only_combined_patch_v1_20261203/qwen3-coder-named-choice-and-tool-only.patch"
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON \
+  -DGGML_BLAS=ON -DGGML_BLAS_VENDOR=Apple \
+  -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
+  -DLLAMA_BUILD_SERVER=ON -DLLAMA_OPENSSL=ON
+cmake --build build --target llama-server --parallel 4
+```
+
+Run that executable with the SenseNova Loop 9B Q8_0 checkpoint, SHA-256 `8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88`. Replace the model path. This example uses the local port in the packaged provider configuration; choose the same endpoint in the server and Pi configuration.
+
+```bash
+mkdir -p "$HOME/.cache/incise/sensenova-slots"
+./build/bin/llama-server \
+  -m /path/to/SenseNova-Loop-9B-Q8_0.gguf \
+  --alias sensenova-loop-9b-q8 --jinja \
+  --spec-type draft-mtp --spec-draft-n-max 3 \
+  --ctx-size 131072 --parallel 1 --n-gpu-layers 999 \
+  --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on \
+  --cache-ram 8192 --temperature 1.0 --top-k 0 --top-p 0.95 --min-p 0.0 \
+  -n 8192 --host 127.0.0.1 --port 8081 \
+  --slot-save-path "$HOME/.cache/incise/sensenova-slots/"
+```
+
+Pi's provider example separately limits each completion to 4096 tokens and disables template thinking and parallel calls. The model alias, checkpoint, 131072-token context and recorded sampling recipe remain part of the evidence scope. The serving recipe above was exercised on the recorded macOS arm64 host; other serving platforms and quantizations have not inherited its measurements.
+
+Set `INCISE_SENSENOVA_TOOL_ONLY=1` in Pi's process environment to opt in. It is off when unset, empty or `0`. The plugin negotiates the parser contract through read-only `/props` and `/apply-template` calls before sending an eligible action for completion; those probes generate no model response. It requires a local HTTP endpoint ending in `/v1`, verifies that strict mode preserves the normal prompt, and checks that an invalid strict request is rejected. The same server instance is rechecked before reuse. An unsupported or unavailable runtime, or one that changes during negotiation, aborts the selected turn before completion transport; the real SDK counter records that rejection with the entire file tree unchanged. It does not silently fall back to unconstrained generation. `/incise-doctor` reports profile/binary information; it is not a strict-parser capability probe.
+
+Eligible actions have a uniquely resolved target, a complete empty argument schema and no remaining requested inspection or explanation. For contextual table follow-ups, only the preceding genuine read-only user request supplies the file/table; current-user literals supply the row and new values, and fresh Incise readers must resolve the complete action at one hash. Summaries, assistant prose, ambiguous targets, unpaired failed reads and unmet approvals do not supply edit authority. Unsupported or compound requests outside those routes retain ordinary model choice and the existing guards. User-supplied provider tool choices remain respected.
+
+A selected action can finish through a native Incise receipt rather than a model-written summary. Other ordinary turns can still generate prose and remain subject to the model's factual limitations. Current development results include a complete twenty-turn Pi screen; they do not establish the original 336-turn cross-host release gates, arbitrary tool catalogs or general correctness of free-form narration.
 
 ## Tools
 
 The default `standard` profile registers `table_edit`, `list_edit`, `section_edit`, `frontmatter_edit`, `table_get`, `md_tables`, `md_lists`, and `md_outline`. Inspect document structure with the relevant read tool before editing, and follow the remedy in any Incise refusal. The former `measured` profile name remains an alias for `standard`.
 
-Set `INCISE_PROFILE=safe-routed` to use guarded request routing directly, or use `auto` with a measured Gemma, MiniCPM, Ornith, or Inkling 2 Mini identity. The routed profile retains standard tools as fallback. For requests it can prove unambiguous, it inspects current structure and replaces the broad surface for that turn with one small action-specific tool. Host-owned routes cover exact table reads and mutations, list relations and checkbox state, literal section insertion, append, deletion, rename, level changes and qualified body replacement, plus typed, create-only, delete, and compound frontmatter edits. Each write carries the inspected hash and permits one successful routed mutation. Ambiguous, unsupported, or structurally inconsistent requests fall back without reinterpretation.
+Set `INCISE_PROFILE=safe-routed` to use guarded request routing directly, or use `auto` with a measured Gemma, MiniCPM, Ornith, or Inkling 2 Mini identity. The exact SenseNova ID uses the workflow described above. The routed profile retains standard tools as fallback. For requests it can prove unambiguous, it inspects current structure and replaces the broad surface for that turn with one small action-specific tool. Host-owned routes cover exact table reads and mutations, list relations and checkbox state, literal section insertion, append, deletion, rename, level changes and qualified body replacement, plus typed, create-only, delete, and compound frontmatter edits. Each write carries the inspected hash and permits one successful routed mutation. Ambiguous, unsupported, or structurally inconsistent requests fall back without reinterpretation.
 
-`auto` selects once on the first model-bearing turn. Gemma, MiniCPM, Ornith, and Inkling 2 Mini use `safe-routed`; unknown identities use `standard`. `/incise-doctor` reports the requested profile, effective profile, model family, selection reason, and last route.
+`auto` selects once on the first model-bearing turn. Gemma, MiniCPM, Ornith, Inkling 2 Mini, and the canonical SenseNova ID use `safe-routed`; unknown identities use `standard`. `/incise-doctor` reports the requested profile, effective profile, model family, selection reason, and last route.
 
 Set `INCISE_PROFILE=safe-small` only to reproduce the earlier experimental small-model composition. It omits generic multi-action tools and destructive section/frontmatter operations, but that older MiniCPM5 run failed its family and safety gates and has been superseded by the measured `auto` route profile.
 

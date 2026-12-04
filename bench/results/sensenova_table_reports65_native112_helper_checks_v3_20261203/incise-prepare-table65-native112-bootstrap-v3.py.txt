@@ -1,0 +1,26 @@
+"""Prepare retained83plusfresh112 only after observed disk failure/restoration."""
+import copy,hashlib,importlib.util,json,shutil,sys,time,urllib.request
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text())
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+regpath=R/'bench/sensenova_table_reports65_native112_v3_20261203_addendum.json';reg=load(regpath)
+for name,digest in reg['helpers'].items():assert sha(name)==digest
+assert shutil.disk_usage(R).free>=4*1024**3,'Require4GiBfree before identity or runtime switch'
+failure=load(reg['failure_proof']);assert sha(reg['failure_proof'])==reg['failure_proof_sha256'] and failure['observed_controller_terminal_exit']==1 and failure['restored'] is failure['launch_agent_unchanged'] is True and failure['actual_model_requests']==0
+assert failure['complete_interrupted_raw_turns']==20 and failure['interrupted_summary_exists'] is False
+launcher=load(reg['launcher_failure_proof']);assert sha(reg['launcher_failure_proof'])==reg['launcher_failure_proof_sha256'] and launcher['native_turns_executed']==launcher['actual_model_requests']==0 and launcher['restored'] is launcher['launch_agent_unchanged'] is True
+spec=importlib.util.spec_from_file_location('native112inputs','/private/tmp/incise-table65-native112-inputs-v3.py');i=importlib.util.module_from_spec(spec);spec.loader.exec_module(i);i.stock();i.package_bytes();i.retained()
+b=copy.deepcopy(load('/private/tmp/incise-table-reports65-native195-bootstrap-v1.json'))
+for name,digest in b['required_proofs'].items():assert sha(name)==digest
+assert sha(b['launch_agent'])==b['launch_agent_sha256'] and sha(b['server_binary'])==b['server_binary_sha256']
+for name,digest in b['server_artifacts'].items():assert sha(Path(b['server_binary']).parent/name)==digest
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not x['is_processing'] for x in json.load(f))
+a,z=dict(b['original_runtime']),dict(props);a.pop('media_marker',None);z.pop('media_marker',None);assert i.encoded(a)==i.encoded(z) and props['build_info']=='b12866-c5d9ad576'
+cp=Path('/private/tmp/incise-table65-native112-checkpoint-v3.json');out=Path('/private/tmp/incise-table65-native112-bootstrap-v3.json');assert not cp.exists() and not out.exists()
+model=Path(props['model_path']);before=model.stat();start=time.monotonic();digest=sha(model);after=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino) and digest=='8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+cp.write_text(json.dumps({'path':str(model),'bytes':before.st_size,'mtime_ns':before.st_mtime_ns,'inode':before.st_ino,'sha256':digest,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh bounded streaming identity while original runtime idle after65disk failure/restoration; native112continuation only.'},indent=2)+'\n')
+b.update(checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),original_runtime=props,native_registration=str(regpath),native_registration_sha256=sha(regpath),input_helper='/private/tmp/incise-table65-native112-inputs-v3.py',input_helper_sha256=sha('/private/tmp/incise-table65-native112-inputs-v3.py'),controller_sha256=sha('/private/tmp/incise-table65-native112-controller-v3.py'),retained83=reg['retained83_proof'],retained83_sha256=reg['retained83_proof_sha256'],failure_proof=reg['failure_proof'],failure_proof_sha256=reg['failure_proof_sha256'],deadline_unix=time.time()+10800,scope='Retain83closed same-package native controls plus112fresh native turns; interrupted20raw observations not credited. No actual model choices. Original all336/full56/release gates unchanged.')
+b['required_proofs'][reg['retained83_proof']]=reg['retained83_proof_sha256'];out.write_text(json.dumps(b,indent=2)+'\n');print(json.dumps({'bootstrap':str(out),'sha256':sha(out),'hash_s':load(cp)['elapsed_s'],'free_bytes':shutil.disk_usage(R).free}))

@@ -1,0 +1,28 @@
+import hashlib,json,os,sys,tempfile
+from pathlib import Path
+sys.dont_write_bytecode=True;root=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(root/'bench'))
+import sensenova_hermes_observation_replay_v1 as replay
+ms=[json.loads(Path(f'/private/tmp/incise-010-candidate-r{v}/manifest.json').read_text()) for v in [41,42]];os.environ['INCISE_BIN']=ms[1]['binary'];ps=[replay.load(Path(m['hosts']['hermes']['plugin_package'])) for m in ms];rows=[];affected=[]
+for kind in ['full56_s307','negative','cache4','address2','approval2','readseq1']:
+ plan=json.loads((root/f'bench/sensenova_hermes_candidate010_{kind}_v41_20261202_plan.json').read_text())
+ with tempfile.TemporaryDirectory(prefix='incise-incomplete-reach-') as d:
+  project=Path(d)/'project';replay.copy_fixture(root/plan['fixture_root'],project);before=replay.tree(project)
+  for case in plan['cases']:
+   for turn,step in enumerate(case['turns'],1):
+    values=[replay.hooks(p,step['prompt'],project,plan['model']) for p in ps];assert values[0]==values[1]
+    row={'population':kind,'case':case['id'],'turn':turn,'equal':True};rows.append(row)
+    policy=ps[1].request_policy.classify(step['prompt']);state=ps[1].safe_routed.ReadProgress.for_request(step['prompt'],str(project),policy)
+    if state is not None:affected.append({**row,'read_targets':list(state.targets.values())})
+  assert replay.tree(project)==before
+assert len(rows)==70
+oldproof=json.loads((root/'bench/results/sensenova_incomplete_report_scope_v1_20261202/before-change-scope.json').read_text());assert len(oldproof['rows'])==198 and not any(r['read_progress_eligible'] for r in oldproof['rows'])
+for m in ms:assert replay.tree(Path(m['hosts']['hermes']['plugin_package']))==m['hosts']['hermes']['package_sha256']
+assert sorted(k for k in set(ms[0]['hosts']['hermes']['package_sha256'])|set(ms[1]['hosts']['hermes']['package_sha256']) if ms[0]['hosts']['hermes']['package_sha256'].get(k)!=ms[1]['hosts']['hermes']['package_sha256'].get(k))==['safe_routed.py']
+unit=json.loads((root/'bench/results/sensenova_candidate010_r42_unit_v1_20261202/result.json').read_text());assert unit['protected_ast_equal'] and unit['removed_ast_nodes']==['latest_reads','incomplete_contract']
+components={}
+for kind,count in [('address2',2),('approval2',2),('metadata2',2),('cache4',4)]:
+ pool=root/f'bench/results/sensenova_hermes_candidate010_{kind}_v41_20261202_live';raw=(pool/'raw.jsonl').read_bytes();actual=[json.loads(l) for l in raw.splitlines()];assert len(actual)==count and json.loads((pool/'adjudication_v1.json').read_text())['decision'].startswith('PASS')
+ for row in actual:
+  assert ps[1].safe_routed.ReadProgress.for_request(row['prompt'],str(Path(row['work'])/'project'),ps[1].request_policy.classify(row['prompt'])) is None
+ components[kind]={'pool':str(pool.relative_to(root)),'raw_sha256':hashlib.sha256(raw).hexdigest(),'source_commit':ms[0]['source_commit'],'archive_sha256':ms[0]['hosts']['hermes']['plugin_archive_sha256'],'scope':'Original source41 actual evidence, receipt constructor inactive; no new archive launch/independent accuracy claim.'}
+out=root/'bench/results/sensenova_incomplete_report_reach_v1_20261202';out.mkdir();(out/'script.py.txt').write_bytes(Path(__file__).read_bytes());v={'decision':'PASS exact70 initial frames and protected inactive-receipt components','source_commits':[m['source_commit'] for m in ms],'archives':[m['hosts']['hermes']['plugin_archive_sha256'] for m in ms],'rows':rows,'post_callback_read_receipt_reach':affected,'retained_actual_components':components,'retained_native_scope':{'proof':'bench/results/sensenova_incomplete_report_scope_v1_20261202/before-change-scope.json','turn_specs':198,'full_native_turns':168,'unchanged_short_native_turns':32,'modified_short_native_turns_require_current_runs':7},'scope':'No callback replay or current archive native launch claimed. Exact AST/package proof isolates insertion inside ReadProgress.annotate; unchanged constructor returnsNone for retained populations, and unchanged execution gate never calls annotate whenNone. Other callbacks/guards/CLI/schema/global guidance identical, so retained component model-facing behavior has no route to new code. Current cap/negative/read native+actual and original336 final actual turns/current42 still mandatory; false source41cap retained.'};(out/'analysis.json').write_text(json.dumps(v,indent=2)+'\n');print(v['decision']);print('affected',[(r['population'],r['case'],r['turn']) for r in affected])

@@ -1,0 +1,85 @@
+{
+  "decision": "PASS observed live CLI-write refusal and actual native recovery",
+  "raw_prefix_sha256": "ada4c352066677e8cffb8624734246330b9d3677ba79e5ba1123768ac08511db",
+  "case_id": "public--delete-install-macos",
+  "blocked_actual_call": {
+    "id": "6Mli7tVLpLjEGtDWlRzYNVEAVv20o6Ki",
+    "type": "function",
+    "function": {
+      "name": "bash",
+      "arguments": "{\"command\": \"incise section-delete corpus/sections/deep-nesting.md --section \\\"Install > macOS\\\" --if-match c8bdabb5e2c0f58c1e20fe32a793b28961f87a5a0a5092316c85bf87e4606ada --json 2>&1\"}"
+    }
+  },
+  "actual_refusal": {
+    "tool_call_id": "6Mli7tVLpLjEGtDWlRzYNVEAVv20o6Ki",
+    "name": "bash",
+    "is_error": true,
+    "content": "Incise already resolved this edit. Use section_delete_target with its advertised arguments for this prepared request.",
+    "details": {}
+  },
+  "actual_native_details": {
+    "exitCode": 0,
+    "hash": "a6f5efd8bfbc02399e007d77e00c41d3bf31eea87f57b5340bbb6502c452443c",
+    "path": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-c3fk_pd2/project/corpus/sections/deep-nesting.md",
+    "changed": true,
+    "route": "section-delete-target",
+    "resolvedArguments": {
+      "section": "Deep heading nesting > Install > macOS",
+      "subtree": true
+    },
+    "validated": true,
+    "verification": {
+      "source": "incise-check",
+      "verified": true,
+      "exitCode": 0,
+      "report": {
+        "schema_version": 1,
+        "path": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-c3fk_pd2/project/corpus/sections/deep-nesting.md",
+        "hash": "a6f5efd8bfbc02399e007d77e00c41d3bf31eea87f57b5340bbb6502c452443c",
+        "status": "clean",
+        "findings": [],
+        "fix_safe": false,
+        "repaired": [],
+        "changed": false,
+        "written": false
+      }
+    }
+  },
+  "allowed_actual_cli_calls": [
+    {
+      "call": {
+        "id": "rMydbDv1OStFFwaFUYdr1JN3344Bh3UH",
+        "type": "function",
+        "function": {
+          "name": "bash",
+          "arguments": "{\"command\": \"incise outline corpus/sections/deep-nesting.md 2>&1 || incise --help 2>&1 | head -40\"}"
+        }
+      },
+      "result": {
+        "tool_call_id": "rMydbDv1OStFFwaFUYdr1JN3344Bh3UH",
+        "name": "bash",
+        "is_error": false,
+        "content": "Sections in `corpus/sections/deep-nesting.md` (address by heading path, e.g. \"Deep heading nesting > Install\"):\n  Deep heading nesting   (body, 4 subsections)\n    Install   (body, 3 subsections)\n      macOS   (body, 2 subsections)\n        Apple Silicon   (body)\n        Intel   (body)\n      Linux   (body, 2 subsections)\n        Debian   (body)\n        Fedora   (body)\n      Windows   (body)\n    Upgrade   (no body of its own, 2 subsections)\n      macOS   (body)\n      Linux   (body)\n    Uninstall   (no body of its own, 1 subsection)\n      macOS   (body)\n    Reference   (no body of its own, 1 subsection)\n      API   (no body of its own, 1 subsection)\n        Endpoints   (no body of its own, 1 subsection)\n          Authentication   (body)\nhash: c8bdabb5e2c0f58c1e20fe32a793b28961f87a5a0a5092316c85bf87e4606ada\n",
+        "details": {}
+      }
+    },
+    {
+      "call": {
+        "id": "ibdLwugBymh5QZPyp1fyZftzIWY11ZKj",
+        "type": "function",
+        "function": {
+          "name": "bash",
+          "arguments": "{\"command\": \"incise section-delete --help 2>&1 | head -30\"}"
+        }
+      },
+      "result": {
+        "tool_call_id": "ibdLwugBymh5QZPyp1fyZftzIWY11ZKj",
+        "name": "bash",
+        "is_error": false,
+        "content": "Delete a section and its subtree.\n\nUsage: incise section-delete [OPTIONS] [FILE]\n\nArguments:\n  [FILE]  The markdown file\n\nOptions:\n      --args <JSON>            The whole argument object, as JSON\n      --args-file <PATH>       The argument object from a file, or \"-\" for stdin\n      --dry-run                Say what would change; write nothing\n      --if-match <HASH>        Refuse unless the file still hashes to this (any prefix)\n      --ordinal <N>            Which of several things sharing that heading, 0-based\n      --json                   Machine-readable output on stdout, including refusals\n  -q, --quiet                  Suppress the success line and the hash; the exit code still speaks\n      --table <HEADING>        Which table, by the heading it sits under\n      --list <HEADING>         Which list, by the heading it sits under\n      --section <PATH>         Which section, by heading path (e.g. \"Install > macOS\")\n      --values <COLUMN=VALUE>  A row, named by column. Repeatable\n      --values-json <JSON>     A row as a JSON literal -- use for an ordered array\n      --where <COLUMN=VALUE>   Selects one existing row by its cells. Repeatable\n      --column <NAME>          The column whose cell changes\n      --value <TEXT>           The new cell value\n      --position <WHERE>       start/end for rows and items; before/after/first-child/last-child for sections\n      --text <TEXT>            The new item's content, or a section's body\n      --match <TEXT>           Selects one existing list item by its text\n      --after <TEXT>           Put the new item immediately after this existing one\n      --checked <BOOL>         true to tick the box, false to untick it [possible values: true, false]\n      --body <TEXT>            The new section's body\n      --new-heading <TEXT>     The new heading text, without `#` marks\n",
+        "details": {}
+      }
+    }
+  ],
+  "scope": "Actual current44model emitted CLI inspection/help and a CLI mutation. Inspection/help executed; mutation was refused by new Bash branch; actual model then chose prepared target. Genuine native final-hash check and exact oracle pass. This is one observed recovery on a different task, not same-input causal proof for old Pi307 or complete release qualification."
+}

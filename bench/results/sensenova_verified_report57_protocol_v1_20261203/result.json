@@ -1,0 +1,68 @@
+{
+  "decision": "PASS synthetic public grammar protocol4",
+  "plan_sha256": "7bd31f7418f83a83c25aac0f1b13b560b1acfeaaa8838c439c0d6f15955f12e5",
+  "tests": [
+    {
+      "id": "ascii-none",
+      "http_status": 200,
+      "elapsed_s": 4.740290624991758,
+      "request_sha256": "8d5693d34d4e5c9218f7452ca90e64f627c2795b07e1fb39be5e3a3b23981d49",
+      "response_sha256": "b54cd3dcd2f15c6dbeee767d276871d30ec6aa84ebb465512ff695a07b3db0b6",
+      "content": "Synthetic receipt: status info; findings 6.",
+      "tool_calls": [],
+      "additional_nonempty_fields": [],
+      "finish_reasons": [
+        "stop"
+      ],
+      "pass": true
+    },
+    {
+      "id": "quoted-unicode-tools-none",
+      "http_status": 200,
+      "elapsed_s": 12.270350916980533,
+      "request_sha256": "d16cc692695036ccd4d1d6446c2bbe8c3861d7fe2329e97c89b49ae1dd250f7b",
+      "response_sha256": "f8af8b3f810c3130a40192e75d3e776163f2471dc03da15255215841b7222ae7",
+      "content": "Synthetic values: \"gamma\"; \"R\u00f3wan\"; backslash \\; newline\nsecond line.",
+      "tool_calls": [],
+      "additional_nonempty_fields": [],
+      "finish_reasons": [
+        "stop"
+      ],
+      "pass": true
+    },
+    {
+      "id": "stream-adversarial",
+      "http_status": 200,
+      "elapsed_s": 13.460663832986029,
+      "request_sha256": "47bbcded298a0a9ccc062c7e1cd97f53ffaed25071cf61c3adcd5c62b018caee",
+      "response_sha256": "8ed8ba6a1ae21006744eadb7e387444884d7da379485ce4de186cbe9426c3591",
+      "content": "Synthetic receipt: State = done; Owner = Rowan. Check status: info; findings: 6 table.ragged_alignment (info, explicit).",
+      "tool_calls": [],
+      "additional_nonempty_fields": [],
+      "finish_reasons": [
+        "stop"
+      ],
+      "pass": true
+    },
+    {
+      "id": "conflicting-active-tools",
+      "http_status": 400,
+      "elapsed_s": 0.002354291995288804,
+      "request_sha256": "022ebabfce1eb98764a5eac3fa98986f9690d67e7eaf15eed9d4ee2ae7c67d41",
+      "response_sha256": "ed483e93966ce5442710ca97739de1ebe4d999407eeaca9947388560639e1f9c",
+      "error": {
+        "error": {
+          "code": 400,
+          "message": "Cannot use custom grammar constraints with tools.",
+          "type": "invalid_request_error"
+        }
+      },
+      "pass": true
+    }
+  ],
+  "runtime_unchanged": true,
+  "idle": true,
+  "scope": "Synthetic literal-output protocol tests only. No file edit, product behavior change, model factual-accuracy score or original336 release qualification. Original service remains running without restart.",
+  "product_change": false,
+  "qualification": "No factual-accuracy or336/full56/release qualification. Literal constrained synthetic output only."
+}

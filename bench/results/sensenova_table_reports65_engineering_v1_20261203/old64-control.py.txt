@@ -1,0 +1,19 @@
+"""Run final new regression tests against unchanged extracted candidate64 code."""
+import hashlib,importlib.util,io,json,sys,unittest,uuid
+from pathlib import Path
+from unittest.mock import patch
+R=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(R/'bench'))
+import test_sensenova_prepared_reports65 as tests
+from sensenova_test_plugin_v1 import TemporaryFileSafety
+root=Path('/private/tmp/incise-010-candidate-r64-v1/hermes/incise')
+manifest=json.loads(Path('/private/tmp/incise-010-candidate-r64-v1/manifest.json').read_text())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+assert {str(p.relative_to(root)):sha(p) for p in root.rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc'}==manifest['hosts']['hermes']['package_sha256']
+def old_plugin():
+ name='incise_old64_control_'+uuid.uuid4().hex;s=importlib.util.spec_from_file_location(name,root/'__init__.py',submodule_search_locations=[str(root)]);m=importlib.util.module_from_spec(s);sys.modules[name]=m;s.loader.exec_module(m);m.safety._fs=TemporaryFileSafety();m.safety._IMPORT_ERROR=None;return m
+output=io.StringIO()
+with patch.object(tests,'load_plugin',old_plugin):
+ result=unittest.TextTestRunner(stream=output).run(unittest.defaultTestLoader.loadTestsFromTestCase(tests.TableAddReportTests))
+assert result.testsRun==7 and len(result.failures)==7 and not result.errors
+log=Path('/private/tmp/incise-table65-old64-control-v1.log');log.open('x').write(output.getvalue())
+print(json.dumps({'decision':'PASS regression sensitivity control: final new tests reject unchanged candidate64 reporting gap','tests_run':result.testsRun,'expected_assertion_failures':len(result.failures),'unexpected_errors':len(result.errors),'test_sha256':sha(R/'bench/test_sensenova_prepared_reports65.py'),'old64_manifest_sha256':sha('/private/tmp/incise-010-candidate-r64-v1/manifest.json'),'old64_complete_package_verified':True,'log':str(log),'log_sha256':sha(log),'scope':'Real CLI temporary fixtures and old64 package namespace, unchanged final test code. Expected failures are a counterfactual test control, not a changed historical model pool or new model failure. No provider requests.'}))

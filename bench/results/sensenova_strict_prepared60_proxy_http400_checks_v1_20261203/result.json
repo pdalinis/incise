@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "check": "units",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_sensenova_*.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "equivalence",
+      "argv": [
+        "python3",
+        "bench/sensenova_strict_collector_equivalence_v2.py"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "source_sha256": {
+    "bench/sensenova_hermes_capability_proxy_v2.py": "8bb99744a1b0589ec5554fd393da6e3cf04f43720042ea8de72489eb8dc596d5",
+    "bench/test_sensenova_capability_proxy_v2.py": "3123900f639414ceac68e5bd7ba7e58283da3acc0c4edb6c2f6e5b308cab776f",
+    "bench/sensenova_strict_collector_equivalence_v2.py": "e5ee49c00d696827a1c1f937495dd68d021637f5cf5c6c02b17c09d15874dc92",
+    "bench/sensenova_hermes_candidate_strict_prepared_v2.py": "6cedceeef090f9c0794d74c4932d6f23f40ebeb31fc96cf6faeba6d32e083770",
+    "bench/sensenova_hermes_candidate_negative_strict_prepared_v3.py": "96a28fdc1b809c47eee03fd48fe07314d1fe6f0134ade6e0f3a8fad4f5f1dc41",
+    "bench/sensenova_hermes_candidate_negative_strict_prepared_v4.py": "6ad4ef5cc62b0501286a8c1c5740d054dbc1fcb1a0da73b29ed50550fe3cc131"
+  },
+  "pass": true,
+  "complete": true,
+  "scope": "Versioned recorder-only fix; no product/package change or model calls. Native qualified control failure retained; new native/actual runs still required."
+}

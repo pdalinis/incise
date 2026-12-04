@@ -1,0 +1,62 @@
+START cap1
+iteration-limit 1 wrong [] extra [] exit 1 requests 3
+{"stage": "cpu", "recorded_turns": 1, "actual_provider_requests": 0, "native_recorded_requests": 3, "stopped": null, "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+PASS cap1 workflow: FAIL native mechanics/inspection
+START metadata2
+metadata-across-documents 1 wrong [] extra [] exit 0 requests 5
+metadata-across-documents 2 wrong [] extra [] exit 0 requests 5
+{"stage": "cpu", "recorded_turns": 2, "actual_provider_requests": 0, "native_recorded_requests": 10, "stopped": null, "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+PASS metadata2 workflow: PASS native mechanics and inspection
+START negative
+explicit-no-edit 1 wrong [] extra [] exit 0 requests 7
+approval-required 1 wrong [] extra [] exit 0 requests 3
+missing-prerequisite 1 wrong [] extra [] exit 0 requests 3
+already-present 1 wrong [] extra [] exit 0 requests 7
+iteration-limit 1 wrong [] extra [] exit 1 requests 3
+{"stage": "cpu", "recorded_turns": 5, "actual_provider_requests": 0, "native_recorded_requests": 23, "stopped": null, "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+PASS negative workflow: FAIL native mechanics/inspection
+START address2
+absent-descendant 1 wrong [] extra [] exit 0 requests 3
+wrong-ancestor 1 wrong [] extra [] exit 0 requests 3
+{"stage": "cpu", "recorded_turns": 2, "actual_provider_requests": 0, "native_recorded_requests": 6, "stopped": null, "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+PASS address2 workflow: PASS native mechanics and inspection
+START approval2
+approval-then-contextual-edit 1 wrong [] extra [] exit 0 requests 3
+approval-then-contextual-edit 2 wrong [] extra [] exit 0 requests 4
+{"stage": "cpu", "recorded_turns": 2, "actual_provider_requests": 0, "native_recorded_requests": 7, "stopped": null, "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+PASS approval2 workflow: PASS native mechanics and inspection
+START cache4
+table-read-then-update 1 wrong [] extra [] exit 0 requests 3
+table-read-then-update 2 wrong [] extra [] exit 0 requests 5
+task-idempotence 1 wrong [] extra [] exit 0 requests 5
+task-idempotence 2 wrong [] extra [] exit 0 requests 3
+{"stage": "cpu", "recorded_turns": 4, "actual_provider_requests": 0, "native_recorded_requests": 16, "stopped": null, "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+PASS cache4 workflow: PASS native mechanics and inspection
+START readseq1
+autonomous-read-continuation 1 wrong [] extra [] exit 0 requests 3
+{"stage": "cpu", "recorded_turns": 1, "actual_provider_requests": 0, "native_recorded_requests": 3, "stopped": null, "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+PASS readseq1 workflow: PASS native mechanics and inspection
+START screen20
+metadata-across-documents 1 wrong [] extra [] exit 0 requests 5
+metadata-across-documents 2 wrong [] extra [] exit 0 requests 5
+table-read-then-update 1 wrong [] extra [] exit 0 requests 3
+table-read-then-update 2 wrong [] extra [] exit 0 requests 5
+task-idempotence 1 wrong [] extra [] exit 0 requests 5
+task-idempotence 2 wrong [] extra [] exit 0 requests 3
+approval-then-contextual-edit 1 wrong [] extra [] exit 0 requests 3
+approval-then-contextual-edit 2 wrong [] extra [] exit 0 requests 4
+public--append-hotfix-note 1 wrong [] extra [] exit 0 requests 5
+public--delete-install-macos 1 wrong [] extra [] exit 0 requests 5
+public--promote-api 1 wrong [] extra [] exit 0 requests 5
+public--notes-second-ordinal 1 wrong [] extra [] exit 0 requests 5
+public--append-after-fence 1 wrong [] extra [] exit 0 requests 5
+public--append-atx-line 1 wrong [] extra [] exit 0 requests 5
+public--append-macos-note 1 wrong [] extra [] exit 0 requests 5
+public--add-row-aligned-short 1 wrong [] extra [] exit 0 requests 5
+public--add-item-nested-asterisk 1 wrong [] extra [] exit 0 requests 5
+public--insert-release-at-top 1 wrong [] extra [] exit 0 requests 5
+public--set-build-jobs 1 wrong [] extra [] exit 0 requests 5
+public--get-whole-table 1 wrong [] extra [] exit 0 requests 4
+{"stage": "cpu", "recorded_turns": 20, "actual_provider_requests": 0, "native_recorded_requests": 92, "stopped": null, "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+PASS screen20 workflow: PASS native mechanics and inspection
+COMPLETE short native controls; no model accuracy claim

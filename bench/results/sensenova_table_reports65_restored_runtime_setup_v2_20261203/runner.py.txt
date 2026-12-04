@@ -1,0 +1,27 @@
+"""Prospective process-nonce correction; no inference or service changes."""
+import ast,hashlib,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+focus_old=Path('/private/tmp/incise-prepare-table65-focus-bootstrap-v1.py');focus_new=focus_old.with_name('incise-prepare-table65-focus-bootstrap-v2.py');assert not focus_new.exists()
+s=focus_old.read_text().replace('sensenova_table_reports65_focus_v1_20261203_addendum.json','sensenova_table_reports65_focus_v2_20261203_addendum.json')
+s=s.replace("assert props==b['original_runtime'] and sha(b['launch_agent'])==b['launch_agent_sha256']", "expected,observed=dict(b['original_runtime']),dict(props);expected.pop('media_marker',None);observed.pop('media_marker',None)\nassert json.dumps(expected,sort_keys=True)==json.dumps(observed,sort_keys=True) and sha(b['launch_agent'])==b['launch_agent_sha256']")
+assert s!=focus_old.read_text();focus_new.write_text(s)
+broad_old=Path('/private/tmp/incise-prepare-table65-broader-bootstrap-v1.py');broad_new=broad_old.with_name('incise-prepare-table65-broader-bootstrap-v2.py');assert not broad_new.exists()
+s=broad_old.read_text().replace('sensenova_table_reports65_broader_v1_20261203_addendum.json','sensenova_table_reports65_broader_v2_20261203_addendum.json')
+s=s.replace("props=get('/props');assert props==b['original_runtime'] and all(not s['is_processing'] for s in get('/slots')) and sha(b['launch_agent'])==b['launch_agent_sha256']", "props=get('/props');expected,observed=dict(b['original_runtime']),dict(props);expected.pop('media_marker',None);observed.pop('media_marker',None)\nassert json.dumps(expected,sort_keys=True)==json.dumps(observed,sort_keys=True) and all(not s['is_processing'] for s in get('/slots')) and sha(b['launch_agent'])==b['launch_agent_sha256']")
+assert s!=broad_old.read_text();broad_new.write_text(s)
+freeze_old=Path('/private/tmp/incise-freeze-table65-broader-v1.py');freeze_new=freeze_old.with_name('incise-freeze-table65-broader-v2.py');assert not freeze_new.exists();freeze_new.write_text(freeze_old.read_text().replace('sensenova_table_reports65_broader_v1_20261203_addendum.json','sensenova_table_reports65_broader_v2_20261203_addendum.json'))
+for p in [focus_new,broad_new,freeze_new]:ast.parse(p.read_text())
+# Actual archived before/restored props establish why this process field differs.
+evidence=[]
+for folder in ['sensenova_section_reports64_native195_transition_v1_20261203','sensenova_section_reports64_primary_transition_v1_20261203']:
+ root=R/'bench/results'/folder;a=root/'original-before.json';z=root/'original-restored.json';before=load(a);after=load(z);assert [k for k in set(before)|set(after) if before.get(k)!=after.get(k)]==['media_marker']
+ for key in ['media_marker','build_info','model_path']:
+  changed=dict(after);changed[key]='TEST DIFFERENT';x,y=dict(before),dict(changed);x.pop('media_marker',None);y.pop('media_marker',None);assert (json.dumps(x,sort_keys=True)==json.dumps(y,sort_keys=True)) is (key=='media_marker')
+ evidence.append({'before':str(a),'before_sha256':sha(a),'restored':str(z),'restored_sha256':sha(z),'actual_changed_keys':['media_marker'],'non_nonce_change_controls_rejected':['build_info','model_path']})
+registrations=[]
+for kind,replacements in [('focus',{str(focus_old):str(focus_new)}),('broader',{str(broad_old):str(broad_new),str(freeze_old):str(freeze_new)})]:
+ old=R/f'bench/sensenova_table_reports65_{kind}_v1_20261203_addendum.json';new=R/f'bench/sensenova_table_reports65_{kind}_v2_20261203_addendum.json';assert not new.exists();reg=load(old);reg['supersedes_setup_registration']=str(old.relative_to(R));reg['superseded_setup_registration_sha256']=sha(old);reg['revision_reason']='Prospective before any65focus/broader runtime setup or actual model choice: permit only restored-process media_marker nonce, require exact typed equality for every other runtime property. Same original cases, samplers, budgets, safety, model and gates. No prior model resampling.';reg['helpers']={replacements.get(p,p):sha(replacements.get(p,p)) for p in reg['helpers']};new.write_text(json.dumps(reg,indent=2)+'\n');registrations.append({'path':str(new),'sha256':sha(new)})
+out=R/'bench/results/sensenova_table_reports65_restored_runtime_setup_v2_20261203';assert not out.exists();out.mkdir()
+for p in [focus_new,broad_new,freeze_new]:(out/(p.name+'.txt')).write_bytes(p.read_bytes())
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());result={'decision':'PASS prospective restored-process nonce setup correction; genuine recorded props controls','registrations':registrations,'evidence':evidence,'new_helpers':{str(p):sha(p) for p in [focus_new,broad_new,freeze_new]},'actual_model_requests':0,'service_changes':0,'scope':'Read-only archived before/restored original runtime props differ only media_marker. That nonce alone passes; changed build/model properties fail. V1definitions preserved unused; V2preparers/freezer preregistered before any focused/broader65setup. Current native195controller remains unchanged and running.'};(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(result['decision'])

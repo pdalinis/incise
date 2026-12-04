@@ -1,0 +1,13 @@
+import concurrent.futures,json,subprocess,time
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');out=root/'bench/results/sensenova_verified_cap_report59_checks_v1_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip();old=json.loads((root/'bench/results/sensenova_verified_report_v58_checks_v1_20261203/result.json').read_text());groups=[old['checks'][:4],old['checks'][4:7],old['checks'][7:9],old['checks'][9:]]
+def group(entries):
+ results=[]
+ for e in entries:
+  cwd=root/'plugins/pi' if e['check'].startswith('pi-') else root
+  start=time.monotonic()
+  with (out/(e['check']+'.log')).open('x') as log:rc=subprocess.run(e['argv'],cwd=cwd,stdout=log,stderr=subprocess.STDOUT).returncode
+  row={'check':e['check'],'argv':e['argv'],'cwd':str(cwd.relative_to(root)),'exit_code':rc,'elapsed_s':round(time.monotonic()-start,3)};results.append(row);print(json.dumps(row),flush=True)
+ return results
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:checks=[e for group_result in pool.map(group,groups) for e in group_result]
+r={'source_commit':head,'checks':checks,'complete':len(checks)==12,'pass':len(checks)==12 and all(e['exit_code']==0 for e in checks)};(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');raise SystemExit(0 if r['pass'] else 1)

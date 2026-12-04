@@ -1,0 +1,62 @@
+"""Metadata-only controls; no actual plans or response/outcome artifacts."""
+import copy,hashlib,importlib.util,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');helper=Path('/private/tmp/incise-section64-primary-equivalence-v1.py')
+s=importlib.util.spec_from_file_location('primary64_eq',helper);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+load=lambda p:json.loads(Path(p).read_text())
+def first_bool(value,path=()):
+ if type(value) is bool:return path
+ if isinstance(value,dict):
+  for k,v in value.items():
+   found=first_bool(v,path+(k,))
+   if found is not None:return found
+ if isinstance(value,list):
+  for i,v in enumerate(value):
+   found=first_bool(v,path+(i,))
+   if found is not None:return found
+ return None
+def bool_to_int(value,path):
+ parent=value
+ for key in path[:-1]:parent=parent[key]
+ assert type(parent[path[-1]]) is bool;parent[path[-1]]=int(parent[path[-1]])
+checks=[];registry=load(R/'bench/sensenova_section_reports64_native174_v2_campaign_v1_20261203.json')
+for seed in [307,331,353]:
+ for host in ['hermes','pi']:
+  path=R/next(e['path'] for e in registry['plans'] if e['seed']==seed) if host=='hermes' else R/f'bench/sensenova_pi_candidate010_documented_full56_s{seed}_v54_v1_20261203_plan.json'
+  native=load(path);actual=copy.deepcopy(native);added={str(helper):hashlib.sha256(helper.read_bytes()).hexdigest()}
+  actual['source_sha256']={**native['source_sha256'],**added};actual['results']={**native['results'],'live':f'/private/tmp/incise-primary64-{host}-{seed}-metadata-only-not-a-pool'}
+  assert not Path(actual['results']['live']).exists()
+  result=m.compare(native,actual,added,host);assert result['host']==host
+  checks.append([host,seed,'metadata positive control','PASS'])
+  boolpath=first_bool(actual['cases']);assert boolpath is not None
+  firstpin=next(iter(native['source_sha256']))
+  faults={
+   'float-seed':lambda p:p.update(seed=float(seed)),
+   'reordered-cases':lambda p:p['cases'].reverse(),
+   'changed-prompt':lambda p:p['cases'][0]['turns'][0].update(prompt=p['cases'][0]['turns'][0]['prompt']+' changed'),
+   'boolean-as-number':lambda p:bool_to_int(p['cases'],boolpath),
+   'changed-run-budget':lambda p:p.update(run_budget_s=p['run_budget_s']+1),
+   'changed-timeout':lambda p:p.update(timeout_s=p['timeout_s']+1),
+   'changed-iteration-bound':lambda p:p.update(max_iterations='changed'),
+   'changed-plugin-archive':lambda p:p.update(plugin_archive_sha256='0'*64),
+   'changed-snapshot':lambda p:p.update(source_snapshot_root='changed'),
+   'reordered-source-pins':lambda p:p.update(source_sha256=dict(reversed(list(p['source_sha256'].items())))),
+   'changed-source-pin':lambda p:p['source_sha256'].update({firstpin:'0'*64}),
+   'same-live-output':lambda p:p['results'].update(live=native['results']['live']),
+   'null-live-output':lambda p:p['results'].update(live=None),
+   'extra-output':lambda p:p['results'].update(extra='unbound'),
+   'bool-deadline':lambda p:p.update(deadline_unix=True),
+   'nan-deadline':lambda p:p.update(deadline_unix=float('nan')),
+   'runtime-unknown-control':lambda p:p['runtime'].update(unknown_control=None),
+   'unknown-null-control':lambda p:p.update(unknown_control=None),
+   'checkpoint-bytes-as-string':lambda p:p.update(checkpoint_identity_record={**m.checkpoint(p['checkpoint_identity_record']),'bytes':str(m.checkpoint(p['checkpoint_identity_record'])['bytes'])}),
+   'changed-checkpoint-hash':lambda p:p.update(checkpoint_identity_record={**m.checkpoint(p['checkpoint_identity_record']),'sha256':'0'*64}),
+  }
+  for name,change in faults.items():
+   changed=copy.deepcopy(actual);change(changed)
+   try:m.compare(native,changed,added,host)
+   except (AssertionError,ValueError,KeyError):checks.append([host,seed,name,'REFUSED'])
+   else:raise AssertionError((host,seed,name))
+result={'decision':'PASS metadata-only primary64 equivalence controls','positive_controls':6,'fault_refusals':len(checks)-6,'helper_sha256':hashlib.sha256(helper.read_bytes()).hexdigest(),'checks':checks,'actual_plans_created':0,'new_native_choices':0,'new_model_requests':0,'scope':'Six in-memory plan controls from recorded H64native/Pi54native source definitions. No actual plan, model outcome, review, summary or output pool created. Separate native completion/reach/provenance, broader25closure/restoration, exact runtime and all original336/latency/release gates remain required.'}
+with Path('/private/tmp/incise-section64-primary-equivalence-preflight-v1.json').open('x') as f:json.dump(result,f,indent=2);f.write('\n')
+print(json.dumps({k:v for k,v in result.items() if k!='checks'}))

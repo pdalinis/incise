@@ -1,0 +1,33 @@
+"""Candidate66 native stock control with outer permission for existing nested confinement."""
+import hashlib,json,subprocess,sys,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd')
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+plan_path=Path(sys.argv[1]).resolve();expected_plan=sys.argv[2];expected_snapshot=sys.argv[3]
+assert sha(plan_path)==expected_plan
+p=json.loads(plan_path.read_text());snapshot=Path(p['source_snapshot_root'])
+assert plan_path.parent==snapshot/'bench' and sha(snapshot/'snapshot.json')==expected_snapshot
+assert p['source_commit']=='7e27cf5b90067ff93ed3c71afc2f1d25eaaa9823'
+assert p['candidate_manifest_sha256']=='6ff7250598b5b2bcec5af80bf63b04cbba6cfe85f0cdda3362df80f6f1d9de68'
+assert p['choices'].startswith('No completion') and p['strict_prepared_calls'] is True
+assert p['verified_report'] is p['verified_cap_report'] is True
+assert sha(__file__)==p['source_sha256'][__file__]
+out=R/'bench/results/sensenova_approval_reports66_stock_native_control_v2_20261203'
+out.mkdir(exist_ok=False);(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+result={'decision':'INCOMPLETE native stock control; no pass inferred','actual_model_requests_allowed':0}
+def get(path):
+ with urllib.request.urlopen('http://127.0.0.1:8081'+path,timeout=5) as response:return json.load(response)
+try:
+ assert get('/props')==p['runtime'] and p['runtime']['build_info']=='b12866-c5d9ad576'
+ assert all(not slot['is_processing'] for slot in get('/slots'))
+ with (out/'collector.log').open('x') as log:
+  run=subprocess.run([sys.executable,'/private/tmp/incise-run-frozen-plan.py','cpu',str(plan_path),expected_plan],
+      cwd=R,stdout=log,stderr=subprocess.STDOUT,timeout=min(1200,max(1,p['deadline_unix']-time.time())))
+ result.update(collector_exit=run.returncode,decision='Native stock collector terminal; raw output requires review',pool=p['results']['cpu'])
+except BaseException as error:
+ result.update(decision='FAIL native stock control setup/execution; preserve and stop',error=repr(error));raise
+finally:
+ result['original_service_unchanged_idle']=get('/props')==p['runtime'] and all(not slot['is_processing'] for slot in get('/slots'))
+ result['original_plist_sha256']=sha('/Users/peter/Library/LaunchAgents/com.llamacpp.sensenova-loop-9b-q8.plist')
+ (out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+print(json.dumps(result))

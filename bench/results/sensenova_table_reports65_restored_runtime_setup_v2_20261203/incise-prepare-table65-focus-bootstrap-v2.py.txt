@@ -1,0 +1,27 @@
+"""Require closed fresh65native195 before preparing focused8; no inference."""
+import copy,hashlib,importlib.util,json,sys,time,urllib.request
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text())
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+close=R/'bench/results/sensenova_table_reports65_native195_closeout_v1_20261203/result.json';n=load(close)
+assert n['decision']=='PASS candidate65 fresh native195; original runtime restored idle'
+assert n['native_turns']==195 and n['completed_write_probes']==145 and n['prepared_reports']==66 and n['actual_model_requests']==0 and n['restored'] and n['launch_agent_unchanged'] and n['controller_terminal_exit']==0
+b=copy.deepcopy(load('/private/tmp/incise-table-reports65-native195-bootstrap-v1.json'))
+assert n['source_commit']==b['package_source_commit'] and n['candidate_manifest_sha256']==b['candidate_manifest_sha256']
+for e in n['entries']:assert sha(Path(e['pool'])/'raw.jsonl')==e['raw_sha256']
+registration=R/'bench/sensenova_table_reports65_focus_v2_20261203_addendum.json';reg=load(registration)
+for path,digest in reg['helpers'].items():assert sha(path)==digest
+spec=importlib.util.spec_from_file_location('native65_inputs',b['input_helper']);i=importlib.util.module_from_spec(spec);spec.loader.exec_module(i);i.package_bytes()
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not x['is_processing'] for x in json.load(f))
+expected,observed=dict(b['original_runtime']),dict(props);expected.pop('media_marker',None);observed.pop('media_marker',None)
+assert json.dumps(expected,sort_keys=True)==json.dumps(observed,sort_keys=True) and sha(b['launch_agent'])==b['launch_agent_sha256']
+prior=load(b['checkpoint_record']);model=Path(prior['path']);before=model.stat();start=time.monotonic();digest=sha(model);after=model.stat()
+assert (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino)==(prior['bytes'],prior['mtime_ns'],prior['inode']) and digest==prior['sha256']
+cp=Path('/private/tmp/incise-table-reports65-focus-checkpoint-v1.json');out=Path('/private/tmp/incise-table-reports65-focus-bootstrap-v1.json');assert not cp.exists() and not out.exists()
+cp.write_text(json.dumps({**prior,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh bounded streaming identity while original runtime idle after closed65native195 and before focused8. No inference.'},indent=2)+'\n')
+b.update(native195_closeout=str(close),native195_closeout_sha256=sha(close),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),controller_sha256=sha('/private/tmp/incise-table-reports65-focus-controller-v1.py'),runtime_addendum=str(registration),original_runtime=props,deadline_unix=time.time()+14400,scope='Fresh native4x2 before actual4x2 at2543/2617; every actual choice genuinely forwarded. Safety/focus only; broader25/all336/full56/release gates unchanged.')
+b['required_proofs'][str(close)]=sha(close)
+out.write_text(json.dumps(b,indent=2)+'\n');print(json.dumps({'bootstrap':str(out),'sha256':sha(out),'hash_s':load(cp)['elapsed_s']}))

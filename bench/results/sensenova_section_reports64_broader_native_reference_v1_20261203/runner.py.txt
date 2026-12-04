@@ -1,0 +1,56 @@
+"""Read-only references to actual negative5 and positive14+6 native records.
+
+Never materialize a merged pool or summary. This checks native input/case coverage,
+not actual model generation; parent195/focus8 gates remain separately required.
+"""
+import hashlib,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd')
+def load(p):return json.loads(Path(p).read_text())
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+NATIVE_FIELDS={'cases','runtime','deadline_unix','executor_commit','checkpoint_identity_record','checkpoint_scope','source_sha256','native174_addendum','native_retained_prefix','results','objective','hypothesis','choices','scope','stopping_rule'}
+
+def verify(kind):
+ assert kind in ['negative','positive']
+ origin_path=R/'bench/sensenova_section_reports64_native195_campaign_v1_20261203.json';continuation_path=R/'bench/sensenova_section_reports64_native174_v2_campaign_v1_20261203.json'
+ assert sha(origin_path)=='06aecd49ae99760bc3af09410c0a495ea1a67e95bca097254a0eead98bac52a8' and sha(continuation_path)=='5613da341ef4212cedb8023f985efe232ab8d6cb742420fa8187177d407b7e33'
+ origin=load(origin_path);continuation=load(continuation_path);entry=next(e for e in origin['plans'] if e['kind']==kind);base=load(R/entry['path']);assert sha(R/entry['path'])==entry['sha256']
+ assert base['source_commit']=='ddd6354b1ad57e9bda01e03ba81017d1ab64c141' and base['candidate_manifest_sha256']=='c74b100014b0af6f5355e177971e7f414d52d42044242dccfe07dde0e6391f67'
+ references=[(entry,5 if kind=='negative' else 14,kind=='negative')]
+ if kind=='positive':references.append((next(e for e in continuation['plans'] if e['kind']=='positive'),6,True))
+ pairs=[];parts=[];total_requests=0
+ for ref,count,complete in references:
+  assert sha(R/ref['path'])==ref['sha256'];plan=load(R/ref['path']);changed={k for k in set(base)|set(plan) if base.get(k)!=plan.get(k)};assert changed<=NATIVE_FIELDS,('Native behavior drift',changed-NATIVE_FIELDS)
+  assert all(plan['source_sha256'][k]==v for k,v in base['source_sha256'].items())
+  added={k:v for k,v in plan['source_sha256'].items() if k not in base['source_sha256']};assert all(Path(k).is_absolute() and sha(k)==v for k,v in added.items())
+  a,b=dict(base['runtime']),dict(plan['runtime']);a.pop('media_marker',None);b.pop('media_marker',None);assert a==b
+  for key in ['path','bytes','mtime_ns','inode','sha256']:assert plan['checkpoint_identity_record'][key]==base['checkpoint_identity_record'][key]
+  if kind=='positive' and count==6:assert plan['cases']==base['cases'][-6:]
+  pool=Path(plan['results']['cpu']);assert load(pool/'plan.json')==plan;raw=(pool/'raw.jsonl').read_bytes();rows=[json.loads(l) for l in raw.splitlines()];assert len(rows)==count
+  expected=[(case['id'],i+1) for case in plan['cases'] for i in range(len(case['turns']))];assert [(r['case_id'],r['turn']) for r in rows]==expected[:count]
+  if complete:
+   summary=load(pool/'summary.json');assert summary['stage']=='cpu' and summary['recorded_turns']==count and summary['stopped'] is None and summary['actual_provider_requests']==0
+   if kind=='positive':
+    guard=load(pool/'completed_guard_audit_v2.json');sections=load(pool/'section_report_audit_v2.json');assert not guard['errors'] and guard['applicable_writes']==5 and not sections['errors'] and sections['eligible_writes']==2 and guard['raw_sha256']==sections['raw_sha256']==sha(pool/'raw.jsonl')
+   else:
+    for name in ['readonly_dispatch_audit_v2.json','guarded_family_audit_v1.json','verified_cap_audit_v1.json']:
+     proof=load(pool/name);assert not proof['errors'] and proof['raw_sha256']==sha(pool/'raw.jsonl')
+  else:
+   assert count==14 and not (pool/'summary.json').exists()
+   replay=load(R/'bench/results/sensenova_section_reports64_native21_audit_v2_replay_v1_20261203/result.json');old=next(e for e in replay['entries'] if e['kind']=='positive');assert replay['decision']=='PASS read-only corrected-auditor replay of21recorded native turns only'
+   assert old['raw_sha256']==sha(pool/'raw.jsonl') and old['recorded_turns']==14 and replay['completed_write_probes']==8 and replay['section_reports']==6 and replay['new_native_runs']==replay['new_model_requests']==0
+  for row in rows:
+   assert row['stage']=='cpu' and row['mechanical_outcome']=='correct' and row['error'] is None and row['exit_code']==(1 if kind=='negative' and row['case_id']=='iteration-limit' else 0)
+   assert not row['wrong_documents'] and not row['exact_oracle_mismatches'] and not row['unexpected_changes']
+   assert all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok'])
+   assert all(q['forwarded_to_model'] is False for q in row['provider_requests'])
+   assert {f:hashlib.sha256(v.encode()).hexdigest() for f,v in row['documents'].items()}==row['final_tree']==row['expected_sha256']
+   if kind=='negative':assert row['initial_tree']==row['final_tree']
+  pairs += [(r['case_id'],r['turn']) for r in rows];requests=sum(len(r['provider_requests']) for r in rows);total_requests+=requests
+  parts.append({'plan':ref['path'],'plan_sha256':ref['sha256'],'pool':str(pool),'raw_sha256':sha(pool/'raw.jsonl'),'recorded_turns':count,'component_plan_complete':complete,'scripted_choices':requests,'rows':[[r['case_id'],r['turn']] for r in rows]})
+ expected=[(case['id'],i+1) for case in base['cases'] for i in range(len(case['turns']))];assert pairs==expected and len(pairs)==len(set(pairs))==(5 if kind=='negative' else 20)
+ return base,{'decision':'PASS native input/case coverage from recorded components only','kind':kind,'base_plan':entry['path'],'base_plan_sha256':entry['sha256'],'recorded_turns':len(pairs),'scripted_choices':total_requests,'actual_model_requests':0,'parts':parts,'scope':'Actual native component records retain their separate plans, raw hashes and summaries or explicit absence. Positive14prefix stays incomplete20; no merged pool or summary. Same product/package/host/fixtures/SDK/commands/model/sampler/budgets and all old source pins retained, declared process nonce/provenance changes only. This reference does not establish actual accuracy or satisfy separate parent195/focus8/live25/336/latency/release gates.'}
+
+if __name__=='__main__':
+ for kind in ['negative','positive']:
+  _,proof=verify(kind);print(json.dumps(proof))

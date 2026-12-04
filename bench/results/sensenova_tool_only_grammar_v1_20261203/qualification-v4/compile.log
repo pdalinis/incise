@@ -1,0 +1,18 @@
+/Users/peter/projects/fastmd/bench/sensenova_tool_only_grammar_v1.cpp:64:54: error: no viable overloaded '='
+   64 |             input.tools[0]["function"]["parameters"] = {
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ^ ~
+   65 |                 {"type", "object"}, {"additionalProperties", false},
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   66 |                 {"properties", {{"path", {{"type", "string"}}}, {"count", {{"type", "integer"}}}, {"enabled", {{"type", "boolean"}}}}},
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   67 |                 {"required", {"path", "count", "enabled"}},
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   68 |             };
+      |             ~
+/private/tmp/incise-sensenova-tool-only-v1/source/common/json.h:159:19: note: candidate function not viable: cannot convert initializer list argument to 'common_json'
+  159 |     common_json & operator=(common_json other) noexcept;
+      |                   ^         ~~~~~~~~~~~~~~~~~
+/private/tmp/incise-sensenova-tool-only-v1/source/common/json.h:257:19: note: candidate template ignored: couldn't infer template argument 'T'
+  257 |     common_json & operator=(T && val) {
+      |                   ^
+1 error generated.

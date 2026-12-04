@@ -1,0 +1,63 @@
+{
+  "scope": "Native public-interface diagnostic only; no actual model inference, no installed host/model/server/global profile change.",
+  "lanes": [
+    {
+      "lane": "off",
+      "pool": "bench/results/sensenova_hermes_relay_cap_probe_v2_off_20261203_cpu",
+      "raw_sha256": "ae09fb658d3d0865b4bd96d40cfeaeef9ef7424ff65c7625580a7189e85606d2",
+      "recorded_native_turns": 1,
+      "scripted_provider_responses": 3,
+      "actual_model_requests": 0,
+      "intercept_events": [],
+      "actual_recorder_marker_headers": [
+        null,
+        null,
+        null
+      ],
+      "unchanged_files": true,
+      "expected_cap_exit1_retained": true
+    },
+    {
+      "lane": "on",
+      "pool": "bench/results/sensenova_hermes_relay_cap_probe_v2_on_20261203_cpu",
+      "raw_sha256": "356ddbe2848575528cf1563d4ebcc31782a5c98f380f5f11160eace901c42728",
+      "recorded_native_turns": 1,
+      "scripted_provider_responses": 3,
+      "actual_model_requests": 0,
+      "intercept_events": [
+        {
+          "event": "intercept",
+          "operation": "openai.chat_completions",
+          "summary": false,
+          "annotated": true,
+          "body_sha256": "26542066859829764555a2225a51842f8d2e647d3f3294c89c1034a0998d33f2"
+        },
+        {
+          "event": "intercept",
+          "operation": "openai.chat_completions",
+          "summary": false,
+          "annotated": true,
+          "body_sha256": "c06f8503322eb464c11ed6057696c79a04fa969a7c28d8d703d06927b10b61b2"
+        },
+        {
+          "event": "intercept",
+          "operation": "openai.chat_completions",
+          "summary": true,
+          "annotated": true,
+          "body_sha256": "1477be551c8007ada0fd8bed678da7163d1e62fe447b9f3e18801de274e6aa69"
+        }
+      ],
+      "actual_recorder_marker_headers": [
+        "incise-native-cap-reach-v2",
+        "incise-native-cap-reach-v2",
+        "incise-native-cap-reach-v2"
+      ],
+      "unchanged_files": true,
+      "expected_cap_exit1_retained": true
+    }
+  ],
+  "before_build": "b12866-c5d9ad576",
+  "decision": "PASS public native Hermes Relay intercept reaches cap summary with explicit configuration; no model inference",
+  "original_runtime_unchanged_idle": true,
+  "observed_unix": 1796280490.004429
+}

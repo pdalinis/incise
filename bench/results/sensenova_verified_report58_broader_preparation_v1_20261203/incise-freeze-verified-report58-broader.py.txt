@@ -1,0 +1,42 @@
+"""Create concrete candidate58 broader plans only after passing focused restoration."""
+import copy, hashlib, json, subprocess
+from pathlib import Path
+ROOT=Path('/Users/peter/projects/fastmd')
+load=lambda p:json.loads(Path(p).read_text())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+boot=load('/private/tmp/incise-verified-report58-broader-bootstrap.json')
+props=load(ROOT/'bench/results/sensenova_verified_report58_broader_transition_v1_20261203/captured-runtime.json')
+m=load('/private/tmp/incise-010-candidate-r58-v1/manifest.json')
+dest=Path(boot['snapshot']);assert not dest.exists()
+checkpoint=load(boot['checkpoint_record'])
+head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+originals=load(ROOT/'bench/sensenova_hermes_full56_v2_20261201_plan.json')['cases']
+by_id={c['id']:c for c in originals}
+specs=[('full56-s'+str(seed),'native',seed,'bench/sensenova_hermes_candidate010_documented_full56_s307_v54_v1_20261203_plan.json','bench/sensenova_hermes_candidate_verified_report_v2.py') for seed in [307,331,353]]
+specs += [('negative5','negative',2411,'bench/sensenova_hermes_candidate010_documented_negative5_v54_v1_20261203_plan.json','bench/sensenova_hermes_candidate_negative_verified_report_v2.py'),('positive20','positive',2407,'bench/sensenova_hermes_candidate010_documented_positive20_v54_v1_20261203_plan.json','bench/sensenova_hermes_candidate_verified_report_v2.py')]
+entries=[]
+def write(path,value):
+ with Path(path).open('x') as stream:json.dump(value,stream,indent=2);stream.write('\n')
+for label,kind,seed,base,executor in specs:
+ p=copy.deepcopy(load(ROOT/base));cases=copy.deepcopy(p['cases'])
+ assert sum(len(c['turns']) for c in cases)==(56 if kind=='native' else 5 if kind=='negative' else 20)
+ if kind!='negative':assert all(c==by_id[c['id']] for c in cases)
+ for k in ['release_version','binary','binary_sha256','cli_archive','cli_archive_sha256','native_archive','native_archive_sha256','source_commit']:p[k]=m[k]
+ p.update(m['hosts']['hermes'])
+ p.update(seed=seed,configuration=str(Path(p['plugin_package'])/'examples/sensenova-models.json'),runtime=props,source_snapshot_root=str(dest),pi_sdk=str(dest/'plugins/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js'),executor_commit=head,executor_script=executor,candidate_manifest='/private/tmp/incise-010-candidate-r58-v1/manifest.json',candidate_manifest_sha256=sha('/private/tmp/incise-010-candidate-r58-v1/manifest.json'),deadline_unix=boot['deadline_unix'],patched_server_binary=boot['server_binary'],patched_server_binary_sha256=boot['server_binary_sha256'],verified_report=True)
+ p['checkpoint']={k:checkpoint[k] for k in ['path','bytes','sha256']}
+ p['checkpoint_rehashed_before_plan']=True;p['checkpoint_identity_record']=checkpoint
+ p['source_sha256']={k:sha(ROOT/k) for k in p['source_sha256']}
+ for k in subprocess.check_output(['git','ls-files','--','bench/*.py','bench/*.mjs','bench/*.ts','plugins/hermes/*.py'],cwd=ROOT,text=True).splitlines():p['source_sha256'][k]=sha(ROOT/k)
+ for k in [p['configuration'],boot['checkpoint_record'],'bench/sensenova_verified_report58_broader_v1_20261203_addendum.json','bench/sensenova_verified_report_menu_v58_v1_20261203_addendum.json','bench/sensenova_completed_guard_anchor_v2_20261203_addendum.json']:p['source_sha256'][k]=sha(ROOT/k)
+ p['results']={stage:str(ROOT/f'bench/results/sensenova_hermes_candidate010_verified_report_{label}_s{seed}_v58_broader_v1_20261203_{stage}') for stage in ['cpu','live']}
+ assert all(not Path(v).exists() for v in p['results'].values())
+ p.update(objective='Qualify current candidate58 native mechanisms and conditional ordinary Hermes negative5/positive20 prerequisites before original336 primary inference.',hypothesis='Exact candidate58 opt-in final reporting and retained schema preserve native guards and factual reporting across the original task composition; benefit and original full56 latency qualification remain unverified.',scope='Native-only original56 control, with live path reserved and prohibited in this campaign.' if kind=='native' else 'Original'+str(sum(len(c['turns']) for c in cases))+' broader prerequisite on candidate58, not full56/336 release qualification or unseen-task accuracy.',choices='Native stage scripted and zero model requests. Positive20 live choices all actual unchanged-forwarded/zero scripted. Negative5 retains exactly original two cap tool choices scripted/executed and actual cap summary; all other choices actual.',stopping_rule='All193 native turns and applicable originalV3/version2 repeat or readonly/guarded-family proofs before any live request. Stop subsequent cases/cohorts at first exact-state/preservation/factual/reporting/approval/runtime/wire/resume/current-check failure; full actual outputs require prefix-bound review. Preserve failures and unattempted cases; no unchanged-source resampling.',control='Historical54/55/56 failures and58-v1 audit stop remain retained. Candidate57/58 focused passes retain narrow scope. Exact same model/runtime/settings/original tasks and factual/latency gates; this broader screen is not a causal timing comparison.',cpu_reference='Exact extracted archive, frozen evaluator/SDK/fixtures, originalV3 and completed_guard_audit_v2 for positives. Original expected cap exit1/V3 flag and readonly_dispatch_audit_v2/guarded_family_audit_v1 for negatives. Zero model accuracy or latency evidence.',benchmark_impact='Composition-wide live remeasurement required. Explicit constrained endpoint supplies actual owned observed rows/check facts after whole-request completion, with eager literal GBNF/tool_choice none and preceding schema retention. All actual model tokens retained; not unconstrained factual reasoning.',verified_report_addendum='bench/sensenova_verified_report_menu_v58_v1_20261203_addendum.json',broader_addendum='bench/sensenova_verified_report58_broader_v1_20261203_addendum.json',completed_guard_audit_version=2,completed_guard_anchor_addendum='bench/sensenova_completed_guard_anchor_v2_20261203_addendum.json')
+ p['runtime_changes_from_release']={'experimental_binary_sha256':boot['server_binary_sha256'],'scope':'Exact qualified corrected parser and original flags/model. H only opt-in verified final report/menu retention; Pi/CLI/native exact existing archives. No sampling/context/precision/host overlay or model-answer substitution.'}
+ if kind!='negative':p['require_repeat_probe']=True
+ assert p['cases']==cases
+ path=ROOT/f'bench/sensenova_hermes_candidate010_verified_report_{label}_s{seed}_v58_broader_v1_20261203_plan.json';write(path,p)
+ entries.append({'host':'hermes','kind':kind,'label':'hermes-'+label,'seed':seed,'turns':sum(len(c['turns']) for c in cases),'path':str(path.relative_to(ROOT)),'sha256':sha(path)})
+c=copy.deepcopy(boot);c.update(runtime=props,plans=entries,candidate_manifest='/private/tmp/incise-010-candidate-r58-v1/manifest.json',candidate_manifest_sha256=sha('/private/tmp/incise-010-candidate-r58-v1/manifest.json'),executor_commit=head,package_source_commit=m['source_commit'],allowed_stages=['cpu','live'],native_turns_required=193,actual_planned_turns=25,full56_allowed_stages=['cpu'],release_scope='All original336 actual turns across bothhosts/seeds307/331/353 remain required, each full56 inclusive median<=90s and nearest-rank p95<=240s, every original factual/preservation/approval/runtime/wire/resume/current-result-hash/mandatory-reporting gate unchanged. No release from broader screens.',transition_results=str(ROOT/'bench/results/sensenova_verified_report58_broader_transition_v1_20261203'))
+write(ROOT/'bench/sensenova_verified_report58_broader_campaign_v1_20261203.json',c)
+print(json.dumps(entries,indent=2))

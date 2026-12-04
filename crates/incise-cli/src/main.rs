@@ -661,7 +661,17 @@ fn collect_args(m: &ArgMatches) -> Result<Value, String> {
     }
 
     opargs::build(
-        &|k| m.get_one::<String>(k).cloned(),
+        &|k| {
+            let integer = k == "ordinal"
+                || opargs::FLAGS
+                    .iter()
+                    .any(|flag| flag.long == k && flag.kind == Kind::Int);
+            if integer {
+                m.get_one::<i64>(k).map(ToString::to_string)
+            } else {
+                m.get_one::<String>(k).cloned()
+            }
+        },
         &|k| {
             m.get_many::<String>(k)
                 .map(|vs| vs.cloned().collect::<Vec<_>>())

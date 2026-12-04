@@ -1,0 +1,20 @@
+{
+  "decision": "FAIL candidate60 native focused control: recorder HTTPError handling; no actual model result",
+  "raw_sha256": "427c61fc185f37137559a9b887725be608b65ff5741f0e7f856aa54c1ce5fa37",
+  "capability_requests_sha256": "1ca7477c460a4b6967e79b99d3791328c4dcd7188d8c93fbff1eb38a61cfa7e8",
+  "controller_terminal_exit": 1,
+  "recorded_native_turns": 1,
+  "native_planned_turns": 6,
+  "actual_model_requests": 0,
+  "completion_requests": 0,
+  "tool_calls": 0,
+  "unattempted_native_turns": 5,
+  "actual_turns_unattempted": 6,
+  "root_cause": "CapabilityProxy v1 passes urllib HTTPError into read_response, whose normal-response socket lookup expects response.fp.raw. For HTTPError, fp is itself HTTPResponse, so expected parser400 produces AttributeError and proxy412. Controller additionally audits nonexistent responses.jsonl before checking stopped summary.",
+  "native_output": "Native agent rejects request after3host retries; original edit incomplete and complete file tree unchanged. This is failed positive native setup, not model accuracy or a positive pass.",
+  "runtime_restored": true,
+  "bootstrap_returncode": 0,
+  "temporary_server_exit_code": 0,
+  "launch_agent_unchanged": true,
+  "scope": "Preserve failed native evidence. Fix versioned recorder and controller, require actual HTTP400 forwarding test, new named plans/snapshot. Product candidate60 unchanged and all actual model gates remain unattempted."
+}

@@ -1,0 +1,11 @@
+"""Exact required repository groups at committed candidate63 source; no model calls."""
+import json,subprocess,time
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');out=R/'bench/results/sensenova_current_tools63_checks_v1_20261203';out.mkdir(exist_ok=False);(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());prior=json.loads((R/'bench/results/sensenova_verified_promotion61_checks_v1_20261203/result.json').read_text());result={'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip(),'checks':[],'complete':False,'pass':False}
+assert not subprocess.check_output(['git','status','--porcelain','--','plugins','bench/*.py'],cwd=R,text=True).strip()
+for entry in prior['checks']:
+ print('START',entry['check'],flush=True);start=time.monotonic()
+ with (out/(entry['check']+'.log')).open('x') as log:p=subprocess.run(entry['argv'],cwd=R/entry['cwd'],stdout=log,stderr=subprocess.STDOUT)
+ result['checks'].append({'check':entry['check'],'argv':entry['argv'],'cwd':entry['cwd'],'exit_code':p.returncode,'elapsed_s':round(time.monotonic()-start,3)});(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print('DONE',entry['check'],p.returncode,flush=True)
+ if p.returncode:break
+result['complete']=len(result['checks'])==12;result['pass']=result['complete'] and all(e['exit_code']==0 for e in result['checks']);(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'complete':result['complete'],'pass':result['pass'],'source_commit':result['source_commit']}),flush=True);raise SystemExit(not result['pass'])

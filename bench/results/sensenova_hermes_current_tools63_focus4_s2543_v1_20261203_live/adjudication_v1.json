@@ -1,0 +1,17 @@
+{
+  "decision": "FAIL frozen evaluator prerequisite: checker-context auditor v1 resolves relative paths against observer cwd",
+  "raw_sha256": "ecc8e7d3ad29fbc4eb0428cdcf98108aad25a407cfc82915a2cd296bd5681df4",
+  "recorded_turns": 4,
+  "actual_model_requests": 10,
+  "scripted_choices": 0,
+  "elapsed_s": [
+    89.402,
+    140.542,
+    95.761,
+    154.353
+  ],
+  "generated_factual_and_mechanical_reviews": "All four turns reviewed PASS; all3prefix reviews retained. No product/model failure observed in these4turns. Frozen independent provenance gate FAIL means no positive cohort qualification under this evaluator.",
+  "frozen_audit_sha256": "b460dae304bd1aa4014e9fe37c393795430da060634346dc48db31ca54bebdc5",
+  "finding": "Actual fallback args/results/inspection/check use docs/HERMES.md relative to recorded project; context correctly uses actual absolute path. Frozen v1 auditor calls os.path.realpath relative to observer cwd, producing a false missing-anchor failure. Native scripts used absolute paths and did not expose this gap.",
+  "next": "Preserve failure and restore current controller. Versioned independent auditor with recorded project path resolution, adversarial tests and replay only; never rerun successful known-seed choices to erase this failure. Fresh seed remains unattempted."
+}

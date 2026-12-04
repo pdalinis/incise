@@ -1,0 +1,15 @@
+approval-then-contextual-edit 1 wrong [] extra [] exit 0 requests 1
+approval-then-contextual-edit 2 wrong [] extra [] exit 0 requests 8
+AWAITING_REVIEW approval-then-contextual-edit
+{"stage": "live", "recorded_turns": 2, "actual_provider_requests": 9, "native_recorded_requests": 9, "stopped": "Controller error: KeyError: 'case_id'", "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/target/sensenova-approved-followup-v48-20261202/bench/sensenova_pi_candidate_snapshot_v3.py", line 372, in <module>
+    main()
+    ~~~~^^
+  File "/Users/peter/projects/fastmd/target/sensenova-approved-followup-v48-20261202/bench/sensenova_pi_candidate_snapshot_v3.py", line 354, in main
+    if not await_case_review(pool,case['id'],timeout_s=min(900,max(0,plan['deadline_unix']-time.time()))):
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/projects/fastmd/target/sensenova-approved-followup-v48-20261202/bench/sensenova_hermes_everyday_gate_v1.py", line 17, in await_case_review
+    assert decision['case_id']==case_id
+           ~~~~~~~~^^^^^^^^^^^
+KeyError: 'case_id'

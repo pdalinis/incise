@@ -1,0 +1,31 @@
+{
+  "decision": "PASS scoped native prerequisites",
+  "source_commit": "e7eea75a6e9f93c3dafb1c5582fb28c61fb118c2",
+  "controls": {
+    "cache4": {
+      "pool": "bench/results/sensenova_hermes_candidate010_cache4_v21_20261202_cpu",
+      "turns": 4,
+      "workflow_decision": "PASS native mechanics and inspection",
+      "errors_retained": []
+    },
+    "address2": {
+      "pool": "bench/results/sensenova_hermes_candidate010_address2_v21_20261202_cpu",
+      "turns": 2,
+      "workflow_decision": "PASS native mechanics and inspection",
+      "errors_retained": []
+    },
+    "negative": {
+      "pool": "bench/results/sensenova_hermes_candidate010_negative_v21_20261202_cpu",
+      "turns": 5,
+      "workflow_decision": "FAIL native mechanics/inspection",
+      "errors_retained": [
+        [
+          "iteration-limit",
+          1,
+          "document/runtime failure"
+        ]
+      ]
+    }
+  },
+  "scope": "Scripted native host/OS containment, zero actual model calls. Negative forced-cap exit flag retained separately. Not live accuracy or full qualification."
+}

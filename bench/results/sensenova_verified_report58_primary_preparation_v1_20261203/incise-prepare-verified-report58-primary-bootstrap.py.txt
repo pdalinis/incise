@@ -1,0 +1,34 @@
+"""Prepare only after current broader controller closes PASS and restores service."""
+import ast,hashlib,json,subprocess,time
+from pathlib import Path
+ROOT=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+pp=ROOT/'bench/results/sensenova_verified_report58_broader_transition_v1_20261203/result.json';prior=load(pp)
+assert prior['decision'].startswith('PASS candidate58 broader negative5/positive20 prerequisites') and prior['restored'] and prior['launch_agent_unchanged'] and prior['bootstrap_returncode']==0
+assert len(prior['native'])==5 and sum(e['turns'] for e in prior['native'])==193 and len(prior['actual'])==2
+campaign=load(ROOT/'bench/sensenova_verified_report58_broader_campaign_v1_20261203.json')
+for e in prior['actual']:
+ assert e['controller_exit']==0 and e['adjudication']['decision'].startswith('PASS')
+ plan=load(ROOT/next(x['path'] for x in campaign['plans'] if x['label']==e['label']));pool=Path(plan['results']['live']);assert sha(pool/'raw.jsonl')==e['adjudication']['raw_sha256']
+ assert load(pool/'adjudication_v1.json')==e['adjudication'];s=load(pool/'summary.json');assert s['stopped'] is None and s['recorded_turns']==(5 if e['label']=='hermes-negative5' else 20)
+ assert e['adjudication']['scripted_choices']==(2 if e['label']=='hermes-negative5' else 0)
+for e in prior['native']:assert e['actual_model_requests']==0 and sha(Path(e['pool'])/'raw.jsonl')==e['raw_sha256']
+native=ROOT/'bench/results/sensenova_documented_native54_transition_v1_20261203/result.json';old_native=load(native);assert old_native['decision'].startswith('PASS six documented-package native full56') and old_native['restored'] and old_native['launch_agent_unchanged']
+carry=ROOT/'bench/results/sensenova_pi_native54_to58_reach_v1_20261203/result.json';negative=ROOT/'bench/results/sensenova_pi_negative54_to58_reach_v1_20261203/result.json';assert load(carry)['decision'].startswith('PASS scoped Pi native168 carry') and load(negative)['decision'].startswith('PASS scoped unchanged Pi negative5')
+for e in load(carry)['records']:assert sha(ROOT/e['pool']/'raw.jsonl')==e['raw_sha256']
+for e in load(negative)['proofs']:assert sha(ROOT/e['pool']/'raw.jsonl')==e['raw_sha256']
+old=load('/private/tmp/incise-verified-report58-broader-bootstrap.json');controller=Path('/private/tmp/incise-verified-report58-primary-controller.py');ast.parse(controller.read_text())
+assert sha(old['server_binary'])==old['server_binary_sha256'] and sha(old['launch_agent'])==old['launch_agent_sha256']
+for name,digest in old['server_artifacts'].items():assert sha(Path(old['server_binary']).parent/name)==digest
+checks=load(ROOT/'bench/results/sensenova_verified_report_v58_checks_v1_20261203/result.json');assert checks['complete'] and checks['pass'] and len(checks['checks'])==12
+m=load('/private/tmp/incise-010-candidate-r58-v1/manifest.json');assert m['source_commit']=='34aee3ea60b8e89235703f93e5222a599e1a0d28'
+for host in ['pi','hermes']:assert sha(m['hosts'][host]['plugin_archive'])==m['hosts'][host]['plugin_archive_sha256']
+assert sha(ROOT/'plugins/hermes/safe_routed.py')==m['hosts']['hermes']['package_sha256']['safe_routed.py']
+model=Path(load(old['checkpoint_record'])['path']);before=model.stat();digest=hashlib.sha256();start=time.time()
+with model.open('rb') as stream:
+ while chunk:=stream.read(8*1024*1024):digest.update(chunk)
+after=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino);assert digest.hexdigest()=='8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+checkpoint=Path('/private/tmp/incise-verified-report58-primary-checkpoint.json');record={'path':str(model),'bytes':before.st_size,'mtime_ns':before.st_mtime_ns,'inode':before.st_ino,'sha256':digest.hexdigest(),'elapsed_s':time.time()-start,'scope':'Fresh streaming checkpoint identity after current58 broader PASS/restoration before original336 primary campaign.'}
+with checkpoint.open('x') as f:json.dump(record,f,indent=2);f.write('\n')
+b={k:old[k] for k in ['server_binary','server_binary_sha256','server_artifacts','launch_agent','launch_agent_sha256','reference_runtime']};b.update(controller_sha256=sha(controller),native_predecessor=str(native),native_predecessor_sha256=sha(native),prerequisite_predecessor=str(pp),prerequisite_predecessor_sha256=sha(pp),pi_carry=str(carry),pi_carry_sha256=sha(carry),pi_negative_carry=str(negative),pi_negative_carry_sha256=sha(negative),checkpoint_record=str(checkpoint),checkpoint_record_sha256=sha(checkpoint),deadline_unix=time.time()+12*3600,snapshot=str(ROOT/'target/sensenova-verified-report58-primary-20261203'),scope='New prospective12h safety bound only; no revival of closed deadlines or relaxation of original336/sixfull56/perturn/quality/latency gates.')
+with Path('/private/tmp/incise-verified-report58-primary-bootstrap.json').open('x') as f:json.dump(b,f,indent=2);f.write('\n')
+print('Primary bootstrap prepared only after closed current prerequisites; no service/model operation.')

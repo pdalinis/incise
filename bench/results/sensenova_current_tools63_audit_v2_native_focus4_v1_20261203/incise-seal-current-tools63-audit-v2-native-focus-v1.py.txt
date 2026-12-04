@@ -1,0 +1,33 @@
+"""Seal scripted native focused8; never grades generated model prose."""
+import hashlib,json,time
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+c=load(R/'bench/sensenova_current_tools63_audit_v2_focus_campaign_v1_20261203.json');entries=load(R/'bench/results/sensenova_current_tools63_audit_v2_focus_transition_v1_20261203/native-ready.json');assert [e['seed'] for e in entries]==[2617]
+records=[]
+for e in entries:
+ p=Path(e['pool']);s=load(p/'summary.json');assert s['recorded_turns']==4 and s['actual_provider_requests']==0 and s['stopped'] is None
+ assert sha(p/'raw.jsonl')==e['raw_sha256'];rows=[json.loads(l) for l in (p/'raw.jsonl').read_text().splitlines()]
+ assert not load(p/'original_v3_audit.json')['errors'];assert load(p/'completed_guard_audit_v2.json')['applicable_writes']==2
+ a=load(p/'fallback_check_audit_v2.json');assert a['decision']=='PASS fallback checker-context provenance' and a['context_frames']>=2
+ menu=[];checks=[]
+ for r in rows:
+  for q in r['provider_requests']:
+   assert q.get('forwarded_to_model') is not True
+   messages=q['payload']['messages'];names={t['function']['name'] for t in q['payload']['tools']}
+   reminders=[m['content'] for m in messages if str(m.get('content','')).startswith('Incise semantic tool available in this current turn: ')]
+   if r['case_id']=='metadata-across-documents' and r['turn']==2:
+    assert len(reminders)==1 and reminders[0].startswith('Incise semantic tool available in this current turn: frontmatter_edit.')
+    assert {'frontmatter_edit','read_file','terminal'}<=names
+    menu.append(q['index'])
+   else:assert not reminders
+   for m in messages:
+    if str(m.get('content','')).startswith('Actual structural checks from successful semantic fallback writes this turn follow.'):
+     facts=json.loads(m['content'].split('Current check facts: ',1)[1]);checks.append({'request':q['index'],'facts':facts})
+ assert len(menu)>=3 and len(checks)==2
+ records.append({**e,'plan_sha256':sha(p/'plan.json'),'scripted_choices':s['native_recorded_requests'],'menu_request_indices':menu,'checker_contexts':checks,'fallback_audit_sha256':sha(p/'fallback_check_audit_v2.json')})
+out=R/'bench/results/sensenova_current_tools63_audit_v2_native_focus4_v1_20261203';out.mkdir(exist_ok=False)
+helpers=['incise-current-tools63-audit-v2-focus-controller-v1.py','incise-prepare-current-tools63-audit-v2-focus-v1.py','incise-freeze-current-tools63-audit-v2-focus-v1.py','incise-seal-current-tools63-audit-v2-focus-v1.py','incise-current-tools63-record-focus-review-v1.py','incise-fallback62-show-case-v1.py','incise-seal-current-tools63-audit-v2-native-focus-v1.py'];hashes={}
+for name in helpers:
+ source=Path('/private/tmp')/name;hashes[name]=sha(source);(out/(name+'.txt')).write_bytes(source.read_bytes())
+result={'decision':'PASS candidate63 native fresh focused4 with auditor v2 only; actual efficacy unmeasured','source_commit':c['package_source_commit'],'candidate_manifest_sha256':c['candidate_manifest_sha256'],'snapshot_manifest_sha256':c['snapshot_manifest_sha256'],'entries':records,'native_turns':4,'scripted_choices':sum(e['scripted_choices'] for e in records),'actual_model_requests':0,'completed_write_probes':2,'operator_helper_sha256':hashes,'scope':'Real sandboxed installed Hermes/CLI handlers, original metadata2+integer1+wholequery1 at original independent2617. Current-menu reminder present from initial fallback request, names only actual editor, ordinary tools retained. Independent checker provenance, original workflow and repeat guards pass. All choices scripted: no model adherence/accuracy/latency claim. Controller31191 remains live awaiting separately committed actual gate; restoration pending.','observed_unix':time.time()}
+(out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))

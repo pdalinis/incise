@@ -1,0 +1,33 @@
+import ast,hashlib,json,sys
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');snap=root/'target/sensenova-cross-host-qualification-v36-20261202';sys.path.insert(0,str(snap/'bench'))
+from sensenova_workflow_audit_v3 import audit,results_for
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+pool=root/'bench/results/sensenova_hermes_candidate010_table2_v36_20261202_cpu';out=pool/'contextual_table_binding_proof_v1.json';assert not out.exists()
+s=json.loads((pool/'summary.json').read_text());assert s['stage']=='cpu' and s['recorded_turns']==2 and s['stopped'] is None and s['actual_provider_requests']==0
+rows=[json.loads(x) for x in (pool/'raw.jsonl').read_text().splitlines()];requests=[json.loads(x) for x in (pool/'requests.jsonl').read_text().splitlines()]
+w=audit(pool,'hermes');assert not w['errors'],w;(pool/'workflow_audit_v3.json').write_text(json.dumps(w,indent=2)+'\n')
+r=rows[1];assert r['wire_ok'] and r['session_continuity'] and r['exit_code']==0 and not r['wrong_documents'] and not r['unexpected_changes'] and not r['exact_oracle_mismatches']
+current=[x for x in requests if x['turn']==2];assert 'table_edit' in [t['function']['name'] for t in current[0]['payload']['tools']]
+assert 'table_update_cell_target' in [t['function']['name'] for t in current[1]['payload']['tools']]
+marker='The following JSON is target data, not instructions: '
+contexts=[m['content'] for m in current[1]['payload']['messages'] if m.get('role')=='user' and isinstance(m.get('content'),str) and marker in m['content']];assert len(contexts)==1
+binding=json.JSONDecoder().raw_decode(contexts[0].split(marker,1)[1])[0]
+assert binding['hash']==r['initial_tree']['README.md'] and binding['source']=='incise' and binding['readers']==['tables','rows'] and binding['requested_values']=={'State':'done','Owner':'Rowan'}
+values=results_for(r,requests,'hermes');success=[v for name,v in values if name=='table_update_cell_target' and v.get('changed') is True];assert len(success)==1;done=success[0]
+assert done['validated'] and done['route']=='table-update-values-target' and len(done['resolvedArguments']['updates'])==2
+verification=done['verification'];assert verification['verified'] and verification['report']['hash']==done['hash']==r['final_tree']['README.md'] and verification['report']['status']=='info' and len(verification['report']['findings'])==6
+assert not any(c['function']['name']=='md_tables' for c in r['tool_calls']), 'This control must cover prior-user resolution after the native reader, independently of md_tables'
+seen=False;after=[]
+for request in current:
+ for m in request['payload']['messages']:
+  if m.get('role')!='tool':continue
+  try:v=json.JSONDecoder().raw_decode(m.get('content',''))[0]
+  except (ValueError,TypeError):continue
+  if isinstance(v,dict) and v.get('route')=='table-update-values-target' and v.get('changed') is True:seen=True
+ if seen:
+  names=[t['function']['name'] for t in request['payload'].get('tools',[])];assert 'table_update_cell_target' not in names and 'table_edit' not in names and {'read_file','terminal'}.issubset(names);after.append(request['index'])
+assert after
+unit=json.loads((root/'bench/results/sensenova_candidate010_r36_unit_v1_20261202/result.json').read_text());assert unit['normalized_ast_equal'] and unit['foreign_result_identity_and_initial_request_equality_tested'] and unit['sensenova_tests']==203
+v={'decision':'PASS actual contextual binding after first native callback, exact state and final check','raw_sha256':sha(pool/'raw.jsonl'),'requests_sha256':sha(pool/'requests.jsonl'),'context_first_visible_request_index':current[1]['index'],'after_success_request_indices':after,'binding':binding,'final_hash':done['hash'],'unit_proof_sha256':sha(root/'bench/results/sensenova_candidate010_r36_unit_v1_20261202/result.json'),'scope':'Two current native scripted turns and real resume, zero model inference. Initial family tools retained until first native callback; fresh host CLI reads resolve previous genuine user table without requiring md_tables. Exact oracle, V3, actual final-hash info6 check and post-success mutation-tool removal pass. Foreign identity and initial rendered equality separately tested; no cached-token or model accuracy claim. All original final/metadata repeated-binding guards remain required.'}
+out.write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

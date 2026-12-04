@@ -1,0 +1,34 @@
+"""Unchanged source-pinned broader sealer; atomic new JSON metadata only."""
+import hashlib,importlib.util,json,os,runpy,sys,tempfile
+from pathlib import Path
+sys.dont_write_bytecode=True;os.environ['PYTHONDONTWRITEBYTECODE']='1'
+R=Path('/Users/peter/projects/fastmd');pool=Path(sys.argv[1]).resolve();load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+plan=load(pool/'plan.json');seed=plan['seed'];assert seed in [2633,2647] and pool==Path(plan['results']['live']).resolve() and plan['source_commit']=='295bf00a0add516a633409ca529293284359738f'
+count=5 if seed==2633 else 20;kind='negative' if seed==2633 else 'positive';summary=load(pool/'summary.json');assert summary['stage']=='live' and summary['recorded_turns']==count and summary['stopped'] is None
+sealer=Path(f'/private/tmp/incise-seal-{kind}{count}-table65-broader-v1.py');reg=load(R/'bench/sensenova_table_reports65_broader_v2_20261203_addendum.json');assert sha(sealer)==reg['helpers'][str(sealer)]
+publisher=Path('/private/tmp/incise-publish-ready-v1.py');preg=load(R/'bench/sensenova_table_reports65_native112_v3_20261203_addendum.json');assert sha(publisher)==preg['helpers'][str(publisher)]
+assert not (pool/'adjudication_v1.json').exists();inputs={str(p.relative_to(pool)):sha(p) for p in sorted(pool.iterdir()) if p.is_file()};original_open=Path.open
+with tempfile.TemporaryDirectory(prefix='incise-broader-sealer-staging-') as tmp:
+ stage=Path(tmp);outputs={}
+ def routed_open(self,mode='r',*args,**kwargs):
+  p=Path(self).absolute()
+  if p.parent==pool:
+   if any(c in mode for c in 'xwa+'):
+    assert mode=='x' and p.suffix=='.json' and p.name not in inputs,'Refuse unexpected input/overwrite/nonmetadata write';outputs[p]=stage/p.name;return original_open(outputs[p],mode,*args,**kwargs)
+   if p in outputs and outputs[p].exists():return original_open(outputs[p],mode,*args,**kwargs)
+  return original_open(self,mode,*args,**kwargs)
+ saved=sys.argv;sys.argv=[str(sealer),str(pool),*(['hermes'] if kind=='negative' else [])];Path.open=routed_open
+ try:runpy.run_path(str(sealer),run_name='__main__')
+ finally:Path.open=original_open;sys.argv=saved
+ assert all(sha(pool/name)==digest for name,digest in inputs.items()),'Original sealer input changed'
+ adjudication=pool/'adjudication_v1.json';assert adjudication in outputs
+ values={}
+ for path,staged in outputs.items():
+  value=load(staged);assert (json.dumps(value,indent=2,allow_nan=False)+'\n').encode()==staged.read_bytes();values[path]=value
+ result=values[adjudication];assert result['decision'].startswith('PASS') and result['raw_sha256']==sha(pool/'raw.jsonl') and result['scripted_choices']==(2 if kind=='negative' else 0)
+ spec=importlib.util.spec_from_file_location('atomic_publish',publisher);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+ for path,value in values.items():
+  if path==adjudication:continue
+  m.publish(path,value);assert path.read_bytes()==outputs[path].read_bytes()
+ receipt={'decision':'PASS unchanged original broader sealer with atomic metadata publication','kind':kind,'sealer_sha256':sha(sealer),'publisher_sha256':sha(publisher),'input_sha256':inputs,'raw_sha256':result['raw_sha256'],'adjudication_sha256':sha(outputs[adjudication]),'scope':'Same real pool, original source-pinned checks and byte-identical complete outputs; no criterion/prompt/model response/native/oracle change. Only new JSON metadata staged; original input hashes preserved. Adjudication launch signal published last.'}
+ (pool/'atomic-sealer-wrapper.py.txt').write_bytes(Path(__file__).read_bytes());m.publish(pool/'atomic-sealer-publication-v1.json',receipt);m.publish(adjudication,result);assert adjudication.read_bytes()==outputs[adjudication].read_bytes();print('Atomically published original actual broader PASS adjudication',kind,seed)

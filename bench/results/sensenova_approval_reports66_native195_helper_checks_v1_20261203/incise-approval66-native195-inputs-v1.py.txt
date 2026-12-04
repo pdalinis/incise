@@ -1,0 +1,70 @@
+"""Exact candidate66 native inputs/package provenance; no outcome grading."""
+import hashlib,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd')
+STOCK=R/'bench/sensenova_hermes_approval_reports66_stock_native_v2_20261203_plan.json'
+SNAPSHOT=R/'target/sensenova-approval-reports66-stock-v2-20261203'
+MANIFEST=Path('/private/tmp/incise-010-candidate-r66-v1/manifest.json')
+REGISTRATION=R/'bench/sensenova_approval_reports66_native195_v1_20261203_addendum.json'
+load=lambda p:json.loads(Path(p).read_text())
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def encoded(v):return json.dumps(v,separators=(',',':'),ensure_ascii=True,allow_nan=False)
+def stock():
+ assert sha(STOCK)=='a9ed43cfaf92bd82e70bf6e991ace420a0c3b08cb8c2050a94a78dffbed15285'
+ assert sha(MANIFEST)=='6ff7250598b5b2bcec5af80bf63b04cbba6cfe85f0cdda3362df80f6f1d9de68'
+ assert sha(SNAPSHOT/'snapshot.json')=='bb4106b76e038e0d63cbb0f53491f4d6bafaf2c15ab92bed7ec1616c55a6e552'
+ return load(STOCK)
+def population():
+ p=stock();path=R/'bench/sensenova_approval_reports66_v1_20261203_addendum.json';assert sha(path)==p['source_sha256'][str(path)]
+ entries=load(path)['native_population'];assert len(entries)==7 and sum(e['turns'] for e in entries)==195
+ assert [(e['kind'],e['seed'],e['turns']) for e in entries]==[('cap',2411,1),('cap',2437,1),('negative',2633,5),('positive',2647,20),('native',307,56),('native',331,56),('native',353,56)]
+ for e in entries:assert sha(R/e['case_source'])==e['case_source_sha256']
+ return entries
+PACKAGE_KEYS=['release_version','binary','binary_sha256','cli_archive','cli_archive_sha256','native_archive','native_archive_sha256','source_commit','plugin_package','plugin_archive','plugin_archive_sha256','package_sha256','configuration','candidate_manifest','candidate_manifest_sha256','source_snapshot_root','pi_sdk','pi_dependencies_sha256','host_sha256','fixture_sha256','checkpoint','strict_prepared_calls','strict_prepared_addendum','verified_report','verified_cap_report']
+META={'objective','hypothesis','benchmark_impact','choices','scope','primary_endpoints','control','stopping_rule','checkpoint_scope','checkpoint_rehashed_before_plan','checkpoint_identity_record','native195_continuation_addendum','native195_addendum','native195_audit_v2_supplement','strict_focus_runtime_addendum','evaluator_addition','fallback_check_addendum','executor_commit','deadline_unix','runtime','source_sha256','results'}
+def verify(plan,entry,bootstrap,runtime):
+ original=load(R/entry['case_source']);f=stock()
+ assert type(plan['seed']) is int and plan['seed']==entry['seed']
+ assert encoded(plan['cases'])==encoded(original['cases']) and sum(len(c['turns']) for c in plan['cases'])==entry['turns']
+ for key in PACKAGE_KEYS:assert encoded(plan[key])==encoded(f[key]),('Frozen65package/source field',key)
+ changed={k for k in set(original)|set(plan) if k not in original or k not in plan or encoded(original[k])!=encoded(plan[k])}
+ assert changed<=set(PACKAGE_KEYS)|META,('Unregistered behavior change',sorted(changed-set(PACKAGE_KEYS)-META))
+ for name,digest in original['source_sha256'].items():
+  if not Path(name).is_absolute():
+   assert name in f['source_sha256']
+   if digest!=f['source_sha256'][name]:assert name in {'plugins/hermes/prepared_report.py','plugins/hermes/safe_routed.py'},('Acting code changed',name)
+ expected_script=('bench/sensenova_hermes_candidate_negative_strict_prepared_v5.py' if entry['kind']=='cap' else 'bench/sensenova_hermes_candidate_negative_strict_prepared_v6.py' if entry['kind']=='negative' else 'bench/sensenova_hermes_candidate_strict_prepared_v3.py')
+ assert plan['executor_script']==original['executor_script']==expected_script
+ assert plan['require_repeat_probe'] is (entry['kind'] not in {'negative','cap'})
+ assert encoded(plan['runtime'])==encoded(runtime) and plan['deadline_unix']==bootstrap['deadline_unix']
+ assert 'native195_continuation_addendum' not in plan, 'No retained earlier candidate turns allowed'
+ assert plan['native195_addendum']==str(REGISTRATION)
+ assert plan['fallback_check_addendum']=='bench/sensenova_approval_reports66_v1_20261203_addendum.json'
+ assert sha(REGISTRATION)==bootstrap['native_registration_sha256']
+ extra={str(REGISTRATION):sha(REGISTRATION),bootstrap['checkpoint_record']:sha(bootstrap['checkpoint_record']),str(Path(__file__).resolve()):sha(__file__)}
+ assert not set(extra).intersection(f['source_sha256'])
+ assert encoded(plan['source_sha256'])==encoded({**f['source_sha256'],**extra})
+ assert plan['checkpoint_identity_record']==load(bootstrap['checkpoint_record']) and plan['checkpoint_rehashed_before_plan'] is True
+ assert plan['checkpoint_identity_record']['sha256']=='8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+ assert set(plan['results'])=={'cpu','live'}
+ for stage in ['cpu','live']:
+  expected=R/f"bench/results/sensenova_hermes_approval_reports66_{entry['label']}_s{entry['seed']}_native195_v1_20261203_{stage}"
+  assert plan['results'][stage]==str(expected) and plan['results'][stage]!=original['results'][stage]
+ for name,digest in {**plan['source_sha256'],**plan['host_sha256'],**plan['fixture_sha256']}.items():
+  path=Path(name) if Path(name).is_absolute() else SNAPSHOT/name
+  assert sha(path)==digest,('Source/host/fixture drift',name)
+ return {'decision':'PASS exact typed original native inputs with declared65package/source/provenance overlay','label':entry['label'],'seed':entry['seed'],'turns':entry['turns'],'case_source':entry['case_source'],'case_source_sha256':entry['case_source_sha256'],'changed_metadata_or_overlay_keys':sorted(changed)}
+def package_bytes():
+ m=load(MANIFEST)
+ for host in ['hermes','pi']:
+  h=m['hosts'][host];roots={Path(h['plugin_package'])}
+  if host=='pi':
+   for seed in [307,331,353]:
+    p=load(R/f'bench/sensenova_pi_candidate010_documented_full56_s{seed}_v54_v1_20261203_plan.json');assert p['package_sha256']==h['package_sha256'];roots.add(Path(p['plugin_package']))
+  for root in roots:
+   observed={str(p.relative_to(root)):sha(p) for p in sorted(root.rglob('*')) if p.is_file()}
+   assert observed==h['package_sha256'],('Extracted package drift',host,str(root))
+  assert sha(h['plugin_archive'])==h['plugin_archive_sha256']
+ for key in ['binary','cli_archive','native_archive']:assert sha(m[key])==m[key+'_sha256']
+ return m

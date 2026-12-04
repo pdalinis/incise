@@ -1,0 +1,50 @@
+"""Close full336 outcome only after actual controller terminal and restoration."""
+import hashlib,importlib.util,json,sys,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd')
+load=lambda p:json.loads(Path(p).read_text())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+terminal_path=Path('/private/tmp/incise-current-tools63-primary-terminal-v1.json')
+t=load(terminal_path)
+assert t['session_id']==int(sys.argv[1]) and type(t['exit_code']) is int and t['observed_actual_tool_terminal'] is True
+folder=R/'bench/results/sensenova_current_tools63_primary_transition_v1_20261203'
+s=load(folder/'result.json');campaign=R/'bench/sensenova_current_tools63_primary_campaign_v1_20261203.json';c=load(campaign)
+assert sha(folder/'controller.py.txt')==c['controller_sha256'] and sha(c['launch_agent'])==c['launch_agent_sha256']
+assert s['restored'] and s['launch_agent_unchanged'] and s['bootstrap_returncode']==0
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not x['is_processing'] for x in json.load(f))
+assert props==load(folder/'original-restored.json') and props['build_info']=='b12866-c5d9ad576'
+assert [(e['host'],e['seed'],e['turns']) for e in c['plans']]==[(h,seed,56) for seed in [307,331,353] for h in ['hermes','pi']]
+assert c['primary_turns']==336 and c['scripted_choices_expected']==0
+for key in ['native_closeout','broader_closeout','focus_closeout','candidate_manifest','checkpoint_record','pi_carry','pi_negative_carry']:
+ assert sha(c[key])==c[key+'_sha256']
+native=load(c['native_closeout']);assert native['decision'].startswith('PASS candidate63 native195 closed via27replay plus168new') and native['native_turns']==195 and native['completed_write_probes']==145 and native['restored']
+broad=load(c['broader_closeout']);assert broad['decision'].startswith('PASS candidate63 actual broader25 closed') and broad['recorded_turns']==25 and broad['scripted_choices']==2 and broad['restored']
+focus=load(c['focus_closeout']);assert focus['actual_turns']==8 and focus['actual_model_requests']==20 and focus['scripted_choices']==0 and focus['retained_operator_wording_caveats']
+assert load(c['candidate_manifest'])['source_commit']==c['package_source_commit']=='fa772d61efbf45603406db14f8157b2af2e65bfd'
+entries=[]
+for i,e in enumerate(s['actual']):
+ definition=c['plans'][i];assert (e['host'],e['seed'])==(definition['host'],definition['seed'])
+ assert sha(R/definition['path'])==definition['sha256'];plan=load(R/definition['path']);pool=Path(e['pool']);assert str(pool)==plan['results']['live'] and load(pool/'plan.json')==plan
+ adjudication=load(pool/'adjudication_v1.json');assert adjudication==e['adjudication'] and adjudication['raw_sha256']==sha(pool/'raw.jsonl')
+ rows=[json.loads(line) for line in (pool/'raw.jsonl').read_bytes().splitlines()];summary=load(pool/'summary.json');assert len(rows)==summary['recorded_turns'] and summary['stage']=='live'
+ actual=sum(q.get('forwarded_to_model') is True for r in rows for q in r['provider_requests']);scripts=sum(q.get('forwarded_to_model') is not True for r in rows for q in r['provider_requests']);assert actual==summary['actual_provider_requests']
+ passed=adjudication['decision'].startswith('PASS')
+ if passed:
+  assert e['collector_exit']==0 and len(rows)==56 and scripts==0 and summary['stopped'] is None and actual==adjudication['actual_model_requests']
+  snapshot=Path(definition['snapshot']);assert sha(snapshot/'snapshot.json')==definition['snapshot_manifest_sha256'];sys.path.insert(0,str(snapshot/'bench'))
+  for name in ['sensenova_workflow_audit_v3.py','sensenova_cross_host_gate_v1.py']:
+   assert sha(snapshot/'bench'/name)==plan['source_sha256']['bench/'+name]
+  from sensenova_cross_host_gate_v1 import audit
+  gate=audit(pool,e['host']);assert not gate['errors'] and gate==load(pool/'full56_gate_v1.json') and gate['latency']==adjudication['latency']
+  if e['host']=='hermes':
+   assert sha(c['fallback_audit'])==c['fallback_audit_sha256']==plan['source_sha256']['bench/sensenova_fallback_check_audit_v3.py']
+   spec=importlib.util.spec_from_file_location('primary_closeout_fallback_v3',c['fallback_audit']);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);proof=m.audit(pool,actual=True);assert not proof['errors'] and proof==load(pool/'fallback_check_audit_v3.json') and proof['context_frames']>=2
+   assert adjudication['strict_actual_calls'] and all(x['no_generated_prose'] for x in adjudication['strict_actual_calls'])
+   assert sha(c['promotion_audit'])==c['promotion_audit_sha256'];spec=importlib.util.spec_from_file_location('primary_closeout_promotion',c['promotion_audit']);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);proof=m.audit(pool,actual=True);assert not proof['errors'] and proof['eligible_writes']==1 and proof==load(pool/'promotion_report_audit_v1.json')
+ entries.append({'host':e['host'],'seed':e['seed'],'pool':str(pool),'raw_sha256':sha(pool/'raw.jsonl'),'adjudication_sha256':sha(pool/'adjudication_v1.json'),'decision':adjudication['decision'],'recorded_turns':len(rows),'actual_model_requests':actual,'scripted_choices':scripts,'collector_exit':e['collector_exit'],'latency':adjudication.get('latency')})
+passed=s['decision'].startswith('PASS candidate63 original336 actual primary qualification')
+if passed:assert t['exit_code']==0 and len(entries)==6 and sum(e['recorded_turns'] for e in entries)==336 and all(e['decision'].startswith('PASS') and e['scripted_choices']==0 for e in entries) and not s.get('error')
+out=R/'bench/results/sensenova_current_tools63_primary_closeout_v1_20261203';out.mkdir(exist_ok=False)
+r={'decision':('PASS candidate63 original336 actual primary qualification closed' if passed else 'FAIL or INCOMPLETE candidate63 original336 primary qualification closed')+'; original runtime restored idle; final release gates separate','controller_session_id':t['session_id'],'controller_terminal_exit':t['exit_code'],'transition_result':str(folder/'result.json'),'transition_result_sha256':sha(folder/'result.json'),'campaign':str(campaign),'campaign_sha256':sha(campaign),'entries':entries,'recorded_turns':sum(e['recorded_turns'] for e in entries),'actual_model_requests':sum(e['actual_model_requests'] for e in entries),'scripted_choices':sum(e['scripted_choices'] for e in entries),'product_source_commit':c['package_source_commit'],'restored':True,'launch_agent_unchanged':True,'bootstrap_returncode':0,'temporary_server_exit_code':s['temporary_server_exit_code'],'retained_focus_wording_caveats':focus['retained_operator_wording_caveats'],'scope':'All original actual56 populations independently decide quality and inclusive median90/p95240. Failed/partial/unattempted cohorts remain explicit. Pi retains historical evaluator provenance and Node-hash continuity limitation; overall candidate63 archive identity separate. Final coherent package/install/reach/platform/finalhead/defaultbranchCI/docs/site/tag/npm gates remain open; no release qualification from this closeout alone.'}
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'terminal-receipt.json').write_bytes(terminal_path.read_bytes());(out/'original-restored.json').write_text(json.dumps(props,indent=2)+'\n');(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))

@@ -1,0 +1,20 @@
+{
+  "objective": "Post-hoc transport capability diagnostic, not task accuracy: determine whether the recorded llama.cpp backend enforces named function selection or only a call-vs-text mode.",
+  "source": "Exact last pre-approval request from native r2 seed631, frozen after observing readers under the named selection. No tool results are dispatched or simulated by this probe.",
+  "payload": "bench/synthetic/sensenova-tool-choice-probe-v1-20261201.json",
+  "source_sha256": {
+    "bench/sensenova_tool_choice_probe_v1.py": "315b0744c5e9839b491aea4dc9e57e4adfd22a66fef4c85967e894844f81b297",
+    "bench/sensenova_deadline_v1.py": "e3fd40855c93c4e8999d31a3ecb5cedcaeef30d9fa9f9d99765c26bb45336259",
+    "bench/synthetic/sensenova-tool-choice-probe-v1-20261201.json": "971ccf251d080a5f8716d9b66762d3c3fb8ec4b940050f439932754756b0362d"
+  },
+  "modes": [
+    "named",
+    "auto",
+    "none"
+  ],
+  "endpoint": "http://127.0.0.1:8081/v1",
+  "deadline_unix": 1796226276,
+  "results": "bench/results/sensenova_tool_choice_probe_v1_20261201",
+  "decision_rule": "Report raw generated calls/text for all three exact-payload variants. A nonmatching tool under named selection disproves exclusive function enforcement. This is exploratory mechanism evidence, not a success-rate or causal model-accuracy claim.",
+  "safety": "One model stream; all host controllers paused or terminal. No generated tools execute. Preserve every result. Original sampler, seed, template and token cap remain unchanged."
+}

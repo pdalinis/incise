@@ -1,0 +1,35 @@
+import hashlib,json,sys
+from pathlib import Path
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+KEY='incise_edit_progress'
+def verify(pool):
+ pool=Path(pool);plan=json.loads((pool/'plan.json').read_text());sys.path.insert(0,str(Path(plan['source_snapshot_root'])/'bench'))
+ import incise_ops
+ row=next(json.loads(s) for s in (pool/'raw.jsonl').read_text().splitlines() if json.loads(s)['case_id']=='table-read-then-update' and json.loads(s)['turn']==2)
+ assert row['stage']=='cpu' and row['wire_ok'] and row['exit_code']==0 and not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches']
+ def records(path):return [json.loads(s) for s in Path(path).read_text().splitlines() if json.loads(s)['case']=='table-read-then-update' and json.loads(s)['turn']==2]
+ new=records(pool/'responses.jsonl');assert new and not any(r.get('forwarded_to_model') for r in new)
+ baseline=Path('/Users/peter/projects/fastmd/bench/results/sensenova_hermes_candidate010_full56_s307_v31_20261202_cpu')
+ oldrow=next(json.loads(s) for s in (baseline/'raw.jsonl').read_text().splitlines() if json.loads(s)['case_id']=='table-read-then-update' and json.loads(s)['turn']==2);old=records(baseline/'responses.jsonl')
+ def outputs(record):return [json.loads(m['content']) for m in record['payload']['messages'] if m.get('role')=='tool']
+ current=outputs(new[-1]);previous=outputs(old[-1]);assert len(current)==len(previous)==4
+ def norm(value,work):
+  if isinstance(value,dict):return {k:norm(v,work) for k,v in value.items()}
+  if isinstance(value,list):return [norm(v,work) for v in value]
+  return value.replace(work,'<PRIVATE_WORKSPACE>') if isinstance(value,str) else value
+ ops=next(c for c in plan['cases'] if c['id']=='table-read-then-update')['turns'][1]['operations'];requested={op['args']['column']:op['args']['value'] for op in ops};assert len(requested)==2
+ doc=row['initial_documents']['README.md'];assert hashlib.sha256(doc.encode()).hexdigest()==row['initial_tree']['README.md']
+ observed={'State':'pending','Owner':'Devon'};receipts=[]
+ for index,(value,original) in enumerate(zip(current,previous)):
+  assert norm({k:v for k,v in value.items() if k!=KEY},row['work'])==norm(original,oldrow['work']),'Original decoded native field changed'
+  if index<2:assert KEY not in value;continue
+  op=ops[index-2];doc,error=incise_ops.apply_op(doc,op['op'],op['args']);assert error is None;observed[op['args']['column']]=op['args']['value'];digest=hashlib.sha256(doc.encode()).hexdigest();r=value[KEY]
+  assert value['hash']==r['hash']==digest and r['source']=='incise' and r['readers']==['rows'] and r['schema_version']==1
+  assert r['table']==op['args']['table'] and r['where']==op['args']['where'] and r['requested_values']==requested and r['observed_values']==observed
+  remaining=[{'column':k,'value':v} for k,v in requested.items() if observed[k]!=v];assert r['remaining']==remaining and r['complete']==(not remaining)
+  assert value['verification']['report']['hash']==digest and value['verification']['report']['status']=='info' and len(value['verification']['report']['findings'])==6
+  receipts.append(r)
+ assert row['documents']['README.md']==doc
+ result={'decision':'PASS native table progress input and original-field preservation','raw_sha256':sha(pool/'raw.jsonl'),'responses_sha256':sha(pool/'responses.jsonl'),'baseline_raw_sha256':sha(baseline/'raw.jsonl'),'source_commit':plan['source_commit'],'plugin_archive_sha256':plan['plugin_archive_sha256'],'original_decoded_fields_equal':True,'oracle_intermediate_hashes_verified':True,'partial_then_complete':True,'receipts':receipts,'scope':'Actual installed Hermes CPU wire, zero model inference. Only new progress member removed for original-field comparison; only exact private workspace prefix normalized. Both after-edit snapshots match independent oracle intermediate hashes/values and retain actual info6 checks. Model choices/factual completion/prefix evidence require separate actual review.'}
+ out=pool/'table_progress_proof_v1.json';assert not out.exists();out.write_text(json.dumps(result,indent=2)+'\n');return result
+if __name__=='__main__':print(json.dumps(verify(sys.argv[1])))

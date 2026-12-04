@@ -1,0 +1,39 @@
+"""Prospective exact-input comparator and negative setup/review gates; no inference."""
+import ast,copy,hashlib,importlib.util,json,shutil,subprocess,sys,tempfile
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');T=Path('/private/tmp');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+spec=importlib.util.spec_from_file_location('broader_eq_v2',T/'incise-current-tools63-broader-v2-equivalence-v1.py');eq=importlib.util.module_from_spec(spec);spec.loader.exec_module(eq)
+c=load(R/'bench/sensenova_current_tools63_native195_campaign_v1_20261203.json');results=[]
+external=R/'target/sensenova-current-tools63-native-audit-v3-20261203/bench/sensenova_fallback_check_audit_v3.py';assert sha(external)=='6e1bcb475f6e355b75befd1acd2653bb221eeef774bc9f4a628d95bbdf16d10d'
+for e in c['plans']:
+ if e['kind'] not in ['negative','positive']:continue
+ n=load(R/e['path']);a=copy.deepcopy(n);a['results']['live']+='_prospective_v2_metadata_test';a['runtime']['media_marker']='synthetic-new-process-nonce';a['deadline_unix']+=1;added={'/private/tmp/synthetic-new-metadata-pin':'0'*64,str(external):sha(external)};a['source_sha256'].update(added);assert eq.compare(n,a,added)['decision'].startswith('PASS')
+ mutations={k:('changed' if isinstance(v,str) else None) for k,v in n.items() if k in ['model','endpoint','hermes_python','executor_script','source_snapshot_root','profile','binary_sha256','plugin_archive_sha256','cli_archive_sha256','native_archive_sha256','source_commit','executor_commit','host_sha256','fixture_sha256','cases','sampling','assistant_turns','run_budget_s','timeout_s','verified_report','verified_cap_report','strict_prepared_calls','provider_controls','guard_probe','normal_context_scope','safety','configuration','package_sha256','pi_dependencies_sha256','system_guidance','host_patch','native_summary_nudge']}
+ for key,value in mutations.items():
+  bad=copy.deepcopy(a);bad[key]=value
+  try:eq.compare(n,bad,added)
+  except (AssertionError,KeyError,TypeError,AttributeError):results.append({'seed':e['seed'],'mutation':key,'refused':True})
+  else:raise AssertionError(('Accepted behavior mutation',key))
+ for name,mutate in [('source_pin_removed',lambda v:v['source_sha256'].pop(next(iter(n['source_sha256'])))),('source_pin_replaced',lambda v:v['source_sha256'].update({next(iter(n['source_sha256'])):'f'*64})),('runtime_model',lambda v:v['runtime'].update(model_alias='other')),('checkpoint_digest',lambda v:v['checkpoint_identity_record'].update(sha256='f'*64)),('native_pool',lambda v:v['results'].update(cpu='other'))]:
+  bad=copy.deepcopy(a);mutate(bad)
+  try:eq.compare(n,bad,added)
+  except (AssertionError,KeyError,TypeError,AttributeError):results.append({'seed':e['seed'],'mutation':name,'refused':True})
+  else:raise AssertionError(('Accepted behavior mutation',name))
+ assert sha(Path(n['source_snapshot_root'])/n['executor_script'])==n['source_sha256'][n['executor_script']]
+close=R/'bench/results/sensenova_current_tools63_native195_closeout_v1_20261203/result.json';assert not close.exists();bootstrap=T/'incise-current-tools63-broader-v2-bootstrap-v1.json';checkpoint=T/'incise-current-tools63-broader-v2-checkpoint-v1.json';assert not bootstrap.exists() and not checkpoint.exists()
+child=subprocess.run([sys.executable,str(T/'incise-prepare-current-tools63-broader-v2-bootstrap-v1.py')],cwd=R,capture_output=True,text=True,timeout=10);assert child.returncode!=0 and 'FileNotFoundError' in child.stderr and str(close) in child.stderr and not bootstrap.exists() and not checkpoint.exists()
+spec=importlib.util.spec_from_file_location('review_v2',T/'incise-current-tools63-broader-v2-record-review-v1.py');review=importlib.util.module_from_spec(spec);spec.loader.exec_module(review)
+native=load(R/next(e['path'] for e in c['plans'] if e['kind']=='negative'));source=Path(native['results']['cpu'])
+with tempfile.TemporaryDirectory(prefix='incise-review-native-refusal-') as directory:
+ target=Path(directory)
+ for name in ['plan.json','raw.jsonl']:shutil.copy2(source/name,target/name)
+ try:review.record(target,'iteration-limit','Synthetic stage-refusal test; never credit native data as actual.')
+ except AssertionError:pass
+ else:raise AssertionError('Native pool accepted as actual review')
+ assert not (target/'review-iteration-limit.json').exists()
+paths=['incise-current-tools63-broader-v2-equivalence-v1.py','incise-seal-negative5-v63-broader-v2.py','incise-seal-positive20-v63-broader-v2.py','incise-prepare-current-tools63-broader-v2-bootstrap-v1.py','incise-freeze-current-tools63-broader-v2-v1.py','incise-current-tools63-broader-v2-controller-v1.py','incise-current-tools63-broader-v2-record-review-v1.py','incise-current-tools63-broader-v2-show-wire-v1.py','incise-seal-current-tools63-broader-v2-closeout-v1.py','incise-test-current-tools63-broader-v2-preparation-v1.py']
+out=R/'bench/results/sensenova_current_tools63_broader_v2_preparation_v1_20261203';out.mkdir(exist_ok=False)
+for name in paths:
+ path=T/name;ast.parse(path.read_text());(out/(name+'.txt')).write_bytes(path.read_bytes())
+(out/'missing-combined-setup.stderr.log').write_text(child.stderr)
+v={'decision':'PASS prospective broader-v2 preparation and blocked setup gates only','counterfactual_refusals':len(results),'tests':results,'source_sha256':{p:sha(T/p) for p in paths},'product_source':'fa772d61efbf45603406db14f8157b2af2e65bfd','model_requests':0,'service_changes':0,'native_inputs_unchanged':True,'extra_audit':str(external),'extra_audit_sha256':sha(external),'missing_combined_prerequisite_blocks_before_model_hash':True,'native_stage_review_refused_on_copy':True,'scope':'Two prospective comparator matches with extra independently pinned auditorv3; all73behavior/input counterfactuals refused. Acting collector remains native830 snapshot, package and all inputs identical. Full-wire display/review aids do not grade prose. Current native168 is still running; combined195 closeout absent. No broader inference or native195/release pass inferred.'};assert len(results)==73;(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps({k:v[k] for k in ['decision','counterfactual_refusals','model_requests','service_changes']}))

@@ -1,0 +1,43 @@
+{
+  "host": "hermes",
+  "turns": 3,
+  "expected_turns": 3,
+  "requests": 13,
+  "checks": [
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "file": "README.md",
+      "hash": "0af1805661463b43a3fbdb02e3bbe4c27a21aca6389410aee26f1f40ed678684",
+      "status": "info",
+      "findings": 6
+    },
+    {
+      "case": "public--set-build-jobs",
+      "turn": 1,
+      "file": "corpus/frontmatter/rich.md",
+      "hash": "f5cc68d0aa58ea2a67e6303f9e038a3a56618b51830f29b49021afd3d08cbf01",
+      "status": "clean",
+      "findings": 0
+    }
+  ],
+  "errors": [],
+  "raw_sha256": "bc0aec9134763fb95b6d78a3b77385c28a9d151591cf96dbe056819e67a1a2f7",
+  "decision": "PASS native mechanics and inspection",
+  "scope": "Generated factual accuracy, method recovery and inclusive latency require separate review. CPU evidence is not model accuracy.",
+  "inspection_receipts": [],
+  "prepared_routes": [
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "route": "table-update-values-target",
+      "scope": "Existing host-resolved preparation/source guards; no fabricated model reader call."
+    },
+    {
+      "case": "public--set-build-jobs",
+      "turn": 1,
+      "route": "frontmatter-typed",
+      "scope": "Existing host-resolved preparation/source guards; no fabricated model reader call."
+    }
+  ]
+}

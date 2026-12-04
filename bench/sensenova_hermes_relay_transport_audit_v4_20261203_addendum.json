@@ -1,0 +1,19 @@
+{
+  "purpose": "Versioned read-only regrade of completed nativev3 public Relay transport proof, correcting the comparison boundary for two source-established SDK streaming envelope fields. No native/model rerun.",
+  "retained_failure": "bench/results/sensenova_hermes_relay_cap_probe_v3_control_20261203/result.json",
+  "retained_raw": "bench/results/sensenova_hermes_relay_cap_probe_v3_body_20261203_cpu/raw.jsonl",
+  "cause": "V3 compared pre-transport interceptor body to actual HTTP body without accounting for native stream=True and stream_options.include_usage=True inserted after Relay. It stopped at normal request0. Actual cap wire already contains the three intended grammar/grammar_lazy/tool_choice fields.",
+  "source_basis": [
+    "Pinned chat_completion_helpers.py _open_chat_stream adds stream_options include_usage=True at line3062.",
+    "Pinned helper _call_chat_completions provider factory adds stream=True at line3158 before _open_chat_stream.",
+    "Both already completedv2 off/on recorder runs independently contain exactly these main-loop envelope fields; no cap streaming additions."
+  ],
+  "audit_rule": "For exactly the two main-loop requests, flatten SDK extra_body and add only the two independently proven native streaming envelope values. For the cap, flatten SDK extra_body and add only predeclared grammar,grammar_lazy false,tool_choice none. Require full JSON equality otherwise, exact3scripted requests, originalcapexit1/unchangedtrees/zero model, and exact own marker at recorder. No broad field exclusions or normalization of messages/tools/settings.",
+  "adversarial_checks": "Reject counterfactual changes to messages, tool declarations, seed/sampling, grammar, tool_choice,stream andstream_options.",
+  "classification": "Read-only diagnostic audit correction, not candidate behavior/model result regrade. Originalv3FAIL/raw/source retained; future production/native/model qualification still required.",
+  "limits": {
+    "new_native_runs": 0,
+    "new_model_requests": 0
+  },
+  "stopping_rule": "Fail if any unaccounted field differs or source/baseline envelope evidence does not match. Do not mutate original pools or rerun source."
+}

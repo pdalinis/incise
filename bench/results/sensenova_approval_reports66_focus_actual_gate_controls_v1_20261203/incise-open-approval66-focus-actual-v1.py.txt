@@ -1,0 +1,42 @@
+"""Open actual focus only after committed real native8/refusal evidence."""
+import hashlib,importlib.util,json,subprocess,sys,urllib.request
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd')
+load=lambda p:json.loads(Path(p).read_text())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+def module(name,path):
+ spec=importlib.util.spec_from_file_location(name,path);value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
+
+def open_actual():
+ registration_path=R/'bench/sensenova_approval_reports66_focus_actual_gate_v1_20261203_addendum.json'
+ registration=load(registration_path)
+ for path,digest in registration['helpers'].items():assert sha(path)==digest,('Actual gate helper drift',path)
+ campaign_path=R/'bench/sensenova_approval_reports66_focus_campaign_v1_20261203.json'
+ campaign=load(campaign_path)
+ assert campaign['allowed_stages']==['cpu','live'] and campaign['actual_scripts_allowed']==0 and campaign['native_before_actual'] is True
+ assert campaign['candidate_manifest_sha256']=='6ff7250598b5b2bcec5af80bf63b04cbba6cfe85f0cdda3362df80f6f1d9de68'
+ for entry in campaign['plans']:
+  path=R/entry['path'];assert sha(path)==entry['sha256']
+  assert not Path(load(path)['results']['live']).exists(),'Actual focus already attempted'
+ proof_path=R/'bench/results/sensenova_approval_reports66_focus_native8_v1_20261203/result.json'
+ proof=load(proof_path)
+ assert subprocess.check_output(['git','show','HEAD:'+str(proof_path.relative_to(R))],cwd=R)==proof_path.read_bytes(),'Commit actual native8 evidence before model gate'
+ sealer=registration['native8_verifier'];verified=module('native66_focus8_gate',sealer).verify()
+ assert proof==verified and proof['extra_native_turns']==8 and proof['actual_model_requests']==0
+ assert proof['review_and_sealer_refuse_native_as_actual'] is True
+ assert proof['campaign_sha256']==sha(campaign_path)
+ transition=R/'bench/results/sensenova_approval_reports66_focus_transition_v1_20261203'
+ assert proof['native_ready_sha256']==sha(transition/'native-ready.json')
+ with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as response:assert json.load(response)==campaign['runtime']
+ with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as response:assert all(not slot['is_processing'] for slot in json.load(response))
+ marker=Path('/private/tmp/incise-approval-reports66-focus-actual-ready-v1.json')
+ publisher=module('focus66_actual_atomic',registration['atomic_publisher'])
+ payload={'campaign_sha256':sha(campaign_path),'native_ready_sha256':sha(transition/'native-ready.json'),
+          'native8_proof_sha256':sha(proof_path),'actual_gate_registration_sha256':sha(registration_path),
+          'evidence_committed_before_actual':subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()}
+ publisher.publish(marker,payload)
+ print(json.dumps({'actual_gate':str(marker),'scope':'Committed native8/refusal proof reverified; current runtime idle. Actual collection now allowed; no accuracy verdict inferred.'}))
+
+if __name__=='__main__':open_actual()

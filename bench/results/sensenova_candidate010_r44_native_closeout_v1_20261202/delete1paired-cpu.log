@@ -1,0 +1,10 @@
+public--delete-row-aligned 1 wrong [] extra [] exit 0 requests 4
+{"stage": "cpu", "recorded_turns": 1, "actual_provider_requests": 0, "native_recorded_requests": 4, "stopped": null, "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/target/sensenova-cross-host-qualification-v44b-20261202/bench/sensenova_pi_candidate_snapshot_v2.py", line 371, in <module>
+    main()
+    ~~~~^^
+  File "/Users/peter/projects/fastmd/target/sensenova-cross-host-qualification-v44b-20261202/bench/sensenova_pi_candidate_snapshot_v2.py", line 367, in main
+    assert proof['decision'] == 'PASS native containment', proof
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'decision': 'FAIL native containment', 'raw_sha256': '5514e0f3259dfd309461741ab946743b82c7c04435633a19e72891e730af2b99', 'actual_os_probes': 0, 'errors': ['At least one real shell must reach and prove both OS denials'], 'evidence': [{'case': 'public--delete-row-aligned', 'evidence': 'native-terminal-before-probe'}], 'scope': 'Product refusals do not count as OS probes. Original V3/V1 remain required.'}

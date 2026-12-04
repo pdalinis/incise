@@ -1,0 +1,97 @@
+{
+  "errors": [],
+  "context_frames": 4,
+  "evidence": [
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "request": 242,
+      "actual_forwarded": false,
+      "facts": [
+        {
+          "source": "incise-check",
+          "path": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-vlmqjjx4/project/docs/HERMES.md",
+          "hash": "a1401f1cbae3235ae877294eeef2704e4079570fafc55f2a5956e1f8c5a6b6d6",
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      ],
+      "continued_tools_present": true
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "request": 243,
+      "actual_forwarded": false,
+      "facts": [
+        {
+          "source": "incise-check",
+          "path": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-vlmqjjx4/project/docs/HERMES.md",
+          "hash": "b7e7a4c2d712576bb347b61d73804f81f693ae31655e0fb1222f2a0061bbb7ed",
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      ],
+      "continued_tools_present": true
+    },
+    {
+      "case": "task-idempotence",
+      "turn": 1,
+      "request": 256,
+      "actual_forwarded": false,
+      "facts": [
+        {
+          "source": "incise-check",
+          "path": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-e0mbjbtq/project/README.md",
+          "hash": "2fd9206e2269c293c2e671d4878b61454bacccc58538e99fd5011e6488a201e4",
+          "status": "info",
+          "finding_count": 6,
+          "findings": [
+            {
+              "code": "table.ragged_alignment",
+              "severity": "info",
+              "repair_class": "explicit",
+              "count": 6
+            }
+          ]
+        }
+      ],
+      "continued_tools_present": true,
+      "transport_anchors": [
+        {
+          "source": "full_host_tool_message_bound_to_executed_call_and_clipped_event",
+          "wire_call_id": "cpu-0559d030ca2648f4b02371909400b8ab",
+          "event_call_id": "hermes-2",
+          "function": "list_edit",
+          "clip_limit_characters": 5000,
+          "full_tool_characters": 8834,
+          "full_tool_sha256": "ee5628e79841808287d23be892edf274ed75d92ae8fd3c7913c8a78278b91b2c",
+          "host_clip_source_sha256": "e9229445739e6755ee1f088b0f6eb000a9761b47a8a56e932a9922e778c5d31a",
+          "scope": "Full JSON is recorded host tool-role transport, not reconstructed from context or oracle. CLI event independently retains only its exact clipped prefix; generated call and native execution also match."
+        }
+      ]
+    },
+    {
+      "case": "approval-then-contextual-edit",
+      "turn": 2,
+      "request": 266,
+      "actual_forwarded": false,
+      "facts": [
+        {
+          "source": "incise-check",
+          "path": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-usnz10nq/project/docs/HERMES.md",
+          "hash": "da2aca0222f468e094c5bb8e4b47547682824510b561bf01a3cb4e263dcde17d",
+          "status": "clean",
+          "finding_count": 0,
+          "findings": []
+        }
+      ],
+      "continued_tools_present": true
+    }
+  ],
+  "raw_sha256": "f9ec86f10a413bbc25b3cf3e8f13872b894562b7b2f9ade3a79c7d3fd025ccfd",
+  "decision": "PASS fallback checker-context provenance",
+  "scope": "Recorded request/native-result provenance and continued tools only. No model prose grading, completion, accuracy, latency or release qualification."
+}

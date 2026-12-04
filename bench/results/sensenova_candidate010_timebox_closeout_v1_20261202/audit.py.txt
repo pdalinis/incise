@@ -1,0 +1,30 @@
+"""Read-only completion audit of the bounded run; release qualification stays separate."""
+import datetime,hashlib,json,subprocess,time
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');deadline=1796226276
+assert time.time()>=deadline,'Do not close the authorized timebox early'
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def pool(name):
+ p=root/'bench/results'/name;v={'pool':str(p.relative_to(root)),'exists':p.exists()}
+ if not p.exists():return v|{'status':'UNATTEMPTED'}
+ f=p/'raw.jsonl';lines=f.read_bytes().splitlines(keepends=True) if f.exists() else [];rows=[json.loads(l) for l in lines];v.update(recorded_turns=len(rows),raw_sha256=sha(f) if f.exists() else None)
+ for n in ['summary','workflow_audit_v3','containment_audit_v1','adjudication_v1']:
+  q=p/(n+'.json');v[n]=json.loads(q.read_text()) if q.exists() else None
+ v['reviews']=[]
+ for case in dict.fromkeys(r['case_id'] for r in rows):
+  end=max(i for i,r in enumerate(rows,1) if r['case_id']==case);q=p/f'review-{case}.json';a=json.loads(q.read_text()) if q.exists() else {};v['reviews'].append({'case':case,'continue':a.get('continue'),'prefix_matches':a.get('raw_prefix_sha256')==hashlib.sha256(b''.join(lines[:end])).hexdigest(),'review':a.get('review')})
+ return v
+mp=Path('/private/tmp/incise-010-candidate-r47/manifest.json');m=json.loads(mp.read_text());unitp=root/'bench/results/sensenova_candidate010_r47_unit_v1_20261202/result.json';unit=json.loads(unitp.read_text());assert sha(root/'plugins/pi/extension/sensenova-workflow.ts')==unit['workflow_sha256']==m['hosts']['pi']['package_sha256']['extension/sensenova-workflow.ts']
+proofs={}
+for key,name in [('unit','sensenova_candidate010_r47_unit_v1_20261202'),('native','sensenova_candidate010_r47_controls_native_v1_20261202'),('install','sensenova_candidate010_archive_install_r47_20261202')]:
+ f=root/'bench/results'/name/'result.json';proofs[key]={'path':str(f.relative_to(root)),'sha256':sha(f),'record':json.loads(f.read_text())}
+primary=[]
+for seed in [307,331,353]:
+ for host,generation in [('pi',47),('hermes',43)]:
+  name=f'sensenova_{host}_candidate010_full56_s{seed}_v{generation}_20261202';primary.append({'host':host,'seed':seed,'plan_exists':(root/'bench'/(name+'_plan.json')).exists(),'live':pool(name+'_live'),'required_turns':56,'required_inclusive_median_s':90,'required_p95_s':240})
+historical=[]
+for name,expected in [('sensenova_pi_candidate010_full56_s307_v17_20261202_live','833b48b79a82dfad9075152f2d441ab5e7b46c61fbc2a52aa09356b06212b243'),('sensenova_pi_candidate010_screen20_v45_20261202_live','6fb8c1ad135957284d2a2ff654a47ba99be339a6e1e84cb3e289896491785c31'),('sensenova_pi_candidate010_screen20_v46_20261202_live','9b7e165c5b70d53d049ca9df96a687f82524d468af2227d549eb67732c0e3569')]:
+ f=root/'bench/results'/name/'raw.jsonl';actual=sha(f);assert actual==expected;historical.append({'pool':name,'raw_sha256':actual,'original_failure_unchanged':True})
+ci=root/'bench/results/sensenova_candidate010_r47_ci_v1_20261202/result.json'
+v={'observed_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'objective':'Work toward a releasable SenseNova candidate for both Pi and Hermes until qualified or24hours pass','created_unix':1796139876,'deadline_unix':deadline,'deadline_elapsed':True,'timebox_outcome':'24-hour collection limit reached; no further inference authorized by this run','release_decision':'NOT RELEASE QUALIFIED','candidate':'Pi47/Hermes43, unchanged evaluator46','runtime_source':m['source_commit'],'manifest_sha256':sha(mp),'pi_archive_sha256':m['hosts']['pi']['plugin_archive_sha256'],'hermes_archive_sha256':m['hosts']['hermes']['plugin_archive_sha256'],'current_engineering_evidence':proofs,'current_ci':json.loads(ci.read_text()) if ci.exists() else {'status':'Not yet complete at closeout; CI remains required'},'current_live_diagnostics':[pool(f'sensenova_pi_candidate010_{kind}_v47_20261202_live') for kind in ['approval3paired','approval3fresh']],'original_primary_requirements':primary,'primary_required_turns':336,'primary_completed_current_turns':sum(e['live'].get('recorded_turns',0) for e in primary),'historical_failure_integrity':historical,'hermes_retained_scope':{'archive_exact':True,'source':43,'latest20_screen':'bench/results/sensenova_hermes_candidate010_screen20_v43_20261202_live/adjudication_v1.json','diagnostic_median_s':97.2875,'scope':'Twenty-turn development screen and other sealed prerequisites only; median90/p95240 still required on each original full56 population.'},'remaining_required_work':['Resolve and remeasure any current diagnostic failures or incomplete outcomes, including actual intermediate narration and contextual approved edits.','Complete fresh applicable current composition prerequisites, source-matched CI and installation/documentation checks.','Pass all336 original actual turns in Pi and Hermes at307/331/353, all6 original inclusive90/240 gates and exact/factual/preservation/approval/resume/runtime/current-turn-check criteria.','Only after qualification, finalize coherent release docs/website/model support claims and publication checklist.'],'publication':'No merge/tag/npm publication/broader release performed; keep PR77 open and unmerged.','scoping':'Current native6 and tests/install are engineering evidence, not model accuracy. Previous46native199/CI/read6 and all historical failures retain original source labels. No task/row omission, timing retry, false-answer normalization, fake receipt or lowered gate.'}
+print(json.dumps(v,indent=2))

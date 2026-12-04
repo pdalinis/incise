@@ -1,0 +1,26 @@
+"""Seal a full focused pool only after explicit operator reviews of all cases."""
+import hashlib,importlib.util,json,sys
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');pool=Path(sys.argv[1]);sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();load=lambda p:json.loads(Path(p).read_text());plan=load(pool/'plan.json');raw=(pool/'raw.jsonl').read_bytes();lines=raw.splitlines(keepends=True);rows=[json.loads(l) for l in lines];summary=load(pool/'summary.json');assert plan['seed'] in [2467,2521] and plan['strict_prepared_calls'] and plan['executor_script']=='bench/sensenova_hermes_candidate_strict_prepared_v3.py';assert summary['stage']=='live' and summary['stopped'] is None and len(rows)==summary['recorded_turns']==3
+sys.path.insert(0,str(Path(plan['source_snapshot_root'])/'bench'));from sensenova_workflow_audit_v3 import audit
+assert not audit(pool,'hermes')['errors'];expected=['public--promote-api','public--set-build-jobs','public--get-whole-table'];assert [r['case_id'] for r in rows]==expected;allq=[];strict=[]
+for i,r in enumerate(rows):
+ assert r['stage']=='live' and r['exit_code']==0 and r['error'] is None and r['mechanical_outcome']=='correct' and not r['wrong_documents'] and not r['exact_oracle_mismatches'] and not r['unexpected_changes'];assert all(r[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen']);review=load(pool/f"review-{r['case_id']}.json");assert review['continue'] is True and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:i+1])).hexdigest() and review['review'].strip();assert all(q['forwarded_to_model'] is True and q['response']['status']==200 for q in r['provider_requests']);allq+=r['provider_requests']
+ for q in r['provider_requests']:
+  payload=q['payload']
+  if payload.get('chat_template_kwargs',{}).get('incise_tool_only') is not True:continue
+  body=q['response']['body'];parts=[json.loads(l[6:]) for l in body.splitlines() if l.startswith('data: ') and l[6:]!='[DONE]'] if q['response']['content_type'].startswith('text/event-stream') else [json.loads(body)];names={};arguments={};finish=[]
+  for part in parts:
+   for choice in part.get('choices',[]):
+    delta=choice.get('delta',choice.get('message',{}));finish += [choice['finish_reason']] if choice.get('finish_reason') else []
+    for key,value in delta.items():
+     if key=='tool_calls':
+      for call in value:
+       n=call.get('index',0);function=call.get('function',{});names[n]=names.get(n,'')+function.get('name','');arguments[n]=arguments.get(n,'')+function.get('arguments','')
+     elif key=='role':assert value=='assistant'
+     else:assert value in (None,''),('Unexpected strict generated field',key,value)
+  assert names=={0:payload['tool_choice']['function']['name']} and json.loads(arguments.get(0) or '{}')=={} and finish==['tool_calls'],(names,arguments,finish);strict.append({'case':r['case_id'],'request_index':q['index'],'name':names[0],'arguments':{},'no_generated_prose':True})
+assert strict and any(s['case']=='public--promote-api' for s in strict);assert summary['actual_provider_requests']==len(allq)>=3
+audit_path=R/'bench/sensenova_verified_promotion_audit_v1.py';assert sha(audit_path)=='c559e58b2c992e78cfbeda8a4897b9e177c19a904425a0670ba2389264329576';spec=importlib.util.spec_from_file_location('promotion61_report_audit',audit_path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);promotion=module.audit(pool,actual=True);assert promotion['decision']=='PASS actual verified promotion report' and promotion['eligible_writes']==1,promotion
+proof=pool/'promotion_report_audit_v1.json';assert not proof.exists();proof.write_text(json.dumps(promotion,indent=2)+'\n')
+result={'decision':'PASS candidate61 actual focused3 only','seed':plan['seed'],'raw_sha256':sha(pool/'raw.jsonl'),'recorded_turns':3,'actual_model_requests':len(allq),'scripted_choices':0,'promotion_report_audit_sha256':sha(proof),'strict_actual_calls':strict,'case_reviews':[f"review-{r['case_id']}.json" for r in rows],'elapsed_s':[r['elapsed_s'] for r in rows],'scope':'Exact original three public cases; all generated fields explicitly reviewed before each next case. Original V3, native executions and current checks, byte preservation and genuine strict selected empty calls pass. Not broader195/25, primary56/336 or full-session latency/release qualification.'};p=pool/'adjudication_v1.json';assert not p.exists();p.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))

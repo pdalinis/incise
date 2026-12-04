@@ -1,0 +1,42 @@
+"""Run the original focus4 sealer unchanged; atomically publish its metadata last.
+
+Inputs remain the real pool. Only three newly-created audit/adjudication files
+are staged, preventing an existing-file observer from seeing partial JSON.
+"""
+import hashlib,importlib.util,json,os,runpy,sys,tempfile
+from pathlib import Path
+sys.dont_write_bytecode=True
+os.environ['PYTHONDONTWRITEBYTECODE']='1'
+R=Path('/Users/peter/projects/fastmd');pool=Path(sys.argv[1]).resolve();load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+plan=load(pool/'plan.json');assert plan['seed'] in [2543,2617] and pool==Path(plan['results']['live']).resolve()
+summary=load(pool/'summary.json');assert summary['stage']=='live' and summary['recorded_turns']==4 and summary['stopped'] is None
+sealer=Path('/private/tmp/incise-seal-table65-focus4-v1.py');reg=load(R/'bench/sensenova_table_reports65_focus_v2_20261203_addendum.json');assert sha(sealer)==reg['helpers'][str(sealer)]
+publisher=Path('/private/tmp/incise-publish-ready-v1.py');preg=load(R/'bench/sensenova_table_reports65_native112_v3_20261203_addendum.json');assert sha(publisher)==preg['helpers'][str(publisher)]
+outputs=[pool/n for n in ['original_v3_audit.json','fallback_check_audit_v3.json','adjudication_v1.json']];assert all(not p.exists() for p in outputs)
+inputs={str(p.relative_to(pool)):sha(p) for p in sorted(pool.iterdir()) if p.is_file()};original_open=Path.open
+with tempfile.TemporaryDirectory(prefix='incise-focus-sealer-staging-') as tmp:
+ stage=Path(tmp)
+ def routed_open(self,mode='r',*args,**kwargs):
+  p=Path(self).absolute()
+  if p in outputs:
+   target=stage/p.name
+   if any(c in mode for c in 'xwa+'):
+    assert mode=='x','Refuse unexpected output overwrite mode';return original_open(target,mode,*args,**kwargs)
+   if target.exists():return original_open(target,mode,*args,**kwargs)
+  elif any(c in mode for c in 'xwa+') and p.is_relative_to(pool):raise AssertionError(('Unexpected sealer write',str(p),mode))
+  return original_open(self,mode,*args,**kwargs)
+ saved_argv=sys.argv;sys.argv=[str(sealer),str(pool)];Path.open=routed_open
+ try:runpy.run_path(str(sealer),run_name='__main__')
+ finally:Path.open=original_open;sys.argv=saved_argv
+ assert all(sha(pool/name)==digest for name,digest in inputs.items()),'Sealer changed an original input'
+ values={}
+ for path in outputs:
+  staged=stage/path.name;value=load(staged);assert (json.dumps(value,indent=2,allow_nan=False)+'\n').encode()==staged.read_bytes();values[path]=value
+ result=values[outputs[-1]];assert result['decision']=='PASS candidate65 actual focused4 only' and result['raw_sha256']==sha(pool/'raw.jsonl') and result['scripted_choices']==0
+ spec=importlib.util.spec_from_file_location('atomic_publish',publisher);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+ # Dependencies first; adjudication is the controller's launch signal and is last.
+ for path in outputs[:-1]:m.publish(path,values[path]);assert path.read_bytes()==(stage/path.name).read_bytes()
+ receipt={'decision':'PASS unchanged original focus4 sealer with atomic metadata publication','sealer_sha256':sha(sealer),'publisher_sha256':sha(publisher),'input_sha256':inputs,'raw_sha256':result['raw_sha256'],'adjudication_sha256':sha(stage/'adjudication_v1.json'),'scope':'Real pool inputs, same source-pinned grader, identical complete output bytes; no model response/prompt/native result/oracle/gate changed. Only metadata writes staged; hashes of original input files unchanged. Audits published before final adjudication to prevent partial-JSON observation.'}
+ (pool/'atomic-sealer-wrapper.py.txt').write_bytes(Path(__file__).read_bytes());m.publish(pool/'atomic-sealer-publication-v1.json',receipt)
+ m.publish(outputs[-1],result);assert outputs[-1].read_bytes()==(stage/'adjudication_v1.json').read_bytes()
+ print('Atomically published original actual focused4 PASS adjudication',plan['seed'])

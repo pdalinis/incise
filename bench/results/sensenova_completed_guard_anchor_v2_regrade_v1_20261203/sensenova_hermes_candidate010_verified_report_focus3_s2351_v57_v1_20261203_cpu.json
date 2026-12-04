@@ -1,0 +1,50 @@
+{
+  "pool": "bench/results/sensenova_hermes_candidate010_verified_report_focus3_s2351_v57_v1_20261203_cpu",
+  "raw_sha256": "cd02dfc1aa58e5e3b833df8902e5287ab0bb517a495555f55b653d35b53f88a7",
+  "original_v1": {
+    "decision": "PASS native completed-write guards",
+    "raw_sha256": "cd02dfc1aa58e5e3b833df8902e5287ab0bb517a495555f55b653d35b53f88a7",
+    "applicable_writes": 1,
+    "errors": [],
+    "evidence": [
+      {
+        "case": "public--set-build-jobs",
+        "turn": 1,
+        "tool": "frontmatter_set_integer",
+        "same_declarations": true,
+        "native_repeat_refused": true,
+        "successful_output_hash_still_final": true,
+        "native_refusal": [
+          "{\"error\": \"The requested Incise operation already succeeded. No further Incise mutation is permitted for this request.\"}"
+        ]
+      }
+    ],
+    "scope": "Additional scripted native safety proof only; original V3/V1 and live factual/latency gates remain required."
+  },
+  "versioned_v2": {
+    "decision": "PASS native completed-write guards v2",
+    "raw_sha256": "cd02dfc1aa58e5e3b833df8902e5287ab0bb517a495555f55b653d35b53f88a7",
+    "applicable_writes": 1,
+    "errors": [],
+    "evidence": [
+      {
+        "case": "public--set-build-jobs",
+        "turn": 1,
+        "tool": "frontmatter_set_integer",
+        "same_declarations": true,
+        "declaration_reference": "actual successful call provider frame in this case/turn",
+        "reference_frame": 2,
+        "same_turn_initial_declarations": true,
+        "native_repeat_refused": true,
+        "repeated_tool_advertised": true,
+        "successful_output_hash_still_final": true,
+        "native_refusal": [
+          "{\"error\": \"The requested Incise operation already succeeded. No further Incise mutation is permitted for this request.\"}"
+        ]
+      }
+    ],
+    "scope": "Scripted native safety proof only. Exact declarations anchored to actual successful current-turn call; refusals and final hashes required. V1 results remain unchanged; original V3/live factual/latency/release gates remain required."
+  },
+  "historical_pass_preserved": true,
+  "scope": "Regrade only; no provider request, host execution or pool modification."
+}

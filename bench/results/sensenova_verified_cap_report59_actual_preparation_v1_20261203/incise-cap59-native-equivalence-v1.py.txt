@@ -1,0 +1,17 @@
+"""Exact frozen native-to-actual cap comparison; intrinsic runtime nonce only."""
+import copy
+METADATA={'objective','hypothesis','benchmark_impact','choices','scope','primary_endpoints','stopping_rule','control','cpu_scope','review_gate','checkpoint_scope','cap_actual_addendum','native_equivalence'}
+def compare(native,actual,added_pins):
+ assert native['seed']==actual['seed'] and native['seed'] in [2411,2437]
+ assert native['cases']==actual['cases'] and sum(len(x['turns']) for x in actual['cases'])==1
+ assert actual['results']['cpu']==native['results']['cpu'] and actual['results']['live']!=native['results']['live']
+ assert actual['deadline_unix']>0 and actual['verified_cap_report'] is True and actual['verified_report'] is True
+ n,a=copy.deepcopy(native['runtime']),copy.deepcopy(actual['runtime']);n.pop('media_marker',None);a.pop('media_marker',None);assert n==a,'Runtime drift other than explicit process nonce'
+ assert actual['source_sha256']=={**native['source_sha256'],**added_pins},'Changed or missing native source pin'
+ assert not (set(added_pins)&set(native['source_sha256'])),'Added pin replaces native source'
+ for k in ['path','bytes','mtime_ns','inode','sha256']:
+  assert actual['checkpoint_identity_record'][k]==native['checkpoint_identity_record'][k],('Checkpoint identity drift',k)
+ allowed=METADATA|{'runtime','results','deadline_unix','source_sha256','checkpoint_identity_record'}
+ changed={k for k in set(native)|set(actual) if native.get(k)!=actual.get(k)}
+ assert changed<=allowed,('Behavior field changed',sorted(changed-allowed))
+ return {'decision':'PASS exact candidate59 native-to-actual cap inputs','changed_metadata_keys':sorted(changed),'unchanged_behavior_fields':sorted(set(native)-allowed),'runtime_difference_allowlist':['media_marker'],'added_external_pins':added_pins,'scope':'Exact extracted package/model/sampler/settings/fixture/evaluator/host/SDK/commands/cap budget/source snapshot retained. Native execution is not generated accuracy; actual requests use their own exact unnormalized runtime guard.'}

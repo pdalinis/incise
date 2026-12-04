@@ -225,7 +225,12 @@ def _handle_edit(name: str, args: Dict[str, Any]) -> str:
 
     op, normalized = normalize(name, args)
     with _serialize_write(path):
-        code, payload, _ = runner.invoke([op, path, "--args", json.dumps(normalized)])
+        from . import workflow_inspection
+        argv = [op, path, "--args", json.dumps(normalized)]
+        expected = workflow_inspection.current_input_hash(path)
+        if expected:
+            argv += ["--if-match", expected]
+        code, payload, _ = runner.invoke(argv)
 
     if code == runner.EXIT_OK:
         return tool_result(
@@ -451,6 +456,11 @@ def register(ctx) -> None:
             )
         ctx.register_hook("pre_llm_call", adapter.pre_llm_call)
         ctx.register_hook("pre_tool_call", adapter.pre_tool_call)
+        ctx.register_middleware("tool_execution", adapter.tool_execution)
+        from . import relay_cap
+        relay_cap.attach(ctx, adapter)
+        from . import tool_only
+        tool_only.attach(ctx, adapter)
         def session_end(**kwargs):
             adapter.on_session_end(**kwargs)
             check_adapter.on_session_end(**kwargs)

@@ -1,0 +1,4 @@
+root ::= "<|im_start|>assistant\n<think>\n\n</think>\n\n" (tool-calls)
+space ::= | " " | "\n"{1,2} [ \t]{0,20}
+tool-0 ::= ("<function=" "report_alpha" ">") "\n" "</function>\n"
+tool-calls ::= "<tool_call>" "\n" (tool-0) "</tool_call>" space

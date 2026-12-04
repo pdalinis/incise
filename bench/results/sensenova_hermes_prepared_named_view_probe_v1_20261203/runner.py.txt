@@ -1,0 +1,17 @@
+import asyncio,copy,json
+from pathlib import Path
+import nemo_relay as relay
+R=Path('/Users/peter/projects/fastmd');out=R/'bench/results/sensenova_hermes_prepared_named_view_probe_v1_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());seen=[];checks=[];name='incise-prepared-named-view-probe';fields=('instructions','model','params','tools','tool_choice','api_specific','extra')
+base={'model':'sensenova-loop-9b-q8','messages':[{'role':'user','content':'Synthetic prepared-write shape, never executed.'}],'tools':[{'type':'function','function':{'name':'section_set_level_target','parameters':{'type':'object','properties':{},'additionalProperties':False}}},{'type':'function','function':{'name':'read_file','parameters':{'type':'object','properties':{'path':{'type':'string'}}}}}],'extra_body':{'parallel_tool_calls':False,'chat_template_kwargs':{'enable_thinking':False},'max_tokens':4096,'seed':2467}}
+def force(operation,request,annotated):
+ assert operation=='openai.chat_completions';before=copy.deepcopy(request.content);desired=copy.deepcopy(before);desired['tool_choice']={'type':'function','function':{'name':'section_set_level_target'}};part=desired.setdefault('extra_body',{});part['chat_template_kwargs']={**part['chat_template_kwargs'],'incise_tool_only':True};codec=relay.codecs.OpenAIChatCodec();decoded=codec.decode(relay.LLMRequest(request.headers,desired));values={k:getattr(annotated,k) for k in fields};values.update(tool_choice=decoded.tool_choice,extra=copy.deepcopy(decoded.extra));updated=relay.AnnotatedLLMRequest(annotated.messages,**values);assert request.content==before
+ for k in ['messages','instructions','model','params','tools','api_specific']:assert getattr(updated,k)==getattr(annotated,k)
+ return relay.LLMRequestInterceptOutcome(request,updated)
+async def echo(request):seen.append(copy.deepcopy(request.content));return {'echo':True}
+async def main():
+ await relay.plugin.initialize({});relay.intercepts.register_llm_request(name,10,False,force)
+ with relay.scope.scope('synthetic-public-primary',relay.ScopeType.Function):await relay.llm.execute('openai.chat_completions',relay.LLMRequest({},copy.deepcopy(base)),echo,codec=relay.codecs.OpenAIChatCodec())
+ expected=copy.deepcopy(base);expected['tool_choice']={'type':'function','function':{'name':'section_set_level_target'}};expected['extra_body']['chat_template_kwargs']['incise_tool_only']=True;assert seen==[expected],(seen,expected);checks.append('Exact public codec output changes named choice and strict template flag only; all original tools/messages/params retained');assert relay.intercepts.deregister_llm_request(name);await relay.plugin.clear_async();return {'decision':'PASS public named-tool annotated view ABI','checks':checks,'echo_calls':1,'network_requests':0,'model_requests':0,'scope':'Synthetic actual SDK0.8.4 scope/request/codec constructor compatibility only; no runtime capability, actual native call or model-generation efficacy established.'}
+try:r=asyncio.run(main());code=0
+except BaseException as e:r={'decision':'FAIL named annotated-view ABI','error':repr(e),'seen':seen,'model_requests':0};code=1
+(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r));raise SystemExit(code)

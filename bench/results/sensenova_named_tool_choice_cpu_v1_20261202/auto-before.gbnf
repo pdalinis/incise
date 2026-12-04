@@ -1,0 +1,16 @@
+root ::= trigger
+space ::= | " " | "\n"{1,2} [ \t]{0,20}
+tool-0 ::= ("<function=" "report_alpha" ">") "\n" "</function>\n"
+tool-1 ::= ("<function=" "report_beta" ">") "\n" "</function>\n"
+tool-calls-rest ::= "\n" (tool-0 | tool-1) "</tool_call>" space
+trigger ::= | [<] trigger-01 | [^<] trigger
+trigger-01 ::= | [<] trigger-01 | [t] trigger-02 | [^<t] trigger
+trigger-02 ::= | [<] trigger-01 | [o] trigger-03 | [^<o] trigger
+trigger-03 ::= | [<] trigger-01 | [o] trigger-04 | [^<o] trigger
+trigger-04 ::= | [<] trigger-01 | [l] trigger-05 | [^<l] trigger
+trigger-05 ::= | [<] trigger-01 | [_] trigger-06 | [^<_] trigger
+trigger-06 ::= | [<] trigger-01 | [c] trigger-07 | [^<c] trigger
+trigger-07 ::= | [<] trigger-01 | [a] trigger-08 | [^<a] trigger
+trigger-08 ::= | [<] trigger-01 | [l] trigger-09 | [^<l] trigger
+trigger-09 ::= | [<] trigger-01 | [l] trigger-10 | [^<l] trigger
+trigger-10 ::= | [>] tool-calls-rest | [<] trigger-01 | [^<>] trigger

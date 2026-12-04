@@ -1,0 +1,26 @@
+"""Read-only exact primary input/native/package provenance; no inference gate."""
+import hashlib,importlib.util,json
+from pathlib import Path
+HELPERS={
+ 'reference':('/private/tmp/incise-section64-primary-native-reference-v1.py','871b56609a88d99d4a318785328d4d0933d995b1c63d49120e88d5484dadd520'),
+ 'equivalence':('/private/tmp/incise-section64-primary-equivalence-v1.py','cc01ab2f6c9a5dccb8d89585f3ff55782872594a6005e9b5c9d7a9e3a644e694'),
+}
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def module(name):
+ path,digest=HELPERS[name];assert sha(path)==digest
+ spec=importlib.util.spec_from_file_location('primary64_'+name,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+def verify(plan,host):
+ assert host in ['hermes','pi']
+ native,reference=module('reference').reference(host,plan['seed'])
+ declared=plan['native_equivalence']
+ assert declared['native_reference']==reference,'Wrong native component/source/package/reach proof'
+ assert declared['native_plan_path']==reference['native_plan_path'] and declared['native_plan_sha256']==reference['native_plan_sha256'] and declared['native_raw_sha256']==reference['native_raw_sha256']
+ added=declared['added_external_pins']
+ assert added.get(str(Path(__file__).resolve()))==sha(__file__),'Plan verifier must be pinned'
+ assert all(sha(p)==digest for p,digest in added.items()),'External pin drift'
+ for p,digest in HELPERS.values():assert added.get(p)==digest,'Reference/equivalence helper must be pinned'
+ proof=module('equivalence').compare(native,plan,added,host)
+ expected={**proof,'native_reference':reference,'native_plan_path':reference['native_plan_path'],'native_plan_sha256':reference['native_plan_sha256'],'native_raw_sha256':reference['native_raw_sha256']}
+ assert declared==expected,'Primary input proof drift'
+ return expected

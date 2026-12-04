@@ -1,0 +1,48 @@
+.E.EEF
+======================================================================
+ERROR: test_existing_heading_without_list_is_not_a_missing_heading_claim (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_existing_heading_without_list_is_not_a_missing_heading_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_absent_list_address_v1.py", line 42, in test_existing_heading_without_list_is_not_a_missing_heading_claim
+    observation = self.absent(self.prepare(self.prompt.replace('Ops > Queue', 'Ops > Empty')))
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_absent_list_address_v1.py", line 16, in absent
+    return json.loads(policy.context.split('Actual absent-list address observation: ', 1)[1])
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_missing_ancestor_and_descendant_are_actual_absent_addresses (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_missing_ancestor_and_descendant_are_actual_absent_addresses) (target='Unknown > Ops > Queue')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_absent_list_address_v1.py", line 29, in test_missing_ancestor_and_descendant_are_actual_absent_addresses
+    observation = self.absent(policy)
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_absent_list_address_v1.py", line 16, in absent
+    return json.loads(policy.context.split('Actual absent-list address observation: ', 1)[1])
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_missing_ancestor_and_descendant_are_actual_absent_addresses (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_missing_ancestor_and_descendant_are_actual_absent_addresses) (target='Ops > Queue > Archived')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_absent_list_address_v1.py", line 29, in test_missing_ancestor_and_descendant_are_actual_absent_addresses
+    observation = self.absent(policy)
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_absent_list_address_v1.py", line 16, in absent
+    return json.loads(policy.context.split('Actual absent-list address observation: ', 1)[1])
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_there_once_has_the_same_scoped_presence_data (test_sensenova_absent_list_address_v1.AbsentListAddressTests.test_there_once_has_the_same_scoped_presence_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/test_sensenova_absent_list_address_v1.py", line 21, in test_there_once_has_the_same_scoped_presence_data
+    self.assertEqual(original.context, there.context)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'The [437 chars]heck. The host inspected the complete selected[1041 chars]: 1}' != 'The [437 chars]heck.'
+Diff is 1985 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.080s
+
+FAILED (failures=1, errors=3)

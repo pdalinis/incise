@@ -1,0 +1,27 @@
+{"stage": "cpu", "recorded_turns": 0, "actual_provider_requests": 0, "native_recorded_requests": 0, "stopped": "Controller error: PermissionError: [Errno 13] Permission denied: '/Users/peter/projects/fastmd/target/sensenova-cross-host-qualification-v44-20261202/plugins/pi/node_modules' -> '/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-eyi_7y1x/bin/pi-package/node_modules'", "scope": "Bounded authored multi-turn diagnostic; separate factual/tool-choice review required. No unrestricted or published-model qualification claim."}
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/target/sensenova-cross-host-qualification-v44-20261202/bench/sensenova_pi_candidate_snapshot_v2.py", line 260, in main
+    (package/'node_modules').symlink_to(ROOT/'plugins/pi/node_modules',target_is_directory=True)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 1213, in symlink_to
+    os.symlink(target, self, target_is_directory)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/Users/peter/projects/fastmd/target/sensenova-cross-host-qualification-v44-20261202/plugins/pi/node_modules' -> '/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-eyi_7y1x/bin/pi-package/node_modules'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/target/sensenova-cross-host-qualification-v44-20261202/bench/sensenova_pi_candidate_snapshot_v2.py", line 371, in <module>
+    main()
+    ~~~~^^
+  File "/Users/peter/projects/fastmd/target/sensenova-cross-host-qualification-v44-20261202/bench/sensenova_pi_candidate_snapshot_v2.py", line 365, in main
+    proof = containment_audit(pool)
+  File "/Users/peter/projects/fastmd/target/sensenova-cross-host-qualification-v44-20261202/bench/sensenova_containment_outcome_v1.py", line 26, in audit
+    raw = (pool / 'raw.jsonl').read_bytes()
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/peter/projects/fastmd/bench/results/sensenova_pi_candidate010_delete1paired_v44_20261202_cpu/raw.jsonl'

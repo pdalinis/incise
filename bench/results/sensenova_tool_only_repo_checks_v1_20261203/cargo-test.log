@@ -1,0 +1,183 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running unittests src/main.rs (target/debug/deps/incise-8c9dfab49f861ec8)
+
+running 18 tests
+test io::tests::crlf_and_a_missing_final_newline_both_survive_to_text ... ok
+test io::tests::the_hash_is_the_one_everything_else_agrees_with ... ok
+test io::tests::a_bom_is_refused_by_name ... ok
+test opargs::tests::an_ordinal_with_nothing_to_qualify_is_a_usage_fault_not_a_refusal ... ok
+test opargs::tests::keys_come_out_in_the_declared_order_not_the_argv_order ... ok
+test opargs::tests::a_pair_without_an_equals_says_how_to_quote_it ... ok
+test opargs::tests::values_json_reaches_the_ordered_shape_that_pairs_cannot ... ok
+test opargs::tests::a_present_flag_is_true_and_an_absent_one_is_not_a_key ... ok
+test opargs::tests::an_ordinal_nests_into_whichever_address_is_there ... ok
+test schema::tests::every_published_tool_can_be_sliced_out_on_its_own ... ok
+test io::tests::a_concurrent_change_is_not_overwritten ... ok
+test schema::tests::the_section_address_is_spelled_heading_and_path_is_the_file ... ok
+test schema::tests::safe_small_is_opt_in_and_contains_only_narrow_writes ... ok
+test tests::every_op_the_core_has_is_a_subcommand ... ok
+test tests::an_unknown_op_reaches_the_core_rather_than_clap ... ok
+test tests::the_command_tree_is_well_formed ... ok
+test io::tests::replacement_preserves_the_original_mode ... ok
+test io::tests::a_symlink_stays_a_symlink_and_its_target_changes ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cli.rs (target/debug/deps/cli-f6e3ff8410058cfa)
+
+running 33 tests
+test a_home_relative_path_is_expanded_without_a_shell ... ok
+test a_byte_order_mark_is_refused_by_name_rather_than_silently_absorbed ... ok
+test a_no_op_says_so_and_leaves_the_file_alone ... ok
+test a_refusal_is_the_library_s_sentence_verbatim_on_stderr ... ok
+test a_frontmatter_existence_guard_refuses_with_structured_repair ... ok
+test a_success_prints_the_description_and_nothing_else ... ok
+test an_unknown_op_gets_the_core_s_list_not_clap_s_apology ... ok
+test check_reports_findings_successfully_without_touching_the_file ... ok
+test a_dry_run_describes_the_edit_and_writes_nothing ... ok
+test a_frontmatter_edit_gets_the_frontmatter_description ... ok
+test fix_safe_requires_an_if_match_guard ... ok
+test args_that_are_json_but_not_an_object_are_the_core_s_to_refuse ... ok
+test clean_check_json_has_a_frozen_envelope ... ok
+test a_missing_file_is_incise_s_sentence_and_names_path ... ok
+test flow_collection_set_refuses_with_structured_repair ... ok
+test json_refusals_keep_the_message_and_add_copyable_repair_data ... ok
+test fix_safe_is_hash_guarded_and_v1_is_a_no_op ... ok
+test crlf_survives_a_round_trip_through_the_front_end ... ok
+test mutation_ordinal_without_an_address_is_a_usage_error ... ok
+test a_read_prints_the_renderer_s_string_with_nothing_appended ... ok
+test items_json_carries_copyable_text_nesting_and_checkbox_state ... ok
+test rows_json_carries_the_structure_the_text_was_rendered_from ... ok
+test rows_addresses_a_table_the_same_way_an_edit_does ... ok
+test keys_json_carries_the_structure_the_text_was_rendered_from ... ok
+test schema_publishes_the_five_measured_tools ... ok
+test rows_takes_the_whole_argument_object_as_json ... ok
+test the_edit_is_a_splice_and_the_rest_of_the_file_is_byte_identical ... ok
+test mutation_level_flags_match_json_and_move_descendants ... ok
+test if_match_takes_any_prefix_of_the_hash_and_names_both_on_a_miss ... ok
+test the_hash_the_cli_reports_is_the_hash_of_the_file_on_disk ... ok
+test mutation_ordinal_flags_match_json_and_preserve_dry_run_bytes ... ok
+test whole_table_delete_previews_then_accepts_cli_confirmation ... ok
+test the_four_outcomes_have_four_codes ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running unittests src/lib.rs (target/debug/deps/incise_core-abb032346d1e0040)
+
+running 52 tests
+test args::tests::a_bare_heading_survives_plain_ok_and_is_refused_without_it ... ok
+test args::tests::a_serialized_object_is_recovered_and_a_prose_list_is_not ... ok
+test args::tests::a_missing_column_says_what_to_send_rather_than_what_broke ... ok
+test args::tests::a_number_where_an_address_belongs_is_refused_not_crashed ... ok
+test args::tests::quoted_keys_are_unquoted ... ok
+test args::tests::an_ordinal_string_parses_and_a_fraction_does_not ... ok
+test args::tests::a_nested_cell_is_refused_rather_than_reprd_into_the_document ... ok
+test args::tests::a_list_of_column_names_is_the_right_idea_in_the_wrong_shape ... ok
+test args::tests::a_string_index_is_an_index_and_middle_is_a_refusal ... ok
+test check::tests::safe_fix_starts_as_a_byte_identical_no_op ... ok
+test check::tests::clean_document_has_a_clean_report ... ok
+test describe::tests::a_body_edit_names_the_section_and_counts_the_lines ... ok
+test describe::tests::an_unchanged_document_does_not_claim_a_change ... ok
+test describe::tests::a_deleted_subtree_collapses_into_one_note ... ok
+test describe::tests::a_swap_in_place_reads_as_a_rename_not_as_data_loss ... ok
+test json::tests::dumps_matches_python_separators ... ok
+test describe::tests::the_backstop_speaks_when_no_heading_moved ... ok
+test json::tests::non_ascii_is_escaped_in_json_and_kept_in_repr ... ok
+test json::tests::floats_repr_the_way_python_does ... ok
+test json::tests::parses_what_python_parses_and_rejects_what_it_rejects ... ok
+test json::tests::repr_matches_python_quoting ... ok
+test ops::dispatch::tests::a_missing_table_outranks_position ... ok
+test ops::dispatch::tests::a_missing_value_is_a_refusal ... ok
+test ops::dispatch::tests::add_row_appends ... ok
+test ops::dispatch::tests::frontmatter_existence_guards_are_host_owned_preconditions ... ok
+test ops::dispatch::tests::deleting_a_table_requires_explicit_confirmation ... ok
+test ops::dispatch::tests::non_object_args_refuse_before_anything_else ... ok
+test ops::dispatch::tests::the_legacy_row_alias_is_not_accepted ... ok
+test ops::dispatch::tests::unknown_op_names_only_published_model_operations ... ok
+test ops::dispatch::tests::the_row_outranks_the_value ... ok
+test ops::dispatch::tests::deleting_an_ambiguous_table_requests_both_missing_safety_fields ... ok
+test ops::dispatch::tests::a_values_that_is_neither_shape ... ok
+test ops::dispatch::tests::singleton_object_array_is_the_named_row_without_mutating_arguments ... ok
+test ops::dispatch::tests::values_outranks_a_missing_table ... ok
+test ops::dispatch::tests::deleting_a_parent_requires_explicit_subtree_confirmation ... ok
+test ops::section::tests::a_leaf_addresses_when_it_is_the_only_one ... ok
+test ops::section::tests::append_lands_in_the_sections_own_body_not_after_its_subtree ... ok
+test ops::section::tests::a_body_containing_a_heading_is_refused_rather_than_written ... ok
+test ops::section::tests::delete_takes_the_subtree_and_the_trailing_gap ... ok
+test ops::section::tests::append_refuses_a_heading_but_not_an_echo_of_its_own ... ok
+test ops::section::tests::rename_keeps_the_syntax_it_found ... ok
+test ops::section::tests::replace_body_refuses_a_non_empty_body_without_overwrite ... ok
+test ops::section::tests::insert_derives_the_level_from_the_position ... ok
+test ops::section::tests::set_level_carries_the_subtree_and_refuses_an_impossible_one ... ok
+test similar::tests::cutoff_excludes_and_n_truncates ... ok
+test similar::tests::matching_blocks_match_the_documented_difflib_example ... ok
+test similar::tests::matches_the_documented_difflib_example ... ok
+test similar::tests::opcodes_match_the_documented_difflib_example ... ok
+test similar::tests::ties_break_on_the_string_descending ... ok
+test similar::tests::opcodes_always_reconstruct_b_from_a ... ok
+test similar::tests::a_long_value_still_finds_its_near_match ... ok
+test similar::tests::a_complete_index_needs_no_extension_loops ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/invariants.rs (target/debug/deps/invariants-d1039c9ca29c3aec)
+
+running 42 tests
+test a_frontmatter_set_then_delete_is_byte_identical ... ok
+test absent_empty_and_null_stay_three_distinct_states ... ok
+test a_frontmatter_set_moves_exactly_one_line ... ok
+test a_frontmatter_description_names_the_key_where_describe_change_cannot ... ok
+test add_then_remove_is_byte_identical ... ok
+test adding_an_item_preserves_every_existing_item ... ok
+test an_inserted_item_inherits_its_neighbour_s_conventions ... ok
+test a_description_is_one_line_and_never_echoes_the_document ... ok
+test bytes_outside_the_list_are_untouched ... ok
+test append_adds_to_the_body_and_replaces_none_of_it ... ok
+test every_v1_structural_hazard_has_a_stable_code ... ok
+test flow_collections_refuse_scalar_replacement ... ok
+test frontmatter_existence_guards_refuse_without_writing ... ok
+test checking_and_safe_fixing_never_change_v1_input ... ok
+test inserting_then_deleting_a_whole_table_restores_every_byte ... ok
+test no_op_adds_a_lone_lf_to_a_crlf_list ... ok
+test an_unfiltered_read_reports_every_row ... ok
+test no_op_removes_a_section_it_was_not_asked_to_remove ... ok
+test no_op_removes_an_item_it_was_not_asked_to_remove ... ok
+test an_inserted_heading_is_a_section_at_the_level_the_position_implies ... ok
+test a_filter_returns_a_subsequence_that_matches ... ok
+test a_rendered_read_parses_back_to_the_same_cells ... ok
+test no_op_removes_a_row_it_was_not_asked_to_remove ... ok
+test insert_then_delete_is_byte_identical ... ok
+test realign_leaves_the_table_aligned ... ok
+test set_checked_changes_exactly_one_line_and_toggles_back ... ok
+test rename_round_trips_and_touches_only_the_heading ... ok
+test replace_body_keeps_the_heading_and_every_subsection ... ok
+test the_frontmatter_read_supplies_what_the_summary_omits ... ok
+test the_list_read_exposes_exact_text_and_nesting_without_parser_bookkeeping ... ok
+test re_padding_widens_and_never_shrinks ... ok
+test toml_frontmatter_is_refused_while_the_other_families_keep_working ... ok
+test whole_table_delete_needs_no_cell_geometry ... ok
+test the_no_op_sentence_appears_exactly_when_nothing_changed ... ok
+test realign_is_idempotent ... ok
+test realign_preserves_every_cell ... ok
+test adding_a_row_preserves_every_existing_row ... ok
+test add_then_delete_loses_nothing_and_only_ever_widens ... ok
+test set_level_round_trips_and_moves_only_headings ... ok
+test bytes_outside_the_table_are_untouched ... ok
+test the_blank_line_after_a_table_survives ... ok
+test a_description_never_claims_a_heading_the_document_does_not_have ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.59s
+
+     Running tests/literal_section_addresses.rs (target/debug/deps/literal_section_addresses-19fe78b3b4c50b63)
+
+running 1 test
+test literal_headings_and_legacy_paths_never_choose_another_section ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests incise_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

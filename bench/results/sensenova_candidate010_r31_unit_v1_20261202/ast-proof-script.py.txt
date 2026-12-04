@@ -1,0 +1,19 @@
+import ast,hashlib,json,shutil
+from pathlib import Path
+old=Path('/private/tmp/incise-010-candidate-r30/hermes/incise/safe_routed.py');new=Path('plugins/hermes/safe_routed.py');contexts=[];guides=[];counts=[];normalized=[]
+class Normalize(ast.NodeTransformer):
+ def __init__(self):self.guides=[];self.counts=0;self.context=[]
+ def visit_Constant(self,n):
+  if isinstance(n.value,str) and n.value.startswith(' Requested steps are not execution evidence.'):self.context.append(n.value)
+  return n
+ def visit_Dict(self,n):
+  keys=[k.value if isinstance(k,ast.Constant) else None for k in n.keys]
+  if 'observed_result_count' in keys and 'files_without_read_file_result' in keys:
+   i=keys.index('reporting_guidance');assert isinstance(n.values[i],ast.Constant);self.guides.append(n.values[i].value);n.values[i]=ast.Constant(value='<declared receipt reporting guidance>')
+   if 'counts' in keys:
+    i=keys.index('counts');expected=ast.parse("{'tracked_markdown_files': len(self.targets), 'returned_read_file_results': sum(e['tool'] == 'read_file' for e in observations), 'returned_terminal_results': sum(e['tool'] == 'terminal' for e in observations)}",mode='eval').body;assert ast.dump(n.values[i])==ast.dump(expected);n.keys.pop(i);n.values.pop(i);self.counts+=1
+  return self.generic_visit(n)
+for p in [old,new]:
+ n=Normalize();t=n.visit(ast.parse(p.read_text()));assert len(n.guides)==len(n.context)==1;contexts+=n.context;guides+=n.guides;counts.append(n.counts);normalized.append(ast.dump(t,include_attributes=False))
+assert normalized[0]==normalized[1] and contexts[0]==contexts[1] and counts==[0,1] and guides[0]!=guides[1]
+p=Path('bench/results/sensenova_candidate010_r31_unit_v1_20261202');p.mkdir();(p/'ast-proof-script.py.txt').write_text(Path(__file__).read_text());r={'decision':'PASS typed receipt counts and protected AST controls','old_runtime_sha256':hashlib.sha256(old.read_bytes()).hexdigest(),'runtime_sha256':hashlib.sha256(new.read_bytes()).hexdigest(),'old_context':contexts[0],'new_context':contexts[1],'added_guidance':contexts[1],'old_receipt_guidance':guides[0],'new_receipt_guidance':guides[1],'strict_receipt_counts_ast_delta':True,'initial_context_unchanged':True,'normalized_ast_equal':True,'scope':'Only exact derived counts dictionary entry and receipt reporting-guidance constant differ. Entire initial context and all callbacks/guards/routes/reader metadata parsing remain identical to r30. No model pass claimed.'};(p/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps({k:v for k,v in r.items() if 'context' not in k and 'guidance' not in k}))

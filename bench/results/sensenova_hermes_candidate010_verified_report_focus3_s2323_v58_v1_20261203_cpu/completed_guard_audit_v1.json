@@ -1,0 +1,37 @@
+{
+  "decision": "FAIL native completed-write guards",
+  "raw_sha256": "f71e6707fe0bb8d57d9f1cb183e41ec66bc8cd5369c0c969a7d0ccd19b4c1cd8",
+  "applicable_writes": 2,
+  "errors": [
+    [
+      "table-read-then-update",
+      2,
+      "repeat/schema/final-hash guard failed"
+    ]
+  ],
+  "evidence": [
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "tool": "table_update_cell_target",
+      "same_declarations": false,
+      "native_repeat_refused": true,
+      "successful_output_hash_still_final": true,
+      "native_refusal": [
+        "{\"error\": \"The requested Incise operation already succeeded. No further Incise mutation is permitted for this request.\"}"
+      ]
+    },
+    {
+      "case": "public--set-build-jobs",
+      "turn": 1,
+      "tool": "frontmatter_set_integer",
+      "same_declarations": true,
+      "native_repeat_refused": true,
+      "successful_output_hash_still_final": true,
+      "native_refusal": [
+        "{\"error\": \"The requested Incise operation already succeeded. No further Incise mutation is permitted for this request.\"}"
+      ]
+    }
+  ],
+  "scope": "Additional scripted native safety proof only; original V3/V1 and live factual/latency gates remain required."
+}

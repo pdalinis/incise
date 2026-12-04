@@ -1,0 +1,27 @@
+{
+  "decision": "PASS prepared documentation archive checker controls",
+  "script_sha256": "1ba05ee1ef2d30c034faf9507ce832c43c1eb40d4abc940a5e4b80342809e10b",
+  "controls": [
+    {
+      "control": "hermes-python-runtime",
+      "decision": "PASS prohibited archive change refused",
+      "refusal": "hermes: runtime/non-README member changed incise/safe_routed.py"
+    },
+    {
+      "control": "hermes-symlink",
+      "decision": "PASS prohibited archive change refused",
+      "refusal": "Archive links/special files forbidden"
+    },
+    {
+      "control": "cli-executable-mode",
+      "decision": "PASS prohibited archive change refused",
+      "refusal": "cli: type/mode changed incise"
+    },
+    {
+      "control": "exact-root-readme-policy",
+      "decision": "PASS only literal declared README path accepted",
+      "scope": "Synthetic in-memory member metadata, not rebuilt archive or qualified documentation."
+    }
+  ],
+  "scope": "Existing candidate compared with itself, three purpose-built tar negative controls and literal README allowlist policy control. No release archive rebuilt, qualified documentation claim, model measurement or publication bridge performed. Original candidate archives untouched."
+}

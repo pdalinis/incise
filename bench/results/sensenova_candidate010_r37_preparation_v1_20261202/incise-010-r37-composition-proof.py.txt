@@ -1,0 +1,23 @@
+import hashlib,json,os,sys,tempfile
+from pathlib import Path
+sys.dont_write_bytecode=True;root=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(root/'bench'))
+import sensenova_hermes_observation_replay_v1 as replay
+ms=[json.loads(Path(f'/private/tmp/incise-010-candidate-r{v}/manifest.json').read_text()) for v in [36,37]];os.environ['INCISE_BIN']=ms[1]['binary'];plugins=[replay.load(Path(m['hosts']['hermes']['plugin_package'])) for m in ms];added=json.loads((root/'bench/results/sensenova_candidate010_r37_unit_v1_20261202/result.json').read_text())['added_guidance'];rows=[];frames=[];reach=[]
+for kind in ['full56_s307','negative','cache4','address2','approval2','readseq1']:
+ plan=json.loads((root/f'bench/sensenova_hermes_candidate010_{kind}_v36_20261202_plan.json').read_text())
+ with tempfile.TemporaryDirectory(prefix='incise-composition-delta-') as d:
+  project=Path(d)/'project';replay.copy_fixture(root/plan['fixture_root'],project);before=replay.tree(project)
+  for case in plan['cases']:
+   for turn,step in enumerate(case['turns'],1):
+    results=[replay.hooks(p,step['prompt'],project,plan['model']) for p in plugins];assert results[0][1]==results[1][1]
+    a,b=[json.loads(r[0]) for r in results];raw_equal=a==b;assert not raw_equal
+    first=b[1]['request']['messages'][0];assert first['role']=='system' and first['content'].count(added)==1
+    frames.append({'population':kind,'case':case['id'],'turn':turn,'old':a,'new':json.loads(results[1][0])})
+    first['content']=first['content'].replace(added+'\n','',1);assert a==b
+    item={'population':kind,'case':case['id'],'turn':turn,'raw_equal':False,'declared_paragraph_only':True};rows.append(item)
+    if plugins[1].safe_routed.TableProgress.for_request(step['prompt']) is not None:reach.append(item)
+  assert replay.tree(project)==before
+assert len(rows)==70 and len(reach)==2
+for m in ms:assert replay.tree(Path(m['hosts']['hermes']['plugin_package']))==m['hosts']['hermes']['package_sha256']
+out=root/'bench/results/sensenova_hermes_current_edit_composition_v1_20261202';assert not out.exists();out.mkdir();(out/'script.py.txt').write_bytes(Path(__file__).read_bytes());(out/'frames.jsonl').write_text(''.join(json.dumps(x,ensure_ascii=False)+'\n' for x in frames))
+v={'decision':'PASS declared composition delta controls; raw initial-frame parity FAIL expected','source_commits':[m['source_commit'] for m in ms],'archives':[m['hosts']['hermes']['plugin_archive_sha256'] for m in ms],'rows':rows,'strict_table_parser_reach':reach,'raw_equal_count':0,'declared_paragraph_only_count':70,'scope':'Initial native-shaped hooks with actual CLI observations only. Raw initial frames all differ; removing ONLY the preregistered paragraph from the leading system message makes entire serialized outputs/reader counts equal. No native-history/post-callback wire parity or accuracy claim. All Hermes actual prerequisite components and original336 final turns require current-source measurement; no old actual-pass transfer. Valid persisted history and strict suffix rejection separately unit-tested.'};(out/'analysis.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps({'decision':v['decision'],'frames':len(rows),'raw_equal':0,'declared_delta_only':70}))

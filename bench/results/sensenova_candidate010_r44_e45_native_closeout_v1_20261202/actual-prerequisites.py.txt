@@ -1,0 +1,25 @@
+"""Fixed candidate44 literal CLI guard diagnostics; every actual case needs factual review."""
+import hashlib,json,subprocess,sys,time
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');snap=root/'target/sensenova-cross-host-qualification-v45-20261202';deadline=1796226276;sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+proof=root/'bench/results/sensenova_candidate010_r44_e45_native_closeout_v1_20261202/result.json';native=json.loads(proof.read_text());assert native['decision']=='PASS current44 native22 and packaged integration5' and native['scripted_native_turns']==22 and native['actual_provider_requests']==0
+for e in native['entries']:
+ pool=root/e['pool'];assert sha(pool/'raw.jsonl')==e['raw_sha256'];assert json.loads((pool/'workflow_audit_v3.json').read_text())['errors']==[];assert json.loads((pool/'containment_audit_v1.json').read_text())['decision']=='PASS native containment'
+def approved(pool,count):
+ while not (pool/'adjudication_v1.json').exists():
+  assert time.time()<deadline;time.sleep(1)
+ a=json.loads((pool/'adjudication_v1.json').read_text());assert a['decision'].startswith('PASS') and a['raw_sha256']==sha(pool/'raw.jsonl'),a
+ s=json.loads((pool/'summary.json').read_text());assert s['recorded_turns']==count and s['stopped'] is None and s['actual_provider_requests']>0
+ lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True);rows=[json.loads(l) for l in lines];assert len(rows)==count
+ for case in {r['case_id'] for r in rows}:
+  end=max(i for i,r in enumerate(rows,1) if r['case_id']==case);r=json.loads((pool/f'review-{case}.json').read_text());assert r['continue'] is True and r['review'].strip() and r['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest()
+for kind,count in [('delete1paired',1),('delete1fresh',1),('screen20',20)]:
+ assert time.time()<deadline
+ p=snap/f'bench/sensenova_pi_candidate010_{kind}_v45_20261202_plan.json';v=json.loads(p.read_text());pool=Path(v['results']['live']);assert not pool.exists(),'Never restart an existing pool'
+ cpu=Path(v['results']['cpu']);s=json.loads((cpu/'summary.json').read_text());assert s['recorded_turns']==count and s['stopped'] is None and s['actual_provider_requests']==0
+ assert json.loads((cpu/'plan.json').read_text())['plugin_archive_sha256']==v['plugin_archive_sha256']
+ print('START',kind,'seed',v['seed'],'product44/evaluator45',flush=True)
+ with Path('/private/tmp',f'incise-r44-e45-{kind}-live.log').open('x') as log:
+  subprocess.run([sys.executable,'/private/tmp/incise-run-frozen-plan.py','live',str(p),sha(p)],cwd=root,stdout=log,stderr=subprocess.STDOUT,check=True)
+ print('AWAIT sealed adjudication',kind,flush=True);approved(pool,count);print('PASS reviewed',kind,flush=True)
+print('COMPLETE targeted prerequisites only; all336 primary and six original full gates still required',flush=True)

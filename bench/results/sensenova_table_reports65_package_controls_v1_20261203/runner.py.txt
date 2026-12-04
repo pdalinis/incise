@@ -1,0 +1,69 @@
+"""Extracted archive/CLI controls only; no provider transport or model choices."""
+import copy,hashlib,importlib.util,io,json,os,subprocess,sys,tempfile,unittest,uuid
+from pathlib import Path
+from unittest.mock import patch
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(R/'bench'))
+from sensenova_test_plugin_v1 import TemporaryFileSafety
+from test_sensenova_prepared_reports64 import CASES,DOCUMENT
+from test_sensenova_prepared_reports65 import ACTION,RAGGED
+from sensenova_prepared_report_audit_v3 import expected_report
+from sensenova_candidate_packages_v2 import tree
+OLD=Path('/private/tmp/incise-010-candidate-r64-v1/hermes/incise');NEW=Path('/private/tmp/incise-010-candidate-r65-v1/hermes/incise');BINARY='/private/tmp/incise-010-candidate-r65-v1/cli/incise'
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+old_manifest=json.loads(Path('/private/tmp/incise-010-candidate-r64-v1/manifest.json').read_text());manifest_path=Path('/private/tmp/incise-010-candidate-r65-v1/manifest.json');manifest=json.loads(manifest_path.read_text())
+assert sha(manifest_path)=='2c4c35cc70acb8aa079c1826b8c8fcef421305d8be3be1ed304a9a0bc5db77ee'
+assert tree(OLD)==old_manifest['hosts']['hermes']['package_sha256'] and tree(NEW)==manifest['hosts']['hermes']['package_sha256']
+out=R/'bench/results/sensenova_table_reports65_package_controls_v1_20261203';assert not out.exists();out.mkdir();(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+def load(directory):
+ name='incise_package65_'+uuid.uuid4().hex;s=importlib.util.spec_from_file_location(name,directory/'__init__.py',submodule_search_locations=[str(directory)]);p=importlib.util.module_from_spec(s);sys.modules[name]=p;s.loader.exec_module(p);p.safety._fs=TemporaryFileSafety();p.safety._IMPORT_ERROR=None;return p
+names=['terminal','read_file','md_tables','md_lists','md_outline','table_get','table_edit','list_edit','section_edit','frontmatter_edit']
+ctx=dict(session_id='s',task_id='t',turn_id='one',model='sensenova-loop-9b-q8',base_url='http://127.0.0.1:8081/v1',api_mode='chat_completions')
+def run(directory,project,action,document,flag,tool=None):
+ path=project/'doc.md';path.write_bytes(document)
+ with patch.dict(os.environ,{'INCISE_HERMES_VERIFIED_REPORT':flag}):
+  p=load(directory);a=p.safe_routed.SafeRoutedAdapter(requested_profile='auto',standard_tools=names[2:],serialize_write=p._serialize_write,tool_error=p.tool_error,tool_result=p.tool_result)
+  with patch.object(a,'_cwd',return_value=str(project)):pre=a.pre_llm_call(user_message='In doc.md.\n\n'+action,**ctx)
+  def request():return a.llm_request(request={'model':ctx['model'],'messages':[{'role':'system','content':'Operator'}],'tools':[{'type':'function','function':{'name':n,'parameters':{}}} for n in names],'max_tokens':4096,'parallel_tool_calls':False,'extra_body':{'chat_template_kwargs':{'enable_thinking':False},'parallel_tool_calls':False}},**ctx)['request']
+  initial=request();state=a._states[('s','t')];scope=state.promotion_scope
+  if tool is None:
+   assert scope is None
+   return {'pre':pre,'initial':initial,'document_sha256':sha(path)}
+  assert state.spec and state.spec.schema['name']==tool
+  native=a.tool_execution(tool,args={},next_call=lambda args:a.execute(tool,args,**ctx),**ctx);native=json.loads(native) if isinstance(native,str) else native
+  assert native['exitCode']==0 and native['changed'] is True and native['validated'] is True and native['verification']['verified'] is True
+  after=request();check=json.loads(subprocess.check_output([BINARY,'check',str(path),'--json'],text=True));assert check['hash']==sha(path)
+  frames={'pre':pre,'initial':initial,'native':native,'after':after,'document_sha256':sha(path),'independent_check':check}
+  if flag=='1' and directory==NEW and tool=='table_add_row_target':
+   grammar=after.get('extra_body',{}).get('grammar');assert isinstance(grammar,str) and grammar.startswith('root ::= ')
+   report=json.loads(json.loads(grammar.removeprefix('root ::= ').rstrip('\n')))
+   row={'work':str(project.parent),'documents':{'doc.md':path.read_text()},'final_tree':{'doc.md':sha(path)},'checks':{'doc.md':check}}
+   assert report==expected_report(row,tool,native)
+   assert after['tool_choice']=='none' and after['extra_body']['grammar_lazy'] is False
+  return frames
+with patch.dict(os.environ,{'INCISE_BIN':BINARY,'INCISE_MODEL_FAMILY':'','INCISE_HERMES_TOOL_ONLY':'0','INCISE_HERMES_VERIFIED_CAP_REPORT':'0'}),patch('urllib.request.urlopen',side_effect=AssertionError('No package-control network transport')):
+ modules=[__import__(n) for n in ['test_sensenova_prepared_reports64','test_sensenova_verified_promotion61','test_sensenova_prepared_reports65']];suite=unittest.TestSuite()
+ for module in modules:
+  module.load_plugin=lambda:load(NEW);module.BINARY=Path(BINARY);suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))
+ with (out/'installed-product-tests.log').open('x') as log:result=unittest.TextTestRunner(stream=log,verbosity=2).run(suite)
+ assert result.wasSuccessful() and result.testsRun==24
+ sections=[(action,tool,operation,DOCUMENT) for action,tool,operation in CASES]+[('Promote the API heading under Reference to a second-level heading, moving its subsections with it.','section_set_level_target','section-set-level',DOCUMENT)]
+ tables=[(ACTION,'table_add_row_target','table-add-row',(R/'corpus/tables/aligned.md').read_bytes()),('Add a row at the end of the Components table for a component named "a-much-wider-component-name" with status "active" and owner "Taylor".','table_add_row_target','table-add-row',(R/'corpus/tables/aligned.md').read_bytes()),(ACTION,'table_add_row_target','table-add-row',RAGGED),('Add a row with the values u, v, w and z to the table under "All four forms".','table_add_row_target','table-add-row',(R/'corpus/tables/alignment-markers.md').read_bytes())]
+ comparisons=[];unscoped=[]
+ with tempfile.TemporaryDirectory(prefix='incise-table65-frames-') as work:
+  project=Path(work).resolve()/'project';project.mkdir()
+  for action,tool,operation,document in sections+tables:
+   for flag in ['0','1']:
+    old=run(OLD,project,action,document,flag,tool);new=run(NEW,project,action,document,flag,tool)
+    if flag=='0' or tool!='table_add_row_target':assert old==new,(action,flag)
+    else:
+     assert {k:v for k,v in old.items() if k!='after'}=={k:v for k,v in new.items() if k!='after'},action
+     assert old['after']!=new['after'] and 'grammar' not in old['after'].get('extra_body',{})
+    comparisons.append({'action':action,'operation':operation,'report_flag':flag,'all_frames_identical':old==new,'old64':old,'new65':new})
+  for action in [ACTION+' Also run pwd.', 'First run pwd.\n\n'+ACTION, ACTION+'\n\nRead guide.md afterwards.']:
+   old=run(OLD,project,action,RAGGED,'1');new=run(NEW,project,action,RAGGED,'1');assert old==new;unscoped.append({'action':action,'frames':new})
+ assert len(comparisons)==32 and sum(x['all_frames_identical'] for x in comparisons)==28 and len(unscoped)==3
+ assert tree(OLD)==old_manifest['hosts']['hermes']['package_sha256'] and tree(NEW)==manifest['hosts']['hermes']['package_sha256']
+ (out/'frame-controls.json').write_text(json.dumps({'comparisons':comparisons,'unscoped':unscoped},indent=2)+'\n')
+ value={'decision':'PASS extracted candidate65 product and scoped same-path frame controls; model qualification remains open','installed_product_tests':24,'same_path_pairs':32,'exact_complete_frame_pairs':28,'default_off_exact_pairs':16,'enabled_section_exact_pairs':12,'enabled_table_add_pairs':4,'enabled_table_add_changes':'Only the final provider request differs; initial/pre/native/resulting bytes/independent checks equal64. New eager literal equals independent native input/current file-check contract.','extra_work_first_frame_pairs_unchanged':3,'manifest_sha256':sha(manifest_path),'source_commit':manifest['source_commit'],'network_requests':0,'model_requests':0,'scope':'Actual extracted archive modules and packaged CLI through temporary-file safety adapter, not real installed host dispatch or provider-template/runtime qualification.24realCLI tests;32same-path old64/new65 pairs plus3extra-work scopes. Flag-off and section controls are sampled exact equality, not all-context equivalence. Native195/safety/focused/broader and all original336/final release gates still required.'}
+ (out/'result.json').write_text(json.dumps(value,indent=2)+'\n');print(json.dumps(value))

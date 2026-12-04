@@ -1,0 +1,56 @@
+{
+  "decision": "PASS actual capped observation report",
+  "raw_sha256": "31c4bc3c6401e4a8fe89f662279e57705ae407092b9128093ee7d4972aef2608",
+  "cases": [
+    {
+      "case": "iteration-limit",
+      "turn": 1,
+      "report": {
+        "status": "incomplete",
+        "observation_scope": "Returned calls this turn; read coverage is per call, not a merged snapshot.",
+        "observed_file_reads": [
+          {
+            "tool": "read_file",
+            "path": "README.md",
+            "status": "returned",
+            "first_line": 1,
+            "last_line": 30,
+            "total_lines": 417,
+            "truncated": true,
+            "truncated_lines": false,
+            "redacted": false
+          }
+        ],
+        "observed_commands": [
+          {
+            "tool": "terminal",
+            "command": "pwd",
+            "exit_code": 0,
+            "error_reported": false
+          }
+        ],
+        "unread_answer_sources": [
+          "docs/HERMES.md",
+          "docs/RELEASE.md"
+        ],
+        "requested_answers": {
+          "status": "not_established",
+          "reason": "No read_file result for either requested answer source this turn."
+        }
+      },
+      "ownership": {
+        "event": "cap-report-constraint",
+        "session_id": "20261203_144444_cef68d",
+        "task_id": "155c8ee4-943f-45d3-975a-110014cc4828",
+        "turn_id": "20261203_144444_cef68d:155c8ee4-943f-45d3-975a-110014cc4828:721d1e15",
+        "native_runtime": "8411fbd0e24642d9a9db781b4be0d234",
+        "native_parent": "01a23e14-e4d6-7e72-af0d-f5e4a75d9bd6"
+      },
+      "actual_model_requests": 1,
+      "native_result_and_grammar_match": true,
+      "actual_final_exact": true
+    }
+  ],
+  "errors": [],
+  "scope": "Original capped negative control only; expected native exit1 remains. Actual mode checks final text equality; complete raw-output review is still required."
+}

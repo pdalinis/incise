@@ -15,7 +15,8 @@ const standard = ["table_edit", "list_edit", "section_edit", "frontmatter_edit",
 
 for (const scenario of [
 	{ profile: "safe-routed", model: "sensenova-loop-9b-q8", framing: "structured" },
-	{ profile: "auto", model: "sensenova-loop-9b-q8", framing: "standard" },
+	{ profile: "auto", model: "sensenova-loop-9b-q8", framing: "structured" },
+	{ profile: "auto", model: "sensenova-loop-9b-q4", framing: "standard" },
 	{ profile: "safe-routed", model: "sensenova-loop-9b-q4", framing: "legacy" },
 	{ profile: "safe-routed", model: "other-local-model", framing: "legacy" },
 	{ profile: "safe-routed", model: "inkling-2-mini-q3", framing: "structured" },
@@ -92,7 +93,7 @@ for (const scenario of [
 		}
 		await copyFile(join(repository, "corpus/tables/ragged.md"), path);
 		active = ["foreign", "read", ...standard];
-		const nativeReads = scenario.profile === "safe-routed" && scenario.model === "sensenova-loop-9b-q8";
+		const nativeReads = scenario.framing === "structured" && scenario.model === "sensenova-loop-9b-q8";
 		const whole = { ...event, systemPromptOptions: JSON.parse(original), prompt:
 			`Tables in \`${path}\`:\n\nList every component in the Components table with its status and owner.` };
 		const readContext = { cwd: directory, model: { id: scenario.model } };
@@ -137,7 +138,7 @@ for (const scenario of [
 			prompt: `Lists in \`${path}\`:\n\nAdd an item "loose four" at the end of the list under "Loose vs tight" whose items have blank lines between them.` };
 		const ctx = { cwd: directory, model: { id: scenario.model } };
 		for (const handler of handlers.get("before_agent_start") ?? []) await handler(listEvent, ctx);
-		const deferred = scenario.profile === "safe-routed" && scenario.model === "sensenova-loop-9b-q8";
+		const deferred = scenario.framing === "structured" && scenario.model === "sensenova-loop-9b-q8";
 		assert.equal(active.includes("read"), !deferred);
 		if (scenario.framing === "standard") assert.deepEqual(active, ["foreign", "read", ...standard]);
 		else assert(active.includes("list_append_target"));
@@ -164,20 +165,22 @@ for (const scenario of [
 		}
 		if (deferred) {
 			for (const [heading, present] of [["Loose vs tight", true], ["Production approval", false]] as const) {
-				const conditional = { ...listEvent, systemPromptOptions: JSON.parse(original),
-					prompt: listEvent.prompt.replace("Add an item", `If a heading named "${heading}" exists, Add an item`) };
-				for (const handler of handlers.get("before_agent_start") ?? []) await handler(conditional, ctx);
-				assert.equal(active.includes("list_append_target"), present);
-				assert.equal(active.includes("section_edit"), false);
-				if (!present) {
-					assert.deepEqual(active, ["foreign", "condition_result_target"]);
-					const before = await readFile(path, "utf8");
-					const report = await tools.get("condition_result_target").execute("condition", {});
-					assert.equal(report.terminate, true);
-					assert.match(report.content[0].text, /no edit was performed/);
-					assert.equal(await readFile(path, "utf8"), before);
-					await assert.rejects(() => tools.get("condition_result_target").execute("again", {}), /no longer active/);
-					assert.match(conditional.systemPromptOptions.sections.incise_route, /does not exist/);
+				for (const suffix of ["", ` in @${path}`]) {
+					const conditional = { ...listEvent, systemPromptOptions: JSON.parse(original),
+						prompt: listEvent.prompt.replace("Add an item", `If a heading named "${heading}" exists${suffix}, Add an item`) };
+					for (const handler of handlers.get("before_agent_start") ?? []) await handler(conditional, ctx);
+					assert.equal(active.includes("list_append_target"), present);
+					assert.equal(active.includes("section_edit"), false);
+					if (!present) {
+						assert.deepEqual(active, ["foreign", "condition_result_target"]);
+						const before = await readFile(path, "utf8");
+						const report = await tools.get("condition_result_target").execute("condition", {});
+						assert.equal(report.terminate, true);
+						assert.match(report.content[0].text, /no edit was performed/);
+						assert.equal(await readFile(path, "utf8"), before);
+						await assert.rejects(() => tools.get("condition_result_target").execute("again", {}), /no longer active/);
+						assert.match(conditional.systemPromptOptions.sections.incise_route, /does not exist/);
+					}
 				}
 			}
 		}

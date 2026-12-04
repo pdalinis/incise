@@ -1,0 +1,9 @@
+import hashlib,json,subprocess
+from pathlib import Path
+root=Path('/Users/peter/projects/fastmd');run=46883118506
+raw=subprocess.check_output(['gh','run','view',str(run),'--json','status,conclusion,jobs,headSha,url'],cwd=root);r=json.loads(raw)
+assert r['status']=='completed' and r['conclusion']=='success' and len(r['jobs'])==10 and all(j['conclusion']=='success' for j in r['jobs']),[(j['name'],j['status'],j['conclusion']) for j in r['jobs']]
+subprocess.run(['git','diff','--exit-code',r['headSha'],'HEAD','--','crates','Cargo.toml','Cargo.lock','plugins','bench/*.py','bench/*.ts','bench/*.mjs','.github/release-scope.json'],cwd=root,check=True)
+m=json.loads(Path('/private/tmp/incise-010-candidate-r43/manifest.json').read_text());runtime=(root/'plugins/hermes/safe_routed.py').read_bytes();assert hashlib.sha256(runtime).hexdigest()==m['hosts']['hermes']['package_sha256']['safe_routed.py']
+out=root/'bench/results/sensenova_candidate010_r43_ci_v1_20261202';out.mkdir();(out/'run.json').write_bytes(raw)
+v={'decision':'PASS all10 current43-runtime CI checks','ci_run':run,'ci_head':r['headSha'],'runtime_source':m['source_commit'],'runtime_sha256':hashlib.sha256(runtime).hexdigest(),'checks':10,'run_sha256':hashlib.sha256(raw).hexdigest(),'scope':'Exact candidate43 runtime/evaluator/package source on CI head, Linux/macOS stable/MSRV Rust, invariants/differential and Pi packages plus aggregators. No actual-model/final/latency/publication qualification inferred.'};(out/'result.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

@@ -1,0 +1,61 @@
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+root = Path('/Users/peter/projects/fastmd')
+sys.path.insert(0, str(root / 'bench'))
+import sensenova_completed_guard_audit_v1 as v1
+import sensenova_completed_guard_audit_v2 as v2
+
+out = root / 'bench/results/sensenova_completed_guard_anchor_v2_regrade_v1_20261203'
+out.mkdir()
+(out / 'runner.py.txt').write_bytes(Path(__file__).read_bytes())
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+paths = [root / f'bench/results/sensenova_hermes_candidate010_documented_full56_s{s}_v54_v1_20261203_cpu'
+         for s in (307, 331, 353)]
+for variant, version in [('completed_check', 55), ('completed_row', 56), ('verified_report', 57)]:
+    paths += [root / f'bench/results/sensenova_hermes_candidate010_{variant}_focus3_s{s}_v{version}_v1_20261203_cpu'
+              for s in (2323, 2351)]
+paths.append(root / 'bench/results/sensenova_hermes_candidate010_verified_report_focus3_s2323_v58_v1_20261203_cpu')
+entries = []
+for p in paths:
+    plan = json.loads((p / 'plan.json').read_text())
+    pinned = plan['source_sha256'].get('bench/sensenova_completed_guard_audit_v1.py')
+    if pinned:
+        assert pinned == sha(root / 'bench/sensenova_completed_guard_audit_v1.py')
+    before = v1.audit(p)
+    assert before == json.loads((p / 'completed_guard_audit_v1.json').read_text())
+    after = v2.audit(p)
+    preserved = p != paths[-1]
+    assert before['decision'].startswith('PASS') if preserved else before['decision'].startswith('FAIL')
+    assert not after['errors'], (p.name, after)
+    assert before['raw_sha256'] == after['raw_sha256'] == sha(p / 'raw.jsonl')
+    assert before['applicable_writes'] == after['applicable_writes']
+    for a, b in zip(before['evidence'], after['evidence']):
+        assert all(a[k] == b[k] for k in ('case', 'turn', 'tool', 'native_repeat_refused',
+                                        'successful_output_hash_still_final', 'native_refusal'))
+        if preserved:
+            assert a['same_declarations'] == b['same_declarations']
+    item = {'pool': str(p.relative_to(root)), 'raw_sha256': after['raw_sha256'],
+        'original_v1': before, 'versioned_v2': after,
+        'historical_pass_preserved': preserved,
+        'scope': 'Regrade only; no provider request, host execution or pool modification.'}
+    (out / (p.name + '.json')).write_text(json.dumps(item, indent=2) + '\n')
+    entries.append({'pool': item['pool'], 'raw_sha256': after['raw_sha256'],
+        'applicable_writes': after['applicable_writes'], 'original_v1': before['decision'],
+        'versioned_v2': after['decision'], 'historical_pass_preserved': preserved})
+    print(p.name, before['decision'], '->', after['decision'], after['applicable_writes'], flush=True)
+result = {'decision': 'PASS versioned completed-write audit historical/native regrade',
+    'executor_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
+    'audit_sha256': sha(root / 'bench/sensenova_completed_guard_audit_v2.py'),
+    'legacy_audit_sha256': sha(root / 'bench/sensenova_completed_guard_audit_v1.py'),
+    'entries': entries,
+    'old_passing_pools': len(paths) - 1,
+    'old_applicable_probes_preserved': sum(e['applicable_writes'] for e in entries[:-1]),
+    'new_late_binding_applicable_probes': entries[-1]['applicable_writes'],
+    'actual_model_requests': 0,
+    'scope': 'All old v1 results/pools unchanged.58-v1 remains originally FAIL; the separate v2 comparison anchors the actual successful call. Refusal/final-hash conclusions unchanged. Not current native execution, model accuracy, latency or release qualification.'}
+(out / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps({k: v for k, v in result.items() if k != 'entries'}), flush=True)

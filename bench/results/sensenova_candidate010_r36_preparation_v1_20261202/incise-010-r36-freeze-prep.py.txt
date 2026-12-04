@@ -1,0 +1,17 @@
+from pathlib import Path
+import hashlib,json,shutil,ast
+r=Path('/private/tmp/incise-010-candidate-r36');backup=Path('target/sensenova-candidate-r36-backup-20261202');assert not backup.exists();sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+files={str(p.relative_to(r)):sha(p) for p in r.rglob('*') if p.is_file()};shutil.copytree(r,backup);assert files=={str(p.relative_to(backup)):sha(p) for p in backup.rglob('*') if p.is_file()}
+for base in [r,backup]:
+ for p in sorted(base.rglob('*'),reverse=True):p.chmod(0o555 if p.is_dir() or p.stat().st_mode&0o111 else 0o444)
+ base.chmod(0o555)
+out=Path('bench/results/sensenova_candidate010_r36_persistent_backup_v1_20261202');out.mkdir();shutil.copyfile(r/'manifest.json',out/'manifest.json');(out/'backup-proof.json').write_text(json.dumps({'decision':'PASS exact persistent candidate backup','backup_root':str(backup),'files':len(files),'manifest_sha256':sha(r/'manifest.json'),'scope':'Exact candidate bytes and unchanged CLI/native/Pi archives. No actual model qualification.'},indent=2)+'\n')
+s=Path('/private/tmp/incise-010-r35-context-proof.py').read_text().replace('[32,35]','[35,36]').replace('candidate010_r35_unit_v2','candidate010_r36_unit_v1').replace('binding_reach_v35','binding_reach_v36');Path('/private/tmp/incise-010-r36-context-proof.py').write_text(s)
+s=Path('/private/tmp/incise-010-r35-prepare.py').read_text().replace('candidate-r35','candidate-r36').replace('qualification-v35','qualification-v36').replace('candidate010_r35_unit_v2','candidate010_r36_unit_v1').replace('binding_reach_v35','binding_reach_v36').replace('_v35_','_v36_').replace('collection_order_v23','collection_order_v24').replace('Current r35','Current r36')
+s=s.replace("assert used==['bench/sensenova_hermes_candidate010_screen20_v33_20261202_plan.json'],used", "assert set(used)=={'bench/sensenova_hermes_candidate010_screen20_v33_20261202_plan.json','bench/sensenova_hermes_candidate010_screen20_v35_20261202_plan.json'},used")
+s=s.replace("for value in json.loads(Path(prior).read_text())['results'].values():assert not Path(value).exists(),value", "pp=json.loads(Path(prior).read_text());assert not Path(pp['results']['live']).exists()\n cpu=Path(pp['results']['cpu'])/'summary.json'\n if cpu.exists():assert json.loads(cpu.read_text())['actual_provider_requests']==0")
+s=s.replace("'bench/sensenova_hermes_observed_table_binding_v1_20261202_addendum.json','bench/sensenova_hermes_late", "'bench/sensenova_hermes_contextual_table_binding_v1_20261202_addendum.json','bench/sensenova_hermes_observed_table_binding_v1_20261202_addendum.json','bench/sensenova_hermes_late")
+s=s.replace("p['objective']='Measure actual observed-table compound binding without address re-emission, retaining all original full release gates.'", "p['contextual_table_binding_addendum']='bench/sensenova_hermes_contextual_table_binding_v1_20261202_addendum.json';p['objective']='Measure fresh contextual table resolution after first native callback, with foreign results and initial declarations unchanged; retain all original full release gates.'")
+s=s.replace("'control']='Retain r32 fresh1567 FAIL", "'control']='Retain r35 repeated1567 shell-path FAIL and r32 fresh1567 FAIL")
+s=s.replace('V21 Hermes runtime/archive and failed fresh1567 screen.', 'V23 Hermes runtime/archive; r35 repeated1567 shell-path failure retained. Prior fresh1601 actual plans unused; prior scripted CPU1601 has zero actual requests.')
+ast.parse(s);Path('/private/tmp/incise-010-r36-prepare.py').write_text(s)

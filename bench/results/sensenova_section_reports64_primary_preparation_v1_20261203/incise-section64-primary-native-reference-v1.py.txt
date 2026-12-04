@@ -1,0 +1,53 @@
+"""Read-only references for six original native56 pools; no live qualification.
+
+Pi evidence retains the recorded historical Node-hash limitation. No source or
+result pool is rewritten and no missing native or actual result is synthesized.
+"""
+import hashlib,json
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd')
+load=lambda p:json.loads(Path(p).read_text())
+def sha(path):
+ with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def encoded(value):return json.dumps(value,separators=(',',':'),ensure_ascii=True,allow_nan=False)
+
+def reference(host,seed):
+ assert host in ['hermes','pi'] and type(seed) is int and seed in [307,331,353]
+ manifest_path=Path('/private/tmp/incise-010-candidate-r64-v1/manifest.json')
+ assert sha(manifest_path)=='c74b100014b0af6f5355e177971e7f414d52d42044242dccfe07dde0e6391f67'
+ manifest=load(manifest_path);assert manifest['source_commit']=='ddd6354b1ad57e9bda01e03ba81017d1ab64c141'
+ if host=='hermes':
+  registry_path=R/'bench/sensenova_section_reports64_native174_v2_campaign_v1_20261203.json'
+  assert sha(registry_path)=='5613da341ef4212cedb8023f985efe232ab8d6cb742420fa8187177d407b7e33'
+  close_path=R/'bench/results/sensenova_section_reports64_native195_closeout_v2_20261203/result.json'
+  assert sha(close_path)=='b8865513e8869189bda3b41ef37f0cb006ff83f9d7dc81e6484760fb09c0aaa6'
+  close=load(close_path);assert close['decision']=='PASS candidate64 native195 closed via21replay plus174new; original runtime restored idle'
+  entry=next(e for e in load(registry_path)['plans'] if e['seed']==seed)
+  plan_path=R/entry['path'];assert sha(plan_path)==entry['sha256']
+  bound=next(e for e in close['entries'] if e['seed']==seed)
+  assert bound['sha256']==entry['sha256'] and bound['turns']==56 and bound['completed_write_probes']==44 and bound['section_reports']==15
+  raw_sha=bound['raw_sha256'];limitation=None
+ else:
+  close_path=R/'bench/results/sensenova_pi_native54_to64_reach_v1_20261203/result.json'
+  assert sha(close_path)=='c75de5f46d09ad726be8f5b4eba7f2b04b3b225fe8486b821ede7a10ee9912fb'
+  close=load(close_path);assert close['decision']=='PASS scoped Pi native168 carry reach assessment, with explicit historical Node hash limitation'
+  assert close['target_candidate']==64 and close['target_manifest_sha256']==sha(manifest_path) and close['new_native_turns']==close['actual_model_requests']==0
+  bound=next(e for e in close['records'] if e['seed']==seed);plan_path=R/bound['plan'];assert sha(plan_path)==bound['plan_sha256'] and bound['native_turns']==56 and bound['actual_model_requests']==0
+  raw_sha=bound['raw_sha256'];limitation=close['node_limitation']
+ plan=load(plan_path);pool=Path(plan['results']['cpu'])
+ assert load(pool/'plan.json')==plan and sha(pool/'raw.jsonl')==raw_sha
+ summary=load(pool/'summary.json');assert summary['stage']=='cpu' and summary['recorded_turns']==56 and summary['stopped'] is None and summary['actual_provider_requests']==0
+ baseline=R/f'bench/sensenova_{host}_full56_v2_20261201_plan.json'
+ assert sha(baseline)=={'hermes':'4f70ea71ade04e605fb2ca6c5055a0ddbff14afd057bb7e6f5f22dc645a64d75','pi':'35e5a6077a48c671985a1552982726914a5df90e7b5fcaf7a744708c806686db'}[host]
+ assert encoded(plan['cases'])==encoded(load(baseline)['cases']) and plan['seed']==seed
+ assert plan['package_sha256']==manifest['hosts'][host]['package_sha256']
+ assert plan['plugin_archive_sha256']==manifest['hosts'][host]['plugin_archive_sha256']
+ assert plan['cli_archive_sha256']==manifest['cli_archive_sha256'] and plan['native_archive_sha256']==manifest['native_archive_sha256'] and plan['binary_sha256']==manifest['binary_sha256']
+ if host=='hermes':
+  assert plan['source_commit']==manifest['source_commit']
+  guard=load(pool/'completed_guard_audit_v2.json');sections=load(pool/'section_report_audit_v2.json')
+  assert not guard['errors'] and guard['applicable_writes']==44 and guard['raw_sha256']==raw_sha
+  assert not sections['errors'] and sections['eligible_writes']==15 and sections['raw_sha256']==raw_sha
+ else:
+  assert not load(pool/'containment_audit_v1.json')['errors']
+ return plan,{'decision':'PASS recorded native56 input reference only','host':host,'seed':seed,'native_plan_path':str(plan_path.relative_to(R)),'native_plan_sha256':sha(plan_path),'native_pool':str(pool),'native_raw_sha256':raw_sha,'native_turns':56,'actual_model_requests':0,'parent_proof':str(close_path.relative_to(R)),'parent_proof_sha256':sha(close_path),'target_candidate':64,'target_manifest_sha256':sha(manifest_path),'node_limitation':limitation,'scope':'Recorded native input/completion and unchanged artifact/reach only. Pi keeps historical Node SHA limitation; current Node must be pinned separately before actual inference. All fresh actual336 and full56latency/factual/safety/parent/restoration/release gates remain separate.'}

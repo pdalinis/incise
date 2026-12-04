@@ -1,0 +1,17 @@
+import hashlib,json,os,sys,tempfile
+from pathlib import Path
+sys.dont_write_bytecode=True;root=Path('/Users/peter/projects/fastmd');sys.path.insert(0,str(root/'bench'))
+import sensenova_hermes_observation_replay_v1 as replay
+new=json.loads(Path('/private/tmp/incise-010-candidate-r36/manifest.json').read_text());os.environ['INCISE_BIN']=new['binary'];current=replay.load(Path(new['hosts']['hermes']['plugin_package']))
+for version,label,kinds in [(24,'target',['address2','approval2']),(27,'metadata',['metadata2']),(18,'cache',['cache4'])]:
+ old=json.loads(Path(f'/private/tmp/incise-010-candidate-r{version}/manifest.json').read_text());previous=replay.load(Path(old['hosts']['hermes']['plugin_package']));rows=[]
+ for kind in kinds:
+  plan=json.loads((root/f'bench/sensenova_hermes_candidate010_{kind}_v36_20261202_plan.json').read_text())
+  with tempfile.TemporaryDirectory(prefix='incise-direct-component-') as directory:
+   project=Path(directory)/'project';replay.copy_fixture(root/plan['fixture_root'],project);before=replay.tree(project)
+   for case in plan['cases']:
+    for turn,step in enumerate(case['turns'],1):
+     a=replay.hooks(previous,step['prompt'],project,plan['model']);b=replay.hooks(current,step['prompt'],project,plan['model']);assert a==b,(version,kind,case['id'],turn);rows.append({'population':kind,'case':case['id'],'turn':turn,'equal':True})
+   assert replay.tree(project)==before
+ for m in [old,new]:assert replay.tree(Path(m['hosts']['hermes']['plugin_package']))==m['hosts']['hermes']['package_sha256']
+ out=root/f'bench/results/sensenova_hermes_r{version}_r36_{label}_component_replay_v1_20261202.json';assert not out.exists();out.write_text(json.dumps({'decision':'PASS direct initial-state hook component parity','source_commits':[old['source_commit'],new['source_commit']],'archives':[old['hosts']['hermes']['plugin_archive_sha256'],new['hosts']['hermes']['plugin_archive_sha256']],'rows':rows,'scope':'Actual CLI/native-shaped initial hooks only, exact equality/no normalization/no edits/no inference. Not post-inspection/post-edit native wire or new model accuracy. Current affected table path requires its own actual remeasurement and all original finals.'},indent=2)+'\n');print(version,label,len(rows))

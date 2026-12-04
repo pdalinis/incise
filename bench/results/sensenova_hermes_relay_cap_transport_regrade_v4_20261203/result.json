@@ -1,0 +1,129 @@
+{
+  "decision": "PASS versioned read-only exact native SDK envelope audit: public Relay cap grammar/none reaches HTTP and all other JSON fields preserved",
+  "original_native_v3_failure_retained": "bench/results/sensenova_hermes_relay_cap_probe_v3_control_20261203/result.json",
+  "raw_sha256": "8bb0ac6b8aac882816159284ddfad755095be4097fbb661c56cac7cad3bc7992",
+  "helper_source_sha256": "6ed96a61ce837de6771dd3d080b1cf19367db93598b23d69214b22cec567b269",
+  "source_envelope_lines": {
+    "3062": "            stream_kwargs[\"stream_options\"] = {\"include_usage\": True}",
+    "3158": "            return self._open_chat_stream({**next_api_kwargs, \"stream\": True, \"timeout\": timeout})"
+  },
+  "independent_completed_baselines": [
+    {
+      "lane": "off",
+      "raw_sha256": "ae09fb658d3d0865b4bd96d40cfeaeef9ef7424ff65c7625580a7189e85606d2",
+      "normal_sdk_stream_fields": {
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "cap_stream_fields_absent": true
+    },
+    {
+      "lane": "on",
+      "raw_sha256": "356ddbe2848575528cf1563d4ebcc31782a5c98f380f5f11160eace901c42728",
+      "normal_sdk_stream_fields": {
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "cap_stream_fields_absent": true
+    }
+  ],
+  "exact_other_json_fields_equal": [
+    true,
+    true,
+    true
+  ],
+  "actual_cap_grammar": "root ::= \"{\\\"status\\\":\\\"native-cap-probe\\\"}\"\n",
+  "actual_cap_tool_choice": "none",
+  "actual_cap_grammar_lazy": false,
+  "adversarial_exact_field_checks": [
+    {
+      "request": 0,
+      "changed_field": "messages",
+      "rejected": true
+    },
+    {
+      "request": 0,
+      "changed_field": "tools",
+      "rejected": true
+    },
+    {
+      "request": 0,
+      "changed_field": "seed",
+      "rejected": true
+    },
+    {
+      "request": 0,
+      "changed_field": "temperature",
+      "rejected": true
+    },
+    {
+      "request": 0,
+      "changed_field": "top_p",
+      "rejected": true
+    },
+    {
+      "request": 0,
+      "changed_field": "max_tokens",
+      "rejected": true
+    },
+    {
+      "request": 0,
+      "changed_field": "stream",
+      "rejected": true
+    },
+    {
+      "request": 0,
+      "changed_field": "stream_options",
+      "rejected": true
+    },
+    {
+      "request": 2,
+      "changed_field": "messages",
+      "rejected": true
+    },
+    {
+      "request": 2,
+      "changed_field": "tools",
+      "rejected": true
+    },
+    {
+      "request": 2,
+      "changed_field": "seed",
+      "rejected": true
+    },
+    {
+      "request": 2,
+      "changed_field": "grammar",
+      "rejected": true
+    },
+    {
+      "request": 2,
+      "changed_field": "grammar_lazy",
+      "rejected": true
+    },
+    {
+      "request": 2,
+      "changed_field": "tool_choice",
+      "rejected": true
+    },
+    {
+      "request": 2,
+      "changed_field": "stream",
+      "rejected": true
+    },
+    {
+      "request": 2,
+      "changed_field": "stream_options",
+      "rejected": true
+    }
+  ],
+  "new_native_runs": 0,
+  "new_model_requests": 0,
+  "original_runtime_unchanged_idle": true,
+  "scope": "Diagnostic transport audit correction only: exact two source-verified native streaming envelope fields are accounted for at main-loop send boundary. No arbitrary exclusions, original result overwrite, model fact/quality waiver or extra native sampling. Public binding/native wire proof does not establish generated grammar adherence, production lifecycle/ownership/stale/context constraints or original336 release qualification.",
+  "observed_unix": 1796280785.3966908
+}

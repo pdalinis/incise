@@ -1,0 +1,21 @@
+"""Pure native-to-actual input comparison; native components remain separate."""
+import copy,json,math,re
+from pathlib import Path
+METADATA={'objective','hypothesis','benchmark_impact','choices','scope','primary_endpoints','stopping_rule','control','cpu_scope','review_gate','checkpoint_scope','cap_actual_addendum','native_equivalence'}
+def encoded(value,sort=False):return json.dumps(value,ensure_ascii=True,separators=(',',':'),sort_keys=sort,allow_nan=False)
+def compare(native,actual,added_pins):
+ assert type(actual['seed']) is int and native['seed']==actual['seed'] and actual['seed'] in [2633,2647]
+ assert encoded(native['cases'])==encoded(actual['cases']) and sum(len(x['turns']) for x in actual['cases'])==({2633:5,2647:20}[actual['seed']])
+ assert set(actual['results'])==set(native['results'])=={'cpu','live'}
+ assert actual['results']['cpu']==native['results']['cpu'] and isinstance(actual['results']['live'],str) and actual['results']['live'] and actual['results']['live']!=native['results']['live']
+ assert type(actual['deadline_unix']) in [int,float] and math.isfinite(actual['deadline_unix']) and actual['deadline_unix']>0
+ assert native['strict_prepared_calls'] is actual['strict_prepared_calls'] is True
+ assert actual['verified_cap_report'] is actual['verified_report'] is True
+ n,a=copy.deepcopy(native['runtime']),copy.deepcopy(actual['runtime']);n.pop('media_marker',None);a.pop('media_marker',None);assert encoded(n,True)==encoded(a,True),'Runtime drift other than process nonce'
+ assert all(isinstance(k,str) and Path(k).is_absolute() and isinstance(v,str) and re.fullmatch('[0-9a-f]{64}',v) for k,v in added_pins.items()),'Require absolute provenance paths and SHA256 strings'
+ assert not set(added_pins).intersection(native['source_sha256']),'Added pin replaces native source'
+ assert encoded(actual['source_sha256'])==encoded({**native['source_sha256'],**added_pins}),'Changed, reordered or missing native source pin'
+ for k in ['path','bytes','mtime_ns','inode','sha256']:assert encoded(actual['checkpoint_identity_record'][k])==encoded(native['checkpoint_identity_record'][k]),('Checkpoint drift',k)
+ allowed=METADATA|{'runtime','results','deadline_unix','source_sha256','checkpoint_identity_record'}
+ changed={k for k in set(native)|set(actual) if k not in native or k not in actual or encoded(native[k])!=encoded(actual[k])};assert changed<=allowed,('Behavior changed',sorted(changed-allowed))
+ return {'decision':'PASS exact candidate64 native-to-actual broader inputs with recorded components v2','changed_metadata_keys':sorted(changed),'unchanged_behavior_fields':sorted(set(native)-allowed),'runtime_difference_allowlist':['media_marker'],'added_external_pins':added_pins,'scope':'Ordered case/input/control identity with JSON scalar types preserved. Original native CPU location remains a reference only: positive native14plus6 coverage is separately proved from actual component records, never a fabricated20row pool. New actual runtime guard must match its own unnormalized instance. This comparison authorizes no inference and proves no model accuracy, latency or parent gate.'}

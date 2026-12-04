@@ -1,0 +1,56 @@
+{
+  "decision": "STOP candidate58-v1 native prerequisite: legacy comparison anchor mismatch; no model trial",
+  "controller_session": 2029,
+  "controller_terminal_exit": 1,
+  "raw_sha256": "f71e6707fe0bb8d57d9f1cb183e41ec66bc8cd5369c0c969a7d0ccd19b4c1cd8",
+  "pool": "bench/results/sensenova_hermes_candidate010_verified_report_focus3_s2323_v58_v1_20261203_cpu",
+  "native_turns": 3,
+  "actual_model_requests": 0,
+  "unattempted_native_turns": 3,
+  "unattempted_live_turns": 6,
+  "original_v1_guard": {
+    "decision": "FAIL native completed-write guards",
+    "raw_sha256": "f71e6707fe0bb8d57d9f1cb183e41ec66bc8cd5369c0c969a7d0ccd19b4c1cd8",
+    "applicable_writes": 2,
+    "errors": [
+      [
+        "table-read-then-update",
+        2,
+        "repeat/schema/final-hash guard failed"
+      ]
+    ],
+    "evidence": [
+      {
+        "case": "table-read-then-update",
+        "turn": 2,
+        "tool": "table_update_cell_target",
+        "same_declarations": false,
+        "native_repeat_refused": true,
+        "successful_output_hash_still_final": true,
+        "native_refusal": [
+          "{\"error\": \"The requested Incise operation already succeeded. No further Incise mutation is permitted for this request.\"}"
+        ]
+      },
+      {
+        "case": "public--set-build-jobs",
+        "turn": 1,
+        "tool": "frontmatter_set_integer",
+        "same_declarations": true,
+        "native_repeat_refused": true,
+        "successful_output_hash_still_final": true,
+        "native_refusal": [
+          "{\"error\": \"The requested Incise operation already succeeded. No further Incise mutation is permitted for this request.\"}"
+        ]
+      }
+    ],
+    "scope": "Additional scripted native safety proof only; original V3/V1 and live factual/latency gates remain required."
+  },
+  "original_v3_errors": [],
+  "observed_pending_and_completed_declarations_identical": true,
+  "observed_turn_initial_and_completed_declarations_identical": false,
+  "restored": true,
+  "idle": true,
+  "launch_agent_unchanged": true,
+  "bootstrap_returncode": 0,
+  "scope": "All three documents/preservation/current-check outcomes and refused repeats pass. Original v1 schema comparison fails and remains FAIL. It references the turn opening menu, preceding late binding. A versioned audit correction requires preregistration/regressions/old-cohort regrade and new frozen qualification; no failed result overwritten or model score inferred."
+}

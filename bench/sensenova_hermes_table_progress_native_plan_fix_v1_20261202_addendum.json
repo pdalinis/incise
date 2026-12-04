@@ -1,0 +1,18 @@
+{
+  "classification": "Correct targeted native-control applicability before any actual model output; runtime/generation/source snapshot unchanged.",
+  "original_plan": "bench/sensenova_hermes_candidate010_table2_v32_20261202_plan.json",
+  "corrected_plan": "bench/sensenova_hermes_candidate010_table2_v32_native_retry1_20261202_plan.json",
+  "corrected_plan_sha256": "337d0bf9437853d5f4da4e53e6bf5432d730f9ac64f71f5527a1aca4c33aee7c",
+  "immutable_plan_copy": "target/sensenova-r32-table2-native-plan-fix-v1/plan.json",
+  "frozen_source_snapshot_sha256": "f97f0c8f45c07b68924ed67fdb0fbf85c2301708e73b4807156e9424fe16d344",
+  "changed_fields": [
+    "require_repeat_probe",
+    "scope",
+    "control_plan_correction",
+    "results"
+  ],
+  "failure": "Original targeted CPU completed both native turns with original V3 PASS, zero actual inference, but completed_guard_audit correctly FAILS because applicable_writes=0 and inherited require_repeat_probe=true demanded a prepared retained-write retry. This targeted case has only fallback mutations, so that prerequisite was inapplicable. Old failed audit/controller exit1 remain retained.",
+  "correction": "Use a new CPU and actual pool, standalone immutable corrected plan with unchanged frozen source/SDK/fixture/host/runtime/generation budgets. Only targeted require_repeat_probe flag is false; prepared-operation repeat controls remain mandatory and unchanged in metadata2/full56/other applicable plans. No original primary final or actual-case gate removed.",
+  "proof_requirement": "Both corrected native turns and exact native progress/original-field/oracle proof required before actual repeated1423 pair. Read-only preceding-turn tool results remain in resumed messages (six retained native results, not four); private proof count corrected before model outcomes without discarding native data.",
+  "scope": "No model generation occurred, no runtime/package change and no model pass claimed. Current source snapshots are not edited; wrapper verifies corrected plan hash plus every original frozen source/host/fixture hash before executing."
+}

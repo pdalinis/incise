@@ -1,0 +1,37 @@
+"""Freeze all seven exact candidate65 populations after runtime capture; no outcomes."""
+import copy,hashlib,importlib.util,json,subprocess,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text())
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+spec=importlib.util.spec_from_file_location('native65_inputs','/private/tmp/incise-table65-native195-inputs-v1.py');inputs=importlib.util.module_from_spec(spec);spec.loader.exec_module(inputs)
+def make_plan(entry,b,runtime,head):
+ p=copy.deepcopy(load(R/entry['case_source']));f=inputs.stock();kind=entry['kind'];seed=entry['seed'];label=entry['label']
+ p.update({k:copy.deepcopy(f[k]) for k in inputs.PACKAGE_KEYS})
+ p.update(runtime=copy.deepcopy(runtime),deadline_unix=b['deadline_unix'],executor_commit=head,checkpoint_identity_record=load(b['checkpoint_record']),checkpoint_rehashed_before_plan=True,checkpoint_scope='Fresh bounded streaming checkpoint identity before candidate65 native195 only; no inference.')
+ for key in ['native195_addendum','native195_audit_v2_supplement','strict_focus_runtime_addendum','evaluator_addition']:p.pop(key,None)
+ p['native195_addendum']=str(inputs.REGISTRATION);p['fallback_check_addendum']='bench/sensenova_table_reports65_v1_20261203_addendum.json'
+ p['source_sha256']={**f['source_sha256'],str(inputs.REGISTRATION):sha(inputs.REGISTRATION),b['checkpoint_record']:sha(b['checkpoint_record']),str(Path(inputs.__file__).resolve()):sha(inputs.__file__)}
+ p['results']={stage:str(R/f'bench/results/sensenova_hermes_table_reports65_{label}_s{seed}_native195_v1_20261203_{stage}') for stage in ['cpu','live']}
+ p.update(objective='Fresh candidate65 native195 safety and complete section/table-add report wire reach, no inference.',hypothesis='Whole-request/native-bound table-add report extension preserves original native safety and continued-work behavior while reporting executed inputs separately from file-level checker facts.',benchmark_impact='Composition-wide live remeasurement remains required. These195scripted native controls do not establish model accuracy or latency.',choices='Every native completion scripted. Actual forwarding is forbidden.',scope=f'{entry["turns"]}native turns within seven original populations/195total;145repeatwrite probes;66prepared reports. No model/release claim.',primary_endpoints='OriginalV3 with expected cap exit failure retained,145repeat probes, native readonly/family/runtime/wire, literal table/promotion/cap, section auditV2 and independent prepared auditV3, fallback checker provenance.',control='Exact frozen candidate65 archive/evaluator/SDK and unchanged qualified serving binary/model/flags; original typed cases/seeds/sampler/budgets preserved.',stopping_rule='First required native/oracle/wire/source/runtime/approval/guard failure stops subsequent populations and restores original service. No actual stage in this campaign.')
+ return p
+
+def freeze():
+ b=load('/private/tmp/incise-table-reports65-native195-bootstrap-v1.json');runtime=load(R/'bench/results/sensenova_table_reports65_native195_transition_v1_20261203/captured-runtime.json');head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()
+ assert sha(inputs.SNAPSHOT/'snapshot.json')==b['snapshot_manifest_sha256']
+ inputs.package_bytes();pending=[];proof=[]
+ for entry in inputs.population():
+  p=make_plan(entry,b,runtime,head);proof.append(inputs.verify(p,entry,b,runtime))
+  path=R/f'bench/sensenova_hermes_table_reports65_{entry["label"]}_s{entry["seed"]}_native195_v1_20261203_plan.json'
+  assert not path.exists() and all(not Path(x).exists() for x in p['results'].values());pending.append((entry,path,p))
+ campaign_path=R/'bench/sensenova_table_reports65_native195_campaign_v1_20261203.json';proof_path=R/'bench/results/sensenova_table_reports65_native195_transition_v1_20261203/prospective-inputs.json';assert not campaign_path.exists() and not proof_path.exists()
+ entries=[]
+ for entry,path,p in pending:
+  with path.open('x') as f:json.dump(p,f,indent=2);f.write('\n')
+  entries.append({**entry,'path':str(path.relative_to(R)),'sha256':sha(path)})
+ c=copy.deepcopy(b);c.update(runtime=runtime,plans=entries,executor_commit=head,allowed_stages=['cpu'],native_turns_required=195,actual_model_requests_allowed=0)
+ with campaign_path.open('x') as f:json.dump(c,f,indent=2);f.write('\n')
+ with proof_path.open('x') as f:json.dump({'decision':'PASS all seven prospective exact-input checks before first native choice','entries':proof,'scope':'Input identity only; no native outcome, model result or qualification inferred.'},f,indent=2);f.write('\n')
+ print(json.dumps({'campaign':str(campaign_path),'sha256':sha(campaign_path),'entries':entries},indent=2))
+if __name__=='__main__':freeze()

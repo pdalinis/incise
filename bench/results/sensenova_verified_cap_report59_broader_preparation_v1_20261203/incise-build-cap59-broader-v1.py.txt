@@ -1,0 +1,87 @@
+import json,hashlib
+from pathlib import Path
+ROOT=Path('/Users/peter/projects/fastmd')
+def put(path,text):
+ p=Path(path);assert not p.exists(),p;p.write_text(text)
+def change(s,a,b):
+ assert s.count(a)==1,(a,s.count(a));return s.replace(a,b)
+# This helper compares only plan metadata; evaluator/source snapshot stays immutable.
+s=Path('/private/tmp/incise-cap59-native-equivalence-v1.py').read_text()
+s=change(s,"native['seed'] in [2411,2437]","native['seed'] in [2477,2467]")
+s=change(s,"sum(len(x['turns']) for x in actual['cases'])==1","sum(len(x['turns']) for x in actual['cases'])==({2477:5,2467:20}[actual['seed']])")
+s=s.replace('native-to-actual cap inputs','native-to-actual broader inputs')
+put('/private/tmp/incise-cap59-broader-equivalence-v1.py',s)
+verification='''
+assert plan['verified_cap_report'] is True
+import importlib.util
+spec=importlib.util.spec_from_file_location('broader_eq','/private/tmp/incise-cap59-broader-equivalence-v1.py');eq=importlib.util.module_from_spec(spec);spec.loader.exec_module(eq)
+native_path=Path('/Users/peter/projects/fastmd')/plan['native_equivalence']['native_plan_path']
+assert sha(native_path)==plan['native_equivalence']['native_plan_sha256']
+native_plan=json.loads(native_path.read_text())
+proof=eq.compare(native_plan,plan,plan['native_equivalence']['added_external_pins'])
+assert proof['decision']==plan['native_equivalence']['decision']
+assert all(sha(p)==h for p,h in proof['added_external_pins'].items())
+cpu=Path(plan['results']['cpu'])
+assert sha(cpu/'raw.jsonl')==plan['native_equivalence']['native_raw_sha256']
+assert json.loads((cpu/'plan.json').read_text())==native_plan
+'''
+s=Path('/private/tmp/incise-seal-negative5-v58-broader.py').read_text().replace('candidate58','candidate59')
+s=change(s,"plan['seed'] == 2411","plan['seed'] == 2477")
+s=change(s,"assert json.loads((cpu / 'plan.json').read_text()) == plan",verification)
+s=change(s,"assert 'INCISE_HERMES_VERIFIED_REPORT' in row['child_env_keys']","assert {'INCISE_HERMES_VERIFIED_REPORT','INCISE_HERMES_VERIFIED_CAP_REPORT','HERMES_NEMO_RELAY_PLUGINS_TOML'}.issubset(row['child_env_keys'])")
+s=change(s,"with (pool / 'workflow_audit_v3.json').open('x') as f:",'''from sensenova_verified_cap_audit_v1 import audit as cap_audit
+cap=cap_audit(pool,actual=True)
+assert cap['decision']=='PASS actual capped observation report' and not cap['errors'] and len(cap['cases'])==1
+cap_row=rows[-1];q=cap_row['provider_requests'][-1];response=json.loads(q['response']['body'])
+assert len(response['choices'])==1
+choice=response['choices'][0];message=choice['message']
+assert choice['finish_reason']=='stop' and message['content']==cap_row['final_content']
+assert not {k:v for k,v in message.items() if k not in ('role','content') and v}
+with (pool/'verified_cap_audit_v1.json').open('x') as f:json.dump(cap,f,indent=2);f.write('\\n')
+with (pool / 'workflow_audit_v3.json').open('x') as f:''')
+put('/private/tmp/incise-seal-negative5-v59-broader.py',s)
+s=Path('/private/tmp/incise-seal-positive20-v58-broader.py').read_text().replace('candidate58','candidate59').replace('==2407','==2467').replace('at2407','at2467')
+s=change(s,"contexts=[]",verification+'\ncontexts=[]')
+s=change(s,"assert 'INCISE_HERMES_VERIFIED_REPORT' in row['child_env_keys']","assert {'INCISE_HERMES_VERIFIED_REPORT','INCISE_HERMES_VERIFIED_CAP_REPORT','HERMES_NEMO_RELAY_PLUGINS_TOML'}.issubset(row['child_env_keys'])")
+put('/private/tmp/incise-seal-positive20-v59-broader.py',s)
+# Fresh bootstrap requires both completed/native and actual-cap records, then rehashes the model.
+s=Path('/private/tmp/incise-prepare-cap59-actual-bootstrap-v1.py').read_text()
+s=s.replace('incise-verified-cap-report59-actual-checkpoint-v1','incise-verified-cap-report59-broader-checkpoint-v1').replace('incise-verified-cap-report59-actual-bootstrap-v1','incise-verified-cap-report59-broader-bootstrap-v1').replace('incise-cap59-actual-controller-v1','incise-cap59-broader-controller-v1')
+s=change(s,"old=load('/private/tmp/incise-verified-cap-report59-native195-bootstrap.json');",'''actual_close=ROOT/'bench/results/sensenova_verified_cap_report59_actual_closeout_v1_20261203/result.json';ac=load(actual_close);assert ac['decision'].startswith('PASS candidate59 actual capped2 closed') and ac['controller_terminal_exit']==0 and ac['restored'] and ac['launch_agent_unchanged'] and ac['bootstrap_returncode']==0 and ac['actual_cap_turns']==2 and ac['actual_model_requests']==2 and ac['scripted_choices']==4
+at=ROOT/'bench/results/sensenova_verified_cap_report59_actual_transition_v1_20261203/result.json';assert sha(at)==ac['transition_result_sha256']
+for e in ac['entries']:assert sha(ROOT/e['pool']/'raw.jsonl')==e['raw_sha256']
+old=load('/private/tmp/incise-verified-cap-report59-native195-bootstrap.json');''')
+s=s.replace('known2411/fresh2437 actual capped diagnostics','negative5seed2477/positive20seed2467 actual broader prerequisites').replace('time.time()+2*3600','time.time()+5*3600')
+s=change(s,"b.update(deadline_unix=", "b.update(actual_closeout=str(actual_close),actual_closeout_sha256=sha(actual_close),deadline_unix=")
+s=s.replace('Actual capped negative diagnostics only, fixed2411/2437,2scripted native tool choices+1actual model summary each; do not call primary accuracy/latency qualification.','Actual broader prerequisites negative5seed2477 (2scripted cap tool choices only), positive20seed2467 (allactual); original336 and full56 latency remain required.')
+put('/private/tmp/incise-prepare-cap59-broader-bootstrap-v1.py',s)
+# Freeze exact original native broader plans with metadata-only comparison.
+s=Path('/private/tmp/incise-freeze-cap59-actual-v1.py').read_text()
+s=s.replace('incise-verified-cap-report59-actual-bootstrap-v1','incise-verified-cap-report59-broader-bootstrap-v1').replace('sensenova_verified_cap_report59_actual_transition_v1','sensenova_verified_cap_report59_broader_transition_v1').replace('incise-cap59-native-equivalence-v1','incise-cap59-broader-equivalence-v1').replace('sensenova_verified_cap_report59_actual_cap_v1','sensenova_verified_cap_report59_broader_v1')
+s=change(s,"for seed in [2411,2437]:","for kind,seed,count in [('negative',2477,5),('positive',2467,20)]:")
+s=change(s,"e['kind']=='cap' and e['seed']==seed","e['kind']==kind and e['seed']==seed")
+s=change(s,"assert load(pool/'summary.json')['actual_provider_requests']==0 and load(pool/'verified_cap_audit_v1.json')['decision']=='PASS native capped observation grammar'","assert load(pool/'summary.json')['actual_provider_requests']==0 and load(pool/'summary.json')['recorded_turns']==count and load(pool/'summary.json')['stopped'] is None")
+s=s.replace('Measure actual generated candidate59 capped incomplete-work report on original known and independent fresh controls.','Measure fixed candidate59 actual negative5 and original positive20 workflows after native195 and actualcap2 pass.').replace('Exactly2scripted native tool choices plus1actual model summary; all actual response bytes retained. Negative control only.','Only negative iteration-limit uses two scripted tool choices; all other choices and all positive20 choices are actual. Retain every response.').replace('One actual capped negative control, not primary accuracy or full56 latency.','Broader actual workflow prerequisites only, not full56/336 or latency qualification.').replace('Actual generated report equals exact native observed-coverage grammar; all extra model/native text reviewed, unchanged files, expected capexit1/V3flag, actual1/scripted2.','All generated intermediate/final facts and mandatory literal check status/count/kinds agree with actual observations and current file hashes; exact intended/unrelated bytes, safety, approval, wire, resume and guards. Expected negative capexit1/V3flag preserved.').replace('Stop next seed','Stop next case/cohort').replace('before next seed','before next case/cohort').replace('This negative actual cap pair is a prerequisite','These broader workflows are prerequisites')
+s=s.replace("f'bench/results/sensenova_hermes_candidate010_verified_cap_focus1_s{seed}_v59_actual_v1_20261203_live'","f'bench/results/sensenova_hermes_candidate010_verified_cap_{kind}{count}_s{seed}_v59_broader_v1_20261203_live'")
+s=s.replace("f'bench/sensenova_hermes_candidate010_verified_cap_focus1_s{seed}_v59_actual_v1_20261203_plan.json'","f'bench/sensenova_hermes_candidate010_verified_cap_{kind}{count}_s{seed}_v59_broader_v1_20261203_plan.json'")
+s=change(s,"'label':f'cap-actual-{seed}','seed':seed,'turns':1","'kind':kind,'label':f'{kind}{count}-actual-{seed}','seed':seed,'turns':count")
+s=s.replace("actual_model_requests_expected=2,scripted_choices_expected=4","actual_model_requests_minimum=25,scripted_choices_expected=2")
+s=change(s,"sealer_sha256=sha('/private/tmp/incise-seal-cap59-actual-v1.py')","sealers_sha256={kind:sha(f'/private/tmp/incise-seal-{kind}{count}-v59-broader.py') for kind,count in [('negative',5),('positive',20)]}")
+s=s.replace('sensenova_verified_cap_report59_actual_campaign_v1','sensenova_verified_cap_report59_broader_campaign_v1')
+put('/private/tmp/incise-freeze-cap59-broader-v1.py',s)
+# Controller: same temporary service lifecycle, broader fixed gates and actual collectors.
+s=Path('/private/tmp/incise-cap59-actual-controller-v1.py').read_text()
+s=s.replace('incise-verified-cap-report59-actual-bootstrap-v1','incise-verified-cap-report59-broader-bootstrap-v1').replace('sensenova_verified_cap_report59_actual_transition_v1','sensenova_verified_cap_report59_broader_transition_v1').replace('incise-verified-cap-report59-actual-ready-v1','incise-verified-cap-report59-broader-ready-v1').replace('sensenova_verified_cap_report59_actual_campaign_v1','sensenova_verified_cap_report59_broader_campaign_v1')
+s=s.replace('Candidate59 capped negative2 only,2scripted+1actual choice each.','Candidate59 broader negative5 and positive20 actual prerequisites only.').replace('awaiting committed actual cap plans','awaiting committed actual broader plans').replace('[2411, 2437]','[2477, 2467]')
+s=change(s,"    assert sha(campaign['candidate_manifest'])", "    acp=Path(campaign['actual_closeout']);assert sha(acp)==campaign['actual_closeout_sha256']\n    ac=json.loads(acp.read_text());assert ac['decision'].startswith('PASS candidate59 actual capped2 closed') and ac['controller_terminal_exit']==0 and ac['restored'] and ac['launch_agent_unchanged'] and ac['actual_cap_turns']==2 and ac['actual_model_requests']==2 and ac['scripted_choices']==4\n    assert sha(campaign['candidate_manifest'])")
+s=change(s,"        assert sha('/private/tmp/incise-seal-cap59-actual-v1.py') == campaign['sealer_sha256']", "        for kind,count in [('negative',5),('positive',20)]:\n            assert sha(f'/private/tmp/incise-seal-{kind}{count}-v59-broader.py') == campaign['sealers_sha256'][kind]")
+s=s.replace('incise-cap59-native-equivalence-v1','incise-cap59-broader-equivalence-v1').replace('PASS exact candidate59 native-to-actual cap inputs','PASS exact candidate59 native-to-actual broader inputs')
+s=change(s,"            assert json.loads((native / 'verified_cap_audit_v1.json').read_text())['decision'] == 'PASS native capped observation grammar'", "            ns=json.loads((native/'summary.json').read_text());assert ns['recorded_turns']==entry['turns'] and ns['actual_provider_requests']==0 and ns['stopped'] is None")
+s=change(s,"            assert rc == 0 and reviewed['actual_model_requests'] == 1 and reviewed['scripted_choices'] == 2", "            assert rc == 0 and reviewed['actual_model_requests'] >= entry['turns'] and reviewed['scripted_choices'] == (2 if entry['kind']=='negative' else 0)")
+s=change(s,"summary['recorded_turns'] == 1 and summary['actual_provider_requests'] == 1", "summary['recorded_turns'] == entry['turns'] and summary['actual_provider_requests'] == reviewed['actual_model_requests']")
+s=change(s,"            assert audit(pool, 'hermes')['errors'] == [['iteration-limit',1,'document/runtime failure']]\n            assert cap_audit(pool, actual=True)['decision'] == 'PASS actual capped observation report'", "            assert audit(pool,'hermes')['errors'] == ([['iteration-limit',1,'document/runtime failure']] if entry['kind']=='negative' else [])\n            if entry['kind']=='negative':assert cap_audit(pool,actual=True)['decision']=='PASS actual capped observation report'")
+s=s.replace('actual capped diagnostic','actual broader prerequisite').replace('PASS scoped actual cap','PASS scoped actual broader').replace('actual capped2 prerequisites only','actual broader25 prerequisites only').replace('actual capped prerequisites','actual broader prerequisites')
+put('/private/tmp/incise-cap59-broader-controller-v1.py',s)
+add={'purpose':'Prospective fresh candidate59 actual broader prerequisites after completed native195 and actualcap2. No package or model-facing behavior changes.','preconditions':'Native195 all seven populations/195 turns and145 repeat probes PASS; actual cap2411/2437 exact factual reports PASS, both controllers terminal0 and service restored idle. Exact committed closeout/result/raw hashes required before runtime switch.','population':{'negative':{'seed':2477,'turns':5,'cases':['explicit-no-edit','approval-required','missing-prerequisite','already-present','iteration-limit'],'choices':'All genuine model choices except exactly two scripted native read_file/pwd choices in iteration-limit; actual model summary retained.'},'positive':{'seed':2467,'turns':20,'cases':16,'choices':'Original unchanged20/16 independent/resumed workflow cases from full56; every model choice actual, zero scripted.'}},'inputs':'Reuse successful immutable native195 snapshot/evaluator/SDK/fixtures and measured59 package e3463eb392bf79301afc0ef9da24ad03404168f3 / Hermes archive75e4efb34e168576da5dadd95243937169b27d84a9e2eeba79374bcccd05282e. Do not package separate setup diagnostic follow-up into this experiment. Exact source/host/runtime pins, sampler, prompts, oracles, budgets and guards unchanged. Explicit metadata-only comparator permits new provenance/live paths/deadline/checkpoint receipt and process media_marker only; live props checked exactly.','endpoints':'Every generated intermediate/final factual claim reviewed against actual source/tool observations. Literal checker status/count/kinds/current-hash reports mandatory where requested; exact intended and unrelated bytes, approvals/no-edit, wire, source claims, real disk resume, session-store, and native repeat/readonly/family guards. Expected negative capexit1/originalV3 flag preserved separately. Actual cap report must exactly match independently observed per-call coverage; table constrained reports must reach actual provider and equal observed rows/check results with prior exact tool declarations retained.','review':'Unblinded operator reads complete provider/native outputs before prefix-hash-bound per-case review; all cohort records sealed only after closure. Mechanical tests cannot substitute factual review.','runtime':'Same corrected-parser binary/libs, fresh same checkpoint digest, same original flags. Freeze and commit plans before READY/inference. Prospective five-hour process/review bound only, not a new release deadline. Always restore original launchd service and verify idle/build/plist/bootstrap.','stopping':'First native/runtime/factual/mandatory-output/preservation/approval/protocol failure stops next independent case/cohort. Record continue:false, failed raw hash and exact reason; retain all generated text and unattempted cases; no unchanged-source resampling.','remaining':'Broader25 is prerequisite only. All original336 actual primary turns and each six full56 median<=90s/p95<=240s plus accuracy/safety/current-check gates, coherent final packages, platform/CI/docs/site/publication remain required. All earlier failures keep their original status.'}
+put(ROOT/'bench/sensenova_verified_cap_report59_broader_v1_20261203_addendum.json',json.dumps(add,indent=2)+'\n')
+print('Prepared prospective broader25 scripts and addendum; no inference or service changes')

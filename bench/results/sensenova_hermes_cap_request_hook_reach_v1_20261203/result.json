@@ -1,0 +1,70 @@
+{
+  "decision": "CONFIRMED current Incise llm_request middleware is bypassed by native Chat Completions iteration-limit summary",
+  "failed_live_raw_sha256": "b837587d1b49099d8b2a8883ad49ef8bae6aadff446207e74c70eacf4ddd85cb",
+  "exact_host_sha256": {
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/agent/chat_completion_helpers.py": "6ed96a61ce837de6771dd3d080b1cf19367db93598b23d69214b22cec567b269",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/agent/turn_api_request.py": "e31386cb83cf551026e4df9b589173b54bc913b36fc1a09942a520e68033b59e",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/middleware.py": "31a0c6c5a3135cbfad4667b242e63a87ffbd6ce24b7b7a4a917811c4d4db8938",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/agent/relay_llm.py": "1e143e7c4ce1802919dab9d11f75afdc04674ec09b9dcb0369c02f030dd0aa0e",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/plugins.py": "70a1bfd5f1497e23c853f6d1e376b1b4213553186d803c863c23feb1a5042b68"
+  },
+  "native_wire_request_count": 3,
+  "incise_request_hook_trace_count": 2,
+  "normal_request_system_guidance_marker": [
+    true,
+    true
+  ],
+  "summary_system_guidance_marker": false,
+  "summary_actual_model_request": true,
+  "scripted_native_tool_choices": 2,
+  "source_call_graph": {
+    "_chat_summary_attempt": {
+      "line": 2333,
+      "calls": [
+        "_managed_summary_call",
+        "_summary_text",
+        "agent._build_api_kwargs",
+        "agent._ensure_primary_openai_client",
+        "bypass_chat_sdk_request_transform",
+        "sanitize_outbound_kwargs",
+        "summary_client.chat.completions.create"
+      ]
+    },
+    "_managed_summary_call": {
+      "line": 2282,
+      "calls": [
+        "getattr",
+        "relay_llm.execute_current",
+        "str"
+      ]
+    },
+    "handle_max_iterations": {
+      "line": 2356,
+      "calls": [
+        "_SUMMARY_ATTEMPT_BUILDERS.get",
+        "_iteration_summary_api_messages",
+        "agent._safe_print",
+        "append_message",
+        "attempt",
+        "build_attempt",
+        "getattr",
+        "logger.warning",
+        "re.sub",
+        "re.sub('<think>.*?</think>\\\\s*', '', text, flags=re.DOTALL).strip",
+        "relay_llm.complete_logical_call",
+        "site_copy",
+        "uuid.uuid4"
+      ]
+    }
+  },
+  "normal_request": {
+    "function": "build_api_request",
+    "line": 92,
+    "has_public_llm_request_middleware": true
+  },
+  "reason": "Native cap builds/sanitizes API kwargs and invokes managed summary directly through relay_llm.execute_current and client.chat.completions.create, bypassing turn_api_request.build_api_request and its current plugin middleware. Actual trace independently records only the two native-loop requests.",
+  "preparation_note": "An initial read-only proof preparation resolved workspace from the wrong parent of hermes_python and refused before creating evidence or running any host/model. Corrected to the exact pinned host source path; no native/model resampling.",
+  "scope": "Read-only source/wire/trace reach analysis; no SDK/plugin/runtime/model/source changes or new inference. This establishes only the current llm_request hook gap, not that every public provider/Relay integration is impossible. Do not treat a private installed-host monkeypatch as a qualified Incise fix.",
+  "next": "Inspect supported public provider/Relay seams for iteration_summary with actual SDK proof, or preregister a new owned-data framing experiment. Keep failed pool/negative exit1/V3 flag/full336 gates unchanged; no unchanged-source resampling.",
+  "observed_unix": 1796279926.125185
+}

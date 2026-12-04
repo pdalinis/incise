@@ -1,0 +1,44 @@
+"""Prepare broader64 only after actual focused8 terminal/restored closeout.
+
+No service change or model request. Fresh checkpoint streaming hash only while idle.
+"""
+import hashlib,importlib.util,json,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd')
+load=lambda p:json.loads(Path(p).read_text())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+focus_path=R/'bench/results/sensenova_section_reports64_focus8_closeout_v1_20261203/result.json'
+focus=load(focus_path) # Refuse before any model read/hash without the completed closeout.
+focus_helper=Path('/private/tmp/incise-seal-section64-focus8-closeout-v1.py')
+s=importlib.util.spec_from_file_location('focus64_verify',focus_helper);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+assert m.verify(focus['terminal_receipt'])==focus
+assert focus['actual_turns']==8 and focus['scripted_choices']==0 and focus['original_service_restored_idle'] is True
+old=load('/private/tmp/incise-section-reports64-focus-bootstrap-v1.json')
+close_path=Path(old['native195_closeout']);assert sha(close_path)==old['native195_closeout_sha256'];close=load(close_path)
+assert close['decision']=='PASS candidate64 native195 closed via21replay plus174new; original runtime restored idle'
+assert close['controller_terminal_exit']==0 and close['native_turns']==195 and close['completed_write_probes']==145 and close['actual_model_requests']==0
+assert close['restored'] is close['launch_agent_unchanged'] is True and close['bootstrap_returncode']==close['temporary_server_exit_code']==0
+assert sha(old['candidate_manifest'])==old['candidate_manifest_sha256']==focus['candidate_manifest_sha256']
+assert load(old['candidate_manifest'])['source_commit']==focus['source_commit']=='ddd6354b1ad57e9bda01e03ba81017d1ab64c141'
+assert sha(old['launch_agent'])==old['launch_agent_sha256']
+ref_path=Path('/private/tmp/incise-section64-broader-native-reference-v1.py');assert sha(ref_path)=='ee76e34fa0343ed200dd50a62152de51f74517534b7d65b4313bc3126dbfeeca'
+s=importlib.util.spec_from_file_location('broader64_native_ref',ref_path);ref=importlib.util.module_from_spec(s);s.loader.exec_module(ref)
+references={kind:ref.verify(kind)[1] for kind in ['negative','positive']}
+def get(path):
+ with urllib.request.urlopen('http://127.0.0.1:8081'+path,timeout=5) as f:return json.load(f)
+props=get('/props');assert props['build_info']=='b12866-c5d9ad576' and all(not s['is_processing'] for s in get('/slots'))
+a,z=dict(props),dict(old['original_runtime']);a.pop('media_marker',None);z.pop('media_marker',None);assert a==z
+prior=load(old['checkpoint_record']);model=Path(prior['path']);before=model.stat()
+assert (before.st_size,before.st_mtime_ns,before.st_ino)==(prior['bytes'],prior['mtime_ns'],prior['inode'])
+start=time.monotonic()
+with model.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
+after=model.stat();assert digest==prior['sha256'] and (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino)
+assert get('/props')==props and all(not s['is_processing'] for s in get('/slots'))
+cp=Path('/private/tmp/incise-section64-broader-checkpoint-v1.json')
+with cp.open('x') as f:json.dump({**prior,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh bounded streaming identity after focus8 restored and before any broader setup or inference.'},f,indent=2);f.write('\n')
+b={k:old[k] for k in ['server_binary','server_binary_sha256','server_artifacts','reference_runtime','launch_agent','launch_agent_sha256','candidate_manifest','candidate_manifest_sha256','package_source_commit','fallback_audit','fallback_audit_sha256']}
+promotion=R/'bench/sensenova_verified_promotion_audit_v1.py';section=R/'target/sensenova-section-reports64-audits-v2-20261203/bench/sensenova_section_report_audit_v2.py';verifier=Path('/private/tmp/incise-section64-broader-verify-plan-v1.py')
+b.update(promotion_audit=str(promotion),promotion_audit_sha256=sha(promotion),section_audit=str(section),section_audit_sha256=sha(section),plan_verifier=str(verifier),plan_verifier_sha256=sha(verifier),focus_closeout=str(focus_path),focus_closeout_sha256=sha(focus_path),focus_closeout_helper=str(focus_helper),focus_closeout_helper_sha256=sha(focus_helper),native_closeout=str(close_path),native_closeout_sha256=sha(close_path),native_references=references,deadline_unix=time.time()+18000,controller_sha256=sha('/private/tmp/incise-section64-broader-controller-v1.py'),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),original_runtime=props,scope='Prospective candidate64 broader negative5/positive20 only after actualfocused8 and originalnative195. Positive native14prefix and6tail remain separate real records. Exactly2disclosed scripted cap choices; all other choices actual. No full336/latency/release claim.')
+out=Path('/private/tmp/incise-section64-broader-bootstrap-v1.json')
+with out.open('x') as f:json.dump(b,f,indent=2);f.write('\n')
+print(json.dumps({'bootstrap':str(out),'sha256':sha(out),'model_hash_s':load(cp)['elapsed_s'],'scope':'Setup only; no service change or model requests.'}))

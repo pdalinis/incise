@@ -1,0 +1,41 @@
+"""Read-only complete generated-field/native viewer; performs no grading."""
+import argparse,json
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('pool',type=Path);p.add_argument('case');p.add_argument('--turn',type=int);p.add_argument('--doc',action='append',default=[]);a=p.parse_args()
+rows=[json.loads(l) for l in (a.pool/'raw.jsonl').read_bytes().splitlines(keepends=True) if l.endswith(b'\n')];selected=[r for r in rows if r['case_id']==a.case and (a.turn is None or r['turn']==a.turn)]
+if not selected:print('No complete matching raw row yet');raise SystemExit(0)
+def render(seq):
+ return {'text':''.join(v for v in seq if isinstance(v,str)),'non_text':[v for v in seq if not isinstance(v,str)]} if all(v is None or isinstance(v,str) for v in seq) else {'values':seq}
+for r in selected:
+ print('CASE',r['case_id'],'TURN',r['turn'],'PROMPT',r['prompt'],'FINAL',r['final_content']);wire_calls=[]
+ for q in r['provider_requests']:
+  response=q['response'];body=response['body'];parts=[json.loads(l[5:].strip()) for l in body.splitlines() if l.startswith('data:') and l[5:].strip()!='[DONE]'] if response['content_type'].startswith('text/event-stream') else [json.loads(body)];fields={};calls={};finishes=[];choice_extras=[]
+  for part in parts:
+   for choice in part.get('choices',[]):
+    assert choice.get('index',0)==0,'Multiple generated choices require separate inspection'
+    extras={k:v for k,v in choice.items() if k not in {'index','delta','message','finish_reason','logprobs'}}
+    if extras:choice_extras.append(extras)
+    if choice.get('finish_reason') is not None:finishes.append(choice['finish_reason'])
+    for k,v in choice.get('delta',choice.get('message',{})).items():
+     if k=='tool_calls':
+      for c in v or []:
+       item=calls.setdefault(c.get('index',0),{})
+       for ck,cv in c.items():
+        if ck=='index':continue
+        if ck=='function':
+         for fk,fv in cv.items():item.setdefault('function.'+fk,[]).append(fv)
+        else:item.setdefault(ck,[]).append(cv)
+     else:fields.setdefault(k,[]).append(v)
+  rendered={i:{k:render(v) for k,v in item.items()} for i,item in calls.items()}
+  for item in rendered.values():wire_calls.append({'id':item.get('id',{}).get('text'),'name':item.get('function.name',{}).get('text')})
+  print('GENERATED',json.dumps({'request':q['index'],'forwarded':q['forwarded_to_model'],'http':response['status'],'tool_choice':q['payload'].get('tool_choice'),'fields':{k:render(v) for k,v in fields.items()},'tool_calls':rendered,'finishes':finishes,'choice_extras':choice_extras},ensure_ascii=False))
+ print('NATIVE CALLS',json.dumps(r['tool_calls'],ensure_ascii=False))
+ for t in r['tool_results']:
+  try:equal=json.loads(t['content'])==t['details']
+  except (ValueError,TypeError):equal=False
+  print('NATIVE RESULT',json.dumps({'name':t['name'],'is_error':t['is_error'],'content_matches_details':equal,'details':t.get('details'),**({} if equal else {'content':t['content']})},ensure_ascii=False))
+  if not t.get('details') and len(t.get('content',''))>=5000 and t['content'].endswith('...'):
+   ids={c['id'] for c in wire_calls if c['name']==t['name']};full={m.get('content','') for q in r['provider_requests'] for m in q['payload']['messages'] if m.get('role')=='tool' and m.get('tool_call_id') in ids};assert full,'Clipped native result needs manual tool-role recovery'
+   for content in sorted(full):print('FULL RETAINED CURRENT-TURN TOOL-ROLE CONTENT',content)
+ for name in a.doc:print('TARGET BEFORE',name,r['initial_documents'][name]);print('TARGET AFTER',name,r['documents'][name]);print('TARGET CHECK',name,json.dumps(r['checks'].get(name),ensure_ascii=False))
+ print('WHOLE TREE UNCHANGED',r['initial_tree']==r['final_tree']);print('FLAGS',json.dumps({k:r[k] for k in ['stage','exit_code','error','mechanical_outcome','wrong_documents','unexpected_changes','exact_oracle_mismatches','wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen','elapsed_s']},ensure_ascii=False))

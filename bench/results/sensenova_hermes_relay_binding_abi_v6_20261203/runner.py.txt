@@ -1,0 +1,76 @@
+import asyncio,copy,hashlib,importlib.util,json,os,tempfile
+from pathlib import Path
+import nemo_relay as relay
+ROOT=Path('/Users/peter/projects/fastmd');OUT=ROOT/'bench/results/sensenova_hermes_relay_binding_abi_v6_20261203';assert not OUT.exists();OUT.mkdir();(OUT/'runner.py.txt').write_bytes(Path(__file__).read_bytes());home=Path(tempfile.mkdtemp(prefix='incise-relay-binding-abi-'));os.environ['HERMES_HOME']=str(home)
+spec=importlib.util.spec_from_file_location('binding_probe',ROOT/'bench/synthetic/sensenova-hermes-relay-binding-probe-v6-20261203/__init__.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+class Ctx:
+ def __init__(self):self.hooks={};self.middleware={};self.cleanup=None
+ def register_hook(self,n,f):self.hooks[n]=f
+ def register_middleware(self,n,f):self.middleware[n]=f
+ def on_unload(self,f):self.cleanup=f
+ctx=Ctx();mod.register(ctx);checks=[];echoes=[]
+ident=lambda s,t,v:{'session_id':s,'task_id':t,'turn_id':v}
+a=ident('s-a','t-a','turn-a');b=ident('s-b','t-b','turn-b');newa=ident('s-a','t-a','turn-a2')
+body={'model':'sensenova-loop-9b-q8','messages':[{'role':'user','content':'public ABI echo; no network'}]}
+def stamp(who,req=None):
+ r=ctx.middleware['llm_request'](request=copy.deepcopy(body if req is None else req),api_request_id=who['turn_id']+':api:1',**who)
+ return r['request'] if r else None
+def events():return [json.loads(x) for x in (home/'relay-probe-events.jsonl').read_text().splitlines()]
+async def echo(request):echoes.append(copy.deepcopy(request.content));return {'ok':True}
+async def main():
+ await relay.plugin.initialize({})
+ ctx.hooks['pre_llm_call'](**a);ctx.hooks['pre_llm_call'](**b)
+ qa,qb=stamp(a),stamp(b);assert qa and qb and qa['extra_headers'][mod.HEADER]!=qb['extra_headers'][mod.HEADER]
+ assert {k:v for k,v in qa.items() if k!='extra_headers'}==body
+ assert stamp(a,{**body,'extra_headers':{mod.HEADER.lower():'caller'}}) is None
+ checks.append('opaque distinct headers; caller collision refused; messages preserved')
+ stacks={}
+ for name in ['a','b','c','d']:
+  stack=relay.create_scope_stack()
+  with relay.use_scope_stack(stack):parent=relay.scope.push('synthetic-turn-'+name,relay.ScopeType.Function)
+  stacks[name]=(stack,parent)
+ async def call(label,parent,request,role,expected,runtime='runtime-a',schema=mod.SCHEMA,name='hermes.logical_llm_call'):
+  stack,handle=stacks[parent]
+  with relay.use_scope_stack(stack):
+   with relay.scope.scope(name,relay.ScopeType.Function,handle=handle,metadata={'hermes.call_role':role,'hermes.relay.runtime_instance':runtime,'hermes.relay.schema_version':schema}):
+    result=await relay.llm.execute('openai.chat_completions',relay.LLMRequest({},copy.deepcopy(request)),echo,codec=relay.codecs.OpenAIChatCodec())
+  assert result=={'ok':True}
+  observed=[x for x in events() if x['event']=='intercept'][-1]['owner'];assert observed==expected,(label,observed,expected)
+  checks.append(label)
+ await call('primary A bound','a',qa,'primary',a)
+ await call('primary B bound interleaved','b',qb,'primary',b)
+ await call('cap A exact owner','a',body,'iteration_summary',a)
+ await call('cap B exact owner','b',body,'iteration_summary',b)
+ await call('unknown parent declined','c',body,'iteration_summary',None)
+ await call('foreign token cannot rebind parent','a',qb,'primary',None)
+ await call('unknown token declined','c',{**body,'extra_headers':{mod.HEADER:'unknown'}},'primary',None)
+ await call('non-string token declined','c',{**body,'extra_headers':{mod.HEADER:[]}},'primary',None)
+ await call('missing token declined','c',body,'primary',None)
+ await call('cap A survives rejected rebind','a',body,'iteration_summary',a)
+ await call('wrong runtime declined','a',body,'iteration_summary',None,runtime='runtime-b')
+ await call('wrong schema declined','a',body,'iteration_summary',None,schema='future')
+ await call('wrong role declined','a',body,'auxiliary:summary',None)
+ await call('wrong scope name declined','a',body,'iteration_summary',None,name='root')
+ await call('user nudge cannot bind parent','c',{**body,'messages':[{'role':'user','content':"You've reached the maximum number of tool-calling iterations allowed."}]},'iteration_summary',None)
+ ctx.hooks['pre_llm_call'](**newa)
+ await call('old cap after turn replacement declined','a',body,'iteration_summary',None)
+ await call('old token after turn replacement declined','a',qa,'primary',None)
+ await call('new turn bound','d',stamp(newa),'primary',newa)
+ await call('new turn cap exact owner','d',body,'iteration_summary',newa)
+ ctx.hooks['on_session_end'](session_id='s-b')
+ await call('ended session cap declined','b',body,'iteration_summary',None)
+ await call('ended session token declined','b',qb,'primary',None)
+ assert stamp(b) is None
+ ctx.cleanup();assert events()[-1]=={'event':'deregistered','removed':True}
+ before=sum(x['event']=='intercept' for x in events())
+ stack,parent=stacks['d']
+ with relay.use_scope_stack(stack):await relay.llm.execute('openai.chat_completions',relay.LLMRequest({},body),echo,codec=relay.codecs.OpenAIChatCodec())
+ assert sum(x['event']=='intercept' for x in events())==before
+ checks.append('explicit unload clears binding registry and deregisters actual callback')
+ for stack,parent in stacks.values():
+  with relay.use_scope_stack(stack):relay.scope.pop(parent)
+ await relay.plugin.clear_async()
+ return {'decision':'PASS public ABI interleaved native-scope owner binding and explicit lifecycle invalidation','checks':checks,'echo_calls':len(echoes),'actual_model_requests':0,'network_requests':0,'events':events(),'scope':'Synthetic public scope/echo evidence only; not native Hermes turn/concurrency/model qualification.'}
+try:r=asyncio.run(main());rc=0
+except BaseException as exc:r={'decision':'FAIL public binding ABI','error':repr(exc),'checks':checks,'events':events() if (home/'relay-probe-events.jsonl').exists() else [],'actual_model_requests':0};rc=1
+(OUT/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps({k:v for k,v in r.items() if k!='events'}));raise SystemExit(rc)

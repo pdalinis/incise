@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SenseNova Loop 9B with Incise — Qualified Pi and Hermes Profiles</title>
-  <meta name="description" content="Use SenseNova Loop 9B Q8 with Incise in Pi and Hermes. Separate three-seed qualifications, recorded setup and inspectable evidence.">
+  <title>SenseNova Loop 9B with Incise — Pi and Hermes Setup</title>
+  <meta name="description" content="Use SenseNova Loop 9B Q8 with Incise in Pi and Hermes. Experimental 0.10 preview, setup and known reporting limits, plus historical restricted qualifications.">
   <link rel="canonical" href="https://pdalinis.github.io/incise/models/sensenova-loop-9b/">
   <link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png"><link rel="stylesheet" href="/incise/assets/styles.css">
   <meta property="og:type" content="website"><meta property="og:title" content="SenseNova Loop 9B with Incise"><meta property="og:description" content="Measured Pi and Hermes profiles for precise Markdown edits, with separate qualification scopes."><meta property="og:url" content="https://pdalinis.github.io/incise/models/sensenova-loop-9b/">
@@ -14,14 +14,25 @@
   <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
   <main class="wrap model-detail">
     <a class="back-link" href="/incise/#models">All models</a>
-    <div class="eyebrow">Qualified explicit profiles · Hermes in Incise 0.9</div>
+    <div class="eyebrow">0.10 early preview · Historical 0.8/0.9 profiles below</div>
     <h1>SenseNova Loop 9B</h1>
     <p class="lede">Ask SenseNova to change a table, list, section or YAML key. Incise resolves the target, preserves the surrounding bytes and returns the actual operation result. Pi finishes prepared edits with native executor results; Hermes generates a genuine final reply from the operation report.</p>
     <p><span class="badge">Explicit opt-in</span> <span class="muted">Local Q8_0 checkpoint · Pi and Hermes</span></p>
-    <div class="actions"><a class="button" href="#hermes">Try SenseNova in Hermes</a><a class="button secondary" href="#setup">Pi setup</a><a class="button secondary" href="#evidence">Inspect the evidence</a></div>
+    <div class="actions"><a class="button" href="#ordinary-workflows">Try the early preview</a><a class="button secondary" href="#hermes">Historical Hermes setup</a><a class="button secondary" href="#setup">Historical Pi setup</a><a class="button secondary" href="#evidence">Inspect the evidence</a></div>
+
+    <section id="ordinary-workflows" aria-labelledby="ordinary-workflows-heading">
+      <h2 id="ordinary-workflows-heading">Early preview: ordinary Pi and Hermes workflows</h2>
+      <div class="callout"><strong>0.10.0-preview.1 — experimental, not a qualified beta.</strong> Keep your normal coding tools, project instructions and session history while Incise handles structural Markdown edits. This preview has a known model-summary failure and has not passed the full cross-host qualification.</div>
+      <pre><code>cargo install incise-cli --version 0.10.0-preview.1 --locked
+pi install npm:pi-incise@0.10.0-preview.1</code></pre>
+      <p>Use matching CLI and plugin versions. The optional strict-tool/reporting paths require the pinned experimental llama.cpp runtime, exact <code>sensenova-loop-9b-q8</code> identity and explicit opt-in flags. Stock-server support is not established. The plugin does not install the server or change your model settings.</p>
+      <p><strong>Known limit:</strong> the latest Hermes primary attempt made all 37 edits correctly, but its 37th reply claimed it deleted <code>draft: true</code> when the source contained <code>draft: false</code>. The first 36 factual reports passed; the remaining 299 primary turns were not attempted. Review native edit/check receipts and the actual diff. A clean structural check does not prove content correctness.</p>
+      <p>The broader 25-turn prerequisite run and focused eight-turn screen passed at their recorded scopes. No completed 56-turn latency verdict or 336-turn cross-host qualification exists. Earlier restricted results below retain their original versions and scope; they do not qualify this preview.</p>
+      <div class="actions"><a class="button" href="https://github.com/pdalinis/incise/releases/tag/v0.10.0-preview.1">Download the early preview</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/v0.10.0-preview.1/plugins/pi/README.md#sensenova-loop-9b-q8">Pi preview setup</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/v0.10.0-preview.1/plugins/hermes/README.md#sensenova-loop-9b-q8-qualification">Hermes preview setup</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/v0.10.0-preview.1/bench/SENSENOVA_CROSS_HOST_20261201.md">Evidence and retained failures</a></div>
+    </section>
 
     <section id="results" aria-labelledby="results-heading">
-      <h2 id="results-heading">Pi: three fresh seeds. Every task family.</h2>
+      <h2 id="results-heading">Pi 0.8: the restricted three-seed qualification</h2>
       <div class="callout"><strong>144/144 correct, factual, resolved workflows.</strong> The qualification repeated all 48 frozen tasks at three fresh seeds, including 42 edits and six table reads per seed. All 18/18 reads passed. No document was incorrectly changed.</div>
       <p>Prepared edits finish through Pi's native completion API with the actual Incise result. This is executor output, not model-written summary accuracy. The audits also review all model text and actual executor reports; retained failures are not replaced or omitted. One seed-113 pre-call message proposed an irrelevant Python/XML method; the actual Incise edit and returned result were correct. Planning narration remains a known limitation.</p>
       <p>Median complete workflow time was <strong>12.9 seconds</strong>, range 2.3–18.0, on the recorded 24 GB M4 Mac mini with Q8_0 weights and draft-MTP. Whole-task time includes prompt processing and tool execution. Different historical setups and seeds do not establish a causal speed comparison.</p>
@@ -30,17 +41,17 @@
     </section>
 
     <section id="hermes" aria-labelledby="hermes-heading">
-      <h2 id="hermes-heading">Hermes: 144/144 workflows across three fresh seeds</h2>
+      <h2 id="hermes-heading">Hermes 0.9: the restricted three-seed qualification</h2>
       <div class="callout"><strong>48/48 at each of seeds 149, 163 and 181.</strong> All 18 table reads passed, with zero incorrectly changed documents or observed retry/runtime/path/interface faults over 288 actual provider requests.</div>
       <p>Hermes uses native discovery to invoke a host-resolved operation, then asks the real model for a final reply from the actual result. These are genuine model-written replies, separate from Pi's native executor-result endpoint. No provider completion is synthesized.</p>
       <p>All three full plans were frozen together before their first outcome. The same 48 tasks repeat across seeds; this does not establish unseen-task generalization. One unblinded operator reviewed factual claims, with separate mechanical and wire audits. A seed-181 reply uses contextual shorthand about promoting a subtree to level 2; the correct actual hierarchy is API=2, Endpoints=3, Authentication=4. The exact wording and judgment remain a narration caveat, not a flawless-prose claim.</p>
       <h3>Use the recorded Hermes configuration</h3>
       <pre><code>cargo install incise-cli --version 0.9.0 --locked</code></pre>
-      <p>Install the matching 0.9 Hermes archive and enable Incise using the <a href="https://github.com/pdalinis/incise/blob/main/plugins/hermes/README.md#sensenova-loop-9b-q8-qualification">Hermes guide</a>. Use exact model ID <code>sensenova-loop-9b-q8</code> and explicit <code>INCISE_PROFILE=safe-routed</code>. The tested installed Hermes snapshot reports version 0.0.0 and is identified by source hashes in the plans.</p>
+      <p>Install the matching 0.9 Hermes archive and enable Incise using the <a href="https://github.com/pdalinis/incise/blob/v0.9.0/plugins/hermes/README.md#sensenova-loop-9b-q8-qualification">Hermes 0.9 guide</a>. Use exact model ID <code>sensenova-loop-9b-q8</code> and explicit <code>INCISE_PROFILE=safe-routed</code>. The tested installed Hermes snapshot reports version 0.0.0 and is identified by source hashes in the plans.</p>
       <p>The <a href="https://github.com/pdalinis/incise/blob/main/bench/sensenova_loop_9b_q8_hermes_models.example.json">isolated provider example</a> targets <code>http://127.0.0.1:8081/v1</code>. Hermes normalizes the provider alias to <code>custom</code>: leave native <code>agent.reasoning_effort</code> null, use the exact custom model override with <code>supports_reasoning: false</code>, and separately send <code>chat_template_kwargs.enable_thinking=false</code>. Use context 131072, output cap 4096, temperature 1, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, presence penalty 0 and disabled parallel calls.</p>
       <p>The measured CLI exposes only Incise, uses fresh conversations and private fixture copies, and omits broader context. Pending approval, ambiguous/no-edit requests and unverified prerequisites are guarded; a full-file-read prerequisite remains a truthful safe inability in this controlled composition. Auto, other identities and unrestricted interactive/foreign-tool contexts remain unqualified.</p>
       <p>Median observed CLI time was 19.5 seconds with a buffering proxy. This is descriptive, not a paired comparison with Pi or a token-throughput claim. A version-only all48 CPU bridge verified unchanged request/result behavior for the 0.9 release. Pi's unchanged npm packages remain 0.8.0.</p>
-      <div class="actions"><a class="button" href="https://github.com/pdalinis/incise/blob/main/plugins/hermes/README.md#sensenova-loop-9b-q8-qualification">Hermes setup and controlled launch</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/main/bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json">Hermes three-seed audit</a></div>
+      <div class="actions"><a class="button" href="https://github.com/pdalinis/incise/blob/v0.9.0/plugins/hermes/README.md#sensenova-loop-9b-q8-qualification">Hermes 0.9 setup and controlled launch</a><a class="button secondary" href="https://github.com/pdalinis/incise/blob/main/bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json">Hermes three-seed audit</a></div>
     </section>
 
     <section id="setup" aria-labelledby="setup-heading">
@@ -51,7 +62,7 @@
       <h3>Thinking and sampling</h3>
       <ul class="steps"><li>Explicitly send <code>chat_template_kwargs.enable_thinking=false</code>. The recorded server template does not support native <code>reasoning_effort</code>; the host thinking toggle alone is insufficient for this recipe.</li><li>Use temperature 1.0, top-p 0.95, top-k 0, min-p 0, repeat penalty 1 and presence penalty 0.</li><li>The measured runtime uses a 131,072-token context, a 4,096-token per-response output cap, Q8 K/V cache and draft-MTP on the SenseNova llama.cpp fork.</li><li>The evaluation exposes Incise plus the built-in reader, restricts reads to the current task fixture, and omits other filesystem tools, skills and external context. An ordinary Pi coding session has a broader surface.</li></ul>
       <p>Run <code>/incise-doctor</code> to inspect the selected binary, effective profile and last route. Incise does not download model weights, restart your server or silently change its sampling settings.</p>
-      <p>The <a href="https://github.com/pdalinis/incise/blob/main/plugins/pi/README.md#sensenova-loop-9b-q8">Pi setup guide</a> includes an isolated launch command and explains how its ordinary reader differs from the fixture-restricted benchmark.</p>
+      <p>The <a href="https://github.com/pdalinis/incise/blob/v0.8.0/plugins/pi/README.md#sensenova-loop-9b-q8">Pi 0.8 setup guide</a> includes an isolated launch command and explains how its ordinary reader differs from the fixture-restricted benchmark.</p>
     </section>
 
     <section id="evidence" aria-labelledby="evidence-heading">

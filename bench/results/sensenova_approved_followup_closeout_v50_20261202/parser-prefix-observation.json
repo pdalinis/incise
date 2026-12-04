@@ -1,0 +1,17 @@
+{
+  "source_path": "/private/tmp/incise-sensenova-named-runtime-v1/source/common/parsers/qwen3-coder.cpp",
+  "source_sha256": "10e904b08a7a805b8490a85e45517b103d413c4c1e80004cdc3beea3d90bc26d",
+  "build_source": "Exact c5d9ad576 plus previously qualified allowed-name filter patch; current original/patch template application same source route",
+  "observation": "Tool parser return rule explicitly accepts p.content(p.until(content_end)) before the repeated tool call. include_grammar sets grammar_lazy=false. Named selection therefore does not itself require an empty text prefix; that is permitted behavior, not proof of a second runtime enforcement bug.",
+  "selected_source_lines": {
+    "93": "            auto min_calls = inputs.tool_choice == COMMON_CHAT_TOOL_CHOICE_REQUIRED ? 1 : 0;",
+    "174": "",
+    "175": "            return generation_prompt + (reasoning << p.content(p.until(content_end)) << p.repeat(tool_calls, min_calls, 1));",
+    "176": "        }",
+    "183": "        // The grammar scans for the triggers itself, so the sampler runs it from the first token",
+    "184": "        data.grammar_lazy = false;",
+    "185": "        data.grammar = build_grammar([&](const common_grammar_builder & builder) {",
+    "186": "            data.parser.build_grammar(builder, !has_response_format && inputs.tool_choice == COMMON_CHAT_TOOL_CHOICE_AUTO);"
+  },
+  "scope": "Static source observation and actual emitted content only. A stricter action-only mode is a prospective behavior change, not implemented, benchmarked or upstream-reported here."
+}

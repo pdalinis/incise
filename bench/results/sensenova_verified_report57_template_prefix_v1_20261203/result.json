@@ -1,0 +1,25 @@
+{
+  "decision": "Completed non-inference template counterfactual",
+  "metrics": {
+    "previous": {
+      "prompt_characters": 65794,
+      "prompt_tokens": 17093,
+      "prefix_characters_vs_previous": 65794,
+      "prefix_tokens_vs_previous": 17093
+    },
+    "actual_final": {
+      "prompt_characters": 73441,
+      "prompt_tokens": 19252,
+      "prefix_characters_vs_previous": 14599,
+      "prefix_tokens_vs_previous": 3475
+    },
+    "counterfactual_same_tools": {
+      "prompt_characters": 73799,
+      "prompt_tokens": 19329,
+      "prefix_characters_vs_previous": 64800,
+      "prefix_tokens_vs_previous": 16798
+    }
+  },
+  "interpretation": "Longer matching tokens establish prefix reuse opportunity only; no measured model speedup or product correctness for hypothetical retention. Actual57 payloads and outputs untouched.",
+  "scope": "Read-only /apply-template and /tokenize only, no inference, no modification to active collection or actual payloads. Counterfactual restores prior prepared tool declarations in final request; all messages, eager grammar, tool_choice none and sampler fixed. Not speedup, accuracy or release qualification."
+}

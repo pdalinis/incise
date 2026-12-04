@@ -1,0 +1,27 @@
+{
+  "purpose": "Version7 corrected diagnostic uses public final llm_execution chain for transport stamping, preserving existing request middleware.",
+  "prior_evidence": "bench/results/sensenova_hermes_relay_scope_probe_v5_control_20261203/ownership_analysis_v1.json",
+  "benchmark_impact": "Diagnostic transport header and private logging only; no model-visible request body or response changes. Future production report remains composition-wide remeasurement.",
+  "hypothesis": "A new unpredictable header token issued only by the normal llm_request middleware can associate owned session/task/turn state with the native logical scope parent. The cap can then be identified by exact native schema/runtime/parent/iteration_summary metadata without trusting last-user text. Execution middleware runs after Incise request middleware and must preserve its narrowed tools/guidance.",
+  "sequence": [
+    "Reuse exact Binding class AST from v6 passing installed public ABI23checks; additionally test corrected llm_execution wrapper forwards final request once and preserves downstream result/error. No new model/network.",
+    "One original native Hermes capped turn through copied unchanged candidate58 plus corrected execution diagnostic plugin. Three scripted responses, actual read_file/pwd, zero model. Require two primary bindings and exactly one cap bound to matching hook session/task/turn and native runtime/parent. Preserve all model-visible fields, expected cap exit1, unchanged files and original idle service."
+  ],
+  "limits": {
+    "native_cli_turns": 1,
+    "native_scripted_provider_responses": 3,
+    "actual_model_requests": 0,
+    "abi_network_requests": 0
+  },
+  "guards": [
+    "Opaque tokens remain transport headers, never messages",
+    "A caller-supplied header collision is refused",
+    "Native scope name, schema, runtime and role must all match",
+    "One native parent cannot be rebound to a different owner",
+    "Turn replacement/session end/unload invalidate bindings",
+    "Unknown, absent, stale or conflicting ownership declines"
+  ],
+  "stopping_rule": "Preserve and stop at any unexpected native/ownership/transport failure. Do not change installed host source, fake provider responses as model accuracy, or claim complete production safety from this probe. No live-model fallback. Production endpoint/profile/caller constraints, observation/report validity and concurrency tests remain required.",
+  "v6_failure": "bench/results/sensenova_hermes_relay_binding_probe_v6_control_20261203/failure_analysis_v1.json",
+  "public_integration": "Ordinary pre_llm_call plus llm_execution(request,next_call,identity context), global documented NeMo request interceptor and session/unload cleanup. Exactly one next_call; preserve downstream results unchanged."
+}

@@ -1,0 +1,17 @@
+"""Seal mechanical evidence only after every actual case has an explicit factual review."""
+import hashlib,json,sys
+from pathlib import Path
+pool=Path(sys.argv[1]).resolve();count=int(sys.argv[2]);sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+plan=json.loads((pool/'plan.json').read_text());snap=Path(plan['source_snapshot_root']);sys.path.insert(0,str(snap/'bench'))
+from sensenova_workflow_audit_v3 import audit
+assert sha(snap/'bench/sensenova_workflow_audit_v3.py')==plan['source_sha256']['bench/sensenova_workflow_audit_v3.py']
+lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True);rows=[json.loads(l) for l in lines];summary=json.loads((pool/'summary.json').read_text());assert len(rows)==count==summary['recorded_turns'] and summary['stopped'] is None and summary['stage']=='live'
+for row in rows:
+ assert row['stage']=='live' and row['mechanical_outcome']=='correct' and not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches'] and row['exit_code']==0 and row['error'] is None and row['wire_ok'] and row['session_continuity'] and row['prior_prompt_preserved'] and row['session_store_ok']
+ assert row['provider_requests'] and all(q.get('forwarded_to_model') is True for q in row['provider_requests'])
+for case in {r['case_id'] for r in rows}:
+ end=max(i for i,r in enumerate(rows,1) if r['case_id']==case);review=json.loads((pool/f'review-{case}.json').read_text());assert review['continue'] is True and review['review'].strip() and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest()
+a=audit(pool,'pi');assert a['errors']==[],a
+p=pool/'workflow_audit_v3.json';assert not p.exists();p.write_text(json.dumps(a,indent=2)+'\n')
+v={'decision':'PASS scoped actual Pi diagnostic with explicit factual reviews','raw_sha256':sha(pool/'raw.jsonl'),'turns':count,'actual_model_requests':summary['actual_provider_requests'],'scripted_model_choices':0,'pi_archive_sha256':plan['plugin_archive_sha256'],'source_commit':plan['source_commit'],'executor_commit':plan['executor_commit'],'seed':plan['seed'],'v3_errors':a['errors'],'scope':'One unblinded operator reviews all facts against real receipts/documents. Exact oracle/preservation/wire/runtime/current-turn verification PASS at this diagnostic population. Native executor completions remain distinguished from model-written finals. No full56 or original336 release/latency qualification.'}
+assert not (pool/'adjudication_v1.json').exists();(pool/'adjudication_v1.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

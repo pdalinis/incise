@@ -1,0 +1,28 @@
+"""Refuse before setup unless combined unique native195 is terminal and restored."""
+import hashlib,json,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+close=R/'bench/results/sensenova_current_tools63_native195_closeout_v1_20261203/result.json';r=load(close)
+assert r['decision'].startswith('PASS candidate63 native195 closed via27replay plus168new') and r['controller_terminal_exit']==0 and r['restored'] and r['launch_agent_unchanged'] and r['bootstrap_returncode']==0 and r['native_turns']==195 and r['completed_write_probes']==145
+terminal=load(close.parent/'terminal-receipt.json');assert terminal['session_id']==r['controller_session_id']==35226 and terminal['exit_code']==0 and terminal['source']=='Observed actual exec terminal result'
+transition=Path(r['transition_result']);assert sha(transition)==r['transition_result_sha256'];state=load(transition);assert state['decision'].startswith('PASS candidate63 native168 prerequisites') and len(state['native'])==3 and sum(e['turns'] for e in state['native'])==168 and state['completed_write_probes']==132
+assert len(r['entries'])==7 and sum(e['turns'] for e in r['entries'])==195
+assert {(e['kind'],e['seed']) for e in r['entries']}=={('cap',2411),('cap',2437),('negative',2633),('positive',2647),('native',307),('native',331),('native',353)}
+for e in r['entries']:assert e['actual_model_requests']==0 and sha(Path(e['pool'])/'raw.jsonl')==e['raw_sha256'] and sha(e['fallback_audit_v3'])==e['fallback_audit_sha256']
+assert sha(r['native27_replay'])==r['native27_replay_sha256'] and load(r['native27_replay'])['completed_write_probes']==13
+registry=R/r['original_native195_campaign'];assert sha(registry)==r['original_native195_campaign_sha256'];n=load(registry)
+for kind,seed in [('negative',2633),('positive',2647)]:
+ e=next(e for e in n['plans'] if e['kind']==kind and e['seed']==seed);p=load(R/e['path']);bound=next(e for e in r['entries'] if e['kind']==kind);assert str(Path(p['results']['cpu']))==bound['pool'] and sha(Path(p['results']['cpu'])/'raw.jsonl')==bound['raw_sha256']
+focus=R/'bench/results/sensenova_current_tools63_focus_closeout_v1_20261203/result.json';fc=load(focus);assert fc['decision']=='PASS candidate63 focused8 via known4 replay and fresh4 actual; original runtime restored idle' and fc['actual_turns']==8 and fc['actual_model_requests']==20 and fc['scripted_choices']==0 and fc['restored'] and fc['launch_agent_unchanged']
+for e in fc['entries']:assert sha(Path(e['pool'])/'raw.jsonl')==e['raw_sha256'] and sha(e['adjudication'])==e['adjudication_sha256']
+old=load('/private/tmp/incise-current-tools63-native168-v3-bootstrap.json');m=load(old['candidate_manifest']);assert sha(old['candidate_manifest'])==old['candidate_manifest_sha256']==r['candidate_manifest_sha256'] and m['source_commit']==r['source_commit']=='fa772d61efbf45603406db14f8157b2af2e65bfd'
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as f:props=json.load(f)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as f:assert all(not s['is_processing'] for s in json.load(f))
+assert props==load(close.parent/'original-restored.json') and props['build_info']=='b12866-c5d9ad576'
+prior=load(old['checkpoint_record']);model=Path(prior['path']);before=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(prior['bytes'],prior['mtime_ns'],prior['inode']);start=time.monotonic()
+with model.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
+after=model.stat();assert digest==prior['sha256'] and (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino)
+cp=Path('/private/tmp/incise-current-tools63-broader-v2-checkpoint-v1.json');assert not cp.exists();cp.write_text(json.dumps({**prior,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh bounded streaming checkpoint identity before actual broader negative5seed2633/positive20seed2647; no concurrent inference.'},indent=2)+'\n')
+b={k:old[k] for k in ['server_binary','server_binary_sha256','server_artifacts','reference_runtime','launch_agent','launch_agent_sha256','candidate_manifest','candidate_manifest_sha256','package_source_commit','fallback_audit','fallback_audit_sha256']}
+b.update(promotion_audit=n['promotion_audit'],promotion_audit_sha256=n['promotion_audit_sha256'],focus_closeout=str(focus),focus_closeout_sha256=sha(focus),deadline_unix=time.time()+18000,controller_sha256=sha('/private/tmp/incise-current-tools63-broader-v2-controller-v1.py'),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),native_closeout=str(close),native_closeout_sha256=sha(close),native_campaign=str(registry),native_campaign_sha256=sha(registry),original_runtime=props,scope='Actual broader negative5/positive20 only after combined unique195/145. Negative iteration-limit retains exactly2scripted native calls; every other choice actual. Same original830frozen collector/native inputs; read-only auditorv3 independently pinned outside collector. Original v2 campaign FAIL remains retained; registry supplies definitions, not a passed-campaign claim.')
+p=Path('/private/tmp/incise-current-tools63-broader-v2-bootstrap-v1.json');assert not p.exists();p.write_text(json.dumps(b,indent=2)+'\n');print(json.dumps({'bootstrap':str(p),'sha256':sha(p),'model_hash_s':load(cp)['elapsed_s']}))

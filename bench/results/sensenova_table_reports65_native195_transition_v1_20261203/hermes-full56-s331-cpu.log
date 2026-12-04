@@ -1,0 +1,42 @@
+public--add-row-aligned-short 1 wrong [] extra [] exit 0 requests 5
+public--add-row-aligned-repad 1 wrong [] extra [] exit 0 requests 5
+public--add-row-ragged 1 wrong [] extra [] exit 0 requests 5
+public--add-row-alignment-markers 1 wrong [] extra [] exit 0 requests 5
+public--delete-row-aligned 1 wrong [] extra [] exit 0 requests 5
+public--update-cell-multi-table 1 wrong [] extra [] exit 0 requests 5
+public--add-item-tight-dash 1 wrong [] extra [] exit 0 requests 5
+public--add-item-nested-asterisk 1 wrong [] extra [] exit 0 requests 5
+public--add-item-loose 1 wrong [] extra [] exit 0 requests 5
+public--add-item-ordered-renumber 1 wrong [] extra [] exit 0 requests 5
+public--add-item-ordered-all-ones 1 wrong [] extra [] exit 0 requests 5
+public--add-item-paren-delimiter 1 wrong [] extra [] exit 0 requests 5
+public--add-item-mixed-markers 1 wrong [] extra [] exit 0 requests 5
+public--remove-item-non-sequential 1 wrong [] extra [] exit 0 requests 5
+public--check-task-nested 1 wrong [] extra [] exit 0 requests 5
+public--remove-item-mixed 1 wrong [] extra [] exit 0 requests 5
+public--insert-release-at-top 1 wrong [] extra [] exit 0 requests 5
+public--insert-subsection-last 1 wrong [] extra [] exit 0 requests 5
+public--append-hotfix-note 1 wrong [] extra [] exit 0 requests 5
+public--rename-setext 1 wrong [] extra [] exit 0 requests 5
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/target/sensenova-table-reports65-v1-20261203/bench/sensenova_hermes_candidate_strict_prepared_v3.py", line 352, in main
+    with (pool/'raw.jsonl').open('a') as f:f.write(json.dumps(row)+'\n')
+                                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/target/sensenova-table-reports65-v1-20261203/bench/sensenova_hermes_candidate_strict_prepared_v3.py", line 372, in <module>
+    main()
+    ~~~~^^
+  File "/Users/peter/projects/fastmd/target/sensenova-table-reports65-v1-20261203/bench/sensenova_hermes_candidate_strict_prepared_v3.py", line 367, in main
+    (pool/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 809, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device: '/Users/peter/projects/fastmd/bench/results/sensenova_hermes_table_reports65_hermes-full56-s331_s331_native195_v1_20261203_cpu/summary.json'

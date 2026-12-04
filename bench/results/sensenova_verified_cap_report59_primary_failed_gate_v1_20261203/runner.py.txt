@@ -1,0 +1,25 @@
+"""Refuse primary setup until current candidate59 broader25 is closed PASS/restored."""
+import hashlib,json,subprocess,time
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+close_path=R/'bench/results/sensenova_verified_cap_report59_broader_closeout_v1_20261203/result.json';close=load(close_path)
+assert close['decision'].startswith('PASS candidate59 actual broader25 closed') and close['controller_terminal_exit']==0 and close['restored'] and close['launch_agent_unchanged'] and close['bootstrap_returncode']==0 and close['recorded_turns']==25 and close['scripted_choices']==2
+prior_path=R/'bench/results/sensenova_verified_cap_report59_broader_transition_v1_20261203/result.json';assert sha(prior_path)==close['transition_result_sha256'];prior=load(prior_path);assert prior['decision'].startswith('PASS candidate59 actual broader25') and len(prior['actual'])==2
+for e in close['entries']:
+ pool=R/e['pool'];a=load(pool/'adjudication_v1.json');assert a['decision'].startswith('PASS') and sha(pool/'raw.jsonl')==e['raw_sha256']==a['raw_sha256'];s=load(pool/'summary.json');assert s['stopped'] is None and s['recorded_turns']==e['recorded_turns'] and s['actual_provider_requests']==e['actual_model_requests']
+base=load(R/'bench/sensenova_verified_cap_report59_broader_campaign_v1_20261203.json')
+for key,expected in [('native_closeout','PASS candidate59 native195 closed'),('actual_closeout','PASS candidate59 actual capped2 closed')]:
+ p=Path(base[key]);assert sha(p)==base[key+'_sha256'];v=load(p);assert v['decision'].startswith(expected) and v['controller_terminal_exit']==0 and v['restored'] and v['launch_agent_unchanged']
+pi_native=R/'bench/results/sensenova_pi_native54_to59_reach_v1_20261203/result.json';pi_negative=R/'bench/results/sensenova_pi_negative54_to59_reach_v1_20261203/result.json';pn=load(pi_native);ps=load(pi_negative);assert pn['decision'].startswith('PASS scoped Pi native168 carry') and ps['decision'].startswith('PASS scoped unchanged Pi negative5')
+for e in pn['records']+ps['proofs']:assert sha(R/e['pool']/'raw.jsonl')==e['raw_sha256']
+m=load('/private/tmp/incise-010-candidate-r59-v1/manifest.json');assert m['source_commit']=='e3463eb392bf79301afc0ef9da24ad03404168f3'
+for host in ['pi','hermes']:assert sha(m['hosts'][host]['plugin_archive'])==m['hosts'][host]['plugin_archive_sha256']
+checks=load(R/'bench/results/sensenova_verified_cap_report59_checks_v1_20261203/result.json');assert checks['complete'] and checks['pass'] and len(checks['checks'])==12
+node=pn['records'][0]['current_node'];assert sha(node['path'])==node['sha256'] and subprocess.check_output([node['path'],'--version'],text=True).strip()==node['version']
+model=Path(load(base['checkpoint_record'])['path']);before=model.stat();h=hashlib.sha256();start=time.time()
+with model.open('rb') as f:
+ for chunk in iter(lambda:f.read(8*1024*1024),b''):h.update(chunk)
+after=model.stat();assert (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino) and h.hexdigest()=='8fde4d37bba2b664000e652044efb437d4decd43d996ffc3aec29fd580a2cd88'
+cp=Path('/private/tmp/incise-cap59-primary-checkpoint-v1.json');assert not cp.exists();cp.write_text(json.dumps({'path':str(model),'bytes':before.st_size,'mtime_ns':before.st_mtime_ns,'inode':before.st_ino,'sha256':h.hexdigest(),'elapsed_s':time.time()-start,'scope':'Fresh same-checkpoint identity after current59 broader25PASS/restoration before original336.'},indent=2)+'\n')
+b={k:base[k] for k in ['server_binary','server_binary_sha256','server_artifacts','launch_agent','launch_agent_sha256','reference_runtime','native_closeout','native_closeout_sha256','actual_closeout','actual_closeout_sha256','candidate_manifest','candidate_manifest_sha256','package_source_commit','native_campaign','native_campaign_sha256']};b.update(broader_closeout=str(close_path),broader_closeout_sha256=sha(close_path),pi_carry=str(pi_native),pi_carry_sha256=sha(pi_native),pi_negative_carry=str(pi_negative),pi_negative_carry_sha256=sha(pi_negative),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),node=node['path'],node_sha256=node['sha256'],node_version=node['version'],deadline_unix=time.time()+16*3600,scope='Prospective16h process safety bound only. Original336/sixfull56/median90/p95240 and every factual/current-check/safety/release gate unchanged.')
+path=Path('/private/tmp/incise-cap59-primary-bootstrap-v1.json');assert not path.exists();path.write_text(json.dumps(b,indent=2)+'\n');print('Prepared primary bootstrap after verified current59 prerequisites; no service/model changes')

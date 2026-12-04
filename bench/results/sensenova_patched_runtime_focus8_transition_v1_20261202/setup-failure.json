@@ -1,0 +1,10 @@
+{
+  "decision": "FAIL setup metadata equality before any native/model host call",
+  "controller_session": 22753,
+  "observed_exit_code": 1,
+  "native_turns": 0,
+  "actual_model_requests": 0,
+  "cause": "Full /props includes a media_marker nonce regenerated at each process start. Plan copied props from the prior protocol-test process. The guard correctly refused a different nonce before any pool creation.",
+  "remedy": "Capture exact props from the next corrected process, then preregister/freeze new v2 plans while it waits without inference. Do not normalize props or alter samplers/template/host. New names only; retain this failed attempt and original expired-run records.",
+  "restoration": "Original service restored/idle, plist unchanged as in result.json"
+}

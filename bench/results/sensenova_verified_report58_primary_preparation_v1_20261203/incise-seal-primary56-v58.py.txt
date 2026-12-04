@@ -1,0 +1,52 @@
+"""Seal complete original56 only after prefix-bound actual factual reviews."""
+import hashlib,json,sys
+from pathlib import Path
+pool=Path(sys.argv[1]).resolve();host=sys.argv[2];assert host in ['pi','hermes'];sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();plan=json.loads((pool/'plan.json').read_text());snapshot=Path(plan['source_snapshot_root'])
+for name in ['sensenova_workflow_audit_v3.py','sensenova_cross_host_gate_v1.py']:
+ assert sha(snapshot/'bench'/name)==plan['source_sha256']['bench/'+name]
+sys.path.insert(0,str(snapshot/'bench'))
+from sensenova_workflow_audit_v3 import audit
+from sensenova_cross_host_gate_v1 import audit as full_gate
+summary=json.loads((pool/'summary.json').read_text());lines=(pool/'raw.jsonl').read_bytes().splitlines(keepends=True);rows=[json.loads(l) for l in lines]
+assert len(rows)==summary['recorded_turns']==56 and summary['stage']=='live' and summary['stopped'] is None
+reference=json.loads((snapshot/f'bench/sensenova_{host}_full56_v2_20261201_plan.json').read_text());assert plan['cases']==reference['cases'] and plan['seed'] in [307,331,353]
+actual=0
+for row in rows:
+ assert row['mechanical_outcome']=='correct' and not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches']
+ assert row['exit_code']==0 and row['error'] is None and all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok'])
+ assert row['provider_requests'] and all(q.get('forwarded_to_model') is True for q in row['provider_requests'])
+ actual+=len(row['provider_requests'])
+ if host=='hermes':assert plan['verified_report'] is True and 'INCISE_HERMES_VERIFIED_REPORT' in row['child_env_keys']
+assert actual==summary['actual_provider_requests']
+end=0
+for case in plan['cases']:
+ end+=len(case['turns']);review=json.loads((pool/f"review-{case['id']}.json").read_text());assert review['continue'] is True and review['case_id']==case['id'] and review['review'].strip() and review['raw_prefix_sha256']==hashlib.sha256(b''.join(lines[:end])).hexdigest()
+assert end==56
+constrained=[]
+for row in rows:
+ for i,q in enumerate(row['provider_requests']):
+  payload=q['payload']
+  if 'grammar' not in payload:continue
+  assert host=='hermes' and payload['tool_choice']=='none' and payload['grammar_lazy'] is False and i>0
+  assert payload['tools']==row['provider_requests'][i-1]['payload']['tools']
+  assert payload['grammar'].startswith('root ::= ')
+  expected=json.loads(payload['grammar'][len('root ::= '):]);report=json.loads(expected)
+  messages=[m['content'] for m in payload['messages'] if m.get('role')=='user' and isinstance(m.get('content'),str) and m['content'].startswith('The completed edit has this actual structural check at the current file hash.')];assert len(messages)==1
+  facts=json.loads(messages[0].split('Check facts: ',1)[1]);observed=facts['observed_edit'];assert observed['source']=='incise' and observed['readers']==['rows'] and observed['complete'] is True and observed['remaining']==[] and observed['hash']==facts['hash']
+  relative=str(Path(facts['path']).relative_to(Path(row['work'])/'project'));assert hashlib.sha256(row['documents'][relative].encode()).hexdigest()==facts['hash']
+  check=row['checks'][relative];assert check['hash']==facts['hash'] and check['status']==facts['status'] and len(check['findings'])==facts['finding_count']
+  assert report=={'file':facts['path'],'table':observed['table'],'row':observed['where'],'observed_values':observed['observed_values'],'structural_check':{k:facts[k] for k in ['status','finding_count','findings']}}
+  body=q['response']['body'];blocks=[json.loads(body)] if body.lstrip().startswith('{') else [json.loads(l[5:].strip()) for l in body.splitlines() if l.startswith('data:') and l[5:].strip()!='[DONE]'];text=[];finish=[]
+  for block in blocks:
+   for choice in block.get('choices',[]):
+    m=choice.get('delta',choice.get('message',{}));assert not m.get('tool_calls') and not {k:v for k,v in m.items() if k not in ['role','content','tool_calls'] and v}
+    if m.get('content'):text.append(m['content'])
+    if choice.get('finish_reason'):finish.append(choice['finish_reason'])
+  assert ''.join(text)==expected and finish==['stop']
+  constrained.append({'case':row['case_id'],'turn':row['turn'],'request':q['index'],'facts':facts,'actual_generated_literal_exact':True,'same_preceding_tools':True})
+workflow=audit(pool,host);gate=full_gate(pool,host)
+for name,value in [('workflow_audit_v3.json',workflow),('full56_gate_v1.json',gate)]:
+ with (pool/name).open('x') as f:json.dump(value,f,indent=2);f.write('\n')
+v={'decision':'PASS original full56 actual primary pool; all other host/seed pools and release gates separate' if not gate['errors'] else 'FAIL original full56 primary gate; retain all outcomes','host':host,'seed':plan['seed'],'raw_sha256':sha(pool/'raw.jsonl'),'recorded_turns':56,'actual_model_requests':actual,'scripted_choices':0,'source_commit':plan['source_commit'],'executor_commit':plan['executor_commit'],'plugin_archive_sha256':plan['plugin_archive_sha256'],'latency':gate['latency'],'full56_errors':gate['errors'],'v3_errors':workflow['errors'],'actual_constrained_reports':constrained,'scope':'Original48public+8authored/resumed; all actual responses and native/oracle state reviewed by one unblinded operator with raw-prefix-bound case decisions. H observed-row/check final literals are explicitly constrained engineered reporting, not unconstrained factual reasoning. Timing includes every original turn without exclusions. One pool only; all6/safety/coherent package/install/platform/finalCI/docs/site/publication gates remain separate.'}
+with (pool/'adjudication_v1.json').open('x') as f:json.dump(v,f,indent=2);f.write('\n')
+print(json.dumps(v));raise SystemExit(bool(gate['errors']))

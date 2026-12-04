@@ -1,0 +1,35 @@
+"""Compact complete generated fields plus optional actual native facts; read-only."""
+import argparse,collections,json
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('pool',type=Path);p.add_argument('case');p.add_argument('--turn',type=int);p.add_argument('--no-native',action='store_true');p.add_argument('--native-index',type=int);a=p.parse_args()
+for row in map(json.loads,(a.pool/'raw.jsonl').read_text().splitlines()):
+ if row['case_id']!=a.case or (a.turn is not None and row['turn']!=a.turn):continue
+ print('CASE',row['case_id'],'TURN',row['turn'],'PROMPT',row['prompt'])
+ for q in row['provider_requests']:
+  body=q['response']['body'];parts=[json.loads(body)] if body.lstrip().startswith('{') else [json.loads(l[5:].strip()) for l in body.splitlines() if l.startswith('data:') and l[5:].strip()!='[DONE]'];choices={}
+  for part in parts:
+   for c in part.get('choices',[]):
+    n=c.get('index',0);out=choices.setdefault(n,{'fields':collections.defaultdict(str),'tools':{},'other':[],'finish':[]})
+    for key,value in c.get('delta',c.get('message',{})).items():
+     if key=='tool_calls':
+      for call in value:
+       tool=out['tools'].setdefault(call.get('index',0),{'fields':collections.defaultdict(str),'function':collections.defaultdict(str),'other':[]})
+       for k,v in call.items():
+        if k=='function':
+         for fk,fv in v.items():
+          if isinstance(fv,str):tool['function'][fk]+=fv
+          else:tool['other'].append({fk:fv})
+        elif k=='index':continue
+        elif isinstance(v,str):tool['fields'][k]+=v
+        else:tool['other'].append({k:v})
+     elif isinstance(value,str):out['fields'][key]+=value
+     else:out['other'].append({key:value})
+    if c.get('finish_reason'):out['finish'].append(c['finish_reason'])
+  print('PROVIDER',q['index'],'ACTUAL',q.get('forwarded_to_model'),'STATUS',q['response']['status'],'GENERATED',json.dumps(choices,ensure_ascii=False))
+ print('HOST TOOLS',json.dumps(row['tool_calls'],ensure_ascii=False))
+ if not a.no_native:
+  for i,value in enumerate(row['tool_results']):
+   if a.native_index is None or a.native_index==i:print('NATIVE',i,json.dumps(value.get('details',value),ensure_ascii=False))
+ print('FINAL',repr(row['final_content']));print('HOST TEXT',repr(''.join(e.get('text','') for e in row.get('events',[]) if e.get('type')=='text')))
+ print('STATE',{k:row[k] for k in ['mechanical_outcome','unexpected_changes','wrong_documents','exact_oracle_mismatches','wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','exit_code','error','elapsed_s']})
+ print('WHOLE TREE UNCHANGED',row['initial_tree']==row['final_tree'])

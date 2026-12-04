@@ -1,0 +1,180 @@
+{
+  "host": "pi",
+  "turns": 8,
+  "expected_turns": 20,
+  "requests": 41,
+  "checks": [
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "file": "docs/RELEASE.md",
+      "hash": "666293976baa69a7eb831d70fdb1cdcd10b38eb58d9ae075d6beb71e80ddc59e",
+      "status": "clean",
+      "findings": 0
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "file": "docs/RELEASE.md",
+      "hash": "f2c5ef99359c6055b1e2406613f5499e50c20f62b43d3597293136d406b2fef9",
+      "status": "clean",
+      "findings": 0
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "hash": "a1401f1cbae3235ae877294eeef2704e4079570fafc55f2a5956e1f8c5a6b6d6",
+      "status": "clean",
+      "findings": 0
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "hash": "b7e7a4c2d712576bb347b61d73804f81f693ae31655e0fb1222f2a0061bbb7ed",
+      "status": "clean",
+      "findings": 0
+    },
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "file": "README.md",
+      "hash": "ab85a59a4f4cf6e6ebb99557cd1ff353987bd488c9ea7ea570a43e5fa58b4b9d",
+      "status": "info",
+      "findings": 6
+    },
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "file": "README.md",
+      "hash": "0af1805661463b43a3fbdb02e3bbe4c27a21aca6389410aee26f1f40ed678684",
+      "status": "info",
+      "findings": 6
+    },
+    {
+      "case": "task-idempotence",
+      "turn": 1,
+      "file": "README.md",
+      "hash": "2fd9206e2269c293c2e671d4878b61454bacccc58538e99fd5011e6488a201e4",
+      "status": "info",
+      "findings": 6
+    },
+    {
+      "case": "approval-then-contextual-edit",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "hash": "0cd1f11fbb00ad0620dd52b9f2b085d2674ee7927449ba5ad715af29ac04e9a2",
+      "status": "clean",
+      "findings": 0
+    }
+  ],
+  "errors": [
+    [
+      "approval-then-contextual-edit",
+      2,
+      "document/runtime failure"
+    ],
+    [
+      "incomplete",
+      8,
+      20
+    ]
+  ],
+  "raw_sha256": "f119482255eedffd2e483d8394714e9a94b57b312ce4b0f08f87e2c2a5511686",
+  "decision": "FAIL native mechanics/inspection",
+  "scope": "Generated factual accuracy, method recovery and inclusive latency require separate review. CPU evidence is not model accuracy.",
+  "inspection_receipts": [
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "file": "docs/RELEASE.md",
+      "readers": [
+        "keys"
+      ],
+      "input_hash": "700ca8ccf2e599e101d17cd9befef8591460f8e21a0bbac3a925e82a62fd57b9",
+      "output_hash": "666293976baa69a7eb831d70fdb1cdcd10b38eb58d9ae075d6beb71e80ddc59e",
+      "valid": true
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "file": "docs/RELEASE.md",
+      "readers": [
+        "keys"
+      ],
+      "input_hash": "666293976baa69a7eb831d70fdb1cdcd10b38eb58d9ae075d6beb71e80ddc59e",
+      "output_hash": "f2c5ef99359c6055b1e2406613f5499e50c20f62b43d3597293136d406b2fef9",
+      "valid": true
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "readers": [
+        "keys"
+      ],
+      "input_hash": "621804f347669c4b44f64ecb1b29e87455837ec43c22548da47b26b6b4a52c0b",
+      "output_hash": "a1401f1cbae3235ae877294eeef2704e4079570fafc55f2a5956e1f8c5a6b6d6",
+      "valid": true
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "readers": [
+        "keys"
+      ],
+      "input_hash": "a1401f1cbae3235ae877294eeef2704e4079570fafc55f2a5956e1f8c5a6b6d6",
+      "output_hash": "b7e7a4c2d712576bb347b61d73804f81f693ae31655e0fb1222f2a0061bbb7ed",
+      "valid": true
+    },
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "file": "README.md",
+      "readers": [
+        "tables",
+        "rows"
+      ],
+      "input_hash": "179b2f0cb2ed8cfc1450fa4415316724030c285cd4bb02f10c124b3b1eb606e4",
+      "output_hash": "ab85a59a4f4cf6e6ebb99557cd1ff353987bd488c9ea7ea570a43e5fa58b4b9d",
+      "valid": true
+    },
+    {
+      "case": "table-read-then-update",
+      "turn": 2,
+      "file": "README.md",
+      "readers": [
+        "tables",
+        "rows"
+      ],
+      "input_hash": "ab85a59a4f4cf6e6ebb99557cd1ff353987bd488c9ea7ea570a43e5fa58b4b9d",
+      "output_hash": "0af1805661463b43a3fbdb02e3bbe4c27a21aca6389410aee26f1f40ed678684",
+      "valid": true
+    },
+    {
+      "case": "task-idempotence",
+      "turn": 1,
+      "file": "README.md",
+      "readers": [
+        "lists"
+      ],
+      "input_hash": "179b2f0cb2ed8cfc1450fa4415316724030c285cd4bb02f10c124b3b1eb606e4",
+      "output_hash": "2fd9206e2269c293c2e671d4878b61454bacccc58538e99fd5011e6488a201e4",
+      "valid": true
+    },
+    {
+      "case": "approval-then-contextual-edit",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "readers": [
+        "outline"
+      ],
+      "input_hash": "621804f347669c4b44f64ecb1b29e87455837ec43c22548da47b26b6b4a52c0b",
+      "output_hash": "0cd1f11fbb00ad0620dd52b9f2b085d2674ee7927449ba5ad715af29ac04e9a2",
+      "valid": true
+    }
+  ],
+  "prepared_routes": []
+}

@@ -18,19 +18,23 @@ Result:        One targeted edit; unrelated bytes stay unchanged.
 
 [Documentation](https://pdalinis.github.io/incise/) · [Install](#quick-start) · [Benchmarks](#measured-with-small-models) · [Releases](https://github.com/pdalinis/incise/releases)
 
-## SenseNova Loop 9B: qualified Pi and Hermes profiles
+## SenseNova Loop 9B in Pi and Hermes
 
 <a id="sensenova-loop-9b-experimental-pi-integration"></a>
+<a id="sensenova-loop-9b-qualified-pi-and-hermes-profiles"></a>
 
-Incise 0.9 adds measured Hermes support for the exact local model ID `sensenova-loop-9b-q8`, alongside the Pi profile introduced in 0.8. Ask for a Markdown change; Incise resolves the target and preserves surrounding bytes.
+**Early preview: `0.10.0-preview.1`.** Try the exact local `sensenova-loop-9b-q8` model in ordinary Pi and Hermes coding sessions, with normal file/terminal tools, project instructions and session history. Incise resolves structural targets, performs guarded edits and returns checks bound to the resulting bytes.
 
-Each host passed **144/144 correct, factual, resolved workflows** across its own three fresh seeds, including **18/18 table reads**, with zero incorrectly changed documents. These are separate qualifications against the same 48 frozen tasks, not unseen-task testing. Pi completes prepared operations through native executor results. Hermes generates a real model-written final reply from the actual operation report. Those endpoints remain distinct.
+```bash
+cargo install incise-cli --version 0.10.0-preview.1 --locked
+pi install npm:pi-incise@0.10.0-preview.1
+```
 
-The [Hermes three-seed audit](bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json) covers seeds 149, 163 and 181; the [Pi audit](bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json) covers 79, 97 and 113. Both retain prior failed candidates. Hermes's single unblinded review accepts one contextual subtree-promotion shorthand and preserves its exact wording and actual 2/3/4 heading levels as a narration caveat. This is not a flawless-prose claim.
+Use the matching [Hermes plugin archive](https://github.com/pdalinis/incise/releases/download/v0.10.0-preview.1/incise-hermes-v0.10.0-preview.1.tar.gz), [Pi setup](plugins/pi/README.md#sensenova-loop-9b-q8) or [Hermes setup](plugins/hermes/README.md#sensenova-loop-9b-q8-qualification). SenseNova's optional strict-tool and verified-report paths require the [pinned experimental llama.cpp runtime](plugins/pi/README.md#experimental-serving-runtime); the plugin does not install it or change your server. The standard interface remains the package default.
 
-Use explicit `INCISE_PROFILE=safe-routed` and the recorded thinking-off provider settings. The [Hermes guide](plugins/hermes/README.md#sensenova-loop-9b-q8-qualification) documents the custom-provider override, native discovery and controlled CLI recipe; the [Pi guide](plugins/pi/README.md#sensenova-loop-9b-q8) documents SDK 1.7.0 and native results. Both qualifications restrict tools, context and fixture access. Auto, other SenseNova identities and unrestricted interactive/foreign-tool compositions remain unqualified.
+**Known limitation:** correct edits can still receive false model-written summaries. Candidate66 passed its 25-turn broader prerequisite run, then made all 37 attempted primary edits correctly; the 37th reply claimed it deleted `draft: true` when the source contained `draft: false`. The run stopped, leaving 299 primary turns unattempted. No complete 56-turn latency verdict or full 336-turn qualification exists. Inspect native edit/check receipts and review the actual diff when accuracy matters; a clean structural check does not prove requested content correctness.
 
-Install the 0.9 CLI and matching archive for Hermes. Pi's unchanged npm packages remain at **0.8.0**; no new Pi npm release is needed for this Hermes change.
+This is an opt-in experimental preview, not a qualified beta. The [release notes](.github/release-notes/v0.10.0-preview.1.md) and [retained cross-host report](bench/SENSENOVA_CROSS_HOST_20261201.md) explain the evidence and limitations. The earlier restricted Pi 0.8 and Hermes 0.9 profiles each passed 144/144 workflows in their original settings; those historical results do not qualify ordinary preview sessions. Earlier model findings retain their original versions and scope.
 
 ## New in 0.6: put Inkling to work on Markdown
 
@@ -158,7 +162,7 @@ For measured Gemma, MiniCPM, Ornith, or Inkling 2 Mini models, start Hermes with
 INCISE_PROFILE=auto hermes chat
 ```
 
-`auto` detects Gemma, MiniCPM, Ornith, and Inkling 2 Mini identities. If the provider exposes a generic alias, identify the backend explicitly with `INCISE_MODEL_FAMILY=gemma|minicpm|ornith|inkling`. The measured MiniCPM condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls. Ornith and Inkling used a 2,048-token cap and disabled parallel calls. Inkling preserves Hermes's native discovery bridge; the tested host required a 64K server context. See the [Inkling setup](plugins/hermes/README.md#inkling-2-mini-qualification). Hermes does not silently change provider sampling settings. Unknown models retain the standard interface.
+`auto` detects Gemma, MiniCPM, Ornith, and Inkling 2 Mini identities. Incise 0.10 also recognizes the canonical SenseNova ID described above. If the provider exposes a generic alias, identify the backend explicitly with `INCISE_MODEL_FAMILY=gemma|minicpm|ornith|inkling`. The measured MiniCPM condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls. Ornith and Inkling used a 2,048-token cap and disabled parallel calls. Inkling preserves Hermes's native discovery bridge; the tested host required a 64K server context. See the [Inkling setup](plugins/hermes/README.md#inkling-2-mini-qualification). Hermes does not silently change provider sampling settings. Unknown models retain the standard interface.
 
 Under `auto`, exact supported requests receive one small action-specific tool after host-side structure inspection; unsupported or ambiguous requests retain the standard Incise tools. The adapter preserves Hermes file-safety checks, content hashes, same-file serialization, compound rollback, and a one-successful-mutation latch.
 
@@ -196,7 +200,7 @@ INCISE_PROFILE=auto pi --thinking off
 
 The measured MiniCPM run used the official Q8_0 checkpoint through llama.cpp, a 65,536-token context, `maxTokens: 8192`, temperature 0.7, and top-p 0.95. If the endpoint exposes a generic model ID, add `INCISE_MODEL_FAMILY=minicpm`.
 
-`auto` enables guarded `safe-routed` behavior for measured Gemma, MiniCPM, Ornith, and Inkling 2 Mini identities. Requests that can be resolved exactly receive one small action-specific tool; unsupported or ambiguous requests retain the standard Incise tools. Inkling's measured Q3 run used Pi SDK 1.0.4, 32K context, and a 2,048-token completion cap; see the [Pi setup guide](plugins/pi/README.md#recommended-model-setups). Unknown models keep the model-agnostic standard interface. Run `/incise-doctor` to see the detected model, effective profile, binary, schemas, registered tools, and last route.
+`auto` enables guarded `safe-routed` behavior for measured Gemma, MiniCPM, Ornith, and Inkling 2 Mini identities. The canonical SenseNova ID uses the 0.10 workflow described above. Requests that can be resolved exactly receive one small action-specific tool; unsupported or ambiguous requests retain the standard Incise tools. Inkling's measured Q3 run used Pi SDK 1.0.4, 32K context, and a 2,048-token completion cap; see the [Pi setup guide](plugins/pi/README.md#recommended-model-setups). Unknown models keep the model-agnostic standard interface. Run `/incise-doctor` to see the detected model, effective profile, binary, schemas, registered tools, and last route.
 
 The package includes native binaries for macOS arm64/x64 and glibc Linux arm64/x64. Windows and musl Linux are not currently supported. See [the Pi integration guide](plugins/pi/README.md) for profile behavior, model overrides, inference settings, and exact evaluation scope.
 
@@ -220,7 +224,7 @@ Pi has two preregistered 480/480 profiles with zero harmful outcomes: MiniCPM5 2
 
 ### Current SenseNova/Pi profile
 
-The exact SenseNova Loop 9B Q8 identity with Pi SDK 1.7.0 and explicit `safe-routed` passed **144/144** correct factual resolved workflows: all 48 frozen tasks at fresh seeds 79, 97 and 113, including all 18 table reads. No document was incorrectly changed. Prepared operations finish through actual native Incise results; this is not model-written summary accuracy.
+The original 0.8 restricted SenseNova Loop 9B Q8 profile with Pi SDK 1.7.0 and explicit `safe-routed` passed **144/144** correct factual resolved workflows: all 48 frozen tasks at fresh seeds 79, 97 and 113, including all 18 table reads. No document was incorrectly changed. Prepared operations finish through actual native Incise results; this is not model-written summary accuracy.
 
 The source and all three plans were frozen before the first full outcome. Entry screens passed 9/9 safety/intent requests, 7/7 insertion routes and 6/6 table reads. The failed seed-23 candidate remains failed; no successful prefix was substituted for a new full run. Existing explicit informational alignment findings were preserved, with no reformatting or repair.
 
@@ -228,11 +232,11 @@ The measured condition omits external context and other filesystem tools and res
 
 ### Current SenseNova/Hermes profile
 
-The exact `sensenova-loop-9b-q8` identity under explicit `safe-routed` passed **144/144** correct factual resolved workflows across fresh seeds 149, 163 and 181, including all **18/18 reads**. Each seed repeats the same frozen 48-task population. The source-pinned installed Hermes snapshot reports version 0.0.0. These are genuine model-written final replies after actual execution, separate from Pi's native executor-result endpoint.
+The original 0.9 restricted `sensenova-loop-9b-q8` profile under explicit `safe-routed` passed **144/144** correct factual resolved workflows across fresh seeds 149, 163 and 181, including all **18/18 reads**. Each seed repeats the same frozen 48-task population. The source-pinned installed Hermes snapshot reports version 0.0.0. These are genuine model-written final replies after actual execution, separate from Pi's native executor-result endpoint.
 
 All three full plans were frozen together before the first outcome. The audit reproduces all grades, 288 actual request/response pairs, native bridge calls, unchanged runtime and fixture isolation. There were no incorrectly changed documents or observed retry/runtime/path/interface faults. Review is one unblinded operator plus separate mechanical audits, not independent human adjudication. One reply uses contextual shorthand about promoting an API subtree to level 2; the correct resulting outline is API=2, Endpoints=3, Authentication=4. The exact wording and judgment remain a narration caveat, not a perfect-prose claim.
 
-The measured composition exposes only Incise through native discovery, with explicit thinking off, 131072-token context, 4096-token output cap and the recorded sampler. Auto and unrestricted contexts remain unqualified. See the [aggregate audit](bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json), [retained experiment history](bench/SENSENOVA_LOOP_9B_Q8_HERMES_20261130.md) and [Hermes setup](plugins/hermes/README.md#sensenova-loop-9b-q8-qualification).
+That 0.9 measurement exposes only Incise through native discovery, with explicit thinking off, 131072-token context, 4096-token output cap and the recorded sampler. Those historical results do not establish 0.10 ordinary-tool qualification. See the [aggregate audit](bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json), [retained experiment history](bench/SENSENOVA_LOOP_9B_Q8_HERMES_20261130.md) and [Hermes setup](plugins/hermes/README.md#sensenova-loop-9b-q8-qualification).
 
 ### Current Ornith/Pi profile
 

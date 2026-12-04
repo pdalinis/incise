@@ -1,0 +1,41 @@
+"""Metadata-only controls for provenance verifier; creates no model outcomes."""
+import copy,importlib.util,json
+from pathlib import Path
+path=Path('/private/tmp/incise-section64-broader-verify-plan-v1.py')
+spec=importlib.util.spec_from_file_location('verify64',path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+checks=[]
+for kind in ['negative','positive']:
+ native,ref=m.module('reference').verify(kind)
+ actual=copy.deepcopy(native)
+ added={p:h for p,h in m.HELPERS.values()}
+ actual['source_sha256']={**native['source_sha256'],**added}
+ actual['results']={**native['results'],'live':f'/private/tmp/incise-section64-metadata-control-{kind}-not-a-real-pool'}
+ assert not Path(actual['results']['live']).exists()
+ actual['native_equivalence']={}
+ proof=m.module('equivalence').compare(native,actual,added)
+ actual['native_equivalence']={**proof,'native_reference':ref,'native_plan_path':ref['base_plan'],'native_plan_sha256':ref['base_plan_sha256']}
+ assert m.verify(actual)==actual['native_equivalence']
+ checks.append([kind,'metadata-only positive control','PASS'])
+ faults={
+  'wrong-source':lambda p:p.update(source_commit='0'*40),
+  'wrong-archive':lambda p:p.update(candidate_manifest_sha256='0'*64),
+  'bool-seed':lambda p:p.update(seed=True),
+  'changed-case':lambda p:p['cases'][0].update(id='changed'),
+  'lost-native-component':lambda p:p['native_equivalence']['native_reference']['parts'].pop(),
+  'changed-raw-hash':lambda p:p['native_equivalence']['native_reference']['parts'][0].update(raw_sha256='0'*64),
+  'invented-actual-native':lambda p:p['native_equivalence']['native_reference'].update(actual_model_requests=1),
+  'invented-complete-original20':lambda p:p['native_equivalence']['native_reference']['parts'][0].update(component_plan_complete=not ref['parts'][0]['component_plan_complete']),
+  'changed-native-path':lambda p:p['native_equivalence'].update(native_plan_path='missing'),
+  'changed-helper-pin':lambda p:p['native_equivalence']['added_external_pins'].update({str(path):'0'*64}),
+  'unbound-proof-key':lambda p:p['native_equivalence'].update(extra='unbound'),
+  'same-native-live-output':lambda p:p['results'].update(live=native['results']['live']),
+ }
+ for name,change in faults.items():
+  altered=copy.deepcopy(actual);change(altered)
+  try:m.verify(altered)
+  except (AssertionError,KeyError,FileNotFoundError):checks.append([kind,name,'REFUSED'])
+  else:raise AssertionError((kind,name,'accepted'))
+result={'decision':'PASS metadata-only broader64 plan verifier controls','positive_controls':2,'fault_refusals':len(checks)-2,'checks':checks,'actual_plans_created':0,'new_native_choices':0,'new_model_requests':0,'scope':'In-memory plan/provenance metadata checks only. No actual response, summary, review, pool or model/native qualification result manufactured; parent native195 and fresh focus8/restoration gates remain separate.'}
+out=Path('/private/tmp/incise-section64-broader-verify-plan-preflight-v1.json')
+with out.open('x') as f:json.dump(result,f,indent=2);f.write('\n')
+print(json.dumps(result))

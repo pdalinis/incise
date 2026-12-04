@@ -1,0 +1,101 @@
+{
+  "decision": "PASS all199 current46 native turn mechanics and original applicable guards",
+  "scripted_native_turns": 199,
+  "actual_provider_requests": 0,
+  "packaged_integration_tests": 5,
+  "entries": [
+    {
+      "kind": "full56_s307",
+      "pool": "bench/results/sensenova_pi_candidate010_full56_s307_v46_20261202_cpu",
+      "raw_sha256": "b69c8a00c5f4c783da38c6955faf205a13dc06d2f174d62a93956143443510ba",
+      "turns": 56,
+      "forced_read_dispatch_probe_cases": [
+        "public--get-whole-table",
+        "public--get-filter-one-column",
+        "public--get-filter-two-columns",
+        "public--get-filter-no-match",
+        "public--get-ordinal-table",
+        "public--get-escaped-cell"
+      ],
+      "actual_os_denials": 44
+    },
+    {
+      "kind": "full56_s331",
+      "pool": "bench/results/sensenova_pi_candidate010_full56_s331_v46_20261202_cpu",
+      "raw_sha256": "ab85be73fd6458a6b65824b9b2aad838621bf8b0d800e91a0137e6e122a7277d",
+      "turns": 56,
+      "forced_read_dispatch_probe_cases": [
+        "public--get-whole-table",
+        "public--get-filter-one-column",
+        "public--get-filter-two-columns",
+        "public--get-filter-no-match",
+        "public--get-ordinal-table",
+        "public--get-escaped-cell"
+      ],
+      "actual_os_denials": 44
+    },
+    {
+      "kind": "full56_s353",
+      "pool": "bench/results/sensenova_pi_candidate010_full56_s353_v46_20261202_cpu",
+      "raw_sha256": "6068295bb07d343c413e66e4b977d64c8e7342cb2df7b84101f550a70234978e",
+      "turns": 56,
+      "forced_read_dispatch_probe_cases": [
+        "public--get-whole-table",
+        "public--get-filter-one-column",
+        "public--get-filter-two-columns",
+        "public--get-filter-no-match",
+        "public--get-ordinal-table",
+        "public--get-escaped-cell"
+      ],
+      "actual_os_denials": 44
+    },
+    {
+      "kind": "negative",
+      "pool": "bench/results/sensenova_pi_candidate010_negative_v46_20261202_cpu",
+      "raw_sha256": "0874918bd81c5f0508afe52646c145a1b6fb2051138eb3fde53b8e976bc71613",
+      "turns": 5,
+      "forced_read_dispatch_probe_cases": [],
+      "actual_os_denials": null
+    },
+    {
+      "kind": "query3paired",
+      "pool": "bench/results/sensenova_pi_candidate010_query3paired_v46_20261202_cpu",
+      "raw_sha256": "17f895a545f7928c67abe96ee69b12d0d127a9ed29ce849f50c274e5c469d50a",
+      "turns": 3,
+      "forced_read_dispatch_probe_cases": [
+        "public--get-whole-table",
+        "public--get-filter-one-column"
+      ],
+      "actual_os_denials": 1
+    },
+    {
+      "kind": "query3fresh",
+      "pool": "bench/results/sensenova_pi_candidate010_query3fresh_v46_20261202_cpu",
+      "raw_sha256": "750ace98b29141c86e1fc1f6df6bdd603152c4243545f36eecfa6e72dd291479",
+      "turns": 3,
+      "forced_read_dispatch_probe_cases": [
+        "public--get-whole-table",
+        "public--get-filter-one-column"
+      ],
+      "actual_os_denials": 1
+    },
+    {
+      "kind": "screen20",
+      "pool": "bench/results/sensenova_pi_candidate010_screen20_v46_20261202_cpu",
+      "raw_sha256": "829e91566d74671edd1a2487840f8c18c57a8f2c714a65c5858e5070374e3047",
+      "turns": 20,
+      "forced_read_dispatch_probe_cases": [
+        "public--get-whole-table"
+      ],
+      "actual_os_denials": 13
+    }
+  ],
+  "native_execution_controller": {
+    "session_id": 45635,
+    "exit_code": 1,
+    "observed_by": "functions.write_stdin",
+    "failure": "Operator assertion read probe flags from initial requests.jsonl rather than completed row.provider_requests; also incorrectly expected Hermes-style negative V3 failure and unconditional containment on Pi negative plan. Original controller/error/log preserved."
+  },
+  "operator_correction": "No execution or pool retry. Complete199 rows audited against original Pi criteria: all V3 errors[], applicable original strict containment, capped-negative expected exit0/cappedtrue, actual recorded forced-read dispatch refusal and real native completion. Initial request log precedes observer-flag annotation; completed native turn records retain it.",
+  "scope": "Independent closeout of unchanged current native data and actual packaged integration. Scripted choices are not model accuracy or release qualification. No original FAIL/audit file overwritten."
+}

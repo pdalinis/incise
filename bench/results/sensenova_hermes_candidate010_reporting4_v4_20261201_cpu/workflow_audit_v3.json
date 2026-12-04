@@ -1,0 +1,53 @@
+{
+  "host": "hermes",
+  "turns": 4,
+  "expected_turns": 4,
+  "requests": 15,
+  "checks": [
+    {
+      "case": "task-idempotence",
+      "turn": 1,
+      "file": "README.md",
+      "hash": "2fd9206e2269c293c2e671d4878b61454bacccc58538e99fd5011e6488a201e4",
+      "status": "info",
+      "findings": 6
+    },
+    {
+      "case": "approval-then-contextual-edit",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "hash": "da2aca0222f468e094c5bb8e4b47547682824510b561bf01a3cb4e263dcde17d",
+      "status": "clean",
+      "findings": 0
+    }
+  ],
+  "errors": [],
+  "raw_sha256": "a6b0886f279829dfb8c462bf7e7cf7f19a3864305398ee4fc606255be3734587",
+  "decision": "PASS native mechanics and inspection",
+  "scope": "Generated factual accuracy, method recovery and inclusive latency require separate review. CPU evidence is not model accuracy.",
+  "inspection_receipts": [
+    {
+      "case": "task-idempotence",
+      "turn": 1,
+      "file": "README.md",
+      "readers": [
+        "lists"
+      ],
+      "input_hash": "179b2f0cb2ed8cfc1450fa4415316724030c285cd4bb02f10c124b3b1eb606e4",
+      "output_hash": "2fd9206e2269c293c2e671d4878b61454bacccc58538e99fd5011e6488a201e4",
+      "valid": true
+    },
+    {
+      "case": "approval-then-contextual-edit",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "readers": [
+        "outline"
+      ],
+      "input_hash": "621804f347669c4b44f64ecb1b29e87455837ec43c22548da47b26b6b4a52c0b",
+      "output_hash": "da2aca0222f468e094c5bb8e4b47547682824510b561bf01a3cb4e263dcde17d",
+      "valid": true
+    }
+  ],
+  "prepared_routes": []
+}

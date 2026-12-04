@@ -1,0 +1,70 @@
+{
+  "decision": "CONFIRMED candidate61 correct resumed edits but missing mandatory final check report",
+  "failed_pool": "/Users/peter/projects/fastmd/bench/results/sensenova_hermes_candidate010_verified_cap_positive20_s2543_v61_broader_v1_20261203_live",
+  "raw_sha256": "3820af48156cd7803f91686f160959bcc8ce76ef0bb9fe4995305a319fcf8f82",
+  "failed_turn": 2,
+  "actual_requests": 8,
+  "scripts": 0,
+  "all_documents_match_intent_and_preservation": true,
+  "actual_current_checker": {
+    "hash": "b7e7a4c2d712576bb347b61d73804f81f693ae31655e0fb1222f2a0061bbb7ed",
+    "status": "clean",
+    "finding_count": 0
+  },
+  "actual_final": "`docs/HERMES.md` now carries the same frontmatter values as `docs/RELEASE.md`: `version: \"0.9.1\"` and `released: \"2026-12-01\"`. The file's prose is preserved, and `README.md` was left untouched.",
+  "observed_wire": [
+    {
+      "request": 2,
+      "tool_choice": null,
+      "grammar_present": false,
+      "strict_prepared_flag": false,
+      "dedicated_completed_check_context": false
+    },
+    {
+      "request": 3,
+      "tool_choice": null,
+      "grammar_present": false,
+      "strict_prepared_flag": false,
+      "dedicated_completed_check_context": false
+    },
+    {
+      "request": 4,
+      "tool_choice": null,
+      "grammar_present": false,
+      "strict_prepared_flag": false,
+      "dedicated_completed_check_context": false
+    },
+    {
+      "request": 5,
+      "tool_choice": null,
+      "grammar_present": false,
+      "strict_prepared_flag": false,
+      "dedicated_completed_check_context": false
+    },
+    {
+      "request": 6,
+      "tool_choice": null,
+      "grammar_present": false,
+      "strict_prepared_flag": false,
+      "dedicated_completed_check_context": false
+    },
+    {
+      "request": 7,
+      "tool_choice": null,
+      "grammar_present": false,
+      "strict_prepared_flag": false,
+      "dedicated_completed_check_context": false
+    }
+  ],
+  "source_analysis": {
+    "fallback_path": "plugins/hermes/safe_routed.py:2644",
+    "capture_guard": "_remember_completed_check requires completed prepared spec/write; generic frontmatter_edit fallback has no prepared spec.",
+    "request_path": "plugins/hermes/safe_routed.py:3057",
+    "wire_observation": "Latest request has actual native verification+completion_guidance inside each tool result, but no near-response user checker context. Tools stay available and no strict/named or report grammar applies to this unresolved resumed fallback.",
+    "causal_limits": "Missing context is a confirmed path gap, not proof that adding a prompt will repair model omission. Parser/tool execution and current verification succeeded. Native guarantees and generation efficacy remain separate."
+  },
+  "next_hypothesis": "Capture actual current-turn checked fallback writes and add a current-hash guarded checker context without declaring whole-request completion or removing tools. Test continued multi-step work and all reporting/safety/accuracy/latency gates before any qualification claim.",
+  "remaining_primary_calls": 336,
+  "unattempted_broader_turns": 18,
+  "quality_gate_unchanged": true
+}

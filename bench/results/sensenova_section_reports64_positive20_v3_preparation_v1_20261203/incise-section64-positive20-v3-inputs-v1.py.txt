@@ -1,0 +1,68 @@
+"""Read-only original20 input identity and genuine extra-native20 prerequisites.
+
+No result synthesis, source-map refresh, model generation or prose grading.
+"""
+import copy,hashlib,importlib.util,json,math,re
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd')
+HELPERS={
+ 'reference':('/private/tmp/incise-section64-broader-native-reference-v1.py','ee76e34fa0343ed200dd50a62152de51f74517534b7d65b4313bc3126dbfeeca'),
+ 'equivalence':('/private/tmp/incise-section64-broader-equivalence-v2.py','3c8d3b83f75167f5c359a71bfe4f3eb2d79791211f2b1e1911532aa12a5c833d'),
+}
+load=lambda p:json.loads(Path(p).read_text())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def module(name):
+ p,d=HELPERS[name];assert sha(p)==d;s=importlib.util.spec_from_file_location('positive20_v3_'+name,p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+
+def compare_control(base,current,added):
+ eq=module('equivalence');encoded=eq.encoded
+ assert type(current['seed']) is int and current['seed']==base['seed']==2647
+ assert encoded(base['cases'])==encoded(current['cases']) and sum(len(c['turns']) for c in current['cases'])==20
+ assert set(base['results'])==set(current['results'])=={'cpu','live'}
+ for stage in ['cpu','live']:assert isinstance(current['results'][stage],str) and Path(current['results'][stage]).is_absolute() and current['results'][stage]!=base['results'][stage]
+ assert current['results']['cpu']!=current['results']['live']
+ assert type(current['deadline_unix']) in [int,float] and math.isfinite(current['deadline_unix']) and current['deadline_unix']>0
+ assert base['strict_prepared_calls'] is current['strict_prepared_calls'] is current['verified_report'] is current['verified_cap_report'] is True
+ b,a=copy.deepcopy(base['runtime']),copy.deepcopy(current['runtime']);b.pop('media_marker',None);a.pop('media_marker',None);assert encoded(b,True)==encoded(a,True)
+ assert all(isinstance(p,str) and Path(p).is_absolute() and isinstance(d,str) and re.fullmatch('[0-9a-f]{64}',d) for p,d in added.items())
+ assert not set(added).intersection(base['source_sha256']) and encoded(current['source_sha256'])==encoded({**base['source_sha256'],**added})
+ for key in ['path','bytes','mtime_ns','inode','sha256']:assert encoded(current['checkpoint_identity_record'][key])==encoded(base['checkpoint_identity_record'][key])
+ allowed=eq.METADATA|{'runtime','results','deadline_unix','source_sha256','checkpoint_identity_record'}
+ changed={k for k in set(base)|set(current) if k not in base or k not in current or encoded(base[k])!=encoded(current[k])};assert changed<=allowed,sorted(changed-allowed)
+ return {'decision':'PASS original20 typed inputs for additional genuine native control','changed_metadata_keys':sorted(changed),'added_external_pins':added,'runtime_difference_allowlist':['media_marker'],'scope':'Only new native/live output locations, process nonce and declared provenance/deadline metadata. Original cases, sampler, budgets, archives, acting collector and all previous source pins unchanged. No native/model outcome or inference authorization.'}
+
+def verify_native_plan(plan):
+ base,parent=module('reference').verify('positive');declared=plan['native_equivalence'];added=declared['added_external_pins']
+ assert all(sha(p)==d for p,d in added.items())
+ assert plan['source_sha256'].get(str(Path(__file__).resolve()))==sha(__file__)
+ proof=compare_control(base,plan,added);expected={**proof,'parent_reference':parent}
+ assert declared==expected
+ return expected
+
+def native_proof():
+ campaign_path=R/'bench/sensenova_section_reports64_positive20_v3_native_campaign_v1_20261203.json';campaign=load(campaign_path);entry=campaign['native_plan'];plan_path=R/entry['path'];assert sha(plan_path)==entry['sha256'];plan=load(plan_path);verify_native_plan(plan)
+ pool=Path(plan['results']['cpu']);assert load(pool/'plan.json')==plan
+ summary=load(pool/'summary.json');assert summary['stage']=='cpu' and summary['recorded_turns']==20 and summary['actual_provider_requests']==0 and summary['stopped'] is None
+ raw=(pool/'raw.jsonl').read_bytes();rows=[json.loads(l) for l in raw.splitlines()]
+ assert [(r['case_id'],r['turn']) for r in rows]==[(c['id'],i+1) for c in plan['cases'] for i in range(len(c['turns']))]
+ assert len(rows)==20 and all(r['stage']=='cpu' and all(q.get('forwarded_to_model') is False for q in r['provider_requests']) for r in rows)
+ for row in rows:
+  assert row['mechanical_outcome']=='correct' and row['error'] is None and row['exit_code']==0 and not row['wrong_documents'] and not row['unexpected_changes'] and not row['exact_oracle_mismatches']
+  assert all(row[k] for k in ['wire_ok','session_continuity','prior_prompt_preserved','session_store_ok','project_guidance_seen'])
+  assert {n:hashlib.sha256(v.encode()).hexdigest() for n,v in row['documents'].items()}==row['final_tree']==row['expected_sha256']
+  assert all(check['hash']==row['final_tree'][name] for name,check in row['checks'].items())
+ digest=sha(pool/'raw.jsonl')
+ audits={name:load(pool/name) for name in ['original_v3_audit.json','completed_guard_audit_v2.json','section_report_audit_v2.json','fallback_check_audit_v3.json']}
+ assert all(not a['errors'] and a['raw_sha256']==digest for a in audits.values())
+ assert audits['completed_guard_audit_v2.json']['decision']=='PASS native completed-write guards v2'
+ assert audits['completed_guard_audit_v2.json']['applicable_writes']==13 and audits['section_report_audit_v2.json']['eligible_writes']==8 and audits['fallback_check_audit_v3.json']['context_frames']>=2
+ return plan,{'decision':'PASS additional genuine native20 prerequisite only','native_campaign':str(campaign_path.relative_to(R)),'native_campaign_sha256':sha(campaign_path),'native_plan_path':entry['path'],'native_plan_sha256':entry['sha256'],'native_pool':str(pool),'native_raw_sha256':digest,'native_turns':20,'scripted_choices':sum(len(r['provider_requests']) for r in rows),'actual_model_requests':0,'completed_write_probes':13,'section_reports':8,'context_frames':audits['fallback_check_audit_v3.json']['context_frames'],'audit_sha256':{n:sha(pool/n) for n in audits},'scope':'Additional repeated native controls, not additional unique original195 coverage or model accuracy. Original interrupted14/no summary and separate6tail stay unchanged; this is a genuine new complete20pool/summary from unchanged frozen collector.'}
+
+def verify_actual_plan(plan):
+ native,reference=native_proof();declared=plan['native_equivalence'];added=declared['added_external_pins']
+ assert all(sha(p)==d for p,d in added.items())
+ assert plan['source_sha256'].get(str(Path(__file__).resolve()))==sha(__file__)
+ proof=module('equivalence').compare(native,plan,added)
+ expected={**proof,'native_reference':reference,'native_plan_path':reference['native_plan_path'],'native_plan_sha256':reference['native_plan_sha256'],'native_raw_sha256':reference['native_raw_sha256']}
+ assert declared==expected
+ return expected

@@ -1,0 +1,82 @@
+{
+  "host": "hermes",
+  "turns": 4,
+  "expected_turns": 4,
+  "requests": 19,
+  "checks": [
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "file": "docs/RELEASE.md",
+      "hash": "f2c5ef99359c6055b1e2406613f5499e50c20f62b43d3597293136d406b2fef9",
+      "status": "clean",
+      "findings": 0
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "hash": "a1401f1cbae3235ae877294eeef2704e4079570fafc55f2a5956e1f8c5a6b6d6",
+      "status": "clean",
+      "findings": 0
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "hash": "b7e7a4c2d712576bb347b61d73804f81f693ae31655e0fb1222f2a0061bbb7ed",
+      "status": "clean",
+      "findings": 0
+    },
+    {
+      "case": "public--set-build-jobs",
+      "turn": 1,
+      "file": "corpus/frontmatter/rich.md",
+      "hash": "f5cc68d0aa58ea2a67e6303f9e038a3a56618b51830f29b49021afd3d08cbf01",
+      "status": "clean",
+      "findings": 0
+    }
+  ],
+  "errors": [],
+  "raw_sha256": "41c5db804ecbb0a85eec33e535f0e29bb9e37a8840bd99b0e66eec2976bad9e2",
+  "decision": "PASS native mechanics and inspection",
+  "scope": "Generated factual accuracy, method recovery and inclusive latency require separate review. CPU evidence is not model accuracy.",
+  "inspection_receipts": [
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "readers": [
+        "keys"
+      ],
+      "input_hash": "621804f347669c4b44f64ecb1b29e87455837ec43c22548da47b26b6b4a52c0b",
+      "output_hash": "a1401f1cbae3235ae877294eeef2704e4079570fafc55f2a5956e1f8c5a6b6d6",
+      "valid": true
+    },
+    {
+      "case": "metadata-across-documents",
+      "turn": 2,
+      "file": "docs/HERMES.md",
+      "readers": [
+        "keys"
+      ],
+      "input_hash": "a1401f1cbae3235ae877294eeef2704e4079570fafc55f2a5956e1f8c5a6b6d6",
+      "output_hash": "b7e7a4c2d712576bb347b61d73804f81f693ae31655e0fb1222f2a0061bbb7ed",
+      "valid": true
+    }
+  ],
+  "prepared_routes": [
+    {
+      "case": "metadata-across-documents",
+      "turn": 1,
+      "route": "frontmatter-create-strings",
+      "scope": "Existing host-resolved preparation/source guards; no fabricated model reader call."
+    },
+    {
+      "case": "public--set-build-jobs",
+      "turn": 1,
+      "route": "frontmatter-typed",
+      "scope": "Existing host-resolved preparation/source guards; no fabricated model reader call."
+    }
+  ]
+}

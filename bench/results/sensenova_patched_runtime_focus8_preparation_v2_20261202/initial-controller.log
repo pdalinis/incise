@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/private/tmp/incise-patched-focus8-controller-v2.py", line 4, in <module>
+    root=Path('/Users/peter/projects/fastmd');campaign_path=root/'bench/sensenova_patched_runtime_focus8_campaign_v1_20261202.json';campaign=json.loads(campaign_path.read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();assert sha(__file__)==campaign['controller_sha256'];out=root/'bench/results/sensenova_patched_runtime_focus8_transition_v2_20261202';assert not out.exists();out.mkdir();(out/'bootstrap-campaign.json').write_bytes(campaign_path.read_bytes());(out/'controller.py.txt').write_bytes(Path(__file__).read_bytes());snapshot=Path(campaign['snapshot']);sys.path.insert(0,str(snapshot/'bench'));from sensenova_workflow_audit_v3 import audit as workflow
+                                                                                                                                                                                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

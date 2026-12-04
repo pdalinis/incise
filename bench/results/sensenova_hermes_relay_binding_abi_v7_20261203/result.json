@@ -1,0 +1,666 @@
+{
+  "decision": "PASS public ABI interleaved native-scope owner binding and explicit lifecycle invalidation",
+  "checks": [
+    "Binding class AST exactly matches passing v6 public ABI",
+    "execution wrapper preserves downstream error and executes once",
+    "opaque distinct headers; caller collision refused; messages preserved",
+    "primary A bound",
+    "primary B bound interleaved",
+    "cap A exact owner",
+    "cap B exact owner",
+    "unknown parent declined",
+    "foreign token cannot rebind parent",
+    "unknown token declined",
+    "non-string token declined",
+    "missing token declined",
+    "cap A survives rejected rebind",
+    "wrong runtime declined",
+    "wrong schema declined",
+    "wrong role declined",
+    "wrong scope name declined",
+    "user nudge cannot bind parent",
+    "old cap after turn replacement declined",
+    "old token after turn replacement declined",
+    "new turn bound",
+    "new turn cap exact owner",
+    "ended session cap declined",
+    "ended session token declined",
+    "explicit unload clears binding registry and deregisters actual callback"
+  ],
+  "echo_calls": 22,
+  "actual_model_requests": 0,
+  "network_requests": 0,
+  "events": [
+    {
+      "event": "stamp",
+      "session_id": "",
+      "task_id": "",
+      "turn_id": "",
+      "api_request_id": "",
+      "stamped": false
+    },
+    {
+      "event": "begin",
+      "session_id": "s-a",
+      "task_id": "t-a",
+      "turn_id": "turn-a"
+    },
+    {
+      "event": "begin",
+      "session_id": "s-b",
+      "task_id": "t-b",
+      "turn_id": "turn-b"
+    },
+    {
+      "event": "stamp",
+      "session_id": "s-a",
+      "task_id": "t-a",
+      "turn_id": "turn-a",
+      "api_request_id": "turn-a:api:1",
+      "stamped": true
+    },
+    {
+      "event": "stamp",
+      "session_id": "s-b",
+      "task_id": "t-b",
+      "turn_id": "turn-b",
+      "api_request_id": "turn-b:api:1",
+      "stamped": true
+    },
+    {
+      "event": "stamp",
+      "session_id": "s-a",
+      "task_id": "t-a",
+      "turn_id": "turn-a",
+      "api_request_id": "turn-a:api:1",
+      "stamped": false
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64aa-76e3-9391-f86fd5c4a3ff",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f7fc275eb1b7",
+        "metadata": {
+          "hermes.call_role": "primary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": {
+        "session_id": "s-a",
+        "task_id": "t-a",
+        "turn_id": "turn-a"
+      },
+      "before_body": {
+        "extra_headers": {
+          "X-Incise-Owner-Probe": "15a5de4467c799788a46006fe491c619e791e907854c0d514c20a5dba2950cf5"
+        },
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ab-7c83-ad60-15f5bff0261b",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f81bad288d0c",
+        "metadata": {
+          "hermes.call_role": "primary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": {
+        "session_id": "s-b",
+        "task_id": "t-b",
+        "turn_id": "turn-b"
+      },
+      "before_body": {
+        "extra_headers": {
+          "X-Incise-Owner-Probe": "a6b0ee15eeaf31d1c3923048ba178f732f2ba61f36127ecfea067185c9e98680"
+        },
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ab-7c83-ad60-16108ca9e07e",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f7fc275eb1b7",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": {
+        "session_id": "s-a",
+        "task_id": "t-a",
+        "turn_id": "turn-a"
+      },
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ac-7df2-b8c6-280ee8a72618",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f81bad288d0c",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": {
+        "session_id": "s-b",
+        "task_id": "t-b",
+        "turn_id": "turn-b"
+      },
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ac-7df2-b8c6-282c60cfa14d",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f83815e896ab",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ac-7df2-b8c6-2842e555ab16",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f7fc275eb1b7",
+        "metadata": {
+          "hermes.call_role": "primary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "extra_headers": {
+          "X-Incise-Owner-Probe": "a6b0ee15eeaf31d1c3923048ba178f732f2ba61f36127ecfea067185c9e98680"
+        },
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ad-7c40-9a84-b32e68e82dfa",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f83815e896ab",
+        "metadata": {
+          "hermes.call_role": "primary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "extra_headers": {
+          "X-Incise-Owner-Probe": "unknown"
+        },
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ad-7c40-9a84-b341d2cbac49",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f83815e896ab",
+        "metadata": {
+          "hermes.call_role": "primary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "extra_headers": {
+          "X-Incise-Owner-Probe": []
+        },
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ad-7c40-9a84-b364322ece93",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f83815e896ab",
+        "metadata": {
+          "hermes.call_role": "primary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ae-7b53-806e-eba6163c8608",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f7fc275eb1b7",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": {
+        "session_id": "s-a",
+        "task_id": "t-a",
+        "turn_id": "turn-a"
+      },
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ae-7b53-806e-ebc97497a164",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f7fc275eb1b7",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-b",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64ae-7b53-806e-ebe9bdc6090c",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f7fc275eb1b7",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "future"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64af-7913-9965-ce0f5ffc2fb6",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f7fc275eb1b7",
+        "metadata": {
+          "hermes.call_role": "auxiliary:summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64af-7913-9965-ce27630a7f3d",
+        "name": "root",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f7fc275eb1b7",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64af-7913-9965-ce4d67211ff6",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f83815e896ab",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "messages": [
+          {
+            "content": "You've reached the maximum number of tool-calling iterations allowed.",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "begin",
+      "session_id": "s-a",
+      "task_id": "t-a",
+      "turn_id": "turn-a2"
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64b0-7c70-82a2-3f8499174057",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f7fc275eb1b7",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64b0-7c70-82a2-3fabc89f8235",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f7fc275eb1b7",
+        "metadata": {
+          "hermes.call_role": "primary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "extra_headers": {
+          "X-Incise-Owner-Probe": "15a5de4467c799788a46006fe491c619e791e907854c0d514c20a5dba2950cf5"
+        },
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "stamp",
+      "session_id": "s-a",
+      "task_id": "t-a",
+      "turn_id": "turn-a2",
+      "api_request_id": "turn-a2:api:1",
+      "stamped": true
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64b0-7c70-82a2-3fc989bad1f9",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f8561913be01",
+        "metadata": {
+          "hermes.call_role": "primary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": {
+        "session_id": "s-a",
+        "task_id": "t-a",
+        "turn_id": "turn-a2"
+      },
+      "before_body": {
+        "extra_headers": {
+          "X-Incise-Owner-Probe": "23cd0d6d0d984ce47e47ee2685db6116558fddde80d65cebe201c3ca9d49636e"
+        },
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64b1-7832-b6bc-42b7fbb13ea3",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f8561913be01",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": {
+        "session_id": "s-a",
+        "task_id": "t-a",
+        "turn_id": "turn-a2"
+      },
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "end",
+      "session_id": "s-b"
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64b1-7832-b6bc-42d16a106ab4",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f81bad288d0c",
+        "metadata": {
+          "hermes.call_role": "iteration_summary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "intercept",
+      "operation": "openai.chat_completions",
+      "scope": {
+        "uuid": "01a23abb-64b1-7832-b6bc-42f5abca9607",
+        "name": "hermes.logical_llm_call",
+        "parent_uuid": "01a23abb-64aa-76e3-9391-f81bad288d0c",
+        "metadata": {
+          "hermes.call_role": "primary",
+          "hermes.relay.runtime_instance": "runtime-a",
+          "hermes.relay.schema_version": "hermes.relay.runtime.v1"
+        }
+      },
+      "owner": null,
+      "before_body": {
+        "extra_headers": {
+          "X-Incise-Owner-Probe": "a6b0ee15eeaf31d1c3923048ba178f732f2ba61f36127ecfea067185c9e98680"
+        },
+        "messages": [
+          {
+            "content": "public ABI echo; no network",
+            "role": "user"
+          }
+        ],
+        "model": "sensenova-loop-9b-q8"
+      }
+    },
+    {
+      "event": "stamp",
+      "session_id": "s-b",
+      "task_id": "t-b",
+      "turn_id": "turn-b",
+      "api_request_id": "turn-b:api:1",
+      "stamped": false
+    },
+    {
+      "event": "deregistered",
+      "removed": true
+    }
+  ],
+  "scope": "Synthetic public scope/echo evidence only; not native Hermes turn/concurrency/model qualification."
+}

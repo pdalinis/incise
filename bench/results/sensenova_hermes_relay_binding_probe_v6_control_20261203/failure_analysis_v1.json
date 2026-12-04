@@ -1,0 +1,16 @@
+{
+  "decision": "FAIL native v6 diagnostic composition; one scripted recorder refusal, zero model",
+  "actual_model_requests": 0,
+  "native_http_requests": 1,
+  "scripted_recorder_refusals": 1,
+  "native_tool_calls": 0,
+  "files_unchanged": true,
+  "original_runtime_unchanged_idle": true,
+  "observation": "Normal token did reach native Relay and bound exact owned session/task/turn, but diagnostic request replacement removed the separate Incise guidance/menu and caused HTTP412. No cap reached; v6 native binding proof failed.",
+  "root_cause": "Installed middleware._apply_request_chain invokes all request middleware against same initial kwargs and selects the last returned replacement, rather than feeding each replacement into the next. Diagnostic returned original request plus header, overriding Incise replacement.",
+  "source_proof": {
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/middleware.py": "31a0c6c5a3135cbfad4667b242e63a87ffbd6ce24b7b7a4a917811c4d4db8938",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/agent/turn_api_call.py": "8a30fbfd7e91f06b9b688be5a5b20be9c62c4114aae5e3bd14c0adf5ff23f16b"
+  },
+  "remedy": "Use public llm_execution callback receiving final request and next_call once. No private host patch. Binding class remains byte-for-byte and public ABI evidence retains synthetic scope. Native v6 remains failed; preregister v7 changed integration."
+}

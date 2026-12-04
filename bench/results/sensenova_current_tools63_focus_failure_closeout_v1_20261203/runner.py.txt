@@ -1,0 +1,21 @@
+"""Seal real failed62 focus without replacing prior evidence; no inference."""
+import json,hashlib,time,urllib.request
+from pathlib import Path
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+c=load(R/'bench/sensenova_current_tools63_focus_campaign_v1_20261203.json');transition=R/'bench/results/sensenova_current_tools63_focus_transition_v1_20261203/result.json';v=load(transition)
+assert v['decision'].startswith('FAIL') and v['restored'] and v['launch_agent_unchanged'] and v['bootstrap_returncode']==0 and v['temporary_server_exit_code']==0
+terminal=Path('/private/tmp/incise-current-tools63-focus-terminal-v1.json');t=load(terminal);assert t['session_id']==29044 and t['exit_code']==0 and t['source']=='Observed actual exec terminal result'
+assert sha(c['launch_agent'])==c['launch_agent_sha256']
+with urllib.request.urlopen('http://127.0.0.1:8081/props',timeout=5) as s:props=json.load(s)
+with urllib.request.urlopen('http://127.0.0.1:8081/slots',timeout=5) as s:assert all(not x['is_processing'] for x in json.load(s))
+a,z=dict(props),dict(c['original_runtime']);a.pop('media_marker',None);z.pop('media_marker',None);assert a==z and props['build_info']=='b12866-c5d9ad576'
+assert len(v['actual'])==1 and v['actual'][0]['seed']==2543
+p=Path(v['actual'][0]['pool']);rows=[json.loads(l) for l in (p/'raw.jsonl').read_text().splitlines()];assert len(rows)==4 and all(r['mechanical_outcome']=='correct' and r['exit_code']==0 for r in rows)
+assert rows[3]['initial_tree']==rows[3]['final_tree'] and len(rows[1]['tool_calls'])==3
+n=sum(q.get('forwarded_to_model') is True for r in rows for q in r['provider_requests']);assert n==10
+assert load(p/'fallback_check_audit_v1.json')['decision']=='FAIL fallback checker-context provenance'
+out=R/'bench/results/sensenova_current_tools63_focus_failure_closeout_v1_20261203';out.mkdir(exist_ok=False)
+result={'decision':'FAIL candidate63 frozen evaluator prerequisite; service restoration PASS','source_commit':c['package_source_commit'],'candidate_manifest_sha256':c['candidate_manifest_sha256'],'transition':str(transition),'transition_sha256':sha(transition),'pool':str(p),'raw_sha256':sha(p/'raw.jsonl'),'adjudication_sha256':sha(p/'adjudication_v1.json'),'frozen_audit_sha256':sha(p/'fallback_check_audit_v1.json'),'actual_turns':4,'actual_model_requests':n,'scripted_choices':0,'elapsed_s':[r['elapsed_s'] for r in rows],'remaining_focus_turns_unattempted':4,'original_service_restored_idle':True,'launch_agent_unchanged':True,'finding':'All four actual turns pass operator factual/mechanical reviews. Frozen provenance auditor v1 falsely resolves relative native paths against observer cwd; no matching absolute context anchor found. Required frozen gate fails, independent seed unattempted, service restored.','causal_limit':'Versioned evaluator fix and replay may establish correct provenance without resampling actual choices. No positive qualification under the frozen v1 evaluator or broader/primary/release pass inferred. All raw bytes, failed audit, operator reviews and earlier model failures retained.','observed_unix':time.time()}
+for name,data in [('result.json',result),('original-restored.json',props)]:
+ (out/name).write_text(json.dumps(data,indent=2)+'\n')
+(out/'runner.py.txt').write_bytes(Path(__file__).read_bytes());(out/'terminal-receipt.json').write_bytes(terminal.read_bytes());print(json.dumps(result,indent=2))

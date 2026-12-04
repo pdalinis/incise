@@ -1,0 +1,40 @@
+"""Run the registered final order, retaining every outcome and operator gate."""
+import argparse,hashlib,json,os,subprocess,sys,time
+from pathlib import Path
+sys.dont_write_bytecode=True
+root=Path('/Users/peter/projects/fastmd')
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+p=argparse.ArgumentParser();p.add_argument('--ready-proof',type=Path,required=True);a=p.parse_args()
+ready=json.loads(a.ready_proof.read_text());assert ready['decision']=='READY quiet final collection'
+assert time.time()<ready['deadline_unix']==1796226276
+for name,digest in ready['required_file_sha256'].items():assert sha(name)==digest,name
+collection=root/'bench/sensenova_final_collection_order_v17_20261202_addendum.json'
+assert sha(collection)==ready['collection_sha256']
+order=json.loads(collection.read_text())['order']
+checker=root/'target/sensenova-cross-host-qualification-v28-20261202/bench/sensenova_cross_host_gate_v1.py'
+assert sha(checker)==ready['original_gate_sha256']
+output=root/'bench/results/sensenova_candidate010_final_collection_v17_20261202'
+output.mkdir(exist_ok=True)
+env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'}
+for item in order:
+ assert time.time()<ready['deadline_unix']
+ plan=json.loads((root/item['plan']).read_text());snapshot=Path(plan['source_snapshot_root']);frozen=snapshot/item['plan'];assert frozen.read_bytes()==(root/item['plan']).read_bytes()
+ pool=Path(plan['results']['live']);gatefile=pool/'cross_host_gate_v1.json'
+ print('FINAL',item['host'],item['seed'],str(pool),flush=True)
+ if pool.exists():
+  # Never relaunch an existing or incomplete model pool.
+  assert (pool/'summary.json').exists() and gatefile.exists(),'Existing final pool has no terminal passing gate; inspect it, never restart.'
+  previous=json.loads(gatefile.read_text());assert previous['decision']=='PASS one final full56 pool'
+  assert previous['raw_sha256']==sha(pool/'raw.jsonl')
+ else:
+  log=output/f"{item['host']}-{item['seed']}.log"
+  with log.open('x') as stream:
+   subprocess.run([sys.executable,str(snapshot/plan['executor_script']),'live','--plan',str(frozen)],cwd=root,env=env,stdout=stream,stderr=subprocess.STDOUT,check=True)
+ result=subprocess.run([sys.executable,str(checker),item['host'],str(pool)],cwd=root,env=env,capture_output=True,text=True)
+ audit=json.loads(result.stdout)
+ if not gatefile.exists():
+  with gatefile.open('x') as stream:stream.write(json.dumps(audit,indent=2)+'\n')
+ else:assert json.loads(gatefile.read_text())==audit,'Previously recorded gate differs; preserve and investigate.'
+ print(audit['decision'],audit['latency'],flush=True)
+ assert result.returncode==0 and not audit['errors'],audit['errors']
+print('All six measured final pools pass original V1 gates. Package/documentation/CI/publication audit remains separate.',flush=True)

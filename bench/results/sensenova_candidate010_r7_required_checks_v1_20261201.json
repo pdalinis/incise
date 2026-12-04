@@ -1,0 +1,38 @@
+{
+  "source_commit": "68c2031d",
+  "candidate_manifest": "/private/tmp/incise-010-candidate-r7/manifest.json",
+  "decision": "PASS local targeted and full frontend checks",
+  "pi_tests": 106,
+  "python_tests": 114,
+  "typecheck": "PASS",
+  "hermes_adapter_checks": "PASS",
+  "logs": {
+    "pi": {
+      "path": "/private/tmp/incise-010-r7-pi-tests.log",
+      "sha256": "2edbef2cafab1bbddc0a6ef374dc167cbcd9aca98665a4047f440f54900025b2",
+      "tail": "536.937583\n\u2714 auto candidate recognizes only the canonical SenseNova ID and honors overrides (0.948292ms)\n\u2714 table discovery and current-row inspection must share one input hash (0.608292ms)\n\u2714 explicit unknown override keeps the ordinary standard surface and disables SenseNova workflow hooks (291.407208ms)\n\u2714 Pi handler protects external changes and records genuine inspection on success (44.773417ms)\n\u2714 prepared recovery names the active tool and closes completed and read-only mutations (358.855292ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 410.1835\n"
+    },
+    "typecheck": {
+      "path": "/private/tmp/incise-010-r7-typecheck.log",
+      "sha256": "1fcaf053486c536b7a7d5f52f3bccef43a2e2118ff62c863e64741f61e90b990",
+      "tail": "\n> pi-incise@0.10.0 typecheck\n> tsc --noEmit\n\n"
+    },
+    "python": {
+      "path": "/private/tmp/incise-010-r7-python-tests.log",
+      "sha256": "1b4b66dbb7445964c74f392bbd27629826264223f5eb07ab8ff638b174b552cf",
+      "tail": "..................................................................................................................\n----------------------------------------------------------------------\nRan 114 tests in 107.637s\n\nOK\n"
+    },
+    "hermes": {
+      "path": "/private/tmp/incise-010-r7-hermes-tests.log",
+      "sha256": "66d017d076c0d01860dc6824d5a24812550536077c1b07cee4d57e39a0a940eb",
+      "tail": " auto identity stays on standard\n  ok    unknown auto identity retains the standard surface\n  ok    MiniCPM auto selects its measured route\n  ok    MiniCPM auto narrows to the measured route\n  ok    routed writes retain stale-read protection\n  ok    compound success reports every completed update\n  ok    compound route reports a refused follow-up\n  ok    compound route rolls the first write back byte-for-byte\n  ok    compound failure preserves a detected external update rather than rolling over it\n  ok    compound external-change refusal truthfully reports partial progress\n\nall checks passed.\n"
+    },
+    "hermes_installed": {
+      "path": "/private/tmp/incise-010-r7-hermes-installed-tests.log",
+      "sha256": "30e7d3b47f476934281e8bdca9e0667d4d2bdf8553dadb7ff8af0f72fdff21c2",
+      "tail": " auto identity stays on standard\n  ok    unknown auto identity retains the standard surface\n  ok    MiniCPM auto selects its measured route\n  ok    MiniCPM auto narrows to the measured route\n  ok    routed writes retain stale-read protection\n  ok    compound success reports every completed update\n  ok    compound route reports a refused follow-up\n  ok    compound route rolls the first write back byte-for-byte\n  ok    compound failure preserves a detected external update rather than rolling over it\n  ok    compound external-change refusal truthfully reports partial progress\n\nall checks passed.\n"
+    }
+  },
+  "scope": "New frontend routing behavior requires fresh native/model runs. No old CPU/model pool is relabeled. CLI hash636854eb2bd56d35ab7939ed9ba17f00d2e372983276d85e0ece1018293a27b6 and published schema bytes unchanged; prior deterministic core evidence remains only in that unchanged scope.",
+  "hermes_installed_adapter_checks": 269
+}

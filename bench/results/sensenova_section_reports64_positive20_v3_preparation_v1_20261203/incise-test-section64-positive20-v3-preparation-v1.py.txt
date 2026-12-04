@@ -1,0 +1,42 @@
+"""Metadata-only/native prerequisite controls; no outcomes manufactured."""
+import ast,copy,hashlib,importlib.util,json,subprocess,sys
+from pathlib import Path
+p=Path('/private/tmp/incise-section64-positive20-v3-inputs-v1.py');spec=importlib.util.spec_from_file_location('inputs',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+base,parent=m.module('reference').verify('positive');added={str(p):m.sha(p),**{path:digest for path,digest in m.HELPERS.values()}};control=copy.deepcopy(base)
+control['source_sha256']={**base['source_sha256'],**added};control['results']={'cpu':'/private/tmp/incise-positive20-v3-control-only-not-a-pool-cpu','live':'/private/tmp/incise-positive20-v3-control-only-not-a-pool-live'};assert all(not Path(x).exists() for x in control['results'].values());control['native_equivalence']={}
+proof=m.compare_control(base,control,added);control['native_equivalence']={**proof,'parent_reference':parent};assert m.verify_native_plan(control)==control['native_equivalence'];checks=[['metadata nativecontrol','PASS']]
+faults={
+ 'changed-case':lambda x:x['cases'][0].update(id='changed'),
+ 'float-seed':lambda x:x.update(seed=2647.0),
+ 'strict-numeric-boolean':lambda x:x.update(strict_prepared_calls=1),
+ 'changed-sampler':lambda x:x['sampling'].update(temperature=.1),
+ 'changed-budget':lambda x:x.update(run_budget_s=x['run_budget_s']+1),
+ 'changed-timeout':lambda x:x.update(timeout_s=x['timeout_s']+1),
+ 'same-original-cpu':lambda x:x['results'].update(cpu=base['results']['cpu']),
+ 'same-original-live':lambda x:x['results'].update(live=base['results']['live']),
+ 'same-cpu-live':lambda x:x['results'].update(live=x['results']['cpu']),
+ 'extra-output':lambda x:x['results'].update(other='unbound'),
+ 'null-output':lambda x:x['results'].update(cpu=None),
+ 'relative-output':lambda x:x['results'].update(cpu='relative'),
+ 'bool-deadline':lambda x:x.update(deadline_unix=True),
+ 'unknown-null-field':lambda x:x.update(unknown_control=None),
+ 'checkpoint-bytes-type':lambda x:x['checkpoint_identity_record'].update(bytes=str(x['checkpoint_identity_record']['bytes'])),
+ 'changed-runtime':lambda x:x['runtime'].update(unknown_flag=None),
+ 'changed-archive':lambda x:x.update(plugin_archive_sha256='0'*64),
+ 'changed-collector':lambda x:x.update(executor_script='changed'),
+ 'changed-snapshot':lambda x:x.update(source_snapshot_root='changed'),
+ 'reordered-source-pins':lambda x:x.update(source_sha256=dict(reversed(list(x['source_sha256'].items())))),
+}
+for name,change in faults.items():
+ altered=copy.deepcopy(control);change(altered)
+ try:m.verify_native_plan(altered)
+ except (AssertionError,ValueError,KeyError,TypeError):checks.append([name,'REFUSED'])
+ else:raise AssertionError(name)
+try:m.verify_actual_plan(control)
+except FileNotFoundError:checks.append(['no genuine full20native pool/campaign before actual','REFUSED'])
+else:raise AssertionError('Missing native20 accepted')
+for script in ['incise-freeze-section64-positive20-v3-native-v1.py','incise-freeze-section64-positive20-v3-actual-v1.py','incise-section64-positive20-v3-controller-v1.py']:
+ path=Path('/private/tmp')/script;ast.parse(path.read_text());run=subprocess.run([sys.executable,str(path)],capture_output=True,text=True);assert run.returncode!=0 and 'incise-section64-positive20-v3-bootstrap-v1.json' in run.stderr and 'FileNotFoundError' in run.stderr;checks.append([script+' absent bootstrap','REFUSED'])
+result={'decision':'PASS prospective positive20v3 preparation only','metadata_positive_controls':1,'metadata_fault_refusals':20,'missing_genuine_native_refusals':1,'missing_bootstrap_refusals':3,'checks':checks,'new_native_choices':0,'new_model_requests':0,'actual_or_native_plans_created':0,'scope':'Same original typed20cases/sampler/budgets/archive/collector and prior source pins. Only extra genuine native20 may satisfy legacy complete-summary guard. No native/model response, pool, summary or review manufactured; interrupted14/no-summary,6tail and failedcampaign remain unchanged.'}
+with Path('/private/tmp/incise-section64-positive20-v3-preflight-v1.json').open('x') as f:json.dump(result,f,indent=2);f.write('\n')
+print(json.dumps({k:v for k,v in result.items() if k!='checks'}))

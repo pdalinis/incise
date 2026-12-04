@@ -1,0 +1,40 @@
+"""Require observed focused8/native195 closure before broader setup; no inference."""
+import copy,hashlib,importlib.util,json,sys,time,urllib.request
+from pathlib import Path
+sys.dont_write_bytecode=True
+R=Path('/Users/peter/projects/fastmd');load=lambda p:json.loads(Path(p).read_text())
+def sha(p):
+ with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def module(name,path):
+ s=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+addendum=R/'bench/sensenova_approval_reports66_broader_v1_20261203_addendum.json';reg=load(addendum)
+for path,digest in reg['helpers'].items():assert sha(path)==digest
+focus_path=R/'bench/results/sensenova_approval_reports66_focus8_closeout_v1_20261203/result.json';focus=load(focus_path);fh=Path('/private/tmp/incise-seal-approval66-focus8-closeout-v1.py');assert module('focus66_close',fh).verify(focus['terminal_receipt'])==focus
+assert focus['actual_turns']==8 and focus['scripted_choices']==0 and focus['original_service_restored_idle']
+b=copy.deepcopy(load('/private/tmp/incise-approval-reports66-focus-bootstrap-v1.json'));close=load(b['native195_closeout']);assert sha(b['native195_closeout'])==b['native195_closeout_sha256']
+assert close['decision']=='PASS candidate66 fresh native195; original runtime restored idle' and close['native_turns']==195 and close['completed_write_probes']==145 and close['prepared_reports']==66 and close['actual_model_requests']==0 and close['controller_terminal_exit']==0
+assert close['approval_reports']==5
+assert close['restored'] is close['launch_agent_unchanged'] is True and close['bootstrap_returncode']==close['temporary_server_exit_code']==0
+assert focus['source_commit']==b['package_source_commit'] and focus['candidate_manifest_sha256']==b['candidate_manifest_sha256']
+addendum=R/'bench/sensenova_approval_reports66_broader_v1_20261203_addendum.json';reg=load(addendum)
+for path,digest in reg['helpers'].items():assert sha(path)==digest
+ref=module('broader66_ref','/private/tmp/incise-approval66-broader-native-reference-v1.py');references={kind:ref.verify(kind)[1] for kind in ['negative','positive']}
+i=module('native66_inputs',b['input_helper']);i.package_bytes()
+def get(path):
+ with urllib.request.urlopen('http://127.0.0.1:8081'+path,timeout=5) as f:return json.load(f)
+props=get('/props');expected,observed=dict(b['original_runtime']),dict(props);expected.pop('media_marker',None);observed.pop('media_marker',None)
+assert json.dumps(expected,sort_keys=True)==json.dumps(observed,sort_keys=True) and all(not s['is_processing'] for s in get('/slots')) and sha(b['launch_agent'])==b['launch_agent_sha256']
+prior=load(b['checkpoint_record']);model=Path(prior['path']);before=model.stat();start=time.monotonic();hasher=hashlib.sha256()
+with model.open('rb') as stream:
+ while chunk:=stream.read(4*1024*1024):
+  assert time.monotonic()-start<30,'Checkpoint streaming safety deadline'
+  hasher.update(chunk)
+digest=hasher.hexdigest();after=model.stat()
+assert digest==prior['sha256'] and (before.st_size,before.st_mtime_ns,before.st_ino)==(after.st_size,after.st_mtime_ns,after.st_ino)==(prior['bytes'],prior['mtime_ns'],prior['inode'])
+assert get('/props')==props and all(not s['is_processing'] for s in get('/slots'))
+cp=Path('/private/tmp/incise-approval66-broader-checkpoint-v1.json');out=Path('/private/tmp/incise-approval66-broader-bootstrap-v1.json');assert not cp.exists() and not out.exists()
+cp.write_text(json.dumps({**prior,'elapsed_s':round(time.monotonic()-start,3),'scope':'Fresh bounded streaming identity while original runtime idle after closed66focused8 and native195, before broader setup.'},indent=2)+'\n')
+verifier=Path('/private/tmp/incise-approval66-broader-verify-plan-v1.py')
+b.update(focus_closeout=str(focus_path),focus_closeout_sha256=sha(focus_path),focus_closeout_helper=str(fh),focus_closeout_helper_sha256=sha(fh),native_closeout=b['native195_closeout'],native_closeout_sha256=b['native195_closeout_sha256'],native_references=references,plan_verifier=str(verifier),plan_verifier_sha256=sha(verifier),section_audit=b['section_report_audit'],section_audit_sha256=b['section_report_audit_sha256'],controller_sha256=sha('/private/tmp/incise-approval66-broader-controller-v1.py'),checkpoint_record=str(cp),checkpoint_record_sha256=sha(cp),runtime_addendum=str(addendum),original_runtime=props,deadline_unix=time.time()+18000,scope='Fresh66actual negative5/positive20 broader prerequisites only, after closed195andfocused8. Exactly2disclosed cap scripts; all other choices genuine. No full336/latency/release claim.')
+b['required_proofs'][str(focus_path)]=sha(focus_path)
+out.write_text(json.dumps(b,indent=2)+'\n');print(json.dumps({'bootstrap':str(out),'sha256':sha(out),'model_hash_s':load(cp)['elapsed_s']}))

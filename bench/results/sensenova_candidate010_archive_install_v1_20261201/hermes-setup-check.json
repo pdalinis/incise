@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "status": "ready_with_warnings",
+  "model": "sensenova-loop-9b-q8",
+  "plugin_version": "0.10.0",
+  "errors": 0,
+  "warnings": 1,
+  "endpoint_checked": true,
+  "host_capabilities_checked": true,
+  "generation_requests": 0,
+  "configuration_changed": false,
+  "plugin_registration_checked": false,
+  "toolset_activation_checked": false,
+  "findings": [
+    {
+      "code": "seed.provider",
+      "severity": "warning",
+      "field": "providers.<alias>.extra_body.seed",
+      "message": "For seeded reproduction, use the same seed in provider extra_body and INCISE_HERMES_SEED; native summaries bypass plugin request controls."
+    }
+  ],
+  "scope": "Checks the selected config file, supplied model/provider/profile, relevant INCISE environment and CLI. Does not verify live plugin registration, CLI toolset activation, other CLI overrides or broader interactive contexts. Warnings identify differences from the measured recipe, not generally invalid configurations."
+}
