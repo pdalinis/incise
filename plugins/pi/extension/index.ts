@@ -15,6 +15,7 @@ import {
 import { binaryVersion, processError, runIncise } from "./runner.ts";
 import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { installSenseNovaWorkflow } from "./sensenova-workflow.ts";
+import { installMellumWorkflow, MELLUM_COMPLETION } from "./mellum-workflow.ts";
 import { inspectBeforeEdit, type Inspection } from "./workflow-inspection.ts";
 import { installSafeRoutedProfile, type SafeRouteKind } from "./safe-routed.ts";
 import { loadMeasuredSchemas, PROMPT_METADATA, STRUCTURAL_READ_SCHEMAS, type ToolSchema } from "./schemas.ts";
@@ -85,7 +86,8 @@ function argvFor(name: string, operation: string, path: string, args: ToolArgume
 	return argv;
 }
 
-function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSchema, workflow: boolean): void {
+function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSchema, workflow: boolean,
+	mellumEnabled: (ctx: { model?: { id?: string } }) => boolean): void {
 	const prompt = PROMPT_METADATA[schema.name];
 	pi.registerTool({
 		name: schema.name,
@@ -99,8 +101,8 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 			let inspection: Inspection | undefined;
 			const call = async () => {
 				const argv = argvFor(schema.name, invocation.operation, invocation.path, invocation.args);
-				if (workflow && invocation.write && ctx.model?.id === "sensenova-loop-9b-q8" &&
-					pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name))) {
+				if (invocation.write && (mellumEnabled(ctx) || (workflow && ctx.model?.id === "sensenova-loop-9b-q8" &&
+					pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name))))) {
 					inspection = await inspectBeforeEdit(pi.exec.bind(pi), binary.path, invocation.operation, invocation.path, invocation.args, signal);
 					argv.push("--if-match", inspection.hash);
 				}
@@ -195,6 +197,9 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 	const senseNovaWorkflow = profile === "safe-routed" || (profile === "auto" &&
 		(!process.env.INCISE_MODEL_FAMILY || process.env.INCISE_MODEL_FAMILY.toLowerCase() === "sensenova"));
 	let routeControl: ReturnType<typeof installSafeRoutedProfile> | undefined;
+	const mellumModel = (ctx: { model?: { id?: string } }) => profile === "safe-routed" && ctx.model?.id === "mellum21-instruct-q8";
+	if (profile === "safe-routed") installMellumWorkflow(pi, binary, mellumModel,
+		() => routeControl?.requestPolicyState(), name => routeControl?.markdownMutationRemedy(name));
 	if (senseNovaWorkflow) installSenseNovaWorkflow(pi, binary,
 		name => routeControl?.markdownMutationRemedy(name), () => routeControl?.requestPolicyState(),
 		() => routeControl?.preparedReadBinding(), () => routeControl?.approvedFollowupBinding(),
@@ -202,7 +207,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 	const schemas = [...diagnostics.schemas, ...structural];
 	diagnostics.registeredTools = schemas.map((schema) => schema.name);
 	for (const schema of schemas) {
-		registerTool(pi, binary, schema, senseNovaWorkflow);
+		registerTool(pi, binary, schema, senseNovaWorkflow, mellumModel);
 	}
 
 	if (profile !== "auto") diagnostics.profileDecision = selectProfile(profile, undefined);
@@ -224,7 +229,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		routeControl = installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
-			prepareWholeTableRead(ctx) { return senseNovaModel(ctx); },
+			prepareWholeTableRead(ctx) { return senseNovaModel(ctx) || mellumModel(ctx); },
 			prepareContextualTable(ctx) { return senseNovaModel(ctx) && process.env.INCISE_SENSENOVA_TOOL_ONLY === "1"; },
 			nativeCompletion(ctx, kind, prompt) {
 				if (!senseNovaModel(ctx)) return false;
@@ -238,13 +243,14 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				return senseNovaModel(ctx);
 			},
 			requestPolicy(ctx, prompt) {
-				return senseNovaModel(ctx) ? senseNovaRequestPolicy(prompt) : undefined;
+				return senseNovaModel(ctx) || mellumModel(ctx) ? senseNovaRequestPolicy(prompt) : undefined;
 			},
 			useStructuredPrompt(ctx) {
-				return modelFamily(ctx.model, familyOverride) === "inkling" ||
+				return modelFamily(ctx.model, familyOverride) === "inkling" || mellumModel(ctx) ||
 					senseNovaModel(ctx);
 			},
 			completionPrompt(ctx) {
+				if (mellumModel(ctx)) return MELLUM_COMPLETION;
 				if (!senseNovaModel(ctx)) return undefined;
 				return "The bound Incise operation has completed successfully. " +
 					"Report the completed change or requested read result. " +

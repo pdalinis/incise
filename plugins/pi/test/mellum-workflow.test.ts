@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+import { installMellumWorkflow } from "../extension/mellum-workflow.ts";
+import { modelFamily, selectProfile } from "../extension/profiles.ts";
+
+function setup(report: Record<string, unknown> = {}, policy?: Record<string, unknown>) {
+	const events = new Map<string, any>(), calls: unknown[] = [];
+	const pi = {
+		on(name: string, handler: any) { events.set(name, handler); },
+		async exec(command: string, args: string[]) {
+			calls.push({ command, args });
+			return { code: 0, stdout: JSON.stringify(report), stderr: "", killed: false };
+		},
+	} as unknown as ExtensionAPI;
+	installMellumWorkflow(pi, { path: "/test/incise", source: "environment" },
+		ctx => ctx.model?.id === "mellum21-instruct-q8", () => policy as any, () => undefined);
+	return { events, calls, ctx: { cwd: "/tmp", model: { id: "mellum21-instruct-q8" } } };
+}
+
+test("Mellum identity is narrow and auto remains unpromoted during qualification", () => {
+	assert.equal(modelFamily({ id: "mellum21-instruct-q8" }), "mellum");
+	assert.equal(selectProfile("auto", { id: "mellum21-instruct-q8" }).effective, "standard");
+	assert.equal(selectProfile("safe-routed", { id: "mellum21-instruct-q8" }).effective, "safe-routed");
+	for (const id of ["mellum21-thinking-q8", "mellum2-instruct-q8", "mellum21-instruct-q4"])
+		assert.equal(modelFamily({ id }), "unknown");
+});
+
+test("approval veto covers foreign tools, permits inspection and leaves other models untouched", async () => {
+	const { events, ctx } = setup();
+	events.get("before_agent_start")({ prompt: "Ask me for approval before editing." }, ctx);
+	for (const event of [
+		{ toolName: "frontmatter_edit", input: { path: "a.md", key: "draft", value: true } },
+		{ toolName: "bash", input: { command: "python change_notes.py" } },
+		{ toolName: "write", input: { path: "a.md", content: "# New" } },
+	]) {
+		assert.equal((await events.get("tool_call")(event, ctx)).block, true);
+		assert.equal(await events.get("tool_call")(event, { ...ctx, model: { id: "other" } }), undefined);
+	}
+	assert.equal(await events.get("tool_call")({ toolName: "read", input: { path: "a.md" } }, ctx), undefined);
+});
+
+test("resolved prerequisites replace the initial policy rather than blocking an authorized edit", async () => {
+	const { events, ctx } = setup({}, { policy: undefined });
+	events.get("before_agent_start")({ prompt: 'If the heading "Journal" exists, append a sentence.' }, ctx);
+	assert.equal(await events.get("tool_call")({ toolName: "section_append_target", input: {} }, ctx), undefined);
+});
+
+test("structural replacement is blocked while an edit inside an existing paragraph remains usable", async () => {
+	const work = await mkdtemp(join(tmpdir(), "incise-mellum-guard-"));
+	try {
+		const path = join(work, "a.md");
+		await writeFile(path, "# Notes\n\nOriginal prose.\n");
+		const { events, ctx } = setup();
+		events.get("before_agent_start")({ prompt: "Make the requested correction." }, ctx);
+		const event = (oldText: string, newText: string) => ({ toolName: "edit", input: { path, edits: [{ oldText, newText }] } });
+		assert.equal((await events.get("tool_call")(event("# Notes", "# Archive"), ctx)).block, true);
+		assert.equal(await events.get("tool_call")(event("Original", "Revised"), ctx), undefined);
+	} finally { await rm(work, { recursive: true, force: true }); }
+});
+
+test("checker receipts retain findings, refuse stale-hash claims and never repair", async () => {
+	for (const hash of ["same", "changed-externally"]) {
+		const report = { schema_version: 1, hash, status: "info", findings: [{ code: "table.ragged_alignment", repair_class: "explicit" }] };
+		const { events, calls, ctx } = setup(report);
+		const result = await events.get("tool_result")({ toolName: "list_edit", isError: false,
+			details: { path: "/tmp/a.md", hash: "same", changed: true }, content: [{ type: "text", text: "Applied." }] }, ctx);
+		assert.equal(result.details.verification.verified, hash === "same");
+		assert.deepEqual(result.details.verification.report, report);
+		assert.deepEqual(calls, [{ command: "/test/incise", args: ["check", "/tmp/a.md", "--json"] }]);
+		assert.match(result.content.at(-1).text, hash === "same" ? /info; 1 finding/ : /could not be verified/);
+	}
+});

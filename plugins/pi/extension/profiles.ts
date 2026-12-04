@@ -6,7 +6,7 @@ export type RequestedProfile =
 	| "minicpm-list";
 
 export type EffectiveProfile = Exclude<RequestedProfile, "auto">;
-export type ModelFamily = "gemma" | "minicpm" | "ornith" | "inkling" | "sensenova" | "unknown";
+export type ModelFamily = "gemma" | "minicpm" | "ornith" | "inkling" | "sensenova" | "mellum" | "unknown";
 
 export interface ModelIdentity {
 	id?: string;
@@ -39,14 +39,15 @@ export function modelFamily(
 ): ModelFamily {
 	if (override !== undefined && override !== "") {
 		const normalized = override.toLowerCase();
-		if (normalized === "gemma" || normalized === "minicpm" || normalized === "ornith" || normalized === "inkling" || normalized === "sensenova" || normalized === "unknown") {
+		if (normalized === "gemma" || normalized === "minicpm" || normalized === "ornith" || normalized === "inkling" || normalized === "sensenova" || normalized === "mellum" || normalized === "unknown") {
 			return normalized;
 		}
 		throw new Error(
-			`Unknown INCISE_MODEL_FAMILY ${JSON.stringify(override)}. Use gemma, minicpm, ornith, inkling, sensenova, or unknown.`,
+			`Unknown INCISE_MODEL_FAMILY ${JSON.stringify(override)}. Use gemma, minicpm, ornith, inkling, sensenova, mellum, or unknown.`,
 		);
 	}
 	if (model?.id === "sensenova-loop-9b-q8") return "sensenova";
+	if (model?.id === "mellum21-instruct-q8") return "mellum";
 	const identity = `${model?.provider ?? ""} ${model?.id ?? ""} ${model?.name ?? ""}`.toLowerCase();
 	if (/mini[-_ ]?cpm/.test(identity)) return "minicpm";
 	if (/gemma/.test(identity)) return "gemma";
@@ -98,6 +99,8 @@ export function selectProfile(
 		effective: "standard",
 		family,
 		model: label,
-		reason: "auto kept the model-agnostic standard profile for an unknown model family",
+		reason: family === "mellum"
+			? "Mellum 2.1 Instruct Q8 is still being qualified; select safe-routed explicitly to evaluate it"
+			: "auto kept the model-agnostic standard profile for an unknown model family",
 	};
 }
