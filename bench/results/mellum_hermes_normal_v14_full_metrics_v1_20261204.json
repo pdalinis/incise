@@ -1,0 +1,91 @@
+{
+  "scope": "Descriptive actual installed-Hermes metrics for stopped v14 full development cohort, all70 attempted turns including one failed workflow and all retries/auxiliary calls. Not a qualified candidate or causal comparison with Pi/Gemma.",
+  "candidate_gate": false,
+  "plan": "bench/mellum_hermes_normal_v14_full_20261204_plan.json",
+  "plan_sha256": "1a072a3cc03e5d0ef91440c556ce22728a4498b0f721ea38688953dbf49dfe3a",
+  "raw_sha256": "6daad1d1a1af2cf70eb0d55e7fd1168617cf5d351f0ddece43ca4a7fd4ba4993",
+  "sampler_verified_on_every_call": false,
+  "wire_deviations": [
+    {
+      "case_id": "resume-heading--s1",
+      "turn": 2,
+      "request_index": 214,
+      "mismatched_fields": [
+        "seed",
+        "max_tokens",
+        "parallel_tool_calls"
+      ]
+    }
+  ],
+  "all_attempted": {
+    "workflow_turns": 70,
+    "requested_atomic_mutations": 68,
+    "actual_provider_requests_including_retries_and_auxiliary": 215,
+    "completion_tokens": 8554,
+    "mean_completion_tokens_per_workflow_turn": 122.2,
+    "completion_tokens_per_requested_mutation": 125.79411764705883,
+    "mean_host_seconds": 42.88087142857143,
+    "median_host_seconds": 44.313,
+    "nearest_rank_p95_host_seconds": 52.922,
+    "median_server_decode_tokens_per_second": 35.11333783954502,
+    "weighted_server_decode_tokens_per_second": 34.974585924116994
+  },
+  "editing_attempts": {
+    "workflow_turns": 60,
+    "requested_atomic_mutations": 68,
+    "actual_provider_requests_including_retries_and_auxiliary": 201,
+    "completion_tokens": 8196,
+    "mean_completion_tokens_per_workflow_turn": 136.6,
+    "completion_tokens_per_requested_mutation": 120.52941176470588,
+    "mean_host_seconds": 45.472033333333336,
+    "median_host_seconds": 44.953,
+    "nearest_rank_p95_host_seconds": 52.922,
+    "median_server_decode_tokens_per_second": 35.06903818380639,
+    "weighted_server_decode_tokens_per_second": 34.95497897080921
+  },
+  "read_policy_attempts": {
+    "workflow_turns": 10,
+    "requested_atomic_mutations": 0,
+    "actual_provider_requests_including_retries_and_auxiliary": 14,
+    "completion_tokens": 358,
+    "mean_completion_tokens_per_workflow_turn": 35.8,
+    "completion_tokens_per_requested_mutation": null,
+    "mean_host_seconds": 27.3339,
+    "median_host_seconds": 26.197499999999998,
+    "nearest_rank_p95_host_seconds": 30.631,
+    "median_server_decode_tokens_per_second": 35.4115223986034,
+    "weighted_server_decode_tokens_per_second": 35.4365546603705
+  },
+  "fresh_turns": {
+    "workflow_turns": 63,
+    "requested_atomic_mutations": 61,
+    "actual_provider_requests_including_retries_and_auxiliary": 192,
+    "completion_tokens": 7354,
+    "mean_completion_tokens_per_workflow_turn": 116.73015873015873,
+    "completion_tokens_per_requested_mutation": 120.55737704918033,
+    "mean_host_seconds": 43.27390476190476,
+    "median_host_seconds": 44.542,
+    "nearest_rank_p95_host_seconds": 52.909,
+    "median_server_decode_tokens_per_second": 35.19227123208635,
+    "weighted_server_decode_tokens_per_second": 35.04835919946611
+  },
+  "resumed_turns": {
+    "workflow_turns": 7,
+    "requested_atomic_mutations": 7,
+    "actual_provider_requests_including_retries_and_auxiliary": 23,
+    "completion_tokens": 1200,
+    "mean_completion_tokens_per_workflow_turn": 171.42857142857142,
+    "completion_tokens_per_requested_mutation": 171.42857142857142,
+    "mean_host_seconds": 39.34357142857143,
+    "median_host_seconds": 39.455,
+    "nearest_rank_p95_host_seconds": 66.625,
+    "median_server_decode_tokens_per_second": 34.53811488205925,
+    "weighted_server_decode_tokens_per_second": 34.53228832037326
+  },
+  "limitations": [
+    "69/70 pass;2 full turns unattempted. Failed work remains in denominators. Requested atomic mutations are user intent, not actual tool calls or successful edits.",
+    "One post-failure installed-Hermes file-mutation verifier auxiliary request omits seed/max_tokens/parallel_tool_calls; the wire gate correctly fails this turn. Metrics retain this work.",
+    "CPU-only independent preparation overlapped part of collection; descriptive latency includes CLI startup, prompt processing, tool work, caching and generation. No controlled cross-host/model comparison.",
+    "Decode rate uses predicted_n minus one over predicted_ms; server first token has no preceding decode interval."
+  ]
+}
