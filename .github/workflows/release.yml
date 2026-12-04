@@ -303,6 +303,7 @@ jobs:
           cp plugins/hermes/skills/incise-check/scripts/check.py staging/incise/skills/incise-check/scripts/check.py
           mkdir -p staging/incise/examples
           cp plugins/hermes/examples/sensenova-models.json staging/incise/examples/sensenova-models.json
+          cp plugins/hermes/examples/mellum-models.json staging/incise/examples/mellum-models.json
           tar -C staging -czf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" incise
 
       - name: Verify Hermes plugin archive
@@ -327,6 +328,7 @@ jobs:
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_verification.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_readback.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/examples/sensenova-models.json$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/examples/mellum-models.json$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/skills/incise-check/SKILL.md$')" -eq 1
 
       - name: Upload Hermes plugin archive
