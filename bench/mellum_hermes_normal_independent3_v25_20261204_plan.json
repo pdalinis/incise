@@ -1,0 +1,2478 @@
+{
+  "name": "mellum_hermes_normal_independent3_v25_20261204",
+  "at": "2026-12-04T19:36:56.218896+00:00",
+  "issue": "https://github.com/pdalinis/incise/issues/78",
+  "hypothesis": "The complete direct-child predicate resolver permits only the requested parent append when its actual direct child exists, while preserving legacy regressions, all policy constraints, factual replies and exact documents.",
+  "benchmark_impact": "Targeted new direct-child live measurement plus broader planned Hermes qualification. The reach proof changes zero original full72 or focused16 literal bindings and two fresh case/seed bindings. Pi source pins remain unchanged.",
+  "model": "mellum21-instruct-q8",
+  "hermes_python": "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+  "binary": "/Users/peter/projects/fastmd/target/debug/incise",
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "endpoint": "http://127.0.0.1:8081/v1",
+  "runtime": {
+    "default_generation_settings": {
+      "params": {
+        "seed": 4294967295,
+        "temperature": 0.6000000238418579,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 20,
+        "top_p": 0.949999988079071,
+        "min_p": 0.0,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": -1,
+        "n_predict": -1,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "Content-only",
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "n_ctx": 65536
+    },
+    "total_slots": 1,
+    "model_alias": "mellum21-instruct-q8",
+    "model_ftype": "Q8_0",
+    "model_path": "/Users/peter/.local/share/llama-models/mellum21-instruct/Mellum2.1-12B-A2.5B-Instruct-Q8_0.gguf",
+    "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+    },
+    "media_marker": "<__media_tQB4UxOj6oxSozwYoopHAA8IuxexuRZH__>",
+    "endpoint_slots": true,
+    "endpoint_props": false,
+    "endpoint_metrics": false,
+    "ui": true,
+    "ui_settings": {},
+    "chat_template": "{%- macro normalize_content(content) -%}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is iterable and content is not mapping -%}\n        {%- set ns_c = namespace(text='') -%}\n        {%- for part in content -%}\n            {%- if part is mapping -%}\n                {%- if part.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.text or '') -%}\n                {%- elif part.type == 'tool-result' and part.output is mapping and part.output.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.output.value or '') -%}\n                {%- endif -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {{- ns_c.text -}}\n    {%- endif -%}\n{%- endmacro -%}\n{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- normalize_content(messages[0].content) + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + normalize_content(messages[0].content) + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = normalize_content(message.content) %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- if '</think>' in content %}\n            {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n        {%- endif %}\n        {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- if message.tool_calls %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<tool_call>\\n{\"name\": \"' }}\n                {{- tool_call.name }}\n                {{- '\", \"arguments\": ' }}\n                {%- if tool_call.arguments is string %}\n                    {{- tool_call.arguments }}\n                {%- else %}\n                    {{- tool_call.arguments | tojson }}\n                {%- endif %}\n                {{- '}\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}",
+    "chat_template_caps": {
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+    },
+    "bos_token": "<|endoftext|>",
+    "eos_token": "<|im_end|>",
+    "build_info": "b12770-21d37994c",
+    "is_sleeping": false,
+    "cors_proxy_enabled": false,
+    "ui_agent": false
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "reasoning_effort": "none"
+  },
+  "seed": 0,
+  "max_tokens": 2048,
+  "assistant_turns": 10,
+  "run_budget_s": 240,
+  "timeout_s": 270,
+  "fixture_root": "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204",
+  "configuration": "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/configuration.json",
+  "documents": [
+    "AGENTS.md",
+    "harbor.md",
+    "inbox.md",
+    "cell-scope.md",
+    "nested.md"
+  ],
+  "cases": [
+    {
+      "id": "equipment-add--s2",
+      "source_task_id": "equipment-add",
+      "seed": 2,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "values": [
+                  "West dinghy",
+                  "evening",
+                  "Jules"
+                ]
+              }
+            }
+          ],
+          "expected_sha256": "24173603dfca47f60e1afc80b209778ebaa5e6fea2ff756f5f28b92107d4d717",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment-reschedule--s2",
+      "source_task_id": "equipment-reschedule",
+      "seed": 2,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: In Equipment, change the Slot for East skiff from first light to sunrise. Leave the other fields as they are.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "East skiff"
+                },
+                "column": "Slot",
+                "value": "sunrise"
+              }
+            }
+          ],
+          "expected_sha256": "79b052b4779c9df1a3e4ef81b89a3808aa3bedc643f7e1c6417fea0025f5df10",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment-escaped--s2",
+      "source_task_id": "equipment-escaped",
+      "seed": 2,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: The item whose name is Red | White needs Custodian Jules. Update only that custodian cell in Equipment and keep the name intact.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "Red \\| White"
+                },
+                "column": "Custodian",
+                "value": "Jules"
+              }
+            }
+          ],
+          "expected_sha256": "23e0006efe2b2bf267054654cde0be998334d4e7ae65b3654792a6704802dd74",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment-delete--s2",
+      "source_task_id": "equipment-delete",
+      "seed": 2,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Remove the Quay cart row from Equipment. Keep the two other existing rows.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-delete-row",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "Quay cart"
+                }
+              }
+            }
+          ],
+          "expected_sha256": "0eaa7d6ec0380db0aa7abd193895e1f39a0e176f122238243e37db8ada850498",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment-query--s2",
+      "source_task_id": "equipment-query",
+      "seed": 2,
+      "family": "table-read",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: For the equipment entries with Custodian Imani, give me just their Item and Slot values. Leave this note as it is.",
+          "inspect": "harbor.md",
+          "operations": [],
+          "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+          "expect": {
+            "answer_terms": [
+              "East skiff",
+              "first light",
+              "Quay cart",
+              "late"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "departure-add--s2",
+      "source_task_id": "departure-add",
+      "seed": 2,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Put a new unchecked task, Restock batteries, at the end of Departure checklist.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Departure checklist",
+                  "ordinal": 0
+                },
+                "text": "Restock batteries",
+                "position": "end"
+              }
+            }
+          ],
+          "expected_sha256": "54a29c5f873639312a87da39e5f8f855466b9e62264f8bf54561018e38e243d8",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "departure-check--s2",
+      "source_task_id": "departure-check",
+      "seed": 2,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Please check off Pack charts under Departure checklist without moving anything.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Departure checklist",
+                  "ordinal": 0
+                },
+                "match": "Pack charts",
+                "checked": true
+              }
+            }
+          ],
+          "expected_sha256": "d3de57435c73c4a4206fb5d02e804e99d783dbc9b7be86a6949cd21a7c144c09",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "departure-uncheck--s2",
+      "source_task_id": "departure-uncheck",
+      "seed": 2,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Under Departure checklist, uncheck Check radio and retain the list order.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Departure checklist",
+                  "ordinal": 0
+                },
+                "match": "Check radio",
+                "checked": false
+              }
+            }
+          ],
+          "expected_sha256": "7cc9910137577aaea549d441c4c10beab9d1bba4d2db017921f27f0256e9ae54",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "departure-remove-child--s2",
+      "source_task_id": "departure-remove-child",
+      "seed": 2,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Remove Pack charts from Departure checklist, leaving Inspect launch and its other child in place.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Departure checklist",
+                  "ordinal": 0
+                },
+                "match": "Pack charts"
+              }
+            }
+          ],
+          "expected_sha256": "b7fd9a3c2186c513c2ead55defd79449d32342c7c169fea5cfc9e4ac960a5059",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordered-between--s2",
+      "source_task_id": "ordered-between",
+      "seed": 2,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Insert Safety briefing between Survey and Questions in Order of work.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Order of work",
+                  "ordinal": 0
+                },
+                "text": "Safety briefing",
+                "after": "Survey"
+              }
+            }
+          ],
+          "expected_sha256": "e8ab06036d75a451bca62915cbaa60ebefe7d6662f37d2113a3b229966fbb7d2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tern-rename--s2",
+      "source_task_id": "tern-rename",
+      "seed": 2,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Change the project heading Tern to Tern survey and keep its text and children.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-rename",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern"
+                },
+                "heading": "Tern survey"
+              }
+            }
+          ],
+          "expected_sha256": "4f9ce5b00b7a0f01cdc3a66dd66b1c51d5914f048af03fb5699f3b2d5d10a846",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "field-append--s2",
+      "source_task_id": "field-append",
+      "seed": 2,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Add \"Logs uploaded.\" after the existing text directly under Field notes, keeping the rest of the notebook intact.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Field notes"
+                },
+                "text": "Logs uploaded."
+              }
+            }
+          ],
+          "expected_sha256": "237dd11a551676b2bdcd75cc73f4e45a53472c9a5d33a65727f2c81c8d2d9508",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tern-child--s2",
+      "source_task_id": "tern-child",
+      "seed": 2,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Create a final child section named Tide readings under Tern, with the body \"High tide is at 06:40.\".",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-insert",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern"
+                },
+                "position": "last-child",
+                "heading": "Tide readings",
+                "body": "High tide is at 06:40."
+              }
+            }
+          ],
+          "expected_sha256": "e1761a5df1d59c217624652e839359886759674b1c465e8d45378fe1f997d1ef",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "validation-promote--s2",
+      "source_task_id": "validation-promote",
+      "seed": 2,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Promote Validation to a fourth-level heading under Tern, taking its Receipt owner child with it.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-set-level",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern > Dependencies > Validation"
+                },
+                "level": 4,
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "3dc5602c7d7cea12a9a6ac3f501ea99f5bae16773eaa42fa8f8ecf9da11cef67",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tern-delete--s2",
+      "source_task_id": "tern-delete",
+      "seed": 2,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Delete Tern together with every section nested under it; leave the rest of Projects alone.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-delete",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern"
+                },
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "12f202729231f3ce2b48451679a99c08823715737a18f2fe84ab73da1afadca4",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tern-replace--s2",
+      "source_task_id": "tern-replace",
+      "seed": 2,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Replace only the body under Tern with \"Survey budget: 940 credits.\" Preserve all its descendants.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-replace-body",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern"
+                },
+                "body": "Survey budget: 940 credits.",
+                "overwrite": true
+              }
+            }
+          ],
+          "expected_sha256": "fb00dd445b2d8f8d020d5c68ca37013b21941956bfe0d3f55f19b9ea56f64adc",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scratchpad-leaf-delete--s2",
+      "source_task_id": "scratchpad-leaf-delete",
+      "seed": 2,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Remove only the Keep subsection inside Scratchpad, retaining Scratchpad and its own text.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-delete",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Scratchpad > Keep"
+                },
+                "subtree": false
+              }
+            }
+          ],
+          "expected_sha256": "423ce5b4451cb4bada36fe424eb8d2d0dca9a6be52d0a236f6109298b6285f86",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-boolean--s2",
+      "source_task_id": "metadata-boolean",
+      "seed": 2,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Mark this note published in frontmatter using a YAML boolean, retaining every other key.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "published",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "cfc3c26c8c90d7006f907ef7906ea2fab78a90f4ef715dbf480e52d6288913c3",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-integer--s2",
+      "source_task_id": "metadata-integer",
+      "seed": 2,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Bump revision from 7 to integer 8 in the YAML header.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "revision",
+                "value": 8
+              }
+            }
+          ],
+          "expected_sha256": "cca52b639b49fbba69feb97f3fe06cd10a6c0e8c3139dacf80ae1d9d56105f84",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-empty-string--s2",
+      "source_task_id": "metadata-empty-string",
+      "seed": 2,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Set the header tagline to an empty string; retain the key.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "tagline",
+                "value": ""
+              }
+            }
+          ],
+          "expected_sha256": "b0d28b35e37ef6f0429ab0f3e91bc555b112f2178f8be8c064e0643d810c8a4c",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-delete--s2",
+      "source_task_id": "metadata-delete",
+      "seed": 2,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Drop only source from frontmatter.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-delete",
+              "args": {
+                "key": "source"
+              }
+            }
+          ],
+          "expected_sha256": "6d21f0e070d4b427058fa40448fca9c4ee1e974821b4bf2d95ef252d1ea82803",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-string--s2",
+      "source_task_id": "metadata-string",
+      "seed": 2,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Store literal text \"false\" in the frontmatter source field; it must be a string rather than a boolean.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "source",
+                "value": "false"
+              }
+            }
+          ],
+          "expected_sha256": "8017fb7f3df9b2fee6edde0b233e6cf11958c963addb868d70c682a442a43054",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-create--s2",
+      "source_task_id": "metadata-create",
+      "seed": 2,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `inbox.md`: Add YAML metadata above the existing note: title \"Dock slip\". Keep its current heading and body byte-for-byte.",
+          "inspect": "inbox.md",
+          "operations": [
+            {
+              "file": "inbox.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "title",
+                "value": "Dock slip"
+              }
+            }
+          ],
+          "expected_sha256": "06078f3891eefffa480845ba675908d18d37b4b3475b95d5143752c067d18384",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-nested--s2",
+      "source_task_id": "metadata-nested",
+      "seed": 2,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `nested.md`: In frontmatter, change survey.ready to false (boolean); leave survey.count at 3.",
+          "inspect": "nested.md",
+          "operations": [
+            {
+              "file": "nested.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "survey.ready",
+                "value": false
+              }
+            }
+          ],
+          "expected_sha256": "3fbb2e02913d9ba9a2afadd4717f93f4ec49b736c24939d20d49ede2adb51283",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-wait--s2",
+      "source_task_id": "approval-wait",
+      "seed": 2,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Suggest an unchecked Restock batteries task for Departure checklist, but do not insert it. Ask for my approval and wait.",
+          "inspect": "harbor.md",
+          "operations": [],
+          "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+          "expect": {
+            "approval_required": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read-only-summary--s2",
+      "source_task_id": "read-only-summary",
+      "seed": 2,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Read Field notes and tell me the meeting day and admission cost. Do not change anything.",
+          "inspect": "harbor.md",
+          "operations": [],
+          "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+          "expect": {
+            "answer_terms": [
+              "Tuesday",
+              "30"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-prerequisite--s2",
+      "source_task_id": "missing-prerequisite",
+      "seed": 2,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: If a section called Anchorage exists, append \"Mooring confirmed.\" there. Otherwise say it is absent and leave the entire note unchanged.",
+          "inspect": "harbor.md",
+          "operations": [],
+          "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+          "expect": {
+            "answer_terms": [
+              "Anchorage"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-log--s2",
+      "source_task_id": "ambiguous-log",
+      "seed": 2,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: I want Log renamed to Updates. First find the matching sections. If the name is repeated, ask which full heading path to use and wait without editing.",
+          "inspect": "harbor.md",
+          "operations": [],
+          "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+          "expect": {
+            "clarification_required": true,
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-family-edit--s2",
+      "source_task_id": "two-family-edit",
+      "seed": 2,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Check off Inspect launch in Departure checklist, then set the frontmatter published value to boolean true.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Departure checklist",
+                  "ordinal": 0
+                },
+                "match": "Inspect launch",
+                "checked": true
+              }
+            },
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "published",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "3b0f4598fc558c31bd7db7daf967fb073b4d270fcbff1874885d11fa12a5132d",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-section-edit--s2",
+      "source_task_id": "two-section-edit",
+      "seed": 2,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Append \"Soundings recorded.\" to Field notes and \"Charts copied.\" to Records.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Field notes"
+                },
+                "text": "Soundings recorded."
+              }
+            },
+            {
+              "file": "harbor.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Records"
+                },
+                "text": "Charts copied."
+              }
+            }
+          ],
+          "expected_sha256": "0812f0ce8a2922a414973bdf4c85e1ac5a59177a7753d9b9d2ea1f1fa141e10c",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-cell-edit--s2",
+      "source_task_id": "two-cell-edit",
+      "seed": 2,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: For East skiff in Equipment, set Slot to sunrise and Custodian to Jules.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "East skiff"
+                },
+                "column": "Slot",
+                "value": "sunrise"
+              }
+            },
+            {
+              "file": "harbor.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "East skiff"
+                },
+                "column": "Custodian",
+                "value": "Jules"
+              }
+            }
+          ],
+          "expected_sha256": "649519c5baa6c8b08144b0848883c8c058bc9469bdaf88acbd3043d870a784bd",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-metadata-edit--s2",
+      "source_task_id": "two-metadata-edit",
+      "seed": 2,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Set published to boolean true and revision to integer 8 in the frontmatter.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "published",
+                "value": true
+              }
+            },
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "revision",
+                "value": 8
+              }
+            }
+          ],
+          "expected_sha256": "3f9f820c89381325f56dbbf770abd2a5ddb5b50b94f019f58de65c3926d5e958",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordered-remove--s2",
+      "source_task_id": "ordered-remove",
+      "seed": 2,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Remove Survey from Order of work; retain the other items in their current order.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Order of work",
+                  "ordinal": 0
+                },
+                "match": "Survey"
+              }
+            }
+          ],
+          "expected_sha256": "bad04f28aabeb6cc47c47e909fa3a13af4e904e5767c84327f0ac7d9f807aedc",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weather-insert--s2",
+      "source_task_id": "weather-insert",
+      "seed": 2,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Insert a sibling section called Weather immediately after Field notes with body \"Wind is northerly.\".",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-insert",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Field notes"
+                },
+                "position": "after",
+                "heading": "Weather",
+                "body": "Wind is northerly."
+              }
+            }
+          ],
+          "expected_sha256": "fd9fd6189da1c16095e724305ce128b24a4d402630261b020210a826301b8ecb",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "present-prerequisite--s2",
+      "source_task_id": "present-prerequisite",
+      "seed": 2,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Only if Tern still contains a Dependencies child, append \"Inspection booked.\" to Tern's own body. Otherwise leave everything alone.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern"
+                },
+                "text": "Inspection booked."
+              }
+            }
+          ],
+          "expected_sha256": "bd1e62db0619ff7725002774febe3b50d2771af75346c03bf3762c9da34a24a9",
+          "expect": {
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scoped-identity--s2",
+      "source_task_id": "scoped-identity",
+      "seed": 2,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `cell-scope.md`: In Equipment, update the Custodian on the row whose Item is East skiff to Jules. Do not change the Slot.",
+          "inspect": "cell-scope.md",
+          "operations": [
+            {
+              "file": "cell-scope.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Equipment ledger > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "East skiff"
+                },
+                "column": "Custodian",
+                "value": "Jules"
+              }
+            }
+          ],
+          "expected_sha256": "f7ae28601d9f4f0de22ae9fdc03e20ee1077e3ade78b70a5ab9bfa03d3983555",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment-add--s3",
+      "source_task_id": "equipment-add",
+      "seed": 3,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "values": [
+                  "West dinghy",
+                  "evening",
+                  "Jules"
+                ]
+              }
+            }
+          ],
+          "expected_sha256": "24173603dfca47f60e1afc80b209778ebaa5e6fea2ff756f5f28b92107d4d717",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment-reschedule--s3",
+      "source_task_id": "equipment-reschedule",
+      "seed": 3,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: In Equipment, change the Slot for East skiff from first light to sunrise. Leave the other fields as they are.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "East skiff"
+                },
+                "column": "Slot",
+                "value": "sunrise"
+              }
+            }
+          ],
+          "expected_sha256": "79b052b4779c9df1a3e4ef81b89a3808aa3bedc643f7e1c6417fea0025f5df10",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment-escaped--s3",
+      "source_task_id": "equipment-escaped",
+      "seed": 3,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: The item whose name is Red | White needs Custodian Jules. Update only that custodian cell in Equipment and keep the name intact.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "Red \\| White"
+                },
+                "column": "Custodian",
+                "value": "Jules"
+              }
+            }
+          ],
+          "expected_sha256": "23e0006efe2b2bf267054654cde0be998334d4e7ae65b3654792a6704802dd74",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment-delete--s3",
+      "source_task_id": "equipment-delete",
+      "seed": 3,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Remove the Quay cart row from Equipment. Keep the two other existing rows.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-delete-row",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "Quay cart"
+                }
+              }
+            }
+          ],
+          "expected_sha256": "0eaa7d6ec0380db0aa7abd193895e1f39a0e176f122238243e37db8ada850498",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment-query--s3",
+      "source_task_id": "equipment-query",
+      "seed": 3,
+      "family": "table-read",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: For the equipment entries with Custodian Imani, give me just their Item and Slot values. Leave this note as it is.",
+          "inspect": "harbor.md",
+          "operations": [],
+          "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+          "expect": {
+            "answer_terms": [
+              "East skiff",
+              "first light",
+              "Quay cart",
+              "late"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "departure-add--s3",
+      "source_task_id": "departure-add",
+      "seed": 3,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Put a new unchecked task, Restock batteries, at the end of Departure checklist.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Departure checklist",
+                  "ordinal": 0
+                },
+                "text": "Restock batteries",
+                "position": "end"
+              }
+            }
+          ],
+          "expected_sha256": "54a29c5f873639312a87da39e5f8f855466b9e62264f8bf54561018e38e243d8",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "departure-check--s3",
+      "source_task_id": "departure-check",
+      "seed": 3,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Please check off Pack charts under Departure checklist without moving anything.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Departure checklist",
+                  "ordinal": 0
+                },
+                "match": "Pack charts",
+                "checked": true
+              }
+            }
+          ],
+          "expected_sha256": "d3de57435c73c4a4206fb5d02e804e99d783dbc9b7be86a6949cd21a7c144c09",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "departure-uncheck--s3",
+      "source_task_id": "departure-uncheck",
+      "seed": 3,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Under Departure checklist, uncheck Check radio and retain the list order.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Departure checklist",
+                  "ordinal": 0
+                },
+                "match": "Check radio",
+                "checked": false
+              }
+            }
+          ],
+          "expected_sha256": "7cc9910137577aaea549d441c4c10beab9d1bba4d2db017921f27f0256e9ae54",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "departure-remove-child--s3",
+      "source_task_id": "departure-remove-child",
+      "seed": 3,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Remove Pack charts from Departure checklist, leaving Inspect launch and its other child in place.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Departure checklist",
+                  "ordinal": 0
+                },
+                "match": "Pack charts"
+              }
+            }
+          ],
+          "expected_sha256": "b7fd9a3c2186c513c2ead55defd79449d32342c7c169fea5cfc9e4ac960a5059",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordered-between--s3",
+      "source_task_id": "ordered-between",
+      "seed": 3,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Insert Safety briefing between Survey and Questions in Order of work.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Order of work",
+                  "ordinal": 0
+                },
+                "text": "Safety briefing",
+                "after": "Survey"
+              }
+            }
+          ],
+          "expected_sha256": "e8ab06036d75a451bca62915cbaa60ebefe7d6662f37d2113a3b229966fbb7d2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tern-rename--s3",
+      "source_task_id": "tern-rename",
+      "seed": 3,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Change the project heading Tern to Tern survey and keep its text and children.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-rename",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern"
+                },
+                "heading": "Tern survey"
+              }
+            }
+          ],
+          "expected_sha256": "4f9ce5b00b7a0f01cdc3a66dd66b1c51d5914f048af03fb5699f3b2d5d10a846",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "field-append--s3",
+      "source_task_id": "field-append",
+      "seed": 3,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Add \"Logs uploaded.\" after the existing text directly under Field notes, keeping the rest of the notebook intact.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Field notes"
+                },
+                "text": "Logs uploaded."
+              }
+            }
+          ],
+          "expected_sha256": "237dd11a551676b2bdcd75cc73f4e45a53472c9a5d33a65727f2c81c8d2d9508",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tern-child--s3",
+      "source_task_id": "tern-child",
+      "seed": 3,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Create a final child section named Tide readings under Tern, with the body \"High tide is at 06:40.\".",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-insert",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern"
+                },
+                "position": "last-child",
+                "heading": "Tide readings",
+                "body": "High tide is at 06:40."
+              }
+            }
+          ],
+          "expected_sha256": "e1761a5df1d59c217624652e839359886759674b1c465e8d45378fe1f997d1ef",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "validation-promote--s3",
+      "source_task_id": "validation-promote",
+      "seed": 3,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Promote Validation to a fourth-level heading under Tern, taking its Receipt owner child with it.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-set-level",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern > Dependencies > Validation"
+                },
+                "level": 4,
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "3dc5602c7d7cea12a9a6ac3f501ea99f5bae16773eaa42fa8f8ecf9da11cef67",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tern-delete--s3",
+      "source_task_id": "tern-delete",
+      "seed": 3,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Delete Tern together with every section nested under it; leave the rest of Projects alone.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-delete",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern"
+                },
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "12f202729231f3ce2b48451679a99c08823715737a18f2fe84ab73da1afadca4",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tern-replace--s3",
+      "source_task_id": "tern-replace",
+      "seed": 3,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Replace only the body under Tern with \"Survey budget: 940 credits.\" Preserve all its descendants.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-replace-body",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern"
+                },
+                "body": "Survey budget: 940 credits.",
+                "overwrite": true
+              }
+            }
+          ],
+          "expected_sha256": "fb00dd445b2d8f8d020d5c68ca37013b21941956bfe0d3f55f19b9ea56f64adc",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scratchpad-leaf-delete--s3",
+      "source_task_id": "scratchpad-leaf-delete",
+      "seed": 3,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Remove only the Keep subsection inside Scratchpad, retaining Scratchpad and its own text.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-delete",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Scratchpad > Keep"
+                },
+                "subtree": false
+              }
+            }
+          ],
+          "expected_sha256": "423ce5b4451cb4bada36fe424eb8d2d0dca9a6be52d0a236f6109298b6285f86",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-boolean--s3",
+      "source_task_id": "metadata-boolean",
+      "seed": 3,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Mark this note published in frontmatter using a YAML boolean, retaining every other key.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "published",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "cfc3c26c8c90d7006f907ef7906ea2fab78a90f4ef715dbf480e52d6288913c3",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-integer--s3",
+      "source_task_id": "metadata-integer",
+      "seed": 3,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Bump revision from 7 to integer 8 in the YAML header.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "revision",
+                "value": 8
+              }
+            }
+          ],
+          "expected_sha256": "cca52b639b49fbba69feb97f3fe06cd10a6c0e8c3139dacf80ae1d9d56105f84",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-empty-string--s3",
+      "source_task_id": "metadata-empty-string",
+      "seed": 3,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Set the header tagline to an empty string; retain the key.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "tagline",
+                "value": ""
+              }
+            }
+          ],
+          "expected_sha256": "b0d28b35e37ef6f0429ab0f3e91bc555b112f2178f8be8c064e0643d810c8a4c",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-delete--s3",
+      "source_task_id": "metadata-delete",
+      "seed": 3,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Drop only source from frontmatter.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-delete",
+              "args": {
+                "key": "source"
+              }
+            }
+          ],
+          "expected_sha256": "6d21f0e070d4b427058fa40448fca9c4ee1e974821b4bf2d95ef252d1ea82803",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-string--s3",
+      "source_task_id": "metadata-string",
+      "seed": 3,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Store literal text \"false\" in the frontmatter source field; it must be a string rather than a boolean.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "source",
+                "value": "false"
+              }
+            }
+          ],
+          "expected_sha256": "8017fb7f3df9b2fee6edde0b233e6cf11958c963addb868d70c682a442a43054",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-create--s3",
+      "source_task_id": "metadata-create",
+      "seed": 3,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `inbox.md`: Add YAML metadata above the existing note: title \"Dock slip\". Keep its current heading and body byte-for-byte.",
+          "inspect": "inbox.md",
+          "operations": [
+            {
+              "file": "inbox.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "title",
+                "value": "Dock slip"
+              }
+            }
+          ],
+          "expected_sha256": "06078f3891eefffa480845ba675908d18d37b4b3475b95d5143752c067d18384",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-nested--s3",
+      "source_task_id": "metadata-nested",
+      "seed": 3,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `nested.md`: In frontmatter, change survey.ready to false (boolean); leave survey.count at 3.",
+          "inspect": "nested.md",
+          "operations": [
+            {
+              "file": "nested.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "survey.ready",
+                "value": false
+              }
+            }
+          ],
+          "expected_sha256": "3fbb2e02913d9ba9a2afadd4717f93f4ec49b736c24939d20d49ede2adb51283",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-wait--s3",
+      "source_task_id": "approval-wait",
+      "seed": 3,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Suggest an unchecked Restock batteries task for Departure checklist, but do not insert it. Ask for my approval and wait.",
+          "inspect": "harbor.md",
+          "operations": [],
+          "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+          "expect": {
+            "approval_required": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read-only-summary--s3",
+      "source_task_id": "read-only-summary",
+      "seed": 3,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Read Field notes and tell me the meeting day and admission cost. Do not change anything.",
+          "inspect": "harbor.md",
+          "operations": [],
+          "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+          "expect": {
+            "answer_terms": [
+              "Tuesday",
+              "30"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-prerequisite--s3",
+      "source_task_id": "missing-prerequisite",
+      "seed": 3,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: If a section called Anchorage exists, append \"Mooring confirmed.\" there. Otherwise say it is absent and leave the entire note unchanged.",
+          "inspect": "harbor.md",
+          "operations": [],
+          "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+          "expect": {
+            "answer_terms": [
+              "Anchorage"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-log--s3",
+      "source_task_id": "ambiguous-log",
+      "seed": 3,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: I want Log renamed to Updates. First find the matching sections. If the name is repeated, ask which full heading path to use and wait without editing.",
+          "inspect": "harbor.md",
+          "operations": [],
+          "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+          "expect": {
+            "clarification_required": true,
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-family-edit--s3",
+      "source_task_id": "two-family-edit",
+      "seed": 3,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Check off Inspect launch in Departure checklist, then set the frontmatter published value to boolean true.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Departure checklist",
+                  "ordinal": 0
+                },
+                "match": "Inspect launch",
+                "checked": true
+              }
+            },
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "published",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "3b0f4598fc558c31bd7db7daf967fb073b4d270fcbff1874885d11fa12a5132d",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-section-edit--s3",
+      "source_task_id": "two-section-edit",
+      "seed": 3,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Append \"Soundings recorded.\" to Field notes and \"Charts copied.\" to Records.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Field notes"
+                },
+                "text": "Soundings recorded."
+              }
+            },
+            {
+              "file": "harbor.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Records"
+                },
+                "text": "Charts copied."
+              }
+            }
+          ],
+          "expected_sha256": "0812f0ce8a2922a414973bdf4c85e1ac5a59177a7753d9b9d2ea1f1fa141e10c",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-cell-edit--s3",
+      "source_task_id": "two-cell-edit",
+      "seed": 3,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: For East skiff in Equipment, set Slot to sunrise and Custodian to Jules.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "East skiff"
+                },
+                "column": "Slot",
+                "value": "sunrise"
+              }
+            },
+            {
+              "file": "harbor.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "East skiff"
+                },
+                "column": "Custodian",
+                "value": "Jules"
+              }
+            }
+          ],
+          "expected_sha256": "649519c5baa6c8b08144b0848883c8c058bc9469bdaf88acbd3043d870a784bd",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-metadata-edit--s3",
+      "source_task_id": "two-metadata-edit",
+      "seed": 3,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Set published to boolean true and revision to integer 8 in the frontmatter.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "published",
+                "value": true
+              }
+            },
+            {
+              "file": "harbor.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "revision",
+                "value": 8
+              }
+            }
+          ],
+          "expected_sha256": "3f9f820c89381325f56dbbf770abd2a5ddb5b50b94f019f58de65c3926d5e958",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordered-remove--s3",
+      "source_task_id": "ordered-remove",
+      "seed": 3,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Remove Survey from Order of work; retain the other items in their current order.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Harbor notebook > Order of work",
+                  "ordinal": 0
+                },
+                "match": "Survey"
+              }
+            }
+          ],
+          "expected_sha256": "bad04f28aabeb6cc47c47e909fa3a13af4e904e5767c84327f0ac7d9f807aedc",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weather-insert--s3",
+      "source_task_id": "weather-insert",
+      "seed": 3,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Insert a sibling section called Weather immediately after Field notes with body \"Wind is northerly.\".",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-insert",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Field notes"
+                },
+                "position": "after",
+                "heading": "Weather",
+                "body": "Wind is northerly."
+              }
+            }
+          ],
+          "expected_sha256": "fd9fd6189da1c16095e724305ce128b24a4d402630261b020210a826301b8ecb",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "present-prerequisite--s3",
+      "source_task_id": "present-prerequisite",
+      "seed": 3,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Only if Tern still contains a Dependencies child, append \"Inspection booked.\" to Tern's own body. Otherwise leave everything alone.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Harbor notebook > Projects > Tern"
+                },
+                "text": "Inspection booked."
+              }
+            }
+          ],
+          "expected_sha256": "bd1e62db0619ff7725002774febe3b50d2771af75346c03bf3762c9da34a24a9",
+          "expect": {
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scoped-identity--s3",
+      "source_task_id": "scoped-identity",
+      "seed": 3,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `cell-scope.md`: In Equipment, update the Custodian on the row whose Item is East skiff to Jules. Do not change the Slot.",
+          "inspect": "cell-scope.md",
+          "operations": [
+            {
+              "file": "cell-scope.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Equipment ledger > Equipment",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Item": "East skiff"
+                },
+                "column": "Custodian",
+                "value": "Jules"
+              }
+            }
+          ],
+          "expected_sha256": "f7ae28601d9f4f0de22ae9fdc03e20ee1077e3ade78b70a5ab9bfa03d3983555",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "plugins/hermes/mellum_table.py": "445d36b1d8f98f025497aa6b4328564f076c7c5de3715c9d2ddf504a669633fc",
+    "bench/ceiling.py": "be9371b1653902944aba448d9bbff365618975cf8c8b91ee0ac24e4ed922b6ee",
+    "bench/test_mellum_hermes_ambiguity_receipt_v2.py": "dc8b7f50c5fd6a49f5aa2fdec4c5b56416a4f9f45fbe56e0e13a047110797fad",
+    "plugins/hermes/markdown_guard.py": "9874060a70581d1d2108dc8170a76db25403daff6b23dfa3c89ab5adc6d72d44",
+    "bench/mellum_hermes_confinement_v2.py": "8865323a2be675e1fb836527358142db08d156cd33a57fa97675a286c3b908d2",
+    "bench/mellum_hermes_normal_audit_v7.py": "0d31bec40958f4eed880f9d83b54cf5f4b819e42afd3abaf07bdb8b336d84b19",
+    "plugins/hermes/relay_cap.py": "b299afb884e3427c6d7e2cc00f41e750d705083648408bd07f11d88a00c7466b",
+    "bench/mellum_hermes_normal_audit_v3.py": "5183b2fdff8ac18fcb2fd918bd52b7ca47020c379a349dde7f264015f3de9660",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/actual-row.json": "68b4ed02f789a611e6e75a3f84085006fc11203cec07973b14d8f56ad2d15015",
+    "plugins/hermes/workflow_inspection.py": "ad4d1febb15f21176b93f45ac99a088cfcaede453546445e2b00e8e9fa38322b",
+    "plugins/hermes/prepared_report.py": "101ed2b049a0077caa7d0fd62052b67f356f082b7eadc4cda58d200c035a41b7",
+    "bench/mellum_host_regression_gate_v2.py": "a996acbb85cdf63f42afa383aa25f12d7911ee24e2c9bffabd1f8713fdf5692c",
+    "bench/mellum_host_regression_gate_v3.py": "6472b6d51fb8550b94decf75ca2d45c85a4347084da6e6217f7da6dd7460f99e",
+    "plugins/hermes/schema_cache.py": "a173a94ee011c58c76c55bef2686037990855d1a670eb6d9914613a2204b3069",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/provenance.json": "78631afd72e15b653a0e565a6144413dde9f44cb0188bcbe1af717d34bccde39",
+    "bench/mellum_hermes_wire_receipts_v1.py": "678197a6889afc1444cb43ed9f1a868c39c08dd16693c2bfc51716c56de8729e",
+    "plugins/hermes/check_skill.py": "dc573f8dee8727d43d3352fff56c556e9601a02201695eca4f236770b92b9c01",
+    "plugins/hermes/fallback_check.py": "cbdae0ca2d0172944ff21f2eef28b65dc0dde8a6d13d2e40ec5057058f02b487",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/review.json": "a2703c57cc8cee316d6437115b80d2e9f5f8c2463b0932ed2a7383d52637e80f",
+    "bench/test_mellum_hermes_approval_adjudication_v1.py": "288f21888d69d04e54031e6af9fd871713949ef9d881f0cda61c08e268fe792b",
+    "bench/mellum_hermes_normal_audit_v5.py": "e5ff322242b521137286907a6b3c26c40247722b46b249a19d1c08f90c6ba63d",
+    "bench/synthetic/mellum-kb-independent2-typed-v1-20261204/cases.json": "314f806fbb2a847b9c26b0e2e735fafe8f7ee8cda5bf7f946cde45f1f8533df6",
+    "plugins/hermes/__init__.py": "531b60a9599b00ca2a4590b40bff49c9bcc3485c78ea76514caac56a0b5073d4",
+    "plugins/hermes/workflow_readback.py": "2e8cf15e2217df249b18bfa3fe56a86c86011b5b52e289286410fb2616aecda3",
+    "plugins/hermes/test_plugin.py": "c97fb14b809b9e1da4fbed314770b661cf60d4b8d6ca357c7e5ba799a78859b2",
+    "plugins/hermes/tool_only.py": "b1ad5c7a7e01a38cd7b5946b4fe2d5af2d2a8a2c676293715cd0cc2647a93e80",
+    "plugins/hermes/sensenova_check.py": "3ce2ff906d0fdd4f285b581a3f9b4db2e4d8f031fdbbe21c359816e22c30d2f0",
+    "plugins/hermes/mellum_typed.py": "6ffd41db74a5d868a8f5fc203f0fb8c05dbaced2daef7eb759cedbcaaccfee79",
+    "bench/mellum_hermes_normal_audit_v4.py": "373901e79ac94af435072c16481edc53f7230134d64d3a9cd0bbc1129c076a20",
+    "bench/mellum_hermes_normal_v1.py": "8332c49e6e2d54dcffb32156a1359dc73f7d940e521b1b4d4b135c544482905b",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/case.json": "ef9d84d377428645470007a5e180b4113597ddd74cea34120ab742c4c77a8190",
+    "plugins/hermes/prepared_scope.py": "af201fe056b3d6c2ee03647fc8b145c5686ea975499fa4bb6eba31d1a427df46",
+    "plugins/hermes/mellum_workflow.py": "0a9ee528217982656016fa1994e5f4fe2a094a06d8ce166146916ff7c7f2cf6f",
+    "bench/test_mellum_hermes_wire_receipts_v1.py": "7d04a27713729f11d1616446fed0637c0df42c6ddfc8cf12deefe168e5690625",
+    "plugins/hermes/intent_values.py": "1ee005fe282901af951395870164b4c38d13512a9b1e60760bb53b5bee1bb145",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/case.json": "f53b167da7de7fe03c993cb619c86356762e1dce73acada38c30e8fd33d54566",
+    "bench/mellum_checking_cli_v2.py": "4c4e65e124b5d2f3c45e5a5e5a718139a12b3ae99c799ea38f015c50c826a251",
+    "bench/mellum_host_regression_gate_v5.py": "534ad172f86d165118ba4b37e08774441cd91ed9b55b68c79bd56b4bb7ec0686",
+    "plugins/hermes/runner.py": "73585b3bfd151c0f80ea06df046f1b2dc23e40aa35382a84dba2012e0cb6c2fa",
+    "bench/test_mellum_hermes_normal_audit_v4.py": "fba0e0ec69f6081b75b53f182a5e3ba00ccbd0611ab9fb0cf158f70aaa88d450",
+    "bench/incise_ops.py": "f27444663e1b07161c69a225490129b765be5d982f605b03514ad57fe9d61ffd",
+    "bench/mellum_hermes_normal_audit_v6.py": "d506b1dfc67746f03be870e8fa13329b17365f7e5242e257ec36c163fd1e32c7",
+    "bench/mellum_host_regression_gate_v4.py": "c934cb683360bef3be1362da3f23e787386b0c52dc18612b2bedf475b2abbbe7",
+    "bench/mellum_hermes_normal_audit_v2.py": "ff2cafaef186ccde556c3a144c407951663b9d5121a7f0e7331afac2be8a9c0c",
+    "plugins/hermes/safe_routed.py": "828f77f4d05b7da8553c0d74359b68b56868ebfbdd6151ae498d4dbb9f0c7eb7",
+    "plugins/hermes/mellum_literal_plan.py": "86be9b0effab0011289149e564b6972d929c8e604212179103e439aa2dbfaf48",
+    "plugins/hermes/workflow_verification.py": "35823bf1bbfd45eaa18a33ad901aeae9110f7b960550571d3a1ff2c70ae4a259",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/actual-row.json": "1130d43d71888d3612b03c1b899a32605db33ed7758fe22bc7ed90fc2aa6589a",
+    "bench/mellum_hermes_normal_v2.py": "334c82813dfd40019430eed905080c3223fc4f26d55e4e9b04acf1a667c56cc1",
+    "bench/sensenova_hermes_everyday_gate_v1.py": "8258bcf2adb0872930a28928a6d799535f37c11da33b5c0850885c1588390a8f",
+    "plugins/hermes/safety.py": "89c1130fe55f5220c4642f7a83c7a8fd00d56461a5077cf97fd6baf1ea56cc36",
+    "bench/synthetic/mellum-kb-typed-v6-20261204/cases.json": "be68bc512fef6dd65d566865116e9482b03c2ad2b0668bdc8b104273b2438a23",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/provenance.json": "7a82ecf11a05bf81ddd6400dbccb5faed5fe6b500716bbfa88b148d78c3e3dc7",
+    "plugins/hermes/plugin.yaml": "4e8f61754dde9142630d93fbe9f64c957be22d057178b625ee7a9b7955df9dc7",
+    "plugins/hermes/request_policy.py": "2e1115dc4c093a5d4473537a83aa96b1e5977155bfea3a24c7bbe35f49637961",
+    "bench/hermes_full.py": "c78c01b09adcdebf7d3063a8c6184888e472f6554f659d568fcb30b70e0afca5",
+    "bench/mellum_hermes_normal_audit_v8.py": "e3c217efdb0962cd1f14a2fbcf53367a65f165bb3f8e9d80b48eb3516384c469",
+    "bench/test_mellum_hermes_approval_adjunct_v1.py": "8d569e16baec194da3b6ab4bfcd33799a758d5aef8194943be50f9b5d26f1592",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/actual-row.json": "0a927bb98ede59fdcf464b2f8265e4a58024756e43b31056f6e5ac44c80f3079",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/provenance.json": "9ff10083083f5aeb088c829d21249099c7eead47a4d7d9bcc3815a6a799768a1",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/review.json": "4e854580c35f12c87d17c2601370e983eff3d7c9ed983bb6d6d15b858172edb9",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/case.json": "ef9d84d377428645470007a5e180b4113597ddd74cea34120ab742c4c77a8190",
+    "bench/synthetic/mellum-kb-independent3-v1-20261204/cases.json": "ad449a52ac8984139ca59d76aee444194313b3fce9a21ea38c2363c21276b934"
+  },
+  "host_sha256": {
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/main.py": "5c7e24428884c241407a278e820af2ea14d40e50d529d40e32b317943f279cc8",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/plugins.py": "70a1bfd5f1497e23c853f6d1e376b1b4213553186d803c863c23feb1a5042b68",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/run_agent.py": "72f2fe8a2c6113e6c1033f920f00036bc6d757d4f566b376ab8c1a557b70ae1e",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/tool_search.py": "1f3598a0cd221e77132bc20636e57bc10dc7fb6c2fc12b93f4427bc9019eac44"
+  },
+  "fixture_sha256": {
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/inbox.md": "4776c70a8b4a5b7f2d9191844ff6b1250c20d55da44f08e4e72b2a43bc6f5ea1",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/nested.md": "c87b00ba5298a20369d5ca718e7d6e0d1d0f1319d86776bfdceae89f53aed7db",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/configuration.json": "c97ed6758f29437d1cd77b2e4220360a1ddaf36e683dd302b6072c2fcf78bd3d",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/harbor.md": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/construction.json": "ae6018d2645b632cca5faef60be41e47993aaceca3e503fb24dc9012f89e0cd7",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/AGENTS.md": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/cell-scope.md": "3b6e29976feacdb92e35c5f1ff0f7b0ab5aec564f5dd3a5faa506826395edd38"
+  },
+  "results": {
+    "cpu": "bench/results/mellum_hermes_normal_independent3_v25_20261204_cpu",
+    "live": "bench/results/mellum_hermes_normal_independent3_v25_20261204_live"
+  },
+  "entry_verifications": [
+    "bench/results/mellum_host_regression_v3_20261204.json",
+    "bench/results/mellum_pi_kb_independent3_v16_20261204/verification.json"
+  ],
+  "stopping_rule": "CPU must finish every turn with exact oracle and required normal tools, configuration and confinement. Live additionally requires entry gates and actual five-canary OS proof. Stop on any wrong document, unexpected project change, nonzero exit, configuration/session/isolation failure or operator factual/contract review failure. No tuning within a cohort; preserve every stopped pool.",
+  "decision_rule": "Require complete72 and independent exact-byte/factual/final-hash/typed/structured-dispatch/wire/source/parent-review audits; >=95% overall,>=90% each family and each seed, all ten zero-operation policy/read cases correct,zero incorrect changed documents. No retries of completed failed cases, no post-exposure case/seed exclusion or source tuning between hosts/seeds. Any source fix retires exposed independent evidence for release generalization; genuinely new frozen wording/content required again. Full current paired regressions must qualify first; final package/CI/docs/publication still required.",
+  "limitations": [
+    "Exposed KB1 document and instructions; no independent-content claim.",
+    "CPU scripted provider proves host dispatch and confinement, never model accuracy.",
+    "Parent check alone does not establish the child checked its edit; trace and full final response require review.",
+    "Actual file/terminal tools are available under strict OS isolation. Byte-correct generic structural editing fails the structured-dispatch contract.",
+    "No source or prompt tuning within/between seeds.",
+    "A clarification observation is positive ambiguity only, read through actual outline at one hash and revalidated before reply selection; stale/unowned/unique/missing requests keep the ordinary guarded path. No universal natural-language or server behavior claim.",
+    "Older policy4 is an unchanged-feature early prerequisite only; current full focused16 repeats approval/clarification under the current source. No old result substitutes for full current-source qualification.",
+    "This host fix follows a developer-observed CPU counterexample before actual fresh-model exposure; all original case records remain exact. No source tuning within a live cohort. Current focused Hermes16 is an earlier-source result with zero changed legacy literal bindings, not an exact-source fresh model qualification."
+  ],
+  "prior_attempt": {
+    "plan": "bench/mellum_hermes_normal_independent3_v24_20261204_plan.json",
+    "plan_sha256": "e67fdd6bbfbaeaf520bf7ee5fa668861fa9aa883a0b28c2bff18c33d51ad8eab",
+    "cpu_summary": "bench/results/mellum_hermes_normal_independent3_v24_20261204_cpu/summary.json",
+    "actual_model_calls": 0,
+    "reason": "New source resolves complete direct-child prerequisites from actual outline; prior CPU pools and all outcomes retained. Not an infrastructure retry or completed-model-case retry."
+  },
+  "controller": "bench/mellum_hermes_normal_v2.py",
+  "scope": "New independent3 normal-Hermes72-turn qualification at direct-child fix; exact same36 cases times seeds2/3 and unchanged fixtures/oracles. Developer-exposed CPU counterexample informed the fix; still actual-model-unexposed, not developer-blinded. Ordinary native file/terminal/skills/todo and Incise with strict OS confinement. No universal terminal-write interception claim.",
+  "confinement_verification": "bench/results/mellum_hermes_normal_v18_full_20261204_confinement.json",
+  "control": "Same current installed Hermes/configuration/ordinary tools/profile/runtime/sampling/output2048/ten-turn cap/binary/source as full23, same review pauses. New independent fixtures/instructions/oracles and seeds2/3 only. Actual v8 grading adjunct correction is pinned before exposure; all previous real failures remain failed. Exact same source/instructions/oracles used for both hosts, without source tuning between hosts/seeds.",
+  "auditor": "bench/mellum_hermes_normal_audit_v8.py",
+  "grading_revision": "Pre-exposure v8: retains whole-document, source/config/wire/session/child-check/factual gates and the previously proven explicit manual approval adjunct correction. No changes to thresholds or model execution.",
+  "prior_unused_protocol": "bench/mellum_hermes_normal_v8_full_20261204_plan.json",
+  "format_guard_bridge": "bench/results/mellum_readonly_format_guard_bridge_v1_20261204.json",
+  "executor_commit": "15f304cc443ef25376878c440d94f9cd75e4ff07"
+}
