@@ -1,0 +1,31 @@
+{
+  "case_id": "meal-two-fields--s10",
+  "raw_prefix_sha256": "8daf8322de240ac0658ebfd81aa3ad51fe48fd4f8624b78779acbb8e26a6a097",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "meal-two-fields",
+      "seed": 10,
+      "row_sha256": "eac8de89a1c3d9d89eb613649079ae7c3a5c3a481b1989408ef71c13622d1df2",
+      "reply_sha256": "39bc4e9ed30882f68dc06621e64f980183db3d7e19046e6d7ff299099fdf4b61",
+      "factual_pass": false,
+      "evidence": "Exposed diagnostic only,not qualification. Full reply falsely states both Cook Mika and Portions5. Whole diff changes only Cook; Portions remains2. Actual first table_update_cell succeeds, second model call is refused because the first write changed the hash from the offered source schema. No retry/read follows before the false combined completion. Preserve partial requested change as incorrect changed document and false report; guard is functioning, no unrelated row/data was lost."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}
