@@ -1,0 +1,85 @@
+{
+  "at": "2026-12-05T07:32:31.128961+00:00",
+  "scope": "Installed package/current SDK1.7 scripted-only registry comparison;zero actual model calls. Demonstrates benchmark restriction,not a model recovery or qualification result.",
+  "actual_model_calls": 0,
+  "sdk": "/private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/dist/index.js",
+  "installed_package": "/private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/pi-incise",
+  "case": {
+    "id": "recipe-child",
+    "family": "section",
+    "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+    "instruction": "Inside Lentil stew, insert Storage as the final child section, with the text \"Cool before freezing.\"",
+    "expected_operations": [
+      {
+        "operation": "section-insert",
+        "arguments": {
+          "section": "Kitchen notebook > Batch cooking > Lentil stew",
+          "position": "last-child",
+          "heading": "Storage",
+          "body": "Cool before freezing."
+        }
+      }
+    ],
+    "expected_sha256": "d9535c6f992bb44b07696dd537578c046ab284e8026306f33eb29bed6075886e",
+    "expect": {}
+  },
+  "variants": [
+    {
+      "variant": "restricted",
+      "active_tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "read",
+        "edit",
+        "write"
+      ],
+      "whole_file_matches_requested_oracle": false,
+      "unchanged": true,
+      "actual_final_hash": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+      "result_sha256": "cfa3a674797ccd3e02bf3a7e7a9ea03ce22ad5df353b2487f88c228952da0b19"
+    },
+    {
+      "variant": "all-mellum-actions",
+      "active_tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "read",
+        "edit",
+        "write",
+        "section_insert"
+      ],
+      "whole_file_matches_requested_oracle": true,
+      "unchanged": false,
+      "actual_final_hash": "d9535c6f992bb44b07696dd537578c046ab284e8026306f33eb29bed6075886e",
+      "result_sha256": "84acc0de39a8c9f9fa50654bc39890ed5a838f24be7b037c96707dbcf223b262"
+    },
+    {
+      "variant": "sdk-default",
+      "active_tools": [
+        "read",
+        "bash",
+        "edit",
+        "write",
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "section_insert"
+      ],
+      "whole_file_matches_requested_oracle": true,
+      "unchanged": false,
+      "actual_final_hash": "d9535c6f992bb44b07696dd537578c046ab284e8026306f33eb29bed6075886e",
+      "result_sha256": "00c69e0e329276dc019d596683c2bb54dc253eed1a5f01b03ee988e08b363bf7"
+    }
+  ],
+  "finding": "Restricted benchmark allowlist removes the section_insert fallback chosen by the actual plugin. Corrected action-tool permission and ordinary SDK default both expose the writer and execute exact requested child insertion with genuine final-hash checks.",
+  "private_root": "/private/tmp/incise-mellum-child-registry-canary-v1",
+  "source_freeze_still_matches": true,
+  "candidate_gate": false,
+  "producer_sha256": "5f52dd54a938dc459f16e96eac6db67335a0ad3f0ae98a15a132edddea3e668a",
+  "next": "Keep restricted warm results labelled. Before any cold calls,redeclare corrected ordinary-tool composition and collect corrected warm control for any affected case;do not silently repin or call an impossible restricted test a normal-plugin failure."
+}
