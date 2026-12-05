@@ -4,7 +4,7 @@ import {spawnSync} from "node:child_process";
 import {copyFile,mkdtemp,readFile,rm} from "node:fs/promises";
 import {resolve} from "node:path";
 import {tmpdir} from "node:os";
-import {taskClearMeaning,preservesSurvivingNumbers} from "../extension/mellum-intent-veto.ts";
+import {taskClearMeaning,preservesSurvivingNumbers,MellumIntentClarification} from "../extension/mellum-intent-veto.ts";
 import {MellumGrounding} from "../extension/mellum-grounding.ts";
 import {prepareInvocation} from "../extension/normalize.ts";
 import {runIncise,type Exec} from "../extension/runner.ts";
@@ -46,6 +46,7 @@ test("real ambiguous task holds all semantic writes and offers only readers unti
 		assert.throws(()=>s.grounding.guard("frontmatter_set",s.path,s.hash,"frontmatter-set-typed",{key:"public",value:false}),/new explicit user request/);
 		const original=payload(),saved=structuredClone(original),narrowed=s.grounding.narrow(original)!;assert.deepEqual(original,saved);
 		assert.deepEqual((narrowed.tools as any[]).map(t=>t.function.name),['read','md_lists','list_get']);
+		for(const reply of ['yes','why?','status please','keep unchanged']) {s.grounding.reset(reply,s.work);assert.ok(s.grounding.clarificationPending());}
 		s.grounding.reset('In `note.md`: Uncheck Label folder in Loan checklist.',s.work);assert.equal(s.grounding.clarificationPending(),undefined);const hash=await s.refresh();
 		const good=prepareInvocation("list_edit",{path:s.path,action:"set-checked",list:{heading:"Field library > Loan checklist"},match:"Label folder",checked:false},s.work).args;
 		assert.doesNotThrow(()=>s.grounding.guard("list_set_checked",s.path,hash,"list-set-checked",good));
@@ -67,6 +68,7 @@ test("actual ordered context refuses conflicting number preservation and permits
 		// items refresh must retain ordered-root evidence from its same-hash summary.
 		const items=await runIncise(exec,binary,["items",s.path,"--args",JSON.stringify({list:args.list})]);await s.grounding.reader("list_get",items.payload,exec,binary);s.grounding.narrow(payload());
 		assert.throws(()=>s.grounding.guard("list_remove_item",s.path,s.hash,"list-remove-item",args),/renumber automatically/);assert.equal(await readFile(s.path,"utf8"),before);
+		for(const reply of ['yes', 'do not allow renumbering', 'never renumber surviving entries', 'Append \"allow renumbering\" to Notes.', 'keep unchanged']) {s.grounding.reset(reply,s.work);assert.ok(s.grounding.clarificationPending());}
 		s.grounding.reset('In `note.md`: Delete Locate and renumber surviving entries beginning at 8.',s.work);const hash=await s.refresh();assert.doesNotThrow(()=>s.grounding.guard("list_remove_item",s.path,hash,"list-remove-item",args));
 		const changed=await runIncise(exec,binary,["list-remove-item",s.path,"--args",JSON.stringify(args),"--if-match",hash]);assert.equal(changed.code,0);assert.equal((await runIncise(exec,binary,["check",s.path])).payload.hash,changed.payload.hash);assert.equal(await readFile(s.path,"utf8"),before.replace('8. Locate\n9. Scan\n10. Store','8. Scan\n9. Store'));
 	}finally{await rm(s.work,{recursive:true,force:true});}
@@ -83,4 +85,13 @@ test("the workflow holds generic writes and opaque shell calls even if the backe
 		assert.equal(await events.get("tool_call")({toolName:"read",input:{path:s.path}},ctx),undefined);
 		assert.equal(await events.get("tool_call")({toolName:"bash",input:{command:"pwd"}},ctx),undefined);
 	}finally{await rm(s.work,{recursive:true,force:true});}
+});
+
+test("native clarification questions distinguish action choices and never claim a checker ran",()=>{
+	for(const kind of ["task-clear","number-labels"] as const){
+		const error=new MellumIntentClarification("held",kind);
+		assert.match(error.question(),/attempted edit was not executed/);
+		assert.match(error.question(),/\?/);assert.doesNotMatch(error.question(),/check status|checked clean|file unchanged/i);
+	}
+	assert.match(new MellumIntentClarification("held","task-clear").question(),/uncheck.*delete/);
 });

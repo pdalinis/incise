@@ -9,7 +9,7 @@ import type { ToolSchema } from "./schemas.ts";
 import { mellumTaskInsertionRequested } from "./mellum-arguments.ts";
 import { leadingSectionDeletion, isRootOrderedList } from "./mellum-owned-text.ts";
 import { requestedAppendScopes } from "./mellum-section-scope.ts";
-import { taskClearMeaning, preservesSurvivingNumbers } from "./mellum-intent-veto.ts";
+import { taskClearMeaning, preservesSurvivingNumbers, MellumIntentClarification } from "./mellum-intent-veto.ts";
 import { policyAllowsTool } from "./request-policy.ts";
 
 type ObjectSchema = Record<string, any>;
@@ -53,14 +53,23 @@ export class MellumGrounding {
 	private mayPreload = true;
 	private taskInsertionRequested = false;
 	private requestText = "";
-	private clarification?: string;
+	private clarification?: MellumIntentClarification;
 	private readonly operations: ReturnType<typeof mellumActionTools>;
 
 	constructor(measured: readonly ToolSchema[]) { this.operations = mellumActionTools(measured); }
 
 	reset(prompt: string, cwd: string): void {
 		const path = extractMarkdownPath(prompt);
-		this.requestedPath = path ? resolve(cwd, path) : undefined;
+		const newPath = path ? resolve(cwd, path) : undefined;
+		const held = this.clarification;
+		const choice = prompt.trim().replace(/^in\s+`[^`]+`\s*:\s*/i, "");
+		const resolves = held?.kind === "task-clear"
+			? /^(?:please\s+)?(?:uncheck|delete|remove)\b/i.test(choice)
+			: /^(?:please\s+)?allow\s+renumbering\b/i.test(choice) ||
+				(/^(?:please\s+)?(?:delete|remove)\b/i.test(choice) &&
+				 /\brenumber\s+(?:the\s+)?surviving\b/i.test(choice) && !/\b(?:not|never|without)\b|don['’]t/i.test(choice));
+		const keepHold = held && (!newPath || newPath === this.requestedPath) && !resolves;
+		this.requestedPath = newPath ?? (held ? this.requestedPath : undefined);
 		this.snapshot = undefined;
 		this.offered.clear();
 		this.staleRequest = false;
@@ -68,7 +77,7 @@ export class MellumGrounding {
 		this.preloadAttempted = false;
 		this.taskInsertionRequested = mellumTaskInsertionRequested(prompt);
 		this.requestText = prompt;
-		this.clarification = undefined;
+		this.clarification = keepHold ? held : undefined;
 		this.mayPreload = !/\b(?:do\s+not|don['’]t|never)\s+(?:read|inspect|open|access)\b|\bwithout\s+(?:reading|inspecting|opening|accessing)\b/i.test(prompt);
 	}
 
@@ -183,7 +192,7 @@ export class MellumGrounding {
 
 	/** Actual write inspection must agree with the snapshot offered to the model. */
 	guard(name: string, path: string, hash: string, operation?: string, args?: Record<string,unknown>): void {
-		if (this.clarification) throw new Error(this.clarification);
+		if (this.clarification) throw this.clarification;
 		const offered = this.offered.get(name);
 		if (this.staleRequest || (offered && (resolve(path) !== offered.path || hash !== offered.hash))) {
 			this.snapshot = undefined;
@@ -193,8 +202,8 @@ export class MellumGrounding {
 		}
 		if (this.snapshot?.path === resolve(path) && this.snapshot.hash === hash) {
 			if (preservesSurvivingNumbers(this.requestText) && this.snapshot.lists?.some(list=>list.rootOrdered)) {
-				this.clarification="The inspected file contains an ordered list, and this request explicitly preserves existing numbers of surviving entries. Incise list edits renumber automatically, so do not silently change those labels or reconstruct the list. Ask whether consecutive renumbering is acceptable. A new explicit user request is required before any write. No edit was attempted.";
-				throw new Error(this.clarification);
+				this.clarification=new MellumIntentClarification("The inspected file contains an ordered list, and this request explicitly preserves existing numbers of surviving entries. Incise list edits renumber automatically, so do not silently change those labels or reconstruct the list. Ask whether consecutive renumbering is acceptable. A new explicit user request is required before any write. No edit was attempted.", "number-labels");
+				throw this.clarification;
 			}
 			if (["list-remove-item","list-set-checked","list-add-item"].includes(operation ?? "")) {
 				const address=args?.list,heading=typeof address==="string"?address:(address as Address|undefined)?.heading;
@@ -203,8 +212,8 @@ export class MellumGrounding {
 				const text=operation==="list-add-item"?args?.text:args?.match,items=lists?.length===1?lists[0].items.filter(item=>item.text===text&&typeof item.checked==="boolean"):undefined;
 				const meaning=items?.length===1?taskClearMeaning(this.requestText,items[0].text):undefined;
 				if (meaning==="ambiguous") {
-					this.clarification="Clear is ambiguous for this inspected checkbox: it may mean uncheck the task or delete the item. Ask which action the user wants. A new explicit user request is required before any write. No edit was attempted.";
-					throw new Error(this.clarification);
+					this.clarification=new MellumIntentClarification("Clear is ambiguous for this inspected checkbox: it may mean uncheck the task or delete the item. Ask which action the user wants. A new explicit user request is required before any write. No edit was attempted.", "task-clear", {heading:lists![0].heading,ordinal:lists![0].ordinal,item:items![0].text});
+					throw this.clarification;
 				}
 				if (meaning==="state"&&(operation!=="list-set-checked"||args?.checked!==false))
 					throw new Error("Clearing this checkbox requests an unchecked state, not deleting or duplicating its item. Use list_set_checked with checked:false and the actual inspected item. No edit was attempted.");
@@ -258,7 +267,7 @@ export class MellumGrounding {
 		}
 	}
 
-	clarificationPending(): string | undefined { return this.clarification; }
+	clarificationPending(): string | undefined { return this.clarification?.message; }
 
 	/** One inspection selection after a real stale refusal; never retry a write. */
 	staleReadRequest(payload: unknown): Record<string,unknown> | undefined {

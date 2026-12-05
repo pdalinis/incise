@@ -29,3 +29,16 @@ export function preservesSurvivingNumbers(prompt: string): boolean {
 	const body=requestBody(prompt).replace(/"(?:[^"\\]|\\.)*"|“[^”]*”|`[^`]*`/g," ");
 	return /\b(?:preserve|keep|retain)\b[^.!?;\r\n]{0,120}\b(?:existing|current|original)\s+numbers\s+(?:of|on|for)\s+(?:the\s+)?(?:surviving|remaining)\s+(?:items|entries)\b/i.test(body);
 }
+
+export type MellumClarificationKind = "task-clear" | "number-labels";
+export class MellumIntentClarification extends Error {
+	readonly kind: MellumClarificationKind;
+	readonly target?: { heading: string; ordinal: number; item: string };
+	constructor(message: string, kind: MellumClarificationKind,
+		target?: { heading: string; ordinal: number; item: string }) { super(message); this.kind=kind; this.target=target; }
+	question(): string {
+		return this.kind === "task-clear"
+			? "This attempted edit was not executed. Should I uncheck the task or delete the item? Reply uncheck or delete."
+			: "This attempted edit was not executed. Incise list edits renumber surviving entries. May I renumber them consecutively? Reply allow renumbering or keep unchanged.";
+	}
+}

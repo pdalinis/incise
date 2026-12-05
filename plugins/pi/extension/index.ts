@@ -16,6 +16,7 @@ import { binaryVersion, processError, runIncise } from "./runner.ts";
 import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { installSenseNovaWorkflow } from "./sensenova-workflow.ts";
 import { installMellumWorkflow, MELLUM_COMPLETION } from "./mellum-workflow.ts";
+import { MellumIntentClarification } from "./mellum-intent-veto.ts";
 import { MellumGrounding } from "./mellum-grounding.ts";
 import { mellumItemPayloadRemedy } from "./mellum-arguments.ts";
 import { mellumConditionalAppend } from "./mellum-conditions.ts";
@@ -127,9 +128,18 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 				}
 				return runIncise(pi.exec.bind(pi), binary.path, argv, signal);
 			};
-			const result = invocation.write
-				? await withFileMutationQueue(invocation.path, call)
-				: await call();
+			let result;
+			try {
+				result = invocation.write ? await withFileMutationQueue(invocation.path, call) : await call();
+			} catch (error) {
+				if (!(error instanceof MellumIntentClarification) || !mellumEnabled(ctx) || !inspection) throw error;
+				return {
+					content: [{type:"text",text:error.question()}],
+					details: {changed:false,validated:true,mutationExecuted:false,route:"intent-clarification",
+						kind:error.kind,target:error.target,path:invocation.path,hash:inspection.hash,inspection},
+					terminate:true,
+				};
+			}
 			if (result.code !== 0 || result.payload.ok === false) throw processError(result);
 
 			if (invocation.write) {
