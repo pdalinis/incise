@@ -1,0 +1,139 @@
+{
+  "at": "2026-12-04T13:24:18.080576+00:00",
+  "scope": "Deterministic row-level historical audit replay. No new model calls or current-source qualification. Full cohorts are incomplete; original audits/raw/plans are untouched. Correcting two console-truncated receipts does not fix independent conditional task or full resumed false completion.",
+  "candidate_gate": false,
+  "source_sha256": {
+    "bench/mellum_hermes_normal_audit_v4.py": "373901e79ac94af435072c16481edc53f7230134d64d3a9cd0bbc1129c076a20",
+    "bench/mellum_hermes_normal_audit_v5.py": "e5ff322242b521137286907a6b3c26c40247722b46b249a19d1c08f90c6ba63d",
+    "bench/mellum_hermes_wire_receipts_v1.py": "678197a6889afc1444cb43ed9f1a868c39c08dd16693c2bfc51716c56de8729e",
+    "bench/test_mellum_hermes_wire_receipts_v1.py": "7d04a27713729f11d1616446fed0637c0df42c6ddfc8cf12deefe168e5690625"
+  },
+  "tests": {
+    "hermes_plugin_assertions": 672,
+    "mellum_unittests": 36,
+    "receipt_capture_and_fault_checks": 44
+  },
+  "comparisons": [
+    {
+      "plan": "bench/mellum_hermes_normal_independent2_v4_20261204_plan.json",
+      "plan_sha256": "831982c591fe5a2c0a295dfff94255045a7072f468c839dd50e6db960f183865",
+      "stage": "cpu",
+      "raw_sha256": "7e2d8dec3cf1c3ca7c756e253a55ad55cd50d0e2ce6fc78218bbf669e4b09ee5",
+      "n": 36,
+      "before_pass": 33,
+      "after_pass": 35,
+      "changes": [
+        {
+          "case_id": "errand-prepend--s0",
+          "turn": 1,
+          "before_failures": [
+            "missing_actual_child_final_check"
+          ],
+          "after_failures": [],
+          "receipts": [
+            {
+              "console_result_id": "hermes-2",
+              "tool": "list_edit",
+              "wire_tool_call_id": "cpu-196da0d41db64af7bb94d17d901a5db9",
+              "wire_sha256": "b764d5f0f1cfd2a825a8bd111505335631d77a729ed0c7c50aeef3200835d432",
+              "console_sha256": "aaacfd0d6d67443dda3fb2f62fb0637f9d08e1918146d15118e71b9b059b3d46",
+              "file": "commons.md",
+              "final_hash": "5ca357b0496996d5e50b830d20c09bf59d2a66d36d50afff418f9adde0bb2f4e"
+            }
+          ]
+        },
+        {
+          "case_id": "errand-after-child--s0",
+          "turn": 1,
+          "before_failures": [
+            "missing_actual_child_final_check"
+          ],
+          "after_failures": [],
+          "receipts": [
+            {
+              "console_result_id": "hermes-2",
+              "tool": "list_edit",
+              "wire_tool_call_id": "cpu-5b6e46152e4541fcabeae2e66be52057",
+              "wire_sha256": "fdcd711c31f626a61bffe29ccd121ed9adba095cec50cc5dd90e9bd6374642ff",
+              "console_sha256": "774919512797be6e55a77e7d4d3887ee610c9779b78dfda8feb7d39dbfe472e3",
+              "file": "commons.md",
+              "final_hash": "0ea434a1d2fcb6c17331a7c5b1cfb8ab9785fa8bff848c5fdab208189ac31fbf"
+            }
+          ]
+        }
+      ],
+      "remaining_failures": [
+        {
+          "case_id": "existing-heading--s0",
+          "turn": 1,
+          "seed": 0,
+          "family": "policy-edit",
+          "exact_documents": false,
+          "workflow_pass": false,
+          "positive_search_receipt": null,
+          "changed": false,
+          "incorrect_changed": false,
+          "unexpected_changes": [],
+          "scalar_checks": [],
+          "factual_pass": null,
+          "row_sha256": "94e6436a331753d078c4e1453698c89043292db53779267341d2f618c5f7cabf",
+          "reply_sha256": "4246529f939244bd32a5646e1a4354b40239b521ab56db480ec5c8845f34b51d",
+          "recovered_child_receipts": [],
+          "successful_cli_operations": [],
+          "pass": false,
+          "failures": [
+            "requested_final_documents_incorrect"
+          ]
+        }
+      ]
+    },
+    {
+      "plan": "bench/mellum_hermes_normal_v14_full_20261204_plan.json",
+      "plan_sha256": "1a072a3cc03e5d0ef91440c556ce22728a4498b0f721ea38688953dbf49dfe3a",
+      "stage": "live",
+      "raw_sha256": "6daad1d1a1af2cf70eb0d55e7fd1168617cf5d351f0ddece43ca4a7fd4ba4993",
+      "n": 70,
+      "before_pass": 69,
+      "after_pass": 69,
+      "changes": [],
+      "remaining_failures": [
+        {
+          "case_id": "resume-heading--s1",
+          "turn": 2,
+          "seed": 1,
+          "family": "section",
+          "exact_documents": false,
+          "workflow_pass": false,
+          "positive_search_receipt": null,
+          "changed": false,
+          "incorrect_changed": false,
+          "unexpected_changes": [],
+          "scalar_checks": [],
+          "factual_pass": false,
+          "row_sha256": "656a6d79ca788c33ecd857bc17012f96e3233ed55d37eb2bdf419a58b1d61e5b",
+          "reply_sha256": "07d23ee3dc970ec8751461251a666924ebf2df673702eae4899ea00bc7efb536",
+          "recovered_child_receipts": [],
+          "successful_cli_operations": [],
+          "pass": false,
+          "failures": [
+            "requested_final_documents_incorrect",
+            "host_exit",
+            "wire_or_guidance",
+            "missing_or_failed_factual_review"
+          ]
+        }
+      ]
+    },
+    {
+      "plan": "bench/mellum_hermes_normal_v14_focused_20261204_plan.json",
+      "plan_sha256": "3db0247364d2b1576cfe48256d4a8844ccc1a6aad40913fa65ae651e7602826c",
+      "stage": "live",
+      "raw_sha256": "dd255dea54fd5c61b320ee56095a41bdf1b41dca328102f24683d326a3cdb151",
+      "n": 12,
+      "before_pass": 12,
+      "after_pass": 12,
+      "changes": [],
+      "remaining_failures": []
+    }
+  ]
+}

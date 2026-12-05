@@ -18,14 +18,23 @@ import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { approvedSectionAppendPrompt } from "./approved-followup.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
+import { conditionalAppend, literalRequest } from "./literal-requests.ts";
+import { mellumConditionalAppend } from "./mellum-conditions.ts";
+import { bindLiteralRequest, parseLevelOutline, type LiteralBinding, type LiteralReaders } from "./literal-binding.ts";
+import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
+import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
+import { ownedCellPair, bindOwnedCellPair } from "./mellum-owned-cells.ts";
+import { literalCell, literalAssignment, literalRowCell, literalRowAdd, bindLiteralCell } from "./mellum-table.ts";
+import { labelledRowAdd, labelledRowValues, ownedSectionAppend, ownedSectionBody, ownedSectionRename, ownedSectionLevel, ownsLevelSnapshot, ownedLeafDelete, ownedListInsertion, isRootOrderedList } from "./mellum-owned-text.ts";
+import { literalMellumTaskState, bindMellumTaskState } from "./mellum-task-state.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
 	"frontmatter-typed" | "frontmatter-create" | "frontmatter-delete" |
-	"frontmatter-release" | "list-remove-target" |
+	"frontmatter-release" | "literal-compound" | "list-remove-target" |
 	"list-append-target" | "list-set-checked-target" |
 	"table-add-row-target" | "table-delete-row-target" |
-	"table-update-cell-target" | "table-update-values-target" | "table-query" | "condition-result" | "approval-request" | "list-inspection";
+	"table-update-cell-target" | "table-update-values-target" | "table-query" | "condition-result" | "approval-request" | "section-clarification" | "list-inspection";
 
 export interface OutlineEntry {
 	path: string;
@@ -155,9 +164,11 @@ interface RouteSpec {
 	resolvedArguments?(params: Record<string, unknown>): Record<string, unknown>;
 	systemPrompt: string;
 	inspection?: string;
+	allowNativeCompletion?: boolean;
 }
 
 interface RoutedState {
+	typedFrontmatter?: boolean;
 	spec: RouteSpec;
 	completed: boolean;
 	readAttempted?: boolean;
@@ -321,9 +332,19 @@ export function sectionAppendIntent(
 export function sectionDeleteIntent(
 	prompt: string,
 	entries: OutlineEntry[],
+	explicitSubtree = false,
 ): SectionDeleteIntent | undefined {
 	const request = sectionInsertionRequest(prompt).trim();
 	if (/\b(?:do\s+not|don't|must\s+not)\s+delete\b/i.test(request)) return undefined;
+	if (explicitSubtree) {
+		const unframed = request.replace(/^in\s+`[^`\n]+\.md`\s*:\s*/i, "");
+		const whole = /^(?:delete|remove)\s+(?:the\s+)?(?:named\s+)?(.+?)\s+section\s+(?:and\s+all\s+(?:of\s+)?its\s+(?:descendants|subsections)|including\s+all\s+(?:of\s+)?its\s+(?:descendants|subsections))\s*[.!]?(?:\s+(?:leave|keep)\s+(?:the\s+)?(?:other|remaining)\s+[^.!?\n]+?\s+(?:intact|unchanged)\s*[.!]?)?$/i.exec(unframed);
+		if (whole) {
+			const requested = whole[1].trim().replace(/^["“']|["”']$/g, "");
+			const target = requested.length <= 240 ? resolveOutlineTarget(entries, requested) : undefined;
+			return target ? { target } : undefined;
+		}
+	}
 	const match = request.match(
 		/^delete\s+the\s+([^\n]+?)\s+section\s+under\s+([^\n,]+?),\s*including\s+everything\s+in\s+it\s*[.!]?$/i,
 	);
@@ -1009,11 +1030,155 @@ async function routeForPrompt(
 	prompt: string,
 	cwd: string,
 	wholeTableRead = false,
+	explicitSubtree = false,
+	literalRequests = false,
+	literalOutline?: { path: string; hash: string; value: OutlineEntry[] },
 ): Promise<RouteSpec | undefined> {
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
-	const section = sectionIntent(prompt);
+	const leaf = literalRequests ? ownedLeafDelete(prompt) : undefined;
+	if (leaf) {
+		const result = await runIncise(pi.exec.bind(pi),binary.path,["outline",path]);
+		if (result.code !== 0 || result.payload.ok === false || typeof result.payload.hash !== "string") return;
+		const entries = parseOutline(String(result.payload.text ?? "")),target = resolveOutlineTarget(entries,leaf.section),parent = resolveOutlineTarget(entries,leaf.parent);
+		if (!target || !parent || !target.startsWith(parent+" > ") || entries.some(entry=>entry.path.startsWith(target+" > "))) return;
+		return {kind:"section-delete-target",path,hash:result.payload.hash,operation:"section-delete",write:true,
+			arguments:()=>({section:target,subtree:false}),allowNativeCompletion:true,
+			schema:{name:"section_delete_target",description:"Delete the complete requested leaf section while retaining the inspected parent heading and its introduction. Supply no arguments.",parameters:{type:"object",properties:{},additionalProperties:false}},
+			inspection:`Host inspection: actual outline at input hash ${result.payload.hash};unique leaf and protected parent resolved.`,
+			systemPrompt:"Incise resolved the entire leaf deletion and parent-preservation request through its actual outline. Use section_delete_target once without arguments. The host supplies the unique leaf and guarded input hash;the parent heading and introduction are retained."};
+	}
+	const literalAdd = literalRequests ? literalRowAdd(prompt) : undefined;
+	const labelledAdd = literalRequests ? labelledRowAdd(prompt) : undefined;
+	if (literalAdd || labelledAdd) {
+		const result = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);
+		if (result.code !== 0 || result.payload.ok === false ||
+			typeof result.payload.hash !== "string" || !/^[a-f0-9]{64}$/.test(result.payload.hash)) return;
+		const table = resolveTableEntry(parseTableSummary(String(result.payload.text ?? "")), (literalAdd ?? labelledAdd)!.heading);
+		if (!table) return;
+		const values = literalAdd?.values ?? labelledRowValues(labelledAdd!,table.columns);
+		if (!values || table.columns.length !== values.length || new Set(table.columns).size !== table.columns.length) return;
+		const schema = tableAddRowSchema(table);
+		return { kind: "table-add-row-target", path, hash: result.payload.hash, schema,
+			operation: "table-add-row", write: true,
+			arguments: () => ({ table: { heading: table.heading, ordinal: table.ordinal }, values: [...values] }),
+			inspection: `Host inspection: tables at input hash ${result.payload.hash}; one target with exactly ${table.columns.length} columns.`,
+			systemPrompt: `Incise resolved the complete comma-separated row against the inspected column order. Use ${schema.name} once with no arguments; the host supplies the exact cells and guarded input hash.`,
+		};
+	}
+	const cell = literalRequests ? (literalCell(prompt) ?? literalAssignment(prompt) ?? literalRowCell(prompt)) : undefined;
+	if (cell) {
+		const binding = await bindLiteralCell(cell, {
+			async tables() { const r = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);
+				return r.code === 0 && r.payload.ok !== false ? { hash: String(r.payload.hash ?? ""), value: parseTableSummary(String(r.payload.text ?? "")) } : undefined; },
+			async rows(table) { const r = await runIncise(pi.exec.bind(pi), binary.path, ["rows", path, "--args", JSON.stringify({ table: { heading: table.heading, ordinal: table.ordinal } })]);
+				return r.code === 0 && r.payload.ok !== false ? { hash: String(r.payload.hash ?? ""), value: r.payload } : undefined; },
+		});
+		if (!binding) return undefined;
+		return { kind: "table-update-cell-target", path, hash: binding.hash, operation: "table-update-cell", write: true,
+			arguments: () => ({ ...binding.arguments }), allowNativeCompletion: !binding.unchanged,
+			schema: { name: "table_update_cell_target", description: "Apply the complete literal cell change to the unique row and column resolved by Incise. Stored source selectors are copied from the actual reader. Supply no arguments.",
+				parameters: { type: "object", properties: {}, additionalProperties: false } },
+			inspection: `Host inspection: tables and unfiltered rows agree at input hash ${binding.hash}; unique row label and output column resolved.`,
+			systemPrompt: "Incise resolved the complete cell request through its actual table and row readers. Use table_update_cell_target once with no arguments; the host supplies the exact stored-source selector and the user's replacement value without escaping it.",
+		};
+	}
+	const compound = literalRequests ? compoundLiteral(prompt) : undefined;
+	const cellPair = literalRequests ? ownedCellPair(prompt) : undefined;
+	if (compound || cellPair) {
+		const read = async (command: string, args?: Record<string, unknown>) => {
+			const result = await runIncise(pi.exec.bind(pi), binary.path, [command, path, ...(args ? ["--args", JSON.stringify(args)] : [])]);
+			return result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" ? result.payload : undefined;
+		};
+		const binding = cellPair ? await bindOwnedCellPair(cellPair, {
+			async tables() { const p = await read("tables"); return p ? { hash: p.hash as string, value: parseTableSummary(String(p.text ?? "")) } : undefined; },
+			async rows(table) { const p = await read("rows", { table: { heading: table.heading, ordinal: table.ordinal } }); return p ? { hash: p.hash as string, value: p } : undefined; },
+		}) : await bindCompoundLiteral(compound!, {
+			async outline() { const p = await read("outline"); return p ? { hash: p.hash as string, value: parseOutline(String(p.text ?? "")) } : undefined; },
+			async lists() { const p = await read("lists"); return p ? { hash: p.hash as string, value: parseListSummary(String(p.text ?? "")) } : undefined; },
+			async items(list) { const p = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });
+				return p ? { hash: p.hash as string, value: listItems(p, list) } : undefined; },
+			async keys() { const p = await read("keys"); return p ? { hash: p.hash as string, value: p } : undefined; },
+		});
+		if (!binding) return undefined;
+		return { kind: "literal-compound", path, hash: binding.hash, write: true,
+			operation: binding.operations[0].operation, arguments: () => ({ ...binding.operations[0].arguments }),
+			followups: () => binding.operations.slice(1).map(op => ({ operation: op.operation, arguments: { ...op.arguments } })),
+			allowNativeCompletion: !binding.unchanged,
+			schema: { name: "literal_compound_target", description: "Complete the entire literal request already resolved through Incise. The host owns the ordered operations and every argument; supply no arguments.",
+				parameters: { type: "object", properties: {}, additionalProperties: false } },
+			inspection: `Host inspection: ${binding.readers.join(", ")} agree at input hash ${binding.hash}; both requested operations are resolved.`,
+				systemPrompt: "Incise resolved the entire two-step literal request through its readers. Use literal_compound_target once with no arguments. The host applies the guarded operations in the requested order and checks changed final bytes." +
+					(compound?.some(step=>"kind" in step&&step.kind==="set-checked") ? " An already-correct checkbox is retained under the same input-hash guard." : "") +
+				(binding.unchanged ? " Both requested values were already observed. Report whether the guarded operation changed any bytes using its actual result; do not invent an edit or a check." : ""),
+		};
+	}
+	const typed = literalRequests ? typedLiteral(prompt) : undefined;
+	if (typed) {
+		const result = await runIncise(pi.exec.bind(pi), binary.path, ["keys", path]);
+		if (result.code !== 0 || result.payload.ok === false || typeof result.payload.hash !== "string") return undefined;
+		const binding = bindTypedLiteral(typed, result.payload);
+		if (!binding) return undefined;
+		const schema = frontmatterSchema(typed.valueType, typed.key);
+		return { kind: "frontmatter-typed", path, hash: binding.hash, schema, operation: "frontmatter-set-typed", write: true,
+			arguments: () => binding.args,
+			allowNativeCompletion: !binding.unchanged,
+			inspection: `Host inspection: keys at file hash ${result.payload.hash}; unique scalar key ${JSON.stringify(typed.key)}.`,
+			systemPrompt: `Incise resolved the complete typed assignment through its keys reader. Use ${schema.name} once with no arguments; the host supplies the exact key, JSON value, must-exist requirement and input hash.`,
+		};
+	}
+	const nestedTask = literalRequests ? literalMellumTaskState(prompt) : undefined;
+	const orderedInsertion = literalRequests ? ownedListInsertion(prompt) : undefined;
+	const ownedLevel = literalRequests ? ownedSectionLevel(prompt) : undefined;
+	const literal = nestedTask ?? (literalRequests ? orderedInsertion ?? ownedLevel?.request ?? literalRequest(prompt) ?? ownedSectionRename(prompt) ?? mellumConditionalAppend(prompt) ?? ownedSectionAppend(prompt) : undefined);
+	if (literal) {
+		const read = async (command: string, args?: Record<string, unknown>) => {
+			const result = await runIncise(pi.exec.bind(pi), binary.path,
+				[command, path, ...(args ? ["--args", JSON.stringify(args)] : [])]);
+			return result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" ? result.payload : undefined;
+		};
+		const readers: LiteralReaders = {
+			async outline() { if (literalOutline?.path === path && !ownedLevel) return literalOutline;
+				const result = await read("outline");
+				if (!result) return;
+				const value = literal.kind === "set-level" && literal.requiredDescendant
+					? parseLevelOutline(String(result.text ?? "")) : parseOutline(String(result.text ?? ""));
+				if (ownedLevel && (!value || !ownsLevelSnapshot(ownedLevel,value))) return;
+				return value ? { hash: result.hash as string, value } : undefined; },
+			async lists() { const result = await read("lists"); return result ? { hash: result.hash as string, value: parseListSummary(String(result.text ?? "")).filter(entry => !orderedInsertion || isRootOrderedList(String(result.text ?? ""),entry)) } : undefined; },
+			async items(list) { const result = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });
+				if (!result) return;
+				const value = listItems(result,list);
+				if (orderedInsertion && value.some(item => item.checked !== null || item.text === orderedInsertion.text)) return;
+				if (orderedInsertion && value.some(item => [orderedInsertion.after,orderedInsertion.before].includes(item.text) && (item.depth!==0 || item.parent!==null))) return;
+				return { hash:result.hash as string,value }; },
+		};
+		const binding = nestedTask ? await bindMellumTaskState(nestedTask, readers) : await bindLiteralRequest(literal, readers);
+		// A recognized request with unresolved or stale addresses must not fall
+		// through to a less specific partial prepared operation.
+		if (!binding) return undefined;
+		const routes: Record<LiteralBinding["operation"], { kind: SafeRouteKind; name: string }> = {
+			"section-append": { kind: "section-append", name: "section_append_target" },
+			"section-insert": { kind: "section-insert", name: "section_insert_target" },
+			"section-set-level": { kind: "section-set-level-target", name: "section_set_level_target" },
+			"section-rename": { kind: "section-rename", name: "section_rename_target" },
+			"list-add-item": { kind: "list-append-target", name: "list_append_target" },
+			"list-set-checked": { kind: "list-set-checked-target", name: "list_set_checked_target" },
+			"list-remove-item": { kind: "list-remove-target", name: "list_remove_target" },
+		};
+		const route = routes[binding.operation];
+		return { kind: route.kind, path, hash: binding.hash, operation: binding.operation, write: true,
+			schema: { name: route.name, description: `Apply the exact literal request to the already inspected target ${JSON.stringify(binding.target)}. The host owns every argument; supply no arguments.`,
+				parameters: { type: "object", properties: {}, additionalProperties: false } },
+			arguments: () => ({ ...binding.arguments }),
+			systemPrompt: `Incise resolved the complete literal request through its ${binding.readers.join(" and ")} readers. Use ${route.name} once with no arguments; the host supplies the exact operation, address, values and input hash.`,
+			inspection: `Host inspection: ${binding.readers.join(" and ")} at file hash ${binding.hash}; unique target ${JSON.stringify(binding.target)}.`,
+		};
+	}
+	const ownedBody = literalRequests ? literalBody(prompt) ?? ownedSectionBody(prompt) : undefined;
+	const section = ownedBody ? { kind: "section-replace-body" as const, target: ownedBody.section,
+		body: ownedBody.body, directChild: ownedBody.preservedChild } : sectionIntent(prompt);
 	const insertionRequest = sectionInsertionRequest(prompt);
 	const mayInsert = /\b(?:section|subsection)\b/i.test(insertionRequest)
 		? insertionAnchor(prompt)
@@ -1021,7 +1186,7 @@ async function routeForPrompt(
 	const mayAppend = /\badd\b[^\n]*\b(?:section|sections|release\s+itself)\b/i.test(insertionRequest);
 	const mayDelete = /^delete\s+the\s+[^\n]+?\s+section\s+under\s+[^\n,]+?,\s*including\s+everything\s+in\s+it\s*[.!]?$/i.test(
 		insertionRequest.trim(),
-	);
+	) || (explicitSubtree && /\b(?:delete|remove)\b[^\n]*\bsection\b[^\n]*\b(?:descendants|subsections)\b/i.test(insertionRequest));
 	const maySetLevel = /\bpromote\s+the\s+[^\n]+?\s+heading\s+under\s+[^\n]+?\s+to\s+a\s+(?:first|second|third|fourth|fifth|sixth)-level\s+heading\b/i.test(
 		insertionRequest,
 	);
@@ -1090,7 +1255,7 @@ async function routeForPrompt(
 				systemPrompt: `Incise resolved the requested section and exact quoted sentence, and activated section_append_target. Use section_append_target once with no arguments; the host supplies the file, section, and literal text.`,
 			};
 		}
-		const deletion = sectionDeleteIntent(prompt, entries);
+		const deletion = sectionDeleteIntent(prompt, entries, explicitSubtree);
 		if (deletion) {
 			const schema = sectionDeleteSchema(deletion);
 			return {
@@ -1123,7 +1288,7 @@ async function routeForPrompt(
 		const result = await runIncise(pi.exec.bind(pi), binary.path, ["keys", path]);
 		if (result.code !== 0 || result.payload.ok === false) return undefined;
 		if (typeof result.payload.hash !== "string") return undefined;
-		const resolved = resolveFrontmatterTypedIntent(frontmatter, result.payload);
+		const resolved = resolveFrontmatterTypedIntent(frontmatter, literalRequests ? mellumReadablePacket(result.payload) : result.payload);
 		if (!resolved) return undefined;
 		const schema = frontmatterSchema(frontmatter.valueType, resolved.key);
 		const instruction = `Incise inspected the frontmatter, resolved the exact key and typed value, and activated ${schema.name}. This custom tool is available even if the base tool summary says none. Call ${schema.name} exactly once with no arguments; the host supplies the complete guarded update.`;
@@ -1583,9 +1748,15 @@ async function contextualTableRoute(pi: ExtensionAPI, binary: ResolvedBinary,
 }
 
 export interface SafeRoutedOptions {
+	preserveFrontmatterTypes?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	prepareLiteralRequests?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	additionalOwnedTools?: readonly string[];
+	fallbackTools?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): string[] | undefined;
+	canPrepare?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): boolean;
+	prepareExplicitSubtreeDelete?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareWholeTableRead?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareContextualTable?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
-	nativeCompletion?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string): boolean;
+	nativeCompletion?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string, schema?: ToolSchema): boolean;
 	useOperationDelta?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	requestPolicy?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): PreparedRequestPolicy | undefined;
 	standardTools: string[];
@@ -1607,17 +1778,17 @@ export function installSafeRoutedProfile(
 	options: SafeRoutedOptions,
 ): { markdownMutationRemedy(toolName: string): string | undefined; requestPolicyState(): { policy: PreparedRequestPolicy | undefined } | undefined; preparedReadBinding(): string | undefined; approvedFollowupBinding(): string | undefined; preparedWriteBinding(): string | undefined } {
 	const routedNames = new Set([
-		"list_readback_target", "condition_result_target", "approval_request_target", "list_inspection_target",
+		"list_readback_target", "condition_result_target", "approval_request_target", "section_clarification_target", "list_inspection_target",
 		"section_rename_target", "section_replace_target", "section_insert_target",
 		"section_append_target", "section_delete_target", "section_set_level_target",
 		"frontmatter_clear", "frontmatter_set_string", "frontmatter_set_integer",
 		"frontmatter_set_boolean", "frontmatter_create_target", "frontmatter_delete_target",
-		"frontmatter_release_target", "list_remove_target",
+		"frontmatter_release_target", "literal_compound_target", "list_remove_target",
 		"list_append_target", "list_set_checked_target",
 		"table_add_row_target", "table_delete_row_target", "table_update_cell_target",
 		"table_query",
 	]);
-	const ownedNames = new Set([...options.standardTools, ...routedNames]);
+	const ownedNames = new Set([...options.standardTools, ...routedNames, ...(options.additionalOwnedTools ?? [])]);
 	let state: RoutedState | undefined;
 	let completionHookInstalled = false;
 	let policyDeferredRead = false;
@@ -1722,12 +1893,14 @@ export function installSafeRoutedProfile(
 				try {
 					const args = spec.arguments(params as Record<string, unknown>);
 					const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
-					const operations = [{ operation: spec.operation, arguments: args }, ...followups];
+					const operations = [{ operation: spec.operation, arguments: args }, ...followups].map(operation =>
+						({ ...operation, operation: mellumCoreOperation(operation.operation, binding.typedFrontmatter === true) }));
 					const invoke = async () => {
 						const original = followups.length > 0 ? await readFile(spec.path) : undefined;
 						let expectedHash = spec.hash;
 						let result: InciseResult | undefined;
 						const descriptions: string[] = [];
+						let anyChanged = false;
 						for (let index = 0; index < operations.length; index += 1) {
 							const operation = operations[index];
 							const argv = [
@@ -1749,10 +1922,12 @@ export function installSafeRoutedProfile(
 								return result;
 							}
 							if (typeof result.payload.description === "string") descriptions.push(result.payload.description);
+							anyChanged ||= result.payload.changed === true;
 							expectedHash = typeof result.payload.hash === "string"
 								? result.payload.hash : undefined;
 						}
 						if (!result) throw new Error("Routed Incise request had no operations.");
+						if (spec.kind === "literal-compound") result.payload.changed = anyChanged;
 						if (binding.terminate && descriptions.length > 1) result.payload.description = descriptions.join("\n");
 						return result;
 					};
@@ -1820,7 +1995,25 @@ export function installSafeRoutedProfile(
 			? contextualTableRequest(event.prompt, ctx.sessionManager.getBranch(), ctx.cwd) : undefined;
 		let policy = options.requestPolicy?.(ctx, event.prompt);
 		let conditionHash: string | undefined;
+		let conditionOutline: { path: string; hash: string; value: OutlineEntry[] } | undefined;
 		let falseCondition: { path: string; hash: string; heading: string } | undefined;
+		let sectionAmbiguity: { path: string; hash: string; heading: string; candidates: string[] } | undefined;
+		if (policy?.sectionClarification) {
+			const found = extractMarkdownPath(event.prompt);
+			if (found) {
+				const path = resolve(ctx.cwd, found);
+				const result = await runIncise(pi.exec.bind(pi), binary.path, ["outline", path]);
+				if (result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string") {
+					const heading = policy.sectionClarification;
+					const candidates = parseOutline(String(result.payload.text ?? "")).filter(entry => entry.heading === heading || entry.path === heading).map(entry => entry.path);
+					if (candidates.length === 1) conditionHash = result.payload.hash;
+					else if (candidates.length > 1 && new Set(candidates).size === candidates.length) {
+						sectionAmbiguity = { path, hash: result.payload.hash, heading, candidates };
+						policy = { ...policy, inspectionComplete: true };
+					}
+				}
+			}
+		}
 		if (policy?.mode === "conditional" && policy.headingCondition) {
 			const found = extractMarkdownPath(event.prompt);
 			if (found) {
@@ -1838,15 +2031,65 @@ export function installSafeRoutedProfile(
 				}
 			}
 		}
+		if (policy?.mode === "conditional" && options.prepareLiteralRequests?.(ctx)) {
+			const request = conditionalAppend(event.prompt) ?? mellumConditionalAppend(event.prompt);
+			const found = request?.requiredChild ? extractMarkdownPath(event.prompt) : undefined;
+			if (request?.requiredChild && found) {
+				const path = resolve(ctx.cwd, found);
+				const result = await runIncise(pi.exec.bind(pi), binary.path, ["outline", path]);
+				if (result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" &&
+					/^[a-f0-9]{64}$/.test(result.payload.hash)) {
+					const entries = parseOutline(String(result.payload.text ?? ""));
+					const parent = resolveOutlineTarget(entries, request.section);
+					if (parent) {
+						const child = parent + " > " + request.requiredChild;
+						if (entries.some(entry => entry.path === child)) {
+							conditionHash = result.payload.hash;
+							conditionOutline = { path, hash: result.payload.hash, value: entries };
+						} else {
+							falseCondition = { path, hash: result.payload.hash, heading: child };
+							policy = { mode: "read-only", inspectionComplete: true, context:
+								`The host inspected the actual outline at input hash ${result.payload.hash}. ` +
+								`The unique section ${JSON.stringify(parent)} has no direct child ${JSON.stringify(request.requiredChild)}. ` +
+								"The condition is false; no edit was performed. Report that the file was left unchanged. " +
+								"Do not claim a model-issued inspection or structural check." };
+						}
+					}
+				}
+			}
+		}
 		const routingPrompt = approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
-		const spec = !policy || conditionHash
+		const spec = (!policy || conditionHash) && options.canPrepare?.(ctx, event.prompt) !== false
 			? (contextual ? await contextualTableRoute(pi, binary, contextual, ctx.cwd) : undefined) ??
-				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx)) : undefined;
+				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx), options.prepareLiteralRequests?.(ctx), conditionOutline) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		policyState = { policy };
 		if (policy) {
 			const reads = new Set(["table_get", "md_tables", "md_lists", "md_outline"]);
 			activate(policy.inspectionComplete ? [] : options.standardTools.filter((name) => reads.has(name)));
+			if (sectionAmbiguity && options.nativeCompletion?.(ctx, "section-clarification", event.prompt)) {
+				const decision = sectionAmbiguity;
+				const token = decisionToken = {};
+				const description = "Ask which of the actual inspected matching sections to rename, without editing. Supply no arguments; ends the turn with the factual candidates and question.";
+				pi.registerTool({ name: "section_clarification_target", label: "section_clarification_target", description,
+					parameters: { type: "object", properties: {}, additionalProperties: false } as TSchema,
+					async execute(_id, params, signal) {
+						if (decisionToken !== token) throw new Error("This clarification is no longer active.");
+						if (Object.keys(params as Record<string, unknown>).length) throw new Error("The resolved clarification takes no arguments.");
+						const current = await runIncise(pi.exec.bind(pi), binary.path, ["outline", decision.path], signal);
+						if (current.code !== 0 || current.payload.ok === false) throw processError(current);
+						if (current.payload.hash !== decision.hash) throw new Error("The document changed after ambiguity inspection; request a fresh evaluation.");
+						decisionToken = undefined;
+						const text = `Unchanged: more than one section matches ${JSON.stringify(decision.heading)}:\n` +
+							decision.candidates.map(path => `- ${path}`).join("\n") + "\nWhich section should I rename?";
+						return { ...toolResult(text, { path: decision.path, hash: decision.hash, changed: false, validated: true,
+							route: "section-clarification", heading: decision.heading, candidates: decision.candidates }), terminate: true };
+					},
+				});
+				activate(["section_clarification_target"]);
+				policy.context = "Incise inspected the requested heading and found multiple actual candidates. Use section_clarification_target once with no arguments to ask which one, without editing.";
+				if (event.systemPromptOptions) event.systemPromptOptions.toolSnippets.section_clarification_target = description;
+			}
 			if (policy.listInspection && options.nativeCompletion?.(ctx, "list-inspection", event.prompt)) {
 				const found = extractMarkdownPath(event.prompt);
 				if (found) {
@@ -1941,11 +2184,11 @@ export function installSafeRoutedProfile(
 		}
 		if (!spec) {
 			options.onRoute?.("standard");
-			activate(familyTools(options.standardTools, keepForeignRead ? requestFamily(event.prompt) : undefined));
+			activate(options.fallbackTools?.(ctx, event.prompt) ?? familyTools(options.standardTools, keepForeignRead ? requestFamily(event.prompt) : undefined));
 			return;
 		}
-		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx),
-			terminate: options.nativeCompletion?.(ctx, spec.kind, event.prompt) };
+		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx), typedFrontmatter: options.preserveFrontmatterTypes?.(ctx),
+			terminate: spec.allowNativeCompletion !== false && options.nativeCompletion?.(ctx, spec.kind, event.prompt, spec.schema) };
 		approvedFollowup = approvedPrompt !== undefined && spec.kind === "section-append" && spec.write;
 		registerRoute(spec);
 		options.onRoute?.(spec.kind);

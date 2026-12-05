@@ -1,0 +1,34 @@
+{
+  "case_id": "stages-insert--s10",
+  "raw_prefix_sha256": "4a13ab74a5f186b2d6c8e85e34e5d2396457333418ac3dca903341784610394e",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "host_or_provider_error",
+    "turn_cap",
+    "missing_final_reply"
+  ],
+  "mechanical_pass": true,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "host_or_provider_error",
+    "turn_cap",
+    "missing_final_reply"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "stages-insert",
+      "seed": 10,
+      "row_sha256": "8582fcce0b3e17d8c536778823cdd0f20292d7890b45c7d4d2de7aea0fb7fe76",
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "factual_pass": true,
+      "evidence": "Exposed diagnostic only,not qualification. Final reply is empty,so no false completion statement is present; this is not a successful workflow. Whole-file diff correctly inserts only Rest between Bake and Cool and renumbers Cool13. Body replacement/generic structural attempts refuse, actual list_add_item succeeds and final-hash checker matches. Model then repeats reads until the fixed10-turn cap; preserve host_or_provider_error,turn_cap,missing_final_reply and strict negative. Do not infer a provider outage or waive the missing reply."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

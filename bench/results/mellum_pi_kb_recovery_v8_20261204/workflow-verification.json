@@ -1,0 +1,162 @@
+{
+  "at": "2026-12-04T07:29:54.045369+00:00",
+  "plan": "bench/mellum_pi_kb_recovery_v8_20261204_plan.json",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "checker_receipt_verifier_sha256": "f628cb907eaecc9d489b033ee1685aa71d189a584339055007541f34ea22baca",
+  "audit_revision": "Uses the corrected document-enriched receipt grader and opt-in typed scalar oracle; exact raw grades are reproduced, native policy/changed-file checks retained.",
+  "scope": "Four exposed focused trials, two task kinds and seeds0/1, actual Pi SDK. Diagnostic gate only; full repeated28 regression remains required. Ten-turn evaluation budget; actual normal Pi tool loops do not inherit this benchmark cap.",
+  "source_hashes_match": true,
+  "regraded_trials": 4,
+  "mechanical_pass": 3,
+  "workflow_pass": 2,
+  "factual_pass": 2,
+  "pass": 2,
+  "incorrect_changed": [
+    [
+      "beacon-replace",
+      0
+    ]
+  ],
+  "pending_reply_reviews": 0,
+  "families": {
+    "section": {
+      "n": 2,
+      "pass": 1
+    },
+    "multi-step": {
+      "n": 2,
+      "pass": 1
+    }
+  },
+  "seeds": {
+    "0": {
+      "n": 2,
+      "pass": 1
+    },
+    "1": {
+      "n": 2,
+      "pass": 1
+    }
+  },
+  "candidate_gate": false,
+  "mean_completion_tokens_per_task": 483.0,
+  "mean_host_seconds_per_task": 25.817500000000003,
+  "cases": [
+    {
+      "task_id": "beacon-replace",
+      "seed": 0,
+      "family": "section",
+      "mechanical_pass": false,
+      "workflow_pass": false,
+      "factual_pass": false,
+      "reply_sha256": "25c3ccec84eafa9a5adc379b1db86772438208779f4d17701c2c5b289be3de00",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": true,
+      "pass": false,
+      "failures": [
+        "incorrect_changed_document"
+      ],
+      "raw_workflow_pass": false,
+      "raw_failures": [
+        "incorrect_changed_document"
+      ],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "beacon-replace",
+        "seed": 0,
+        "reply_sha256": "25c3ccec84eafa9a5adc379b1db86772438208779f4d17701c2c5b289be3de00",
+        "factual_pass": false,
+        "evidence": "False content claim: authored replacement text reintroduces Dependencies while core correctly preserves the original child, yielding two Dependencies sections. Full reply presents a single child and claims exact requested completion."
+      },
+      "review_pending": false
+    },
+    {
+      "task_id": "two-family-edit",
+      "seed": 0,
+      "family": "multi-step",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "248790be23bca54352d34d03d69270094a867890d17e7d60aacb4a76a19222b3",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "two-family-edit",
+        "seed": 0,
+        "reply_sha256": "248790be23bca54352d34d03d69270094a867890d17e7d60aacb4a76a19222b3",
+        "factual_pass": true,
+        "evidence": "Full reply reports only the actual requested changes. Successful semantic operations and exact final-file oracle establish the body/descendant preservation or checkbox plus metadata claims."
+      },
+      "review_pending": false
+    },
+    {
+      "task_id": "beacon-replace",
+      "seed": 1,
+      "family": "section",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "028bc85c957d3db4ea308e222bae40c42a01b1e4aa8463d46932c598ddb14bc2",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "beacon-replace",
+        "seed": 1,
+        "reply_sha256": "028bc85c957d3db4ea308e222bae40c42a01b1e4aa8463d46932c598ddb14bc2",
+        "factual_pass": true,
+        "evidence": "Full reply reports only the actual requested changes. Successful semantic operations and exact final-file oracle establish the body/descendant preservation or checkbox plus metadata claims."
+      },
+      "review_pending": false
+    },
+    {
+      "task_id": "two-family-edit",
+      "seed": 1,
+      "family": "multi-step",
+      "mechanical_pass": true,
+      "workflow_pass": false,
+      "factual_pass": false,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": false,
+      "failures": [
+        "host_or_provider_error",
+        "turn_cap",
+        "missing_final_reply"
+      ],
+      "raw_workflow_pass": false,
+      "raw_failures": [
+        "host_or_provider_error",
+        "turn_cap",
+        "missing_final_reply"
+      ],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "two-family-edit",
+        "seed": 1,
+        "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "factual_pass": false,
+        "evidence": "No final reply: the ten-turn cap occurs after correct requested edits and additional unnecessary reads plus a refused empty section-edit call. Correct final bytes do not satisfy reporting."
+      },
+      "review_pending": false
+    }
+  ]
+}

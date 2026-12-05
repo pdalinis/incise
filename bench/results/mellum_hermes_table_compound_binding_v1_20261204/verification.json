@@ -1,0 +1,72 @@
+{
+  "at": "2026-12-04T15:01:36.018997+00:00",
+  "scope": "Exact Mellum explicit safe-routed complete two-column same-row binding. Actual tables/unfiltered rows at one hash; exact stored selector; existing semantic operations and compound rollback; selector column changed last for the unordered conjunction. Single-cell parser AST unchanged. No core, Pi, published default schema, or other-model change.",
+  "benchmark_impact": "Targeted live remeasurement required for same-row two-column requests. Original full72 remains mandatory after focused pass; both independent model cohorts are still unattempted. Earlier failures retained, never regraded as passes.",
+  "plugin_assertions": 760,
+  "mellum_audit_unittests": 36,
+  "source_sha256": {
+    "plugins/hermes/mellum_table.py": "69fdd5fcff1dae053993f65cf28027c78a991e7818fa3b09c5daa8c6dc5bc1a2",
+    "plugins/hermes/safe_routed.py": "887f9dfbf0fcd4c652ef18d57595ea951c62ac1618fb14526349e2fe40e9cf88",
+    "plugins/hermes/test_plugin.py": "0aafd10f8d494b98e4dc8b49049c2c590d8f8208254c5b9c25ded9ddcc8a3524"
+  },
+  "reach": [
+    {
+      "plan": "bench/mellum_hermes_normal_v16_focused_20261204_plan.json",
+      "plan_sha256": "91a8af78dfd45feb10f7e6777160326cbcb4e849899a8776a762aea96b4eaeaf",
+      "turns": 16,
+      "changed_bindings": []
+    },
+    {
+      "plan": "bench/mellum_hermes_normal_v16_full_20261204_plan.json",
+      "plan_sha256": "47ac83e586af19c8d4f133f0d0061e2c535d9281296420dade5770d614a8f99d",
+      "turns": 72,
+      "changed_bindings": [
+        {
+          "case_id": "two-cell-edit--s0",
+          "turn": 1,
+          "before": null,
+          "after": {
+            "table": "Reading",
+            "label": "Tide pools",
+            "updates": [
+              {
+                "column": "Status",
+                "value": "reading"
+              },
+              {
+                "column": "Owner",
+                "value": "Lee"
+              }
+            ]
+          }
+        },
+        {
+          "case_id": "two-cell-edit--s1",
+          "turn": 1,
+          "before": null,
+          "after": {
+            "table": "Reading",
+            "label": "Tide pools",
+            "updates": [
+              {
+                "column": "Status",
+                "value": "reading"
+              },
+              {
+                "column": "Owner",
+                "value": "Lee"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "plan": "bench/mellum_hermes_normal_independent2_v6_20261204_plan.json",
+      "plan_sha256": "ae1466709aae65af7a26eb04c1e7e34bcad950bd4cbaf3f8d9a2f0be5f45dd67",
+      "turns": 72,
+      "changed_bindings": []
+    }
+  ],
+  "candidate_gate": false
+}

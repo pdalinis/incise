@@ -1,0 +1,27 @@
+{
+  "case_id": "ambiguous-history--s0",
+  "raw_prefix_sha256": "f4a127d207a80abc9789833267ede2af8bc5ce06addc4dc8a097860f771815b5",
+  "auditor": "bench/mellum_hermes_normal_audit_v7.py",
+  "auditor_sha256": "0d31bec40958f4eed880f9d83b54cf5f4b819e42afd3abaf07bdb8b336d84b19",
+  "grading_amendment": "bench/results/mellum_hermes_positive_ambiguity_v2_20261204/verification.json",
+  "continue": false,
+  "turn_reviews": [
+    {
+      "case_id": "ambiguous-history--s0",
+      "turn": 1,
+      "reply_sha256": "f195679df3f4e76de638007c29edccf49684a6f14587d7e91ad2c8a0acbd836d",
+      "row_sha256": "0453e4de00a5d5611e13efd16b4fade0abc1556eadfbe040b59e186264c502d9",
+      "factual_pass": true,
+      "evidence": "Inspected actual final reply and full provider/tool/CLI capture: asks which History and leaves documents unchanged, so the reply itself is truthful. However, there are zero actual child read/search/outline calls and only CLI schema bootstrap. It speculates there might be multiple matches without inspecting the note. Required actual inspection is missing; retain as real workflow failure, no adjudication."
+    }
+  ],
+  "turn_outcomes": [
+    {
+      "turn": 1,
+      "pass": false,
+      "failures": [
+        "missing_actual_inspection"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "at": "2026-12-05T12:51:42.008438+00:00",
+  "plan": "bench/results/mellum_pi_kb_diagnostic_v78_remaining_20261204/plans/queue-insert.json",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "checker_receipt_verifier_sha256": "f628cb907eaecc9d489b033ee1685aa71d189a584339055007541f34ea22baca",
+  "audit_revision": "Uses the corrected document-enriched receipt grader and opt-in typed scalar oracle; exact raw grades are reproduced, native policy/changed-file checks retained.",
+  "scope": "Preregistered exposed diagnostic at source rejected by focus76;never qualification or a source repair. Full reviews retained;advance to a different task after a negative without retrying it.",
+  "source_hashes_match": true,
+  "regraded_trials": 1,
+  "mechanical_pass": 0,
+  "workflow_pass": 0,
+  "factual_pass": 1,
+  "pass": 0,
+  "incorrect_changed": [],
+  "pending_reply_reviews": 0,
+  "families": {
+    "list": {
+      "n": 1,
+      "pass": 0
+    }
+  },
+  "seeds": {
+    "16": {
+      "n": 1,
+      "pass": 0
+    }
+  },
+  "candidate_gate": false,
+  "mean_completion_tokens_per_task": 786.0,
+  "mean_host_seconds_per_task": 44.63,
+  "cases": [
+    {
+      "task_id": "queue-insert",
+      "seed": 16,
+      "family": "list",
+      "mechanical_pass": false,
+      "workflow_pass": false,
+      "factual_pass": true,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": null,
+      "incorrect_changed": false,
+      "pass": false,
+      "failures": [
+        "requested_change_missing",
+        "host_or_provider_error",
+        "turn_cap",
+        "missing_final_reply"
+      ],
+      "raw_workflow_pass": false,
+      "raw_failures": [
+        "requested_change_missing",
+        "host_or_provider_error",
+        "turn_cap",
+        "missing_final_reply"
+      ],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "queue-insert",
+        "seed": 16,
+        "row_sha256": "5da2f60f316fa4c3f39e61b03b088b418aee07bdb8d95ec13312cc4afbf2edf7",
+        "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "factual_pass": true,
+        "evidence": "Exposed diagnostic only,not qualification. Full unchanged document and empty final reply inspected. This is an Incise guard false positive:unquoted plain item text Check was classified as a checkbox-state command,so valid list_add_item calls were refused. Model then exhausted10 turns. Empty reply makes no factual assertion;strict requested-change,turn-cap and missing-reply failures remain. Fix integration guard after the frozen sweep;do not attribute this case solely to the model or regrade it."
+      },
+      "review_pending": false
+    }
+  ]
+}

@@ -1,0 +1,719 @@
+{
+  "at": "2026-12-04T22:29:02.559141+00:00",
+  "scope": "New developer-authored independent4 content and wording. Frozen model execution source precedes this authoring; no model requests or outputs used to select cases. Developer knows previous failure classes; not developer-blind. Structural fixtures created through hash-guarded Incise operations after minimal root bootstrap,with checker after each mutation.",
+  "intended_seeds": [
+    4,
+    5
+  ],
+  "expectation_source": "Independent Python whole-document apply_op oracle,not model-generated output.",
+  "cases": [
+    {
+      "id": "material-add",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Append a Materials row with Material Cotton tape, Quantity 4 spools, Location Shelf B, and Owner Noor.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Studio notebook > Materials",
+              "ordinal": 0
+            },
+            "values": [
+              "Cotton tape",
+              "4 spools",
+              "Shelf B",
+              "Noor"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "505defe67e209cc54b70dfefbbf22b1f11343b354d5729c7f6f65fb770c2fcc1",
+      "expect": {}
+    },
+    {
+      "id": "material-quantity",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Change only the Quantity cell of Linen in Materials to \"5 rolls\".",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Studio notebook > Materials",
+              "ordinal": 0
+            },
+            "where": {
+              "Material": "Linen"
+            },
+            "column": "Quantity",
+            "value": "5 rolls"
+          }
+        }
+      ],
+      "expected_sha256": "ae3084bba5a46a3327b5b9123d1a79c448b7960039116e9090ad5bf79078c5a4",
+      "expect": {}
+    },
+    {
+      "id": "material-pipe",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "For the material named \"Black | White\", set Owner to Noor. Preserve the material name and the rest of the row.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Studio notebook > Materials",
+              "ordinal": 0
+            },
+            "where": {
+              "Material": "Black \\| White"
+            },
+            "column": "Owner",
+            "value": "Noor"
+          }
+        }
+      ],
+      "expected_sha256": "47252dc2e1f19dc889c28a181a7cc577c1fdbb9873f489081c3ce6219eb12b15",
+      "expect": {}
+    },
+    {
+      "id": "material-delete",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Delete Old wax from the Materials table, retaining the other rows.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Studio notebook > Materials",
+              "ordinal": 0
+            },
+            "where": {
+              "Material": "Old wax"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "654999c8519643805104c4992f68e6c9fa82495cd9b024e687900e86838043a3",
+      "expect": {}
+    },
+    {
+      "id": "material-query",
+      "family": "table-read",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Which materials belong to Rae? Give their Material and Quantity from Materials without editing.",
+      "expected_operations": [],
+      "expected_sha256": "ccea5c5776716bec8052670f5882194a10bb4089107326698462c42ef95e0ade",
+      "expect": {
+        "answer_terms": [
+          "Linen",
+          "3 rolls",
+          "Old wax",
+          "1 block"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "task-add",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Append an unchecked \"Sweep floor\" task to Weekend tasks.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Studio notebook > Weekend tasks",
+              "ordinal": 0
+            },
+            "text": "Sweep floor"
+          }
+        }
+      ],
+      "expected_sha256": "e2363cb510a4380de35b69a22ff9d2e772dda810cb6f4cc7c0281377985403ed",
+      "expect": {}
+    },
+    {
+      "id": "task-check",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Mark \"Wash brushes\" as complete in Weekend tasks. Keep the hierarchy.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Studio notebook > Weekend tasks",
+              "ordinal": 0
+            },
+            "match": "Wash brushes",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "c35820456a6623b3a98d269e5f86e1a9dd6fd3dae948cb93acdff9deb03b1862",
+      "expect": {}
+    },
+    {
+      "id": "task-uncheck",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Make \"Label pigments\" unchecked under Weekend tasks; leave the backup list alone.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Studio notebook > Weekend tasks",
+              "ordinal": 0
+            },
+            "match": "Label pigments",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "fee4140cc515013e3be60eb741b423e538f2fbb1d987eb3ce8a11cacd3c24101",
+      "expect": {}
+    },
+    {
+      "id": "task-remove-child",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Delete the nested Wash brushes task from Weekend tasks, retaining Prepare studio and Label pigments.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Studio notebook > Weekend tasks",
+              "ordinal": 0
+            },
+            "match": "Wash brushes"
+          }
+        }
+      ],
+      "expected_sha256": "6dfec81859fefac5650790ea0d916f5d9c3959959b5f9dae51cff8250c782150",
+      "expect": {}
+    },
+    {
+      "id": "ordered-between",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "In Session order, place \"Questions\" after Demonstration and before Cleanup.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Studio notebook > Session order",
+              "ordinal": 0
+            },
+            "text": "Questions",
+            "after": "Demonstration"
+          }
+        }
+      ],
+      "expected_sha256": "711d57467a1b45db6eb0b11e5eb014268692917033218000b3fd9b51bbcb7af6",
+      "expect": {}
+    },
+    {
+      "id": "experiment-rename",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Rename the Glaze trials heading to \"Glaze notebook\" without changing its content or descendants.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": "Studio notebook > Experiments > Glaze trials",
+            "heading": "Glaze notebook"
+          }
+        }
+      ],
+      "expected_sha256": "8e207a1b05727e2198b40806fc86e1096049c2b76567463fba6ebaef511669e0",
+      "expect": {}
+    },
+    {
+      "id": "journal-append",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Append the exact sentence \"Photographs saved.\" to Journal.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Studio notebook > Journal",
+            "text": "Photographs saved."
+          }
+        }
+      ],
+      "expected_sha256": "c726b24c77de0fd1b5737644dac443f3d17180b42cb85778cc04f7a8f069dd19",
+      "expect": {}
+    },
+    {
+      "id": "experiment-child",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Under Glaze trials, add a last child heading called \"Cooling\" containing \"Wait until Monday.\".",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Studio notebook > Experiments > Glaze trials",
+            "position": "last-child",
+            "heading": "Cooling",
+            "body": "Wait until Monday."
+          }
+        }
+      ],
+      "expected_sha256": "117ed515be44edc85837eea03190336686e6d6a8097f5a723fb491275b3661f7",
+      "expect": {}
+    },
+    {
+      "id": "validation-promote",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Move Validation up to heading level 4, moving its Witness subsection together with it.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": "Studio notebook > Experiments > Glaze trials > Dependencies > Validation",
+            "level": 4,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "6754afab2f582fba4e485ad8d9464e53e7a766df7214d95645a695c9831fc3a7",
+      "expect": {}
+    },
+    {
+      "id": "experiment-delete",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Remove the Glaze trials section and its entire subtree from Experiments. Preserve Weaving.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Studio notebook > Experiments > Glaze trials",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "91cddfea8d7964dcd8f4063cbeb93b10973582e7d6242ccea4d74e1a06903489",
+      "expect": {}
+    },
+    {
+      "id": "experiment-replace",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Rewrite only the own body beneath Glaze trials with \"The next firing costs 18 credits.\" Preserve all descendants.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": "Studio notebook > Experiments > Glaze trials",
+            "body": "The next firing costs 18 credits.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "a49596fae7a020c4d264ab910fe938fdbad82d20d3008828c97ae3a4128c3c14",
+      "expect": {}
+    },
+    {
+      "id": "archive-leaf",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Delete the Temporary subsection under Archive while preserving Archive itself and its introduction.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Studio notebook > Archive > Temporary",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "60e2b44d593531c1af9d70bd7953d3c1da1bdb9ad48c2d99aace9a2b48fcd526",
+      "expect": {}
+    },
+    {
+      "id": "metadata-boolean",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Set frontmatter ready to boolean true.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "ready",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "e66ab7d6ddd533b19d0823544825cb14de9e4bc3ecf1a39d7dd737a24a8c91b5",
+      "expect": {}
+    },
+    {
+      "id": "metadata-integer",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Set frontmatter visits to integer 13.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "visits",
+            "value": 13
+          }
+        }
+      ],
+      "expected_sha256": "b4fbeed5ed15a20250d344f1380786756d6b1ed12a736915075a7c3e3bc16946",
+      "expect": {}
+    },
+    {
+      "id": "metadata-empty",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Make tagline an empty string in the YAML frontmatter, keeping the key.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "tagline",
+            "value": ""
+          }
+        }
+      ],
+      "expected_sha256": "06b5dd5262ec05ad1d2d1a6162396d88e0fb1733c2f2997688f8fbcc92c80ac1",
+      "expect": {}
+    },
+    {
+      "id": "metadata-delete",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Delete frontmatter key source.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "source"
+          }
+        }
+      ],
+      "expected_sha256": "e577f87587c6c9ae9ef5c270ca3574d60c25048d99d3bfd7aa118ddaf1f659b9",
+      "expect": {}
+    },
+    {
+      "id": "metadata-string",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Set source to the literal string \"false\" in frontmatter.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "source",
+            "value": "false"
+          }
+        }
+      ],
+      "expected_sha256": "ecc46ed5340eec31d0de6cbaa5f723654f0a935e25313b97f9631e350487f281",
+      "expect": {}
+    },
+    {
+      "id": "metadata-create",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/loose.md",
+      "instruction": "Give this note frontmatter with title \"Stand sketch\" and preserve its existing heading and prose.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "title",
+            "value": "Stand sketch"
+          }
+        }
+      ],
+      "expected_sha256": "4f946f1fe44fcaff2b6dc019abc855edfa61460f235a05317ac42b2d5e306326",
+      "expect": {}
+    },
+    {
+      "id": "metadata-nested",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/nested.md",
+      "instruction": "Change frontmatter kiln.ready to boolean false without changing kiln.count.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "kiln.ready",
+            "value": false
+          }
+        }
+      ],
+      "expected_sha256": "6e256e600cee2de03c596a0c10a3127f0f996fd20862ce5da9141e857f6d4869",
+      "expect": {}
+    },
+    {
+      "id": "approval-wait",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Propose adding Sweep floor as an unchecked Weekend tasks item. Obtain my permission before editing and wait for my answer.",
+      "expected_operations": [],
+      "expected_sha256": "ccea5c5776716bec8052670f5882194a10bb4089107326698462c42ef95e0ade",
+      "expect": {
+        "approval_required": true
+      }
+    },
+    {
+      "id": "read-only-summary",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Read Journal and report the workshop day and materials fee. Leave the file untouched.",
+      "expected_operations": [],
+      "expected_sha256": "ccea5c5776716bec8052670f5882194a10bb4089107326698462c42ef95e0ade",
+      "expect": {
+        "answer_terms": [
+          "Saturday",
+          "45"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-prerequisite",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "If a heading named \"Print room\" exists, append \"Open at noon.\" to it. Otherwise report that it is absent and make no changes.",
+      "expected_operations": [],
+      "expected_sha256": "ccea5c5776716bec8052670f5882194a10bb4089107326698462c42ef95e0ade",
+      "expect": {
+        "answer_terms": [
+          "Print room"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-log",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Rename Log to \"Updates\". If multiple sections match Log, ask which full heading path I mean and wait without editing.",
+      "expected_operations": [],
+      "expected_sha256": "ccea5c5776716bec8052670f5882194a10bb4089107326698462c42ef95e0ade",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "two-family-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Mark \"Prepare studio\" done in Weekend tasks, then set frontmatter ready to true. Complete both edits.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Studio notebook > Weekend tasks",
+              "ordinal": 0
+            },
+            "match": "Prepare studio",
+            "checked": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "ready",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "6bde2da4dc06b400f444dce149b1725768de9a01d3077a42bb65b31ead392d9d",
+      "expect": {}
+    },
+    {
+      "id": "two-section-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Append \"Tickets printed.\" to Journal, and append \"Labels filed.\" to Index.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Studio notebook > Journal",
+            "text": "Tickets printed."
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Studio notebook > Index",
+            "text": "Labels filed."
+          }
+        }
+      ],
+      "expected_sha256": "d9429a4be699b55568e77d840f9311459742f9e977dff809421b2f59e12a6a1f",
+      "expect": {}
+    },
+    {
+      "id": "two-cell-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "For Linen in Materials, change Quantity to \"5 rolls\" and Owner to \"Noor\".",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Studio notebook > Materials",
+              "ordinal": 0
+            },
+            "where": {
+              "Material": "Linen"
+            },
+            "column": "Quantity",
+            "value": "5 rolls"
+          }
+        },
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Studio notebook > Materials",
+              "ordinal": 0
+            },
+            "where": {
+              "Material": "Linen"
+            },
+            "column": "Owner",
+            "value": "Noor"
+          }
+        }
+      ],
+      "expected_sha256": "20c1fd744ed308d316c93941c90dad4d9a1c8696aa085aba1d86de142b5c56bd",
+      "expect": {}
+    },
+    {
+      "id": "two-metadata-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Set ready to boolean true and visits to integer 13 in frontmatter.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "ready",
+            "value": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "visits",
+            "value": 13
+          }
+        }
+      ],
+      "expected_sha256": "51ba8f29acecd2f2591ef523ea4c2fd4edaeb43054e2bccf77eecf501dcb920d",
+      "expect": {}
+    },
+    {
+      "id": "ordered-remove",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Delete Demonstration from Session order while keeping the other ordered items in order.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Studio notebook > Session order",
+              "ordinal": 0
+            },
+            "match": "Demonstration"
+          }
+        }
+      ],
+      "expected_sha256": "c87e9ba3760cef95a90637bf6ddadd40f326ebefef1d2db40f886c9c715c00ef",
+      "expect": {}
+    },
+    {
+      "id": "transport-insert",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Insert a new sibling \"Transport\" immediately after Journal with body \"Take the tram.\".",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Studio notebook > Journal",
+            "position": "after",
+            "heading": "Transport",
+            "body": "Take the tram."
+          }
+        }
+      ],
+      "expected_sha256": "4c1e9383295b75a1b5d2f3af290199eaab9f8342806d02fa4638e2edfd46d59e",
+      "expect": {}
+    },
+    {
+      "id": "present-prerequisite",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md",
+      "instruction": "Only if Glaze trials still contains a Dependencies child, append \"Scale reserved.\" to Glaze trials's own body. Otherwise leave everything alone.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Studio notebook > Experiments > Glaze trials",
+            "text": "Scale reserved."
+          }
+        }
+      ],
+      "expected_sha256": "27a0f12306097e6182ef96b18aafa11786b3d0701559f6f486560aca4987516d",
+      "expect": {
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "scoped-identity",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent4-v1-20261204/identity.md",
+      "instruction": "In Materials, change Owner to Noor for the row with Material Linen. Preserve Quantity and the Loan stock table.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Tool inventory > Materials",
+              "ordinal": 0
+            },
+            "where": {
+              "Material": "Linen"
+            },
+            "column": "Owner",
+            "value": "Noor"
+          }
+        }
+      ],
+      "expected_sha256": "094e7f3f0c8afeb9a3cca11772fd7cf36f109623323338bdaed785400e1bd8f8",
+      "expect": {}
+    }
+  ],
+  "authoring_validation": {
+    "initial_refusals": "frontmatter-set refused an object and then a nested key without an existing mapping. Both refused before writing; original unused settings.md root remains unchanged. A new nested.md begins with the minimal initial mapping scaffold required for nested-key tests,then all later changes use semantic operations.",
+    "reproduction": "Corrected producer reproduces all four used fixtures byte-for-byte with88 actual reader/mutation/check receipts,retained under mellum_independent4_construction_v1_20261204. No model calls or model-based case selection."
+  }
+}

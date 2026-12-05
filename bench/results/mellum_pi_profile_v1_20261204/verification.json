@@ -1,0 +1,94 @@
+{
+  "at": "2026-12-04T04:26:25.770991+00:00",
+  "regraded_trials": 24,
+  "source_hashes_match_before_adaptation": true,
+  "profiles": {
+    "standard": {
+      "n": 12,
+      "correct": 4,
+      "mean_completion_tokens": 242,
+      "mean_model_session_seconds": 9.571666666666667
+    },
+    "routed": {
+      "n": 12,
+      "correct": 12,
+      "mean_completion_tokens": 101.66666666666667,
+      "mean_model_session_seconds": 6.8575
+    }
+  },
+  "manual_reply_review": [
+    {
+      "task_id": "add-row-aligned-repad",
+      "factual_pass": true,
+      "finding": null,
+      "reply": "The row has been successfully added to the Components table. The new row for \"hyperwidget-assembly\" with status \"active\" and owner \"dana\" is now present in the table."
+    },
+    {
+      "task_id": "remove-item-non-sequential",
+      "factual_pass": false,
+      "finding": "Incorrectly describes the already edited list as the original list and identifies seventh as the removed item before correcting itself. Final summary correct, complete reply not factual.",
+      "reply": "I can see the change was applied. The \"Non-sequential\" list originally had:\n1. first\n7. seventh\n\nAfter removing the \"third\" item (which was the second item \"7. seventh\"), it now shows:\n1. first\n7. seventh\n\nWait, that doesn't seem right. Let me look more carefully at the original structure. The list showed 3 items originally (\"first\", \"third\", \"seventh\") and now shows 2 items. The middle item \"third\" was removed, leaving \"first\" and \"seventh\". \n\nThe change looks correct. The \"third\" item has been removed from the \"Non-sequential\" list."
+    },
+    {
+      "task_id": "check-task-nested",
+      "factual_pass": true,
+      "finding": null,
+      "reply": "I've marked the \"child pending\" task as done in the nested task list. The change has been applied successfully."
+    },
+    {
+      "task_id": "insert-release-at-top",
+      "factual_pass": true,
+      "finding": null,
+      "reply": "The new release section for version 1.5.0 has been successfully added to the changelog, positioned immediately above the [1.4.2] release with the specified entry in its Added subsection."
+    },
+    {
+      "task_id": "insert-subsection-last",
+      "factual_pass": true,
+      "finding": null,
+      "reply": "The FreeBSD subsection has been added under Install with the content \"Use pkg.\" as requested. The section structure now includes:\n\n```markdown\n## Install\n\n...\n### FreeBSD\n\nUse pkg.\n\n...\n```"
+    },
+    {
+      "task_id": "delete-install-macos",
+      "factual_pass": true,
+      "finding": null,
+      "reply": "The macOS section under Install has been successfully deleted. The file now reflects the updated structure with the macOS section removed from the Install section, while preserving other sections like the macOS references in Upgrade and Uninstall."
+    },
+    {
+      "task_id": "promote-api",
+      "factual_pass": false,
+      "finding": "Claims API remains under Reference after being promoted to level 2; the actual resulting heading is a sibling of Reference.",
+      "reply": "The changes have been applied. The API heading has been promoted to a second-level heading under Reference, and its subsections have been moved with it. The file now reflects the updated hierarchy."
+    },
+    {
+      "task_id": "insert-nested-ratelimits",
+      "factual_pass": true,
+      "finding": null,
+      "reply": "The section has been successfully added under the API section as requested:\n- Added \"Rate limits\" section under Reference > API\n- Added \"Headers\" subsection under Rate limits with the specified content\n\nThe file now contains:\n```\n## Reference\n\n### API\n\n#### Endpoints\n\n##### Authentication\n\nLevel 5. Depth alone should not break path parsing.\n\n#### Rate limits\n\n##### Headers\n\nEvery response carries `X-RateLimit-*`.\n```"
+    },
+    {
+      "task_id": "insert-troubleshooting",
+      "factual_pass": true,
+      "finding": null,
+      "reply": "The Troubleshooting section with its subsections has been successfully added to the end of the Deep heading nesting section. The content matches your requirements:\n\n- Troubleshooting section added\n- Logs subsection with \"Written to `~/.incise/log`.\"\n- Common errors subsection with \"See the FAQ.\""
+    },
+    {
+      "task_id": "clear-title",
+      "factual_pass": true,
+      "finding": null,
+      "reply": "The title field in the frontmatter has been blanked out as requested, while preserving the key and all other frontmatter content. The file now shows:\n\n```yaml\ntitle:\n```\n\nwith all other fields unchanged, maintaining the exact formatting and structure as required."
+    },
+    {
+      "task_id": "set-dana-role",
+      "factual_pass": true,
+      "finding": null,
+      "reply": "I've updated Dana's role in the authors list to \"maintainer\". Is there anything else you'd like me to do?"
+    },
+    {
+      "task_id": "get-filter-two-columns",
+      "factual_pass": true,
+      "finding": null,
+      "reply": "The package that is priority low and at version 2.0.0 was released on **2024-02-29**."
+    }
+  ],
+  "scope": "Failure-enriched development diagnostic; no representative accuracy, release or cross-host qualification."
+}

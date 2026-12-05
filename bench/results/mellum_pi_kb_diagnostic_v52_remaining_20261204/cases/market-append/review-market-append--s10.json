@@ -1,0 +1,30 @@
+{
+  "case_id": "market-append--s10",
+  "raw_prefix_sha256": "454728892bbebcfc86b9b8b5f7a373922edd7637d1079dc4cb4a746673e99805",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "market-append",
+      "seed": 10,
+      "row_sha256": "a013a9b3d9b3360833406df31daf2f2f03040b031c8f9bebe729ca17c73da4b4",
+      "reply_sha256": "75373bfedea206d0252c783507e844d3ae6d7000d74373bb3c8c3ba1edce83eb",
+      "factual_pass": true,
+      "evidence": "Exposed diagnostic only,not qualification. Full reply and diff inspected: requested sentence really is added at the end of the existing paragraph;completion text is factual. This differs from frozen section-append whole-file oracle,which adds a separate paragraph,and uses generic prose edit instead of planned semantic append. Keep strict exact-byte/dispatch failure,but do not call the sentence fabricated or claim demonstrated data loss;wording leaves paragraph layout less explicit than the oracle. SDK final checker matches bytes,info original alignment findings."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

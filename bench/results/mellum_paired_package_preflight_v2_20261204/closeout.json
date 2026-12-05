@@ -1,0 +1,31 @@
+{
+  "scope": "Second broader preflight, retained with two version-context failures. Invariants, differential, schemas, replay, Hermes plugin, Pi tests and typecheck pass.",
+  "prospective_version": "0.10.0-preview.2",
+  "passed_checks": [
+    "python-invariants",
+    "differential",
+    "schemas",
+    "replay",
+    "hermes-plugin",
+    "pi-tests",
+    "pi-typecheck"
+  ],
+  "failed_check": "sensenova-boundaries",
+  "failed_count": 2,
+  "cause": "Two actual version-coupled configuration tests ran from original checkout plugin manifest preview1 while INCISE_BIN pointed at private preview2. The release-mismatch guard correctly rejects that pairing. No product change; v3 runs current source suites with measured CLI1 and separately repeats both checks using matching private manifest/CLI2.",
+  "full_validation_pass": false,
+  "artifacts_sha256": {
+    "pi-typecheck.log": "a264062d018d96a80cd094fa68ab6c1b7771be6f7594f0debe7045ccad42b9fe",
+    "pi-tests.log": "d7354532e4522298300ad49e8dab218cb1e9d0fd231ece18aedcb2960a8181c7",
+    "sensenova-boundaries.log": "ced3c19eaea6e1a9ce898e8794ac66d39d91fd3f7b3a172ae7bb6e253da63a74",
+    "schemas.log": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963",
+    "python-checks.json": "960d324693c81db01b3b7cc32b50a8007f97feda39a174958454983352eb7fb7",
+    "differential.log": "86340d7d91498e04b13eebfe7a464b3912b9962af422721b2ea79a029bedd91e",
+    "check-driver.py": "757cfdc605ef32347e9aa92e91f3063612cb835bcc1bc1b200c42cea504a9f39",
+    "replay.log": "f4e2c95f6dc107491b5c0523477ce9a8e7b3270a4789d90f9ff49952c4b26e7e",
+    "python-invariants.log": "fc7c2cba7e5406cc96c6d1f5542f4d07ae2436833466233310dcfe4434a2597d",
+    "pi-checks.json": "4d0b2f31e55256e584403f922ff891b60fad321b8de4322735c6c76413cd90aa",
+    "hermes-plugin.log": "ef4452dd99574b39f5d16dbe7ce462c0f5be6087b4a3c46686426bdcaa696175"
+  },
+  "candidate_gate": false
+}

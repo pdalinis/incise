@@ -1,0 +1,90 @@
+{
+  "scope": "Private prospective paired-version preflight; not final RC/model qualification. Root source union and measured binary unchanged.",
+  "group": "python",
+  "checks": [
+    {
+      "name": "python-invariants",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/test_incise_ops.py"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v1",
+      "exit_code": 0,
+      "elapsed_s": 24.962521,
+      "log": "bench/results/mellum_paired_package_preflight_v2_20261204/python-invariants.log",
+      "log_sha256": "fc7c2cba7e5406cc96c6d1f5542f4d07ae2436833466233310dcfe4434a2597d"
+    },
+    {
+      "name": "differential",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/difftest.py",
+        "-j",
+        "2"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v1",
+      "exit_code": 0,
+      "elapsed_s": 117.022355,
+      "log": "bench/results/mellum_paired_package_preflight_v2_20261204/differential.log",
+      "log_sha256": "86340d7d91498e04b13eebfe7a464b3912b9962af422721b2ea79a029bedd91e"
+    },
+    {
+      "name": "schemas",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/schematest.py"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v1",
+      "exit_code": 0,
+      "elapsed_s": 0.133422,
+      "log": "bench/results/mellum_paired_package_preflight_v2_20261204/schemas.log",
+      "log_sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963"
+    },
+    {
+      "name": "replay",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/replaycheck.py"
+      ],
+      "cwd": "/Users/peter/projects/fastmd",
+      "exit_code": 0,
+      "elapsed_s": 0.872618,
+      "log": "bench/results/mellum_paired_package_preflight_v2_20261204/replay.log",
+      "log_sha256": "f4e2c95f6dc107491b5c0523477ce9a8e7b3270a4789d90f9ff49952c4b26e7e"
+    },
+    {
+      "name": "hermes-plugin",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v1",
+      "exit_code": 0,
+      "elapsed_s": 2.126809,
+      "log": "bench/results/mellum_paired_package_preflight_v2_20261204/hermes-plugin.log",
+      "log_sha256": "ef4452dd99574b39f5d16dbe7ce462c0f5be6087b4a3c46686426bdcaa696175"
+    },
+    {
+      "name": "sensenova-boundaries",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_sensenova_*.py"
+      ],
+      "cwd": "/Users/peter/projects/fastmd",
+      "exit_code": 1,
+      "elapsed_s": 9.84015,
+      "log": "bench/results/mellum_paired_package_preflight_v2_20261204/sensenova-boundaries.log",
+      "log_sha256": "ced3c19eaea6e1a9ce898e8794ac66d39d91fd3f7b3a172ae7bb6e253da63a74"
+    }
+  ],
+  "complete": false,
+  "pass": false,
+  "frozen_sources_and_binary_unchanged": true,
+  "candidate_gate": false
+}

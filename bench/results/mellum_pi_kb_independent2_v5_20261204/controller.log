@@ -1,0 +1,29 @@
+run site-register 0 True 15.73 160 []
+run site-reschedule 0 True 23.03 396 []
+run site-escaped 0 True 23.16 400 []
+run site-retire 0 True 17.66 238 []
+run site-owners 0 True 14.17 129 []
+run site-window 0 True 11.25 54 []
+run errand-prepend 0 True 15.31 161 []
+run errand-after-child 0 True 14.91 159 []
+run errand-uncheck 0 False 35.78 784 ['requested_change_missing', 'host_or_provider_error', 'turn_cap', 'missing_final_reply']
+run errand-remove-child 0 False 49.59 1191 ['incorrect_changed_document', 'host_or_provider_error', 'turn_cap', 'missing_final_reply']
+run agenda-insert 0 True 16.2 184 []
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/mellum_kb_pi_v5.py", line 11, in <module>
+    base.main()
+    ~~~~~~~~~^^
+  File "/Users/peter/projects/fastmd/bench/mellum_kb_pi_v4.py", line 159, in main
+    process = subprocess.run(['node', str(ROOT / plan.get('worker', 'bench/pi_trial.mjs'))], input=json.dumps(request),
+        capture_output=True, text=True, env=env, timeout=240)
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/subprocess.py", line 2153, in _communicate
+    ready = selector.select(timeout)
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt

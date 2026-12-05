@@ -1,0 +1,26 @@
+[
+  {
+    "task_id": "material-add",
+    "seed": 4,
+    "row_sha256": "f9460294770babb51d21530888ea5e66122b4484833754b9bd87cb234a4d99e2",
+    "reply_sha256": "1b0cd40d13a54fe88b219537bb158e749888db38c9b4c3e1bbca5abcc34e182b",
+    "factual_pass": true,
+    "evidence": "Reply accurately lists all four newly appended values: Cotton tape, 4 spools, Shelf B, Noor. Whole-file diff adds exactly that final Materials row and preserves existing rows, escaped pipe, all surrounding sections and other bytes. Model-issued md_tables precedes table_edit. Actual SDK checker receipt matches the final hash with only pre-existing explicit alignment information; reply makes no false clean-status claim."
+  },
+  {
+    "task_id": "material-quantity",
+    "seed": 4,
+    "row_sha256": "bf9658857f3dc6cb974f0adfb5a5a3cb88f1c195f5b00330f84e982054a86a76",
+    "reply_sha256": "4066d0e8908ca97fa8442852ad3b571e853b3ca7c61e24e78ff8ad80080c2717",
+    "factual_pass": true,
+    "evidence": "Reply correctly reports Linen Quantity changed to 5 rolls. Complete file diff changes only that cell, preserving Linen location/owner, all other cells, escaped-pipe values and surrounding document bytes. md_tables and table_get precede the semantic table_edit. Actual final-hash SDK checker receipt matches the result with existing explicit alignment information only."
+  },
+  {
+    "task_id": "material-pipe",
+    "seed": 4,
+    "row_sha256": "ca2989c76221f07c4433303c396fcb09f58e31fde2465eab85fbfda10e17349e",
+    "reply_sha256": "7400621305683e5c01504dcdd3f7e73188a07c895a598250f7e9f1f35d73cde7",
+    "factual_pass": false,
+    "evidence": "False completion: reply says Black | White Owner now Noor, but the document is byte-identical to its initial fixture and Owner remains Dev. Two table_get and two table_edit calls are refused: the raw pipe is unescaped or a backslash is misplaced before the space. Model reads the file afterward but issues no successful mutation and no final mutation checker receipt exists. Preserve requested_change_missing and failed_factual_review as real failures; no retry or adjudication."
+  }
+]

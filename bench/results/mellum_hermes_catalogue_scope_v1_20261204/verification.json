@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-04T11:43:13.671527+00:00",
+  "scope": "Exact Mellum safe-routed Hermes provider-bound tool_search catalogue scoping. No native tool schemas, core, default schema, Pi or other-model changes.",
+  "benchmark_impact": "composition-wide live remeasurement required for exact Mellum Hermes; metadata replay is not model accuracy.",
+  "source_sha256": {
+    "plugins/hermes/mellum_workflow.py": "0a9ee528217982656016fa1994e5f4fe2a094a06d8ce166146916ff7c7f2cf6f",
+    "plugins/hermes/safe_routed.py": "82cb34285a214b63a27092020fc8ea54e3cdd6b2cefe72111f2a48abcb0c04d3",
+    "plugins/hermes/test_plugin.py": "65da765c67937a7dd8567ecbaef929325ed412f5d0011b2de2506da6d9892ff6"
+  },
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "plugin_assertions": 636,
+  "audit_tests": 34,
+  "pass": true,
+  "captured_request_source": "bench/results/mellum_hermes_normal_v13_focused_20261204_live/requests.jsonl",
+  "captured_request_sha256": "241ec04eb46f7c1d58f4cfeb954d9c22c7eef7774a679136776d87de1b717e69",
+  "diagnosis": "Installed Hermes tool_search description advertises 32 deferred capabilities including inactive prepared Incise targets. Filtering only tool_search/tool_describe result maps leaves those names and an affirmative availability instruction in the first provider request. Actual failed cohort repeatedly chose section_delete_target from that catalogue despite its inactive result-map status.",
+  "coverage": [
+    "Actual captured first request replay: fallback catalogue removes all21 inactive owned names, reports11 remaining capabilities /9 Incise entries, retains all8 ordinary Incise names and native md_check/process_manage/todo_list.",
+    "Prepared subtree-delete request advertises only its active owned target, preserves non-owned capabilities and uses actual tool_call bridge choice.",
+    "Every native non-search tool and all function parameters remain unchanged; caller request stays immutable.",
+    "Direct/nested envelopes, idempotence, malformed tools, inconsistent/duplicate/unknown catalogue formats and other-model isolation are tested."
+  ],
+  "limitations": [
+    "Recognition is intentionally limited to the measured installed Hermes catalogue format; unknown or inconsistent formats remain unchanged.",
+    "This filters discovery metadata and does not establish universal shell interception or general content authorization.",
+    "Full model and independent host gates remain required; earlier focused passes do not qualify this new framing."
+  ]
+}

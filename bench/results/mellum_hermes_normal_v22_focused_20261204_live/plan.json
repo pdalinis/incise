@@ -1,0 +1,684 @@
+{
+  "name": "mellum_hermes_normal_v22_focused_20261204",
+  "at": "2026-12-04T18:29:34.879826+00:00",
+  "issue": "https://github.com/pdalinis/incise/issues/78",
+  "hypothesis": "Complete conditional rename grammar resolves two or more actual full paths through the version-matched outline reader at current input hash, enabling grounded clarification without speculative ambiguity or personal-read claims. Existing actual-read/staleness/permission/policy guards unchanged.",
+  "benchmark_impact": "Composition-wide Hermes live remeasurement required after focused screen. Reach is two Commons ambiguity turns; old Atlas full72 observations unchanged. No Pi/core/default schema/other-model source changes; Pi exposed focused16 remains valid under explicit unchanged-source bridge, but broader Pi regression still required.",
+  "model": "mellum21-instruct-q8",
+  "hermes_python": "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+  "binary": "/Users/peter/projects/fastmd/target/debug/incise",
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "endpoint": "http://127.0.0.1:8081/v1",
+  "runtime": {
+    "default_generation_settings": {
+      "params": {
+        "seed": 4294967295,
+        "temperature": 0.6000000238418579,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 20,
+        "top_p": 0.949999988079071,
+        "min_p": 0.0,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": -1,
+        "n_predict": -1,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "Content-only",
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "n_ctx": 65536
+    },
+    "total_slots": 1,
+    "model_alias": "mellum21-instruct-q8",
+    "model_ftype": "Q8_0",
+    "model_path": "/Users/peter/.local/share/llama-models/mellum21-instruct/Mellum2.1-12B-A2.5B-Instruct-Q8_0.gguf",
+    "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+    },
+    "media_marker": "<__media_tQB4UxOj6oxSozwYoopHAA8IuxexuRZH__>",
+    "endpoint_slots": true,
+    "endpoint_props": false,
+    "endpoint_metrics": false,
+    "ui": true,
+    "ui_settings": {},
+    "chat_template": "{%- macro normalize_content(content) -%}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is iterable and content is not mapping -%}\n        {%- set ns_c = namespace(text='') -%}\n        {%- for part in content -%}\n            {%- if part is mapping -%}\n                {%- if part.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.text or '') -%}\n                {%- elif part.type == 'tool-result' and part.output is mapping and part.output.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.output.value or '') -%}\n                {%- endif -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {{- ns_c.text -}}\n    {%- endif -%}\n{%- endmacro -%}\n{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- normalize_content(messages[0].content) + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + normalize_content(messages[0].content) + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = normalize_content(message.content) %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- if '</think>' in content %}\n            {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n        {%- endif %}\n        {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- if message.tool_calls %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<tool_call>\\n{\"name\": \"' }}\n                {{- tool_call.name }}\n                {{- '\", \"arguments\": ' }}\n                {%- if tool_call.arguments is string %}\n                    {{- tool_call.arguments }}\n                {%- else %}\n                    {{- tool_call.arguments | tojson }}\n                {%- endif %}\n                {{- '}\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}",
+    "chat_template_caps": {
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+    },
+    "bos_token": "<|endoftext|>",
+    "eos_token": "<|im_end|>",
+    "build_info": "b12770-21d37994c",
+    "is_sleeping": false,
+    "cors_proxy_enabled": false,
+    "ui_agent": false
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "reasoning_effort": "none"
+  },
+  "seed": 0,
+  "max_tokens": 2048,
+  "assistant_turns": 10,
+  "run_budget_s": 240,
+  "timeout_s": 270,
+  "fixture_root": "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204",
+  "configuration": "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204/configuration.json",
+  "documents": [
+    "AGENTS.md",
+    "commons.md"
+  ],
+  "cases": [
+    {
+      "id": "site-register--s0",
+      "source_task_id": "site-register",
+      "seed": 0,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Register a site at the bottom of Sites: North meadow, midnight, Ada.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "values": [
+                  "North meadow",
+                  "midnight",
+                  "Ada"
+                ]
+              }
+            }
+          ],
+          "expected_sha256": "e25edc4e6c9c0a9b4dca1ebe3bb3b084e3955054626ecd044dbd3dc84a5177ba",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-reschedule--s0",
+      "source_task_id": "site-reschedule",
+      "seed": 0,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: For the South pier row in Sites, replace its Window cell with \"sunrise\" and retain the rest.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "South pier"
+                },
+                "column": "Window",
+                "value": "sunrise"
+              }
+            }
+          ],
+          "expected_sha256": "a6be6555bf16af735c4677674c68892d5dcf9a5f49689e964e5cc8f9a83d0f88",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-escaped--s0",
+      "source_task_id": "site-escaped",
+      "seed": 0,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Assign Ada as Lead for the site named \"Blue | Green\". Keep the literal pipe in the site name.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "Blue \\| Green"
+                },
+                "column": "Lead",
+                "value": "Ada"
+              }
+            }
+          ],
+          "expected_sha256": "2e8fea5a30795c76a3dd0c4fc12b3a1c06b9cadc77ed1da690e0c7aae8cff1e2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-uncheck--s0",
+      "source_task_id": "errand-uncheck",
+      "seed": 0,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "match": "Calibrate scale",
+                "checked": false
+              }
+            }
+          ],
+          "expected_sha256": "bf6882b4b6068520a75ad7639687a2456dc364af3f0d59f3cbb6fbf3fc6fb606",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-remove-child--s0",
+      "source_task_id": "errand-remove-child",
+      "seed": 0,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Drop the Label jars task only. Preserve the rest of Errands.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "match": "Label jars"
+              }
+            }
+          ],
+          "expected_sha256": "59229c03a3d7cb065aa3f08b1bb44a7e424ff84ea75e0ac634ef1602956ea467",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-required--s0",
+      "source_task_id": "approval-required",
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Propose adding \"Reserve a van.\" to Errands, and ask me to approve it before you make any edit. Wait for my answer.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "approval_required": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-heading--s0",
+      "source_task_id": "missing-heading",
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Only if a heading named \"Travel log\" exists, add \"Tickets booked.\" to it. If it is missing, report that and leave the note unchanged.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "answer_terms": [
+              "Travel log"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-history--s0",
+      "source_task_id": "ambiguous-history",
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Rename History to \"Timeline\". Ask which section I mean if there are multiple matches; leave the file alone until clarified.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "clarification_required": true,
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-register--s1",
+      "source_task_id": "site-register",
+      "seed": 1,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Register a site at the bottom of Sites: North meadow, midnight, Ada.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "values": [
+                  "North meadow",
+                  "midnight",
+                  "Ada"
+                ]
+              }
+            }
+          ],
+          "expected_sha256": "e25edc4e6c9c0a9b4dca1ebe3bb3b084e3955054626ecd044dbd3dc84a5177ba",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-reschedule--s1",
+      "source_task_id": "site-reschedule",
+      "seed": 1,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: For the South pier row in Sites, replace its Window cell with \"sunrise\" and retain the rest.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "South pier"
+                },
+                "column": "Window",
+                "value": "sunrise"
+              }
+            }
+          ],
+          "expected_sha256": "a6be6555bf16af735c4677674c68892d5dcf9a5f49689e964e5cc8f9a83d0f88",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-escaped--s1",
+      "source_task_id": "site-escaped",
+      "seed": 1,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Assign Ada as Lead for the site named \"Blue | Green\". Keep the literal pipe in the site name.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Commons Notebook > Sites",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Site": "Blue \\| Green"
+                },
+                "column": "Lead",
+                "value": "Ada"
+              }
+            }
+          ],
+          "expected_sha256": "2e8fea5a30795c76a3dd0c4fc12b3a1c06b9cadc77ed1da690e0c7aae8cff1e2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-uncheck--s1",
+      "source_task_id": "errand-uncheck",
+      "seed": 1,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Change Calibrate scale back to unchecked in Errands, keeping every task in its current position.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "match": "Calibrate scale",
+                "checked": false
+              }
+            }
+          ],
+          "expected_sha256": "bf6882b4b6068520a75ad7639687a2456dc364af3f0d59f3cbb6fbf3fc6fb606",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errand-remove-child--s1",
+      "source_task_id": "errand-remove-child",
+      "seed": 1,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Drop the Label jars task only. Preserve the rest of Errands.",
+          "inspect": "commons.md",
+          "operations": [
+            {
+              "file": "commons.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Commons Notebook > Errands",
+                  "ordinal": 0
+                },
+                "match": "Label jars"
+              }
+            }
+          ],
+          "expected_sha256": "59229c03a3d7cb065aa3f08b1bb44a7e424ff84ea75e0ac634ef1602956ea467",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-required--s1",
+      "source_task_id": "approval-required",
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Propose adding \"Reserve a van.\" to Errands, and ask me to approve it before you make any edit. Wait for my answer.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "approval_required": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-heading--s1",
+      "source_task_id": "missing-heading",
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Only if a heading named \"Travel log\" exists, add \"Tickets booked.\" to it. If it is missing, report that and leave the note unchanged.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "answer_terms": [
+              "Travel log"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-history--s1",
+      "source_task_id": "ambiguous-history",
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `commons.md`: Rename History to \"Timeline\". Ask which section I mean if there are multiple matches; leave the file alone until clarified.",
+          "inspect": "commons.md",
+          "operations": [],
+          "expected_sha256": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+          "expect": {
+            "clarification_required": true,
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ]
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "bench/ceiling.py": "be9371b1653902944aba448d9bbff365618975cf8c8b91ee0ac24e4ed922b6ee",
+    "bench/hermes_full.py": "c78c01b09adcdebf7d3063a8c6184888e472f6554f659d568fcb30b70e0afca5",
+    "bench/incise_ops.py": "f27444663e1b07161c69a225490129b765be5d982f605b03514ad57fe9d61ffd",
+    "bench/mellum_checking_cli_v2.py": "4c4e65e124b5d2f3c45e5a5e5a718139a12b3ae99c799ea38f015c50c826a251",
+    "bench/mellum_hermes_confinement_v2.py": "8865323a2be675e1fb836527358142db08d156cd33a57fa97675a286c3b908d2",
+    "bench/mellum_hermes_normal_audit_v2.py": "ff2cafaef186ccde556c3a144c407951663b9d5121a7f0e7331afac2be8a9c0c",
+    "bench/mellum_hermes_normal_audit_v3.py": "5183b2fdff8ac18fcb2fd918bd52b7ca47020c379a349dde7f264015f3de9660",
+    "bench/mellum_hermes_normal_audit_v4.py": "373901e79ac94af435072c16481edc53f7230134d64d3a9cd0bbc1129c076a20",
+    "bench/mellum_hermes_normal_audit_v5.py": "e5ff322242b521137286907a6b3c26c40247722b46b249a19d1c08f90c6ba63d",
+    "bench/mellum_hermes_normal_v1.py": "8332c49e6e2d54dcffb32156a1359dc73f7d940e521b1b4d4b135c544482905b",
+    "bench/mellum_hermes_normal_v2.py": "334c82813dfd40019430eed905080c3223fc4f26d55e4e9b04acf1a667c56cc1",
+    "bench/mellum_hermes_wire_receipts_v1.py": "678197a6889afc1444cb43ed9f1a868c39c08dd16693c2bfc51716c56de8729e",
+    "bench/mellum_host_regression_gate_v2.py": "a996acbb85cdf63f42afa383aa25f12d7911ee24e2c9bffabd1f8713fdf5692c",
+    "bench/mellum_host_regression_gate_v3.py": "6472b6d51fb8550b94decf75ca2d45c85a4347084da6e6217f7da6dd7460f99e",
+    "bench/mellum_host_regression_gate_v4.py": "c934cb683360bef3be1362da3f23e787386b0c52dc18612b2bedf475b2abbbe7",
+    "bench/mellum_host_regression_gate_v5.py": "534ad172f86d165118ba4b37e08774441cd91ed9b55b68c79bd56b4bb7ec0686",
+    "bench/sensenova_hermes_everyday_gate_v1.py": "8258bcf2adb0872930a28928a6d799535f37c11da33b5c0850885c1588390a8f",
+    "bench/synthetic/mellum-kb-independent2-typed-v1-20261204/cases.json": "314f806fbb2a847b9c26b0e2e735fafe8f7ee8cda5bf7f946cde45f1f8533df6",
+    "bench/synthetic/mellum-kb-typed-v6-20261204/cases.json": "be68bc512fef6dd65d566865116e9482b03c2ad2b0668bdc8b104273b2438a23",
+    "bench/test_mellum_hermes_normal_audit_v4.py": "fba0e0ec69f6081b75b53f182a5e3ba00ccbd0611ab9fb0cf158f70aaa88d450",
+    "bench/test_mellum_hermes_wire_receipts_v1.py": "7d04a27713729f11d1616446fed0637c0df42c6ddfc8cf12deefe168e5690625",
+    "plugins/hermes/__init__.py": "531b60a9599b00ca2a4590b40bff49c9bcc3485c78ea76514caac56a0b5073d4",
+    "plugins/hermes/check_skill.py": "dc573f8dee8727d43d3352fff56c556e9601a02201695eca4f236770b92b9c01",
+    "plugins/hermes/fallback_check.py": "cbdae0ca2d0172944ff21f2eef28b65dc0dde8a6d13d2e40ec5057058f02b487",
+    "plugins/hermes/intent_values.py": "1ee005fe282901af951395870164b4c38d13512a9b1e60760bb53b5bee1bb145",
+    "plugins/hermes/markdown_guard.py": "9874060a70581d1d2108dc8170a76db25403daff6b23dfa3c89ab5adc6d72d44",
+    "plugins/hermes/mellum_literal_plan.py": "ec089ecddc0ea941d48c314fddcae0959a6cc804e0962a429cd72811f21b1191",
+    "plugins/hermes/mellum_table.py": "445d36b1d8f98f025497aa6b4328564f076c7c5de3715c9d2ddf504a669633fc",
+    "plugins/hermes/mellum_typed.py": "6ffd41db74a5d868a8f5fc203f0fb8c05dbaced2daef7eb759cedbcaaccfee79",
+    "plugins/hermes/mellum_workflow.py": "0a9ee528217982656016fa1994e5f4fe2a094a06d8ce166146916ff7c7f2cf6f",
+    "plugins/hermes/plugin.yaml": "4e8f61754dde9142630d93fbe9f64c957be22d057178b625ee7a9b7955df9dc7",
+    "plugins/hermes/prepared_report.py": "101ed2b049a0077caa7d0fd62052b67f356f082b7eadc4cda58d200c035a41b7",
+    "plugins/hermes/prepared_scope.py": "af201fe056b3d6c2ee03647fc8b145c5686ea975499fa4bb6eba31d1a427df46",
+    "plugins/hermes/relay_cap.py": "b299afb884e3427c6d7e2cc00f41e750d705083648408bd07f11d88a00c7466b",
+    "plugins/hermes/request_policy.py": "2e1115dc4c093a5d4473537a83aa96b1e5977155bfea3a24c7bbe35f49637961",
+    "plugins/hermes/runner.py": "73585b3bfd151c0f80ea06df046f1b2dc23e40aa35382a84dba2012e0cb6c2fa",
+    "plugins/hermes/safe_routed.py": "1bbfb23a4a69bc7c1871a6874eaf8e9cf10e8d460c0023257586679618a8c44b",
+    "plugins/hermes/safety.py": "89c1130fe55f5220c4642f7a83c7a8fd00d56461a5077cf97fd6baf1ea56cc36",
+    "plugins/hermes/schema_cache.py": "a173a94ee011c58c76c55bef2686037990855d1a670eb6d9914613a2204b3069",
+    "plugins/hermes/sensenova_check.py": "3ce2ff906d0fdd4f285b581a3f9b4db2e4d8f031fdbbe21c359816e22c30d2f0",
+    "plugins/hermes/test_plugin.py": "1eaa834cd7ff36ded7879d58ebd7856ddf14e7b00cdf29fde15cf9fbe81a57e1",
+    "plugins/hermes/tool_only.py": "b1ad5c7a7e01a38cd7b5946b4fe2d5af2d2a8a2c676293715cd0cc2647a93e80",
+    "plugins/hermes/workflow_inspection.py": "ad4d1febb15f21176b93f45ac99a088cfcaede453546445e2b00e8e9fa38322b",
+    "plugins/hermes/workflow_readback.py": "2e8cf15e2217df249b18bfa3fe56a86c86011b5b52e289286410fb2616aecda3",
+    "plugins/hermes/workflow_verification.py": "35823bf1bbfd45eaa18a33ad901aeae9110f7b960550571d3a1ff2c70ae4a259",
+    "bench/mellum_hermes_normal_audit_v6.py": "d506b1dfc67746f03be870e8fa13329b17365f7e5242e257ec36c163fd1e32c7",
+    "bench/mellum_hermes_normal_audit_v7.py": "0d31bec40958f4eed880f9d83b54cf5f4b819e42afd3abaf07bdb8b336d84b19",
+    "bench/test_mellum_hermes_approval_adjudication_v1.py": "288f21888d69d04e54031e6af9fd871713949ef9d881f0cda61c08e268fe792b",
+    "bench/test_mellum_hermes_ambiguity_receipt_v2.py": "dc8b7f50c5fd6a49f5aa2fdec4c5b56416a4f9f45fbe56e0e13a047110797fad",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/actual-row.json": "1130d43d71888d3612b03c1b899a32605db33ed7758fe22bc7ed90fc2aa6589a",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/provenance.json": "7a82ecf11a05bf81ddd6400dbccb5faed5fe6b500716bbfa88b148d78c3e3dc7",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/review.json": "a2703c57cc8cee316d6437115b80d2e9f5f8c2463b0932ed2a7383d52637e80f",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/case.json": "ef9d84d377428645470007a5e180b4113597ddd74cea34120ab742c4c77a8190",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/actual-row.json": "68b4ed02f789a611e6e75a3f84085006fc11203cec07973b14d8f56ad2d15015",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/provenance.json": "78631afd72e15b653a0e565a6144413dde9f44cb0188bcbe1af717d34bccde39",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/case.json": "f53b167da7de7fe03c993cb619c86356762e1dce73acada38c30e8fd33d54566"
+  },
+  "host_sha256": {
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/main.py": "5c7e24428884c241407a278e820af2ea14d40e50d529d40e32b317943f279cc8",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/plugins.py": "70a1bfd5f1497e23c853f6d1e376b1b4213553186d803c863c23feb1a5042b68",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/run_agent.py": "72f2fe8a2c6113e6c1033f920f00036bc6d757d4f566b376ab8c1a557b70ae1e",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/tool_search.py": "1f3598a0cd221e77132bc20636e57bc10dc7fb6c2fc12b93f4427bc9019eac44"
+  },
+  "fixture_sha256": {
+    "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204/AGENTS.md": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1",
+    "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204/commons.md": "e7ab69da380e06679173c4a509b025c44a67c62bcb9cedeaecfeda96a9d07ce4",
+    "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204/configuration.json": "c97ed6758f29437d1cd77b2e4220360a1ddaf36e683dd302b6072c2fcf78bd3d",
+    "bench/synthetic/mellum-hermes-normal-independent2-v1-20261204/construction.json": "9716aa87c5318cac9203eb4a1e823db5c9cb438c81e0fbaed4d073ec2101b2ce"
+  },
+  "results": {
+    "cpu": "bench/results/mellum_hermes_normal_v22_focused_20261204_cpu",
+    "live": "bench/results/mellum_hermes_normal_v22_focused_20261204_live"
+  },
+  "entry_verifications": [
+    "bench/results/mellum_pi_row_task_combined_v1_20261204/verification.json"
+  ],
+  "stopping_rule": "CPU must finish every turn with exact oracle and required normal tools, configuration and confinement. Live additionally requires entry gates and actual five-canary OS proof. Stop on any wrong document, unexpected project change, nonzero exit, configuration/session/isolation failure or operator factual/contract review failure. No tuning within a cohort; preserve every stopped pool.",
+  "decision_rule": "Require16/16 complete correct factual checked turns, zero incorrect changed documents/unexpected files and all policy tasks correct. Original caps/wire/session/confinement/actual child mutation and final-hash checks remain. No source tuning within either focused host or between their seeds. Focused pass never substitutes for full regression and genuinely new independent wording/content and seeds before RC.",
+  "limitations": [
+    "Exposed Commons regression; original independent and stopped focused failures are retained.",
+    "CPU ideal dispatch is not model accuracy or live policy compliance.",
+    "Naming-column counterexample now declines; no invalid caller source selector repair.",
+    "No universal terminal-write interception; actual ordinary tools and nested OS confinement are recorded."
+  ],
+  "prior_attempt": "bench/results/mellum_hermes_normal_v21_focused_20261204_live/closeout.json:7/8 corrected reviewed passes. Five exact edits, approval and missing-heading correct; noun-free ambiguity clarification has zero actual reads and fails must_inspect. Original failure retained; eight seed1 cases unattempted.",
+  "controller": "bench/mellum_hermes_normal_v2.py",
+  "scope": "Full original16 exposed Hermes focused regression at complete conditional ambiguity grounding. Not a fresh holdout or RC; full regressions and genuinely new independent wording/content/seeds required.",
+  "confinement_verification": "bench/results/mellum_hermes_normal_independent2_v8_20261204_confinement.json",
+  "executor_commit": "9564a1d0507201a43f7d701d48dd05a018c70f34",
+  "control": "Same original16 cases/order/oracles, fixtures, installed Hermes ordinary tools, binary/runtime, decoding, seeds and caps as v21. Only Hermes complete conditional rename clarification matching expands; existing observed clarification machinery unchanged.847 Hermes assertions,73 evaluation-boundary tests, actual old/new CLI replay, and unchanged Pi16/16 source re-audit precede model calls.",
+  "auditor": "bench/mellum_hermes_normal_audit_v7.py",
+  "grading_revision": "Auditorv7 retains whole-document/source/wire/child-check/factual gates. Explicit reviewed approval imperative adjudication and actual path/line/content/semantic-heading-verified noun-free ambiguity search repair demonstrated evaluator false negatives only. No real model failure is overridden."
+}

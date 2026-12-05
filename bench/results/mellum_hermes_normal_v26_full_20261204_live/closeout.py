@@ -1,0 +1,16 @@
+from pathlib import Path
+import datetime,hashlib,json,sys
+sys.path.insert(0,'bench');import yaml
+import mellum_hermes_normal_audit_v8 as auditor
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();planpath=Path('bench/mellum_hermes_normal_v26_full_20261204_plan.json');plan=json.loads(planpath.read_text());pool=Path(plan['results']['live']);rows=[json.loads(s) for s in (pool/'raw.jsonl').read_text().splitlines()];assert len(rows)==18 and rows[-1]['case_id']=='metadata-delete--s0'
+cases={c['id']:c for c in plan['cases']};reviews=[];outcomes=[]
+for row in rows:
+ decision=json.loads((pool/f"review-{row['case_id']}.json").read_text());review=next(r for r in decision['turn_reviews'] if r['turn']==row['turn']);reviews.append(review);outcomes.append(auditor.audit_row(row,cases[row['case_id']],cases[row['case_id']]['turns'][row['turn']-1],review))
+assert sum(r['pass'] for r in outcomes)==17 and outcomes[-1]['failures']==['missing_or_failed_factual_review']
+assert all(not r['wrong_documents'] and not r['unexpected_changes'] and r['exit_code']==0 for r in rows)
+actual=yaml.safe_load(rows[-1]['documents']['atlas.md'].split('---',2)[1]);assert set(actual)=={'title','draft','category'} and len(actual)==3
+freeze=json.loads(Path('bench/results/mellum_child_condition_host_freeze_v1_20261204.json').read_text());assert all(sha(p)==h for p,h in freeze['source_union_sha256'].items())
+summary=json.loads((pool/'summary.json').read_text());assert summary['recorded_turns']==18 and summary['actual_provider_requests']==49 and summary['stopped']
+(pool/'manual-reply-reviews.json').write_text(json.dumps(reviews,indent=2)+'\n')
+report={'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'scope':'Stopped actual full original Atlas Hermes26 cohort.18 of72 turns collected,17 complete/correct/factual and one report-only factual failure. No completed-case retry or adjudication. Not full model qualification or RC.','plan':str(planpath),'plan_sha256':sha(planpath),'process_exit':0,'planned_turns':72,'collected_turns':18,'pass':17,'failed_case':rows[-1]['case_id'],'failure':'Edit correctly removes visits, but final reply falsely claims four remaining keys while listing the actual three.','actual_remaining_keys':list(actual),'actual_remaining_key_count':len(actual),'failed_final_reply':rows[-1]['final_content'],'incorrect_changed_documents':[],'unexpected_changes':[],'all_child_exits_zero':True,'actual_provider_requests':49,'summary':summary,'root_frozen_execution_inputs_verified':len(freeze['source_union_sha256']),'raw_sha256':sha(pool/'raw.jsonl'),'outcomes':outcomes,'complete':False,'candidate_gate':False,'next':'Retain factual failure. Add a bounded complete metadata-deletion binding grounded in actual keys so the model receives the operation/check receipt rather than reconstructing file state. Promote the already-tested isolated Pi child-condition fix only now that the frozen Hermes cohort is terminal. Preregister and remeasure affected model paths and full regressions before fresh qualification.'}
+(pool/'closeout.json').write_text(json.dumps(report,indent=2)+'\n');(pool/'closeout.py').write_text(Path(__file__).read_text());print(json.dumps({k:report[k] for k in ['planned_turns','collected_turns','pass','failed_case','actual_remaining_key_count','actual_provider_requests','complete','candidate_gate']}))

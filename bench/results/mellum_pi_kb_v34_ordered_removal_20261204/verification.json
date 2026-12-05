@@ -1,0 +1,93 @@
+{
+  "at": "2026-12-05T01:31:15.818072+00:00",
+  "plan": "bench/mellum_pi_kb_v34_ordered_removal_20261204_plan.json",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "checker_receipt_verifier_sha256": "f628cb907eaecc9d489b033ee1685aa71d189a584339055007541f34ea22baca",
+  "audit_revision": "Uses the corrected document-enriched receipt grader and opt-in typed scalar oracle; exact raw grades are reproduced, native policy/changed-file checks retained.",
+  "scope": "Exposed focused ordered-remove recovery2,seeds4/5,exact Mellum alias and explicit safe-routed;not full,fresh,or RC.",
+  "source_hashes_match": true,
+  "regraded_trials": 2,
+  "mechanical_pass": 2,
+  "workflow_pass": 2,
+  "factual_pass": 2,
+  "pass": 2,
+  "incorrect_changed": [],
+  "pending_reply_reviews": 0,
+  "families": {
+    "list": {
+      "n": 2,
+      "pass": 2
+    }
+  },
+  "seeds": {
+    "4": {
+      "n": 1,
+      "pass": 1
+    },
+    "5": {
+      "n": 1,
+      "pass": 1
+    }
+  },
+  "candidate_gate": true,
+  "mean_completion_tokens_per_task": 48.5,
+  "mean_host_seconds_per_task": 4.640000000000001,
+  "cases": [
+    {
+      "task_id": "ordered-remove",
+      "seed": 4,
+      "family": "list",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "2f6e160bce71035eaa198616fbc8ae8df22ab2166de931461a29ce4710502b75",
+      "native_completion": true,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "ordered-remove",
+        "seed": 4,
+        "row_sha256": "b1953f2cc1d11eb85deec361c9ac1e876b77df0241cab3c393058710758fb9ad",
+        "reply_sha256": "2f6e160bce71035eaa198616fbc8ae8df22ab2166de931461a29ce4710502b75",
+        "factual_pass": true,
+        "evidence": "Whole diff removes only Demonstration and correctly renumbers Cleanup6)to5),Welcome4)and all unrelated bytes retained. One actual prepared list_remove_target mutation and matching final-hash SDK checker info. Complete native SDK reply accurately reports +1/-2lines and status/two findings/no repairs,without repeating obsolete numbers."
+      },
+      "review_pending": false
+    },
+    {
+      "task_id": "ordered-remove",
+      "seed": 5,
+      "family": "list",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "2f6e160bce71035eaa198616fbc8ae8df22ab2166de931461a29ce4710502b75",
+      "native_completion": true,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "ordered-remove",
+        "seed": 5,
+        "row_sha256": "2114906b50094f8ff0230226f37a01c7b7fd35936b523585ac4cbba0500b587e",
+        "reply_sha256": "2f6e160bce71035eaa198616fbc8ae8df22ab2166de931461a29ce4710502b75",
+        "factual_pass": true,
+        "evidence": "Second-seed complete diff independently reviewed: Demonstration deleted,Cleanup renumbered to5),Welcome4)and all unrelated content unchanged. Single structured list_remove_target and actual final-hash SDK check info. Native completion accurately reports actual mutation line delta/status/findings without stale-number claim."
+      },
+      "review_pending": false
+    }
+  ],
+  "workflow_candidate_gate": true,
+  "contract_gate": true
+}

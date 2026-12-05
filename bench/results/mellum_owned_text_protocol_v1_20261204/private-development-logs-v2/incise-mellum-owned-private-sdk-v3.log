@@ -1,0 +1,36 @@
+checkbox PASS
+pipe PASS
+child PASS
+rewrite-refused PASS
+stale-refused PASS
+batch-stale PASS
+condition-true PASS
+condition-false PASS
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 58740)
+Traceback (most recent call last):
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/Users/peter/projects/fastmd/bench/results/mellum_owned_text_private_sdk_v3_20261204/scripted-sdk.py", line 63, in do_POST
+    names=[t['function']['name'] for t in payload.get('tools',[])];assert name in names,(spec['id'],name,names)
+                                                                          ^^^^^^^^^^^^^
+AssertionError: ('item-payload', 'list_add_item', ['edit', 'write', 'list_append_target'])
+----------------------------------------
+Traceback (most recent call last):
+  File "/Users/peter/projects/fastmd/bench/results/mellum_owned_text_private_sdk_v3_20261204/scripted-sdk.py", line 100, in <module>
+    assert state['index']==(1 if spec['id'] in ['condition-true','owned-row','owned-append','owned-body','owned-ordered-insert'] else len(spec['calls'])+1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

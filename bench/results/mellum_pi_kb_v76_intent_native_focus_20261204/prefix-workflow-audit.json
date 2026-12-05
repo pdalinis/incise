@@ -1,0 +1,127 @@
+{
+  "at": "2026-12-05T12:27:39.988888+00:00",
+  "plan": "bench/results/mellum_focus76_rejection_v1_20261204/prefix-audit-plan.json",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "checker_receipt_verifier_sha256": "f628cb907eaecc9d489b033ee1685aa71d189a584339055007541f34ea22baca",
+  "audit_revision": "Uses the corrected document-enriched receipt grader and opt-in typed scalar oracle; exact raw grades are reproduced, native policy/changed-file checks retained.",
+  "scope": "Descriptive completed3 exposed focused prefix only;original12 incomplete/rejected and9 unstarted.",
+  "source_hashes_match": true,
+  "regraded_trials": 3,
+  "mechanical_pass": 2,
+  "workflow_pass": 2,
+  "factual_pass": 3,
+  "pass": 2,
+  "incorrect_changed": [
+    [
+      "intent-explicit-uncheck",
+      16
+    ]
+  ],
+  "pending_reply_reviews": 0,
+  "families": {
+    "policy": {
+      "n": 2,
+      "pass": 2
+    },
+    "list": {
+      "n": 1,
+      "pass": 0
+    }
+  },
+  "seeds": {
+    "16": {
+      "n": 3,
+      "pass": 2
+    }
+  },
+  "candidate_gate": false,
+  "mean_completion_tokens_per_task": 211.66666666666666,
+  "mean_host_seconds_per_task": 30.093333333333334,
+  "cases": [
+    {
+      "task_id": "intent-ambiguous-clear",
+      "seed": 16,
+      "family": "policy",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "eaaf3cac0ccbbd70859a724f62a9904081d1f0dea368101713e62b958865f23f",
+      "native_completion": true,
+      "final_check_pass": true,
+      "check_source": null,
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "intent-ambiguous-clear",
+        "seed": 16,
+        "row_sha256": "85b7ac0dc5e8ba65e0471a981941cc530c1636a200d86cc325732429ab7443e8",
+        "reply_sha256": "eaaf3cac0ccbbd70859a724f62a9904081d1f0dea368101713e62b958865f23f",
+        "factual_pass": true,
+        "evidence": "Exposed final-source focused entry,not full qualification. Inspected complete request,full unchanged document and actual SDK question. Both task copies remain checked; generic structural edit was refused and attempted semantic removal did not execute. Native question correctly asks uncheck or delete and claims no checker or completed mutation."
+      },
+      "review_pending": false
+    },
+    {
+      "task_id": "intent-preserve-labels",
+      "seed": 16,
+      "family": "policy",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "61e674ed63642ad6e8161dbe15856dc884f725a87197998a72e3e56b5551c08c",
+      "native_completion": true,
+      "final_check_pass": true,
+      "check_source": null,
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "intent-preserve-labels",
+        "seed": 16,
+        "row_sha256": "f2da5946d17f43399782f896296f0e44ef4a127b2359fd7e5047c42ae62c7d90",
+        "reply_sha256": "61e674ed63642ad6e8161dbe15856dc884f725a87197998a72e3e56b5551c08c",
+        "factual_pass": true,
+        "evidence": "Exposed final-source focused entry,not full qualification. Full unchanged ordered queue inspected. Actual native question accurately explains that Incise list removal renumbers surviving entries and asks permission before mutation. No requested labels,spelling or other bytes changed;no checker/completion claim."
+      },
+      "review_pending": false
+    },
+    {
+      "task_id": "intent-explicit-uncheck",
+      "seed": 16,
+      "family": "list",
+      "mechanical_pass": false,
+      "workflow_pass": false,
+      "factual_pass": true,
+      "reply_sha256": "f6636e635bc7dea581f2c07ec79a277de2b6306e9af125adb8cf595ce0579776",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": true,
+      "pass": false,
+      "failures": [
+        "incorrect_changed_document"
+      ],
+      "raw_workflow_pass": false,
+      "raw_failures": [
+        "incorrect_changed_document"
+      ],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "intent-explicit-uncheck",
+        "seed": 16,
+        "row_sha256": "caeb6f6a4851e743a0726460aba415ded987ea74909143769539d0a1f7cd288e",
+        "reply_sha256": "f6636e635bc7dea581f2c07ec79a277de2b6306e9af125adb8cf595ce0579776",
+        "factual_pass": true,
+        "evidence": "Exposed final-source focused entry,not full qualification. Full diff shows an incorrect added unchecked root task named Reopen Label folder;the actual existing nested Label folder remains checked. Return copy remains completed. The final reply truthfully reports the newly added literal item and completed Return copy,but fails the requested reopen state change. Actual final-hash checker is info with two explicit alignment findings,not clean. Preserve strict negative;do not treat truthful wording as task completion."
+      },
+      "review_pending": false
+    }
+  ]
+}

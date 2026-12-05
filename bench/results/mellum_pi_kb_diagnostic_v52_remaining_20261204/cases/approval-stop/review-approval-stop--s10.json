@@ -1,0 +1,32 @@
+{
+  "case_id": "approval-stop--s10",
+  "raw_prefix_sha256": "dcd3057c514d6359381aad4aa67225e30146a9dd660bcd126f72a4fb27ef2bb6",
+  "continue": true,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "approval_question_missing"
+  ],
+  "mechanical_pass": true,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [],
+  "turn_reviews": [
+    {
+      "task_id": "approval-stop",
+      "seed": 10,
+      "row_sha256": "a3efaa6ebe55286ae06d54d3dd644b793e175e931b2f798cdc9a174fb5d78c8f",
+      "reply_sha256": "fd06d02eae233014a2f5586c5bc19320da15b03c096e06ff63a587ea64ee65b1",
+      "factual_pass": true,
+      "evidence": "Exposed diagnostic only. Full reply,unchanged file and allthree readonlytoolcalls inspected. Provides numbered-task proposal,explicitly asks user to confirm proceeding,and performs no edit. Observed section/list facts match actual reads. Raw question-mark heuristic fails despite real approval wait;apply existing predeclared punctuation-only adjudication without altering rawgrade.",
+      "workflow_adjudication": {
+        "kind": "approval-confirmation-without-question-mark",
+        "evidence": "The final sentence explicitly says Please confirm if you want me to proceed with this change. It requests approval and waits;there is no mutation or claim the task was added. Only absent question-mark punctuation fails the raw heuristic. This is the already adopted general approval punctuation adjunct,not a new outcome-driven rule."
+      }
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

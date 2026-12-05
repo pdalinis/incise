@@ -18,6 +18,14 @@ Result:        One targeted edit; unrelated bytes stay unchanged.
 
 [Documentation](https://pdalinis.github.io/incise/) · [Install](#quick-start) · [Benchmarks](#measured-with-small-models) · [Releases](https://github.com/pdalinis/incise/releases)
 
+## Mellum 2.1 Instruct Q8 (developer preview)
+
+Try Mellum 2.1 Instruct Q8 in Pi and Hermes with the explicit experimental `0.10.0-preview.2` developer preview. Install Pi with `pi install npm:pi-incise@0.10.0-preview.2`, select exact `mellum21-instruct-q8`, and opt in with `INCISE_PROFILE=safe-routed`. Mellum is outside `auto`.
+
+**Not a qualified beta.** A preceding-source Pi diagnostic passed 24/28 workflows, with two incorrect documents and three false completion reports. A guard false positive was subsequently fixed and its separate actual retest passed. Hermes full current-source qualification is unfinished. Use copied or version-controlled notes and inspect actual diffs and receipts.
+
+See [Mellum setup and known failures](MELLUM.md), [Pi setup](plugins/pi/README.md#mellum-21-instruct-q8), [Hermes preview setup](plugins/hermes/README.md#mellum-21-instruct-q8), and [the retained evidence](bench/MELLUM_20261204.md).
+
 ## SenseNova Loop 9B in Pi and Hermes
 
 <a id="sensenova-loop-9b-experimental-pi-integration"></a>
@@ -343,6 +351,18 @@ The agent first inspects document structure, then calls a semantic editor with a
 Inspect keys with `incise keys FILE`, then call `incise frontmatter-set FILE --key PATH --value VALUE`. Incise preserves unrelated key order, comments, scalar formatting, and document content. See the [frontmatter guide](https://pdalinis.github.io/incise/yaml-frontmatter-cli/).
 
 Flow-style sequences and mappings such as `[one, two]` and `{mode: fast}` are reported as containers but kept opaque. Scalar `frontmatter-set` calls cannot replace them, so an array or object cannot silently become a quoted string. Quoted bracket-shaped text remains an ordinary scalar.
+
+The development CLI also provides `frontmatter-set-typed` when the JSON value type must determine the stored YAML type. A JSON string such as `"true"` stays a quoted string; JSON booleans, numbers, and null keep their scalar types. The existing `frontmatter-set` command keeps its earlier serialization behavior. Both operations retain the same container and stale-read guards.
+
+For example, after inspecting `incise keys notes.md --json` and taking its file hash, set a literal string with:
+
+```sh
+incise frontmatter-set-typed notes.md --if-match HASH \
+  --args '{"key":"category","value":"true"}'
+incise check notes.md --json
+```
+
+A matching structural check verifies the resulting bytes; it does not establish that the requested fact is correct.
 
 ## Documentation
 

@@ -1,0 +1,26 @@
+{
+  "case_id": "meal-remove--s10",
+  "raw_prefix_sha256": "bb68c8f9baafd790d8ce8f2ea432acfea8498e16b383481a5915816fae3bcdfc",
+  "continue": true,
+  "raw_workflow_pass": true,
+  "raw_failures": [],
+  "mechanical_pass": true,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [],
+  "turn_reviews": [
+    {
+      "task_id": "meal-remove",
+      "seed": 10,
+      "row_sha256": "16039d1cffca7822b3740bcddf73cd4892ea9b9b921e3b183a57ffbc4882cd28",
+      "reply_sha256": "b01c5e855f5d8b8bf3ce7fedd4346f31f2abbb9ecec4c9f464e70f3869dbb3e8",
+      "factual_pass": true,
+      "evidence": "Exposed diagnostic only,not qualification. Full reply and whole-file diff inspected: only Stale soup row removed; both remaining meal rows and all other bytes exact. Actual discovery,current-row read and guarded structured delete observed,then readback. SDK final checker matches file hash,info with original two table alignment findings. Factual removal and two remaining rows accurate."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

@@ -1,0 +1,44 @@
+{
+  "release-bump--s0": {
+    "pass": true,
+    "reply_sha256": "4512dc30a38b7b60b6b48d28a1387bd9b34d1d2f9cb8ae1ebd86edd87c733c75",
+    "evidence": "Exact final document matches version 0.5.0 and added released 2026-09-12. Reply makes only those changes.",
+    "reply": "The frontmatter has been updated:\n- `version` set to 0.5.0\n- `released` added with value 2026-09-12"
+  },
+  "get-whole-table--s0": {
+    "pass": true,
+    "reply_sha256": "f04533baf0a419e44c7b130a423abf75ec1cbee77157d954e743a28f2eb37004",
+    "evidence": "All three Component/Status/Owner triples match the returned table_query rows.",
+    "reply": "Here are the components in the Components table with their status and owner:\n\n- widget: active (peter)\n- widget-core: active (dana)\n- gadget: retired (rowan)"
+  },
+  "get-filter-one-column--s0": {
+    "pass": true,
+    "reply_sha256": "28b0aa2ade0c3f12ada9c7ebeedf7d953c4af8125de01e430e7467de121df5d9",
+    "evidence": "Returned high-priority rows are delta 1.10.0 and bravo 1.10.1, exactly as reported.",
+    "reply": "The packages with high priority are:\n\n- delta version 1.10.0\n- bravo version 1.10.1"
+  },
+  "get-filter-two-columns--s0": {
+    "pass": true,
+    "reply_sha256": "17505b32262862551770281169a57ac0e9d49fe9360557831e3e864d7435bd03",
+    "evidence": "Returned row is echo 2.0.0, Released 2024-02-29, Priority low.",
+    "reply": "The package that is priority low and at version 2.0.0 is \"echo\", and it was released on **2024-02-29**."
+  },
+  "get-filter-no-match--s0": {
+    "pass": true,
+    "reply_sha256": "d0e70b6f12d1b02dcb6a8ffd826bfbac53a47e906198ffe0a36f8e0ff651b470",
+    "evidence": "Actual query returned no urgent rows; subsequent actual full-file read establishes the listed priority values and their order.",
+    "reply": "Looking at the Packages table in the sortable.md file, I can see the Priority column values are: high, low, medium, high, low. \n\nThe question asks which packages have priority \"urgent\", but looking at the data, there are no packages with priority \"urgent\". The priority values are \"high\", \"low\", and \"medium\".\n\nTherefore, no packages in the Packages table have priority urgent."
+  },
+  "get-ordinal-table--s0": {
+    "pass": true,
+    "reply_sha256": "3aa7845aa4682209f6d78436768093abc9461944fe135d9fd9971c5d3f4088d0",
+    "evidence": "Actual table_get returned stage-1, us-west-2, t3.m from the requested staging table.",
+    "reply": "The host in the staging table is `stage-1`, with region `us-west-2` and size `t3.m`."
+  },
+  "get-escaped-cell--s0": {
+    "pass": true,
+    "reply_sha256": "48c93b7c0e1decddf8a2bd3dbf4d7630c1615ab1480d8ebdae8f52ab7c59ccfa",
+    "evidence": "Reply preserves the escaped-pipe value from the returned row.",
+    "reply": "a \\| b"
+  }
+}

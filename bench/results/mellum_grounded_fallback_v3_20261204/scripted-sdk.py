@@ -1,0 +1,121 @@
+"""Ordinary SDK canaries with scripted HTTP responses; no real model calls."""
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+import datetime,hashlib,json,os,shutil,subprocess,sys,threading
+sys.path.insert(0,'bench')
+import mellum_kb_pi_v7 as controller
+from mellum_check_receipt_v1 import check_receipt
+root=Path.cwd();out=Path(__file__).resolve().parent
+read=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+old=read('bench/mellum_pi_kb_independent7_v51_20261204_plan.json');cases={c['id']:c for c in read(old['cases'])['cases']}
+installed=read('bench/results/mellum_paired_package_preflight_v15_20261204/pi-package-proof.json')
+work=Path('/private/tmp/incise-mellum-grounded-sdk-v3');work.mkdir();(work/'extension').mkdir()
+shutil.copyfile(root/'plugins/pi/package.json',work/'package.json')
+entry=work/'extension/entry.ts';entry.write_text('import incise from '+json.dumps(str(root/'plugins/pi/extension/index.ts'))+';\n'
+    +'import readGuard from '+json.dumps(str(root/'bench/sensenova_read_guard.mjs'))+';\n'
+    +'export default async function(pi) { await incise(pi); await readGuard(pi); }\n')
+wrapper=work/'incise';shutil.copyfile(root/old['cli_observer'],wrapper);wrapper.chmod(0o755)
+tools=list(dict.fromkeys(controller.execution.base.host.ALL_TOOLS+['section_delete_target','table_add_row_target',
+    'table_delete_row_target','table_update_cell_target','read','edit','write','list_readback_target','condition_result_target',
+    'approval_request_target','section_clarification_target','list_inspection_target','frontmatter_set']))
+source_inputs={str(p):sha(p) for p in [*Path('plugins/pi/extension').glob('*.ts'),Path('bench/mellum_kb_pi_v7.py')]}
+(out/'source-before.json').write_text(json.dumps(source_inputs,indent=2)+'\n')
+specs=[
+    {'id':'checkbox','case':'prep-clear','calls':[('md_lists',{}),('list_edit',{'action':'set-checked',
+        'list':{'heading':'Kitchen notebook > Cooking prep','ordinal':0},'match':'Rinse rice','checked':False})]},
+    {'id':'pipe','case':'meal-pipe-name','calls':[('md_tables',{}),('table_edit',{'action':'update-cell',
+        'table':{'heading':'Kitchen notebook > Meal plan','ordinal':0},'where':{'Meal':'Lunch \\| Supper'},'column':'Cook','value':'Mika'})]},
+    {'id':'child','case':'recipe-child','calls':[('md_outline',{}),('section_insert',{
+        'section':{'heading':'Kitchen notebook > Batch cooking > Lentil stew'},'position':'last-child',
+        'new_heading':'Storage','body':'Cool before freezing.'})]},
+    {'id':'rewrite-refused','case':'prep-remove-nested','calls':[('section_edit',{'action':'replace-body',
+        'section':{'heading':'Kitchen notebook > Cooking prep'},'text':'## Cooking prep\n\n1. [ ] Prepare kitchen','overwrite':True})]},
+    {'id':'stale-refused','case':'prep-clear','concurrent_update':True,'calls':[('md_lists',{}),('list_edit',{
+        'action':'set-checked','list':{'heading':'Kitchen notebook > Cooking prep'},'match':'Rinse rice','checked':False})]},
+    {'id':'batch-stale','case':'prep-clear','batch':True,'calls':[('md_lists',{}),('list_edit',{
+        'action':'set-checked','list':{'heading':'Kitchen notebook > Cooking prep'},'match':'Rinse rice','checked':False})]},
+    {'id':'other-model' ,'case':'prep-clear','model':'unrelated-model','prompt':'Inspect the document structure only.',
+        'calls':[('md_lists',{})]},
+]
+state={};packets=[]
+class Provider(BaseHTTPRequestHandler):
+    def log_message(self,*args):pass
+    def do_POST(self):
+        payload=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        index=state['index'];state['index']+=1;spec=state['spec']
+        packets.append({'variant':spec['id'],'index':index,'payload':payload})
+        if index<len(spec['calls']):
+            name,args=spec['calls'][index];args={'path':state['case']['fixture'],**args}
+            names=[t['function']['name'] for t in payload.get('tools',[])];assert name in names,(spec['id'],name,names)
+            if spec.get('concurrent_update') and index==1:
+                with state['file'].open('ab') as stream:stream.write(b'\nConcurrent update.\n')
+            message={'role':'assistant','content':None,'tool_calls':[{'index':0,'id':f'scripted-{index}','type':'function',
+                'function':{'name':name,'arguments':json.dumps(args)}}]};finish='tool_calls'
+            if spec.get('batch') and index==1:
+                extra={'path':state['case']['fixture'],'action':'set-checked','list':{'heading':'Kitchen notebook > Cooking prep'},'match':'Prepare kitchen','checked':True}
+                message['tool_calls'].append({'index':1,'id':'scripted-second-batch','type':'function','function':{'name':'list_edit','arguments':json.dumps(extra)}})
+        else:message={'role':'assistant','content':'Scripted SDK completion;not model accuracy.'};finish='stop'
+        envelope={'id':'grounded-scripted','object':'chat.completion.chunk','created':0,
+            'model':payload['model'],'choices':[{'index':0,'delta':message,'finish_reason':finish}]}
+        body=('data: '+json.dumps(envelope)+'\n\ndata: [DONE]\n\n').encode();self.send_response(200)
+        self.send_header('Content-Type','text/event-stream');self.send_header('Content-Length',str(len(body)))
+        self.end_headers();self.wfile.write(body)
+server=ThreadingHTTPServer(('127.0.0.1',0),Provider);threading.Thread(target=server.serve_forever,daemon=True).start()
+records=[]
+try:
+    for spec in specs:
+        case=cases[spec['case']];project=work/spec['id'];file=project/case['fixture'];file.parent.mkdir(parents=True)
+        before=(root/case['fixture']).read_bytes();shutil.copyfile(root/case['fixture'],file)
+        state.update(spec=spec,index=0,case=case,file=file);start=len(packets)
+        env={**os.environ,'INCISE_BIN':str(wrapper),'INCISE_PROFILE':'safe-routed','MELLUM_REAL_INCISE':old['binary'],
+            'MELLUM_CLI_TRACE':str(out/(spec['id']+'-cli.jsonl')),'MELLUM_BINARY_SHA256':old['binary_sha256'],
+            'SENSENOVA_ALLOWED_READ':str(file),'MELLUM_ALLOWED_FILE':str(file)};env.pop('INCISE_MODEL_FAMILY',None)
+        model={**old['model_definition'],'id':spec.get('model',old['model_definition']['id'])}
+        request={'mode':'run','cwd':str(project),'agentDir':str(project/'.agent'),'extension':str(entry),
+            'piSdk':installed['installed_sdk'],'endpoint':f'http://127.0.0.1:{server.server_port}/v1',
+            'model':model,'thinkingLevel':'off','seed':10,'maxTurns':10,'tools':tools,
+            'prompt':f"In `{case['fixture']}`: {spec.get('prompt',case['instruction'])}",
+            'recordActiveTools':True,'recordProviderRequests':True,'recordProviderPayloads':True}
+        run=subprocess.run(['node',str(root/old['worker'])],input=json.dumps(request),capture_output=True,text=True,env=env,timeout=120)
+        (out/(spec['id']+'-stdout.log')).write_text(run.stdout);(out/(spec['id']+'-stderr.log')).write_text(run.stderr)
+        assert run.returncode==0,(spec['id'],run.stderr)
+        lines=[s for s in run.stdout.splitlines() if s.startswith('PI_BENCH_RESULT=')];assert len(lines)==1
+        result=json.loads(lines[0].split('=',1)[1]);result.update(initial_sha256=hashlib.sha256(before).hexdigest(),
+            final_sha256=sha(file),final_document=file.read_text())
+        responses=packets[start:];names=[t['function']['name'] for t in responses[0]['payload']['tools']]
+        assert state['index']==len(spec['calls'])+1
+        if spec['id'] in ['checkbox','pipe','child']:
+            assert sha(file)==case['expected_sha256'],spec['id']
+            checked=check_receipt(result);assert checked and checked['hash']==sha(file)
+        elif spec.get('batch'):
+            assert sha(file)==case['expected_sha256']
+            assert any(t.get('is_error') and 'bytes changed' in str(t.get('content')) for t in result['tool_results'])
+        elif spec.get('concurrent_update'):
+            assert file.read_bytes()==before+b'\nConcurrent update.\n'
+            assert any(t.get('is_error') and 'bytes changed' in str(t.get('content')) for t in result['tool_results'])
+        else:assert file.read_bytes()==before
+        if spec['id']=='rewrite-refused':
+            assert any(t.get('is_error') and 'explicit request' in str(t.get('content')) for t in result['tool_results'])
+        if spec['id']=='other-model':
+            assert 'list_get' not in names
+            schema=next(t['function']['parameters'] for t in responses[0]['payload']['tools'] if t['function']['name']=='list_edit')
+            assert schema==next(s['parameters'] for s in json.loads(subprocess.check_output([old['binary'],'schema'],text=True)) if s['name']=='list_edit')
+            assert not any('exact item text' in str(t.get('content')) for t in result['tool_results'])
+        elif spec['id']!='child':assert 'list_get' in names
+        if spec['id'] in ['checkbox','pipe','child']:
+            name=spec['calls'][1][0];schema=next(t['function']['parameters'] for t in responses[1]['payload']['tools'] if t['function']['name']==name)
+            assert 'Kitchen notebook' in json.dumps(schema)
+            if spec['id']=='checkbox':assert 'Rinse rice' in json.dumps(schema) and 'oneOf' in schema
+            if spec['id']=='pipe':assert 'Lunch \\\\| Supper' in json.dumps(schema)
+        (out/(spec['id']+'-result.json')).write_text(json.dumps(result,indent=2)+'\n')
+        records.append({'id':spec['id'],'requests':state['index'],'whole_file_verified':True,'actual_final_hash':sha(file),
+            'initial_tools':names,'result_sha256':sha(out/(spec['id']+'-result.json'))})
+        print(spec['id'],'PASS',flush=True)
+finally:
+    server.shutdown();server.server_close();(out/'scripted-requests.json').write_text(json.dumps(packets,indent=2)+'\n')
+report={'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'scope':'Current source plugin in ordinary actual PiSDK1.7 sessions with scripted local HTTP provider;not a newly installed archive or actual model result.',
+    'source_inputs_unchanged':all(sha(p)==h for p,h in source_inputs.items()),'sdk':installed['installed_sdk'],'sdk_sessions':len(records),'actual_model_calls':0,'records':records,
+    'private_root':str(work),'producer_sha256':sha(__file__),'candidate_gate':False,'release_candidate_gate':False}
+assert report['source_inputs_unchanged']
+with (out/'scripted-verification.json').open('x') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+print(json.dumps({'sdk_sessions':len(records),'actual_model_calls':0,'candidate_gate':False}))

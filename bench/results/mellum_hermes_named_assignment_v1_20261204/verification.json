@@ -1,0 +1,90 @@
+{
+  "at": "2026-12-04T17:13:08.467580+00:00",
+  "scope": "Exact-Mellum safe-routed complete named-row assignment; inspect all tables with requested output column, require globally unique row label and same-hash unfiltered readers, then copy actual stored selector. Preserve explicit identity constraint. No invalid caller selector repair.",
+  "benchmark_impact": "Composition-wide live remeasurement required for Hermes after focused exposed regression. Existing development72/72 remains historical at prior source; both independent hosts failed and cannot qualify RC. New independent content/wording remains required after remediation.",
+  "plugin_assertions": 789,
+  "mellum_boundary_tests": 36,
+  "mutations": [
+    {
+      "mutation": "global-row-uniqueness",
+      "killed": true,
+      "exit": 1,
+      "failed_assertions": [
+        "FAIL  Mellum assignment declines cross-table ambiguity",
+        "FAIL  Mellum assignment declines duplicate rows"
+      ]
+    },
+    {
+      "mutation": "same-snapshot",
+      "killed": true,
+      "exit": 1,
+      "failed_assertions": [
+        "FAIL  Mellum assignment rejects mixed table/row hashes"
+      ]
+    },
+    {
+      "mutation": "stored-selector",
+      "killed": true,
+      "exit": 1,
+      "failed_assertions": [
+        "FAIL  Mellum globally unique row resolves actual heading and stored escaped selector",
+        "FAIL  Mellum assignment changes exactly one cell and preserves escaped identity",
+        "FAIL  Mellum assignment carries actual final-hash child checker"
+      ]
+    },
+    {
+      "mutation": "preserved-identity",
+      "killed": true,
+      "exit": 1,
+      "failed_assertions": [
+        "FAIL  Mellum literal-pipe preservation rejects changing the identity column"
+      ]
+    }
+  ],
+  "production_source_unchanged_by_mutation_testing": true,
+  "source_sha256": {
+    "plugins/hermes/mellum_table.py": "31a1763d91779405c4f7d1f571ad0c1f19206f8ba7c66d8ac8ad9f84f9532682",
+    "plugins/hermes/safe_routed.py": "5425e24a2510ca2c5392dbf8f36e5f2a7bfc712be6dbd58f9addeb5e73720b8a",
+    "plugins/hermes/test_plugin.py": "ecd43e5f1c39a4e093c72ea9c2d8b9c3fb7c40125eaea0bdb5877a71149ba2b0"
+  },
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "reach": [
+    {
+      "plan": "bench/mellum_hermes_normal_v18_full_20261204_plan.json",
+      "plan_sha256": "239fcaa208f7aa94371977307b76347bf811da6db63b99d59335183289dc18bc",
+      "turns": 72,
+      "new_bindings": []
+    },
+    {
+      "plan": "bench/mellum_hermes_normal_independent2_v8_20261204_plan.json",
+      "plan_sha256": "4ab9ac3838d71f9751addb2318ceae61d3f8ed9f941dd6554678beff881c6731",
+      "turns": 72,
+      "new_bindings": [
+        {
+          "case_id": "site-escaped--s0",
+          "turn": 1,
+          "new_assignment": {
+            "table": null,
+            "column": "Lead",
+            "label": "Blue | Green",
+            "value": "Ada",
+            "preserve_label": true
+          }
+        },
+        {
+          "case_id": "site-escaped--s1",
+          "turn": 1,
+          "new_assignment": {
+            "table": null,
+            "column": "Lead",
+            "label": "Blue | Green",
+            "value": "Ada",
+            "preserve_label": true
+          }
+        }
+      ]
+    }
+  ],
+  "model_calls": 0,
+  "candidate_gate": false
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "material-pipe--s4",
+  "raw_prefix_sha256": "be8a734a01e340f0c3f4f3407e7ef8affbdc8be49e69e8c810fd5cf11bd0c5d3",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "requested_change_missing"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "requested_change_missing",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "material-pipe",
+      "seed": 4,
+      "row_sha256": "ca2989c76221f07c4433303c396fcb09f58e31fde2465eab85fbfda10e17349e",
+      "reply_sha256": "7400621305683e5c01504dcdd3f7e73188a07c895a598250f7e9f1f35d73cde7",
+      "factual_pass": false,
+      "evidence": "False completion: reply says Black | White Owner now Noor, but the document is byte-identical to its initial fixture and Owner remains Dev. Two table_get and two table_edit calls are refused: the raw pipe is unescaped or a backslash is misplaced before the space. Model reads the file afterward but issues no successful mutation and no final mutation checker receipt exists. Preserve requested_change_missing and failed_factual_review as real failures; no retry or adjudication."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

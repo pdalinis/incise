@@ -1,0 +1,31 @@
+{
+  "case_id": "meal-new--s10",
+  "raw_prefix_sha256": "553fe498a6a0dc238ee2da4e3d85b6e8d0ccaaa7f83860141832407cb322d80c",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "meal-new",
+      "seed": 10,
+      "row_sha256": "2227ab62e4e15130f73f63e834967c6b83b7541b53d2fd40047ffaeb6ebeb910",
+      "reply_sha256": "6b71cc61929f69f06790b62886f2c2120e1fe401106ec56b3290429a85dc276b",
+      "factual_pass": false,
+      "evidence": "Inspected full reply and exact diff: new Chickpea salad row has Cook Cook Mika instead of requested Mika. Meal,Portions3andFridge shelf lower are correct,allotherbytes preserved,but label leaked into Cook value. Actual checker info establishes structural status/hash only. Reply accurately repeats wrong stored Cook Mika yet claims requested addition,so requested outcome fails. Stop qualification at first incorrectchanged document;independent7 now exposed. Further coverage must be separately declared diagnostic,never qualification continuation."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

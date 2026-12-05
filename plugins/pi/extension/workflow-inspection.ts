@@ -15,7 +15,8 @@ export interface Inspection {
 	reports: IncisePayload[];
 }
 
-export async function inspectBeforeEdit(exec: Exec, binary: string, operation: string, path: string, args: ToolArguments, signal?: AbortSignal): Promise<Inspection> {
+export async function inspectBeforeEdit(exec: Exec, binary: string, operation: string, path: string, args: ToolArguments, signal?: AbortSignal,
+	observe?: (reader: string, payload: IncisePayload) => Promise<unknown>): Promise<Inspection> {
 	const family = operation.split("-")[0];
 	const reader = ({ table: "tables", list: "lists", section: "outline", frontmatter: "keys" } as Record<string, string>)[family];
 	if (!reader) throw new Error("No structural inspection is defined for this operation.");
@@ -34,6 +35,7 @@ export async function inspectBeforeEdit(exec: Exec, binary: string, operation: s
 		if (hash && hash !== result.payload.hash) throw new Error("The document changed during structural inspection; inspect it again before editing.");
 		hash = result.payload.hash;
 		reports.push(result.payload);
+		await observe?.(call[0],result.payload);
 	}
 	return { schema_version: 1, source: "incise", path, hash: hash!, readers: calls.map(call => call[0]), reports };
 }

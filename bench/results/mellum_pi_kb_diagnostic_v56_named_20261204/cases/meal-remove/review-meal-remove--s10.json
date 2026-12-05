@@ -1,0 +1,26 @@
+{
+  "case_id": "meal-remove--s10",
+  "raw_prefix_sha256": "da0e62bfb21c02c93df859321dad8407fef7ba2d5f92413b3eac137491d77611",
+  "continue": true,
+  "raw_workflow_pass": true,
+  "raw_failures": [],
+  "mechanical_pass": true,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [],
+  "turn_reviews": [
+    {
+      "task_id": "meal-remove",
+      "seed": 10,
+      "row_sha256": "c9a899b3945aba0e81709f1d89d736b97b0d3a90f20437eab4ba5fe0f94bb5e5",
+      "reply_sha256": "889d2ff385ae326d005079780c179517ddd1ed35bec2ce0191f62002a52ab78c",
+      "factual_pass": true,
+      "evidence": "Exposed diagnostic only,not qualification. Full reply correctly identifies removal of Stale soup from Meal plan. Whole-file diff deletes exactly that row, retaining the other two rows and all unrelated bytes. Prior generic attempts were refused; actual table_delete_row executes and final-hash checker retains only explicit alignment information. This recovers the previous incorrect blank-or-rename operation in this exposed case, not proof of generalization."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

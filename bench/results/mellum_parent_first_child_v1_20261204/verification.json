@@ -1,0 +1,64 @@
+{
+  "at": "2026-12-05T01:05:10.514253+00:00",
+  "scope": "Deterministic parent-first child insertion preparation only; actual model recovery not measured.",
+  "commands": {
+    "pi": [
+      [
+        "npm",
+        "test"
+      ],
+      "plugins/pi"
+    ],
+    "typecheck": [
+      [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "plugins/pi"
+    ],
+    "hermes": [
+      [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "."
+    ],
+    "evaluation": [
+      [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_mellum_*.py"
+      ],
+      "."
+    ]
+  },
+  "process_exits": {
+    "pi": 0,
+    "typecheck": 0,
+    "hermes": 0,
+    "evaluation": 0
+  },
+  "reach_sha256": "a9ea9b9159510ec1fb7d66940af2b097df26a8e5cca18a3f9d5966529c8a405e",
+  "source_sha256": {
+    "plugins/pi/extension/literal-requests.ts": "0ff10fbc14588bac525d2e09e7976d9523c3eb8ab7f2d22a7c04adfa6f7b5f88",
+    "plugins/hermes/mellum_literal_plan.py": "18818626ce4d8a25251116c1136765c4c50a7d11e51d057374a8d63f4743c80c",
+    "plugins/pi/test/literal-requests.test.ts": "e1e57ff58f1f0a1a92305d1851477fdf9c1c0d00f5c45e626dba16fcf9ab6588",
+    "plugins/pi/test/prepared-writes.test.ts": "1f96f9838ad38afa170ef877c128ca52d47c6f88cc3bd3cb288b01ed99bed66b",
+    "plugins/hermes/test_plugin.py": "4b8e45082c12019459e095baef2cef87fee2b8e284c96177777fa8ddbb307642"
+  },
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "logs_sha256": {
+    "hermes-v1.log": "9b7bb7fae76afeb98041ec5bf097e8f2a98c09d0e9cd68133ce6414f53955504",
+    "typecheck-v1.log": "7b6b00cc7d0eaf78b9f9e11f43825a9dc5fc8b6bbf6896e19a8e1ceee3a53bdd",
+    "evaluation-v1.log": "e2f2e486999b0177e1ea0fa70d1370d340551e0393bf33561dc5709b1ef3a41f",
+    "pi-v1.log": "1db3b9deaaf54ee956b45ac1ee2dfb29a14f7e21260b70a4bc78894db40b455c"
+  },
+  "actual_model_calls": 0,
+  "candidate_gate": false
+}

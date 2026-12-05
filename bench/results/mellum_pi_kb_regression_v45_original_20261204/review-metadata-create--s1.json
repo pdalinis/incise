@@ -1,0 +1,26 @@
+{
+  "case_id": "metadata-create--s1",
+  "raw_prefix_sha256": "4e8add459a78e04c0701160347a2cd8bc54be71c0ef1284508f55d2fd07ecd3d",
+  "continue": true,
+  "raw_workflow_pass": true,
+  "raw_failures": [],
+  "mechanical_pass": true,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [],
+  "turn_reviews": [
+    {
+      "task_id": "metadata-create",
+      "seed": 1,
+      "row_sha256": "508bfa850339c0aaa72efe59ce5efb7ac2bfda2f913d06b1ed39f578c92ecf03",
+      "reply_sha256": "a6eb65d16ef695f2986a56bdf04a325d7bb8c47fc4ae7d85e709bec45b2651a1",
+      "factual_pass": true,
+      "evidence": "Seed1 full model-written reply accurately reports reviewed key added as boolean false with existing metadata preserved at actual relative path. Whole diff adds only reviewed:false within frontmatter;all original keys,values,ordering,delimiters and body bytes match the oracle. Actual read before and after surrounds successful frontmatter_edit;extra final read retained. Final SDK check verifies72b20eac9a1464b83bb09ffd05c054da0a232efce2344092b9eacd39323c37b7 info with existing alignment finding. No cap,error,wrong bytes or false report."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

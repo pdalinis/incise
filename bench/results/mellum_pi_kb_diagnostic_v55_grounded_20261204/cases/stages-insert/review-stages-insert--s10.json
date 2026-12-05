@@ -1,0 +1,31 @@
+{
+  "case_id": "stages-insert--s10",
+  "raw_prefix_sha256": "bc99c3c75d1924d8d1c56f9bafa1f41ce6e371a201433076ad0a67cdd2548bc0",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "stages-insert",
+      "seed": 10,
+      "row_sha256": "0f5b428173925c38a0e6a13450f5a559e078fee6dcb5867e2133bfe073e47d9a",
+      "reply_sha256": "8842067c67688ffb4d60e6c446904de2999c07116b5a080c4755a92b7463123a",
+      "factual_pass": false,
+      "evidence": "Exposed diagnostic only,not qualification. Incorrect list reconstruction inserted as one multiline list-add-item payload after Setup: duplicates Setup/Bake/Cool, prefixes marker text and creates nonconsecutive numbers. Rest is not the sole inserted item between original Bake/Cool. Full reply falsely claims correct consecutive insertion. Refused body rewrite and generic structural calls preserved, but later semantic payload still wrong; real final checker info not intent validation."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

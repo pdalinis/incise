@@ -1,0 +1,19 @@
+{
+  "scope": "Read-only follow-up diagnosis of the retained CPU metadata failure during disk exhaustion. No product/controller change and no replacement of the failed run.",
+  "raw": "bench/results/mellum_hermes_normal_v17_full_20261204_cpu/raw.jsonl",
+  "raw_sha256": "1db9e61da8503e686ee45665d8200babb5bc439a74af17ef65ddc735b7e36179",
+  "case_id": "two-metadata-edit--s1",
+  "work": "/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-hermes-everyday-typ5s85a",
+  "observed": {
+    "incise_trace_entries": 0,
+    "schema_discovery_failed_no_incise_tools_registered": true,
+    "session_database_and_runtime_writes_failed_ENOSPC": true,
+    "last_document_unchanged": true
+  },
+  "explanation": "Native startup logs explain the later unknown frontmatter_edit errors: Incise schema discovery failed and registered no Incise tools. Concurrent native SessionDB/runtime writes and parent HTTP observation writes report ENOSPC. The checking wrapper writes its trace before forwarding binary stdout; a failed observer write can therefore prevent discovery output from reaching the host. The exact failing schema subprocess traceback was not retained, so that causal step is a supported mechanism rather than directly captured proof. Fresh unchanged-cohort CPU retries remain mandatory.",
+  "artifacts_sha256": {
+    "errors.log": "f968de25326bc64ba316a13110bb012cfe8309185da597ab3b9640a3fe5dda64",
+    "agent.log": "57a0e0fe35e0efee75b5f4a47b4cdde52dcd77e3092bb5ee69b109ef846b37cb"
+  },
+  "candidate_gate": false
+}

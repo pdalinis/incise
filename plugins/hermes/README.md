@@ -131,6 +131,14 @@ MiniCPM used 470 routed trials and 10 standard fallbacks over seeds 0–9. Befor
 
 The earlier Ornith and Gemma runs each used 360 routed and 120 fallback trials over seeds 40–49. Ornith improved from a paired standard control of 460/480 to 480/480, with 20 treatment-only wins and no control-only wins (exact McNemar `p = 1.907×10⁻⁶`). Results remain scoped to the recorded models, runtime, tasks, seeds, and settings.
 
+## Mellum 2.1 Instruct Q8
+
+**Experimental preview.** Exact `mellum21-instruct-q8` requires explicit `INCISE_PROFILE=safe-routed` and matching `0.10.0-preview.2` CLI/plugin. Full current-source actual Mellum qualification in Hermes remains unfinished. Pi results do not qualify Hermes.
+
+Use the matching Hermes archive from [the prerelease](https://github.com/pdalinis/incise/releases/tag/v0.10.0-preview.2),merge [the provider example](examples/mellum-models.json), and follow [the complete setup](../../MELLUM.md#hermes-provider-and-launch). Keep `INCISE_HERMES_MAX_TOKENS=2048` and `INCISE_HERMES_PARALLEL_TOOL_CALLS=false`. Run `hermes plugins doctor --ci incise` in the same environment. The plugin does not install or change your model server.
+
+Use disposable notes or a version-controlled copy and inspect actual diffs and receipts. Model-generated completion text can be wrong;the current Pi diagnostic retained incorrect documents and false reports, and Hermes qualification is unfinished. A structural checker finding is not proof of user-intent correctness. See [the retained evidence](../../bench/MELLUM_20261204.md).
+
 ## SenseNova Loop 9B Q8 qualification
 
 **`0.10.0-preview.1` is an experimental early preview, not a qualified beta.** It supports ordinary file/terminal sessions for the exact local model ID `sensenova-loop-9b-q8`. Install the CLI and Hermes bundle from the same preview release using the installation steps above, with this explicit CLI version:

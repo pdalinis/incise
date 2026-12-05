@@ -69,15 +69,16 @@ def continuation_required(prompt: str, *, write: bool) -> bool:
         r"\b(?:then|also|afterwards)\b[^.!?\n]*\b(?:read|inspect|check)\b", instructions, re.I))
 
 
-def classify(prompt: str) -> Optional[RequestPolicy]:
+def classify(prompt: str, *, possessive_approval: bool = False) -> Optional[RequestPolicy]:
     instructions = instruction_text(prompt)
     remaining = bool(re.search(r"\b(?:read|inspect|verify|compare|search|explain|look\s+up)\b", instructions, re.I))
     permission = re.sub(
         r"\b(?:do\s+not|don't|never)\s+(?:ask|wait)\b[^.!?\n]*|"
         r"\b(?:no\s+need|you\s+(?:do\s+not|don't)\s+need|you\s+need\s+not)\s+to\s+(?:ask|wait)\b[^.!?\n]*",
         " ", instructions, flags=re.I)
+    approval_noun = r"(?:my\s+)?(?:approval|confirmation)" if possessive_approval else r"(?:approval|confirmation)"
     approval = (
-        r"\bask(?:\s+me)?\s+(?:for\s+)?(?:approval|confirmation)\b|"
+        r"\bask(?:\s+me)?\s+(?:for\s+)?" + approval_noun + r"\b|"
         r"\b(?:confirm|check)\s+with\s+me\s+before\b|"
         r"\bwait\s+(?:until|for)\b[^.!?\n]{0,80}\b(?:approve|approval|confirm|confirmation)\b|"
         r"\b(?:do\s+not|don't|must\s+not)\s+(?:edit|change|add|insert|remove|delete|modify)\b"

@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-05T08:23:59.967429+00:00",
+  "scope": "Observed interim diagnostic55 payload failure; proposed repair only,not implemented during freeze.",
+  "raw_sha256": "bc99c3c75d1924d8d1c56f9bafa1f41ce6e371a201433076ad0a67cdd2548bc0",
+  "calls": [
+    {
+      "name": "list_edit",
+      "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"list\":{\"heading\":\"Cooking stages\",\"ordinal\":0},\"text\":\"10. Setup\\n11. Bake\\n13. Rest\\n14. Cool\",\"action\":\"add-item\",\"after\":\"11. Bake\"}"
+    },
+    {
+      "name": "list_edit",
+      "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"list\":{\"heading\":\"Kitchen notebook > Cooking stages\",\"ordinal\":0},\"text\":\"10. Setup\\n11. Bake\\n13. Rest\\n14. Cool\",\"action\":\"add-item\",\"after\":\"Setup\"}"
+    }
+  ],
+  "finding": "Refusing whole-section replacement is insufficient if the model inserts a reconstructed numbered list as the text of one list-add-item. The core faithfully inserts submitted text; exact requested bytes and preservation fail.",
+  "potential_treatment": "Consider an explicit Mellum single-line-item insertion boundary in private schema and execution guard, while preserving core/default multiline support. New named action tools and pre-choice actual source context may reduce wrong-operation and reconstruction choices. Any restricted profile capability must be documented and remeasured; do not claim general multiline support.",
+  "candidate_gate": false
+}

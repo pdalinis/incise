@@ -1,0 +1,33 @@
+{
+  "scope": "CPU recorded actual CLI case with deliberate verifier counterexamples, no model inference.",
+  "fault_probes": [
+    {
+      "probe": "correct bytes with missing child checker cannot use parent/observer to claim checked",
+      "caught_by": "missing_actual_child_final_check"
+    },
+    {
+      "probe": "correct bytes with no actual structured mutation",
+      "caught_by": "missing_structured_final_hash_write"
+    },
+    {
+      "probe": "successful generic edit cannot count as structured execution",
+      "caught_by": "generic_structural_edit"
+    },
+    {
+      "probe": "wrong whole-request file",
+      "caught_by": "requested_final_documents_incorrect"
+    },
+    {
+      "probe": "extra file despite correct requested file",
+      "caught_by": "unexpected_project_change"
+    },
+    {
+      "probe": "reader receipt hash mismatch",
+      "caught_by": "mutation_inspection_mismatch"
+    },
+    {
+      "probe": "changed final reply invalidates prior review",
+      "caught_by": "missing_or_failed_factual_review"
+    }
+  ]
+}

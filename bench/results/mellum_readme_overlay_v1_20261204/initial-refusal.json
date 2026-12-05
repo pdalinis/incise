@@ -1,0 +1,17 @@
+{
+  "scope": "Private documentation preparation only,no model call.",
+  "arguments": {
+    "section": {
+      "heading": "SenseNova Loop 9B in Pi and Hermes"
+    },
+    "position": "before",
+    "new_heading": "Mellum 2.1 Instruct Q8 (development)",
+    "body": "Mellum support is under qualification for the exact local `mellum21-instruct-q8` alias in Pi and Hermes with explicit `INCISE_PROFILE=safe-routed`. No Mellum release candidate has shipped; published `0.10.0-preview.1` packages predate this work.\n\nThe complete Pi Studio regression passes 72/72 reviewed workflows with zero incorrect changed documents or false completion claims. Two approval requests required the predeclared wording review. Hermes passes both focused scoped-table recovery seeds; its complete regression and independent-content model qualification remain pending. Earlier failures are retained rather than counted as passes.\n\nUse matching candidate CLI and integration source and the [Mellum setup guide](MELLUM.md). The [Pi setup](plugins/pi/README.md#mellum-21-instruct-q8) and [Hermes setup](plugins/hermes/README.md#mellum-21-instruct-q8) describe host-specific controls. Mellum is not enabled through `auto`. See the [development report](bench/MELLUM_20261204.md) and [qualification issue](https://github.com/pdalinis/incise/issues/78) for current evidence and remaining release gates."
+  },
+  "actual_refusal": {
+    "ok": false,
+    "error": "`heading` is required: the new section's heading text."
+  },
+  "file_unchanged": true,
+  "correction": "Use heading and text in the version-matched CLI argument object,then repeat semantic discovery and insertion."
+}

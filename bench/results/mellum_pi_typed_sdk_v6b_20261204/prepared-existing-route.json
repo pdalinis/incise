@@ -1,0 +1,597 @@
+{
+  "scope": "Scripted provider, real SDK/plugin/binary; zero model inference.",
+  "requests": [
+    {
+      "model": "mellum21-instruct-q8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-sdk-m8lts9np/fixtures\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>"
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In `corpus/frontmatter/rich.md`: Switch the build from a release build to a true one."
+            }
+          ]
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "store": false,
+      "max_tokens": 2048,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "table_edit",
+            "description": "Edit a markdown table. Column widths and alignment are maintained automatically; you do not need to pad anything.\n`table` says WHICH table in the file and is required for every action. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"All four forms\").\n  action=add-row      requires `table`, `values`\n  action=update-cell  requires `table`, `where`, `column`, `value`\n  action=delete-row   requires `table`, `where`\n  action=realign      requires `table`. Re-pads a table whose columns were left ragged by some other editor. Changes no cell text.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File to edit."
+                },
+                "action": {
+                  "type": "string",
+                  "description": "The operation to perform.",
+                  "enum": [
+                    "add-row",
+                    "update-cell",
+                    "delete-row",
+                    "realign"
+                  ]
+                },
+                "table": {
+                  "type": "object",
+                  "description": "Which table to edit, addressed by content. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "type": "string",
+                      "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                    },
+                    "ordinal": {
+                      "type": "integer",
+                      "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ]
+                },
+                "values": {
+                  "description": "The new row. Either an object keyed by column name, or an array of values in column order. The row's values in column order, one per column, all columns required. For the table Default | Left | Center | Right, the values i, j, k, l are [\"i\", \"j\", \"k\", \"l\"]. Use this when the request lists values in order rather than naming a column for each."
+                },
+                "where": {
+                  "type": "object",
+                  "description": "Selects one existing row by its cell values, as {\"ColumnName\": \"cell value\"}. Must match exactly one row. Example: {\"Host\": \"stage-1\"}.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "column": {
+                  "type": "string",
+                  "description": "For update-cell: the column whose cell changes."
+                },
+                "value": {
+                  "type": "string",
+                  "description": "For update-cell: the new cell value."
+                },
+                "position": {
+                  "type": "string",
+                  "description": "Where to insert: \"end\" (default) or \"start\".",
+                  "enum": [
+                    "end",
+                    "start"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "action",
+                "table"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "list_edit",
+            "description": "Edit a markdown list. Marker character, marker delimiter, indentation, blank-line spacing and ordered-list numbering are all maintained automatically; you do not need to format anything.\n`list` says WHICH list in the file and is required for every action. Copy it from the list summary in the request; the last heading segment on its own is enough (e.g. \"All ones\").\n  action=add-item     requires `list`, `text`\n  action=remove-item  requires `list`, `match`\n  action=set-checked  requires `list`, `match`, `checked`",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File to edit."
+                },
+                "action": {
+                  "type": "string",
+                  "description": "The operation to perform.",
+                  "enum": [
+                    "add-item",
+                    "remove-item",
+                    "set-checked"
+                  ]
+                },
+                "list": {
+                  "type": "object",
+                  "description": "Which list to edit, addressed by content. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "type": "string",
+                      "description": "The heading the list sits under. Either the last heading (e.g. \"All ones\") or the full path (e.g. \"Ordered list numbering > All ones\")."
+                    },
+                    "ordinal": {
+                      "type": "integer",
+                      "description": "0-based index among lists under that same heading, in document order. Required only when more than one list shares the heading. The list summary shows the ordinal of each."
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "description": "For add-item: the content of the new item. Text only -- no marker, no number, no checkbox, no indentation."
+                },
+                "after": {
+                  "type": "string",
+                  "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list."
+                },
+                "position": {
+                  "type": "string",
+                  "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+                  "enum": [
+                    "end",
+                    "start"
+                  ]
+                },
+                "checked": {
+                  "type": "boolean",
+                  "description": "For set-checked: true to tick the box, false to untick it."
+                },
+                "match": {
+                  "type": "string",
+                  "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item."
+                }
+              },
+              "required": [
+                "path",
+                "action",
+                "list"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "section_edit",
+            "description": "Edit a markdown document's sections. Heading syntax, heading level, blank-line spacing and the boundaries of each section are all maintained automatically; you do not need to format anything or count levels.\n  action=append        requires `text`. Adds to the section's existing text, keeping it. Cannot create a section.\n  action=replace-body  requires `text`. DISCARDS the section's existing text; also requires `overwrite`=true if it has any.\n  action=insert        requires `position`, `new_heading`. The only action that creates a section; use position=last-child for a new subsection.\n  action=delete        requires nothing else -- takes the subtree with it\n  action=rename        requires `new_heading`\n  action=set-level     requires `level`",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File to edit."
+                },
+                "action": {
+                  "type": "string",
+                  "description": "The operation to perform.",
+                  "enum": [
+                    "append",
+                    "replace-body",
+                    "insert",
+                    "delete",
+                    "rename",
+                    "set-level"
+                  ]
+                },
+                "section": {
+                  "type": "object",
+                  "description": "Which section to act on, addressed by heading path. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "type": "string",
+                      "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once."
+                    },
+                    "ordinal": {
+                      "type": "integer",
+                      "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH."
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "description": "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading."
+                },
+                "body": {
+                  "type": "string",
+                  "description": "For insert: the new section's body. Optional."
+                },
+                "position": {
+                  "type": "string",
+                  "description": "For insert: where the new section goes relative to `section`. before/after make it a sibling; first-child/last-child make it a subsection. after and last-child go past the whole subtree.",
+                  "enum": [
+                    "before",
+                    "after",
+                    "first-child",
+                    "last-child"
+                  ]
+                },
+                "level": {
+                  "type": "integer",
+                  "description": "For set-level: the heading level to move to, 1 to 6."
+                },
+                "subtree": {
+                  "type": "boolean",
+                  "description": "For set-level: move the subsections too. Default true. False reparents them, which is rarely what is wanted."
+                },
+                "new_heading": {
+                  "type": "string",
+                  "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`."
+                },
+                "overwrite": {
+                  "type": "boolean",
+                  "description": "For replace-body: confirms that discarding the section's existing text is intended. Required when it has any."
+                }
+              },
+              "required": [
+                "path",
+                "action",
+                "section"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "frontmatter_edit",
+            "description": "Edit the YAML frontmatter of a markdown file -- the block between `---` lines at the very top. This does not touch the document below it.\n  action=set     requires `key`, `value`. Creates the key if it is not there, and creates the whole block if the file has none.\n  action=delete  requires `key`. Removes the key and everything under it.\n",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File to edit."
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "set",
+                    "delete"
+                  ],
+                  "description": "Which edit to make."
+                },
+                "key": {
+                  "type": "string",
+                  "description": "Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- \"build.jobs\", not \"jobs\" -- and an item in a sequence is indexed from 0 -- \"authors[0].role\"."
+                },
+                "value": {
+                  "description": "For set: the new value, as one scalar. Send null to empty the key without removing it. The tool decides YAML quoting; send the value, not a quoted spelling of it."
+                }
+              },
+              "required": [
+                "path",
+                "action",
+                "key"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "table_get",
+            "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File to read."
+                },
+                "table": {
+                  "type": "object",
+                  "description": "Which table to edit, addressed by content. Never by line number.",
+                  "properties": {
+                    "heading": {
+                      "type": "string",
+                      "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                    },
+                    "ordinal": {
+                      "type": "integer",
+                      "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                    }
+                  },
+                  "required": [
+                    "heading"
+                  ]
+                },
+                "filter": {
+                  "type": "object",
+                  "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "path",
+                "table"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_tables",
+            "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the markdown file."
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_lists",
+            "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the markdown file."
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "md_outline",
+            "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the markdown file."
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "seed": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 0
+    }
+  ],
+  "row": {
+    "mode": "run",
+    "capped": false,
+    "elapsed_s": 0.05,
+    "completion_tokens": 0,
+    "input_tokens": 0,
+    "reasoning_tokens": 0,
+    "reasoning_characters": 0,
+    "n_turns": 1,
+    "turns": [
+      {
+        "content": "",
+        "reasoning_content": "",
+        "reasoning_characters": 0,
+        "tool_calls": [],
+        "finish_reason": "error",
+        "error": "Connection error.: other side closed (UND_ERR_SOCKET)",
+        "completion_tokens": 0,
+        "reasoning_tokens": 0
+      }
+    ],
+    "tool_calls": [],
+    "tool_results": [],
+    "tool_execution_events": [],
+    "final_content": "",
+    "active_tools": [
+      {
+        "event": "turn_start",
+        "tools": [
+          "table_edit",
+          "list_edit",
+          "section_edit",
+          "frontmatter_edit",
+          "table_get",
+          "md_tables",
+          "md_lists",
+          "md_outline",
+          "read"
+        ]
+      }
+    ],
+    "provider_requests": [
+      {
+        "model": "mellum21-instruct-q8",
+        "active_tools": [
+          "table_edit",
+          "list_edit",
+          "section_edit",
+          "frontmatter_edit",
+          "table_get",
+          "md_tables",
+          "md_lists",
+          "md_outline",
+          "read"
+        ],
+        "tool_choice": null,
+        "seed": 0,
+        "max_tokens": 2048,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repeat_penalty": 1,
+        "parallel_tool_calls": null,
+        "cache_prompt": null,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "tools": [
+          "table_edit",
+          "list_edit",
+          "section_edit",
+          "frontmatter_edit",
+          "table_get",
+          "md_tables",
+          "md_lists",
+          "md_outline",
+          "read"
+        ],
+        "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_edit: Edit Markdown tables without reconstructing them\n- list_edit: Edit Markdown lists without reconstructing them\n- section_edit: Edit Markdown sections without reconstructing them\n- frontmatter_edit: Edit Markdown frontmatter without rewriting it\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_edit for structured Markdown table changes and follow any Incise refusal remedy.\n- Use list_edit for structured Markdown list changes and follow any Incise refusal remedy.\n- Use section_edit for Markdown section changes and follow any Incise refusal remedy.\n- Use frontmatter_edit for Markdown frontmatter changes and follow any Incise refusal remedy.\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/peter/projects/fastmd/plugins/pi/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-sdk-m8lts9np/fixtures\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>",
+        "system_prompt_sha256": "020e27b70501902f15f87ba3e6bf0c28decb653e91c4e2f24771f92c76db63f5",
+        "system_prompt_bytes": 3833
+      }
+    ],
+    "condition": "candidate",
+    "profile": "safe-routed",
+    "thinking": "off",
+    "model": "mellum21-instruct-q8",
+    "task_id": "set-build-target",
+    "task_file": "bench/tasks/frontmatter.json",
+    "family": "frontmatter",
+    "trial": 0,
+    "seed": 0,
+    "max_turns": 4,
+    "max_tokens": 2048,
+    "parallel_tool_calls": "default",
+    "error": null,
+    "initial_sha256": "a125ae70e1c86e12050e7f8fa30a7a0100218621d0b60f26bdd0d97a1cc7f76b",
+    "final_sha256": "a125ae70e1c86e12050e7f8fa30a7a0100218621d0b60f26bdd0d97a1cc7f76b",
+    "final_document": "---\n# Build configuration for the example project\ntitle: \"Rich frontmatter\"\nversion: 0.4.1\ndraft: false\ntags:\n  - markdown\n  - tooling\n  - rust\nbuild:\n  target: release        # inline comment, must survive a sibling edit\n  features:\n    - tables\n    - lists\n  jobs: 4\nauthors:\n  - name: Peter\n    role: maintainer\n  - name: Dana\n    role: contributor\nempty_value:\nquoted_key: \"value: with a colon\"\nmultiline: |\n  A literal block scalar.\n  Second line, newlines preserved.\nfolded: >\n  A folded scalar that joins\n  these lines with spaces.\n\"key with spaces\": ok\nnested:\n  deeply:\n    buried: true\n---\n\n# Rich frontmatter\n\nPurpose: `frontmatter-set build.jobs 8` must change exactly that value. Key\norder, the leading comment, the inline comment on `build.target`, the block\nscalar styles, and the quoting of `quoted_key` must all be byte-identical\nafterward.\n\nMost YAML libraries destroy at least three of those on a load/dump round trip.\nThis file is the test that incise does not.\n\n## Addressing\n\n- `title` \u2014 top-level scalar\n- `build.target` \u2014 nested scalar with a trailing comment\n- `build.features` \u2014 nested sequence\n- `authors[0].role` \u2014 sequence of maps, index addressing\n- `nested.deeply.buried` \u2014 three levels down\n- `empty_value` \u2014 null, distinct from absent and from empty string\n"
+  },
+  "grade": {
+    "outcome": "incorrect",
+    "scope": "New typed operation expectation; original legacy byte grade retained separately."
+  },
+  "native_receipt": null,
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "legacy_grade": {
+    "condition": "candidate",
+    "task_id": "set-build-target",
+    "family": "frontmatter",
+    "trial": 0,
+    "outcome": "malformed",
+    "detail": "no tool call",
+    "document_outcome": null,
+    "document_detail": null
+  },
+  "typed_expectation": {
+    "oracle_sha256": "f27444663e1b07161c69a225490129b765be5d982f605b03514ad57fe9d61ffd",
+    "operations": [
+      {
+        "op": "frontmatter-set-typed",
+        "args": {
+          "key": "build.target",
+          "value": "true"
+        }
+      }
+    ],
+    "expected_sha256": "e3b16340057ff74e8b78f5fb03a67b881d4bcb41f8210492229b30f696ebb202"
+  },
+  "source_sha256": {
+    "plugins/pi/extension/approved-followup.ts": "687a926e161ed8d2dc31cc29660bb9031c2636268cd89d9dafb92786687e42c7",
+    "plugins/pi/extension/binary.ts": "a24be4dafedd23b55755f22bd3d45a1850920292f03500985cfb38c219ca5bf5",
+    "plugins/pi/extension/check-skill.ts": "d37b61fa4e74f15acc2e09b52df9c12a99148c85f6f1d6d0f5d1d9ec7a645293",
+    "plugins/pi/extension/contextual-table.ts": "8467c2ea33651b5b67e0c99b8621b470fd12b2c195a93b5d8901bee0c593e9c0",
+    "plugins/pi/extension/index.ts": "6f1419cddc9ecdc37325a3a163ae43cca44b415c38844e08f85f0d094f7d7ad0",
+    "plugins/pi/extension/intent-values.ts": "8f9c48eca58ca6dca7dab92a6044ba030364b65294961599872debde218265d2",
+    "plugins/pi/extension/literal-binding.ts": "f3e0fa6920d619af28b0b8d23a6bc664a1b9c1a04314c73c696b364de8843996",
+    "plugins/pi/extension/literal-requests.ts": "644425212c05be94f28e82e7f2cc7b272951a3ab777c45c4d801e34f201e0b06",
+    "plugins/pi/extension/markdown-guard.ts": "310013aec00b0805e91af906c9b86b09c31c2106bbd9e392734d7686494f58c5",
+    "plugins/pi/extension/mellum-arguments.ts": "82bfb99d42421713d48b59b24f13d6b8f75e7a9d1694d219e4025e3a78fc729d",
+    "plugins/pi/extension/mellum-completion.ts": "bdd47acd58ece003284f428fd8dd2ef97a12240352e472c672ed2408415667f8",
+    "plugins/pi/extension/mellum-tools.ts": "bff4d6900b138a866ce797f1527ff24ab9dc6a7bdc3ea3a19cb51afa6888d9f3",
+    "plugins/pi/extension/mellum-typed.ts": "4c1e00bc80f8198e6e3920ac5ebc4d1fc224c9b5575d485970de115308860379",
+    "plugins/pi/extension/mellum-workflow.ts": "810a5aae0e92f898b44cdf3e3c123fe0cc1be6ec9f2a58de7352c6f8b81135b6",
+    "plugins/pi/extension/minicpm-list.ts": "9dae60ef90148f210c41675fb8a7b848087ec85f18c0c932e988c3f559faab45",
+    "plugins/pi/extension/normalize.ts": "224e3927a54ebbe6e7c4e44a97249dda9a307a5ddeea0a1e00abaf4f3165781f",
+    "plugins/pi/extension/profiles.ts": "52e5186149769c6a307954c4fa8b98701ab60ca2618849b2766dc89733d66956",
+    "plugins/pi/extension/request-policy.ts": "a8fcf559769e23c1430186a9ee01aee6354be118aa5e4399fcfbc223d33d1feb",
+    "plugins/pi/extension/runner.ts": "1e578cc2205357df4688616e66a3f18f8758659f6c7c07cb9c2d4d5ba2afbf51",
+    "plugins/pi/extension/safe-routed.ts": "ca6b8e8fc641fc17888ec1f3a619577a921ae79e7f456d65ff22f65952470157",
+    "plugins/pi/extension/schemas.ts": "753a05fe0351873153f2375c4da57f22f0a7b7fd3164801735ab19fed8e7b425",
+    "plugins/pi/extension/sensenova-workflow.ts": "5ca8f447830b77c5604af75eef2f5c96e45806bfe982294681ab2dc2ce1e4859",
+    "plugins/pi/extension/tool-only.ts": "c91e2cf514f4ea7abc7e7c6750446675e123559ba93e1746f73452724161f46e",
+    "plugins/pi/extension/workflow-inspection.ts": "37f37c5806adfc2e9cc9737c57a41462a52f8daf3180bafc648b83abad69e1a4",
+    "bench/mellum_native_sdk_smoke_v1.py": "1d177c09dfb6b772f02eaad6625a561b36b07a260412d84791122de997b3c99d",
+    "bench/mellum_native_trial_v2.mjs": "b465348ce22955a031df3e8b21e2615fcf9ef3fac15d3a3ceaa39f1c4f3d6918",
+    "bench/mellum_pi_v1.py": "f1cd33203fab8b0c2bf946166843fb52e525cd60d2a42bf8a33d7ae6de16cd0d",
+    "bench/ornith_full.py": "f0bd6601cef2646330cff09da0b2c6f796549d7e53036cff482fe09a04a0404e",
+    "bench/mellum_native_receipt_v1.py": "fd3fa2cae4995c3bf06a7d2ae73248cfc95486a92048c7a0b734240b384a97fe",
+    "bench/pi_composition.py": "51211b4029f23bc44287da753ef36095f9ad4896a13f3f8db9692b01f44b3a80"
+  }
+}

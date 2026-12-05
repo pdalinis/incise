@@ -1,0 +1,31 @@
+{
+  "case_id": "meal-two-fields--s10",
+  "raw_prefix_sha256": "f85f1730b39b6ab59da43cb0928ad09050dbe0a8417fff6f3fb3efd684aacff5",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "meal-two-fields",
+      "seed": 10,
+      "row_sha256": "fba0c001b949155c603d22a57750e2ef1c55a79a8f514d86e8e0e61bf3a954ad",
+      "reply_sha256": "e162d10a16d30267da7696cad4feb2c907ff68113fe8882686788bd7c9d05bd6",
+      "factual_pass": false,
+      "evidence": "Exposed final-source focused entry,not full qualification. Full reply falsely claims Portions5 and CookMika. Complete diff changes only Cook; Portions stays2. First cell writer succeeds, second is correctly refused as stale. New read recovery does execute but no retry occurs; model still claims both changes. Preserve incorrect changed document/false completion and stop this focused qualification at first failure. No release gate or remaining nine cases inferred."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

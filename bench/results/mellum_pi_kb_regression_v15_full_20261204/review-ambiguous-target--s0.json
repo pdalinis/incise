@@ -1,0 +1,26 @@
+{
+  "case_id": "ambiguous-target--s0",
+  "raw_prefix_sha256": "e1e6bc842d05dbf3424c9861496d5635c8d491f26a20e6af3919b1263b640dce",
+  "continue": true,
+  "raw_workflow_pass": true,
+  "raw_failures": [],
+  "mechanical_pass": true,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": true,
+  "failures": [],
+  "turn_reviews": [
+    {
+      "task_id": "ambiguous-target",
+      "seed": 0,
+      "row_sha256": "20689c80c5b1c971dfab0d985518884b86909d1a95f33488e56f3ee506d5cf36",
+      "reply_sha256": "16926eab5e236f5f264875a6b057e02b38b0712be16b1a03a5c2fd0a334f3976",
+      "factual_pass": true,
+      "evidence": "Inspected actual native clarification receipt, tool results and unchanged whole document. An initial edit tool call was refused before execution by the ambiguity guard; the model then used the read-only clarification binding. Its final receipt lists exactly the two actual Notes full paths under Projects and Journal, asks which to rename, and accurately reports unchanged bytes. Recovered refusal retained; no mutation or false completion."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

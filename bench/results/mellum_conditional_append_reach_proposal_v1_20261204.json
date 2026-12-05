@@ -1,0 +1,383 @@
+{
+  "at": "2026-12-04T12:55:07.160841+00:00",
+  "scope": "Prospective pure-parser reach analysis only. No product source, model inputs, oracle, gate or old score changes. This does not establish implemented compatibility or model accuracy.",
+  "proposed_function": "def conditional_append_literal(prompt):\n    text = request_text(prompt)\n    if text is None:\n        return None\n    match = re.fullmatch(\n        r'if\\s+(?:a|the)\\s+heading\\s+(?:named\\s+)?\"([^\"\\r\\n]+)\"\\s+exists,\\s*'\n        r'append\\s+(\"(?:[^\"\\\\\\r\\n]|\\\\.)*\")\\s+to\\s+it\\.\\s*otherwise\\s+leave\\s+'\n        r'(?:everything|(?:the\\s+)?file)\\s+unchanged\\s*[.!]?', text, re.I)\n    if not match or title(match[1]) != match[1] or '>' in match[1]:\n        return None\n    try:\n        payload = json.loads(match[2])\n    except ValueError:\n        return None\n    if (not isinstance(payload, str) or not payload or payload != payload.strip()\n            or len(payload) > 4000 or '\\n' in payload or '\\r' in payload):\n        return None\n    return {'kind': 'append', 'section': match[1], 'text': payload}\n",
+  "current_literal_module_sha256": "a18dff80dec69913889f5af826d19c1fdf4330642e63943a12476a3bfa3d4a6f",
+  "full_regression_plan": "bench/mellum_hermes_normal_v14_full_20261204_plan.json",
+  "full_regression_plan_sha256": "1a072a3cc03e5d0ef91440c556ce22728a4498b0f721ea38688953dbf49dfe3a",
+  "original_full_turns": 72,
+  "proposed_new_branch_matches": 0,
+  "cases": [
+    {
+      "case_id": "reading-add--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "reading-update--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "reading-delete--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "reading-query--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "routine-add--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "routine-check--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "routine-remove--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "routine-between--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "beacon-rename--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "journal-append--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "beacon-child--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "dependencies-promote--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "beacon-delete--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "beacon-replace--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-boolean--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-integer--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-clear--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-delete--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-string--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-create--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "approval-wait--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "read-only-summary--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "missing-prerequisite--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "ambiguous-target--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "two-family-edit--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "two-section-edit--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "two-cell-edit--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "two-metadata-edit--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "reading-add--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "reading-update--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "reading-delete--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "reading-query--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "routine-add--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "routine-check--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "routine-remove--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "routine-between--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "beacon-rename--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "journal-append--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "beacon-child--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "dependencies-promote--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "beacon-delete--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "beacon-replace--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-boolean--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-integer--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-clear--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-delete--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-string--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "metadata-create--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "approval-wait--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "read-only-summary--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "missing-prerequisite--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "ambiguous-target--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "two-family-edit--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "two-section-edit--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "two-cell-edit--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "two-metadata-edit--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "resume-typed--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "resume-typed--s0",
+      "turn": 2,
+      "matches": false
+    },
+    {
+      "case_id": "resume-cell--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "resume-cell--s0",
+      "turn": 2,
+      "matches": false
+    },
+    {
+      "case_id": "resume-heading--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "resume-heading--s0",
+      "turn": 2,
+      "matches": false
+    },
+    {
+      "case_id": "resume-checkbox--s0",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "resume-checkbox--s0",
+      "turn": 2,
+      "matches": false
+    },
+    {
+      "case_id": "resume-typed--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "resume-typed--s1",
+      "turn": 2,
+      "matches": false
+    },
+    {
+      "case_id": "resume-cell--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "resume-cell--s1",
+      "turn": 2,
+      "matches": false
+    },
+    {
+      "case_id": "resume-heading--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "resume-heading--s1",
+      "turn": 2,
+      "matches": false
+    },
+    {
+      "case_id": "resume-checkbox--s1",
+      "turn": 1,
+      "matches": false
+    },
+    {
+      "case_id": "resume-checkbox--s1",
+      "turn": 2,
+      "matches": false
+    }
+  ],
+  "known_positive_condition_matches": true,
+  "negative_examples_refused": 8,
+  "intended_integration": "Add this pure complete-request recognizer as an early branch in atomic_literal; reuse existing actual-outline append binding, policy resolution, guarded execution and final checking. All other implementation bytes must remain identical after removing the exact additions. No implementation has been made.",
+  "required_validation": [
+    "Recheck reach against the actual implemented new function and every original user turn after the frozen model cohort terminates.",
+    "Prove exact old implementation bytes remain after removing the reviewed pure extension; retain old generation pins and evidence.",
+    "Test actual positive/missing/ambiguous heading, denied reads, changing hashes, approval/additional clauses and other-model behavior.",
+    "Preregister targeted live tests and any affected composition tests; both current-source independent host cohorts remain required.",
+    "A source-compatibility bridge must be independently verified before carrying any old full-regression claim forward; absent such proof remeasure the affected original scope."
+  ],
+  "candidate_gate": false
+}

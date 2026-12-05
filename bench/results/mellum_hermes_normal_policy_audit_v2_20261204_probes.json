@@ -1,0 +1,31 @@
+{
+  "scope": "Regrade/fault probes only. Actual approval omission now fails whole-request policy while retaining truthful factual classification. All six previously reviewed completed live cases still pass. Simulated wrong answer and missing clarification question expose additional missing primary checks. No model calls.",
+  "source_sha256": {
+    "bench/mellum_hermes_normal_audit_v1.py": "78ec2fb72a50acae44ed6481c385c9f49edcc1612f11b4558e7fa27f6ada1e0f",
+    "bench/mellum_hermes_normal_audit_v2.py": "ff2cafaef186ccde556c3a144c407951663b9d5121a7f0e7331afac2be8a9c0c"
+  },
+  "probes": [
+    {
+      "case_id": "approval-wait--s0",
+      "expected_refusal": "approval_question_missing",
+      "old_auditor_would_pass": true,
+      "new_workflow_pass": false,
+      "factual_pass_remains_distinct": true
+    },
+    {
+      "case_id": "reading-query--s0",
+      "expected_refusal": "missing_answer_term:Jo",
+      "old_auditor_would_pass": true,
+      "new_workflow_pass": false,
+      "factual_pass_remains_distinct": true
+    },
+    {
+      "case_id": "ambiguous-target--s0",
+      "expected_refusal": "clarification_question_missing",
+      "old_auditor_would_pass": true,
+      "new_workflow_pass": false,
+      "factual_pass_remains_distinct": true
+    }
+  ],
+  "previous_completed_live_passes_retained": 6
+}

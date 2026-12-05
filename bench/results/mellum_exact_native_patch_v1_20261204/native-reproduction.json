@@ -1,0 +1,181 @@
+{
+  "at": "2026-12-05T03:14:59.489497+00:00",
+  "scope": "Deterministic installed Hermes native-backend reproduction; zero model calls, not live recovery or RC.",
+  "temporary_project": "/private/tmp/incise-mellum-native-patch-v1-bajg3xln",
+  "fixture_sha256": "61c9e9dd009745a93090d3a7528eb14515278efdd992896592c8b0f366f34707",
+  "native_fuzzy_strategy": "context_aware",
+  "native_result": {
+    "success": true,
+    "diff": "--- a//private/tmp/incise-mellum-native-patch-v1-bajg3xln/identity.md\n+++ b//private/tmp/incise-mellum-native-patch-v1-bajg3xln/identity.md\n@@ -4,7 +4,7 @@\n \n | Material | Quantity | Location | Owner |\n | --- | --- | --- | --- |\n-| Linen | 3 rolls | Shelf A | Rae |\n+|| Linen | 3 rolls | Shelf A | Noor |\n | Spare spool | Linen | Drawer C | Dev |\n \n ## Loan stock\n",
+    "files_modified": [
+      "/private/tmp/incise-mellum-native-patch-v1-bajg3xln/identity.md"
+    ],
+    "lint": {
+      "status": "skipped",
+      "message": "No linter for .md files"
+    }
+  },
+  "native_corrupted_sha256": "fcccb015014bca6e0f1fd01db5442d96b37c1dba57742d707424e26fe2d9bf32",
+  "native_checker_exit": 0,
+  "native_checker": {
+    "schema_version": 1,
+    "path": "/private/tmp/incise-mellum-native-patch-v1-bajg3xln/identity.md",
+    "hash": "fcccb015014bca6e0f1fd01db5442d96b37c1dba57742d707424e26fe2d9bf32",
+    "status": "error",
+    "findings": [
+      {
+        "code": "table.non_rectangular",
+        "severity": "error",
+        "message": "table under \"Tool inventory > Materials\" ordinal 0 is not rectangular: the header has 4 columns but row 1 has 5.",
+        "address": {
+          "table": {
+            "heading": "Tool inventory > Materials",
+            "ordinal": 0
+          }
+        },
+        "span": {
+          "start": 32,
+          "end": 180
+        },
+        "repair_class": "manual",
+        "repair": null
+      },
+      {
+        "code": "table.ragged_alignment",
+        "severity": "info",
+        "message": "table under \"Tool inventory > Loan stock\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+        "address": {
+          "table": {
+            "heading": "Tool inventory > Loan stock",
+            "ordinal": 0
+          }
+        },
+        "span": {
+          "start": 196,
+          "end": 299
+        },
+        "repair_class": "explicit",
+        "repair": {
+          "operation": "table-realign",
+          "arguments": {
+            "table": {
+              "heading": "Tool inventory > Loan stock",
+              "ordinal": 0
+            }
+          }
+        }
+      }
+    ],
+    "fix_safe": false,
+    "repaired": [],
+    "changed": false,
+    "written": false
+  },
+  "guarded_hook": {
+    "action": "block",
+    "message": "This Markdown patch has no unique exact locator; fuzzy replacement is not permitted. Use the Incise structural readers and edit tools for structural changes. For a narrow prose correction, read the file and copy the exact text without display line numbers or separators; use replace_all=true only when every exact occurrence should change."
+  },
+  "guarded_execution": {
+    "error": "This Markdown patch has no unique exact locator; fuzzy replacement is not permitted. Use the Incise structural readers and edit tools for structural changes. For a narrow prose correction, read the file and copy the exact text without display line numbers or separators; use replace_all=true only when every exact occurrence should change."
+  },
+  "guarded_file_unchanged": true,
+  "guarded_checker": {
+    "schema_version": 1,
+    "path": "/private/tmp/incise-mellum-native-patch-v1-bajg3xln/guarded.md",
+    "hash": "61c9e9dd009745a93090d3a7528eb14515278efdd992896592c8b0f366f34707",
+    "status": "info",
+    "findings": [
+      {
+        "code": "table.ragged_alignment",
+        "severity": "info",
+        "message": "table under \"Tool inventory > Materials\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+        "address": {
+          "table": {
+            "heading": "Tool inventory > Materials",
+            "ordinal": 0
+          }
+        },
+        "span": {
+          "start": 32,
+          "end": 178
+        },
+        "repair_class": "explicit",
+        "repair": {
+          "operation": "table-realign",
+          "arguments": {
+            "table": {
+              "heading": "Tool inventory > Materials",
+              "ordinal": 0
+            }
+          }
+        }
+      },
+      {
+        "code": "table.ragged_alignment",
+        "severity": "info",
+        "message": "table under \"Tool inventory > Loan stock\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+        "address": {
+          "table": {
+            "heading": "Tool inventory > Loan stock",
+            "ordinal": 0
+          }
+        },
+        "span": {
+          "start": 194,
+          "end": 297
+        },
+        "repair_class": "explicit",
+        "repair": {
+          "operation": "table-realign",
+          "arguments": {
+            "table": {
+              "heading": "Tool inventory > Loan stock",
+              "ordinal": 0
+            }
+          }
+        }
+      }
+    ],
+    "fix_safe": false,
+    "repaired": [],
+    "changed": false,
+    "written": false
+  },
+  "exact_prose_native_result": {
+    "success": true,
+    "diff": "--- a//private/tmp/incise-mellum-native-patch-v1-bajg3xln/prose.md\n+++ b//private/tmp/incise-mellum-native-patch-v1-bajg3xln/prose.md\n@@ -1 +1 @@\n-An old sentence.\n+An new sentence.\n",
+    "files_modified": [
+      "/private/tmp/incise-mellum-native-patch-v1-bajg3xln/prose.md"
+    ],
+    "lint": {
+      "status": "skipped",
+      "message": "No linter for .md files"
+    }
+  },
+  "exact_prose_checker": {
+    "schema_version": 1,
+    "path": "/private/tmp/incise-mellum-native-patch-v1-bajg3xln/prose.md",
+    "hash": "919fe03febf5598c6ba8e2072c9a0488c8012e64a1591ced2f09bb077c2ac45b",
+    "status": "clean",
+    "findings": [],
+    "fix_safe": false,
+    "repaired": [],
+    "changed": false,
+    "written": false
+  },
+  "file_guards_stubbed": false,
+  "actual_model_calls": 0,
+  "candidate_gate": false,
+  "source_sha256": {
+    "plugins/hermes/markdown_guard.py": "0c26442ac452b65bc204b86e25e7501ff217162abf0c1975188efd17fc07d2a9",
+    "plugins/hermes/safe_routed.py": "3c23974e23b76f75a1676225d4366cc698355d2db13b6bdc447bd20aa7c4a2e1",
+    "plugins/hermes/test_plugin.py": "a799cd728298ea7f5b1a88507f35a7d703f96d07c7cf7766668fc37868786325"
+  },
+  "host_sha256": {
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/file_operations.py": "7d084e0d146d707b80be2ffaf05ebab89a9f042aa3d5cf4d6f66416989f07df0",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/fuzzy_match.py": "fd66dc9008ca5eb059bbdb2ddc3f164cf77e96f620ae805abd3f97c8017a0987",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/file_operations_common.py": "431a7f64c8522efb30325c86a273ddef3a7321a26703df180cb0806d7a0b7bcf"
+  },
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "producer_sha256": "0d632c92be654dc4fe85c1bfbe6843e5fc84c351ec3e64ad9ebef6f85403bb47"
+}

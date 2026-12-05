@@ -1,0 +1,162 @@
+{
+  "at": "2026-12-04T21:56:12.982279+00:00",
+  "scope": "All eight preregistered local release checks in current private prospective2 source,isolated target. No root/measured CLI or package CLI overwrite,model call,platform CI,root-version change or RC claim.",
+  "plan_sha256": "0354b0fd84c7e584fe2d164bd14e959d707462163b42357736f001069886c64e",
+  "toolchains": {
+    "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "python": "Python 3.14.7"
+  },
+  "checks": [
+    {
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v4",
+      "exit_code": 0,
+      "elapsed_s": 0.386405,
+      "log": "bench/results/mellum_local_release_checks_v1_20261204/01.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v4",
+      "exit_code": 0,
+      "elapsed_s": 2.559345,
+      "log": "bench/results/mellum_local_release_checks_v1_20261204/02.log",
+      "log_sha256": "d1b63e31fc13d7bdf807d9475b41995593068f4a8cd354c42b417c2dbef1d327"
+    },
+    {
+      "argv": [
+        "cargo",
+        "doc",
+        "--workspace",
+        "--no-deps",
+        "--locked"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v4",
+      "exit_code": 0,
+      "elapsed_s": 0.657429,
+      "log": "bench/results/mellum_local_release_checks_v1_20261204/03.log",
+      "log_sha256": "c062806a1fcb081695825101ab6665d95bdf85dacad69cfe70e2eac5439d842a"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v4",
+      "exit_code": 0,
+      "elapsed_s": 27.816706,
+      "log": "bench/results/mellum_local_release_checks_v1_20261204/04.log",
+      "log_sha256": "28963663204a2b146422126f8b3e19dcb673b137b474f83f90618684d2621e43"
+    },
+    {
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/test_incise_ops.py"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v4",
+      "exit_code": 0,
+      "elapsed_s": 22.162305,
+      "log": "bench/results/mellum_local_release_checks_v1_20261204/05.log",
+      "log_sha256": "fc7c2cba7e5406cc96c6d1f5542f4d07ae2436833466233310dcfe4434a2597d"
+    },
+    {
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/difftest.py",
+        "-j",
+        "2"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v4",
+      "exit_code": 0,
+      "elapsed_s": 115.378608,
+      "log": "bench/results/mellum_local_release_checks_v1_20261204/06.log",
+      "log_sha256": "c7b2409c627963a31c51a3aa984496e86d477ef9a612257ee2d03fb575685d42"
+    },
+    {
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/schematest.py"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v4",
+      "exit_code": 0,
+      "elapsed_s": 0.137726,
+      "log": "bench/results/mellum_local_release_checks_v1_20261204/07.log",
+      "log_sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963"
+    },
+    {
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/replaycheck.py"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v4",
+      "exit_code": 0,
+      "elapsed_s": 0.606802,
+      "log": "bench/results/mellum_local_release_checks_v1_20261204/08.log",
+      "log_sha256": "f4e2c95f6dc107491b5c0523477ce9a8e7b3270a4789d90f9ff49952c4b26e7e"
+    }
+  ],
+  "complete": true,
+  "pass": true,
+  "legacy_replay_inputs_verified": 453,
+  "frozen_model_inputs_verified": 198,
+  "measured_cli_unchanged": true,
+  "packaged_cli_unchanged": true,
+  "private_rust_inputs_sha256": {
+    "Cargo.lock": "1d5b5c16456efcef5496a0f0d018f0f5cd2d54aa2068ff43ece98ecdece3fe9b",
+    "Cargo.toml": "89b1ad0b409ed853904ad760dec9cf752f3e7feff8000854e8b6ff36d516c0af",
+    "crates/incise-cli/Cargo.toml": "c9dd9edf8c94f76e2d12006394d9029c22dae9b832c8da8a6cd634d04a7230bc",
+    "crates/incise-cli/LICENSE": "13a1f222ecc53b3aea39ec9c826c8a24dd645deace4cd62f5260b4305ed345b6",
+    "crates/incise-cli/README.md": "a21469742ce0a3dc444b3373daf07050055efd1d7f51051d9661b84e9fb04452",
+    "crates/incise-cli/src/io.rs": "41a8ffee6f74660d5a1384cd9aeed353e240ac1faad8948eb72434964a530899",
+    "crates/incise-cli/src/main.rs": "600877049679207d4fdde7aeb658c6f1bf2c87795a578893d35e772ab081390d",
+    "crates/incise-cli/src/opargs.rs": "a5f9faf15291cf5db3650f6b22e52b10acd91e30f29840da7e615386df09a152",
+    "crates/incise-cli/src/out.rs": "ac70e024fcf605d8ee8056afd9406e6d126cfa96654bdb2fbf5dcde90de5b63f",
+    "crates/incise-cli/src/schema.rs": "138dfe325598769ef69b430a1a6f5ec008925685a2246f3a4c997f1b038a8d83",
+    "crates/incise-cli/tests/cli.rs": "adb8d16fb0996fee9f0c65104e9e1ee6d8c2f83b39aca1b1ae0fee2da11b0af3",
+    "crates/incise-core/Cargo.toml": "1e20a71e001cfd218368b1fc09fce42f2238dde916d791e734891f73e108638e",
+    "crates/incise-core/LICENSE": "13a1f222ecc53b3aea39ec9c826c8a24dd645deace4cd62f5260b4305ed345b6",
+    "crates/incise-core/README.md": "04704c33157a611e9bac77f83f27ed8941dd3a67fc23c4b955762db2a22fc14a",
+    "crates/incise-core/examples/oracle_cases.rs": "67f5d6d9323a18d3cbf1fbf684b1df9e43749f67131d862ff79d56dc0dee589a",
+    "crates/incise-core/src/args.rs": "6db328b6bdb8c7e92969d1539b4d24eefd8b5eaf56873f500d32617b8a3a7d16",
+    "crates/incise-core/src/check.rs": "35ccf4a46ba310924499e9193fd9fcd839503f20e4bd4ed9f564bbe747e738c7",
+    "crates/incise-core/src/describe.rs": "c5d89fb46fe184789ddc4b37a36b88b3c411b14d039f4eb34ac35be13ec0737d",
+    "crates/incise-core/src/error.rs": "ffd2771398738d6f2c3e89231c23f21e5c2d6b046c0373fe850518d1996cddaf",
+    "crates/incise-core/src/front.rs": "2be136deeccc541999008dedb3a26e2e1a97889bdfe03230c6dc506259eb98a0",
+    "crates/incise-core/src/heading.rs": "168623f21472e472da1f7dc7b853216b6b29fd2aee5bca6a8d70fcd86dae9bdd",
+    "crates/incise-core/src/json.rs": "b1b9c3150c82071521c789bb67b9cfd3b98417d6c7379926c2350adc26438370",
+    "crates/incise-core/src/lib.rs": "38b6c7df6aa4523c947e3f8f4dfc4dd6e8fecd5365082696a5114112981a4a4e",
+    "crates/incise-core/src/list.rs": "4d69796514814771a28ef84b7658e134a74d6e2c465dc78b990505750822606c",
+    "crates/incise-core/src/ops/dispatch.rs": "b1e08634f9c4d4e525b760e02039ef920be0c5a96aa04733280b81ea407dca9f",
+    "crates/incise-core/src/ops/frontmatter.rs": "6dadd4b0fb7d93857d894a10b7a0fded6239cef86595fc2db69e27371ac3a949",
+    "crates/incise-core/src/ops/list.rs": "cdfdb4811be841f3b42c147e4e6f8d81ebdae46a21b6e9bdd86bc40220d83715",
+    "crates/incise-core/src/ops/mod.rs": "3b2e31419d541ed5ec927a65e7b817b24fce0aeeba5baea5139147d4da5bdbba",
+    "crates/incise-core/src/ops/section.rs": "cde58225fac59680a69642ead30133499cb57fe2963eb2c1e9577f21b11799a4",
+    "crates/incise-core/src/ops/table.rs": "aef2897c26273450ba77389807802096b64388a7d1f9e88a0b3f63c14568efd0",
+    "crates/incise-core/src/scan.rs": "4b575f6cf2f0da4095ee8575a550b5cb83b5c7efc6216a0a1d5ff116f48b6581",
+    "crates/incise-core/src/similar.rs": "86ed9f0c3e60f7d98be4ebca112f712ca5077046032a33045504d376ae3ff86e",
+    "crates/incise-core/src/table.rs": "3581145144fe3d84fb3d9cc5a4b17fe11b00c61e25899f942bf57ad14d3e429f",
+    "crates/incise-core/tests/fixtures/literal_section_addresses.json": "0bff2f88dd5e5a44124fee3bce048e0f22febef50336f25af1cfa4584df4d2e7",
+    "crates/incise-core/tests/invariants.rs": "904e2ff5093119f4b798ffb9c980b83339b671b49754178309edb95a430c06f5",
+    "crates/incise-core/tests/literal_section_addresses.rs": "7ba9ae4ccf7b66ef75b242e3d14ec0d3ef70afaf4716b70bcd95d1e2254b1fff",
+    "crates/incise-core/tests/typed_frontmatter.rs": "cc9654dc03f7c03fc49ba10112bd8ad8147bc6efb58a0f87fc663c2d76b9452d"
+  },
+  "candidate_gate": false
+}

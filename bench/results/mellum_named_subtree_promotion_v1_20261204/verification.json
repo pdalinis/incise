@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-05T01:52:00.242692+00:00",
+  "scope": "Deterministic complete named-descendant subtree promotion with actual numeric outline levels and guarded writes only; no actual model recovery measured.",
+  "commands": {
+    "pi": [
+      [
+        "npm",
+        "test"
+      ],
+      "plugins/pi"
+    ],
+    "typecheck": [
+      [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "plugins/pi"
+    ],
+    "hermes": [
+      [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "."
+    ],
+    "evaluation": [
+      [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_mellum_*.py"
+      ],
+      "."
+    ]
+  },
+  "process_exits": {
+    "pi": 0,
+    "typecheck": 0,
+    "hermes": 0,
+    "evaluation": 0
+  },
+  "source_sha256": {
+    "plugins/pi/extension/literal-requests.ts": "3aff6d11d101fe118940433449fa4326417d06a83d15bfebcbb583798a89fba8",
+    "plugins/pi/extension/safe-routed.ts": "2506cefcc8991727329807b0e08f67d163f1d9b378f06162a2bf1a531221ac3d",
+    "plugins/hermes/mellum_literal_plan.py": "b12ecf8b6ae353a649b29ed80f61d841dd92a31832b4b75e9e1a7770217a90a8",
+    "plugins/pi/test/literal-requests.test.ts": "2aba11f8dbb3b88c8aaf0b1657c16dce945e59a77f7199e82bff5da254bc71d5",
+    "plugins/pi/test/prepared-writes.test.ts": "ce3943ea85946f0f89e11fef974554a7c88220e1193abce03e417932ae2063f7",
+    "plugins/pi/extension/literal-binding.ts": "3882b65304dfbb50ad86e1120b0e75fb3076904be54c6ba5a9764febe68f1d55",
+    "plugins/pi/test/literal-binding.test.ts": "1c562c085d87d2fd0d3f153e30d7fd89c30440eababe040554a79bb5947002e6",
+    "plugins/hermes/test_plugin.py": "36f354e623562f98955d8655571923c37b75c5e5e8433001793fe60bf06652cd"
+  },
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "logs_sha256": {
+    "hermes-v1.log": "9a1151f4c15bdc990f911cc6240dfd1d0088cc49842c185a9c65d48a4a998d72",
+    "typecheck-v1.log": "7b6b00cc7d0eaf78b9f9e11f43825a9dc5fc8b6bbf6896e19a8e1ceee3a53bdd",
+    "evaluation-v1.log": "08ec0c269a9eb2fafbb1768b3fb6f0de2456a90b340e2a5784568efbcfacd5cf",
+    "pi-v1.log": "5dd5eb3461686c411a0d0d8fa11eb815b0864b1afc7fc3f0ac2980a1448174d8"
+  },
+  "producer_sha256": "4d210a052b4d0a99ab155a97f24c8205d3fb455e20c36d14e4a1a03fa1aaffb1",
+  "actual_model_calls": 0,
+  "candidate_gate": false
+}

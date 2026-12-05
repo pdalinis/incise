@@ -1,0 +1,35 @@
+{
+  "source": "actual-pi-sdk-termination",
+  "tool": "section_rename_target",
+  "tool_call_id": "policy-sdk-call",
+  "text": "Applied: renamed \"Notes\" to \"Observations\".\nIncise check: info; 1 finding(s), at the resulting file hash. No repairs applied.",
+  "hash": "205f3be710368241f414c8a3c9202907b6e44e8ed0ae566a0ccae2e6dcac6e71",
+  "check_status": "info",
+  "findings": [
+    {
+      "code": "table.ragged_alignment",
+      "severity": "info",
+      "message": "table under \"Personal Atlas > Reading\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+      "address": {
+        "table": {
+          "heading": "Personal Atlas > Reading",
+          "ordinal": 0
+        }
+      },
+      "span": {
+        "start": 365,
+        "end": 509
+      },
+      "repair_class": "explicit",
+      "repair": {
+        "operation": "table-realign",
+        "arguments": {
+          "table": {
+            "heading": "Personal Atlas > Reading",
+            "ordinal": 0
+          }
+        }
+      }
+    }
+  ]
+}

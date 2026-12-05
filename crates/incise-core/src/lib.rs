@@ -43,7 +43,8 @@ pub use heading::{find_sections, heading_gap, inert_headings, Section};
 pub use ops::dispatch::{apply_op, OPS};
 pub use ops::frontmatter::{
     describe_frontmatter_change, frontmatter_delete, frontmatter_get, frontmatter_set,
-    frontmatter_set_guarded, render_frontmatter, render_frontmatter_get, FrontKey, FrontState,
+    frontmatter_set_guarded, frontmatter_set_typed, render_frontmatter, render_frontmatter_get,
+    FrontKey, FrontState,
 };
 pub use ops::list::{
     list_get, render_list_get, render_list_items, ListAddress, ListItems, ListReadItem,

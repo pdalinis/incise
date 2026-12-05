@@ -167,6 +167,28 @@ fn quote(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
+/// JSON-typed strings stay strings in YAML, including ambiguous scalar text.
+fn typed_string(s: &str) -> String {
+    let mut out = String::from("\"");
+    for ch in s.chars() {
+        match ch {
+            '\\' | '"' => {
+                out.push('\\');
+                out.push(ch);
+            }
+            c if (c as u32) < 0x20
+                || (0x7f..=0x9f).contains(&(c as u32))
+                || matches!(c, '\u{2028}' | '\u{2029}') =>
+            {
+                out.push_str(&format!("\\u{:04x}", c as u32))
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
 /// A new key's own bytes. Existing keys are never re-spelled.
 fn yaml_key(name: &Seg) -> String {
     let s = match name {
@@ -755,9 +777,41 @@ pub fn frontmatter_set_guarded(
     must_absent: Option<&Value>,
     must_exist: Option<&Value>,
 ) -> Result<String> {
+    set_scalar(content, key, value, must_absent, must_exist, false)
+}
+
+/// Opt-in scalar assignment that preserves the supplied JSON value type.
+/// The legacy setter keeps its original text-based scalar semantics.
+pub fn frontmatter_set_typed(
+    content: &str,
+    key: Option<&Value>,
+    value: Option<&Value>,
+    must_absent: Option<&Value>,
+    must_exist: Option<&Value>,
+) -> Result<String> {
+    set_scalar(content, key, value, must_absent, must_exist, true)
+}
+
+fn set_scalar(
+    content: &str,
+    key: Option<&Value>,
+    value: Option<&Value>,
+    must_absent: Option<&Value>,
+    must_exist: Option<&Value>,
+    typed: bool,
+) -> Result<String> {
     let fm = front(content, "edits")?;
     let path = check_key(key)?;
-    let text = yaml_scalar(check_front_value(value)?);
+    let value = check_front_value(value)?;
+    let text = match value {
+        Some(Value::Str(s)) if typed => typed_string(s),
+        Some(Value::Int(n)) if typed => n.to_string(),
+        Some(Value::BigInt(n)) if typed => n.clone(),
+        Some(Value::Float(f)) if typed && !f.is_finite() => return Err(OpError::new(
+            "`value` must be finite for a typed frontmatter number.\n  Send a finite number or an explicitly quoted string.")),
+        Some(Value::Float(f)) if typed => json::py_float_repr(*f),
+        _ => yaml_scalar(value),
+    };
     let create_only = check_existence_flag("must_absent", must_absent)?;
     let update_only = check_existence_flag("must_exist", must_exist)?;
     if create_only && update_only {

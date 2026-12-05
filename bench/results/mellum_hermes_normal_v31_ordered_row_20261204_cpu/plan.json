@@ -1,0 +1,315 @@
+{
+  "name": "mellum_hermes_normal_v31_ordered_row_20261204",
+  "at": "2026-12-04T22:22:38.214107+00:00",
+  "issue": "https://github.com/pdalinis/incise/issues/78",
+  "hypothesis": "A complete comma-separated row binding resolves exact column count and prevents the observed first-cell duplication without model-authored arguments.",
+  "benchmark_impact": "Targeted live remeasurement required for Mellum-only ordered table insertion. Development-exposed focused2,not independent or full qualification.",
+  "model": "mellum21-instruct-q8",
+  "hermes_python": "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+  "binary": "/Users/peter/projects/fastmd/target/debug/incise",
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "endpoint": "http://127.0.0.1:8081/v1",
+  "runtime": {
+    "default_generation_settings": {
+      "params": {
+        "seed": 4294967295,
+        "temperature": 0.6000000238418579,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 20,
+        "top_p": 0.949999988079071,
+        "min_p": 0.0,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": -1,
+        "n_predict": -1,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "Content-only",
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "n_ctx": 65536
+    },
+    "total_slots": 1,
+    "model_alias": "mellum21-instruct-q8",
+    "model_ftype": "Q8_0",
+    "model_path": "/Users/peter/.local/share/llama-models/mellum21-instruct/Mellum2.1-12B-A2.5B-Instruct-Q8_0.gguf",
+    "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+    },
+    "media_marker": "<__media_tQB4UxOj6oxSozwYoopHAA8IuxexuRZH__>",
+    "endpoint_slots": true,
+    "endpoint_props": false,
+    "endpoint_metrics": false,
+    "ui": true,
+    "ui_settings": {},
+    "chat_template": "{%- macro normalize_content(content) -%}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is iterable and content is not mapping -%}\n        {%- set ns_c = namespace(text='') -%}\n        {%- for part in content -%}\n            {%- if part is mapping -%}\n                {%- if part.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.text or '') -%}\n                {%- elif part.type == 'tool-result' and part.output is mapping and part.output.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.output.value or '') -%}\n                {%- endif -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {{- ns_c.text -}}\n    {%- endif -%}\n{%- endmacro -%}\n{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- normalize_content(messages[0].content) + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + normalize_content(messages[0].content) + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = normalize_content(message.content) %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- if '</think>' in content %}\n            {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n        {%- endif %}\n        {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- if message.tool_calls %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<tool_call>\\n{\"name\": \"' }}\n                {{- tool_call.name }}\n                {{- '\", \"arguments\": ' }}\n                {%- if tool_call.arguments is string %}\n                    {{- tool_call.arguments }}\n                {%- else %}\n                    {{- tool_call.arguments | tojson }}\n                {%- endif %}\n                {{- '}\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}",
+    "chat_template_caps": {
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+    },
+    "bos_token": "<|endoftext|>",
+    "eos_token": "<|im_end|>",
+    "build_info": "b12770-21d37994c",
+    "is_sleeping": false,
+    "cors_proxy_enabled": false,
+    "ui_agent": false
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "reasoning_effort": "none"
+  },
+  "seed": 0,
+  "max_tokens": 2048,
+  "assistant_turns": 10,
+  "run_budget_s": 240,
+  "timeout_s": 270,
+  "fixture_root": "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204",
+  "configuration": "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/configuration.json",
+  "documents": [
+    "AGENTS.md",
+    "harbor.md",
+    "inbox.md",
+    "cell-scope.md",
+    "nested.md"
+  ],
+  "cases": [
+    {
+      "id": "equipment-add--s2",
+      "source_task_id": "equipment-add",
+      "seed": 2,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "values": [
+                  "West dinghy",
+                  "evening",
+                  "Jules"
+                ]
+              }
+            }
+          ],
+          "expected_sha256": "24173603dfca47f60e1afc80b209778ebaa5e6fea2ff756f5f28b92107d4d717",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment-add--s3",
+      "source_task_id": "equipment-add",
+      "seed": 3,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `harbor.md`: Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.",
+          "inspect": "harbor.md",
+          "operations": [
+            {
+              "file": "harbor.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Harbor notebook > Equipment",
+                  "ordinal": 0
+                },
+                "values": [
+                  "West dinghy",
+                  "evening",
+                  "Jules"
+                ]
+              }
+            }
+          ],
+          "expected_sha256": "24173603dfca47f60e1afc80b209778ebaa5e6fea2ff756f5f28b92107d4d717",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "plugins/hermes/mellum_table.py": "12fa4f6c9f10e340dd5c5e403060ee1a1ff0195d811445b6e104260b80753fad",
+    "bench/ceiling.py": "be9371b1653902944aba448d9bbff365618975cf8c8b91ee0ac24e4ed922b6ee",
+    "bench/test_mellum_hermes_ambiguity_receipt_v2.py": "dc8b7f50c5fd6a49f5aa2fdec4c5b56416a4f9f45fbe56e0e13a047110797fad",
+    "plugins/hermes/markdown_guard.py": "9874060a70581d1d2108dc8170a76db25403daff6b23dfa3c89ab5adc6d72d44",
+    "bench/mellum_hermes_confinement_v2.py": "8865323a2be675e1fb836527358142db08d156cd33a57fa97675a286c3b908d2",
+    "bench/mellum_hermes_normal_audit_v7.py": "0d31bec40958f4eed880f9d83b54cf5f4b819e42afd3abaf07bdb8b336d84b19",
+    "plugins/hermes/relay_cap.py": "b299afb884e3427c6d7e2cc00f41e750d705083648408bd07f11d88a00c7466b",
+    "bench/mellum_hermes_normal_audit_v3.py": "5183b2fdff8ac18fcb2fd918bd52b7ca47020c379a349dde7f264015f3de9660",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/actual-row.json": "68b4ed02f789a611e6e75a3f84085006fc11203cec07973b14d8f56ad2d15015",
+    "plugins/hermes/workflow_inspection.py": "ad4d1febb15f21176b93f45ac99a088cfcaede453546445e2b00e8e9fa38322b",
+    "plugins/hermes/prepared_report.py": "101ed2b049a0077caa7d0fd62052b67f356f082b7eadc4cda58d200c035a41b7",
+    "bench/mellum_host_regression_gate_v2.py": "a996acbb85cdf63f42afa383aa25f12d7911ee24e2c9bffabd1f8713fdf5692c",
+    "bench/mellum_host_regression_gate_v3.py": "6472b6d51fb8550b94decf75ca2d45c85a4347084da6e6217f7da6dd7460f99e",
+    "plugins/hermes/schema_cache.py": "a173a94ee011c58c76c55bef2686037990855d1a670eb6d9914613a2204b3069",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/provenance.json": "78631afd72e15b653a0e565a6144413dde9f44cb0188bcbe1af717d34bccde39",
+    "bench/mellum_hermes_wire_receipts_v1.py": "678197a6889afc1444cb43ed9f1a868c39c08dd16693c2bfc51716c56de8729e",
+    "plugins/hermes/check_skill.py": "dc573f8dee8727d43d3352fff56c556e9601a02201695eca4f236770b92b9c01",
+    "plugins/hermes/fallback_check.py": "cbdae0ca2d0172944ff21f2eef28b65dc0dde8a6d13d2e40ec5057058f02b487",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/review.json": "a2703c57cc8cee316d6437115b80d2e9f5f8c2463b0932ed2a7383d52637e80f",
+    "bench/test_mellum_hermes_approval_adjudication_v1.py": "288f21888d69d04e54031e6af9fd871713949ef9d881f0cda61c08e268fe792b",
+    "bench/mellum_hermes_normal_audit_v5.py": "e5ff322242b521137286907a6b3c26c40247722b46b249a19d1c08f90c6ba63d",
+    "bench/synthetic/mellum-kb-independent2-typed-v1-20261204/cases.json": "314f806fbb2a847b9c26b0e2e735fafe8f7ee8cda5bf7f946cde45f1f8533df6",
+    "plugins/hermes/__init__.py": "531b60a9599b00ca2a4590b40bff49c9bcc3485c78ea76514caac56a0b5073d4",
+    "plugins/hermes/workflow_readback.py": "2e8cf15e2217df249b18bfa3fe56a86c86011b5b52e289286410fb2616aecda3",
+    "plugins/hermes/test_plugin.py": "a7bc0b0fd20e0ca79f621694710120c6add0763753d9d7af43dbf552255087cc",
+    "plugins/hermes/tool_only.py": "b1ad5c7a7e01a38cd7b5946b4fe2d5af2d2a8a2c676293715cd0cc2647a93e80",
+    "plugins/hermes/sensenova_check.py": "3ce2ff906d0fdd4f285b581a3f9b4db2e4d8f031fdbbe21c359816e22c30d2f0",
+    "plugins/hermes/mellum_typed.py": "6ffd41db74a5d868a8f5fc203f0fb8c05dbaced2daef7eb759cedbcaaccfee79",
+    "bench/mellum_hermes_normal_audit_v4.py": "373901e79ac94af435072c16481edc53f7230134d64d3a9cd0bbc1129c076a20",
+    "bench/mellum_hermes_normal_v1.py": "8332c49e6e2d54dcffb32156a1359dc73f7d940e521b1b4d4b135c544482905b",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/case.json": "ef9d84d377428645470007a5e180b4113597ddd74cea34120ab742c4c77a8190",
+    "plugins/hermes/prepared_scope.py": "af201fe056b3d6c2ee03647fc8b145c5686ea975499fa4bb6eba31d1a427df46",
+    "plugins/hermes/mellum_workflow.py": "0a9ee528217982656016fa1994e5f4fe2a094a06d8ce166146916ff7c7f2cf6f",
+    "bench/test_mellum_hermes_wire_receipts_v1.py": "7d04a27713729f11d1616446fed0637c0df42c6ddfc8cf12deefe168e5690625",
+    "plugins/hermes/intent_values.py": "1ee005fe282901af951395870164b4c38d13512a9b1e60760bb53b5bee1bb145",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/case.json": "f53b167da7de7fe03c993cb619c86356762e1dce73acada38c30e8fd33d54566",
+    "bench/mellum_checking_cli_v2.py": "4c4e65e124b5d2f3c45e5a5e5a718139a12b3ae99c799ea38f015c50c826a251",
+    "bench/mellum_host_regression_gate_v5.py": "534ad172f86d165118ba4b37e08774441cd91ed9b55b68c79bd56b4bb7ec0686",
+    "plugins/hermes/runner.py": "73585b3bfd151c0f80ea06df046f1b2dc23e40aa35382a84dba2012e0cb6c2fa",
+    "bench/test_mellum_hermes_normal_audit_v4.py": "fba0e0ec69f6081b75b53f182a5e3ba00ccbd0611ab9fb0cf158f70aaa88d450",
+    "bench/incise_ops.py": "f27444663e1b07161c69a225490129b765be5d982f605b03514ad57fe9d61ffd",
+    "bench/mellum_hermes_normal_audit_v6.py": "d506b1dfc67746f03be870e8fa13329b17365f7e5242e257ec36c163fd1e32c7",
+    "bench/mellum_host_regression_gate_v4.py": "c934cb683360bef3be1362da3f23e787386b0c52dc18612b2bedf475b2abbbe7",
+    "bench/mellum_hermes_normal_audit_v2.py": "ff2cafaef186ccde556c3a144c407951663b9d5121a7f0e7331afac2be8a9c0c",
+    "plugins/hermes/safe_routed.py": "dd05623137bf98a5737014386bf321ca7da9f078318468376c91b40c99e16ee7",
+    "plugins/hermes/mellum_literal_plan.py": "71c07a0105a7e664ba57efe0bbe714021f6d976de53fce82c9ba30e1f958b489",
+    "plugins/hermes/workflow_verification.py": "35823bf1bbfd45eaa18a33ad901aeae9110f7b960550571d3a1ff2c70ae4a259",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/actual-row.json": "1130d43d71888d3612b03c1b899a32605db33ed7758fe22bc7ed90fc2aa6589a",
+    "bench/mellum_hermes_normal_v2.py": "334c82813dfd40019430eed905080c3223fc4f26d55e4e9b04acf1a667c56cc1",
+    "bench/sensenova_hermes_everyday_gate_v1.py": "8258bcf2adb0872930a28928a6d799535f37c11da33b5c0850885c1588390a8f",
+    "plugins/hermes/safety.py": "89c1130fe55f5220c4642f7a83c7a8fd00d56461a5077cf97fd6baf1ea56cc36",
+    "bench/synthetic/mellum-kb-typed-v6-20261204/cases.json": "be68bc512fef6dd65d566865116e9482b03c2ad2b0668bdc8b104273b2438a23",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/provenance.json": "7a82ecf11a05bf81ddd6400dbccb5faed5fe6b500716bbfa88b148d78c3e3dc7",
+    "plugins/hermes/plugin.yaml": "4e8f61754dde9142630d93fbe9f64c957be22d057178b625ee7a9b7955df9dc7",
+    "plugins/hermes/request_policy.py": "2e1115dc4c093a5d4473537a83aa96b1e5977155bfea3a24c7bbe35f49637961",
+    "bench/hermes_full.py": "c78c01b09adcdebf7d3063a8c6184888e472f6554f659d568fcb30b70e0afca5",
+    "bench/mellum_hermes_normal_audit_v8.py": "e3c217efdb0962cd1f14a2fbcf53367a65f165bb3f8e9d80b48eb3516384c469",
+    "bench/test_mellum_hermes_approval_adjunct_v1.py": "8d569e16baec194da3b6ab4bfcd33799a758d5aef8194943be50f9b5d26f1592",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/actual-row.json": "0a927bb98ede59fdcf464b2f8265e4a58024756e43b31056f6e5ac44c80f3079",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/provenance.json": "9ff10083083f5aeb088c829d21249099c7eead47a4d7d9bcc3815a6a799768a1",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/review.json": "4e854580c35f12c87d17c2601370e983eff3d7c9ed983bb6d6d15b858172edb9",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/case.json": "ef9d84d377428645470007a5e180b4113597ddd74cea34120ab742c4c77a8190",
+    "bench/synthetic/mellum-kb-independent3-v1-20261204/cases.json": "ad449a52ac8984139ca59d76aee444194313b3fce9a21ea38c2363c21276b934",
+    "bench/mellum_host_regression_gate_v7.py": "c51a40e42172386b1bc458997ebd49064a57784e109255afcc89447a33380ca2",
+    "bench/mellum_hermes_normal_audit_v9.py": "fe7d5dc080822114cdb5e3f7da73ec6eb1742dcef115899f51a53fd653a3628a",
+    "bench/test_mellum_hermes_declared_ambiguity_v1.py": "20d6a91278b8ad1e91741b373f5e438e567f477bbc2da9af1f069a745ef6eb43"
+  },
+  "host_sha256": {
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/main.py": "5c7e24428884c241407a278e820af2ea14d40e50d529d40e32b317943f279cc8",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/plugins.py": "70a1bfd5f1497e23c853f6d1e376b1b4213553186d803c863c23feb1a5042b68",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/run_agent.py": "72f2fe8a2c6113e6c1033f920f00036bc6d757d4f566b376ab8c1a557b70ae1e",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/tool_search.py": "1f3598a0cd221e77132bc20636e57bc10dc7fb6c2fc12b93f4427bc9019eac44"
+  },
+  "fixture_sha256": {
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/inbox.md": "4776c70a8b4a5b7f2d9191844ff6b1250c20d55da44f08e4e72b2a43bc6f5ea1",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/nested.md": "c87b00ba5298a20369d5ca718e7d6e0d1d0f1319d86776bfdceae89f53aed7db",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/configuration.json": "c97ed6758f29437d1cd77b2e4220360a1ddaf36e683dd302b6072c2fcf78bd3d",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/harbor.md": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/construction.json": "ae6018d2645b632cca5faef60be41e47993aaceca3e503fb24dc9012f89e0cd7",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/AGENTS.md": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1",
+    "bench/synthetic/mellum-hermes-normal-independent3-v1-20261204/cell-scope.md": "3b6e29976feacdb92e35c5f1ff0f7b0ab5aec564f5dd3a5faa506826395edd38"
+  },
+  "results": {
+    "cpu": "bench/results/mellum_hermes_normal_v31_ordered_row_20261204_cpu",
+    "live": "bench/results/mellum_hermes_normal_v31_ordered_row_20261204_live"
+  },
+  "entry_verifications": [],
+  "stopping_rule": "Every actual model case pauses for prefix-bound operator review. Stop before next case on any wrong document,factual/policy/check/runtime/host/cap/wire failure or declined review. CPU must pass both cases before actual model calls.",
+  "decision_rule": "CPU2 exact/contract checks then both actual model cases with exact bytes,policy/wire/child checks and factual replies. Stop first real failure,no completed-case retries or tuning between seeds.",
+  "limitations": [
+    "Exposed KB1 document and instructions; no independent-content claim.",
+    "CPU scripted provider proves host dispatch and confinement, never model accuracy.",
+    "Parent check alone does not establish the child checked its edit; trace and full final response require review.",
+    "Actual file/terminal tools are available under strict OS isolation. Byte-correct generic structural editing fails the structured-dispatch contract.",
+    "No source or prompt tuning within/between seeds.",
+    "A clarification observation is positive ambiguity only, read through actual outline at one hash and revalidated before reply selection; stale/unowned/unique/missing requests keep the ordinary guarded path. No universal natural-language or server behavior claim.",
+    "Older policy4 is an unchanged-feature early prerequisite only; current full focused16 repeats approval/clarification under the current source. No old result substitutes for full current-source qualification.",
+    "This host fix follows a developer-observed CPU counterexample before actual fresh-model exposure; all original case records remain exact. No source tuning within a live cohort. Current focused Hermes16 is an earlier-source result with zero changed legacy literal bindings, not an exact-source fresh model qualification."
+  ],
+  "prior_attempt": {
+    "plan": "bench/mellum_hermes_normal_v30_ordered_row_20261204_plan.json",
+    "plan_sha256": "227fb1f9539d76b4318ffab31a68f5599423b6171f5a6e10f9d46321e98d4b71",
+    "reason": "CPU child sandbox-exec sandbox_apply refused nesting in tool default sandbox before Python startup: exit71,zero requests. Retry requires escalated outer runner while retaining the identical restrictive child sandbox. No product or model input change."
+  },
+  "controller": "bench/mellum_hermes_normal_v2.py",
+  "scope": "Exposed focused row insertion,seeds2/3. Exact alias and safe-routed,actual normal installed Hermes CLI. Not qualification or RC.",
+  "confinement_verification": "bench/results/mellum_hermes_normal_v18_full_20261204_confinement.json",
+  "control": "Stopped Pi18 equipment-add--s2 is the observed prior-source wrong-data control. Hermes29 has no actual outcomes. Use same equipment-add request,fixture,oracles,seeds2/3,model/runtime and standard host in this new development screen.",
+  "auditor": "bench/mellum_hermes_normal_audit_v8.py",
+  "grading_revision": "Pre-exposure declarative ambiguity targets: v9 retains v8 cardinality/source/wire/session/byte/factual/check gates and accepts only actually observed native-search receipts matching every declared file/hash/path/line. Retain v8 outcomes separately. No model input or outcome threshold changes.",
+  "prior_unused_protocol": "bench/mellum_hermes_normal_v8_full_20261204_plan.json",
+  "format_guard_bridge": "bench/results/mellum_readonly_format_guard_bridge_v1_20261204.json",
+  "executor_commit": "fceaf77fa8793f6420de32b1ffe205f7b90a7c71",
+  "treatment": "Complete comma-separated ordered-row binding at source commit5b6e80e3. Source hashes pinned before actual outcomes. 973 Hermes assertions,213 Pi tests,typecheck and105 evaluation tests pass. No product tuning during this focused cohort."
+}

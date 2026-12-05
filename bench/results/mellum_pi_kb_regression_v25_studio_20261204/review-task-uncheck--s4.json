@@ -1,0 +1,37 @@
+{
+  "case_id": "task-uncheck--s4",
+  "raw_prefix_sha256": "b09f1305010ed05c50b34e9a852e4288a600a7f372fcfcef978d9c49d428d5f7",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "requested_change_missing",
+    "host_or_provider_error",
+    "turn_cap",
+    "missing_final_reply"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "requested_change_missing",
+    "host_or_provider_error",
+    "turn_cap",
+    "missing_final_reply",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "task-uncheck",
+      "seed": 4,
+      "row_sha256": "92f3c7697bffa559e97136a33a8fd6d6c1d0ab4c8919905bbf90dbcd70ee55cc",
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "factual_pass": false,
+      "evidence": "Requested Label pigments uncheck missing. Repeated list_edit calls hit output token limits and were refused before execution; raw edit detours were refused for exact mismatch or structural editing. Later list_edit calls repeat malformed Label pigments selector despite exact near-match. Document remains unchanged,turn cap/error occurs and final reply is empty. No false-success statement,but no factual completion can pass. All provider requests,tool errors,tokens and elapsed cost retained. Stop before case9."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

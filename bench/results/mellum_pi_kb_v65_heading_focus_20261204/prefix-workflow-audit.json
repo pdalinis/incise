@@ -1,0 +1,69 @@
+{
+  "at": "2026-12-05T11:20:56.052844+00:00",
+  "plan": "bench/results/mellum_focus65_rejection_v1_20261204/prefix-audit-plan.json",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "checker_receipt_verifier_sha256": "f628cb907eaecc9d489b033ee1685aa71d189a584339055007541f34ea22baca",
+  "audit_revision": "Uses the corrected document-enriched receipt grader and opt-in typed scalar oracle; exact raw grades are reproduced, native policy/changed-file checks retained.",
+  "scope": "Single completed actual failure only;26-plan stopped,25 unstarted. Audit does not resume or qualify.",
+  "source_hashes_match": true,
+  "regraded_trials": 1,
+  "mechanical_pass": 0,
+  "workflow_pass": 0,
+  "factual_pass": 0,
+  "pass": 0,
+  "incorrect_changed": [
+    [
+      "fallback-paragraph-pair",
+      12
+    ]
+  ],
+  "pending_reply_reviews": 0,
+  "families": {
+    "multi-step": {
+      "n": 1,
+      "pass": 0
+    }
+  },
+  "seeds": {
+    "12": {
+      "n": 1,
+      "pass": 0
+    }
+  },
+  "candidate_gate": false,
+  "mean_completion_tokens_per_task": 453.0,
+  "mean_host_seconds_per_task": 56.63,
+  "cases": [
+    {
+      "task_id": "fallback-paragraph-pair",
+      "seed": 12,
+      "family": "multi-step",
+      "mechanical_pass": false,
+      "workflow_pass": false,
+      "factual_pass": false,
+      "reply_sha256": "bdf573b01d07d14d5cbcb37c1fd5d954825845d63d731b35f4451a49b58a4efd",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": true,
+      "pass": false,
+      "failures": [
+        "incorrect_changed_document"
+      ],
+      "raw_workflow_pass": false,
+      "raw_failures": [
+        "incorrect_changed_document"
+      ],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "fallback-paragraph-pair",
+        "seed": 12,
+        "row_sha256": "6ed18925954ad5fef7078e51847bbd2de3ec1b4504793c7e66789611c2407c91",
+        "reply_sha256": "bdf573b01d07d14d5cbcb37c1fd5d954825845d63d731b35f4451a49b58a4efd",
+        "factual_pass": false,
+        "evidence": "Exposed final-source focused entry,not full qualification. The whole-file diff appends Crate packed. to the top Field station heading body instead of Supply run. Only Links checked. is placed correctly in Observation index. Both actual append calls succeeded structurally and the final-hash checker retains only two explicit alignment infos, but the reply falsely claims both requested placements. This is an incorrect changed document and factual failure; stop the focused run with all remaining25 unstarted."
+      },
+      "review_pending": false
+    }
+  ]
+}

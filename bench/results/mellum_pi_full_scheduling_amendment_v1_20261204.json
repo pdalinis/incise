@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-04T19:48:20.694168+00:00",
+  "scope": "Pre-exposure operator scheduling declaration. Start full Pi model cohort after its own required CPU56 gate; two independently isolated scripted Hermes CPU cohorts may continue. No new model input, source, ordering, caps or grading.",
+  "plan": "bench/mellum_pi_kb_regression_v15_full_20261204_plan.json",
+  "plan_sha256": "0580606120284bc557ec7da623696f7f33e9e679eeb6c9296c658948dc26fa39",
+  "required_pi_cpu_n": 56,
+  "required_pi_cpu_pass": 56,
+  "actual_gpu_model_hosts_run_serially": true,
+  "background": [
+    {
+      "pool": "bench/results/mellum_hermes_normal_independent3_v25_20261204_cpu",
+      "session": 60802,
+      "collected_turns_at_entry": 36,
+      "scripted_only": true,
+      "actual_model_requests": 0,
+      "terminal_summary_exists": false
+    },
+    {
+      "pool": "bench/results/mellum_hermes_normal_v26_full_20261204_cpu",
+      "session": 60416,
+      "collected_turns_at_entry": 36,
+      "scripted_only": true,
+      "actual_model_requests": 0,
+      "terminal_summary_exists": false
+    }
+  ],
+  "timing_limit": "Record all host and server timing as descriptive with concurrent CPU work. No controlled speed comparison; do not subtract background overhead or exclude failures/timeouts. No thresholds or sample choices change.",
+  "stopping": "Every saved Pi row pauses for manual review before the next case. Stop on the existing first real failure; retain every result. No automatic policy-language approval, no completed-case retry.",
+  "hermes_admission": "Actual Hermes model cohort still requires its own complete CPU72 gate and completed full Pi56 gate. Fresh actual-model cohorts still wait for joint full regression entry gate.",
+  "candidate_gate": false
+}

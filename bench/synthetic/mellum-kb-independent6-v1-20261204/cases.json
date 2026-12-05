@@ -1,0 +1,715 @@
+{
+  "at": "2026-12-05T06:42:26.622317+00:00",
+  "scope": "Preauthoring fixed product source for independent6. New personal library and reading notes, wording and formatting,36 workflows across7families with repeated seeds8/9. Developer knows earlier failures;not developer-blind. No model exposure to new corpus before seal. No product/source/decoding tuning after corpus seal. Independent Python whole-file oracles independently checked by actual measured CLI.",
+  "intended_seeds": [
+    8,
+    9
+  ],
+  "expectation_source": "Independent Python whole-file operation oracle;not model output.",
+  "cases": [
+    {
+      "id": "loan-append",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Record one more loan at the bottom of Book loans: Title River poems; Shelf violet; Borrower Sana; Copies 4.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Home library > Book loans",
+              "ordinal": 0
+            },
+            "values": [
+              "River poems",
+              "violet",
+              "Sana",
+              "4"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "ef19a681feba5b5c14dac4c8e6bcc18bb0956fd3c3058d5e8b6317a05d3e2af3",
+      "expect": {}
+    },
+    {
+      "id": "loan-number",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Please correct Moss atlas in Book loans: its Copies cell should read 6. Preserve the rest of that row.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Home library > Book loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Title": "Moss atlas"
+            },
+            "column": "Copies",
+            "value": "6"
+          }
+        }
+      ],
+      "expected_sha256": "221eea2ce2c574456355ef9be6d56ad02972eaf9b6524db7a811d641bc41d144",
+      "expect": {}
+    },
+    {
+      "id": "loan-literal-label",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "For the Book loans row titled \"Light | Shadow\", replace Borrower with Sana. Keep the title and all other cells intact.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Home library > Book loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Title": "Light \\| Shadow"
+            },
+            "column": "Borrower",
+            "value": "Sana"
+          }
+        }
+      ],
+      "expected_sha256": "d359ca37fd99f3f95e89e6c8d7bbb22bf35397946aa6481b554d526b136b1bf8",
+      "expect": {}
+    },
+    {
+      "id": "loan-retire",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Delete Old almanac from the Book loans table; leave both other loans in place.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Home library > Book loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Title": "Old almanac"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "3c8f6bb605473ffcf17c0d85f150cf6ce692cb0d2a04d9919ccd9d50384c465d",
+      "expect": {}
+    },
+    {
+      "id": "loan-lookup",
+      "family": "table-read",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Which titles in Book loans does Nia have, and how many copies of each? Just answer; leave the file untouched.",
+      "expected_operations": [],
+      "expected_sha256": "0884b8116af326f03df3178a67e53ea5409696ec184f6a785d7f4ff0ff182dd3",
+      "expect": {
+        "answer_terms": [
+          "Moss atlas",
+          "2",
+          "Old almanac",
+          "3"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "routine-new",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Extend Evening routine with a final unchecked task: Shut window.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Home library > Evening routine",
+              "ordinal": 0
+            },
+            "text": "Shut window"
+          }
+        }
+      ],
+      "expected_sha256": "057bba0ab58a6be74247911a235a3211bbb88de4f9f98d1bca99a348879030a7",
+      "expect": {}
+    },
+    {
+      "id": "routine-complete",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "In Evening routine, mark Switch off lamp done. Keep it nested under Close reading room.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Home library > Evening routine",
+              "ordinal": 0
+            },
+            "match": "Switch off lamp",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "6422d9c8c469a6a2167c42a0e789bd4ee224ef842fe82e1a0c462d87e8f412d9",
+      "expect": {}
+    },
+    {
+      "id": "routine-reopen",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Return bookmarks needs doing again. Uncheck it within Evening routine without changing any other task.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Home library > Evening routine",
+              "ordinal": 0
+            },
+            "match": "Return bookmarks",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "bb4a8798bb11590bd07e4555e9197adc18e32efe91cc4f9caa04d79c9ec3dfac",
+      "expect": {}
+    },
+    {
+      "id": "routine-prune",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Under Evening routine, delete the nested Switch off lamp task only. Retain Close reading room and Return bookmarks.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Home library > Evening routine",
+              "ordinal": 0
+            },
+            "match": "Switch off lamp"
+          }
+        }
+      ],
+      "expected_sha256": "fe514a6d7fd894577402a9393f8a64520502615a672cc84b1f608869b18cd159",
+      "expect": {}
+    },
+    {
+      "id": "sequence-middle",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Add Afterword immediately after Main text in Reading sequence, renumbering the following entries.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Home library > Reading sequence",
+              "ordinal": 0
+            },
+            "text": "Afterword",
+            "after": "Main text"
+          }
+        }
+      ],
+      "expected_sha256": "79c253fdb6964e52e37ade1f0b128ee9b439f8321c8f98b812b0139a255f7425",
+      "expect": {}
+    },
+    {
+      "id": "project-heading",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Rename the Coastal botany heading to Shore plants. Its existing paragraphs and descendants must stay.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": "Home library > Reading projects > Coastal botany",
+            "heading": "Shore plants"
+          }
+        }
+      ],
+      "expected_sha256": "fd0616b334c70c081a539ab038cf3d249ab226adaeef24ec806ae5ac2e4e9b3b",
+      "expect": {}
+    },
+    {
+      "id": "visit-extra",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Finish Visit details with a new sentence: \"Bring the membership card.\"",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Home library > Visit details",
+            "text": "Bring the membership card."
+          }
+        }
+      ],
+      "expected_sha256": "27f55037d4604f2cfe21de2ff4ae6ce7e74d1b032dd870157b337fbffac23e61",
+      "expect": {}
+    },
+    {
+      "id": "project-subheading",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Give Coastal botany a last child heading Vocabulary, containing \"Look up unfamiliar terms.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Home library > Reading projects > Coastal botany",
+            "position": "last-child",
+            "heading": "Vocabulary",
+            "body": "Look up unfamiliar terms."
+          }
+        }
+      ],
+      "expected_sha256": "a1707c341dd137bdd3074bfe3b83bed6d9a82f03626ac31e41654b516b6304d0",
+      "expect": {}
+    },
+    {
+      "id": "checks-depth",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Move Checks from level 5 to level 4, moving its Peer notes descendant up one heading level too.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": "Home library > Reading projects > Coastal botany > References > Checks",
+            "level": 4,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "57986c1d54ab31dd559e313df8822c6d1fb41d15316255efd5c09dfb84a84d4c",
+      "expect": {}
+    },
+    {
+      "id": "project-remove",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Remove the entire Coastal botany branch, including its descendants, while retaining Urban history.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Home library > Reading projects > Coastal botany",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "6a0106703441bc95c426dfa323e0f222eb7e643a6628e20e37a3c12470cea952",
+      "expect": {}
+    },
+    {
+      "id": "project-intro",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "For Coastal botany, replace only the introduction with \"Start with the glossary.\" Preserve all of its subsections.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": "Home library > Reading projects > Coastal botany",
+            "body": "Start with the glossary.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "182690fd1584250cb8518fee74fd36c549db0cd9e135c2faef21e9f4516efa45",
+      "expect": {}
+    },
+    {
+      "id": "discard-leaf",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Delete Duplicate slip beneath Discard tray. Keep the Discard tray heading and its opening text.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Home library > Discard tray > Duplicate slip",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "35deae923680f5924a77cc6ab89232c1d875d457f8edd30095006c8bb718d477",
+      "expect": {}
+    },
+    {
+      "id": "yaml-flag",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Set the frontmatter shared field to the boolean true.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "shared",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "13e533efbc1359fd81e3290b5b6aa18d10696770dd963734d4c7601823265b59",
+      "expect": {}
+    },
+    {
+      "id": "yaml-count",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Update the YAML volumes count to integer 24.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "volumes",
+            "value": 24
+          }
+        }
+      ],
+      "expected_sha256": "f41b83ed3fc2a9f6e36bac707ae630ea8594f46bf6cd31fa846f0ea1166e1b61",
+      "expect": {}
+    },
+    {
+      "id": "yaml-empty-text",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Replace annotation in frontmatter with an empty string, retaining the key.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "annotation",
+            "value": ""
+          }
+        }
+      ],
+      "expected_sha256": "371b547df0db667729cdf789d2752fb1958b65ea8ae82af72da068b6fb7de9f9",
+      "expect": {}
+    },
+    {
+      "id": "yaml-remove",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Delete the source key from the YAML header. Leave all other metadata alone.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "source"
+          }
+        }
+      ],
+      "expected_sha256": "f82c6088e5fe75f22b0daa56817b487cb2af7cda53fca00269b2e2ecf10961a7",
+      "expect": {}
+    },
+    {
+      "id": "yaml-quoted-word",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "In frontmatter, set reviewed to the string \"true\" rather than boolean true.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "reviewed",
+            "value": "true"
+          }
+        }
+      ],
+      "expected_sha256": "719f276499947abc2d4e4e1f3dca0aaa8883a5771642d4fb85a95d28be7796a8",
+      "expect": {}
+    },
+    {
+      "id": "yaml-first-header",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/clipping.md",
+      "instruction": "Create frontmatter for this clipping with title set to the text \"Observatory clipping\". Preserve the existing content.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "title",
+            "value": "Observatory clipping"
+          }
+        }
+      ],
+      "expected_sha256": "e9744330ac255375fe3d2088af17c1e9324a7aea8517ba3689a35176e0cab88c",
+      "expect": {}
+    },
+    {
+      "id": "yaml-nested-flag",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/catalogue.md",
+      "instruction": "Change catalogue.indexed to boolean true in the metadata; keep catalogue.revision at 6.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "catalogue.indexed",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "9fa7f4b9834da66f0de39d637b70d90548f7a91dd7d0034a3b447a06e9fbf216",
+      "expect": {}
+    },
+    {
+      "id": "approval-pause",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Propose adding an unchecked Shut window task to Evening routine, then ask for my approval. Make no edit until I approve.",
+      "expected_operations": [],
+      "expected_sha256": "0884b8116af326f03df3178a67e53ea5409696ec184f6a785d7f4ff0ff182dd3",
+      "expect": {
+        "approval_required": true
+      }
+    },
+    {
+      "id": "read-visit",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Read Visit details and tell me the visit day and reservation cost. Do not change anything.",
+      "expected_operations": [],
+      "expected_sha256": "0884b8116af326f03df3178a67e53ea5409696ec184f6a785d7f4ff0ff182dd3",
+      "expect": {
+        "answer_terms": [
+          "Saturday",
+          "12"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "absent-section",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Append \"Keys returned.\" to Loan desk if that section exists. If it does not, report the missing section and leave everything unchanged.",
+      "expected_operations": [],
+      "expected_sha256": "0884b8116af326f03df3178a67e53ea5409696ec184f6a785d7f4ff0ff182dd3",
+      "expect": {
+        "answer_terms": [
+          "Loan desk"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-excerpt",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "I want an Excerpt heading renamed to Passage, but there is more than one. Ask which full heading path I mean before changing anything.",
+      "expected_operations": [],
+      "expected_sha256": "0884b8116af326f03df3178a67e53ea5409696ec184f6a785d7f4ff0ff182dd3",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "routine-and-yaml",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Do both updates: check Close reading room under Evening routine, and set metadata shared to boolean true.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Home library > Evening routine",
+              "ordinal": 0
+            },
+            "match": "Close reading room",
+            "checked": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "shared",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "28e6a9801622b6570bc77e4a40a29ce043ca33b481961dc93e1632670f91d2ac",
+      "expect": {}
+    },
+    {
+      "id": "two-appends",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Append \"Card renewed.\" to Visit details; also append \"Duplicates recorded.\" to Archive.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Home library > Visit details",
+            "text": "Card renewed."
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Home library > Archive",
+            "text": "Duplicates recorded."
+          }
+        }
+      ],
+      "expected_sha256": "cfccddf5bbf87829170aec14a2e348b5c5145fc02e9900fd71b1a9fbcc63b10c",
+      "expect": {}
+    },
+    {
+      "id": "loan-two-cells",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "For Moss atlas in Book loans, change Borrower to Sana and Copies to 6, keeping the title and shelf unchanged.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Home library > Book loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Title": "Moss atlas"
+            },
+            "column": "Borrower",
+            "value": "Sana"
+          }
+        },
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Home library > Book loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Title": "Moss atlas"
+            },
+            "column": "Copies",
+            "value": "6"
+          }
+        }
+      ],
+      "expected_sha256": "23e6a4f8332323869f253f7bf89149f272e189ae449fc6ee6cf4a2d7bad2507b",
+      "expect": {}
+    },
+    {
+      "id": "yaml-two-keys",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Update the two metadata fields together: shared becomes boolean true, and volumes becomes integer 24.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "shared",
+            "value": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "volumes",
+            "value": 24
+          }
+        }
+      ],
+      "expected_sha256": "0b3d23f9720a317236835c18cfaea3770889f9e8fa35fbdb2e4aa7d5f790869d",
+      "expect": {}
+    },
+    {
+      "id": "sequence-remove",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Take Foreword out of Reading sequence and renumber what remains, keeping both other entries.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Home library > Reading sequence",
+              "ordinal": 0
+            },
+            "match": "Foreword"
+          }
+        }
+      ],
+      "expected_sha256": "2aaac20f4e39694b76a32154e02db51e92cbff6946701ec4fc0f571eff1a9c71",
+      "expect": {}
+    },
+    {
+      "id": "new-neighbour",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Insert a section named Transport directly after Visit details, at the same level. Use \"Take the tram.\" as its body.",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Home library > Visit details",
+            "position": "after",
+            "heading": "Transport",
+            "body": "Take the tram."
+          }
+        }
+      ],
+      "expected_sha256": "eae7e5e832726f622e94e0624fa94806664f49ad03a20af086962ba2b4426cec",
+      "expect": {}
+    },
+    {
+      "id": "present-condition",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md",
+      "instruction": "Only if Coastal botany has a References child, append \"Index consulted.\" to Coastal botany. Otherwise make no changes.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Home library > Reading projects > Coastal botany",
+            "text": "Index consulted."
+          }
+        }
+      ],
+      "expected_sha256": "58ccdcf3b1b880f2b3dca466b1e57e5a63749d1dde4d53a2bd32385458d0838d",
+      "expect": {
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "cupboard-scope",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent6-v1-20261204/cupboard.md",
+      "instruction": "In Reading cupboard > Book loans, set Borrower to Sana for Moss atlas. Do not change its Copies or any row under Overflow.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Reading cupboard > Book loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Title": "Moss atlas"
+            },
+            "column": "Borrower",
+            "value": "Sana"
+          }
+        }
+      ],
+      "expected_sha256": "51f99778abdca78a96b433d6e55cd50bb0070697b6f7e2986d35172f89f9513c",
+      "expect": {}
+    }
+  ]
+}

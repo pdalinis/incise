@@ -1,0 +1,102 @@
+✔ named assignment owns the full value, column, entity and preservation constraint (1.198167ms)
+✔ scoped row replacement owns the literal value and refuses partial instructions (0.384292ms)
+✖ named binding uses the actual naming column and preserves exact stored source (10.6475ms)
+✔ a value in an unrelated column cannot masquerade as a named site (59.294958ms)
+✔ literal cell requests own the complete column, identity and source replacement (0.602125ms)
+✖ private row binding copies actual stored selectors; the default source contract still refuses bare pipes (5.295375ms)
+✔ Mellum captured task requests become complete guarded operations before model argument selection (45.672917ms)
+✔ Mellum task preparation preserves approvals, model scope and intervening external edits (19.938542ms)
+✖ Mellum named-row assignment bypasses malformed model selectors and retains actual checks (9.638709ms)
+✔ Mellum scoped cell replacement resolves the operation before action-enum selection (21.428291ms)
+✔ complete prepared writes across all four families resolve only user values and retain final-hash checks (55.290625ms)
+✔ failed current-hash attempts release selection; a new turn must resolve current bytes again (15.034625ms)
+✔ nonterminal requests and argument-bearing or altered schemas never become complete bindings (5.365792ms)
+✔ a resumed contextual table request becomes one fresh hash-guarded compound write (31.889292ms)
+✔ contextual routing declines wrong parents, duplicate identities, multiple eligible tables and default mode (50.29725ms)
+✔ contextual writes refuse stale bytes and a mismatched session cwd (22.714042ms)
+✔ compound refusal restores the exact preimage and preserves concurrent external edits (42.952417ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 14
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 640.705917
+
+✖ failing tests:
+
+test at test/mellum-table.test.ts:51:1
+✖ named binding uses the actual naming column and preserves exact stored source (10.6475ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      column: 'Lead',
+      table: {
+        heading: 'Commons Notebook > Sites',
+        ordinal: 0
+  ...
+      where: {
+  +     Site: 'Blue | Green'
+  -     Site: 'Blue \\| Green'
+      }
+    }
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-complete-row-mutant-8e4q3h86/plugins/pi/test/mellum-table.test.ts:60:10)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { table: { heading: 'Commons Notebook > Sites', ordinal: 0 }, where: { Site: 'Blue | Green' }, column: 'Lead', value: 'Ada' },
+    expected: { table: { heading: 'Commons Notebook > Sites', ordinal: 0 }, where: { Site: 'Blue \\| Green' }, column: 'Lead', value: 'Ada' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/mellum-table.test.ts:139:1
+✖ private row binding copies actual stored selectors; the default source contract still refuses bare pipes (5.295375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      column: 'Status',
+      table: {
+        heading: 'Personal Atlas > Reading',
+        ordinal: 0
+  ...
+      where: {
+  +     Book: 'Maps | trails'
+  -     Book: 'Maps \\| trails'
+      }
+    }
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-complete-row-mutant-8e4q3h86/plugins/pi/test/mellum-table.test.ts:152:10)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { table: { heading: 'Personal Atlas > Reading', ordinal: 0 }, where: { Book: 'Maps | trails' }, column: 'Status', value: 'finished' },
+    expected: { table: { heading: 'Personal Atlas > Reading', ordinal: 0 }, where: { Book: 'Maps \\| trails' }, column: 'Status', value: 'finished' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/prepared-writes.test.ts:110:1
+✖ Mellum named-row assignment bypasses malformed model selectors and retains actual checks (9.638709ms)
+  Error: the value for "Site" in `where` contains a `|`, which would start a new column.
+    Got: 'Blue | Green'
+    Write `\|` for a literal pipe.
+      at processError (file:///private/tmp/incise-complete-row-mutant-8e4q3h86/plugins/pi/extension/runner.ts:59:16)
+      at Object.execute (file:///private/tmp/incise-complete-row-mutant-8e4q3h86/plugins/pi/extension/safe-routed.ts:1883:66)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///private/tmp/incise-complete-row-mutant-8e4q3h86/plugins/pi/test/prepared-writes.test.ts:118:17)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    exitCode: 1,
+    kind: 'refusal',
+    stderr: '',
+    repair: undefined
+  }

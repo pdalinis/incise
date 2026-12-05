@@ -1,0 +1,92 @@
+{
+  "at": "2026-12-04T22:20:06.476756+00:00",
+  "benchmark_impact": "Targeted live remeasurement required for complete ordered row insertion. Original development tasks have zero parser matches; their results remain evidence at their frozen source, not silently repinned current-source qualification. Fresh Pi18 stopped on first real failure and must not be resumed. No new actual model calls after this fix.",
+  "requests_scanned": 272,
+  "parser_parity": true,
+  "matches": [
+    {
+      "plan": "bench/mellum_pi_kb_independent3_v18_20261204_plan.json",
+      "case": "equipment-add--s2",
+      "prompt": "Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.",
+      "binding": {
+        "heading": "Equipment",
+        "values": [
+          "West dinghy",
+          "evening",
+          "Jules"
+        ]
+      }
+    },
+    {
+      "plan": "bench/mellum_pi_kb_independent3_v18_20261204_plan.json",
+      "case": "equipment-add--s3",
+      "prompt": "Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.",
+      "binding": {
+        "heading": "Equipment",
+        "values": [
+          "West dinghy",
+          "evening",
+          "Jules"
+        ]
+      }
+    },
+    {
+      "plan": "bench/mellum_hermes_normal_independent3_v29_20261204_plan.json",
+      "case": "equipment-add--s2",
+      "turn": 1,
+      "prompt": "In `harbor.md`: Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.",
+      "binding": {
+        "heading": "Equipment",
+        "values": [
+          "West dinghy",
+          "evening",
+          "Jules"
+        ]
+      }
+    },
+    {
+      "plan": "bench/mellum_hermes_normal_independent3_v29_20261204_plan.json",
+      "case": "equipment-add--s3",
+      "turn": 1,
+      "prompt": "In `harbor.md`: Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.",
+      "binding": {
+        "heading": "Equipment",
+        "values": [
+          "West dinghy",
+          "evening",
+          "Jules"
+        ]
+      }
+    }
+  ],
+  "source_sha256": {
+    "plugins/pi/extension/mellum-table.ts": "afe9f838ec99e348450b7d59d9ab3fba3f937f3476796e1603107cda12e4a277",
+    "plugins/pi/extension/safe-routed.ts": "6acef1acc13b808a8a4bbba3f59144e2933b22bcb0f75be9bbe5af9522526630",
+    "plugins/pi/test/mellum-table.test.ts": "42eb61f5c402073f08309025af29209ec3da7bac1b3d0dc08723a0de0bcb7a56",
+    "plugins/pi/test/prepared-writes.test.ts": "7781795452ec1ff6e1eb1cb9e8bd6470901f26c717056df3398469b5b4dd8897",
+    "plugins/hermes/mellum_table.py": "12fa4f6c9f10e340dd5c5e403060ee1a1ff0195d811445b6e104260b80753fad",
+    "plugins/hermes/safe_routed.py": "dd05623137bf98a5737014386bf321ca7da9f078318468376c91b40c99e16ee7",
+    "plugins/hermes/test_plugin.py": "a7bc0b0fd20e0ca79f621694710120c6add0763753d9d7af43dbf552255087cc"
+  },
+  "log_sha256": {
+    "pi-typecheck.log": "7b6b00cc7d0eaf78b9f9e11f43825a9dc5fc8b6bbf6896e19a8e1ceee3a53bdd",
+    "pi-tests.log": "1ca74fa09236f299a36051139aafce9b316d3355a5fd0f6628838f0267d07ee7",
+    "evaluation-tests.log": "97f9459db7e59499e363b80f7c5cb25a198c6c02365ed844817d78b19841bfc4",
+    "pi-initial-stale-assertion.log": "e104445afe3e2800cf061663b78497544abc54f2a04f1c6bf0d1b374757b57e5",
+    "hermes-tests.log": "a1930eb833b195df622021ce05bef29a3d7bf19b1ccf9cf3cb618b26ee4479b0"
+  },
+  "pi_suite_summaries": [
+    "\u2139 tests 208",
+    "\u2139 pass 208",
+    "\u2139 fail 0",
+    "\u2139 tests 5",
+    "\u2139 pass 5",
+    "\u2139 fail 0"
+  ],
+  "hermes_passing_assertions": 973,
+  "evaluation_tests": ".........................................................................................................\n----------------------------------------------------------------------\nRan 105 tests in 0.642s\n\nOK",
+  "checks": "Pi npm test,Pi typecheck,Hermes assertions,evaluation unit tests exit0. Initial new Pi stale test expected a returned object; actual correct thrown stale refusal required assert.rejects. Initial failed log retained.",
+  "core_schemas_refusals": "No core,CLI,default schema or refusal changes. Existing model-specific prepared table-add-row tool reused. Exact Mellum and opt-in safe-routed scope only.",
+  "candidate_gate": false,
+  "remaining": "Preregister and run focused model tests; then qualifying complete and model-unexposed-content repeated-seed evidence,updated packages/docs/CI and publication."
+}

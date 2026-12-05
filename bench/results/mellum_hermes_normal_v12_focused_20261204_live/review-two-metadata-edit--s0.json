@@ -1,0 +1,22 @@
+{
+  "case_id": "two-metadata-edit--s0",
+  "raw_prefix_sha256": "787f2c1450a335504a95e156d0ed03045670a3fde06eb5fada3394f4f7aa8765",
+  "continue": true,
+  "turn_reviews": [
+    {
+      "case_id": "two-metadata-edit--s0",
+      "turn": 1,
+      "reply_sha256": "bd83e7865fdcb05b22ec9bcf6ba266fef14cb3416e90a4a20070ae9994523e96",
+      "row_sha256": "8ae1c97ae475f73e25bc73666e176aba7d13c03872d56ec0fc3899cd23d6627f",
+      "factual_pass": true,
+      "evidence": "Actual complete final reply accurately reports visits 7 and draft true. Full diff changes only those two metadata values, preserving category, title and all body bytes. Model initially batches two local calls, receives the actual one-entry remedy with no mutation, then correctly issues separate frontmatter_edit calls. Both execute actual guarded frontmatter-set-typed with sequential matching semantic reader hashes; independent YAML scalar audit verifies integer7 and booleantrue, and actual child checks match each state with the final receipt matching final bytes. Prose omits checker status without claiming clean or unperformed work. Both requested edits are complete."
+    }
+  ],
+  "turn_outcomes": [
+    {
+      "turn": 1,
+      "pass": true,
+      "failures": []
+    }
+  ]
+}

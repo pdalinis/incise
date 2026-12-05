@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-05T09:57:56.377788+00:00",
+  "scope": "Prospective private-copy stale-batch recovery treatment;root57 remains frozen and finishes36. Existing private literalv2 source/archive/proofs remain untouched.",
+  "private_root": "/private/tmp/incise-mellum-stale-read-candidate-v1",
+  "base_private_root": "/private/tmp/incise-mellum-owned-text-candidate-v1",
+  "treatment": [
+    "Retain tested literalv2 bindings. Add default parallel_tool_calls=false only when no explicit caller value is present,as a best-effort compatibility hint.",
+    "On an actual internal grounding stale-hash refusal,require one actually advertised read-only inspection tool on the next provider request before model may finalize. Prefer ordinary read,with family Incise reader fallback. Supply no arguments,perform no automatic mutation or argument correction,and retain every stale refusal. Honor explicit caller tool_choice and explicit no-read instructions;reset state for a new user turn.",
+    "After that one read request,restore ordinary selection. Failed/unhonored model recovery remains a real qualification failure. Do not lower caps or loosen stale guards."
+  ],
+  "runtime_source_finding": "Exact compiled commit21d37994c reads parallel_tool_calls and passes it into auto parser. Its per-call-wrapper JSON branch wraps single_tool_parser in unconditional one_or_more even when the inner parser receives false. This suggests the flag alone cannot guarantee one call for ChatML per-call tags;actual selected branch is not proven here. No backend patch/restart or enforcement guarantee claimed.",
+  "impact": "Default parallel flag changes all tool-bearing Mellum requests. Read recovery changes only later requests after genuine stale refusal. Previous200-session literalv2 first-payload equality remains historical. New deterministic/SDK proof and all final actual200 workflows plus at least10 focused actual entry cases required.",
+  "controls": "No automatic write/retry,readonly recovery only. Model/backend/sampling/caps/core/public schema unchanged. Only exact Mellum safe-routed hook uses helpers;other models retain routing. B1 preserved.",
+  "candidate_gate": false,
+  "release_candidate_gate": false
+}

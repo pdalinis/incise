@@ -1,0 +1,80 @@
+{
+  "at": "2026-12-04T17:18:53.061052+00:00",
+  "scope": "Exact-Mellum explicit safe-routed complete task-state and leaf-removal request binding. Same-hash actual lists/items, exact unique task, explicit checkbox boolean, no children on leaf removal; all other bytes and stale/approval guards preserved. Invalid caller selectors are not repaired.",
+  "benchmark_impact": "Composition-wide Pi live remeasurement required after focused exposed regression. Both original independent cohorts failed; new independent content and wording/seeds required for RC.",
+  "pi_tests": 199,
+  "typescript": true,
+  "mutants": [
+    {
+      "mutation": "explicit-false",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "mutation": "leaf-only",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "mutation": "exact-remove-operation",
+      "killed": true,
+      "exit": 1
+    },
+    {
+      "mutation": "same-snapshot",
+      "killed": true,
+      "exit": 1
+    }
+  ],
+  "source_sha256": {
+    "plugins/pi/extension/literal-requests.ts": "15e4eb225272e2a0c56f999708af0a90fe159058789066cb59a652cd7738d319",
+    "plugins/pi/extension/literal-binding.ts": "bc2b55c72550c42dcced5d64a2fe90ede88aabd599529119737240880dc47a36",
+    "plugins/pi/extension/safe-routed.ts": "c2df03d210e7afd23fe95644a384eb9051e574307066f05fd42c8e80f577da6d",
+    "plugins/pi/test/literal-requests.test.ts": "485e5bb444bcebbda888d195d8e1c0db37464f4825bf75036c823327612e4385",
+    "plugins/pi/test/literal-binding.test.ts": "797f83f6e1a71c417c5634140d3da8b441f3afe05f866ca4bc2c21f539bddf5d",
+    "plugins/pi/test/prepared-writes.test.ts": "1a2469d6884ed074a4b49f18caa857740b8df602450fa7067b1c528dba20eef7"
+  },
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "hermes_focused_pins_still_match": true,
+  "reach": [
+    {
+      "plan": "bench/mellum_pi_kb_regression_v10_20261204_plan.json",
+      "tasks": 28,
+      "seeds": [
+        0,
+        1
+      ],
+      "task_bindings": []
+    },
+    {
+      "plan": "bench/mellum_pi_kb_independent2_v5_20261204_plan.json",
+      "tasks": 36,
+      "seeds": [
+        0,
+        1
+      ],
+      "task_bindings": [
+        {
+          "task_id": "errand-uncheck",
+          "binding": {
+            "kind": "set-checked",
+            "list": "Errands",
+            "item": "Calibrate scale",
+            "checked": false
+          }
+        },
+        {
+          "task_id": "errand-remove-child",
+          "binding": {
+            "kind": "remove-task",
+            "list": "Errands",
+            "item": "Label jars"
+          }
+        }
+      ]
+    }
+  ],
+  "first_test_attempt": "Test harness had only SenseNova workflow installed, so Mellum tool_result hook absent; test failed without changing production. v2 adds actual model-scoped Mellum workflow; v3 adds model/approval/external-edit safety tests. All original logs retained.",
+  "model_calls": 0,
+  "candidate_gate": false
+}

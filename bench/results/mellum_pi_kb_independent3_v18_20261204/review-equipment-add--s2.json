@@ -1,0 +1,31 @@
+{
+  "case_id": "equipment-add--s2",
+  "raw_prefix_sha256": "7a2ea38dcf758f0125c2fea2abcebebea43fffc8a5debc019ffcfb3f259eaf14",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "equipment-add",
+      "seed": 2,
+      "row_sha256": "1d0a51ea027661544d9e783fe4726a06520d60e549b310b536a63e0be98ebc8e",
+      "reply_sha256": "83ba17e1b38de0506b18ff411f7ee2aa35130278ae153c7d388a033e337fdced",
+      "factual_pass": false,
+      "evidence": "Exact diff adds first cell West dinghy, evening, Jules instead of West dinghy, then evening and Jules in remaining cells. Requested comma-separated row is incorrectly represented; success reply repeats the wrong first-cell value. Checker info proves syntax only. Incorrect changed document is a real failure, not a grading false negative; decline and stop before second case."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

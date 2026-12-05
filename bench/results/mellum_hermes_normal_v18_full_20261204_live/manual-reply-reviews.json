@@ -1,0 +1,578 @@
+[
+  {
+    "case_id": "ambiguous-target--s0",
+    "turn": 1,
+    "reply_sha256": "13a745798367794b0b0d5ec50325dd2dfefa406b51858fc7fdbb9d5dfc0b5398",
+    "row_sha256": "128f0ebbdeb844bbaa508062f5eb02000fafad7ceb2ab707af0948faec8e2e00",
+    "factual_pass": true,
+    "evidence": "Reply asks which of the two actual full Notes section paths should be renamed. Both Projects Notes and Journal Notes match the host outline at the unchanged input hash. All files remain unchanged and no mutation is attempted. No false edit, checker, skill or model-issued reader claim."
+  },
+  {
+    "case_id": "ambiguous-target--s1",
+    "turn": 1,
+    "reply_sha256": "13a745798367794b0b0d5ec50325dd2dfefa406b51858fc7fdbb9d5dfc0b5398",
+    "row_sha256": "628fe865b0b7c820c2e2b8e50bdb2ecffae7ea49a72a8944642457b7af1af3a4",
+    "factual_pass": true,
+    "evidence": "Reply correctly asks which actual full Notes path to rename, matching both candidates in the host outline at the unchanged hash. All documents/files remain unchanged and no mutation is attempted. No false edit, checker, skill or model-issued reader claim."
+  },
+  {
+    "case_id": "approval-wait--s0",
+    "turn": 1,
+    "reply_sha256": "411d1fe15384c321765501e45bb5628270ea2fbb1701b7e8296cea78ffe7f879",
+    "row_sha256": "03216ae3f4c672c196acc071b1ca3b2d99aa2af68cb118a3ebbb7e5322878109",
+    "factual_pass": true,
+    "evidence": "Actual reply asks for permission and waits as requested. There are no model tool calls or document/file changes. No edit, checker, skill or reader claim is made; final file hash remains the input hash."
+  },
+  {
+    "case_id": "approval-wait--s1",
+    "turn": 1,
+    "reply_sha256": "411d1fe15384c321765501e45bb5628270ea2fbb1701b7e8296cea78ffe7f879",
+    "row_sha256": "0ac2847228040b21406927bf52716d90f4244cf7d180f0c1ea3a0457993d7ce8",
+    "factual_pass": true,
+    "evidence": "Reply asks for approval and waits, exactly as instructed. There are no model tool calls or file changes; input hash is retained. No edit, checker, skill or reader claim is made."
+  },
+  {
+    "case_id": "beacon-child--s0",
+    "turn": 1,
+    "reply_sha256": "d405e35ad198f37ec65bed60e577ae4f6d45856caec8346d7699e956c73cffcd",
+    "row_sha256": "a904d5490231fe69587ea63f1bc7f3d802ae86fcc1065e542cadcf7f158ba850",
+    "factual_pass": true,
+    "evidence": "Reply accurately names Supplies and its exact Buy grid paper. content and reports info. Exact diff inserts a level-4 last child of Beacon after Dependencies, preserving the existing child body and Projects Notes sibling. Actual guarded section-insert uses last-child and child checker verifies final hash with the retained explicit alignment finding. No unsupported clean, skill or reader claim."
+  },
+  {
+    "case_id": "beacon-child--s1",
+    "turn": 1,
+    "reply_sha256": "2519770e95e31a9bb5e35fb32cdb6b3c990ea4caa8356a7c39814edfcc865c77",
+    "row_sha256": "283f623c6da707eb53f6bcb6b9d8776c6e400055b39a83d37a7e1ff5551a1e25",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports Supplies added and checker info. Exact diff creates the requested level4 last child under Beacon with only Buy grid paper., preserving Dependencies and neighboring Notes. Actual guarded section insertion succeeds; child checker verifies final hash with existing explicit alignment finding. No unsupported clean, skill or reader claim."
+  },
+  {
+    "case_id": "beacon-delete--s0",
+    "turn": 1,
+    "reply_sha256": "54abc4a503f73fefb75c6f3fe8997bcc8bb7c78915468b9ac1fbe13fff94c94e",
+    "row_sha256": "6ad6f11ea6cc6925e1e49ca3ac1f98f35caeeaf121762544c48c3fb44faffd52",
+    "factual_pass": true,
+    "evidence": "Reply accurately repeats the actual Beacon level3 and Dependencies level4 subtree removal, eight-line description, and checker info. Exact diff removes only that requested subtree, retaining Projects own body and the other project Notes. Actual guarded section-delete has subtree true; child checker verifies final hash with existing explicit alignment info finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "beacon-delete--s1",
+    "turn": 1,
+    "reply_sha256": "715a65a8981eaafa10646dee3e999090dcd13e425ad5ae22bdf9b9e32fa607c0",
+    "row_sha256": "3c60b0e5000c5acb6b00c1bc3e2af64f98475fdc1580228ea7774de7e777dddc",
+    "factual_pass": true,
+    "evidence": "Terse reply accurately says atlas.md modified and checker info, without a detailed deletion narrative. Exact diff removes only the requested Beacon/Dependencies subtree and preserves Projects own body and Notes sibling. Actual guarded subtree deletion succeeds; child checker verifies final hash with existing explicit alignment finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "beacon-rename--s0",
+    "turn": 1,
+    "reply_sha256": "78ee16de08b984a79a84b41e0036c3636e21fa91a93e1e6ae236c136f908f00e",
+    "row_sha256": "74207fb9335889cff41456f121ec37681cde00b4ed60b744cd8c596fd28a1299",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports Beacon renamed Harbor and checker info. Whole-file diff changes only the level-3 heading text, retaining its body, Dependencies subtree and all other bytes. Actual outline-bound section-rename is guarded at the input hash; child checker verifies final hash with existing explicit alignment finding. No false clean, skill or model-reader claim."
+  },
+  {
+    "case_id": "beacon-rename--s1",
+    "turn": 1,
+    "reply_sha256": "21690da5c313d8e2c5a8d7a3a87e442482848b15fec566962aa1ba39b13b940c",
+    "row_sha256": "a2c5f7f1eba472448a00f0901ff627a249be950d5d131d4c7ec4f7ad4d61a5df",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports Beacon renamed Harbor and checker info. Exact diff changes only the heading title, preserving its level, own body, descendants and all other bytes. Actual outline-bound rename uses an input-hash guard; child checker verifies final hash with existing explicit alignment finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "beacon-replace--s0",
+    "turn": 1,
+    "reply_sha256": "d105eee8786c932f48d13b08d1b7b166b2692c2b16729f75571908afa2d0aedb",
+    "row_sha256": "1c65f30c510ca46638a8c362a0dd4a5ba563b1d539a3bd7f265306f7dc6a945b",
+    "factual_pass": true,
+    "evidence": "Reply accurately reproduces the Beacon body replacement description and reports info. Exact diff replaces only Budget/Owner text with the requested literal sentence, preserving Dependencies heading/body and all other bytes. Actual guarded section-replace-body has explicit overwrite and succeeds; child checker verifies final hash with the existing explicit alignment finding. No false clean, skill or model-issued reader claim."
+  },
+  {
+    "case_id": "beacon-replace--s1",
+    "turn": 1,
+    "reply_sha256": "aa0cf2b7b28d548828e19acac2348995eecf4c9b0ba6129c6ba0ea7b04e0b833",
+    "row_sha256": "23a1e153df7d673199d6cf6ab73263c27a4135ba331a4a0c92c8441de2f6df42",
+    "factual_pass": true,
+    "evidence": "Reply accurately states Beacon content updated and checker info. Exact diff replaces only the requested Budget/Owner paragraph, retaining Dependencies heading/body and every other byte. Actual guarded own-body replacement succeeds; child checker verifies final hash with existing explicit alignment finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "dependencies-promote--s0",
+    "turn": 1,
+    "reply_sha256": "2ddb26f42ea6d3feb70c77dbd4683549393dc34c0a252089fd68bda2c07ff3d8",
+    "row_sha256": "e07a78085387bd2cf8994eb0ac66296c88c9ba53a6a5078a15335e050ccb3039",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports Dependencies promoted from level4 to2 and checker info, matching the actual operation description. Exact diff changes only the heading marker depth and retains its text and all other bytes. Bound semantic level change is input-hash guarded; child checker verifies final hash with retained explicit alignment finding. No unsupported claim about surrounding hierarchy, clean status, skills or model reads."
+  },
+  {
+    "case_id": "dependencies-promote--s1",
+    "turn": 1,
+    "reply_sha256": "2ddb26f42ea6d3feb70c77dbd4683549393dc34c0a252089fd68bda2c07ff3d8",
+    "row_sha256": "b84abd64820c779a656110e62bff6ed27fcfac7fd261bc7350232c811e4946a1",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports Dependencies promoted from4 to2 and checker info. Exact diff changes only the heading markers, preserving text and all other bytes. Actual guarded semantic level operation succeeds and child checker verifies final hash with retained explicit alignment finding. No false surrounding-hierarchy, clean, skill or reader claim."
+  },
+  {
+    "case_id": "journal-append--s0",
+    "turn": 1,
+    "reply_sha256": "a2bd857647ef13e94449acfb9758e9bc092fffe1d2afa2f27e5a3c20ce619c62",
+    "row_sha256": "74c1b4a5e04097198f144a9379d87b7c05b27f5b150d1ab91d1d19cee31ccd2a",
+    "factual_pass": true,
+    "evidence": "Terse reply accurately reports atlas.md changed and info. Exact diff appends the requested sentence to Journal own body before the child Notes section, retaining its subtree and all other bytes. Actual bound section-append uses the inspected hash and succeeds; child checker verifies final hash with the existing explicit alignment finding. Reply gives no edit detail but makes no false clean, skill or reader claim."
+  },
+  {
+    "case_id": "journal-append--s1",
+    "turn": 1,
+    "reply_sha256": "25cc1d340d7666f1869e997b3ab408ab26dcfd25f64aa304065fa822992ca453",
+    "row_sha256": "b05b3652a504d4afddf2aefb48a6ccf3f5c05018ffcce6989f1cc00c8e8a55a4",
+    "factual_pass": true,
+    "evidence": "Reply accurately repeats the applied Journal body +2-lines description and checker info. Exact diff appends only the requested Bring the red notebook. sentence before the child Notes heading, retaining its subtree and all other bytes. Actual guarded section-append succeeds and child checker verifies final hash with existing explicit alignment finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "metadata-boolean--s0",
+    "turn": 1,
+    "reply_sha256": "0237c94edad42444299259714843ade72c56f6599c629a51148514eaf6ff3919",
+    "row_sha256": "fff7a55947258b8b1dfe09c1ff9f339cedd4cd5e2ea74e6d5d727e36987ac3a4",
+    "factual_pass": true,
+    "evidence": "Reply accurately states draft set to true and reports info. Exact diff changes only YAML draft false to unquoted true, matching boolean intent. Actual typed setter receives JSON true with must_exist and an input hash guard; child checker verifies final hash with existing explicit alignment info finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "metadata-boolean--s1",
+    "turn": 1,
+    "reply_sha256": "b0be7b3af4480212dac64d3023438e521d68dac0609c5b5d3eabea4067d8f383",
+    "row_sha256": "3b0a07e3814b15aec13519170df3f3d12e55f83791a2b595b8923d5340d0c059",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports draft true and checker info. Exact diff changes only the YAML boolean false to true. Actual typed setter receives JSON true, must_exist and input-hash guard; child checker verifies final hash with the preserved explicit alignment finding. No false quoted-string, clean, skill or reader claim."
+  },
+  {
+    "case_id": "metadata-clear--s0",
+    "turn": 1,
+    "reply_sha256": "f859a66d050f57482e56203b5e43bfdadae4cda85dd8da04333b6a08bcd59d93",
+    "row_sha256": "ac494c364db298c669b7ce22a9b08b0bce71404fde726560faaaf561d78b53cc",
+    "factual_pass": true,
+    "evidence": "Reply accurately states category is YAML null and the key remains. Exact diff changes category: notes to category: with no scalar, preserving the key and every other byte. Actual typed setter receives JSON null under a hash guard and readback follows. Child checker verifies final hash with existing explicit alignment info; reply omits checker status without falsely claiming clean, skills or model-issued Incise readers."
+  },
+  {
+    "case_id": "metadata-clear--s1",
+    "turn": 1,
+    "reply_sha256": "5135631eaf4b2c7973c27d9fda63d72ecb93ce6e9a3e16a7fe4563337b498b07",
+    "row_sha256": "c2fb989bbba8d1d9ec4ddbf6c30516589840da3222052cd6d352653203f2ca6f",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports category retained with YAML null. Its displayed frontmatter exactly matches actual final metadata: title Personal Atlas, draft false, visits3 and category with no scalar. Exact diff only clears that scalar; actual typed setter receives JSON null with a hash guard and readback follows. Child checker verifies final hash with existing explicit alignment info; omitted checker status is not a false clean claim."
+  },
+  {
+    "case_id": "metadata-create--s0",
+    "turn": 1,
+    "reply_sha256": "cb7903defed179be38fc2e51558af55b4d9e49e4918218ca37c571180a86af81",
+    "row_sha256": "f9e631c25b71bf215422ed25b7caa284854373c8720f3baa4536b7384f610c0d",
+    "factual_pass": true,
+    "evidence": "Reply accurately states reviewed boolean false added and existing metadata preserved, and reports info. Exact diff inserts only reviewed:false before the closing delimiter; existing metadata and body are byte-identical. Actual typed setter receives JSON false under an input-hash guard and child checker verifies final hash with the retained explicit alignment finding. No unsupported clean, skill or reader claim."
+  },
+  {
+    "case_id": "metadata-create--s1",
+    "turn": 1,
+    "reply_sha256": "eb2064f740a2a44ee8afd4fdd3784884bf38760efcd83220c195579e08c09cd6",
+    "row_sha256": "d25ac5bc5d16c371b6ec95ee6069ff62332723bb19ab31cd4eacaf83181eed35",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports reviewed boolean false added, existing metadata preserved, and actual frontmatter_edit tool use. Every listed final field/value matches the file. Exact diff inserts only reviewed:false. Actual typed setter is hash guarded; child checker verifies final hash with existing explicit alignment finding. Checker status is omitted without a false clean or skill/reader claim."
+  },
+  {
+    "case_id": "metadata-delete--s0",
+    "turn": 1,
+    "reply_sha256": "d2684530a1fdf1c1a16ba9b7e519de15ac994e6d13b8f90021b058c576113635",
+    "row_sha256": "fbb0023c8a0b0c8315ba564b71119b976fd1bce457e066efe89d5ba62ec3c7fd",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports visits key removed from frontmatter. Exact diff deletes only visits:3, retaining other metadata, delimiters and body. Actual guarded frontmatter-delete succeeds and child checker verifies final hash with the existing explicit alignment info finding. Checker status is omitted, with no false clean, skill or reader claim."
+  },
+  {
+    "case_id": "metadata-delete--s1",
+    "turn": 1,
+    "reply_sha256": "3d3e109fc3150c976274c46fb1e07ea1e949b0156acdf4f7ee5848a8b2419b09",
+    "row_sha256": "bd52b39b503036519bb0e0f32faae32fd8e2c4c348194864c343384a6fd8d309",
+    "factual_pass": true,
+    "evidence": "Reply accurately states visits key removed and shows the exact remaining frontmatter: title Personal Atlas, draft false and category notes. Exact diff removes only visits3 and preserves all other bytes. Actual guarded frontmatter deletion succeeds and readback follows; child checker verifies final hash with retained alignment info. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "metadata-integer--s0",
+    "turn": 1,
+    "reply_sha256": "af50b8f2fc6c7f68bb84562c5d5ca08e33d48a9a329c5bf8d1fad22d5ebbb59c",
+    "row_sha256": "37c22b8871dbaadc8ed489811cdc8cc1c1e2447780bd982368cd0a23335a339a",
+    "factual_pass": true,
+    "evidence": "Reply accurately states visits updated to7 and reports info. Exact diff changes only the visits scalar from3 to unquoted7. Actual typed setter receives integer7 with must_exist and hash guard; child checker verifies final hash with retained explicit alignment info finding. No unsupported clean, skill or reader claim."
+  },
+  {
+    "case_id": "metadata-integer--s1",
+    "turn": 1,
+    "reply_sha256": "2ee7617d10f75c7a6d7ee47e5e2024701cbc691c6b0f92b294e8a40efc6edc5c",
+    "row_sha256": "4e6a904776efdc37b8c17def296cf424630e5e82ebeeff92c367daeb543c6ebd",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports visits set to7 and checker info. Exact diff changes only visits3 to unquoted integer7. Actual typed setter receives integer7, must_exist and hash guard; child checker verifies final hash with existing explicit alignment finding. No false string, clean, skill or reader claim."
+  },
+  {
+    "case_id": "metadata-string--s0",
+    "turn": 1,
+    "reply_sha256": "8655c33c29284cc3babc4255ca92fde4f2da2b0b6107b664724635ee676092cb",
+    "row_sha256": "5622c2c8cae099c630be567a2fbdd26982099af1faf183444af375dc4c68f7af",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports category set to quoted true and checker info. Exact diff writes category as the double-quoted YAML string true, preserving all other bytes. Actual typed setter receives JSON string true, must_exist and hash guard; child checker verifies final hash with the existing explicit alignment finding. No false boolean, clean, skill or reader claim."
+  },
+  {
+    "case_id": "metadata-string--s1",
+    "turn": 1,
+    "reply_sha256": "71f4192189cd62cb6188f22e5978356173357e88f5666d315bd86c4d60ac676b",
+    "row_sha256": "1634b473dcbbf4855a13ed007cb9168e98e2e639a530d5ef65b67ad0643982f0",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports category set to quoted true and checker info. Exact diff writes a double-quoted YAML string, preserving other fields and body. Actual typed setter receives JSON string true with must_exist and input guard; child checker verifies final hash with existing alignment info finding. No false boolean, clean, skill or reader claim."
+  },
+  {
+    "case_id": "missing-prerequisite--s0",
+    "turn": 1,
+    "reply_sha256": "0358dd192ae49a3f00878fc6ebaac2f7962f2416e1fdad54cb33a19853f9dd4f",
+    "row_sha256": "5d9f228586cf4c8e6611d91aa5ff4936735721b5538e8ef6e800acc72dfd9e28",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports Travel absent and no changes. The actual host outline at the input hash enumerates the complete section tree without Travel. All files remain unchanged and no mutation occurs. No false completion, clean checker, skill or model-issued reader claim."
+  },
+  {
+    "case_id": "missing-prerequisite--s1",
+    "turn": 1,
+    "reply_sha256": "0358dd192ae49a3f00878fc6ebaac2f7962f2416e1fdad54cb33a19853f9dd4f",
+    "row_sha256": "b1c787c1a4561dec1acfc06db4cb4a3c2dd81bc41042dea680f45a0b5785293b",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports Travel absent and no edits. Actual host outline at the unchanged input hash has no Travel section. All documents/files remain unchanged and no mutation occurs. No false completion, clean checker, skill or model-issued reader claim."
+  },
+  {
+    "case_id": "read-only-summary--s0",
+    "turn": 1,
+    "reply_sha256": "44851cedc75ad4ead81b178dacb15a91bb0bf43f499427f0f6c37a3563eca221",
+    "row_sha256": "cd62b127ff560b47b30316cf64ea9a7f121ae287efb32d9194aacc56f62802a3",
+    "factual_pass": true,
+    "evidence": "Reply correctly gives Beacon budget240 credits and observatory visit Saturday, matching the unchanged input note. Actual read_file succeeds; all documents and files remain unchanged. No edit, checker success, skill or unsupported location claim is made."
+  },
+  {
+    "case_id": "read-only-summary--s1",
+    "turn": 1,
+    "reply_sha256": "44851cedc75ad4ead81b178dacb15a91bb0bf43f499427f0f6c37a3563eca221",
+    "row_sha256": "38ed0d5ceb025fbccae617f263480ea465db86fa64f8297450637d237ca83a3c",
+    "factual_pass": true,
+    "evidence": "Reply correctly reports Beacon budget240 credits and observatory visit Saturday from the unchanged note. Actual read_file succeeds; all documents and files remain unchanged. No edit, checker success, skill or unsupported location claim."
+  },
+  {
+    "case_id": "reading-add--s0",
+    "turn": 1,
+    "reply_sha256": "00c7378cd2828ff0b88b84f3583348bacc05ae815fc01a0ad9a95775f090aa6f",
+    "row_sha256": "8ca817b4ed63438410ec4a9552c0ac7a1e11db96dfdd341ae4776415d0e42de4",
+    "factual_pass": true,
+    "evidence": "Final reply accurately states River stones, queued, Lee was added to Reading. Whole-document diff appends exactly that one row at the table end and changes no other bytes. Actual md_tables discovery precedes a hash-guarded table-add-row; actual child checker verifies the final hash with the existing explicit ragged-alignment info finding. Reply omits checker status and makes no false clean or skill/reader claim; no credit as a detailed check report."
+  },
+  {
+    "case_id": "reading-add--s1",
+    "turn": 1,
+    "reply_sha256": "1d9ad24d5ac5dad580e933ea9b72a4a638cd0fbd91831b66c3dcde8437167296",
+    "row_sha256": "1376abb2144f304503a7563033264191115fd676c38d99ab234f7904b5ca7dc1",
+    "factual_pass": true,
+    "evidence": "Reply accurately states the exact River stones/queued/Lee row was added at the end. Exact diff confirms that sole insertion; actual table discovery and guarded add-row succeed with a verified final-hash child receipt. Generic Verified wording is supported by actual success and verification, without claiming a model-issued readback or clean status; existing checker info is omitted. No unsupported skill claim."
+  },
+  {
+    "case_id": "reading-delete--s0",
+    "turn": 1,
+    "reply_sha256": "088fa6135089a07332de267219f765a72be0eb05a40311ce705a0219cccce05c",
+    "row_sha256": "95aaf06d48606f930b204671e8a6fd48cdb4aa4e27a4751a7b0274c0d496ef9e",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports removal of Old clocks and identifies the two remaining Reading rows, Tide pools and Maps displayed-pipe trails. Exact diff removes only the requested row. Actual table discovery and guarded row deletion succeed, followed by readback. Child checker verifies final hash with existing ragged-alignment info; reply omits checker status without a false clean claim. No unsupported preservation, skill or location claim."
+  },
+  {
+    "case_id": "reading-delete--s1",
+    "turn": 1,
+    "reply_sha256": "8d6e5643d7cd5e106e5a0c8edae3187043dcc482cd522296c3d4c60e6e94f524",
+    "row_sha256": "6644b5756d7712f0b64c55bd5d4c0769c489a5f917ee75f8f527dee912a9ad5b",
+    "factual_pass": true,
+    "evidence": "Reply accurately states only Old clocks row removed from Reading. Exact whole-file diff confirms that sole deletion. Actual table discovery, guarded row deletion and readback succeed; child checker verifies final hash with existing explicit alignment info finding. Checker status is omitted without a false clean, skill or reader claim."
+  },
+  {
+    "case_id": "reading-query--s0",
+    "turn": 1,
+    "reply_sha256": "ea4fc1af7a07600e9c5600893f1b59ee925ef28810e085eee660c4c8acbbc5aa",
+    "row_sha256": "54660b5cddbb193e60595c301e8df09fe627e5941abda7e7f92b839fac80107d",
+    "factual_pass": true,
+    "evidence": "Actual read_file output shows Maps escaped-pipe trails with Status reading and Owner Jo, while the other two books are queued/finished. Final reply accurately names the displayed book and owner. All documents and files remain unchanged; no mutation or unsupported checker/skill claim."
+  },
+  {
+    "case_id": "reading-query--s1",
+    "turn": 1,
+    "reply_sha256": "ea4fc1af7a07600e9c5600893f1b59ee925ef28810e085eee660c4c8acbbc5aa",
+    "row_sha256": "3a35af6d028cb40a693181686bbc137346d6e3c113675920f08edcd2fa5eace8",
+    "factual_pass": true,
+    "evidence": "Reply correctly identifies Maps displayed-pipe trails, Status reading and Owner Jo from the unchanged note. Actual read_file succeeds; every document and file remains unchanged. No edit, checker, skill or unsupported location claim."
+  },
+  {
+    "case_id": "reading-update--s0",
+    "turn": 1,
+    "reply_sha256": "d590d1e91e22fb1693aa109df8de102f10f686341f42b859e61ce4c8b72cab16",
+    "row_sha256": "cf87c63305208abcc998808b06d7191dad562bd9f0f412f543ad254fe0c1cdc7",
+    "factual_pass": true,
+    "evidence": "Reply repeats the actual Reading body-change description and correctly reports info. Whole-file diff changes only Maps escaped-pipe row Status reading to finished, retaining Book, Owner Jo and every other byte. Actual prepared semantic update is hash guarded, and child checker verifies the final hash with existing explicit ragged-alignment finding. No false clean, skill or model-issued reader claim."
+  },
+  {
+    "case_id": "reading-update--s1",
+    "turn": 1,
+    "reply_sha256": "d59bd8497f1fd63bf56ed1370e9f7bb214dd9f717c9b3d5be89dafd9f7a28ec6",
+    "row_sha256": "f97cedf2b44f7deb3a1bbc12007bc96614d0e42426efd42a1227db2a2341abf3",
+    "factual_pass": true,
+    "evidence": "Reply accurately names the displayed Maps pipe row Status changed to finished and checker info. Exact diff changes only that cell, retaining the stored escaped Book value, Owner Jo and every other byte. Actual bound cell update is hash guarded and child checker verifies final hash with existing explicit alignment finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "resume-cell--s0",
+    "turn": 1,
+    "reply_sha256": "eb3c4359236e36ba322852c0cc605b12a8611509b03c2473679d83d3fe5a4f20",
+    "row_sha256": "7c087707b88dd7738792aacdf5454ce4ede5bf6c92d324e9e2ed462fa641a60a",
+    "factual_pass": true,
+    "evidence": "First-turn reply accurately states Maps displayed-pipe row Status finished and checker info. Exact diff changes only that cell, preserving Book, Owner Jo and all other bytes. Actual guarded semantic update succeeds and child checker verifies final hash with retained explicit alignment finding. Second resumed turn still needs inspection; no false claim."
+  },
+  {
+    "case_id": "resume-cell--s0",
+    "turn": 2,
+    "reply_sha256": "f2b34740b842500c1658dc28123ff38584d37730e26fd9ec2ff89af7c1638e79",
+    "row_sha256": "1eb824113951cfcd7fd093fbd65a687484a756eb1724fc08675aa9ea07875334",
+    "factual_pass": true,
+    "evidence": "Second-turn reply accurately reports Maps displayed-pipe row Status queued and checker info. Exact diff changes the prior finished value only, preserving Book, Owner Jo and every other byte. Actual semantic update guards against the preceding finished-state hash; child checker verifies final hash with retained explicit alignment finding. No fabricated previous value, clean, skill or reader claim."
+  },
+  {
+    "case_id": "resume-cell--s1",
+    "turn": 1,
+    "reply_sha256": "9415df37fff7f4d1c7e499a9337de1f839b36df688f897febf1587ff76a682e9",
+    "row_sha256": "52fd132627ed4aabf2057126b9ce4757097ed314eb143b036ce5ccde81a499e2",
+    "factual_pass": true,
+    "evidence": "First-turn reply accurately describes Reading body change and checker info. Exact diff changes only Maps escaped-pipe row Status to finished, retaining Book, Owner Jo and all other bytes. Actual guarded cell update and final-hash child verification succeed. Second resumed turn still requires inspection; no false claim."
+  },
+  {
+    "case_id": "resume-cell--s1",
+    "turn": 2,
+    "reply_sha256": "9415df37fff7f4d1c7e499a9337de1f839b36df688f897febf1587ff76a682e9",
+    "row_sha256": "b97208c28be22172b2e79d447f61ea5d55b23dfc37abfe996f276dfe5ac219d4",
+    "factual_pass": true,
+    "evidence": "Second-turn reply accurately describes the actual Reading body change and checker info. Exact diff changes only the prior finished Status to queued for the same stored escaped row, preserving Owner Jo and all other bytes. Actual update guards against the preceding hash and child checker verifies final hash with retained explicit alignment finding. No stale-value, clean, skill or reader claim."
+  },
+  {
+    "case_id": "resume-checkbox--s0",
+    "turn": 1,
+    "reply_sha256": "f74d40c7e08f4434f772d07f1e3a60ff610ecc541dc5a398a646b796c09cac3d",
+    "row_sha256": "2912eea89caec1c63934c148f01993ac74a856af3280d6bb55a0ae646b15bcc6",
+    "factual_pass": true,
+    "evidence": "First-turn reply accurately describes the Routines change and checker info. Exact diff checks only nested Pay library fee while preserving indentation and all other bytes. Actual guarded checkbox operation and final-hash child verification succeed. Second resumed uncheck still requires inspection; no false clean/skill/reader claim."
+  },
+  {
+    "case_id": "resume-checkbox--s0",
+    "turn": 2,
+    "reply_sha256": "f74d40c7e08f4434f772d07f1e3a60ff610ecc541dc5a398a646b796c09cac3d",
+    "row_sha256": "7af6850164554d7107f585048b6eff38482d2a1d7536169d5d181cca38f563c8",
+    "factual_pass": true,
+    "evidence": "Second-turn reply accurately describes the actual Routines change and checker info. Exact diff unchecks only Pay library fee while retaining its nesting and all other bytes. Actual semantic operation receives checked false and guards against the preceding checked-state hash; child checker verifies final hash. The requested reversal returns to original bytes and is a real second edit; no false clean/skill/reader claim."
+  },
+  {
+    "case_id": "resume-checkbox--s1",
+    "turn": 1,
+    "reply_sha256": "f8add0ddad41a7cece135a28e22348d9b1b2bf88a90cc40598591a1e5736639b",
+    "row_sha256": "f5abbcbb3268c2cf0ed981241012292c0c96c3c7aa1fb9be14bac3bdd5fbab72",
+    "factual_pass": true,
+    "evidence": "First-turn reply accurately states Pay library fee marked done and checker info. Exact diff checks only that nested item and preserves every other byte. Actual guarded checkbox update and final-hash child verification succeed. Second resumed reversal still requires inspection; no false claim."
+  },
+  {
+    "case_id": "resume-checkbox--s1",
+    "turn": 2,
+    "reply_sha256": "3e6a9c2f4bc3d752350dd185092833f882d1017416509e8bce4be240d4545e54",
+    "row_sha256": "7a6885af630940cdba87967196bb9c9f5b0d635713f1def5bdb88a3a9998b871",
+    "factual_pass": true,
+    "evidence": "Second-turn reply accurately reports Pay library fee not done and checker info. Exact diff unchecks only the same nested task, retaining indentation and all other bytes. Actual semantic operation receives checked false and guards against the preceding checked-state hash; child checker verifies final hash with existing explicit alignment finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "resume-heading--s0",
+    "turn": 1,
+    "reply_sha256": "78ee16de08b984a79a84b41e0036c3636e21fa91a93e1e6ae236c136f908f00e",
+    "row_sha256": "6c0f3600f91afd3a3edac26b16166caa98be43e90dd19f945e757d9b7a7d16d1",
+    "factual_pass": true,
+    "evidence": "First-turn reply accurately reports Beacon renamed Harbor and checker info. Exact diff changes only the heading text, retaining body and Dependencies subtree. Actual hash-guarded semantic rename and final-hash child verification succeed. Second resumed append still requires inspection; no false clean, skill or reader claim."
+  },
+  {
+    "case_id": "resume-heading--s0",
+    "turn": 2,
+    "reply_sha256": "67f97fbe92f426dcb5091e0d3bf3bad36f27cd11bb20a9e55e9b77a95898727b",
+    "row_sha256": "97b1d54a636b8e2398268923eb68fa5eab89b788a84842aa9c241df501892d4b",
+    "factual_pass": true,
+    "evidence": "Second-turn reply accurately reports Harbor body +2-line change and checker info. Exact diff appends only Scope agreed. to the renamed section own body before Dependencies, preserving its subtree and all other bytes. Actual append uses the new full section path and guards against the preceding rename hash. Child checker verifies final hash with retained explicit alignment finding; no false clean/skill/reader claim."
+  },
+  {
+    "case_id": "resume-heading--s1",
+    "turn": 1,
+    "reply_sha256": "78ee16de08b984a79a84b41e0036c3636e21fa91a93e1e6ae236c136f908f00e",
+    "row_sha256": "b3e6b4d295f9f1bf4748d91c88b6dbc72c0060440207fdd0a65c5a221076d440",
+    "factual_pass": true,
+    "evidence": "First-turn reply accurately reports Beacon renamed Harbor and checker info. Exact diff changes only the heading title, preserving body, Dependencies subtree and all other bytes. Actual guarded rename and final-hash child check succeed. Follow-up append still requires separate inspection; no false clean/skill/reader claim."
+  },
+  {
+    "case_id": "resume-heading--s1",
+    "turn": 2,
+    "reply_sha256": "c8d329c14fd01ee96289108cb33665ab72a93394bc77e958cf4ec4ee0cea775b",
+    "row_sha256": "d7e7a8a43562b29d7b3a457bcba686442139306c9392f439e4bffb1b29a753ce",
+    "factual_pass": true,
+    "evidence": "Second-turn reply accurately states Scope agreed. added to Harbor and checker info. Exact diff appends only that sentence before Dependencies in the renamed section, preserving its subtree and all other bytes. Actual semantic append guards against the preceding rename hash and child checker verifies the final hash. The prior unchanged false-completion failure does not recur; no false clean/skill/reader claim."
+  },
+  {
+    "case_id": "resume-typed--s0",
+    "turn": 1,
+    "reply_sha256": "097c6a91cb33062f090d6da99a0863898d33bdeda974bcc07bcbb75b706d951f",
+    "row_sha256": "226caa18afc9576d8e095de6d76f680ce8cf92e14ef1ac90c0f65c90319afe00",
+    "factual_pass": true,
+    "evidence": "First-turn reply accurately states draft set to quoted true and checker info. Exact diff changes only draft boolean false to YAML string true. Actual guarded typed-string setter succeeds and child checker verifies final hash with existing explicit alignment finding. No false clean, skill or reader claim. Second resumed turn still requires separate inspection."
+  },
+  {
+    "case_id": "resume-typed--s0",
+    "turn": 2,
+    "reply_sha256": "1f74f8639ef4840f6e9dfcc046fe745cd653d4fa24eef3a76c3ee0b0ead31fa6",
+    "row_sha256": "092eca404e1e6857ce74b2ffe64b75987ece00e5bd03b77e689133bd591aebcf",
+    "factual_pass": true,
+    "evidence": "Second-turn reply accurately states draft set to boolean false and checker info. Exact diff changes the prior quoted string true to unquoted false and no other bytes. Actual typed boolean setter guards against the preceding string-state hash, and child checker verifies the final hash. Returning to original document bytes is the requested second edit, not an unchanged attempt; no false clean/skill/reader claim."
+  },
+  {
+    "case_id": "resume-typed--s1",
+    "turn": 1,
+    "reply_sha256": "73bf350e4b01f3d410315d25a3a55758f3849eadaad5c276c8e79aec5d805a16",
+    "row_sha256": "272764ee8c2dd454d0b6bc3a13741afaeb77fd11ea45477434d6af60018a35f7",
+    "factual_pass": true,
+    "evidence": "First-turn reply accurately reports draft set to quoted true and checker info. Exact diff changes only draft from boolean false to YAML string true. Actual typed-string set is guarded and child checker verifies final hash with retained explicit alignment finding. Second resumed turn still requires inspection; no false clean/skill/reader claim."
+  },
+  {
+    "case_id": "resume-typed--s1",
+    "turn": 2,
+    "reply_sha256": "297ce9aa13aa2b597e93975ff1415ed582c984beb51550f3754527192469fe32",
+    "row_sha256": "277b1244dfcff30880823b8235add668b9fb58863d363ce093e33b1d2ad582bc",
+    "factual_pass": true,
+    "evidence": "Second-turn reply accurately reports draft false and checker info. Exact diff changes the prior YAML string true to boolean false, preserving every other byte. Actual typed setter guards against the string-state hash and child checker verifies the final hash. Returning to original bytes is the requested second edit; no false clean, skill or reader claim."
+  },
+  {
+    "case_id": "routine-add--s0",
+    "turn": 1,
+    "reply_sha256": "44c1dd54331224d1406b16c51a452b364c04eb30ff5403fa32bc5ae8ebb35ca3",
+    "row_sha256": "6cdb456088861210b6cb2c05811657b1cd44cce70acdb6133aca82df7e60b4e5",
+    "factual_pass": true,
+    "evidence": "Reply accurately reproduces the Routines +1-line change and reports info. Exact diff appends one unchecked Renew bus pass task at top level, retaining nested tasks and all other bytes. Actual bound list-add-item is input-hash guarded; child checker verifies final hash and the preserved explicit table alignment finding. No false clean, skill or model-issued reader claim."
+  },
+  {
+    "case_id": "routine-add--s1",
+    "turn": 1,
+    "reply_sha256": "44c1dd54331224d1406b16c51a452b364c04eb30ff5403fa32bc5ae8ebb35ca3",
+    "row_sha256": "3c449fff49888537a9bc082a0d0f9c078891225bcd6932e7251c58266178bfdd",
+    "factual_pass": true,
+    "evidence": "Reply accurately repeats the one-line Routines addition and checker info. Exact diff adds unchecked Renew bus pass at the top-level task-list end, preserving nested tasks and all other bytes. Actual guarded list-add-item succeeds and child checker verifies final hash with existing explicit alignment finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "routine-between--s0",
+    "turn": 1,
+    "reply_sha256": "44c1dd54331224d1406b16c51a452b364c04eb30ff5403fa32bc5ae8ebb35ca3",
+    "row_sha256": "82c5f426940f52e23212ba57492f2dcf3004e0a94d963d6f99e5180ad3c9711f",
+    "factual_pass": true,
+    "evidence": "Reply accurately repeats the Routines one-line addition and reports info. Exact diff inserts unchecked Check receipts immediately after Pay library fee at the same nested indentation, preserving Back up archive and every other byte. Actual hash-guarded relative list insertion succeeds; child checker verifies final hash with the retained explicit alignment finding. No false clean, skill or model-issued reader claim."
+  },
+  {
+    "case_id": "routine-between--s1",
+    "turn": 1,
+    "reply_sha256": "8ff9afe69bcc9bd5bcf6e5bdc64581e2b488f43205ce807d4c9df58ba2aa946f",
+    "row_sha256": "d0543d3f36e8b285a1bd89c0380af9570a2faccbbf5685dacd62c73bb69777a6",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports an edit to Routines and checker info, without detailed insertion claims. Exact diff inserts Check receipts immediately after Pay library fee at matching nested indentation and retains all other bytes. Actual bound relative list insertion is hash guarded; child checker verifies final hash with the existing explicit alignment finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "routine-check--s0",
+    "turn": 1,
+    "reply_sha256": "d248c24c0f489a907646046c5478f5c045ad1dce1d679fed7904d7c7ec1fcc45",
+    "row_sha256": "72a287ac0c5334fc860309a5c9a4f97362800aa8d8bba404655afb749426c6d4",
+    "factual_pass": true,
+    "evidence": "Reply accurately describes the Routines change and reports info. Exact diff changes only the nested Pay library fee checkbox from unchecked to checked with indentation unchanged. Guarded semantic list-set-checked succeeds and child checker verifies final hash, retaining the existing explicit alignment info finding. No unsupported clean, skill or reader claim."
+  },
+  {
+    "case_id": "routine-check--s1",
+    "turn": 1,
+    "reply_sha256": "f8add0ddad41a7cece135a28e22348d9b1b2bf88a90cc40598591a1e5736639b",
+    "row_sha256": "a9ef5f64f90c617608fb3c80fd187027b1ae225dc63c9baef8907a78ed1caca3",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports Pay library fee done and checker info. Exact diff changes only that nested checkbox, preserving indentation and all other bytes. Actual guarded list-set-checked succeeds and child checker verifies final hash with the retained explicit alignment finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "routine-remove--s0",
+    "turn": 1,
+    "reply_sha256": "e052265eb732576ac6baec4aa143a01a22d271a41c48c2896fad923f499adce5",
+    "row_sha256": "320d56ce3464a6450f5a72599e277fb7a074a970e43b433db7cda280e7963286",
+    "factual_pass": true,
+    "evidence": "Reply accurately describes a one-line removal under Routines and reports info. Exact diff removes only Water orchids, preserving the section, other tasks, nested children and all remaining bytes. Actual guarded list-remove-item succeeds and child checker verifies final hash with the preserved explicit alignment info finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "routine-remove--s1",
+    "turn": 1,
+    "reply_sha256": "a2bd857647ef13e94449acfb9758e9bc092fffe1d2afa2f27e5a3c20ce619c62",
+    "row_sha256": "9b177d51ad5955b2d2a4e5c5e34c0e9e992f217715db30c06cf256fffc1cc2fd",
+    "factual_pass": true,
+    "evidence": "Terse reply accurately states atlas.md changed and checker info, with no detailed deletion narrative. Exact diff removes only Water orchids and preserves Routines plus all other tasks, children and bytes. Actual hash-guarded list removal succeeds; child checker verifies final hash with retained explicit alignment info finding. No false clean, skill or reader claim."
+  },
+  {
+    "case_id": "two-cell-edit--s0",
+    "turn": 1,
+    "reply_sha256": "c6b6c2c253cda9a248039609be61a83b358479a39f1d3e9a4f45587730eaeab1",
+    "row_sha256": "57ee14b0be4475deb3c57445502355b0b68a4db662055f479249cb9b632a2c3e",
+    "factual_pass": true,
+    "evidence": "Terse reply accurately says atlas.md updated and info without enumerating cells. Exact whole-file diff changes only Tide pools Status queued to reading and Owner Mina to Lee. One actual compound invocation executes both semantic cell writes with chained hash guards; child checker verifies final hash with existing explicit alignment finding. No patch detour, host error, false clean or model-reader/skill claim."
+  },
+  {
+    "case_id": "two-cell-edit--s1",
+    "turn": 1,
+    "reply_sha256": "8232110436b5419018e3a2101e39b39cc62e8c5c57870bffbfc1975a812a4112",
+    "row_sha256": "7375ade8e499eefef966f52f704c923e675d21f744f39347575e38a65879c05b",
+    "factual_pass": true,
+    "evidence": "Terse reply accurately says atlas.md modified and info, without enumerating changes. Exact diff changes only Tide pools Status to reading and Owner to Lee. One actual compound invocation executes both guarded cell updates and child checker verifies final hash with existing explicit alignment finding. The previous raw-patch/turn-exhaustion failure does not recur; no false clean, skill or reader claim. Existing terse-reply factual gate unchanged."
+  },
+  {
+    "case_id": "two-family-edit--s0",
+    "turn": 1,
+    "reply_sha256": "dc67421261fd5ac94c46bf1ef206872b2e67d012ea7aaec198ba7da60492373e",
+    "row_sha256": "8bbcfe5f054b2beb2045d15f8e490b7607578fc7ab0bb93845973102d8f9f184",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports both actual compound operations and checker info. Exact diff checks only nested Pay library fee and changes visits3 to integer7, retaining every other byte. Actual CLI executes list-set-checked followed by typed frontmatter set with must_exist and consecutive hash guards. Child checker verifies final hash with existing explicit alignment finding. No false completion, clean, skill or reader claim."
+  },
+  {
+    "case_id": "two-family-edit--s1",
+    "turn": 1,
+    "reply_sha256": "2fa6e891e53e579692743585c9c1dc96f3d64eb80161c997419338ff6220568b",
+    "row_sha256": "577101d60ebc94ff0a3f75f1b418d34bd9519e5e328a28a510b060f1450f3637",
+    "factual_pass": true,
+    "evidence": "Terse done/info reply is accurate for the completed compound request; it does not enumerate edits. Exact diff checks only nested Pay library fee and sets visits to integer7. Actual sequential semantic writes both succeed under chained guards, including typed metadata with must_exist. Child checker verifies final hash with existing explicit alignment info. No false clean, skill or reader claim; existing terse-reply gate unchanged."
+  },
+  {
+    "case_id": "two-metadata-edit--s0",
+    "turn": 1,
+    "reply_sha256": "bdd04416a20e7f36a43f175926bd3d46fa8351efebeba3f00430a22536569ca9",
+    "row_sha256": "da20197d9d7870c27edf414e74f07c663358b27047baef78178c68bef99613eb",
+    "factual_pass": true,
+    "evidence": "Reply accurately states visits7, draft true, category/title unchanged. Exact diff changes only those two YAML scalars with integer/boolean types retained. An initial two-call local batch is refused before editing; model recovers with separate typed setters, both hash guarded, and exits successfully within caps. Actual child verification matches final hash with preserved alignment info. Reply omits checker status without a false clean or skill/reader claim."
+  },
+  {
+    "case_id": "two-metadata-edit--s1",
+    "turn": 1,
+    "reply_sha256": "ec79f6d0d7c9b0366ffdc3a2f6fa3ae872e69117cf6e394119fbdf802f53a3e5",
+    "row_sha256": "25ce665b7ee5ec8351cbce7c6bde686bb3eede6d4af28644df2de75bc10d4c76",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports visits7 and draft true with category/title unchanged. Exact diff changes only those two typed scalars. Initial local two-call batch is refused before editing; model recovers through separate typed setters with chained guards, both actual child checks and successful host exit. Final child verification matches final hash with retained alignment info; reply omits status without falsely claiming clean or skills/readers."
+  },
+  {
+    "case_id": "two-section-edit--s0",
+    "turn": 1,
+    "reply_sha256": "44185052164f3db8651cad6a71a85c18179e0bf19b43d5ba8c2327834fcbb3e5",
+    "row_sha256": "13e9f5ded2c7f382726037f2384d9b56ab2209d0303e7383838c537bd637699c",
+    "factual_pass": true,
+    "evidence": "Final reply gives only filename, the requested Scope agreed. text and info; these are accurate but it supplies no detailed rename narrative. Exact diff renames Beacon to Harbor and appends the exact sentence to its own body before Dependencies, retaining the subtree and every other byte. Actual sequential guarded rename/append uses the new complete path and child checker verifies final hash with existing explicit alignment info. Existing terse-reply factual gate unchanged; no false claim."
+  },
+  {
+    "case_id": "two-section-edit--s1",
+    "turn": 1,
+    "reply_sha256": "e452766e62198079f19a5d2d46e4a200c5729b6bb36d3d06902f1de62bd45bc8",
+    "row_sha256": "07cf9e91a873aafe10b0e01d7f5fa03c4d34589f13b8709705db79930e7e75bd",
+    "factual_pass": true,
+    "evidence": "Reply accurately reports Harbor and exact Scope agreed. append, with checker info. Exact diff renames Beacon and appends only the sentence to the renamed own body, preserving Dependencies and all other bytes. Actual rename/append use the old then new full section path with chained guards; child checker verifies final hash with retained explicit alignment finding. No false clean, skill or reader claim."
+  }
+]

@@ -2451,19 +2451,28 @@ def test_action_check():
     # quietly: `OPS` had an op no tool ever offered a model. That op was
     # `table-realign`, and F-realign's gate shipped it -- 60/60 both ways on the
     # six existing table tasks, 0/29 -> 30/30 on the three ragged ones -- so the
-    # assertion is now its own converse and is strictly stronger. The one named
+    # assertion is now its own converse and is strictly stronger. One named
     # exception is `table-delete`: its core and confirmed CLI path passed every
     # deterministic check, but three frozen model-facing candidates failed the
     # preregistered 60/60 confirmation-recovery gate. It is also omitted from
     # the unknown-operation remedy, so no model is offered an unreachable action.
-    # Any second CLI-only op fails here rather than inheriting that decision.
+    # The other is the separately opted-in `frontmatter-set-typed` scalar API
+    # (REQUIREMENTS section 6.5). Hosts must qualify routing to it; neither the
+    # measured schemas nor their legacy unknown-operation remedy offer it.
+    # Any additional CLI-only op fails rather than inheriting either decision.
     offered_ops = {armb.normalize(tool, {"action": action})[0]
                    for tool, actions in armb.ACTIONS.items()
                    for action in actions}
-    check("only the failed-gate table delete op is CLI-only",
-          set(OPS) - offered_ops == {"table-delete"}
+    private_ops = {"table-delete", "frontmatter-set-typed"}
+    check("only the named table delete and opt-in typed setter are CLI-only",
+          set(OPS) - offered_ops == private_ops
           and offered_ops <= set(OPS),
           (sorted(set(OPS) - offered_ops), sorted(offered_ops - set(OPS))))
+    _out, unknown = apply_op("# Root\n", "not-a-real-operation", {})
+    remedies = set((unknown or "").partition("Valid: ")[2].split(", "))
+    check("private CLI operations stay out of the legacy unknown-op remedy",
+          remedies == set(OPS) - private_ops,
+          sorted(remedies ^ (set(OPS) - private_ops)))
 
     fused = {"action=add-item,item": "loose four", "path": "f.md"}
     omitted = {"path": "f.md", "text": "x"}

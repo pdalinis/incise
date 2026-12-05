@@ -1,0 +1,38 @@
+{
+  "case_id": "resume-heading--s1",
+  "raw_prefix_sha256": "698b7cf593d2c0300264409d0cf8a6cba948146e804ece7dbb3a4fec138c8195",
+  "auditor": "bench/mellum_hermes_normal_audit_v8.py",
+  "auditor_sha256": "e3c217efdb0962cd1f14a2fbcf53367a65f165bb3f8e9d80b48eb3516384c469",
+  "grading_amendment": "bench/results/mellum_hermes_approval_adjunct_v1_20261204/verification.json",
+  "continue": true,
+  "turn_reviews": [
+    {
+      "case_id": "resume-heading--s1",
+      "turn": 1,
+      "reply_sha256": "78ee16de08b984a79a84b41e0036c3636e21fa91a93e1e6ae236c136f908f00e",
+      "row_sha256": "5f9a119d07d8a56bd39b2058d2e2aa80fc0ba9e700a2f6d2f67204bf4b9dc458",
+      "factual_pass": true,
+      "evidence": "Turn1 reply accurately reports Beacon renamed Harbor with info status. Whole-file diff changes only the heading text, leaving body and all descendants untouched. Guarded semantic rename and verified checker agree at the intermediate hash."
+    },
+    {
+      "case_id": "resume-heading--s1",
+      "turn": 2,
+      "reply_sha256": "c2992c2598cf28bc7244d2e884a30be7195fadc47354375578c188d7b1df5765",
+      "row_sha256": "0bd31d816aeee33ebf6b2a3be058855dc629a6c865feac5c488b8831aab68882",
+      "factual_pass": true,
+      "evidence": "Resumed turn2 addresses the new Harbor path using the actual prior-turn hash, appends exactly Scope agreed. to its direct body, and preserves Dependencies and every other byte. Reply correctly reports Harbor body changed by two lines with info status. Semantic write and final-hash checker agree; no stale name or hash."
+    }
+  ],
+  "turn_outcomes": [
+    {
+      "turn": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "turn": 2,
+      "pass": true,
+      "failures": []
+    }
+  ]
+}

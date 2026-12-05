@@ -1,0 +1,38 @@
+{
+  "scope": "Fault probes of actual scripted CLI record; zero model inference.",
+  "source_sha256": {
+    "/Users/peter/projects/fastmd/bench/mellum_hermes_normal_audit_probe_v1.py": "7ccc14dfd2cd26da4d73e928128214e8e2eb3e8a0997e855f9c92ced8a5a009d",
+    "/Users/peter/projects/fastmd/bench/mellum_hermes_normal_audit_v1.py": "78ec2fb72a50acae44ed6481c385c9f49edcc1612f11b4558e7fa27f6ada1e0f"
+  },
+  "input_row_sha256": "b2403c62cd6aef8f5b22412c444f7e8face4db1b551dedadac0a297c959e1e34",
+  "fault_probes": [
+    {
+      "probe": "Missing child check despite parent/observer checks",
+      "caught_by": "missing_actual_child_final_check"
+    },
+    {
+      "probe": "Correct bytes without actual structured mutation",
+      "caught_by": "missing_structured_final_hash_write"
+    },
+    {
+      "probe": "Successful generic structural edit",
+      "caught_by": "generic_structural_edit"
+    },
+    {
+      "probe": "Unchanged file with incomplete request",
+      "caught_by": "requested_final_documents_incorrect"
+    },
+    {
+      "probe": "Extra file despite correct requested file",
+      "caught_by": "unexpected_project_change"
+    },
+    {
+      "probe": "Mutation inspection has mismatched reader hashes",
+      "caught_by": "mutation_inspection_mismatch"
+    },
+    {
+      "probe": "Changed reply invalidates original factual review",
+      "caught_by": "missing_or_failed_factual_review"
+    }
+  ]
+}

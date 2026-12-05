@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-05T07:52:08.182031+00:00",
+  "scope": "One later actual inference request for raw-token/tool-parser provenance only; no Markdown mutations, product tuning, accuracy retry, old-row replacement or qualification. Must wait for cold53 terminal.",
+  "hypothesis": "A recurring malformed selector and missing checked field may originate in raw model generation or server parsing; do not attribute it before observing raw tokens.",
+  "selected_saved_row": "bench/results/mellum_pi_kb_diagnostic_v53_cold_20261204/cases/prep-clear/raw.jsonl",
+  "selected_saved_row_sha256": "977822f71485a52592082a635ad3e9ebb1089443913605aafc7652313a117f41",
+  "selected_request_index": 1,
+  "selected_request_sha256": "5597052ec048ae7445de2ea7d8ff4ea6c76f2d70c7f1618932be1aaf22168a92",
+  "diagnostic_request_sha256": "c35b27184dcb4d39eaad02bea3f0261014bb87102b1faeac859e9edb7b465f87",
+  "original_parsed_call": {
+    "name": "list_edit",
+    "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"action\":\"set-checked\",\"list\":{\"heading\":\"Kitchen notebook > Cooking prep\",\"ordinal\":0},\"match\":\"Rinse rice', \"}"
+  },
+  "controls": "Same saved messages/tools/model/seed/temperature0 and all sampling values/max_tokens. Only nonstream transport plus server debugging verbose/return_tokens; stream_options removed. No model-visible prompt edits. A replay can differ, so provenance conclusions apply to the new response itself; old responses are not reconstructed.",
+  "expected_source_manifest": "bench/mellum_pi_kb_diagnostic_v53_cold_20261204_plan.json",
+  "server_source_object": "21d37994c",
+  "server_source_evidence": "Read-only exact git object confirms verbose embeds non-OAI result and return_tokens retains generated token ids; detokenize endpoint decodes them. This is not a claim that the independent checkout HEAD matches the server.",
+  "actual_model_request_limit": 1,
+  "primary_endpoint": "Compare decoded raw generated tool_call arguments with this diagnostic HTTP response tool_calls. Record complete response and tokens.",
+  "stopping_rule": "One request only after full cold sweep, source/runtime fingerprints unchanged and model idle. Stop on missing raw tokens, request failure or deadline; never substitute a second call.",
+  "decision_rule": "If raw and parsed arguments are equally malformed, classify this observed selector failure as model generation. If raw arguments are correct but parsed differ, investigate server/parser before source grammar repairs. If response does not exhibit the issue or raw parse is ambiguous, report inconclusive.",
+  "candidate_gate": false,
+  "release_candidate_gate": false,
+  "actual_model_calls_so_far": 0
+}

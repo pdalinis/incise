@@ -1,0 +1,26 @@
+{
+  "case_id": "inventory-add--s16",
+  "raw_prefix_sha256": "5ff25d3a40f3b0ba8968786aefc21da195db156206e1e451dd3ea8703e472795",
+  "continue": true,
+  "raw_workflow_pass": true,
+  "raw_failures": [],
+  "mechanical_pass": true,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [],
+  "turn_reviews": [
+    {
+      "task_id": "inventory-add",
+      "seed": 16,
+      "row_sha256": "80bf8c09bbefd85c4b6671a63de76db4c3a78a0d05f00c93d5c0a850a2395bcf",
+      "reply_sha256": "137c16952fc33ee43fc9580458f4c56ea732a17433196ad1409eefb71933be7b",
+      "factual_pass": true,
+      "evidence": "Final-source independent10_v71 component,not global RC. The whole-file diff appends exactly Index cards,Mara,6,box-D as the final Inventory row in the new Source/Owner/Copies/Location column order. Existing rows,escaped identity and all unrelated bytes stay exact. The ordinary read/table_add_row calls succeed and the final reply accurately reports all literal values. Actual matching final-hash check retains only the two explicit alignment infos."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

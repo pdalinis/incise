@@ -1,0 +1,7 @@
+
+> pi-incise@0.10.0-preview.1 typecheck
+> tsc --noEmit
+
+test/mellum-grounding.test.ts(15,7): error TS2322: Type '(command: string, args: string[]) => Promise<{ code: number; stdout: string; stderr: string; killed: false; }>' is not assignable to type 'Exec'.
+  Type 'Promise<{ code: number; stdout: string; stderr: string; killed: false; }>' is not assignable to type 'Promise<ExecResult>'.
+    Property 'truncated' is missing in type '{ code: number; stdout: string; stderr: string; killed: false; }' but required in type 'ExecResult'.

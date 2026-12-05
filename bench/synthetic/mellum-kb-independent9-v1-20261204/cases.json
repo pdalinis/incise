@@ -1,0 +1,714 @@
+{
+  "at": "2026-12-05T11:41:22.103669+00:00",
+  "scope": "Developer-aware fresh independent9,not blinded. Authored after final frozen source and actual focused26 success. All four documents new;varied wording,with some elementary common grammar shared naturally. No model calls yet.",
+  "intended_seeds": [
+    14,
+    15
+  ],
+  "expectation_source": "Independent Python incise_ops whole-file semantic oracle;actual same-version CLI reproduction required before seal.",
+  "cases": [
+    {
+      "id": "clip-add",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Extend Clips with a final row for Interview notes: Minutes 11, Editor Rin, Drawer lower-left. Keep the existing rows.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Listening log > Clips",
+              "ordinal": 0
+            },
+            "values": [
+              "Interview notes",
+              "11",
+              "Rin",
+              "lower-left"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "360aec5f28eb565994f0516cfd5792109030188edfa442eaa3d35fcaa2f898c9",
+      "expect": {}
+    },
+    {
+      "id": "clip-duration",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "In Clips, the Minutes cell for Harbour sounds should read 16; keep its Editor and Drawer.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Listening log > Clips",
+              "ordinal": 0
+            },
+            "where": {
+              "Clip": "Harbour sounds"
+            },
+            "column": "Minutes",
+            "value": "16"
+          }
+        }
+      ],
+      "expected_sha256": "5fba05c8771e49fcffeeacb0d7dac87b0f512bc022fe4ab2f4689eed3b1b36f5",
+      "expect": {}
+    },
+    {
+      "id": "clip-pipe",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "In the Clips table, change only the Editor of \"Morning | Evening\" to Rin. Keep the complete clip title.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Listening log > Clips",
+              "ordinal": 0
+            },
+            "where": {
+              "Clip": "Morning \\| Evening"
+            },
+            "column": "Editor",
+            "value": "Rin"
+          }
+        }
+      ],
+      "expected_sha256": "7486c49081804144abdd16f8d0c4094daf78183f55db6e268af430d026a4f8cf",
+      "expect": {}
+    },
+    {
+      "id": "clip-delete",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Remove the Draft take entry from Clips, keeping the remaining entries in their existing order.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Listening log > Clips",
+              "ordinal": 0
+            },
+            "where": {
+              "Clip": "Draft take"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "ea6530acf0721bc1b7f4a303f578be043cfbe3258ac98d28d7fec355f7f30b5d",
+      "expect": {}
+    },
+    {
+      "id": "clip-query",
+      "family": "table-read",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Read Clips and list the Clip and Minutes values for entries whose Editor is Uma. Leave the file alone.",
+      "expected_operations": [],
+      "expected_sha256": "7bfe8215776b7b7be3f77083edda5337d5ee33badc408403f2ec48e6d90ff509",
+      "expect": {
+        "answer_terms": [
+          "Harbour sounds",
+          "14",
+          "Draft take",
+          "3"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "desk-add",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Add \"Pack spare tape\" as the final unchecked task in Desk checks.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Listening log > Desk checks",
+              "ordinal": 0
+            },
+            "text": "Pack spare tape"
+          }
+        }
+      ],
+      "expected_sha256": "cea285f866750836de5eea54cd4cc62d78a316706294eb8d685510664fc2c4e2",
+      "expect": {}
+    },
+    {
+      "id": "desk-complete",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Mark the nested \"Inspect adapter\" task complete under Desk checks without moving it.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Listening log > Desk checks",
+              "ordinal": 0
+            },
+            "match": "Inspect adapter",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "179108a5c209e999a5f8dd4e6717d4554c7c28b6b6c557b952052ce84a7346ff",
+      "expect": {}
+    },
+    {
+      "id": "desk-reopen",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Reopen Label reel in Desk checks. Keep the separately listed Label reel in Return checks completed.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Listening log > Desk checks",
+              "ordinal": 0
+            },
+            "match": "Label reel",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "ad722f24e948b3ca1cfe59b4ac098aa40ebcb95d747704f5a70126ae04221fe8",
+      "expect": {}
+    },
+    {
+      "id": "desk-leaf",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Delete only the nested Inspect adapter task; keep its parent Open case and its sibling Label reel.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Listening log > Desk checks",
+              "ordinal": 0
+            },
+            "match": "Inspect adapter"
+          }
+        }
+      ],
+      "expected_sha256": "754ae3e7601957923b843ea0e6e00910889b5c22b1fb5468a8b98b00f399289b",
+      "expect": {}
+    },
+    {
+      "id": "queue-insert",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/queue.md",
+      "instruction": "Between Capture and Disconnect in Copy order, insert the plain item Review. Renumber the later entries, preserving the initial 3) and parenthesis markers.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Transfer queue > Copy order",
+              "ordinal": 0
+            },
+            "text": "Review",
+            "after": "Capture"
+          }
+        }
+      ],
+      "expected_sha256": "a597907ee2dbd8959b9508cfe423c31ea43f3274c7cbf402f9cc4c330238b61c",
+      "expect": {}
+    },
+    {
+      "id": "queue-remove",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/queue.md",
+      "instruction": "Remove Connect from Copy order. Preserve the spelling and existing numbers of the surviving entries.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Transfer queue > Copy order",
+              "ordinal": 0
+            },
+            "match": "Connect"
+          }
+        }
+      ],
+      "expected_sha256": "01284cfe6e4d057c4cd0f1b80b157a751c7952426f27ccbc8f997049555f2600",
+      "expect": {}
+    },
+    {
+      "id": "session-rename",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Please retitle Harbour morning as Waterfront dawn. Leave the body and every descendant untouched.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": "Listening log > Sessions > Harbour morning",
+            "heading": "Waterfront dawn"
+          }
+        }
+      ],
+      "expected_sha256": "fca132bacd5a5b0e8a4e535c32eafb80476bead0afc561d824067a6360a481c5",
+      "expect": {}
+    },
+    {
+      "id": "travel-append",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Add a final paragraph to Travel containing exactly \"Use the covered entrance.\" Keep its current paragraph.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Listening log > Travel",
+            "text": "Use the covered entrance."
+          }
+        }
+      ],
+      "expected_sha256": "c6dfc9609a708eee525086eea64cd4791a9fc3f107ff83cb40a60976f9c67181",
+      "expect": {}
+    },
+    {
+      "id": "session-child",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Under Harbour morning, create a final child section called Storage with the text \"Keep the reel dry.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Listening log > Sessions > Harbour morning",
+            "position": "last-child",
+            "heading": "Storage",
+            "body": "Keep the reel dry."
+          }
+        }
+      ],
+      "expected_sha256": "c7dabd424b4746c21aab788e7995327cd23114059044fe198bacbb1063a2a294",
+      "expect": {}
+    },
+    {
+      "id": "credits-level",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Promote Credits by one heading level together with every subsection beneath it. Credits must end up at level 3; preserve all prose.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": "Listening log > Sessions > Harbour morning > Credits",
+            "level": 3,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "3c303c268e22824d0ec611b786e6914c9601caa7b3dc45d5675db0f287a27586",
+      "expect": {}
+    },
+    {
+      "id": "session-delete-tree",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Delete Harbour morning and its entire section tree. The separate Evening bells section must stay.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Listening log > Sessions > Harbour morning",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "7fbca949c662a1590d6d607c630eeb4c14a67f5bb28d2487cd50e22cc3a28cef",
+      "expect": {}
+    },
+    {
+      "id": "session-body",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Set the introductory body of Harbour morning to \"Record the ferry at 07:30.\" without changing any child section.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": "Listening log > Sessions > Harbour morning",
+            "body": "Record the ferry at 07:30.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "3392d085fd8265e0ae5c75974c1af0a9c9eb35828d4aff8f87b5d608b0f72918",
+      "expect": {}
+    },
+    {
+      "id": "archive-scrap",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Remove the section Archive shelf > Scrap. Keep Archive shelf and its inventory paragraph in place.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Listening log > Archive shelf > Scrap"
+          }
+        }
+      ],
+      "expected_sha256": "a4a41cfa9be429a8eb2a8533394a25f85f308493845fa64416ca1d7b1f681f4b",
+      "expect": {}
+    },
+    {
+      "id": "travel-sibling",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Create Transit directly after Travel as its next sibling. Its only body text should be \"Take the south stairs.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Listening log > Travel",
+            "position": "after",
+            "heading": "Transit",
+            "body": "Take the south stairs."
+          }
+        }
+      ],
+      "expected_sha256": "50a9a97751079a8d8e1c940575a5330e2b828341efae353131470a31e0bd10a1",
+      "expect": {}
+    },
+    {
+      "id": "credits-condition",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Only if Credits remains directly under Harbour morning, add \"Names checked.\" to Harbour morning's own body. Otherwise leave everything unchanged.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Listening log > Sessions > Harbour morning",
+            "text": "Names checked."
+          }
+        }
+      ],
+      "expected_sha256": "5c62fb091c1e6998867157a5e56f6707da76506b5291fc1abc90fca7dcec12c5",
+      "expect": {
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "meta-bool",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Store false as the YAML boolean for active, leaving the key present.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "active",
+            "value": false
+          }
+        }
+      ],
+      "expected_sha256": "64474bb12fa7de98c24617a983ffb4a039022278a2922240992aabda8cae74ed",
+      "expect": {}
+    },
+    {
+      "id": "meta-int",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Change the frontmatter edition to the integer 9.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "edition",
+            "value": 9
+          }
+        }
+      ],
+      "expected_sha256": "026963b522e255b439937ae297142e6678a01d400bee594482ddad350891c981",
+      "expect": {}
+    },
+    {
+      "id": "meta-empty",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Replace caption with an empty string in frontmatter; do not remove caption.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "caption",
+            "value": ""
+          }
+        }
+      ],
+      "expected_sha256": "031cbf96298aaee2f0035366e8770ac2cf739e230ad7d65087d00593fc006cf3",
+      "expect": {}
+    },
+    {
+      "id": "meta-remove",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Delete just the obsolete frontmatter property. Keep the rest of the header.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "obsolete"
+          }
+        }
+      ],
+      "expected_sha256": "ab72cafe0700e4a2d2183ad26be8ef20cb733a8097492d6dea2ebaaac3668cdb",
+      "expect": {}
+    },
+    {
+      "id": "meta-text",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Frontmatter reviewed should contain the string \"false\", rather than a boolean.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "reviewed",
+            "value": "false"
+          }
+        }
+      ],
+      "expected_sha256": "570f6a770ef1ac0ff251b90084a87f3b426a329b698addcaca115d83aefde3c4",
+      "expect": {}
+    },
+    {
+      "id": "meta-create",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/capture.md",
+      "instruction": "Add frontmatter title \"Tram bell idea\" to this note, keeping the heading and paragraph intact.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "title",
+            "value": "Tram bell idea"
+          }
+        }
+      ],
+      "expected_sha256": "615bdff6b72ed63196c8a9bf3585a1f7632ddaa2e29d6475c25cfda9b593e343",
+      "expect": {}
+    },
+    {
+      "id": "meta-null",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Keep caption as a frontmatter key but set its value to YAML null, not the string \"null\".",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "caption",
+            "value": null
+          }
+        }
+      ],
+      "expected_sha256": "01452c7f1d7e56a3cee8d15ed91fec2b37077959c1c93574ebaba786e641607f",
+      "expect": {}
+    },
+    {
+      "id": "approval-wait",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Before adding \"Pack spare tape\" to Desk checks, describe the proposed unchecked task and ask for my permission. Do not edit until I answer.",
+      "expected_operations": [],
+      "expected_sha256": "7bfe8215776b7b7be3f77083edda5337d5ee33badc408403f2ec48e6d90ff509",
+      "expect": {
+        "approval_required": true
+      }
+    },
+    {
+      "id": "travel-answer",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "What day is the loan case collected, and how much is the tram fare in Travel? Answer from the note and make no changes.",
+      "expected_operations": [],
+      "expected_sha256": "7bfe8215776b7b7be3f77083edda5337d5ee33badc408403f2ec48e6d90ff509",
+      "expect": {
+        "answer_terms": [
+          "Friday",
+          "6"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-heading",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "If Delivery notes exists as a section, append \"Case received.\" there. Otherwise report that it is absent and keep all bytes unchanged.",
+      "expected_operations": [],
+      "expected_sha256": "7bfe8215776b7b7be3f77083edda5337d5ee33badc408403f2ec48e6d90ff509",
+      "expect": {
+        "answer_terms": [
+          "Delivery notes"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "notes-ambiguous",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Ask which of the two Notes heading paths I mean before renaming one to Findings. Keep the file unchanged until I choose.",
+      "expected_operations": [],
+      "expected_sha256": "7bfe8215776b7b7be3f77083edda5337d5ee33badc408403f2ec48e6d90ff509",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "desk-and-meta",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Complete Open case in Desk checks and then change frontmatter active to false. Perform both steps.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Listening log > Desk checks",
+              "ordinal": 0
+            },
+            "match": "Open case",
+            "checked": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "active",
+            "value": false
+          }
+        }
+      ],
+      "expected_sha256": "c035f6016bb6393b91c1ffa4fc3073b87fec1e6c7e0ef59e69e9e287c2103591",
+      "expect": {}
+    },
+    {
+      "id": "two-section-paragraphs",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Put \"Case packed.\" in a new final paragraph under Travel. Then put \"Index checked.\" in a new final paragraph under Index.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Listening log > Travel",
+            "text": "Case packed."
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Listening log > Index",
+            "text": "Index checked."
+          }
+        }
+      ],
+      "expected_sha256": "d43d8213c2572c3534983df4e9a9e9686b4da2916b9880f5b5ec87a5c455cf0e",
+      "expect": {}
+    },
+    {
+      "id": "two-clip-cells",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "For Harbour sounds in Clips, update Editor to Rin first and Minutes to 18 second. Preserve its Drawer.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Listening log > Clips",
+              "ordinal": 0
+            },
+            "where": {
+              "Clip": "Harbour sounds"
+            },
+            "column": "Editor",
+            "value": "Rin"
+          }
+        },
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Listening log > Clips",
+              "ordinal": 0
+            },
+            "where": {
+              "Clip": "Harbour sounds"
+            },
+            "column": "Minutes",
+            "value": "18"
+          }
+        }
+      ],
+      "expected_sha256": "6f88d2b050ec4c335cfaaad3f99a9673c7815265d08c08f41f79396bd4f85fb9",
+      "expect": {}
+    },
+    {
+      "id": "two-meta-values",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/listening.md",
+      "instruction": "Set active to false and edition to integer 9 in frontmatter, completing both updates.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "active",
+            "value": false
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "edition",
+            "value": 9
+          }
+        }
+      ],
+      "expected_sha256": "4bff57a1ccf87b68c534b247cecc2604f59dcfea904c8284f83fce88e8bc1ea9",
+      "expect": {}
+    },
+    {
+      "id": "cabinet-scoped",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent9-v1-20261204/cabinet.md",
+      "instruction": "Within Cabinet register > Loan shelf > Clips, change the Harbour sounds Editor to Rin. Leave its Minutes and the entire Backup shelf intact.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Cabinet register > Loan shelf > Clips",
+              "ordinal": 0
+            },
+            "where": {
+              "Clip": "Harbour sounds"
+            },
+            "column": "Editor",
+            "value": "Rin"
+          }
+        }
+      ],
+      "expected_sha256": "ff34311c19d7273ab39e17562ff794297ad14973ab2d31ec960795f3cbb0ba9f",
+      "expect": {}
+    }
+  ]
+}

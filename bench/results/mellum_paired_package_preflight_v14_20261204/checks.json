@@ -1,0 +1,81 @@
+{
+  "at": "2026-12-05T06:46:59.599614+00:00",
+  "scope": "Current copied plugin/unit/type checks in matching private prospective version2 plugin/binary context. The actual Hermes model cohort runs separately; no actual model call is part of these tests. Reused byte-identical existing Rust2 build explicitly, no new Rust build or global RC claim.",
+  "checks": [
+    {
+      "name": "hermes-plugin",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v8",
+      "binary": "/private/tmp/incise-mellum-paired-package-preflight-v8/target/release/incise",
+      "exit_code": 0,
+      "elapsed_s": 6.38816,
+      "log_sha256": "b189a0dade72a684e1daaaf8054d8186389a161f16778c16180fe1363b6390e1"
+    },
+    {
+      "name": "pi-tests",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v8/plugins/pi",
+      "binary": "/private/tmp/incise-mellum-paired-package-preflight-v8/target/release/incise",
+      "exit_code": 0,
+      "elapsed_s": 4.833123,
+      "log_sha256": "ed917f5efc2bee745839af2e064bc49058607374dee21a522136ea77c815becd"
+    },
+    {
+      "name": "pi-typecheck",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v8/plugins/pi",
+      "binary": "/private/tmp/incise-mellum-paired-package-preflight-v8/target/release/incise",
+      "exit_code": 0,
+      "elapsed_s": 4.984888,
+      "log_sha256": "a264062d018d96a80cd094fa68ab6c1b7771be6f7594f0debe7045ccad42b9fe"
+    },
+    {
+      "name": "mellum-boundaries",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_mellum_*.py"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v8",
+      "binary": "/private/tmp/incise-mellum-paired-package-preflight-v8/target/release/incise",
+      "exit_code": 0,
+      "elapsed_s": 0.89417,
+      "log_sha256": "71e344ad84cd4280c557d524d28b6560dbd3121500d09745e41104150d017051"
+    },
+    {
+      "name": "private-matching-version-checks",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "test_sensenova_config_check.ConfigTests.test_actual_cli",
+        "test_sensenova_cap_config_check_v1.CapConfigTests.test_main_reports_prerequisites_separately_from_dispatch",
+        "-v"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v8/bench",
+      "binary": "/private/tmp/incise-mellum-paired-package-preflight-v8/target/release/incise",
+      "exit_code": 0,
+      "elapsed_s": 0.096285,
+      "log_sha256": "89b214cafc358df00a0609f461ca270950e3cf3748eddda208f87de43d82209e"
+    }
+  ],
+  "complete": true,
+  "pass": true,
+  "frozen203_model_sources_and_root_preparation_inputs_unchanged": true,
+  "candidate_gate": false
+}

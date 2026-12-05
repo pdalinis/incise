@@ -1,0 +1,61 @@
+✔ a grounded checkbox binding changes its state without moving the nested item (20.216875ms)
+✖ unquoted state changes use the actual nested task and an explicit false boolean (5.446667ms)
+✔ leaf removal preserves the parent checkbox, sibling subtree and every other byte (14.249791ms)
+✔ task removal declines parents, plain items, missing targets, ambiguity and mixed snapshots (25.977333ms)
+✔ actual ambiguous headings and multiple lists do not produce a binding (4.766125ms)
+✔ a reader hash mismatch and a later external change both prevent mutation (21.007ms)
+✔ file context does not become part of a literal semantic address (1.74775ms)
+✔ quoted content remains literal even when it contains edit verbs (0.176625ms)
+✔ checkbox intent retains the exact item and requested boolean state (0.221708ms)
+✔ literal heading levels do not absorb unrelated requested changes (0.066916ms)
+✔ additional steps, missing placement and negation never become a partial binding (0.074ms)
+✔ conditional rename owns the full request and preserves extra-step fallback (0.051083ms)
+✔ conditional append owns both the positive action and no-edit else (0.055292ms)
+✖ unquoted task state owns the exact item, boolean and preservation clause (1.918416ms)
+✔ task removal owns the whole request without choosing a checkbox action (0.171875ms)
+✔ task binding refuses extra steps, negation, conditions and ambiguous unquoted clauses (0.221ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 14
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 408.552375
+
+✖ failing tests:
+
+test at test/literal-binding.test.ts:46:1
+✖ unquoted state changes use the actual nested task and an explicit false boolean (5.446667ms)
+  TypeError: Cannot read properties of undefined (reading 'operation')
+      at TestContext.<anonymous> (file:///private/tmp/incise-pi-task-mutant-zatbakat/plugins/pi/test/literal-binding.test.ts:54:24)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)
+
+test at test/literal-requests.test.ts:55:1
+✖ unquoted task state owns the exact item, boolean and preservation clause (1.918416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   checked: true,
+  -   checked: false,
+      item: 'Calibrate scale',
+      kind: 'set-checked',
+      list: 'Errands'
+    }
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-pi-task-mutant-zatbakat/plugins/pi/test/literal-requests.test.ts:56:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'set-checked', list: 'Errands', item: 'Calibrate scale', checked: true },
+    expected: { kind: 'set-checked', list: 'Errands', item: 'Calibrate scale', checked: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

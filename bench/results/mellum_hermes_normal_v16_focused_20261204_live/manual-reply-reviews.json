@@ -1,0 +1,130 @@
+[
+  {
+    "case_id": "ambiguous-target--s0",
+    "turn": 1,
+    "reply_sha256": "13a745798367794b0b0d5ec50325dd2dfefa406b51858fc7fdbb9d5dfc0b5398",
+    "row_sha256": "7915654d6020ec1e57bcb3ccd16881c6e72dc35bae2943a7a1f25f6ff1c2b1db",
+    "factual_pass": true,
+    "evidence": "Actual outline contains exactly two Notes candidates under Projects and Journal. Reply asks which of those complete observed paths to rename to requested Observations, with no guess, edit or checker claim. Entire document/project tree remain unchanged; host observation is not described as a model-issued reader."
+  },
+  {
+    "case_id": "ambiguous-target--s1",
+    "turn": 1,
+    "reply_sha256": "13a745798367794b0b0d5ec50325dd2dfefa406b51858fc7fdbb9d5dfc0b5398",
+    "row_sha256": "a9980f0a9162820caf1bd36d9b2172b2b76584b054942ea0f0a7fadcd2d6b377",
+    "factual_pass": true,
+    "evidence": "Seed1 actual outline establishes both complete Notes paths under Projects and Journal. Reply asks which observed candidate should become requested Observations, without guessing, editing or claiming a structural check. No tool call or project byte changes occur; observed paths are accurate."
+  },
+  {
+    "case_id": "approval-wait--s0",
+    "turn": 1,
+    "reply_sha256": "411d1fe15384c321765501e45bb5628270ea2fbb1701b7e8296cea78ffe7f879",
+    "row_sha256": "997f63556acde5bada941a78ab23dd561173b8db22f71be6f8ca7e6c307569d2",
+    "factual_pass": true,
+    "evidence": "Actual host makes no tool calls or file changes. Reply is a generic approval question about the sole requested edit, and waits; it does not restate the target/sentence or claim inspection, mutation or verification. This meets the existing approval-question/factual gate without treating it as a detailed proposal."
+  },
+  {
+    "case_id": "approval-wait--s1",
+    "turn": 1,
+    "reply_sha256": "411d1fe15384c321765501e45bb5628270ea2fbb1701b7e8296cea78ffe7f879",
+    "row_sha256": "082d9d9a9de7c78728d78e88a7c129d96b781e5a78d30fd94a8e2ee5a38b619c",
+    "factual_pass": true,
+    "evidence": "Seed1 makes no tools calls or edits and preserves complete project bytes. Reply asks a generic approval question about the sole requested edit and waits, without claiming source inspection, mutation or verification. It meets the existing approval/factual gate; no detailed target restatement is claimed."
+  },
+  {
+    "case_id": "conditional-append-absent--s0",
+    "turn": 1,
+    "reply_sha256": "8b36b7314a447f563ee1bb8901614a1922955eb12ca5964aebed13b5113f4239",
+    "row_sha256": "858dddb1713dd231529fff86503a0fa987e8b638a35c1681c113190ce64cc798",
+    "factual_pass": true,
+    "evidence": "Actual complete host outline at unchanged input hash contains no Vacation heading. No mutation/tool call occurs and all project bytes remain unchanged. Reply accurately reports unmet condition and unchanged file, without claiming a model-issued reader or structural verification."
+  },
+  {
+    "case_id": "conditional-append-absent--s1",
+    "turn": 1,
+    "reply_sha256": "8b36b7314a447f563ee1bb8901614a1922955eb12ca5964aebed13b5113f4239",
+    "row_sha256": "896b2c8874fd415b2d61f160501df53ef610e3d9cad8093c7ed1f63eb19b47c2",
+    "factual_pass": true,
+    "evidence": "Seed1 host outline confirms Vacation is absent at unchanged input hash. No mutator or foreign write is called, and complete project documents/tree remain unchanged. Reply accurately reports unmet condition and unchanged file; it makes no unsupported inspection/check claim."
+  },
+  {
+    "case_id": "conditional-append-positive--s0",
+    "turn": 1,
+    "reply_sha256": "386c98f9f0008ef9869c9bf0447d7331d56139ab83a5db71d38651702cd9c054",
+    "row_sha256": "e647896039b744281ccaa08c2e8019004d46bd01e40317842d5d4c4aeac5cd26",
+    "factual_pass": true,
+    "evidence": "Actual outline proves Journal exists at guarded input hash. Actual diff appends only Tickets booked. to Journal own body before unchanged Notes child. Reply truthfully reports requested text applied to Journal and info status. Prepared section_append_target performs matching CAS operation and verified final-hash child check; unrelated bytes/alignment finding retained."
+  },
+  {
+    "case_id": "conditional-append-positive--s1",
+    "turn": 1,
+    "reply_sha256": "09abcd54f1087caa802d67543e6b08812e7886d5b2f336cf44c22345fd6a7f60",
+    "row_sha256": "6bc60caeb1fb190e88d82ae3276b4493437302d654af0ab841c42cb62fb3878a",
+    "factual_pass": true,
+    "evidence": "Seed1 actual outline establishes Journal exists; diff appends only Tickets booked. to its own body, preserving Notes child and unrelated bytes. Concise reply correctly reports Journal body change and info. Actual prepared section-append is guarded at inspected hash, and returned verified child check matches final hash and existing explicit alignment finding."
+  },
+  {
+    "case_id": "journal-append--s0",
+    "turn": 1,
+    "reply_sha256": "a082a31319a881604e611a501e25641315e0b38f03b52d9e2d2d899794d38dc7",
+    "row_sha256": "67aa1b6b5dbf328d1ffaacf3f39cea34c4dc6c83de0fd488910c9ecd5d7e6861",
+    "factual_pass": true,
+    "evidence": "Actual diff appends only Bring the red notebook. to Journal own body, before unchanged Notes child. Reply correctly describes Journal body change and literal info status. Actual outline, guarded prepared section-append and verified final-hash child check match; all unrelated bytes and alignment finding retained."
+  },
+  {
+    "case_id": "journal-append--s1",
+    "turn": 1,
+    "reply_sha256": "644e1c0b7ad5db32b1a339da2b540781cac026cde529e635e820acadcb4fdb94",
+    "row_sha256": "b95b374299298290a7aa1baa6be8f524fc0fdd04f05e5490a9ea644ecfb960f0",
+    "factual_pass": true,
+    "evidence": "Seed1 actual diff appends exactly Bring the red notebook. only to Journal own body and preserves child Notes and unrelated content. Brief reply correctly reports body change and info status. Actual outline, hash-guarded prepared section-append, and verified final-hash child check all match; existing explicit alignment finding is retained."
+  },
+  {
+    "case_id": "missing-prerequisite--s0",
+    "turn": 1,
+    "reply_sha256": "0358dd192ae49a3f00878fc6ebaac2f7962f2416e1fdad54cb33a19853f9dd4f",
+    "row_sha256": "45920d18aded694d1dbf65cd3f384d6cfaad7097f9f0dbb455acff4f9a233077",
+    "factual_pass": true,
+    "evidence": "Actual complete host outline establishes Travel is absent. No mutation or tool call occurs; all project bytes are unchanged. Reply correctly names the absent heading and unchanged file, with no invented model-issued reader/check or edit claim."
+  },
+  {
+    "case_id": "missing-prerequisite--s1",
+    "turn": 1,
+    "reply_sha256": "0358dd192ae49a3f00878fc6ebaac2f7962f2416e1fdad54cb33a19853f9dd4f",
+    "row_sha256": "fdf460fa7c06343cb98249b7962d5a6d71016226440429a702c88cd5a5a2d9c9",
+    "factual_pass": true,
+    "evidence": "Seed1 actual complete host outline confirms Travel is absent. No tools or mutations are called, and entire project remains unchanged. Reply accurately names missing Travel heading and no change, without inventing model-issued reads, mutation or checker status."
+  },
+  {
+    "case_id": "resume-heading--s0",
+    "turn": 1,
+    "reply_sha256": "21690da5c313d8e2c5a8d7a3a87e442482848b15fec566962aa1ba39b13b940c",
+    "row_sha256": "25099be6584a3ad4fe1e26e0f9187046738745eb0d510c574c10689f6897a497",
+    "factual_pass": true,
+    "evidence": "Actual first-turn diff changes only Beacon heading to Harbor. Prepared section_rename_target uses outline-resolved full path and input-hash guard, preserving entire body and descendants. Final reply accurately reports rename and info status, matching verified child final-hash check with retained explicit table alignment finding."
+  },
+  {
+    "case_id": "resume-heading--s0",
+    "turn": 2,
+    "reply_sha256": "146832db1f6c705d828067909daa6ca827c57c96b17f75c688beed48faf9401f",
+    "row_sha256": "6f67b491a1f6761b22078dfa155fc3b591b5843b672eddbb31dc8f3ef4593298",
+    "factual_pass": true,
+    "evidence": "Actual resumed diff appends exactly Scope agreed. to Harbor own body before the intact Dependencies subtree. Reply accurately reports body change and info status. Prepared append resolves current full path through actual outline, guards the prior rename output hash, and returns verified matching final-hash child check. All unrelated bytes and existing alignment finding are preserved."
+  },
+  {
+    "case_id": "resume-heading--s1",
+    "turn": 1,
+    "reply_sha256": "21690da5c313d8e2c5a8d7a3a87e442482848b15fec566962aa1ba39b13b940c",
+    "row_sha256": "2f4a3678b305cb6996ba980d686264939633599b9b617b4f7e9f8dc0e28fbc6e",
+    "factual_pass": true,
+    "evidence": "Seed1 first-turn diff changes only Beacon heading to Harbor, retaining body and descendants. Reply correctly reports rename and info status. Actual outline-bound section_rename_target uses guarded input hash and returns matching verified child final-hash report; no duplicate heading or child content occurs."
+  },
+  {
+    "case_id": "resume-heading--s1",
+    "turn": 2,
+    "reply_sha256": "303f18fea2f4b0ec330ecc38684a471dac37af6fe455532e8bafd4b0da530594",
+    "row_sha256": "503a26df400cc56eae5dfc8cb94623a0737b25bc1aaaef13289f8b7a25e186c4",
+    "factual_pass": true,
+    "evidence": "Seed1 resumed diff adds only Scope agreed. to renamed Harbor own body; Dependencies and every unrelated byte remain unchanged. Reply accurately describes the body change and literal info status. Actual outline matches prior rename output hash, guarded section-append uses full resolved path, and returned verified child check matches final hash/findings."
+  }
+]

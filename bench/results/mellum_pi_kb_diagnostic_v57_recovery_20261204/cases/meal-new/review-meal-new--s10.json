@@ -1,0 +1,31 @@
+{
+  "case_id": "meal-new--s10",
+  "raw_prefix_sha256": "87d6f13a0bdf381e9ff9c6da7b38d8ea9341acf85d6614178aed1bea50826e84",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "meal-new",
+      "seed": 10,
+      "row_sha256": "ea9fa5902f90223926ab44edfcd8723a795980059cf591b5bb0d6c9ba78a73ad",
+      "reply_sha256": "290d16d8af381582900a05dcbfde85cb9ccf8048a905da4596ce265a910cc1d3",
+      "factual_pass": false,
+      "evidence": "Exposed diagnostic only,not qualification. Full reply claims new row has specified details, but exact requested Fridge shelf lower is changed to bottom. Whole-file diff adds Chickpea salad,3,Mika,bottom rather than lower. Named table_add_row executes directly with actual inspection/final checker; no framing JSON edit confusion or type/dispatch failure. This is unrequested cell-value paraphrase and exact-data/reporting failure, not a claimed wrong physical location. Preserve incorrect changed document and negative factual review."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

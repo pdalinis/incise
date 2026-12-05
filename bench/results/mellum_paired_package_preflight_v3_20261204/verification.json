@@ -1,0 +1,64 @@
+{
+  "scope": "Retest version-coupled boundary tests with matching CLI/plugin versions. Current source suites use measured development CLI1; two actual configuration checks also run against private paired version2. No claim all425 cases ran with private version2.",
+  "checks": [
+    {
+      "name": "sensenova-boundaries-current-source",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_sensenova_*.py"
+      ],
+      "cwd": "/Users/peter/projects/fastmd",
+      "binary": "/Users/peter/projects/fastmd/target/debug/incise",
+      "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+      "exit_code": 0,
+      "elapsed_s": 9.955186,
+      "log_sha256": "584cebc464cb6fea15a23b0eb1bf5853a0c5a6cb1b5c5c95b40057a2c720698a"
+    },
+    {
+      "name": "mellum-boundaries-current-source",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_mellum_*.py"
+      ],
+      "cwd": "/Users/peter/projects/fastmd",
+      "binary": "/Users/peter/projects/fastmd/target/debug/incise",
+      "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+      "exit_code": 0,
+      "elapsed_s": 0.294956,
+      "log_sha256": "0edd8c3d22a87ac1b357e3b856a5d1bdcc4b64fa5444b7e1b1fb5e201db2b05c"
+    },
+    {
+      "name": "private-matching-version-checks",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "test_sensenova_config_check.ConfigTests.test_actual_cli",
+        "test_sensenova_cap_config_check_v1.CapConfigTests.test_main_reports_prerequisites_separately_from_dispatch",
+        "-v"
+      ],
+      "cwd": "/private/tmp/incise-mellum-paired-package-preflight-v1/bench",
+      "binary": "/private/tmp/incise-mellum-paired-package-preflight-v1/target/release/incise",
+      "binary_sha256": "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11",
+      "exit_code": 0,
+      "elapsed_s": 0.082823,
+      "log_sha256": "348878b1e816650e01de20d482fe580462f03737ec06dab233d0538f71596ccb"
+    }
+  ],
+  "complete": true,
+  "pass": true,
+  "frozen_sources_and_binary_unchanged": true,
+  "candidate_gate": false
+}

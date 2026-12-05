@@ -1,0 +1,189 @@
+✔ complete direct-child conditions accept equivalent owned forms (5.027959ms)
+✔ extra, negative, mismatched-owner and multiline conditions never prepare (0.185208ms)
+✔ actual observed unique parent and direct-child relation are still mandatory (0.304541ms)
+✔ body ownership includes exact JSON text and optional preservation clause (1.039209ms)
+✔ composed checkbox and scalar requests own both operations and preserve order (3.073833ms)
+✔ composed plans decline extra steps, negation, containers and ambiguous domains (0.1515ms)
+✔ native compound completion requires ownership of the complete request and an empty argument schema (0.138333ms)
+✖ compound binding uses one real input snapshot, preserves bytes and detects already-complete states (0.380875ms)
+✔ labelled row uses actual header order and retains all literal values including header-like prefixes (2.393458ms)
+✖ row rejects unknown or duplicate actual columns, missing fields and unowned instructions (1.53ms)
+✖ section append owns exact literal and complete target with no trailing action (0.362916ms)
+✖ quoted opening-body assignment preserves entire explicit subtree clause and rejects extras (0.27625ms)
+✔ ordered entry requests preserve distinct cells and own all instructions (1.119542ms)
+✔ named assignment owns the full value, column, entity and preservation constraint (0.76475ms)
+✔ identity-first assignments own preservation and reject additional instructions (0.197333ms)
+✔ scoped row replacement owns the literal value and refuses partial instructions (0.307125ms)
+✖ named binding uses the actual naming column and preserves exact stored source (0.45875ms)
+✔ a value in an unrelated column cannot masquerade as a named site (55.112833ms)
+✔ literal cell requests own the complete column, identity and source replacement (0.701916ms)
+✖ private row binding copies actual stored selectors; the default source contract still refuses bare pipes (0.3025ms)
+✔ entry-labelled cell requests own the full preservation constraint (0.243042ms)
+✖ entry binding uses actual heading and naming column with exact escaped source (0.294333ms)
+✔ entry binding refuses misleading columns and headings and supports independent names (34.973042ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 16
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 444.074083
+
+✖ failing tests:
+
+test at test/mellum-literal-plan.test.ts:72:1
+✖ compound binding uses one real input snapshot, preserves bytes and detects already-complete states (0.380875ms)
+  Error: ENOENT: no such file or directory, copyfile '/private/tmp/incise-mellum-owned-text-candidate-v1/bench/synthetic/mellum-kb-v4-20261204/atlas.md' -> '/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-compound-c6Bish/note.md'
+      at copyFileSync (node:fs:3674:11)
+      at TestContext.<anonymous> (file:///private/tmp/incise-mellum-owned-text-candidate-v1/plugins/pi/test/mellum-literal-plan.test.ts:76:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'copyfile',
+    path: '/private/tmp/incise-mellum-owned-text-candidate-v1/bench/synthetic/mellum-kb-v4-20261204/atlas.md',
+    dest: '/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-compound-c6Bish/note.md'
+  }
+
+test at test/mellum-owned-text.test.ts:13:1
+✖ row rejects unknown or duplicate actual columns, missing fields and unowned instructions (1.53ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   fields: [
+  +     'Units 3',
+  +     'Editor "Editor Owl"',
+  +     'Area lower. Then remove Old'
+  +   ],
+  +   first: 'Pencil kit',
+  +   heading: 'Catalogue'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-mellum-owned-text-candidate-v1/plugins/pi/test/mellum-owned-text.test.ts:19:104)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { heading: 'Catalogue', first: 'Pencil kit', fields: [ 'Units 3', 'Editor "Editor Owl"', 'Area lower. Then remove Old' ] },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/mellum-owned-text.test.ts:26:1
+✖ section append owns exact literal and complete target with no trailing action (0.362916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + {
+  +   kind: 'append',
+  +   section: 'Project > Notes',
+  +   text: 'Keep "if" literally.'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-mellum-owned-text-candidate-v1/plugins/pi/test/mellum-owned-text.test.ts:29:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'append', section: 'Project > Notes', text: 'Keep "if" literally.' },
+    expected: undefined,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/mellum-owned-text.test.ts:34:1
+✖ quoted opening-body assignment preserves entire explicit subtree clause and rejects extras (0.27625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   body: 'Keep every label.',
+  -   section: 'Project notes'
+  - }
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-mellum-owned-text-candidate-v1/plugins/pi/test/mellum-owned-text.test.ts:36:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { section: 'Project notes', body: 'Keep every label.' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/mellum-table.test.ts:78:1
+✖ named binding uses the actual naming column and preserves exact stored source (0.45875ms)
+  Error: ENOENT: no such file or directory, copyfile '/private/tmp/incise-mellum-owned-text-candidate-v1/bench/synthetic/mellum-kb-independent2-20261204/commons.md' -> '/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-named-cell-tXUHQT/note.md'
+      at copyFileSync (node:fs:3674:11)
+      at TestContext.<anonymous> (file:///private/tmp/incise-mellum-owned-text-candidate-v1/plugins/pi/test/mellum-table.test.ts:82:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'copyfile',
+    path: '/private/tmp/incise-mellum-owned-text-candidate-v1/bench/synthetic/mellum-kb-independent2-20261204/commons.md',
+    dest: '/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-named-cell-tXUHQT/note.md'
+  }
+
+test at test/mellum-table.test.ts:166:1
+✖ private row binding copies actual stored selectors; the default source contract still refuses bare pipes (0.3025ms)
+  Error: ENOENT: no such file or directory, copyfile '/private/tmp/incise-mellum-owned-text-candidate-v1/bench/synthetic/mellum-kb-v4-20261204/atlas.md' -> '/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-literal-cell-l1MBZL/note.md'
+      at copyFileSync (node:fs:3674:11)
+      at TestContext.<anonymous> (file:///private/tmp/incise-mellum-owned-text-candidate-v1/plugins/pi/test/mellum-table.test.ts:170:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'copyfile',
+    path: '/private/tmp/incise-mellum-owned-text-candidate-v1/bench/synthetic/mellum-kb-v4-20261204/atlas.md',
+    dest: '/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-literal-cell-l1MBZL/note.md'
+  }
+
+test at test/mellum-table.test.ts:221:1
+✖ entry binding uses actual heading and naming column with exact escaped source (0.294333ms)
+  Error: ENOENT: no such file or directory, copyfile '/private/tmp/incise-mellum-owned-text-candidate-v1/bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md' -> '/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-entry-cell-ROjxqs/journal.md'
+      at copyFileSync (node:fs:3674:11)
+      at TestContext.<anonymous> (file:///private/tmp/incise-mellum-owned-text-candidate-v1/plugins/pi/test/mellum-table.test.ts:225:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'copyfile',
+    path: '/private/tmp/incise-mellum-owned-text-candidate-v1/bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md',
+    dest: '/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-entry-cell-ROjxqs/journal.md'
+  }

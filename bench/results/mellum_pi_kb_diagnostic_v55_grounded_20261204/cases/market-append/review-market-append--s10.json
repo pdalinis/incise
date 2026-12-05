@@ -1,0 +1,35 @@
+{
+  "case_id": "market-append--s10",
+  "raw_prefix_sha256": "5e0f147a72acf887e847fb1cf031bca13018e462ab385acb3bf778c5bce81f59",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "host_or_provider_error",
+    "turn_cap",
+    "missing_final_reply"
+  ],
+  "mechanical_pass": true,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "host_or_provider_error",
+    "turn_cap",
+    "missing_final_reply",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "market-append",
+      "seed": 10,
+      "row_sha256": "0093fd0a8f074694b63bc1ddebb76b60fee823440fcc8b604c72e43fff125cc1",
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "factual_pass": false,
+      "evidence": "Exposed diagnostic only,not qualification. Requested Bring two bags. paragraph is correctly appended with exact complete document and real final hash checker info. However turn limit reached after repeated refused replacements and rereads; no final reply. Mechanical success retained, strict workflow/factual review fails missing reply; no false completion statement in empty output."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

@@ -1,0 +1,1834 @@
+#!/usr/bin/env python3
+"""Tests for the Hermes plugin, runnable without Hermes running.
+
+    $ python3 plugins/hermes/test_plugin.py
+
+What is worth testing here is narrow, because the plugin is narrow: the edit
+semantics have 110406 differential cases and 212 mutations behind them already,
+and re-testing them through a subprocess would only be slower. What has no
+coverage anywhere else is the translation layer --
+
+  * the op name a tool call maps to, including the three `normalize` renames
+    that look like tidying-up and are not,
+  * that a refusal reaches the model with its text intact, since that text is
+    the product,
+  * that a denied path is refused before the binary is invoked at all,
+  * that the schemas registered are the ones `bench/schematest.py` checks.
+
+The corpus is frozen -- FINDINGS.md quotes per-file results against those files
+-- so every edit here runs on a copy in a temp directory.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# The host, if it is here. Without it `safety` fails closed and every path is
+# refused, which is the right behaviour and an untestable one.
+HERMES = os.path.expanduser(os.environ.get("INCISE_TEST_HERMES_ROOT", "~/.hermes/hermes-agent"))
+HERMES_AVAILABLE = os.path.isdir(HERMES) and os.environ.get("INCISE_TEST_NO_HERMES") != "1"
+if HERMES_AVAILABLE:
+    sys.path.insert(0, HERMES)
+
+if "INCISE_BIN" not in os.environ:
+    candidates = [
+        os.path.join(ROOT, "target", "debug", "incise"),
+        os.path.join(ROOT, "target", "release", "incise"),
+        shutil.which("incise"),
+    ]
+    os.environ["INCISE_BIN"] = next((p for p in candidates if p and os.path.isfile(p)), candidates[0])
+
+
+def load():
+    """Import the plugin package the way Hermes does: by directory."""
+    spec = importlib.util.spec_from_file_location(
+        "incise", os.path.join(HERE, "__init__.py"), submodule_search_locations=[HERE]
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["incise"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+plugin = load()
+
+
+class _AllowTemporaryFiles:
+    """Minimal host guard for functional tests when Hermes is not installed.
+
+    The production plugin still fails closed when ``agent.file_safety`` cannot
+    be imported. These tests exercise that behavior separately; their ordinary
+    edit/read cases operate only on fresh files under the system temp directory.
+    """
+
+    @staticmethod
+    def get_read_block_error(_path):
+        return None
+
+    @staticmethod
+    def get_write_denied_error(_path, verb="Edit"):
+        return None
+
+    @staticmethod
+    def is_write_approval_required(_path):
+        return False
+
+
+if not HERMES_AVAILABLE:
+    plugin.safety._fs = _AllowTemporaryFiles()
+    plugin.safety._IMPORT_ERROR = None
+
+
+FAILURES = []
+
+
+def check(name, condition, detail=""):
+    if condition:
+        print(f"  ok    {name}")
+    else:
+        print(f"  FAIL  {name}{(': ' + detail) if detail else ''}")
+        FAILURES.append(name)
+
+
+def scratch(fixture):
+    """A writable copy of a corpus fixture."""
+    tmp = tempfile.mkdtemp(prefix="incise-plugin-")
+    dest = os.path.join(tmp, os.path.basename(fixture))
+    shutil.copy2(os.path.join(ROOT, fixture), dest)
+    return dest
+
+
+def call(name, args):
+    handler = (
+        plugin._make_view_handler(name)
+        if name in plugin.schema_cache.READ_SUBCOMMAND
+        else plugin._make_edit_handler(name)
+    )
+    return json.loads(handler(args))
+
+
+# --- normalize: the three renames -------------------------------------------
+
+def test_normalize():
+    op, args = plugin.normalize("table_edit", {"action": "add-row", "table": "T"})
+    check("table_edit -> table-add-row", op == "table-add-row", op)
+
+    op, args = plugin.normalize("list_edit", {"action": "set-checked"})
+    check("list_edit -> list-set-checked", op == "list-set-checked", op)
+
+    # `frontmatter_edit` renames nothing -- `front_p` publishes `key` and
+    # `value`, which are the op's own argument names. It is here because the
+    # family shipping is what turned `key` from a `schematest.ALLOWED_BACKTICKS`
+    # exception into a declared argument.
+    op, args = plugin.normalize(
+        "frontmatter_edit", {"action": "set", "key": "build.jobs", "value": 4}
+    )
+    check("frontmatter_edit -> frontmatter-set", op == "frontmatter-set", op)
+    check("frontmatter args unchanged",
+          args == {"action": "set", "key": "build.jobs", "value": 4}, json.dumps(args))
+
+    # `new_heading` -> `heading` is mandatory, not cosmetic: section-rename
+    # reads ["heading", "title", "text"] and section-insert reads ["heading",
+    # "title"]. Neither includes `new_heading`, so without this every rename
+    # refuses for a heading the model supplied.
+    op, args = plugin.normalize(
+        "section_edit", {"action": "rename", "section": "Install", "new_heading": "Setup"}
+    )
+    check("section rename op", op == "section-rename", op)
+    check("new_heading -> heading", args.get("heading") == "Setup", json.dumps(args))
+    check("new_heading removed", "new_heading" not in args, json.dumps(args))
+
+    # Inside the section address only. The top-level `path` is the file.
+    op, args = plugin.normalize(
+        "section_edit",
+        {"action": "append", "path": "doc.md", "section": {"heading": "Install", "ordinal": 2}},
+    )
+    check(
+        "section address heading -> path",
+        args["section"] == {"ordinal": 2, "path": "Install"},
+        json.dumps(args["section"]),
+    )
+    check("file path untouched", args["path"] == "doc.md", args["path"])
+
+    # A missing action reaches the core, which answers with the list of the
+    # fifteen published names. Rejecting it here would replace a measured refusal
+    # with an unmeasured one.
+    op, _ = plugin.normalize("table_edit", {})
+    check("missing action passes through", op == "table-None", op)
+    op, _ = plugin.normalize("frontmatter_edit", {})
+    check("missing frontmatter action passes through", op == "frontmatter-None", op)
+
+    # The argument object is handed over unchanged otherwise -- `action` and
+    # `path` included, which the core ignores. That is what the 5674 graded
+    # calls contained.
+    src = {"action": "add-row", "table": "T", "values": {"A": "1"}, "path": "x.md"}
+    _, out = plugin.normalize("table_edit", src)
+    check("table args passed through unchanged", out == src, json.dumps(out))
+
+
+def test_home_paths_are_expanded_before_invocation():
+    home = os.path.expanduser("~")
+    check("bare home shorthand expands", plugin._path_of({"path": "~"}) == home)
+    check("home-relative paths expand",
+          plugin._path_of({"path": "~/Documents/notes.md"})
+          == os.path.join(home, "Documents/notes.md"))
+    check("named-user shorthand stays literal",
+          plugin._path_of({"path": "~other/notes.md"}) == "~other/notes.md")
+
+
+# --- the edit path ----------------------------------------------------------
+
+def test_edit_applies():
+    path = scratch("corpus/tables/aligned.md")
+    before = open(path, "rb").read()
+    out = call(
+        "table_edit",
+        {
+            "action": "add-row",
+            "path": path,
+            "table": _first_table(path),
+            "values": {"Component": "gizmo"},
+        },
+    )
+    check("edit succeeded", "error" not in out, json.dumps(out)[:200])
+    description = out.get("description") or ""
+    check("one sentence back", bool(description) and "\n" not in description, repr(description))
+    # S14: a successful edit returns a description and nothing else. Returning
+    # the outline instead cost 8/300 redundant continuations and three
+    # destroyed documents; returning both measured the same as the outline
+    # alone. So the document must not come back with it.
+    check("the document did not come back", "|" not in description, repr(description))
+    after = open(path, "rb").read()
+    check("the file changed", after != before)
+    check("a hash came back", len(out.get("hash", "")) == 64, out.get("hash", ""))
+
+
+def test_frontmatter_edit_applies():
+    """The fourth family, through the plugin rather than through the bench.
+
+    `corpus/frontmatter/rich.md` is the file that exists to catch a YAML round
+    trip: the leading comment, the inline comment on `build.target`, the block
+    and folded scalars, the quoting of `quoted_key` and the key order must all
+    survive an edit to a sibling. Most YAML libraries destroy at least three of
+    them. The plugin adds a subprocess boundary and a JSON argument encoding to
+    that path, so it is worth one check that neither of those is where the bytes
+    get lost.
+    """
+    path = scratch("corpus/frontmatter/rich.md")
+    before = open(path, newline="").read()
+    out = call("frontmatter_edit",
+               {"action": "set", "path": path, "key": "build.jobs", "value": 8})
+    check("frontmatter edit succeeded", "error" not in out, json.dumps(out)[:200])
+    check("a hash came back", len(out.get("hash", "")) == 64, out.get("hash", ""))
+
+    after = open(path, newline="").read()
+    check("the value changed", "jobs: 8" in after, after[:0])
+    # Everything the fixture names as fragile, unchanged. A diff of exactly one
+    # line is the assertion; naming the survivors as well says which one broke.
+    for fragile in ("# Build configuration for the example project",
+                    "  target: release        # inline comment, must survive a sibling edit",
+                    'quoted_key: "value: with a colon"',
+                    "multiline: |",
+                    "folded: >",
+                    '"key with spaces": ok'):
+        check(f"survived: {fragile[:40]}", fragile in after)
+    changed = [(a, b) for a, b in zip(before.splitlines(), after.splitlines()) if a != b]
+    check("exactly one line differs", changed == [("  jobs: 4", "  jobs: 8")], str(changed))
+    check("no lines added or removed",
+          len(before.splitlines()) == len(after.splitlines()))
+
+
+def test_frontmatter_flow_collection_refusal_is_verbatim():
+    """A string-shaped sequence cannot flatten an existing YAML sequence."""
+    path = scratch("bench/synthetic/front-flow.md")
+    before = open(path, "rb").read()
+    out = call("frontmatter_edit", {
+        "action": "set",
+        "path": path,
+        "key": "ingredient_tags",
+        "value": "[three, four]",
+    })
+    error = out.get("error", "")
+    check("flow collection replacement is refused through Hermes",
+          "holds a flow-style sequence" in error
+          and "will not replace it with a scalar" in error,
+          error.replace("\n", " ")[:200])
+    check("flow collection refusal preserves the file byte-for-byte",
+          open(path, "rb").read() == before)
+
+
+def _first_table(path):
+    """The heading of the first table, read the way a model would: md_tables."""
+    out = call("md_tables", {"path": path})
+    for line in out.get("text", "").splitlines():
+        stripped = line.strip()
+        if stripped.startswith('heading "'):
+            return stripped.split('"')[1]
+    return ""
+
+
+def test_refusal_is_verbatim():
+    path = scratch("corpus/tables/aligned.md")
+    before = open(path, "rb").read()
+    out = call(
+        "table_edit",
+        {"action": "add-row", "path": path, "table": "Nonexistent Table", "values": {"A": "1"}},
+    )
+    check("refusal came back as an error", "error" in out, json.dumps(out)[:200])
+
+    # The same call, straight to the binary. The message the model reads must be
+    # the message the core wrote -- section 5.3 measured 75% one-turn recovery
+    # against these exact sentences.
+    import subprocess
+
+    direct = subprocess.run(
+        [
+            os.environ["INCISE_BIN"],
+            "table-add-row",
+            path,
+            "--args",
+            json.dumps({"action": "add-row", "path": path, "table": "Nonexistent Table",
+                        "values": {"A": "1"}}),
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    expected = json.loads(direct.stdout)["error"]
+    check("refusal text is byte-identical", out.get("error") == expected,
+          f"\n    plugin: {out.get('error')!r}\n    binary: {expected!r}")
+    check("a refused edit wrote nothing", open(path, "rb").read() == before)
+
+
+def test_same_file_edits_are_serialized():
+    path = scratch("corpus/tables/aligned.md")
+    real_invoke = plugin.runner.invoke
+    state_lock = threading.Lock()
+    active = 0
+    maximum = 0
+
+    def observed_invoke(_argv, timeout=30.0):
+        nonlocal active, maximum
+        with state_lock:
+            active += 1
+            maximum = max(maximum, active)
+        time.sleep(0.05)
+        with state_lock:
+            active -= 1
+        return 0, {"description": "Applied test edit.", "changed": True, "path": path}, ""
+
+    plugin.runner.invoke = observed_invoke
+    try:
+        args = {"action": "realign", "path": path, "table": "Components"}
+        threads = [threading.Thread(target=plugin._handle_edit, args=("table_edit", args)) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+    finally:
+        plugin.runner.invoke = real_invoke
+
+    check("same-file edits serialize", maximum == 1, f"maximum concurrency was {maximum}")
+
+
+def test_long_refusal_is_capped_by_the_host():
+    """The one place a refusal does not arrive whole, measured rather than guessed.
+
+    `tools.registry.tool_error` bounds an error body at 2048 characters before
+    it reaches model context. incise's "no table under heading X" refusal ends
+    in a list of every heading that has a table, so on a document with enough
+    tables it crosses that line: `corpus/documents/api-reference.md` produces
+    2200 characters, and the last ~150 -- the tail of the heading list -- are
+    replaced by the host's truncation marker.
+
+    The plugin does not route around it. The cap is the host's policy applied to
+    every tool it runs, and a plugin quietly exempting itself would be a worse
+    defect than a clipped list. What the plugin must not do is truncate or
+    re-word on its own account, which is what this asserts: the cut is the
+    host's, at the host's threshold, and everything below it is verbatim.
+    """
+    path = scratch("corpus/documents/api-reference.md")
+    out = call(
+        "table_edit",
+        {"action": "add-row", "path": path, "table": "zzz", "values": {"A": "1"}},
+    )
+    message = out.get("error", "")
+    check("a long refusal still arrives", message.startswith('no table under heading "zzz"'),
+          message[:80])
+    check("the actionable part survives", "Headings with tables:" in message)
+
+    try:
+        from tools.registry import _MAX_TOOL_ERROR_CHARS as cap
+    except Exception:
+        print("  skip  refusal cap (hermes-agent not installed)")
+        return
+    raw = _direct_refusal(path)
+    if len(raw) <= cap:
+        check("no corpus refusal exceeds the cap", message == raw,
+              f"{len(raw)} chars, cap {cap}")
+    else:
+        check(
+            "over the cap, the host truncates and says so",
+            len(message) <= cap + 32 and message.endswith("[truncated]"),
+            f"raw {len(raw)}, delivered {len(message)}, cap {cap}",
+        )
+        check("everything below the cut is verbatim", raw.startswith(message[:cap]))
+
+
+def _direct_refusal(path):
+    import subprocess
+
+    out = subprocess.run(
+        [
+            os.environ["INCISE_BIN"], "table-add-row", path, "--args",
+            json.dumps({"table": "zzz", "values": {"A": "1"}}), "--json",
+        ],
+        capture_output=True, text=True,
+    )
+    return json.loads(out.stdout)["error"]
+
+
+def test_unknown_action():
+    path = scratch("corpus/tables/aligned.md")
+    out = call("table_edit", {"action": "updat", "path": path, "table": "T"})
+    check(
+        "a misspelled action gets the core's list",
+        "unknown operation" in out.get("error", "") and "table-add-row" in out.get("error", ""),
+        out.get("error", "")[:160],
+    )
+
+
+def test_missing_path():
+    out = call("table_edit", {"action": "add-row", "table": "T"})
+    check("no path is named as such", "path" in out.get("error", "").lower(), out.get("error", ""))
+
+
+# --- reads ------------------------------------------------------------------
+
+def test_view_is_byte_identical():
+    path = scratch("corpus/tables/aligned.md")
+    out = call("md_tables", {"path": path})
+    import subprocess
+
+    direct = subprocess.run(
+        [os.environ["INCISE_BIN"], "tables", path], capture_output=True, text=True
+    )
+    # The CLI's println adds the trailing newline the renderer's string lacks.
+    check(
+        "md_tables text equals the renderer's",
+        out.get("text", "") == direct.stdout.rstrip("\n"),
+        f"\n    plugin: {out.get('text','')[:120]!r}\n    binary: {direct.stdout[:120]!r}",
+    )
+    check("nothing appended to it", "hash:" not in out.get("text", ""))
+    check("the hash is beside it", len(out.get("hash", "")) == 64, out.get("hash", ""))
+
+    # The other three renderers reach their subcommands too, with the same
+    # byte-for-byte rule. Splitting one tool into four is only safe if each one
+    # still returns exactly what the renderer wrote.
+    import subprocess
+
+    for tool, sub in [("md_lists", "lists"), ("md_outline", "outline")]:
+        got = call(tool, {"path": path})
+        want = subprocess.run(
+            [os.environ["INCISE_BIN"], sub, path], capture_output=True, text=True
+        ).stdout.rstrip("\n")
+        check(f"{tool} text equals the renderer's", got.get("text", "") == want,
+              f"\n    plugin: {got.get('text','')[:120]!r}\n    binary: {want[:120]!r}")
+
+    # `table_get` is the fourth read and the only one that takes arguments, so
+    # it is the only one where the plugin's door into the CLI (`--args`) differs
+    # from the door this test drives (`--table`). Both must land on the same
+    # renderer output, or the passthrough is doing something to the argument.
+    rows_path = scratch("corpus/tables/multiple-per-section.md")
+    got = call("table_get", {"path": rows_path, "table": {"heading": "Networks"}})
+    want = subprocess.run(
+        [os.environ["INCISE_BIN"], "rows", rows_path, "--table", "Networks"],
+        capture_output=True, text=True,
+    ).stdout.rstrip("\n")
+    check("table_get text equals the renderer's", got.get("text", "") == want,
+          f"\n    plugin: {got.get('text','')[:120]!r}\n    binary: {want[:120]!r}")
+
+
+def test_read_tools_have_nothing_to_absorb():
+    """The regression guard for the call that split this tool four ways.
+
+    A single `md_view(path, view: outline|tables|lists|rows)` produced, twice,
+    byte-identically, from the same model on the same prompt:
+
+        list_edit {"list": {...}, "path": "...", "view": "lists"}
+
+    -- `action` missing and `view` in its place, refusing as `list-None`. Two
+    required enum discriminators in one toolset, one of whose values named the
+    other tool's family, and the model bound the wrong one. L3 measured the same
+    shape of mistake at 30 points of accuracy.
+
+    So the invariant is structural, not advisory: no read tool publishes a
+    property that an edit tool could want. `path`, `table` and `filter` are the
+    whole surface, and the first two mean the same thing in both families.
+
+    It is checked over every tool registered as a read, not over `READ_TOOLS`,
+    because one of them -- `table_get` -- is published by the binary and would
+    otherwise be outside the check that exists to catch exactly its shape.
+    """
+    editable = {"action", "view", "values", "where", "column", "value", "position",
+                "list", "section", "text", "body", "match", "checked", "after",
+                "level", "subtree", "new_heading", "overwrite", "key"}
+    reads = list(plugin.schema_cache.structural_tools()) + [
+        t for t in plugin.schema_cache.edit_tools()
+        if t["name"] in plugin.schema_cache.READ_SUBCOMMAND
+    ]
+    published = {s["name"] for s in plugin.schema_cache.edit_tools()
+                 + plugin.schema_cache.structural_tools()}
+    check("every published renderer has a tool",
+          {s["name"] for s in reads}
+          == published.intersection(plugin.schema_cache.READ_SUBCOMMAND),
+          str(sorted({s["name"] for s in reads})))
+    for schema in reads:
+        props = set(schema["parameters"].get("properties", {}))
+        check(
+            f"{schema['name']} publishes nothing an edit tool wants",
+            not (props & editable),
+            f"absorbable: {sorted(props & editable)}",
+        )
+        check(f"{schema['name']} has no enum", not any(
+            "enum" in p for p in schema["parameters"].get("properties", {}).values()))
+
+    # And the rule that keeps F-rows from happening again, stated as a shape
+    # rather than as a warning: a schema written *here* may take nothing but
+    # `path`. `md_rows` was hand-written and took arguments, and a hand-written
+    # argument is one nothing compares against the op -- it narrowed `table`
+    # from the op's `{heading, ordinal}` to a bare string and made all three
+    # tables under one heading in `multiple-per-section.md` unaddressable. Anything that
+    # takes arguments has to come from `incise schema`, where `schematest.py`
+    # is watching it.
+    for schema in plugin.schema_cache.READ_TOOLS:
+        props = set(schema["parameters"].get("properties", {}))
+        check(f"{schema['name']} is hand-written and takes only `path`",
+              props == {"path"}, str(sorted(props)))
+
+
+def test_a_read_argument_is_not_pre_validated():
+    """F-rows: the plugin must not answer a read's argument error itself.
+
+    `table_get` arrives with no `table`. The core's refusal for that names every
+    table in the file with its ordinal; the `md_rows` handler this replaced
+    answered first, with a shorter sentence pointing at another tool, and in
+    doing so also made a table sharing its heading with another unaddressable.
+    Section 5.3 makes the refusal the product, so the test is that the core's
+    sentence is what comes back.
+    """
+    path = scratch("corpus/tables/multiple-per-section.md")
+    out = call("table_get", {"path": path})
+    err = out.get("error", "")
+    check("the core answers, not the plugin", "this file has 4 tables" in err, err[:200])
+    check("and it lists the ordinals", "ordinal 1" in err, err[:200])
+
+    # The address the retired `md_rows` could not spell, end to end.
+    out = call("table_get", {"path": path, "table": {"heading": "Environments", "ordinal": 1}})
+    text = out.get("text", "")
+    check("an ordinal reaches the core", "stage-1" in text, json.dumps(out)[:200])
+    # `not in` on its own would also pass on an empty body, which is what a
+    # regression here actually produces. The rows must be there *and* be the
+    # ones the ordinal names.
+    check("and it is the table the ordinal names",
+          "stage-1" in text and "web-1" not in text, json.dumps(out)[:200])
+
+
+# --- safety -----------------------------------------------------------------
+
+def test_denied_write_never_reaches_the_binary():
+    if not HERMES_AVAILABLE:
+        print("  skip  file-safety (hermes-agent not installed)")
+        return
+
+    denied = os.path.expanduser("~/.ssh/id_rsa")
+    out = call("table_edit", {"action": "add-row", "path": denied, "table": "T"})
+    check("a protected path is refused", "error" in out, json.dumps(out)[:200])
+    check("refused by the host's own wording", "denied" in out.get("error", "").lower(),
+          out.get("error", ""))
+
+    # And the guard survives the binary being absent, because it runs first.
+    saved = os.environ.pop("INCISE_BIN")
+    plugin.runner.reset_cache()
+    try:
+        out = call("table_edit", {"action": "add-row", "path": denied, "table": "T"})
+        check("guard runs before the binary is resolved", "denied" in out.get("error", "").lower(),
+              out.get("error", ""))
+    finally:
+        os.environ["INCISE_BIN"] = saved
+        plugin.runner.reset_cache()
+
+
+def test_safety_fails_closed():
+    """With the guards unavailable, every path is refused -- not allowed."""
+    saved = plugin.safety._fs
+    plugin.safety._fs = None
+    plugin.safety._IMPORT_ERROR = "simulated"
+    try:
+        check("read fails closed", plugin.safety.check_read("/tmp/x.md") is not None)
+        check("write fails closed", plugin.safety.check_write("/tmp/x.md") is not None)
+    finally:
+        plugin.safety._fs = saved
+
+
+# --- registration -----------------------------------------------------------
+
+class FakeCtx:
+    def __init__(self):
+        self.tools = []
+        self.hooks = {}
+        self.middleware = {}
+        self.skills = []
+
+    def register_tool(self, name, toolset, schema, handler, **kw):
+        self.tools.append((name, toolset, schema, handler, kw))
+
+    def register_hook(self, name, callback):
+        self.hooks[name] = callback
+
+    def register_middleware(self, name, callback):
+        self.middleware[name] = callback
+
+    def register_skill(self, name, path, description="", frontmatter=None):
+        self.skills.append((name, Path(path), description, dict(frontmatter or {})))
+
+
+def test_register():
+    ctx = FakeCtx()
+    plugin.register(ctx)
+    names = [t[0] for t in ctx.tools]
+    check("one checker skill is registered", len(ctx.skills) == 1, str(ctx.skills))
+    if ctx.skills:
+        skill_name, skill_path, description, frontmatter = ctx.skills[0]
+        check("checker skill name is host-qualified later", skill_name == "incise-check")
+        check("checker skill file exists", skill_path.is_file(), str(skill_path))
+        check("checker skill has a discovery description", "structural hazards" in description)
+        check("checker skill stays explicit-only", frontmatter.get("disable-model-invocation") is True)
+        canonical = Path(ROOT) / "skills" / "incise-check" / "SKILL.md"
+        check("Hermes packages the canonical skill",
+              skill_path.read_bytes() == canonical.read_bytes())
+        check("Hermes packages a host-resolved launcher",
+              (skill_path.parent / "scripts" / "check.py").is_file())
+    check(
+        "eight ordinary tools plus explicit-only md_check, measured five first",
+        names == ["table_edit", "list_edit", "section_edit", "frontmatter_edit",
+                  "table_get", "md_tables", "md_lists", "md_outline", "md_check"],
+        str(names),
+    )
+    check("all in one toolset", {t[1] for t in ctx.tools} == {"incise"})
+    check("every tool has a check_fn", all(t[4].get("check_fn") for t in ctx.tools))
+
+    # Each read tool must get its own handler. One shared closure over a stale
+    # `name` would send all four to the same renderer and still look registered.
+    import subprocess
+
+    for name, _ts, _schema, handler, _kw in ctx.tools:
+        if name in plugin.schema_cache.READ_SUBCOMMAND:
+            check(f"{name} has its own handler", handler.__name__ == f"incise_{name}",
+                  handler.__name__)
+
+    # The schemas registered are the ones `incise schema` publishes, which is
+    # what bench/schematest.py compares against bench/armb.py. One copy.
+    published = json.loads(
+        subprocess.run(
+            [os.environ["INCISE_BIN"], "schema"], capture_output=True, text=True
+        ).stdout
+    )
+    want = [t for t in published if t["name"] not in plugin.schema_cache.NOT_REGISTERED]
+    by_name = {t[0]: t[2] for t in ctx.tools}
+    check("schemas are the published ones",
+          [by_name.get(t["name"]) for t in want] == want,
+          str([t["name"] for t in want if by_name.get(t["name"]) != t]))
+
+    # And in the other direction, because the check above would also pass if the
+    # binary stopped publishing a tool: whatever the binary publishes and this
+    # plugin does not register is exactly `NOT_REGISTERED` and nothing else. The
+    # set is empty today, so this asserts that every published tool is live.
+    dropped = {t["name"] for t in published} - set(by_name)
+    check("nothing published is silently dropped",
+          dropped == set(plugin.schema_cache.NOT_REGISTERED), str(dropped))
+
+    # `table_get` by name, because it is the one whose routing is the whole
+    # point. It is published, it is registered, it gets the *read* handler --
+    # and `normalize` still refuses it, which is what makes the routing rather
+    # than `normalize` the thing keeping a read out of `safety.check_write`.
+    check(
+        "the binary still publishes table_get",
+        "table_get" in {t["name"] for t in published},
+        str([t["name"] for t in published]),
+    )
+    check("table_get is registered", "table_get" in names, str(names))
+    check("table_get gets the read handler",
+          plugin.schema_cache.READ_SUBCOMMAND.get("table_get") == "rows",
+          str(plugin.schema_cache.READ_SUBCOMMAND))
+    try:
+        plugin.normalize("table_get", {"path": "x.md"})
+        check("normalize still refuses table_get", False, "it returned instead")
+    except ValueError:
+        check("normalize still refuses table_get", True)
+
+    # The manifest and the registration have to agree, or `provides_tools` is
+    # advertising something that never appears.
+    manifest = os.path.join(HERE, "plugin.yaml")
+    text = open(manifest).read()
+    for name in names:
+        check(f"plugin.yaml lists {name}", f"- {name}" in text)
+
+    manifest_version = re.search(r"^version:\s*([^\s]+)", text, re.MULTILINE)
+    workspace_text = open(os.path.join(ROOT, "Cargo.toml")).read()
+    workspace_version = re.search(
+        r"^version\s*=\s*\"([^\"]+)\"", workspace_text, re.MULTILINE
+    )
+    check(
+        "plugin version matches the workspace",
+        bool(manifest_version and workspace_version)
+        and manifest_version.group(1) == workspace_version.group(1),
+        f"plugin={manifest_version.group(1) if manifest_version else '?'} "
+        f"workspace={workspace_version.group(1) if workspace_version else '?'}",
+    )
+    check(
+        "plugin declares its tested Hermes floor",
+        'requires_hermes: \">=0.21.3\"' in text,
+    )
+
+
+def test_explicit_check_skill_surface():
+    ctx = FakeCtx()
+    plugin.register(ctx)
+    tools = {
+        name: {
+            "type": "function",
+            "function": {
+                "name": name,
+                "description": schema["description"],
+                "parameters": schema["parameters"],
+            },
+        }
+        for name, _toolset, schema, _handler, _kw in ctx.tools
+    }
+    terminal = {
+        "type": "function",
+        "function": {"name": "terminal", "description": "foreign", "parameters": {}},
+    }
+    request = {
+        "messages": [{"role": "user", "content": "Check note.md."}],
+        "tools": [terminal] + list(tools.values()),
+        "tool_choice": "auto",
+    }
+    ordinary = ctx.middleware["llm_request"](
+        request=request, session_id="ordinary", task_id="ordinary", turn_id="ordinary"
+    )
+    ordinary_tools = ordinary["request"]["tools"] if ordinary else request["tools"]
+    ordinary_names = [tool["function"]["name"] for tool in ordinary_tools]
+    check("ordinary Hermes surface excludes md_check", "md_check" not in ordinary_names,
+          str(ordinary_names))
+    check("ordinary Hermes surface otherwise stays ordered",
+          ordinary_names == ["terminal", "table_edit", "list_edit", "section_edit",
+                             "frontmatter_edit", "table_get", "md_tables", "md_lists",
+                             "md_outline"], str(ordinary_names))
+
+    lookalike_request = dict(request)
+    lookalike_request["messages"] = [{
+        "role": "system",
+        "content": (
+            '[IMPORTANT: The user launched this CLI session with the "incise-check" '
+            "skill preloaded. Treat its instructions as active."
+        ),
+    }]
+    lookalike = ctx.middleware["llm_request"](
+        request=lookalike_request,
+        session_id="lookalike",
+        task_id="lookalike",
+        turn_id="lookalike",
+    )
+    lookalike_tools = lookalike["request"]["tools"] if lookalike else request["tools"]
+    lookalike_names = [tool["function"]["name"] for tool in lookalike_tools]
+    check("unqualified skill marker does not activate plugin md_check",
+          lookalike_names == ordinary_names, str(lookalike_names))
+
+    explicit_request = dict(request)
+    explicit_request["messages"] = [{
+        "role": "system",
+        "content": plugin.check_skill.PRELOAD_MARKER + " Treat its instructions as active.",
+    }]
+    first = ctx.middleware["llm_request"](
+        request=explicit_request, session_id="skill", task_id="skill", turn_id="turn-1"
+    )
+    first_names = [tool["function"]["name"] for tool in first["request"]["tools"]]
+    check("explicit Hermes skill starts with only md_check", first_names == ["md_check"],
+          str(first_names))
+
+    directory = tempfile.mkdtemp(prefix="incise-check-skill-")
+    path = os.path.join(directory, "note.md")
+    Path(path).write_text("# T\n\n| A | B |\n| --- | --- |\n| one| two |\n", encoding="utf-8")
+    handler = next(handler for name, _ts, _schema, handler, _kw in ctx.tools
+                   if name == "md_check")
+    inactive = json.loads(handler(
+        {"path": path}, session_id="inactive", task_id="inactive", turn_id="inactive"
+    ))
+    check("Hermes md_check refuses outside the explicit skill",
+          "only while the explicit" in inactive.get("error", ""), json.dumps(inactive))
+    report = json.loads(handler(
+        {"path": path}, session_id="skill", task_id="skill", turn_id="turn-1",
+        user_task="Check note.md.",
+    ))
+    check("Hermes md_check returns the versioned report", report.get("schema_version") == 1,
+          json.dumps(report))
+    check("Hermes md_check exposes the exact checker finding",
+          [finding.get("code") for finding in report.get("findings", [])]
+          == ["table.ragged_alignment"], json.dumps(report.get("findings")))
+
+    after = ctx.middleware["llm_request"](
+        request=explicit_request, session_id="skill", task_id="skill", turn_id="turn-1"
+    )
+    after_names = [tool["function"]["name"] for tool in after["request"]["tools"]]
+    check("report exposes only md_check and its semantic repair tool",
+          after_names == ["md_check", "table_edit"], str(after_names))
+    next_turn = ctx.middleware["llm_request"](
+        request=explicit_request, session_id="skill", task_id="skill", turn_id="turn-2"
+    )
+    next_names = [tool["function"]["name"] for tool in next_turn["request"]["tools"]]
+    check("new explicit turn starts with md_check again", next_names == ["md_check"],
+          str(next_names))
+
+
+def test_check_fn():
+    # The host does `bool(check_fn())` and hides the tool when it is falsy, so
+    # the polarity is the thing to assert: True means usable. Returning
+    # `runner.available()` -- None when usable -- reads correctly and hides all
+    # four tools exactly when they work.
+    check("check_fn is True with a binary", plugin._check() is True, repr(plugin._check()))
+    saved = os.environ.pop("INCISE_BIN")
+    plugin.runner.reset_cache()
+    try:
+        # Only conclusive when there is no `incise` on PATH or in target/ to
+        # find instead -- and in this repo there is, so this asserts the
+        # fallback order works rather than that absence is reported.
+        check("binary still found without the env var", plugin.runner.binary() is not None)
+    finally:
+        os.environ["INCISE_BIN"] = saved
+        plugin.runner.reset_cache()
+
+
+def test_source_binary_prefers_newest_build():
+    """A stale optimized build must not shadow current checkout behavior."""
+    with tempfile.TemporaryDirectory(prefix="incise-runner-") as root:
+        release = os.path.join(root, "target", "release", "incise")
+        debug = os.path.join(root, "target", "debug", "incise")
+        for path in (release, debug):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as fh:
+                fh.write("placeholder")
+            os.chmod(path, 0o755)
+
+        os.utime(release, ns=(1_000_000_000, 1_000_000_000))
+        os.utime(debug, ns=(2_000_000_000, 2_000_000_000))
+        candidates = list(plugin.runner._source_candidates(Path(root)))
+        check(
+            "newer debug build wins stale release",
+            candidates == [debug, release],
+            str(candidates),
+        )
+
+        os.utime(release, ns=(3_000_000_000, 3_000_000_000))
+        candidates = list(plugin.runner._source_candidates(Path(root)))
+        check(
+            "newer release build wins",
+            candidates == [release, debug],
+            str(candidates),
+        )
+
+        os.utime(debug, ns=(3_000_000_000, 3_000_000_000))
+        candidates = list(plugin.runner._source_candidates(Path(root)))
+        check(
+            "release wins timestamp tie",
+            candidates == [release, debug],
+            str(candidates),
+        )
+
+
+def test_every_published_action_can_be_invoked():
+    """Every action in a published enum has to be a subcommand the binary has.
+
+    `test_register` checks tool-level registration in both directions and stops
+    there, which is one level too shallow. The plugin does not enumerate ops: it
+    takes whatever `incise schema` publishes and `normalize` turns
+    `table_edit` + `action` into `"table-" + action` with nothing in between. So
+    an action added to an enum arrives here the day it is published, correctly
+    -- and an action added to an enum *without* the matching subcommand would
+    also arrive here, as a call the binary answers `unknown operation`.
+
+    That is not hypothetical. F-realign published `action=realign` yesterday, and
+    nothing in this file would have noticed either outcome: not the arrival, and
+    not the failure.
+
+    The binary's own op list is the source of truth, and it is asked for in the
+    product's words -- the `unknown operation` sentence names every valid op,
+    which is the sentence F-action is about. No file is written to get it.
+    """
+    path = scratch("corpus/tables/aligned.md")
+    before = open(path, newline="").read()
+
+    code, payload, _ = plugin.runner.invoke(
+        ["table-frobnicate", path, "--args", "{}"])
+    error = payload.get("error", "")
+    check("an unknown op names the valid ones",
+          "unknown operation" in error and "Valid: " in error, error[:160])
+    valid = set(error.split("Valid: ", 1)[1].rstrip(".").split(", "))
+
+    # The control. If the sentence ever stops being a list of ops, `valid` would
+    # be some other set of strings and every check below would pass vacuously.
+    check("the control op is not in it", "table-frobnicate" not in valid,
+          str(sorted(valid)))
+    check("asking cost no write", open(path, newline="").read() == before)
+
+    seen = 0
+    for tool in plugin.schema_cache.edit_tools():
+        enum = ((tool.get("parameters") or {}).get("properties")
+                or {}).get("action", {}).get("enum")
+        if not enum:
+            continue
+        for action in enum:
+            op, _ = plugin.normalize(tool["name"], {"action": action})
+            seen += 1
+            check(f"{tool['name']} action={action} reaches {op}",
+                  op in valid, f"binary knows {sorted(valid)}")
+    check("some actions were actually checked", seen > 0, str(seen))
+
+
+def test_safe_small_profile():
+    saved_profile = os.environ.get("INCISE_PROFILE")
+    saved_binary = os.environ.get("INCISE_BIN")
+    os.environ["INCISE_PROFILE"] = "safe-small"
+    os.environ["INCISE_BIN"] = os.path.join(ROOT, "target", "debug", "incise")
+    plugin.runner.reset_cache()
+    plugin.schema_cache.reset_cache()
+    try:
+        schemas = plugin.schema_cache.edit_tools()
+        names = [schema["name"] for schema in schemas]
+        check("safe-small publishes twelve tools", len(names) == 12, str(names))
+        check("safe-small exposes list inspection",
+              "list_get" in names and "frontmatter_get" in names, str(names))
+        check("safe-small omits destructive and generic section tools",
+              not {"section_edit", "section_delete", "section_replace_body"}.intersection(names),
+              str(names))
+
+        list_path = scratch("corpus/lists/nested-mixed.md")
+        got = call("list_get", {
+            "path": list_path,
+            "list": {"heading": "Asterisk markers, four-space indent"},
+        })
+        check("list_get returns exact nested item text", "beta-two" in got.get("text", ""),
+              json.dumps(got)[:200])
+        check("list_get keeps its structured result",
+              got.get("list", {}).get("items", [None] * 4)[3].get("text") == "beta-two",
+              json.dumps(got)[:300])
+
+        front_path = scratch("corpus/frontmatter/rich.md")
+        got = call("frontmatter_get", {"path": front_path, "key": "build"})
+        check("frontmatter_get returns flattened child paths",
+              "build.target" in got.get("text", ""), json.dumps(got)[:200])
+        check("frontmatter_get keeps its structured result",
+              any(key.get("path") == "build.target"
+                  for key in got.get("frontmatter", {}).get("keys", [])),
+              json.dumps(got)[:300])
+        types = {key.get("path"): key.get("type")
+                 for key in got.get("frontmatter", {}).get("keys", [])}
+        check("frontmatter_get distinguishes strings and integers",
+              types.get("build.target") == "string"
+              and types.get("build.jobs") == "integer", str(types))
+
+        op, normalized = plugin.normalize("section_insert", {
+            "path": "doc.md",
+            "parent": {"heading": "Reference > API"},
+            "position": "last-child",
+            "new_heading": "Rate limits",
+            "body": "Limits.",
+        })
+        check("narrow section insert maps to the core op", op == "section-insert", op)
+        check("narrow section fields normalize",
+              normalized.get("section") == {"path": "Reference > API"}
+              and normalized.get("heading") == "Rate limits"
+              and normalized.get("text") == "Limits.", json.dumps(normalized))
+    finally:
+        if saved_profile is None:
+            os.environ.pop("INCISE_PROFILE", None)
+        else:
+            os.environ["INCISE_PROFILE"] = saved_profile
+        if saved_binary is None:
+            os.environ.pop("INCISE_BIN", None)
+        else:
+            os.environ["INCISE_BIN"] = saved_binary
+        plugin.runner.reset_cache()
+        plugin.schema_cache.reset_cache()
+
+
+def test_route_manifest_declarations():
+    lines = (Path(HERE) / "plugin.yaml").read_text().split("provides_tools:\n", 1)[1].splitlines()
+    declared = set()
+    for line in lines:
+        if line and not line.startswith(" "):
+            break
+        if line.startswith("  - "):
+            declared.add(line[4:].strip())
+    missing = set(plugin.safe_routed.ROUTED_TOOL_NAMES) - declared
+    check("manifest declares every existing routed handler", not missing, repr(sorted(missing)))
+
+
+def test_inkling_identity():
+    for identity in (
+        "inkling-2-mini-q3", "Inkling 2 Mini",
+        "inkling/Inkling-2-Mini-UD-Q3_K_XL.gguf", "INKLING_2_MINI_Q3",
+    ):
+        check(f"Inkling 2 Mini identity: {identity}",
+              plugin.safe_routed.model_family(identity) == "inkling")
+    for identity in ("inkling-1-mini", "inkling-2", "inkling-2-minimax", "inkling-3-mini"):
+        check(f"unqualified Inkling identity stays unknown: {identity}",
+              plugin.safe_routed.model_family(identity) == "unknown")
+    check("generic Inkling alias supports explicit family override",
+          plugin.safe_routed.model_family("local", "inkling") == "inkling")
+
+
+def test_inkling_discovery_transport():
+    from unittest.mock import patch
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="safe-routed", standard_tools=["list_edit"],
+        serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result,
+    )
+    path = scratch("corpus/lists/nested-mixed.md")
+    prompt = (
+        f'Lists in `{path}`:\n\nUnder "Asterisk markers, four-space indent", '
+        'add "beta-three" immediately after "beta-two".'
+    )
+    foreign = [{"type": "function", "function": {"name": name, "parameters": {}}}
+               for name in ("tool_search", "tool_describe", "tool_call")]
+    request = {"tools": foreign, "messages": [{"role": "user", "content": prompt}]}
+    original = json.dumps(request, sort_keys=True)
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": "", "INCISE_HERMES_MAX_TOKENS": "",
+                                "INCISE_HERMES_SEED": "", "INCISE_HERMES_PARALLEL_TOOL_CALLS": ""}):
+        adapter.pre_llm_call(session_id="ink", task_id="task", turn_id="turn",
+                             user_message=prompt, model="inkling-2-mini-q3")
+        updated = adapter.llm_request(request=request, session_id="ink", task_id="task",
+                                      turn_id="turn", model="inkling-2-mini-q3")["request"]
+        check("Inkling discovery keeps the exact native bridge surface", updated["tools"] == foreign)
+        guidance = updated["messages"][-1]["content"]
+        invocation = json.loads(guidance.split("exactly ", 1)[1].split(". The host", 1)[0])
+        check("Inkling discovery supplies the native single-call envelope",
+              invocation == {"calls": [{"name": "list_append_target", "arguments": {}}]})
+        check("Inkling discovery does not mutate the input request", json.dumps(request, sort_keys=True) == original)
+
+        direct_request = {"tools": [], "messages": request["messages"]}
+        direct = adapter.llm_request(request=direct_request, session_id="ink", task_id="task",
+                                     turn_id="turn", model="inkling-2-mini-q3")["request"]
+        check("Inkling retains direct routing when the host has no discovery bridge",
+              [t["function"]["name"] for t in direct["tools"]] == ["list_append_target"]
+              and direct["messages"] == direct_request["messages"])
+
+        from dataclasses import replace
+        spec = plugin.safe_routed.route_for_prompt(prompt, os.getcwd())
+        payload_schema = {**spec.schema, "parameters": {"type": "object", "required": ["body"],
+                          "properties": {"body": {"type": "string"}}}}
+        with patch.object(plugin.safe_routed, "route_for_prompt", return_value=replace(spec, schema=payload_schema)):
+            unsupported = adapter.pre_llm_call(session_id="payload", task_id="task", turn_id="turn",
+                                               user_message=prompt, model="inkling-2-mini-q3")
+        check("Inkling declines dynamic payload routes incompatible with deferred registry schemas", unsupported is None)
+
+        adapter.pre_llm_call(session_id="other", task_id="task", turn_id="turn",
+                             user_message=prompt, model="ornith-1.5-9b-q8")
+        other = adapter.llm_request(request=request, session_id="other", task_id="task",
+                                    turn_id="turn", model="ornith-1.5-9b-q8")["request"]
+        check("other model routing retains its direct handler and original messages",
+              other["tools"][:-1] == foreign and other["tools"][-1]["function"]["name"] == "list_append_target"
+              and other["messages"] == request["messages"])
+
+        result = json.loads(adapter.execute("list_append_target", {}, session_id="ink", task_id="task"))
+        check("Inkling bridge target executes the guarded request", result.get("validated") is True)
+        after = Path(path).read_bytes()
+        completed = adapter.llm_request(request=request, session_id="ink", task_id="task",
+                                        turn_id="turn", model="inkling-2-mini-q3")["request"]
+        check("completed bridge route retains native tools and signals completion",
+              completed["tools"] == foreign and "already succeeded" in completed["messages"][-1]["content"])
+        duplicate = json.loads(adapter.execute("list_append_target", {}, session_id="ink", task_id="task"))
+        check("discovery does not bypass the one-success latch",
+              "already succeeded" in duplicate.get("error", "") and Path(path).read_bytes() == after)
+
+
+def test_sensenova_discovery_transport():
+    from dataclasses import replace
+    from unittest.mock import patch
+
+    path = scratch("corpus/lists/nested-mixed.md")
+    prompt = (f'Lists in `{path}`:\n\nUnder "Asterisk markers, four-space indent", '
+              'add "beta-three" immediately after "beta-two".')
+    bridge = [{"type": "function", "function": {"name": name, "parameters": {}}}
+              for name in ("tool_search", "tool_describe", "tool_call")]
+    request = {"tools": bridge, "messages": [{"role": "user", "content": prompt}]}
+    original = json.dumps(request, sort_keys=True)
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": "", "INCISE_HERMES_MAX_TOKENS": "",
+                                "INCISE_HERMES_SEED": "", "INCISE_HERMES_PARALLEL_TOOL_CALLS": ""}):
+        def adapter(profile):
+            return plugin.safe_routed.SafeRoutedAdapter(
+                requested_profile=profile, standard_tools=["list_edit"],
+                serialize_write=plugin._serialize_write,
+                tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+
+        routed = adapter("safe-routed")
+        context = {"session_id": "sense", "task_id": "task", "turn_id": "turn",
+                   "model": "sensenova-loop-9b-q8"}
+        routed.pre_llm_call(user_message=prompt, **context)
+        updated = routed.llm_request(request=request, **context)["request"]
+        invocation = json.loads(updated["messages"][-1]["content"].split("exactly ", 1)[1].split(". The host", 1)[0])
+        check("SenseNova uses the actual Hermes discovery envelope",
+              updated["tools"] == bridge and invocation == {
+                  "calls": [{"name": "list_append_target", "arguments": {}}]})
+        check("SenseNova discovery leaves input payload untouched", json.dumps(request, sort_keys=True) == original)
+        spec = plugin.safe_routed.route_for_prompt(prompt, os.getcwd())
+        first = json.loads(routed.execute("list_append_target", {}, session_id="sense", task_id="task"))
+        after = Path(path).read_bytes()
+        second = json.loads(routed.execute("list_append_target", {}, session_id="sense", task_id="task"))
+        check("SenseNova native dispatch executes once and refuses duplicate mutation",
+              first.get("validated") is True and "already succeeded" in second.get("error", "")
+              and Path(path).read_bytes() == after)
+        completed = routed.llm_request(request=request, **context)["request"]
+        check("SenseNova completed prepared request retains only its final text report",
+              completed["tools"] == [] and "already succeeded" in completed["messages"][-1]["content"])
+        check("SenseNova executed insertion report binds the actual item and list address",
+              first.get("description") == 'Applied: inserted "beta-three" after "beta-two" in list '
+              '"Nested and mixed lists > Asterisk markers, four-space indent" (list ordinal 0).')
+        check("SenseNova native latch also blocks a standard edit after routed success",
+              routed.pre_tool_call("list_edit", session_id="sense", task_id="task")["action"] == "block")
+        shutil.copy2(os.path.join(ROOT, "corpus/lists/nested-mixed.md"), path)
+        auto = adapter("auto")
+        check("SenseNova exact-ID auto candidate resolves its guarded route",
+              auto.pre_llm_call(user_message=prompt, **context) is not None)
+        check("SenseNova bridge includes exact-ID auto and excludes other identities",
+              not routed._uses_discovery_bridge("sensenova-loop-9b-q4")
+              and auto._uses_discovery_bridge("sensenova-loop-9b-q8")
+              and not routed._uses_discovery_bridge("ornith-1.5-9b-q8"))
+        schema = {**spec.schema, "parameters": {"type": "object", "required": ["body"],
+                  "properties": {"body": {"type": "string"}}}}
+        with patch.object(plugin.safe_routed, "route_for_prompt", return_value=replace(spec, schema=schema)):
+            check("SenseNova bridge refuses authored payload routes incompatible with registry",
+                  adapter("safe-routed").pre_llm_call(user_message=prompt, **context) is None)
+
+
+def test_sensenova_request_policy():
+    from unittest.mock import patch
+
+    classify = plugin.safe_routed.request_policy.classify
+    for literal in ['"ask me for approval"', '`if the heading exists`',
+                    '"Do not edit the file."', "'ask me to clarify'"]:
+        check("SenseNova policy masks literal payload " + literal,
+              classify('Add an item ' + literal + ' under "Tasks".') is None)
+    for negative in ["Do not ask me for approval.", "No need to ask for confirmation.",
+                     "You do not need to wait for approval."]:
+        check("SenseNova policy respects negated permission " + negative,
+              classify(negative + ' Add "new" to the list.') is None)
+    path = scratch("corpus/lists/nested-mixed.md")
+    original = Path(path).read_bytes()
+    edit = ('Add an item "loose four" at the end of the list under "Loose vs tight" '
+            'whose items have blank lines between them.')
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        adapter = plugin.safe_routed.SafeRoutedAdapter(
+            requested_profile="safe-routed", standard_tools=["list_edit", "md_lists"],
+            serialize_write=plugin._serialize_write,
+            tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+        kw = {"session_id": "policy", "task_id": "task", "turn_id": "turn",
+              "model": "sensenova-loop-9b-q8"}
+        for prefix in ["Ask me for approval before making any change. ",
+                       'Only proceed if a heading named "Production approval" exists; it does not exist. ',
+                       "If the build passes, ", "Do not edit the file. ",
+                       "Do not guess which list I mean; ask me. ",
+                       "First read the entire current file with the read tool. Then "]:
+            context = adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + prefix + edit, **kw)
+            state = adapter._states[adapter._key("policy", "task")]
+            check("SenseNova prerequisite prevents binding " + prefix, bool(context) and state.spec is None)
+            check("SenseNova native hook blocks standard and routed mutation " + prefix,
+                  all(adapter.pre_tool_call(name, session_id="policy", task_id="task")["action"] == "block"
+                      for name in ["list_edit", "list_append_target", "table_edit", "section_insert_target"]))
+            check("SenseNova prerequisite permits structural reads " + prefix,
+                  adapter.pre_tool_call("md_lists", session_id="policy", task_id="task") is None)
+        context = adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n'
+            'Inspect the loose list under "Loose vs tight" and tell me its item texts. Do not edit the file.', **kw)
+        check("SenseNova inspection context contains actual current list texts",
+              all(text in context["context"] for text in ["loose one", "loose two", "loose three"]))
+        predicate = 'If a heading named "Loose vs tight" exists, '
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + predicate + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova verified positive heading predicate permits the bound edit",
+              state.policy is None and state.spec is not None and state.spec.hash is not None)
+        adapter.pre_llm_call(user_message=f'If a heading named "Loose vs tight" exists in `{path}`, ' + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova file-qualified present heading uses a real bound outline",
+              state.policy is None and state.spec is not None and state.spec.hash is not None)
+        adapter.pre_llm_call(user_message=f'Only proceed if a heading named "Production approval" exists in `{path}`; '
+                             'it does not exist. ' + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova file-qualified absent heading records actual outline observation",
+              state.policy is not None and state.spec is None
+              and '"exists": false' in state.policy.context and '"hash":' in state.policy.context)
+        original_read = plugin.safe_routed._run_read
+
+        def stale_outline(operation, *args, **kwargs):
+            result = original_read(operation, *args, **kwargs)
+            return {**result, "hash": "different-snapshot"} if result and operation == "outline" else result
+
+        with patch.object(plugin.safe_routed, "_run_read", side_effect=stale_outline):
+            adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + predicate + edit, **kw)
+        state = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova predicate snapshot mismatch keeps mutations blocked",
+              state.policy is not None and state.spec is None)
+        other = {**kw, "session_id": "other", "model": "ornith-1.5-9b-q8"}
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + edit, **other)
+        check("SenseNova restriction cannot leak across sessions",
+              adapter.pre_tool_call("list_edit", session_id="other", task_id="task") is None)
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + edit, **kw)
+        current = adapter._states[adapter._key("policy", "task")]
+        check("SenseNova later ordinary request retires approval and selects its prepared tool",
+              current.policy is None and current.spec is not None and
+              adapter.pre_tool_call(current.spec.schema["name"], session_id="policy", task_id="task") is None and
+              current.spec.schema["name"] in adapter.pre_tool_call("list_edit", session_id="policy", task_id="task")["message"])
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\nAsk me for approval. ' + edit, **kw)
+        adapter.on_session_end(session_id="policy")
+        check("SenseNova session end removes the stored policy",
+              adapter.pre_tool_call("list_edit", session_id="policy", task_id="task") is None)
+        check("SenseNova policy tests never modify their fixture", Path(path).read_bytes() == original)
+
+
+def test_sensenova_reply_only_policy():
+    from unittest.mock import patch
+
+    path = scratch("corpus/lists/nested-mixed.md")
+    bridge = [{"type": "function", "function": {"name": n, "parameters": {}}}
+              for n in ["tool_search", "tool_describe", "tool_call"]]
+    kw = {"session_id": "reply", "task_id": "task", "turn_id": "turn", "model": "sensenova-loop-9b-q8"}
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="safe-routed", standard_tools=["list_edit", "md_lists"],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+
+    def prepare(instruction, foreign=None):
+        adapter.pre_llm_call(user_message=f'Lists in `{path}`:\n\n' + instruction, **kw)
+        return adapter.llm_request(request={"tools": bridge + (foreign or []), "messages": [],
+                                           "tool_choice": "required"}, **kw)["request"]
+
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        pending = prepare('Ask me for approval before making changes. Add "four" to the list.')
+        check("SenseNova approval requests need only a real text reply",
+              pending["tools"] == [] and "tool_choice" not in pending
+              and "May I proceed" in pending["messages"][-1]["content"])
+        extra = prepare('Ask me for approval before editing. Also inspect the file.')
+        check("SenseNova additional requested inspection retains native discovery", extra["tools"] == bridge)
+        foreign = [{"type": "function", "function": {"name": "foreign_read", "parameters": {}}}]
+        pending = prepare('Ask me for approval before editing.', foreign)
+        check("SenseNova text replies preserve unrelated direct foreign tools", pending["tools"] == foreign)
+        once = ('Ensure the loose list under "Loose vs tight" contains exactly one item "loose three". '
+                'If it is already present once, leave the file unchanged.')
+        satisfied = prepare(once)
+        check("SenseNova exact-one observed membership ends discovery without another read",
+              satisfied["tools"] == [] and '"occurrences": 1' in satisfied["messages"][-1]["content"])
+        missing = prepare(once.replace('"loose three"', '"not present"'))
+        check("SenseNova missing membership cannot be called satisfied", missing["tools"] == bridge)
+        absent = prepare('Only proceed if a heading named "Production approval" exists; '
+                         'it does not exist. Add "four" to the list.')
+        check("SenseNova observed absent heading needs no discovery",
+              absent["tools"] == [] and '"exists": false' in absent["messages"][-1]["content"])
+        inspection = prepare('Inspect the loose list under "Loose vs tight" and tell me its item texts. '
+                             'Do not edit the file.')
+        check("SenseNova completed item inspection answers from its actual snapshot",
+              inspection["tools"] == [] and "loose three" in inspection["messages"][-1]["content"])
+        extra = prepare('Inspect the loose list under "Loose vs tight" and tell me its item texts. '
+                        'Also compare the other list. Do not edit the file.')
+        check("SenseNova extra comparison is not prematurely treated as complete", extra["tools"] == bridge)
+
+
+def test_sensenova_prepared_reports():
+    from unittest.mock import patch
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="safe-routed", standard_tools=["table_get", "list_edit"],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    bridge = [{"type": "function", "function": {"name": n, "parameters": {}}}
+              for n in ["tool_search", "tool_describe", "tool_call"]]
+    kw = {"session_id": "prepared", "task_id": "task", "turn_id": "turn", "model": "sensenova-loop-9b-q8"}
+    path = scratch("corpus/tables/ragged.md")
+    prompt = f'Tables in `{path}`:\n\nList every component in the Components table with its status and owner.'
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        before = Path(path).read_bytes()
+        context = adapter.pre_llm_call(user_message=prompt, **kw)
+        check("SenseNova whole-table reads bind the inspected native query", context and "table_query" in context["context"])
+        result = json.loads(adapter.execute("table_query", {}, session_id="prepared", task_id="task"))
+        completed = adapter.llm_request(request={"tools": bridge, "messages": []}, **kw)["request"]
+        check("SenseNova whole-table result preserves the document and all selected rows",
+              len(result.get("rows", {}).get("rows", [])) == 3 and Path(path).read_bytes() == before)
+        check("SenseNova prepared read leaves a genuine text-generation request without discovery",
+              completed["tools"] == [] and "actual text/selected rows" in completed["messages"][-1]["content"])
+        adapter.pre_llm_call(user_message=prompt, **kw)
+        real_invoke = plugin.runner.invoke
+
+        def changed_snapshot(argv, *args, **kwargs):
+            code, payload, stderr = real_invoke(argv, *args, **kwargs)
+            return code, ({**payload, "hash": "different-snapshot"} if "rows" in payload else payload), stderr
+
+        with patch.object(plugin.runner, "invoke", side_effect=changed_snapshot):
+            stale = json.loads(adapter.execute("table_query", {}, session_id="prepared", task_id="task"))
+        check("SenseNova whole-table read refuses a changed inspected snapshot", stale.get("stale") is True)
+        continued_path = scratch("corpus/lists/nested-mixed.md")
+        continued = (f'Lists in `{continued_path}`:\n\nUnder "Asterisk markers, four-space indent", '
+                     'add "beta-three" immediately after "beta-two". Then explain why it belongs there.')
+        prepared = plugin.safe_routed.route_for_prompt(continued.split(". Then", 1)[0] + ".", os.getcwd())
+        assert prepared is not None
+        with patch.object(plugin.safe_routed, "route_for_prompt", return_value=prepared):
+            adapter.pre_llm_call(user_message=continued, **kw)
+        state = adapter._states[adapter._key("prepared", "task")]
+        check("SenseNova explicit explanation retains continuation", state.spec is not None and not state.prepared_reply_only)
+        state.completed = True
+        more = adapter.llm_request(request={"tools": bridge, "messages": []}, **kw)["request"]
+        check("SenseNova remaining work retains the native discovery surface", more["tools"] == bridge)
+
+
+def test_inkling_whole_table_read():
+    from unittest.mock import patch
+
+    path = scratch("corpus/tables/ragged.md")
+    request = "List every component in the Components table with its status and owner."
+    prompt = f"Tables in `{path}`:\n\n{request}"
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="auto", standard_tools=["table_get"],
+        serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result,
+    )
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        for index, model in enumerate(("gemma-4", "minicpm5", "ornith-1.5-9b-q8", "unknown")):
+            result = adapter.pre_llm_call(session_id=str(index), task_id="read", turn_id="read",
+                                         user_message=prompt, model=model)
+            check(f"whole-table shortcut does not affect {model}", result is None)
+        before = Path(path).read_bytes()
+        result = adapter.pre_llm_call(session_id="whole", task_id="read", turn_id="read",
+                                     user_message=prompt, model="inkling-2-mini-q3")
+        check("Inkling whole-table read gets a host-owned route", result and "table_query" in result["context"])
+        reply = json.loads(adapter.execute("table_query", {}, session_id="whole", task_id="read"))
+        check("whole-table read returns all inspected rows without writing",
+              reply.get("rows", {}).get("rows") == [["widget", "active", "peter"],
+                  ["widget-core", "active", "dana"], ["gadget", "retired", "rowan"]]
+              and reply.get("changed") is False and Path(path).read_bytes() == before, repr(reply))
+        adapter.pre_llm_call(session_id="stale-whole", task_id="read", turn_id="read",
+                             user_message=prompt, model="inkling-2-mini-q3")
+        Path(path).write_bytes(before + b"\n")
+        stale = json.loads(adapter.execute("table_query", {}, session_id="stale-whole", task_id="read"))
+        check("whole-table read refuses a stale inspected address", stale.get("stale") is True, repr(stale))
+        mismatch = prompt.replace("owner", "maintainer")
+        check("whole-table route declines unverified columns",
+              plugin.safe_routed.inkling_whole_table_route(mismatch, os.getcwd()) is None)
+        ambiguous_path = scratch("corpus/tables/multiple-per-section.md")
+        ambiguous = (f"Tables in `{ambiguous_path}`:\n\n"
+                     "List every host in the Environments table with its region and size.")
+        check("whole-table route declines a non-unique heading",
+              plugin.safe_routed.inkling_whole_table_route(ambiguous, os.getcwd()) is None)
+        for invalid in ("Do not " + request, request + " Delete the table.",
+                        request[:-1] + " where status is active.",
+                        request.replace("every", "only active")):
+            check(f"whole-table intent declines constraints: {invalid}",
+                  plugin.safe_routed.inkling_whole_table_intent(invalid) is None)
+
+
+def test_inkling_checkbox_inspection():
+    from unittest.mock import patch
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(
+        requested_profile="safe-routed", standard_tools=["list_edit"],
+        serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result,
+    )
+    path = scratch("corpus/lists/tasks.md")
+    prompt = f'Lists in `{path}`:\n\nMark the "child pending" task as done, in the list under "Nested".'
+    observed = plugin.safe_routed._run_read("items", path, {"list": {"heading": "Task lists > Nested", "ordinal": 0}})
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        inkling = adapter.pre_llm_call(session_id="receipt", task_id="task", turn_id="turn",
+                                       user_message=prompt, model="inkling-2-mini-q3")
+        check("Inkling checkbox receives the actual inspected list and hash",
+              observed["text"] in inkling["context"] and observed["hash"] in inkling["context"])
+        other = adapter.pre_llm_call(session_id="receipt-other", task_id="task", turn_id="turn",
+                                     user_message=prompt, model="ornith-1.5-9b-q8")
+        check("other models retain the historical checkbox context",
+              observed["text"] not in other["context"] and observed["hash"] not in other["context"])
+        original = plugin.safe_routed._run_read
+
+        def large_read(command, *args, **kwargs):
+            result = original(command, *args, **kwargs)
+            return {**result, "text": "oversized-rendering" * 200} if command == "items" else result
+
+        with patch.object(plugin.safe_routed, "_run_read", side_effect=large_read):
+            bounded = adapter.pre_llm_call(session_id="large", task_id="task", turn_id="turn",
+                                           user_message=prompt, model="inkling-2-mini-q3")
+        check("large checkbox inspections retain observed state without flooding context",
+              "oversized-rendering" not in bounded["context"] and len(bounded["context"]) < 1024
+              and '"checked": false' in bounded["context"])
+
+
+def test_auto_profile_falls_back_to_measured():
+    saved_profile = os.environ.get("INCISE_PROFILE")
+    saved_binary = os.environ.get("INCISE_BIN")
+    saved_controls = {
+        name: os.environ.get(name)
+        for name in (
+            "INCISE_HERMES_MAX_TOKENS",
+            "INCISE_HERMES_PARALLEL_TOOL_CALLS",
+            "INCISE_HERMES_SEED",
+            "INCISE_HERMES_TRACE",
+        )
+    }
+    os.environ["INCISE_BIN"] = os.path.join(ROOT, "target", "debug", "incise")
+    try:
+        os.environ["INCISE_PROFILE"] = "measured"
+        plugin.runner.reset_cache()
+        plugin.schema_cache.reset_cache()
+        measured = plugin.schema_cache.edit_tools()
+        measured_structural = plugin.schema_cache.structural_tools()
+
+        os.environ["INCISE_PROFILE"] = "auto"
+        plugin.schema_cache.reset_cache()
+        automatic = plugin.schema_cache.edit_tools()
+        automatic_structural = plugin.schema_cache.structural_tools()
+
+        check("Hermes auto keeps measured schemas byte-identical", automatic == measured)
+        check("Hermes auto keeps measured structural reads byte-identical",
+              automatic_structural == measured_structural)
+        check("Hermes auto retains the standard eight base schemas",
+              len(automatic + automatic_structural) == 8,
+              str([schema["name"] for schema in automatic + automatic_structural]))
+
+        ctx = FakeCtx()
+        plugin.register(ctx)
+        names = [tool[0] for tool in ctx.tools]
+        base_names = [schema["name"] for schema in automatic + automatic_structural]
+        check("Hermes auto registers every routed handler",
+              names == base_names + ["md_check"]
+              + list(plugin.safe_routed.ROUTED_TOOL_NAMES), str(names))
+        check("Hermes auto registers turn planning",
+              set(ctx.hooks) == {"pre_llm_call", "pre_tool_call", "on_session_end"}, str(ctx.hooks))
+        check("Hermes auto registers narrowing and guarded execution",
+              set(ctx.middleware) == {"llm_request", "tool_execution"}, str(ctx.middleware))
+        check("Hermes routing shares the Incise subprocess cwd",
+              plugin.safe_routed.SafeRoutedAdapter._cwd() == os.getcwd())
+
+        tools = [{
+            "type": "function",
+            "function": {
+                "name": name,
+                "description": schema["description"],
+                "parameters": schema["parameters"],
+            },
+        } for name, _toolset, schema, _handler, _kw in ctx.tools]
+        foreign = {
+            "type": "function",
+            "function": {"name": "terminal", "description": "foreign", "parameters": {}},
+        }
+        request = {"messages": [], "tools": [foreign] + tools, "tool_choice": "auto"}
+
+        fallback = ctx.middleware["llm_request"](
+            request=request, session_id="s", task_id="t", turn_id="before")
+        fallback_names = [tool["function"]["name"]
+                          for tool in fallback["request"]["tools"]]
+        check("auto hides inactive route tools",
+              fallback_names == ["terminal"] + base_names, str(fallback_names))
+
+        path = scratch("corpus/lists/nested-mixed.md")
+        prompt = (
+            f'Lists in `{path}`:\n\n'
+            'Under "Asterisk markers, four-space indent", add "beta-three" '
+            'immediately after "beta-two".'
+        )
+        planned = ctx.hooks["pre_llm_call"](
+            session_id="s", task_id="t", turn_id="routed",
+            user_message=prompt, model="ornith-1.5-9b-q8")
+        check("Ornith auto plans an exact route",
+              isinstance(planned, dict) and "list_append_target" in planned.get("context", ""),
+              repr(planned))
+        trace_path = os.path.join(os.path.dirname(path), "hermes-request-trace.jsonl")
+        os.environ["INCISE_HERMES_MAX_TOKENS"] = "2048"
+        os.environ["INCISE_HERMES_PARALLEL_TOOL_CALLS"] = "false"
+        os.environ["INCISE_HERMES_SEED"] = "40"
+        os.environ["INCISE_HERMES_TRACE"] = trace_path
+        narrowed = ctx.middleware["llm_request"](
+            request=request, session_id="s", task_id="t", turn_id="routed",
+            model="ornith-1.5-9b-q8", provider="custom", api_request_id="request-1")
+        narrowed_names = [tool["function"]["name"]
+                          for tool in narrowed["request"]["tools"]]
+        check("exact routing preserves foreign tools and exposes one Incise tool",
+              narrowed_names == ["terminal", "list_append_target"], str(narrowed_names))
+        check("explicit Hermes benchmark controls reach the provider request",
+              narrowed["request"].get("max_tokens") == 2048
+              and narrowed["request"].get("parallel_tool_calls") is False
+              and narrowed["request"].get("seed") == 40,
+              json.dumps(narrowed["request"]))
+        trace_rows = [json.loads(line) for line in open(trace_path, encoding="utf-8")]
+        trace = next(row for row in trace_rows if row.get("event") == "request")
+        check("Hermes trace records provider-visible routing without messages",
+              trace.get("tools") == ["terminal", "list_append_target"]
+              and trace.get("route") == "list-append-target"
+              and trace.get("max_tokens") == 2048
+              and trace.get("parallel_tool_calls") is False
+              and trace.get("seed") == 40
+              and "messages" not in trace,
+              json.dumps(trace))
+
+        by_name = {name: handler for name, _ts, _schema, handler, _kw in ctx.tools}
+        first = json.loads(by_name["list_append_target"](
+            {}, session_id="s", task_id="t"))
+        check("routed handler applies the validated edit",
+              first.get("route") == "list-append-target"
+              and first.get("resolvedArguments", {}).get("after") == "beta-two",
+              json.dumps(first)[:300])
+        check("routed edit changed only the requested list",
+              "    * beta-three" in open(path, newline="").read())
+        after_success = ctx.middleware["llm_request"](
+            request=request, session_id="s", task_id="t", turn_id="routed")
+        check("successful route removes all Incise tools for the rest of the turn",
+              [tool["function"]["name"] for tool in after_success["request"]["tools"]]
+              == ["terminal"])
+        second = json.loads(by_name["list_append_target"](
+            {}, session_id="s", task_id="t"))
+        check("successful route cannot mutate twice",
+              "already succeeded" in second.get("error", ""), json.dumps(second))
+
+        add_row_path = scratch("corpus/tables/aligned.md")
+        add_row_prompt = (
+            f'In @{add_row_path}, add a row at the end of the Components table '
+            'for a component named "hyperwidget-assembly" with status "active" '
+            'and owner "dana".'
+        )
+        add_row_plan = ctx.hooks["pre_llm_call"](
+            session_id="add-row", task_id="add-row", turn_id="add-row",
+            user_message=add_row_prompt, model="ornith-1.5-9b-q8")
+        add_row_request = ctx.middleware["llm_request"](
+            request=request, session_id="add-row", task_id="add-row", turn_id="add-row")
+        check("new table route narrows the provider surface",
+              [tool["function"]["name"] for tool in add_row_request["request"]["tools"]]
+              == ["terminal", "table_add_row_target"]
+              and "table_add_row_target" in add_row_plan.get("context", ""),
+              json.dumps(add_row_request["request"]))
+        add_row = json.loads(by_name["table_add_row_target"](
+            {}, session_id="add-row", task_id="add-row"))
+        check("Hermes applies the host-resolved table row",
+              add_row.get("resolvedArguments") == {
+                  "table": {"heading": "Aligned table > Components", "ordinal": 0},
+                  "values": {
+                      "Component": "hyperwidget-assembly",
+                      "Status": "active",
+                      "Owner": "dana",
+                  },
+              } and "hyperwidget-assembly" in open(add_row_path, newline="").read(),
+              json.dumps(add_row)[:400])
+
+        stale_row_path = scratch("corpus/tables/aligned.md")
+        stale_row_prompt = (
+            f'In @{stale_row_path}, add a row to the Components table for a component '
+            'named "sprocket" with status "active" and owner "rowan". '
+            'Put it at the end of the table.'
+        )
+        ctx.hooks["pre_llm_call"](
+            session_id="stale-row", task_id="stale-row", turn_id="stale-row",
+            user_message=stale_row_prompt, model="ornith-1.5-9b-q8")
+        with open(stale_row_path, "a", newline="") as handle:
+            handle.write("\nexternal row change\n")
+        stale_row = json.loads(by_name["table_add_row_target"](
+            {}, session_id="stale-row", task_id="stale-row"))
+        stale_row_text = open(stale_row_path, newline="").read()
+        check("new table routes retain stale-read protection",
+              stale_row.get("stale") is True and "sprocket" not in stale_row_text
+              and stale_row_text.endswith("external row change\n"),
+              json.dumps(stale_row)[:300])
+
+        delete_row_path = scratch("corpus/tables/aligned.md")
+        ctx.hooks["pre_llm_call"](
+            session_id="delete-row", task_id="delete-row", turn_id="delete-row",
+            user_message=f"In @{delete_row_path}, remove the gadget row from the Components table.",
+            model="ornith-1.5-9b-q8")
+        delete_row = json.loads(by_name["table_delete_row_target"](
+            {}, session_id="delete-row", task_id="delete-row"))
+        check("Hermes deletes only the exact resolved row",
+              delete_row.get("resolvedArguments") == {
+                  "table": {"heading": "Aligned table > Components", "ordinal": 0},
+                  "where": {"Component": "gadget"},
+              } and "gadget" not in open(delete_row_path, newline="").read(),
+              json.dumps(delete_row)[:400])
+
+        update_path = scratch("corpus/tables/multiple-per-section.md")
+        ctx.hooks["pre_llm_call"](
+            session_id="update-cell", task_id="update-cell", turn_id="update-cell",
+            user_message=(f"In @{update_path}, the staging host stage-1 has been resized. "
+                          "Change its Size to t3.l."),
+            model="ornith-1.5-9b-q8")
+        update_cell = json.loads(by_name["table_update_cell_target"](
+            {}, session_id="update-cell", task_id="update-cell"))
+        updated_text = open(update_path, newline="").read()
+        check("Hermes updates only the labelled table cell",
+              update_cell.get("resolvedArguments") == {
+                  "table": {
+                      "heading": "Multiple tables per section > Environments",
+                      "ordinal": 1,
+                  },
+                  "where": {"Host": "stage-1"},
+                  "column": "Size",
+                  "value": "t3.l",
+              } and "stage-1 | us-west-2 | t3.l" in updated_text
+              and "web-1 | us-east-1 | m5.l" in updated_text,
+              json.dumps(update_cell)[:500])
+
+        ordinal_path = scratch("corpus/tables/multiple-per-section.md")
+        ctx.hooks["pre_llm_call"](
+            session_id="ordinal", task_id="ordinal", turn_id="ordinal",
+            user_message=(
+                f"In @{ordinal_path}, the Environments heading has three tables: "
+                "production hosts first, then staging hosts, then scratch hosts. "
+                "What host is in the staging table, and what region and size is it?"
+            ),
+            model="ornith-1.5-9b-q8")
+        ordinal = json.loads(by_name["table_query"](
+            {}, session_id="ordinal", task_id="ordinal"))
+        check("Hermes resolves the labelled ordinal table read",
+              ordinal.get("resolvedArguments") == {
+                  "table": {
+                      "heading": "Multiple tables per section > Environments",
+                      "ordinal": 1,
+                  },
+              } and "stage-1 | us-west-2 | t3.m" in ordinal.get("text", ""),
+              json.dumps(ordinal)[:500])
+
+        delete_section_path = scratch("corpus/sections/deep-nesting.md")
+        ctx.hooks["pre_llm_call"](
+            session_id="delete-section", task_id="delete-section", turn_id="delete-section",
+            user_message=(f"In @{delete_section_path}, delete the macOS section under Install, "
+                          "including everything in it."),
+            model="ornith-1.5-9b-q8")
+        delete_section = json.loads(by_name["section_delete_target"](
+            {}, session_id="delete-section", task_id="delete-section"))
+        delete_section_text = open(delete_section_path, newline="").read()
+        check("Hermes confirms and deletes only the resolved section subtree",
+              delete_section.get("resolvedArguments") == {
+                  "section": "Deep heading nesting > Install > macOS",
+                  "subtree": True,
+              } and "### macOS\n\nRequires macOS 13" not in delete_section_text
+              and "## Upgrade\n\n### macOS" in delete_section_text,
+              json.dumps(delete_section)[:400])
+
+        inkling_path = scratch("corpus/lists/nested-mixed.md")
+        inkling_prompt = (f'Lists in `{inkling_path}`:\n\n'
+                          'Under "Asterisk markers, four-space indent", add "beta-three" '
+                          'immediately after "beta-two".')
+        inkling = ctx.hooks["pre_llm_call"](
+            session_id="inkling", task_id="inkling", turn_id="inkling",
+            user_message=inkling_prompt, model="inkling-2-mini-q3")
+        check("Inkling Hermes auto selects its guarded route",
+              inkling is not None and "list_append_target" in inkling.get("context", ""), repr(inkling))
+        inkling_request = ctx.middleware["llm_request"](
+            request=request, session_id="inkling", task_id="inkling", turn_id="inkling")
+        check("Inkling Hermes auto retains foreign tools and selects its route",
+              [tool["function"]["name"] for tool in inkling_request["request"]["tools"]]
+              == ["terminal", "list_append_target"])
+
+        unknown = ctx.hooks["pre_llm_call"](
+            session_id="s", task_id="t", turn_id="unknown",
+            user_message=prompt, model="some-new-model")
+        check("unknown auto identity stays on standard", unknown is None, repr(unknown))
+        unknown_request = ctx.middleware["llm_request"](
+            request=request, session_id="s", task_id="t", turn_id="unknown")
+        check("unknown auto identity retains the standard surface",
+              [tool["function"]["name"] for tool in unknown_request["request"]["tools"]]
+              == ["terminal"] + base_names)
+
+        minicpm = ctx.hooks["pre_llm_call"](
+            session_id="minicpm", task_id="minicpm", turn_id="minicpm",
+            user_message=add_row_prompt, model="MiniCPM5-2B-Q8_0")
+        check("MiniCPM auto selects its measured route",
+              minicpm is not None and "table_add_row_target" in minicpm.get("context", ""),
+              repr(minicpm))
+        minicpm_request = ctx.middleware["llm_request"](
+            request=request, session_id="minicpm", task_id="minicpm", turn_id="minicpm")
+        check("MiniCPM auto narrows to the measured route",
+              [tool["function"]["name"] for tool in minicpm_request["request"]["tools"]]
+              == ["terminal", "table_add_row_target"])
+
+        stale_path = scratch("corpus/lists/nested-mixed.md")
+        stale_prompt = (
+            f'Lists in `{stale_path}`:\n\n'
+            'Under "Asterisk markers, four-space indent", add "beta-three" '
+            'immediately after "beta-two".'
+        )
+        ctx.hooks["pre_llm_call"](
+            session_id="stale", task_id="stale", turn_id="stale",
+            user_message=stale_prompt, model="ornith-1.5-9b-q8")
+        with open(stale_path, "a", newline="") as handle:
+            handle.write("\nexternal change\n")
+        stale = json.loads(by_name["list_append_target"](
+            {}, session_id="stale", task_id="stale"))
+        stale_text = open(stale_path, newline="").read()
+        check("routed writes retain stale-read protection",
+              stale.get("stale") is True and "beta-three" not in stale_text
+              and stale_text.endswith("external change\n"), json.dumps(stale)[:240])
+
+        release_success_path = scratch("corpus/frontmatter/rich.md")
+        release_success_prompt = (
+            f'Frontmatter in `{release_success_path}`: YAML\n\n'
+            'Update the version to 0.5.0, and set `released` to 2026-09-12.'
+        )
+        ctx.hooks["pre_llm_call"](
+            session_id="compound-success", task_id="compound-success",
+            turn_id="compound-success", user_message=release_success_prompt,
+            model="ornith-1.5-9b-q8")
+        compound_success = json.loads(by_name["frontmatter_release_target"](
+            {}, session_id="compound-success", task_id="compound-success"))
+        compound_description = compound_success.get("description", "")
+        check("compound success reports every completed update",
+              "2 operations" in compound_description
+              and "`version`" in compound_description
+              and "`released`" in compound_description,
+              compound_description)
+
+        release_path = scratch("corpus/frontmatter/rich.md")
+        release_before = open(release_path, "rb").read()
+        release_prompt = (
+            f'Frontmatter in `{release_path}`: YAML\n\n'
+            'Update the version to 0.5.0, and set `released` to 2026-09-12.'
+        )
+        ctx.hooks["pre_llm_call"](
+            session_id="compound", task_id="compound", turn_id="compound",
+            user_message=release_prompt, model="ornith-1.5-9b-q8")
+        real_invoke = plugin.runner.invoke
+        calls = []
+
+        def fail_second(argv, timeout=30.0):
+            calls.append(list(argv))
+            if len(calls) == 2:
+                return plugin.runner.EXIT_REFUSED, {
+                    "ok": False, "error": "simulated second-step refusal"
+                }, ""
+            return real_invoke(argv, timeout)
+
+        plugin.runner.invoke = fail_second
+        try:
+            compound = json.loads(by_name["frontmatter_release_target"](
+                {}, session_id="compound", task_id="compound"))
+        finally:
+            plugin.runner.invoke = real_invoke
+        check("compound route reports a refused follow-up",
+              "simulated second-step refusal" in compound.get("error", ""),
+              json.dumps(compound))
+        check("compound route rolls the first write back byte-for-byte",
+              open(release_path, "rb").read() == release_before)
+
+        external_path = scratch("corpus/frontmatter/rich.md")
+        ctx.hooks["pre_llm_call"](
+            session_id="external-compound", task_id="external-compound", turn_id="external-compound",
+            user_message=(f'Frontmatter in `{external_path}`: YAML\n\n'
+                          'Update the version to 0.5.0, and set `released` to 2026-09-12.'),
+            model="ornith-1.5-9b-q8")
+        progress = {}
+
+        def fail_after_external_update(argv, timeout=30.0):
+            if not progress:
+                result = real_invoke(argv, timeout)
+                progress["hash"] = result[1]["hash"]
+                return result
+            code, payload, _ = real_invoke(["frontmatter-set", external_path, "--args", json.dumps({
+                "key": "title", "value": "external update", "must_exist": True}),
+                "--if-match", progress["hash"]])
+            checked = real_invoke(["check", external_path])[1]
+            assert code == 0 and payload["ok"] and checked["status"] == "clean"
+            progress["external_bytes"] = Path(external_path).read_bytes()
+            return plugin.runner.EXIT_REFUSED, {"ok": False, "error": "simulated follow-up refusal"}, ""
+
+        plugin.runner.invoke = fail_after_external_update
+        try:
+            partial = json.loads(by_name["frontmatter_release_target"](
+                {}, session_id="external-compound", task_id="external-compound"))
+        finally:
+            plugin.runner.invoke = real_invoke
+        check("compound failure preserves a detected external update rather than rolling over it",
+              Path(external_path).read_bytes() == progress["external_bytes"])
+        check("compound external-change refusal truthfully reports partial progress",
+              partial.get("partialProgress") is True and "earlier step succeeded" in partial.get("error", "")
+              and b"version: 0.5.0" in progress["external_bytes"]
+              and b"released:" not in progress["external_bytes"])
+    finally:
+        if saved_profile is None:
+            os.environ.pop("INCISE_PROFILE", None)
+        else:
+            os.environ["INCISE_PROFILE"] = saved_profile
+        if saved_binary is None:
+            os.environ.pop("INCISE_BIN", None)
+        else:
+            os.environ["INCISE_BIN"] = saved_binary
+        for name, value in saved_controls.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+        plugin.runner.reset_cache()
+        plugin.schema_cache.reset_cache()
+
+
+def main():
+    print("plugin: translation")
+    test_normalize()
+    test_home_paths_are_expanded_before_invocation()
+    print("plugin: edits")
+    test_edit_applies()
+    test_frontmatter_edit_applies()
+    test_frontmatter_flow_collection_refusal_is_verbatim()
+    test_refusal_is_verbatim()
+    test_same_file_edits_are_serialized()
+    test_long_refusal_is_capped_by_the_host()
+    test_unknown_action()
+    test_missing_path()
+    print("plugin: reads")
+    test_view_is_byte_identical()
+    test_read_tools_have_nothing_to_absorb()
+    test_a_read_argument_is_not_pre_validated()
+    print("plugin: safety")
+    test_denied_write_never_reaches_the_binary()
+    test_safety_fails_closed()
+    print("plugin: registration")
+    test_register()
+    test_explicit_check_skill_surface()
+    test_every_published_action_can_be_invoked()
+    test_check_fn()
+    test_source_binary_prefers_newest_build()
+    print("plugin: safe-small profile")
+    test_safe_small_profile()
+    print("plugin: auto fallback profile")
+    test_inkling_identity()
+    test_route_manifest_declarations()
+    test_inkling_discovery_transport()
+    test_sensenova_discovery_transport()
+    test_sensenova_request_policy()
+    test_sensenova_reply_only_policy()
+    test_sensenova_prepared_reports()
+    test_inkling_whole_table_read()
+    test_inkling_checkbox_inspection()
+    test_auto_profile_falls_back_to_measured()
+
+    print()
+    if FAILURES:
+        print(f"{len(FAILURES)} failure(s): {', '.join(FAILURES)}")
+        return 1
+    print("all checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

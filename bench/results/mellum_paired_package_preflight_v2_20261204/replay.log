@@ -1,0 +1,18 @@
+32403 recorded tool calls, both replays asked about each
+
+  headroom                     regrade_snapshot               calls
+  edit                         edit                           22485
+  skip                         edit                            7113   <-- one-sided
+                                                              e.g. bench/results/arma_sections.jsonl:0:0 patch
+  read                         read                            1682
+  skip                         read                            1114   <-- one-sided
+                                                              e.g. bench/results/gemma_roadmap_20260921_baseline.jsonl:67:1 md_lists
+  skip                         skip                               9
+
+asymmetries on the list, and why each is correct:
+  headroom skips 'arguments are not an object'
+    `armb.run_trial` decodes inside the `try` that wraps the call, so a non-object payload was answered with the decode error and no op ran. `headroom.py` refuses to invent a `section-None`; `regrade_snapshot.py` hashes whatever `normalize` does with it, which is a behaviour worth pinning even though no model saw it.
+  headroom skips 'tool no scheme publishes'
+    Arm A's `patch` is executed by `arma.py` and never goes near `apply_op`; replaying it manufactures `unknown operation "patch"` 380 times, a sentence no model in that arm was shown. `headroom.py` counts a population and must not invent one. `regrade_snapshot.py` is a regression corpus over calls, not a census, and hashing what the executor does with an unknown name is a real regression signal.
+
+OK: the two replays agree about every recorded call, or disagree only where the list says they should.

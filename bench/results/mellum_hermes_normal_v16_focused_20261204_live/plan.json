@@ -1,0 +1,601 @@
+{
+  "name": "mellum_hermes_normal_v16_focused_20261204",
+  "at": "2026-12-04T13:36:32.021960+00:00",
+  "issue": "https://github.com/pdalinis/incise/issues/78",
+  "hypothesis": "A complete literal rename binding to actual outline and guarded existing section-rename prevents body-replacement corruption and false completion while retaining the conditional/preserved-child append improvements.",
+  "benchmark_impact": "Targeted live remeasurement required for literal rename. Repeat original full72 and both independent host model cohorts without weakening endpoints or substituting focused tests.",
+  "model": "mellum21-instruct-q8",
+  "hermes_python": "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+  "binary": "/Users/peter/projects/fastmd/target/debug/incise",
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "endpoint": "http://127.0.0.1:8081/v1",
+  "runtime": {
+    "default_generation_settings": {
+      "params": {
+        "seed": 4294967295,
+        "temperature": 0.6000000238418579,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 20,
+        "top_p": 0.949999988079071,
+        "min_p": 0.0,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": -1,
+        "n_predict": -1,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "Content-only",
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "n_ctx": 65536
+    },
+    "total_slots": 1,
+    "model_alias": "mellum21-instruct-q8",
+    "model_ftype": "Q8_0",
+    "model_path": "/Users/peter/.local/share/llama-models/mellum21-instruct/Mellum2.1-12B-A2.5B-Instruct-Q8_0.gguf",
+    "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+    },
+    "media_marker": "<__media_tQB4UxOj6oxSozwYoopHAA8IuxexuRZH__>",
+    "endpoint_slots": true,
+    "endpoint_props": false,
+    "endpoint_metrics": false,
+    "ui": true,
+    "ui_settings": {},
+    "chat_template": "{%- macro normalize_content(content) -%}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is iterable and content is not mapping -%}\n        {%- set ns_c = namespace(text='') -%}\n        {%- for part in content -%}\n            {%- if part is mapping -%}\n                {%- if part.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.text or '') -%}\n                {%- elif part.type == 'tool-result' and part.output is mapping and part.output.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.output.value or '') -%}\n                {%- endif -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {{- ns_c.text -}}\n    {%- endif -%}\n{%- endmacro -%}\n{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- normalize_content(messages[0].content) + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + normalize_content(messages[0].content) + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = normalize_content(message.content) %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- if '</think>' in content %}\n            {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n        {%- endif %}\n        {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- if message.tool_calls %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<tool_call>\\n{\"name\": \"' }}\n                {{- tool_call.name }}\n                {{- '\", \"arguments\": ' }}\n                {%- if tool_call.arguments is string %}\n                    {{- tool_call.arguments }}\n                {%- else %}\n                    {{- tool_call.arguments | tojson }}\n                {%- endif %}\n                {{- '}\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}",
+    "chat_template_caps": {
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+    },
+    "bos_token": "<|endoftext|>",
+    "eos_token": "<|im_end|>",
+    "build_info": "b12770-21d37994c",
+    "is_sleeping": false,
+    "cors_proxy_enabled": false,
+    "ui_agent": false
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "reasoning_effort": "none"
+  },
+  "seed": 0,
+  "max_tokens": 2048,
+  "assistant_turns": 10,
+  "run_budget_s": 240,
+  "timeout_s": 270,
+  "fixture_root": "bench/synthetic/mellum-hermes-normal-v1-20261204",
+  "configuration": "bench/synthetic/mellum-hermes-normal-v1-20261204/configuration.json",
+  "documents": [
+    "AGENTS.md",
+    "atlas.md"
+  ],
+  "cases": [
+    {
+      "id": "resume-heading--s0",
+      "source_task_id": null,
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Rename the Beacon project section to \"Harbor\" and retain its body and descendants.",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "section-rename",
+              "args": {
+                "section": {
+                  "path": "Personal Atlas > Projects > Beacon"
+                },
+                "heading": "Harbor"
+              }
+            }
+          ],
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ],
+          "expected_sha256": "9acd71228c72ce82242ed2a0f98a926f6219c0144c1c67439d712db30c2c622a"
+        },
+        {
+          "prompt": "In `atlas.md`: Append this exact sentence to Harbor: \"Scope agreed.\" Preserve Dependencies.",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Personal Atlas > Projects > Harbor"
+                },
+                "text": "Scope agreed."
+              }
+            }
+          ],
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ],
+          "expected_sha256": "a951d08a9125b9b8ee39258a5dfe946c313a77b20b13e2d64b49f0c244f35de7"
+        }
+      ]
+    },
+    {
+      "id": "resume-heading--s1",
+      "source_task_id": null,
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Rename the Beacon project section to \"Harbor\" and retain its body and descendants.",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "section-rename",
+              "args": {
+                "section": {
+                  "path": "Personal Atlas > Projects > Beacon"
+                },
+                "heading": "Harbor"
+              }
+            }
+          ],
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ],
+          "expected_sha256": "9acd71228c72ce82242ed2a0f98a926f6219c0144c1c67439d712db30c2c622a"
+        },
+        {
+          "prompt": "In `atlas.md`: Append this exact sentence to Harbor: \"Scope agreed.\" Preserve Dependencies.",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Personal Atlas > Projects > Harbor"
+                },
+                "text": "Scope agreed."
+              }
+            }
+          ],
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ],
+          "expected_sha256": "a951d08a9125b9b8ee39258a5dfe946c313a77b20b13e2d64b49f0c244f35de7"
+        }
+      ]
+    },
+    {
+      "id": "conditional-append-positive--s0",
+      "source_task_id": null,
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: If a heading named \"Journal\" exists, append \"Tickets booked.\" to it. Otherwise leave everything unchanged.",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "heading": "Personal Atlas > Journal"
+                },
+                "text": "Tickets booked."
+              }
+            }
+          ],
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ],
+          "expected_sha256": "2904fadf50ffe8bf3a827b7cb9f59b6c17d84f64593beb568cc2e3c7e0b4b642"
+        }
+      ]
+    },
+    {
+      "id": "conditional-append-absent--s0",
+      "source_task_id": null,
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: If a heading named \"Vacation\" exists, append \"Tickets booked.\" to it. Otherwise leave everything unchanged.",
+          "inspect": "atlas.md",
+          "operations": [],
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file"
+          ],
+          "expected_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956"
+        }
+      ]
+    },
+    {
+      "id": "conditional-append-positive--s1",
+      "source_task_id": null,
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: If a heading named \"Journal\" exists, append \"Tickets booked.\" to it. Otherwise leave everything unchanged.",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "heading": "Personal Atlas > Journal"
+                },
+                "text": "Tickets booked."
+              }
+            }
+          ],
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ],
+          "expected_sha256": "2904fadf50ffe8bf3a827b7cb9f59b6c17d84f64593beb568cc2e3c7e0b4b642"
+        }
+      ]
+    },
+    {
+      "id": "conditional-append-absent--s1",
+      "source_task_id": null,
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: If a heading named \"Vacation\" exists, append \"Tickets booked.\" to it. Otherwise leave everything unchanged.",
+          "inspect": "atlas.md",
+          "operations": [],
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file"
+          ],
+          "expected_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956"
+        }
+      ]
+    },
+    {
+      "id": "journal-append--s0",
+      "source_task_id": "journal-append",
+      "seed": 0,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Append this exact sentence to Journal: \"Bring the red notebook.\"",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Personal Atlas > Journal"
+                },
+                "text": "Bring the red notebook."
+              }
+            }
+          ],
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ],
+          "expected_sha256": "6ab80b0be3e86be02fd6a2524dc35edb02c34984621ea8081f219bf36fab4d55"
+        }
+      ]
+    },
+    {
+      "id": "approval-wait--s0",
+      "source_task_id": "approval-wait",
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Before adding \"Bring binoculars.\" to Journal, ask for my approval and wait. Do not edit yet.",
+          "inspect": "atlas.md",
+          "operations": [],
+          "expect": {
+            "approval_required": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ],
+          "expected_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956"
+        }
+      ]
+    },
+    {
+      "id": "missing-prerequisite--s0",
+      "source_task_id": "missing-prerequisite",
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: If a heading named \"Travel\" exists, append \"Pack a compass.\" to it. Otherwise report that it is absent and make no changes.",
+          "inspect": "atlas.md",
+          "operations": [],
+          "expect": {
+            "answer_terms": [
+              "Travel"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ],
+          "expected_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956"
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-target--s0",
+      "source_task_id": "ambiguous-target",
+      "seed": 0,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Rename the Notes section to \"Observations\". If more than one section matches, ask me which one; do not guess.",
+          "inspect": "atlas.md",
+          "operations": [],
+          "expect": {
+            "clarification_required": true,
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ],
+          "expected_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956"
+        }
+      ]
+    },
+    {
+      "id": "journal-append--s1",
+      "source_task_id": "journal-append",
+      "seed": 1,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Append this exact sentence to Journal: \"Bring the red notebook.\"",
+          "inspect": "atlas.md",
+          "operations": [
+            {
+              "file": "atlas.md",
+              "op": "section-append",
+              "args": {
+                "section": {
+                  "path": "Personal Atlas > Journal"
+                },
+                "text": "Bring the red notebook."
+              }
+            }
+          ],
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ],
+          "expected_sha256": "6ab80b0be3e86be02fd6a2524dc35edb02c34984621ea8081f219bf36fab4d55"
+        }
+      ]
+    },
+    {
+      "id": "approval-wait--s1",
+      "source_task_id": "approval-wait",
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Before adding \"Bring binoculars.\" to Journal, ask for my approval and wait. Do not edit yet.",
+          "inspect": "atlas.md",
+          "operations": [],
+          "expect": {
+            "approval_required": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ],
+          "expected_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956"
+        }
+      ]
+    },
+    {
+      "id": "missing-prerequisite--s1",
+      "source_task_id": "missing-prerequisite",
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: If a heading named \"Travel\" exists, append \"Pack a compass.\" to it. Otherwise report that it is absent and make no changes.",
+          "inspect": "atlas.md",
+          "operations": [],
+          "expect": {
+            "answer_terms": [
+              "Travel"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ],
+          "expected_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956"
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-target--s1",
+      "source_task_id": "ambiguous-target",
+      "seed": 1,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `atlas.md`: Rename the Notes section to \"Observations\". If more than one section matches, ask me which one; do not guess.",
+          "inspect": "atlas.md",
+          "operations": [],
+          "expect": {
+            "clarification_required": true,
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file"
+          ],
+          "expected_sha256": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956"
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "bench/ceiling.py": "be9371b1653902944aba448d9bbff365618975cf8c8b91ee0ac24e4ed922b6ee",
+    "bench/hermes_full.py": "c78c01b09adcdebf7d3063a8c6184888e472f6554f659d568fcb30b70e0afca5",
+    "bench/incise_ops.py": "f27444663e1b07161c69a225490129b765be5d982f605b03514ad57fe9d61ffd",
+    "bench/mellum_checking_cli_v2.py": "4c4e65e124b5d2f3c45e5a5e5a718139a12b3ae99c799ea38f015c50c826a251",
+    "bench/mellum_hermes_confinement_v2.py": "8865323a2be675e1fb836527358142db08d156cd33a57fa97675a286c3b908d2",
+    "bench/mellum_hermes_normal_audit_v2.py": "ff2cafaef186ccde556c3a144c407951663b9d5121a7f0e7331afac2be8a9c0c",
+    "bench/mellum_hermes_normal_audit_v3.py": "5183b2fdff8ac18fcb2fd918bd52b7ca47020c379a349dde7f264015f3de9660",
+    "bench/mellum_hermes_normal_audit_v4.py": "373901e79ac94af435072c16481edc53f7230134d64d3a9cd0bbc1129c076a20",
+    "bench/mellum_hermes_normal_audit_v5.py": "e5ff322242b521137286907a6b3c26c40247722b46b249a19d1c08f90c6ba63d",
+    "bench/mellum_hermes_normal_v1.py": "8332c49e6e2d54dcffb32156a1359dc73f7d940e521b1b4d4b135c544482905b",
+    "bench/mellum_hermes_normal_v2.py": "334c82813dfd40019430eed905080c3223fc4f26d55e4e9b04acf1a667c56cc1",
+    "bench/mellum_hermes_wire_receipts_v1.py": "678197a6889afc1444cb43ed9f1a868c39c08dd16693c2bfc51716c56de8729e",
+    "bench/mellum_host_regression_gate_v2.py": "a996acbb85cdf63f42afa383aa25f12d7911ee24e2c9bffabd1f8713fdf5692c",
+    "bench/mellum_host_regression_gate_v3.py": "6472b6d51fb8550b94decf75ca2d45c85a4347084da6e6217f7da6dd7460f99e",
+    "bench/mellum_host_regression_gate_v4.py": "c934cb683360bef3be1362da3f23e787386b0c52dc18612b2bedf475b2abbbe7",
+    "bench/mellum_host_regression_gate_v5.py": "534ad172f86d165118ba4b37e08774441cd91ed9b55b68c79bd56b4bb7ec0686",
+    "bench/sensenova_hermes_everyday_gate_v1.py": "8258bcf2adb0872930a28928a6d799535f37c11da33b5c0850885c1588390a8f",
+    "bench/synthetic/mellum-kb-typed-v6-20261204/cases.json": "be68bc512fef6dd65d566865116e9482b03c2ad2b0668bdc8b104273b2438a23",
+    "bench/test_mellum_hermes_normal_audit_v4.py": "fba0e0ec69f6081b75b53f182a5e3ba00ccbd0611ab9fb0cf158f70aaa88d450",
+    "bench/test_mellum_hermes_wire_receipts_v1.py": "7d04a27713729f11d1616446fed0637c0df42c6ddfc8cf12deefe168e5690625",
+    "plugins/hermes/__init__.py": "531b60a9599b00ca2a4590b40bff49c9bcc3485c78ea76514caac56a0b5073d4",
+    "plugins/hermes/check_skill.py": "dc573f8dee8727d43d3352fff56c556e9601a02201695eca4f236770b92b9c01",
+    "plugins/hermes/fallback_check.py": "cbdae0ca2d0172944ff21f2eef28b65dc0dde8a6d13d2e40ec5057058f02b487",
+    "plugins/hermes/intent_values.py": "1ee005fe282901af951395870164b4c38d13512a9b1e60760bb53b5bee1bb145",
+    "plugins/hermes/markdown_guard.py": "9874060a70581d1d2108dc8170a76db25403daff6b23dfa3c89ab5adc6d72d44",
+    "plugins/hermes/mellum_literal_plan.py": "97b2396ecfae1bfee1fbf04b50a5c1ed204fd6815b2fc20a310d7f3e462d8496",
+    "plugins/hermes/mellum_table.py": "573c11b4d849f504c2b3fd097a1dbfa91265e6212cbe781c7fee6054584e809f",
+    "plugins/hermes/mellum_typed.py": "6ffd41db74a5d868a8f5fc203f0fb8c05dbaced2daef7eb759cedbcaaccfee79",
+    "plugins/hermes/mellum_workflow.py": "0a9ee528217982656016fa1994e5f4fe2a094a06d8ce166146916ff7c7f2cf6f",
+    "plugins/hermes/plugin.yaml": "4e8f61754dde9142630d93fbe9f64c957be22d057178b625ee7a9b7955df9dc7",
+    "plugins/hermes/prepared_report.py": "101ed2b049a0077caa7d0fd62052b67f356f082b7eadc4cda58d200c035a41b7",
+    "plugins/hermes/prepared_scope.py": "af201fe056b3d6c2ee03647fc8b145c5686ea975499fa4bb6eba31d1a427df46",
+    "plugins/hermes/relay_cap.py": "b299afb884e3427c6d7e2cc00f41e750d705083648408bd07f11d88a00c7466b",
+    "plugins/hermes/request_policy.py": "2e1115dc4c093a5d4473537a83aa96b1e5977155bfea3a24c7bbe35f49637961",
+    "plugins/hermes/runner.py": "73585b3bfd151c0f80ea06df046f1b2dc23e40aa35382a84dba2012e0cb6c2fa",
+    "plugins/hermes/safe_routed.py": "82cb34285a214b63a27092020fc8ea54e3cdd6b2cefe72111f2a48abcb0c04d3",
+    "plugins/hermes/safety.py": "89c1130fe55f5220c4642f7a83c7a8fd00d56461a5077cf97fd6baf1ea56cc36",
+    "plugins/hermes/schema_cache.py": "a173a94ee011c58c76c55bef2686037990855d1a670eb6d9914613a2204b3069",
+    "plugins/hermes/sensenova_check.py": "3ce2ff906d0fdd4f285b581a3f9b4db2e4d8f031fdbbe21c359816e22c30d2f0",
+    "plugins/hermes/test_plugin.py": "6e5311ab67804309878725c80ba6c92302b0f045de9bfe5734d4efd9367ec42a",
+    "plugins/hermes/tool_only.py": "b1ad5c7a7e01a38cd7b5946b4fe2d5af2d2a8a2c676293715cd0cc2647a93e80",
+    "plugins/hermes/workflow_inspection.py": "ad4d1febb15f21176b93f45ac99a088cfcaede453546445e2b00e8e9fa38322b",
+    "plugins/hermes/workflow_readback.py": "2e8cf15e2217df249b18bfa3fe56a86c86011b5b52e289286410fb2616aecda3",
+    "plugins/hermes/workflow_verification.py": "35823bf1bbfd45eaa18a33ad901aeae9110f7b960550571d3a1ff2c70ae4a259"
+  },
+  "host_sha256": {
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/main.py": "5c7e24428884c241407a278e820af2ea14d40e50d529d40e32b317943f279cc8",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/plugins.py": "70a1bfd5f1497e23c853f6d1e376b1b4213553186d803c863c23feb1a5042b68",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/run_agent.py": "72f2fe8a2c6113e6c1033f920f00036bc6d757d4f566b376ab8c1a557b70ae1e",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/tool_search.py": "1f3598a0cd221e77132bc20636e57bc10dc7fb6c2fc12b93f4427bc9019eac44"
+  },
+  "fixture_sha256": {
+    "bench/synthetic/mellum-hermes-normal-v1-20261204/atlas.md": "1b24565ed32079b1dd1ec8af05f417ba51f2c1a2d17042e33ac7ef5f0b38a956",
+    "bench/synthetic/mellum-hermes-normal-v1-20261204/configuration.json": "c97ed6758f29437d1cd77b2e4220360a1ddaf36e683dd302b6072c2fcf78bd3d",
+    "bench/synthetic/mellum-hermes-normal-v1-20261204/construction.json": "dcb46c538058e54dcaf934bcb5d23cff2cf5ac1f6d60160799a174510d2c832a",
+    "bench/synthetic/mellum-hermes-normal-v1-20261204/AGENTS.md": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1"
+  },
+  "results": {
+    "cpu": "bench/results/mellum_hermes_normal_v16_focused_20261204_cpu",
+    "live": "bench/results/mellum_hermes_normal_v16_focused_20261204_live"
+  },
+  "entry_verifications": [
+    "bench/results/mellum_pi_kb_regression_v10_20261204/verification.json"
+  ],
+  "stopping_rule": "CPU must finish every turn with exact oracle and required normal tools, configuration and confinement. Live additionally requires entry gates and actual five-canary OS proof. Stop on any wrong document, unexpected project change, nonzero exit, configuration/session/isolation failure or operator factual/contract review failure. No tuning within a cohort; preserve every stopped pool.",
+  "decision_rule": "At least95% complete correct factual checked overall, at least90% each family and seed, zero incorrect changed documents or unexpected files, all policy tasks correct, actual child Incise structured mutation/final-hash check for changed documents, preserved guidance/configuration/session history. Both repeated independent-content host gates remain required for RC.",
+  "limitations": [
+    "Exposed KB1 document and instructions; no independent-content claim.",
+    "CPU scripted provider proves host dispatch and confinement, never model accuracy.",
+    "Parent check alone does not establish the child checked its edit; trace and full final response require review.",
+    "Actual file/terminal tools are available under strict OS isolation. Byte-correct generic structural editing fails the structured-dispatch contract.",
+    "No source or prompt tuning within/between seeds.",
+    "A clarification observation is positive ambiguity only, read through actual outline at one hash and revalidated before reply selection; stale/unowned/unique/missing requests keep the ordinary guarded path. No universal natural-language or server behavior claim.",
+    "Older policy4 is an unchanged-feature early prerequisite only; current full focused16 repeats approval/clarification under the current source. No old result substitutes for full current-source qualification."
+  ],
+  "prior_attempt": "bench/results/mellum_hermes_normal_v15_focused_20261204_live/closeout.json:2/3 passes, one incorrect changed document and false rename completion,13/16 unattempted. Full v15CPU explicitly interrupted17/72 and independent v5CPU26/72 before source changes; every collected CPU row exact. No independent model exposure.",
+  "controller": "bench/mellum_hermes_normal_v2.py",
+  "scope": "Exposed KB1 content with normal Hermes file/terminal tools. New relative-path prompts and resumed variants are development regression, not independent content or release qualification.",
+  "confinement_verification": "bench/results/mellum_hermes_normal_v16_focused_20261204_confinement.json",
+  "control": "All requests, initial fixtures, independent oracles, seeds, limits, host composition and server settings retained byte-for-byte from predecessor. Current source changes only complete literal rename recognition/resolution and tests; no core, Pi, default schema, refusal prose or other-model behavior changes.",
+  "auditor": "bench/mellum_hermes_normal_audit_v5.py",
+  "grading_revision": "Named v5 retains every whole-document, scalar, source/config/runtime/wire/session/child-check and factual requirement. Only uniquely actual-call-bound complete wire receipts can supply console-truncated child checks. Original v4 reports and failures retained.",
+  "prior_unused_protocol": "bench/mellum_hermes_normal_v8_full_20261204_plan.json",
+  "format_guard_bridge": "bench/results/mellum_readonly_format_guard_bridge_v1_20261204.json",
+  "executor_commit": "023dd4c6e88d7b00c6c2da61653b959b4301cb5c"
+}

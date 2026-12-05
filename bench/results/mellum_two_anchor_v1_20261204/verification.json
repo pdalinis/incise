@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-05T00:54:00.166198+00:00",
+  "scope": "Deterministic two-anchor list insertion binding; actual model recovery not yet measured.",
+  "commands": {
+    "pi": [
+      [
+        "npm",
+        "test"
+      ],
+      "plugins/pi"
+    ],
+    "typecheck": [
+      [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "plugins/pi"
+    ],
+    "hermes": [
+      [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "."
+    ],
+    "evaluation": [
+      [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_mellum_*.py"
+      ],
+      "."
+    ]
+  },
+  "process_exits": {
+    "pi": 0,
+    "typecheck": 0,
+    "hermes": 0,
+    "evaluation": 0
+  },
+  "reach_sha256": "8f557aece0b16d9a7e668167e3474f51c8b140f1969ec6f307a9c8fff1061142",
+  "source_sha256": {
+    "plugins/pi/extension/literal-requests.ts": "7376e7e325430ce617040e9ef41c20d2c7331746b80d6276cea3f1f1b7ccce4a",
+    "plugins/pi/extension/literal-binding.ts": "8532ad7633351e3542e964c87cf4619a832d318ee6f2a03e155901f010405774",
+    "plugins/hermes/mellum_literal_plan.py": "21ff37bcaa90f292d5ec4e267a207c1ae49c93ed19d3886578869da8d6336dbc",
+    "plugins/pi/test/literal-requests.test.ts": "0bad4c3a85e37ac66ea1ece89dbada360e54ba8bc2b65e7372547588ac74af08",
+    "plugins/pi/test/prepared-writes.test.ts": "04f4cdfa4a5c43baaedbdae153b2b4ee070e230ff624bd4ebfa1a7f293e680a4",
+    "plugins/pi/test/literal-binding.test.ts": "29dc5c2524e671427a44e46f7ba5686fe518787b96bda803f1052e55cf1dfa7a",
+    "plugins/hermes/test_plugin.py": "972ed5bb97765fb64c89c04f45c1ecc6d7a3a84c8dbffaca0d61320749f285be"
+  },
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "logs_sha256": {
+    "typecheck-v2.log": "7b6b00cc7d0eaf78b9f9e11f43825a9dc5fc8b6bbf6896e19a8e1ceee3a53bdd",
+    "hermes-v2.log": "95654089befbfd25e1554d670692c853fd0b8fa123285599bbda210f9441c1ec",
+    "evaluation-v2.log": "7b455906c15dd63717fe36ae56cff5b13e32b983ef112ca71e79b625d0b5abed",
+    "pi-v2.log": "49b62792b90b052f1231303687450545ffa2589552a30ea2d6c9302714484450"
+  },
+  "prior_test_logs": "v1 logs showed pass but session handles no longer available after compaction; v2 collects authoritative process exits. No product changes between v1/v2.",
+  "actual_model_calls": 0,
+  "candidate_gate": false
+}

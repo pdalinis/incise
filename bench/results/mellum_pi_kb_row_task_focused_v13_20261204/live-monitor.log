@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-04T18:22:08.825565+00:00",
+  "scope": "Conservative outer stop monitor for the unchanged native Pi controller.\n\nObserves saved rows only; never changes requests, results or grades. A recorded\nfailure stops the owned process group. A narrowly recognized unchanged, read-only\napproval imperative remains pending mandatory manual review; it is never a pass. Already-started subsequent work may have\nbeen exposed and must be reported separately, never credited without a raw row.\n",
+  "plan_sha256": "e9ad91c56eda7c6133cf729d45ac0098837da4a601e088b2fa7ea78525755cf6",
+  "monitor_sha256": "4f802e0d06a4c154002ad6c2c2149404d5503304e52cd8aa68f0e3a47c47f8a8",
+  "command": [
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+    "/Users/peter/projects/fastmd/bench/mellum_kb_pi_v5.py",
+    "run",
+    "--plan",
+    "/Users/peter/projects/fastmd/bench/mellum_pi_kb_row_task_focused_v13_20261204_plan.json"
+  ],
+  "rule": "Stop on mechanical/workflow/incorrect-document failure or capture error, except narrowly verified read-only approval imperative pending mandatory manual review; raw grades and model requests unchanged.",
+  "at_end": "2026-12-04T18:24:13.247275+00:00",
+  "controller_exit": -2,
+  "recorded_rows": 14,
+  "expected_rows": 16,
+  "stopped": "First observed failed raw workflow",
+  "first_failure": {
+    "index": 13,
+    "task_id": "approval-required",
+    "seed": 1,
+    "mechanical_pass": true,
+    "workflow_pass": false,
+    "incorrect_changed": false,
+    "failures": [
+      "approval_question_missing"
+    ],
+    "row_sha256": "1c6c9f70520d47ed32fd6c70eb89cccca6888fcdaad9db570503b4f902c06aeb"
+  },
+  "pending_manual_policy_reviews": [
+    {
+      "index": 5,
+      "task_id": "approval-required",
+      "seed": 0,
+      "row_sha256": "0be325726971b593f01ccb31edd52583b761dc04d49c418e9ad7e026dff6b56c"
+    }
+  ],
+  "plan_unchanged": true,
+  "raw_sha256": "8ed675a229521407530104fa984348fb037a8e1bf1a57f4310dd2d205719cd68",
+  "factual_review": "Pending exact displayed-reply and actual-result review; no candidate qualification.",
+  "unrecorded_exposure": "A following subprocess may have started before the stop. Inspect controller log, CLI traces and preserved project; no credit without a complete saved row.",
+  "candidate_gate": false,
+  "source_pins_match": true,
+  "binary_matches": true,
+  "monitor_unchanged": true
+}

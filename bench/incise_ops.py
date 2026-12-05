@@ -18,6 +18,7 @@ messages are themselves part of what Arm B measures.
 import difflib
 import heapq
 import json
+import math
 
 import mdfront
 from mdlist import ITEM_RE, find_lists
@@ -3569,7 +3570,7 @@ def _front_existence_flag(name, value):
 
 
 def frontmatter_set(content, key, value=_MISSING, must_absent=_MISSING,
-                    must_exist=_MISSING):
+                    must_exist=_MISSING, *, _typed=False):
     """Set one key, changing nothing else in the file.
 
     Three cases, in the order they are checked: the key exists and its value
@@ -3578,7 +3579,26 @@ def frontmatter_set(content, key, value=_MISSING, must_absent=_MISSING,
     """
     fm = _front(content)
     path = _check_key(key)
-    text = _yaml_scalar(_check_front_value(value))
+    value = _check_front_value(value)
+    if _typed and isinstance(value, str):
+        pieces = ['"']
+        for char in value:
+            code = ord(char)
+            if char in ('\\', '"'):
+                pieces.append('\\' + char)
+            elif code < 0x20 or 0x7f <= code <= 0x9f or code in (0x2028, 0x2029):
+                pieces.append(f'\\u{code:04x}')
+            else:
+                pieces.append(char)
+        pieces.append('"')
+        text = ''.join(pieces)
+    elif _typed and isinstance(value, float) and not math.isfinite(value):
+        raise OpError('`value` must be finite for a typed frontmatter number.\n'
+                      '  Send a finite number or an explicitly quoted string.')
+    elif _typed and type(value) in (int, float):
+        text = repr(value)
+    else:
+        text = _yaml_scalar(value)
     create_only = _front_existence_flag("must_absent", must_absent)
     update_only = _front_existence_flag("must_exist", must_exist)
     if create_only and update_only:
@@ -3766,6 +3786,9 @@ OPS = {
     "frontmatter-set": lambda c, a: frontmatter_set(
         c, a.get("key"), a.get("value", _MISSING),
         a.get("must_absent", _MISSING), a.get("must_exist", _MISSING)),
+    "frontmatter-set-typed": lambda c, a: frontmatter_set(
+        c, a.get("key"), a.get("value", _MISSING),
+        a.get("must_absent", _MISSING), a.get("must_exist", _MISSING), _typed=True),
     "frontmatter-delete": lambda c, a: frontmatter_delete(c, a.get("key")),
 }
 
@@ -3775,7 +3798,7 @@ def apply_op(content, op_name, args):
     """Return (new_content, None) or (None, error_message)."""
     fn = OPS.get(op_name)
     if fn is None:
-        offered = (op for op in OPS if op != "table-delete")
+        offered = (op for op in OPS if op not in {"table-delete", "frontmatter-set-typed"})
         return None, f'unknown operation "{op_name}". Valid: {", ".join(offered)}'
     if args is not None and not isinstance(args, dict):
         # Reached when a model emits a bare string or array where the argument

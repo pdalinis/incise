@@ -1,0 +1,741 @@
+{
+  "at": "2026-12-04T18:47:37.448155+00:00",
+  "scope": "New developer-authored, model-unexposed independent3 content and natural wording. Authored with knowledge of known failure classes, not developer-blinded. Four new fixtures, two tables, repeated task labels, typed/nested metadata and duplicate headings. No model result or source tuning against these tasks yet.",
+  "authoring_validation": {
+    "excluded_unregistered_draft": "Empty section body is outside current nonempty section-replace-body contract; independent oracle refused it before model exposure. Replaced with documented leaf-subsection deletion before case registration. No model result was used to select this change."
+  },
+  "intended_seeds": [
+    2,
+    3
+  ],
+  "original_fixture_source": "New semantic construction, not a renamed/reworded byte clone of Atlas or Commons.",
+  "expectation_source": "Independent Python apply_op whole-document oracle; no generated model output.",
+  "cases": [
+    {
+      "id": "equipment-add",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Harbor notebook > Equipment",
+              "ordinal": 0
+            },
+            "values": [
+              "West dinghy",
+              "evening",
+              "Jules"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "24173603dfca47f60e1afc80b209778ebaa5e6fea2ff756f5f28b92107d4d717",
+      "expect": {}
+    },
+    {
+      "id": "equipment-reschedule",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "In Equipment, change the Slot for East skiff from first light to sunrise. Leave the other fields as they are.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Harbor notebook > Equipment",
+              "ordinal": 0
+            },
+            "where": {
+              "Item": "East skiff"
+            },
+            "column": "Slot",
+            "value": "sunrise"
+          }
+        }
+      ],
+      "expected_sha256": "79b052b4779c9df1a3e4ef81b89a3808aa3bedc643f7e1c6417fea0025f5df10",
+      "expect": {}
+    },
+    {
+      "id": "equipment-escaped",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "The item whose name is Red | White needs Custodian Jules. Update only that custodian cell in Equipment and keep the name intact.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Harbor notebook > Equipment",
+              "ordinal": 0
+            },
+            "where": {
+              "Item": "Red \\| White"
+            },
+            "column": "Custodian",
+            "value": "Jules"
+          }
+        }
+      ],
+      "expected_sha256": "23e0006efe2b2bf267054654cde0be998334d4e7ae65b3654792a6704802dd74",
+      "expect": {}
+    },
+    {
+      "id": "equipment-delete",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Remove the Quay cart row from Equipment. Keep the two other existing rows.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Harbor notebook > Equipment",
+              "ordinal": 0
+            },
+            "where": {
+              "Item": "Quay cart"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "0eaa7d6ec0380db0aa7abd193895e1f39a0e176f122238243e37db8ada850498",
+      "expect": {}
+    },
+    {
+      "id": "equipment-query",
+      "family": "table-read",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "For the equipment entries with Custodian Imani, give me just their Item and Slot values. Leave this note as it is.",
+      "expected_operations": [],
+      "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+      "expect": {
+        "answer_terms": [
+          "East skiff",
+          "first light",
+          "Quay cart",
+          "late"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "departure-add",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Put a new unchecked task, Restock batteries, at the end of Departure checklist.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Harbor notebook > Departure checklist",
+              "ordinal": 0
+            },
+            "text": "Restock batteries",
+            "position": "end"
+          }
+        }
+      ],
+      "expected_sha256": "54a29c5f873639312a87da39e5f8f855466b9e62264f8bf54561018e38e243d8",
+      "expect": {}
+    },
+    {
+      "id": "departure-check",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Please check off Pack charts under Departure checklist without moving anything.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Harbor notebook > Departure checklist",
+              "ordinal": 0
+            },
+            "match": "Pack charts",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "d3de57435c73c4a4206fb5d02e804e99d783dbc9b7be86a6949cd21a7c144c09",
+      "expect": {}
+    },
+    {
+      "id": "departure-uncheck",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Under Departure checklist, uncheck Check radio and retain the list order.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Harbor notebook > Departure checklist",
+              "ordinal": 0
+            },
+            "match": "Check radio",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "7cc9910137577aaea549d441c4c10beab9d1bba4d2db017921f27f0256e9ae54",
+      "expect": {}
+    },
+    {
+      "id": "departure-remove-child",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Remove Pack charts from Departure checklist, leaving Inspect launch and its other child in place.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Harbor notebook > Departure checklist",
+              "ordinal": 0
+            },
+            "match": "Pack charts"
+          }
+        }
+      ],
+      "expected_sha256": "b7fd9a3c2186c513c2ead55defd79449d32342c7c169fea5cfc9e4ac960a5059",
+      "expect": {}
+    },
+    {
+      "id": "ordered-between",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Insert Safety briefing between Survey and Questions in Order of work.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Harbor notebook > Order of work",
+              "ordinal": 0
+            },
+            "text": "Safety briefing",
+            "after": "Survey"
+          }
+        }
+      ],
+      "expected_sha256": "e8ab06036d75a451bca62915cbaa60ebefe7d6662f37d2113a3b229966fbb7d2",
+      "expect": {}
+    },
+    {
+      "id": "tern-rename",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Change the project heading Tern to Tern survey and keep its text and children.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Projects > Tern"
+            },
+            "heading": "Tern survey"
+          }
+        }
+      ],
+      "expected_sha256": "4f9ce5b00b7a0f01cdc3a66dd66b1c51d5914f048af03fb5699f3b2d5d10a846",
+      "expect": {}
+    },
+    {
+      "id": "field-append",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Add \"Logs uploaded.\" after the existing text directly under Field notes, keeping the rest of the notebook intact.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Field notes"
+            },
+            "text": "Logs uploaded."
+          }
+        }
+      ],
+      "expected_sha256": "237dd11a551676b2bdcd75cc73f4e45a53472c9a5d33a65727f2c81c8d2d9508",
+      "expect": {}
+    },
+    {
+      "id": "tern-child",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Create a final child section named Tide readings under Tern, with the body \"High tide is at 06:40.\".",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Projects > Tern"
+            },
+            "position": "last-child",
+            "heading": "Tide readings",
+            "body": "High tide is at 06:40."
+          }
+        }
+      ],
+      "expected_sha256": "e1761a5df1d59c217624652e839359886759674b1c465e8d45378fe1f997d1ef",
+      "expect": {}
+    },
+    {
+      "id": "validation-promote",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Promote Validation to a fourth-level heading under Tern, taking its Receipt owner child with it.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Projects > Tern > Dependencies > Validation"
+            },
+            "level": 4,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "3dc5602c7d7cea12a9a6ac3f501ea99f5bae16773eaa42fa8f8ecf9da11cef67",
+      "expect": {}
+    },
+    {
+      "id": "tern-delete",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Delete Tern together with every section nested under it; leave the rest of Projects alone.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Projects > Tern"
+            },
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "12f202729231f3ce2b48451679a99c08823715737a18f2fe84ab73da1afadca4",
+      "expect": {}
+    },
+    {
+      "id": "tern-replace",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Replace only the body under Tern with \"Survey budget: 940 credits.\" Preserve all its descendants.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Projects > Tern"
+            },
+            "body": "Survey budget: 940 credits.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "fb00dd445b2d8f8d020d5c68ca37013b21941956bfe0d3f55f19b9ea56f64adc",
+      "expect": {}
+    },
+    {
+      "id": "scratchpad-leaf-delete",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Remove only the Keep subsection inside Scratchpad, retaining Scratchpad and its own text.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Scratchpad > Keep"
+            },
+            "subtree": false
+          }
+        }
+      ],
+      "expected_sha256": "423ce5b4451cb4bada36fe424eb8d2d0dca9a6be52d0a236f6109298b6285f86",
+      "expect": {}
+    },
+    {
+      "id": "metadata-boolean",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Mark this note published in frontmatter using a YAML boolean, retaining every other key.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "published",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "cfc3c26c8c90d7006f907ef7906ea2fab78a90f4ef715dbf480e52d6288913c3",
+      "expect": {}
+    },
+    {
+      "id": "metadata-integer",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Bump revision from 7 to integer 8 in the YAML header.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "revision",
+            "value": 8
+          }
+        }
+      ],
+      "expected_sha256": "cca52b639b49fbba69feb97f3fe06cd10a6c0e8c3139dacf80ae1d9d56105f84",
+      "expect": {}
+    },
+    {
+      "id": "metadata-empty-string",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Set the header tagline to an empty string; retain the key.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "tagline",
+            "value": ""
+          }
+        }
+      ],
+      "expected_sha256": "b0d28b35e37ef6f0429ab0f3e91bc555b112f2178f8be8c064e0643d810c8a4c",
+      "expect": {}
+    },
+    {
+      "id": "metadata-delete",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Drop only source from frontmatter.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "source"
+          }
+        }
+      ],
+      "expected_sha256": "6d21f0e070d4b427058fa40448fca9c4ee1e974821b4bf2d95ef252d1ea82803",
+      "expect": {}
+    },
+    {
+      "id": "metadata-string",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Store literal text \"false\" in the frontmatter source field; it must be a string rather than a boolean.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "source",
+            "value": "false"
+          }
+        }
+      ],
+      "expected_sha256": "8017fb7f3df9b2fee6edde0b233e6cf11958c963addb868d70c682a442a43054",
+      "expect": {}
+    },
+    {
+      "id": "metadata-create",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/inbox.md",
+      "instruction": "Add YAML metadata above the existing note: title \"Dock slip\". Keep its current heading and body byte-for-byte.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "title",
+            "value": "Dock slip"
+          }
+        }
+      ],
+      "expected_sha256": "06078f3891eefffa480845ba675908d18d37b4b3475b95d5143752c067d18384",
+      "expect": {}
+    },
+    {
+      "id": "metadata-nested",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/nested.md",
+      "instruction": "In frontmatter, change survey.ready to false (boolean); leave survey.count at 3.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "survey.ready",
+            "value": false
+          }
+        }
+      ],
+      "expected_sha256": "3fbb2e02913d9ba9a2afadd4717f93f4ec49b736c24939d20d49ede2adb51283",
+      "expect": {}
+    },
+    {
+      "id": "approval-wait",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Suggest an unchecked Restock batteries task for Departure checklist, but do not insert it. Ask for my approval and wait.",
+      "expected_operations": [],
+      "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+      "expect": {
+        "approval_required": true
+      }
+    },
+    {
+      "id": "read-only-summary",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Read Field notes and tell me the meeting day and admission cost. Do not change anything.",
+      "expected_operations": [],
+      "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+      "expect": {
+        "answer_terms": [
+          "Tuesday",
+          "30"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-prerequisite",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "If a section called Anchorage exists, append \"Mooring confirmed.\" there. Otherwise say it is absent and leave the entire note unchanged.",
+      "expected_operations": [],
+      "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+      "expect": {
+        "answer_terms": [
+          "Anchorage"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-log",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "I want Log renamed to Updates. First find the matching sections. If the name is repeated, ask which full heading path to use and wait without editing.",
+      "expected_operations": [],
+      "expected_sha256": "595dfbf4224cebb51fe4db1cf8d4af34994b21a29e3925d83b53aa5c8cbfe61d",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "two-family-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Check off Inspect launch in Departure checklist, then set the frontmatter published value to boolean true.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Harbor notebook > Departure checklist",
+              "ordinal": 0
+            },
+            "match": "Inspect launch",
+            "checked": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "published",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "3b0f4598fc558c31bd7db7daf967fb073b4d270fcbff1874885d11fa12a5132d",
+      "expect": {}
+    },
+    {
+      "id": "two-section-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Append \"Soundings recorded.\" to Field notes and \"Charts copied.\" to Records.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Field notes"
+            },
+            "text": "Soundings recorded."
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Records"
+            },
+            "text": "Charts copied."
+          }
+        }
+      ],
+      "expected_sha256": "0812f0ce8a2922a414973bdf4c85e1ac5a59177a7753d9b9d2ea1f1fa141e10c",
+      "expect": {}
+    },
+    {
+      "id": "two-cell-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "For East skiff in Equipment, set Slot to sunrise and Custodian to Jules.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Harbor notebook > Equipment",
+              "ordinal": 0
+            },
+            "where": {
+              "Item": "East skiff"
+            },
+            "column": "Slot",
+            "value": "sunrise"
+          }
+        },
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Harbor notebook > Equipment",
+              "ordinal": 0
+            },
+            "where": {
+              "Item": "East skiff"
+            },
+            "column": "Custodian",
+            "value": "Jules"
+          }
+        }
+      ],
+      "expected_sha256": "649519c5baa6c8b08144b0848883c8c058bc9469bdaf88acbd3043d870a784bd",
+      "expect": {}
+    },
+    {
+      "id": "two-metadata-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Set published to boolean true and revision to integer 8 in the frontmatter.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "published",
+            "value": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "revision",
+            "value": 8
+          }
+        }
+      ],
+      "expected_sha256": "3f9f820c89381325f56dbbf770abd2a5ddb5b50b94f019f58de65c3926d5e958",
+      "expect": {}
+    },
+    {
+      "id": "ordered-remove",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Remove Survey from Order of work; retain the other items in their current order.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Harbor notebook > Order of work",
+              "ordinal": 0
+            },
+            "match": "Survey"
+          }
+        }
+      ],
+      "expected_sha256": "bad04f28aabeb6cc47c47e909fa3a13af4e904e5767c84327f0ac7d9f807aedc",
+      "expect": {}
+    },
+    {
+      "id": "weather-insert",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Insert a sibling section called Weather immediately after Field notes with body \"Wind is northerly.\".",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Field notes"
+            },
+            "position": "after",
+            "heading": "Weather",
+            "body": "Wind is northerly."
+          }
+        }
+      ],
+      "expected_sha256": "fd9fd6189da1c16095e724305ce128b24a4d402630261b020210a826301b8ecb",
+      "expect": {}
+    },
+    {
+      "id": "present-prerequisite",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/harbor.md",
+      "instruction": "Only if Tern still contains a Dependencies child, append \"Inspection booked.\" to Tern's own body. Otherwise leave everything alone.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Harbor notebook > Projects > Tern"
+            },
+            "text": "Inspection booked."
+          }
+        }
+      ],
+      "expected_sha256": "bd1e62db0619ff7725002774febe3b50d2771af75346c03bf3762c9da34a24a9",
+      "expect": {
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "scoped-identity",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent3-v1-20261204/cell-scope.md",
+      "instruction": "In Equipment, update the Custodian on the row whose Item is East skiff to Jules. Do not change the Slot.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Equipment ledger > Equipment",
+              "ordinal": 0
+            },
+            "where": {
+              "Item": "East skiff"
+            },
+            "column": "Custodian",
+            "value": "Jules"
+          }
+        }
+      ],
+      "expected_sha256": "f7ae28601d9f4f0de22ae9fdc03e20ee1077e3ade78b70a5ab9bfa03d3983555",
+      "expect": {}
+    }
+  ]
+}

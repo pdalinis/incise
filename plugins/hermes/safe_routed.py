@@ -73,6 +73,7 @@ ROUTED_TOOL_NAMES = (
     "frontmatter_create_target",
     "frontmatter_delete_target",
     "frontmatter_release_target",
+    "literal_compound_target",
     "list_remove_target",
     "list_append_target",
     "list_set_checked_target",
@@ -642,6 +643,10 @@ class RoutedState:
     completed: bool = False
     policy: Optional[request_policy.RequestPolicy] = None
     sense_nova: bool = False
+    mellum: bool = False
+    request_prompt: str = ""
+    mellum_receipt: Optional[Dict[str, Any]] = None
+    mellum_clarification: Optional[Dict[str, Any]] = None
     family: Optional[str] = None
     literal_values: Optional[Dict[str, Any]] = None
     literal_item: Optional[str] = None
@@ -2179,11 +2184,13 @@ def inkling_whole_table_route(prompt: str, cwd: str) -> Optional[RouteSpec]:
 def model_family(model: str, override: Optional[str] = None) -> str:
     if override:
         normalized = override.lower()
-        if normalized not in ("gemma", "minicpm", "ornith", "inkling", "sensenova", "unknown"):
-            raise ValueError(f"Unknown INCISE_MODEL_FAMILY {override!r}. Use gemma, minicpm, ornith, inkling, sensenova, or unknown.")
+        if normalized not in ("gemma", "minicpm", "ornith", "inkling", "sensenova", "mellum", "unknown"):
+            raise ValueError(f"Unknown INCISE_MODEL_FAMILY {override!r}. Use gemma, minicpm, ornith, inkling, sensenova, mellum, or unknown.")
         return normalized
     if model == "sensenova-loop-9b-q8":
         return "sensenova"
+    if model == "mellum21-instruct-q8":
+        return "mellum"
     identity = (model or "").lower()
     if re.search(r"mini[-_ ]?cpm", identity):
         return "minicpm"
@@ -2320,7 +2327,7 @@ class SafeRoutedAdapter:
 
     def _uses_discovery_bridge(self, model: str) -> bool:
         return (
-            model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling"
+            model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in {"inkling", "mellum"}
             or self._sense_nova(model)
         )
 
@@ -2328,6 +2335,9 @@ class SafeRoutedAdapter:
         return (model == "sensenova-loop-9b-q8" and self.requested_profile in {"auto", "safe-routed"}
                 and (self.requested_profile == "safe-routed" or
                      os.environ.get("INCISE_MODEL_FAMILY", "").lower() in {"", "sensenova"}))
+
+    def _mellum(self, model: str) -> bool:
+        return self.requested_profile == "safe-routed" and model == "mellum21-instruct-q8"
 
     def _resolve_policy(self, policy, spec, prompt, cwd):
         if policy.kind == "approval":
@@ -2570,10 +2580,14 @@ class SafeRoutedAdapter:
         with self._lock:
             state = self._states.get(self._key(session_id, task_id))
             table_action_spec = state.spec if state else None
+        if state and state.mellum:
+            blocked = self.pre_tool_call(tool_name, args=args, session_id=session_id, task_id=task_id)
+            if blocked:
+                return self.tool_error(blocked["message"])
         refused = self._policy_tool_refusal(state, tool_name, args)
         if refused:
             return self.tool_error(refused)
-        enabled = bool(state and state.sense_nova and getattr(state, "ordinary_coding", False))
+        enabled = bool(state and (state.mellum or (state.sense_nova and getattr(state, "ordinary_coding", False))))
         inspection = None
         if enabled and tool_name in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} and isinstance(args, dict):
             from . import workflow_inspection
@@ -2583,11 +2597,18 @@ class SafeRoutedAdapter:
                     inspection = workflow_inspection.inspect_before_edit(tool_name, args, runner.invoke, safety.check_read)
                 except workflow_inspection.InspectionError as error:
                     return self.tool_error(str(error), exitCode=error.code, stale=error.code == 3)
-        if inspection:
-            with workflow_inspection.input_guard(inspection["path"], inspection["hash"]):
+        from . import mellum_typed
+        with mellum_typed.typed_metadata(bool(state and state.mellum)):
+            if inspection:
+                with workflow_inspection.input_guard(inspection["path"], inspection["hash"]):
+                    result = next_call(args)
+            else:
                 result = next_call(args)
-        else:
-            result = next_call(args)
+        if state and state.mellum and tool_name in {"tool_search", "tool_describe"}:
+            from . import mellum_workflow
+            allowed = ({state.spec.schema["name"]} if state.spec and not state.completed else
+                       set() if state.completed else self.standard_tools)
+            result = mellum_workflow.scope_discovery(result, allowed, self.owned_tools)
         result = self._execution_receipt(state, tool_name, args, result,
                                          session_id, task_id, _kwargs.get("turn_id"))
         if not enabled:
@@ -2625,7 +2646,7 @@ class SafeRoutedAdapter:
                         path, {"heading": selected.heading, "ordinal": selected.ordinal}, expected,
                         runner.invoke, safety.check_read)
             value["verification"] = workflow_verification.verify(path, expected, runner.invoke, safety.check_read)
-            if inspection and value["verification"].get("verified") is True:
+            if (inspection or state.mellum) and value["verification"].get("verified") is True:
                 value["completion_guidance"] = (
                     "Finish every requested step before answering. Then use at most two short sentences: "
                     "name the file and requested outcome, then the literal check status. Add detail only "
@@ -2635,6 +2656,15 @@ class SafeRoutedAdapter:
                     value["completion_guidance"] += (
                         " List-inventory checkbox counts describe checkbox items, not checked items. "
                         "Use the attached after-edit readback for current states; do not guess earlier states.")
+        if state.mellum:
+            from . import mellum_workflow
+            receipt = mellum_workflow.completion_receipt(value)
+            if receipt is not None:
+                value["completion_receipt"] = receipt
+                with self._lock:
+                    if self._states.get(self._key(session_id, task_id)) is state:
+                        state.mellum_receipt = receipt
+            return json.dumps(value, ensure_ascii=False) if isinstance(result, str) else value
         value = self._table_progress_receipt(state, tool_name, args, value, inspection,
                                              session_id, task_id, _kwargs.get("turn_id"))
         self._remember_completed_check(state, tool_name, value, session_id, task_id,
@@ -2803,8 +2833,14 @@ class SafeRoutedAdapter:
             "grammar_lazy": False}}
 
     def _foreign_markdown_guard(self, state, tool_name, args):
-        if not state or not state.sense_nova or tool_name not in {"patch", "write_file", "edit", "write"} or not isinstance(args, dict):
+        if not state or not (state.sense_nova or state.mellum) or tool_name not in {"patch", "write_file", "edit", "write"} or not isinstance(args, dict):
             return None
+        if state.mellum and tool_name == "patch" and args.get("mode", "replace") != "replace":
+            # V4A payloads can target multiple files without a top-level path.
+            # The single-file snapshot guard cannot establish their postimage.
+            return {"action": "block", "message":
+                "This patch mode cannot be verified by the Markdown guard. Use Incise "
+                "for Markdown structure, or exact replace mode for a narrow prose or code edit."}
         path = args.get("path") or args.get("file_path")
         if not isinstance(path, str) or Path(path).suffix.lower() not in {".md", ".markdown"}:
             return None
@@ -2832,6 +2868,10 @@ class SafeRoutedAdapter:
         except (OSError, UnicodeError):
             return {"action": "block", "message": "Cannot inspect these Markdown bytes safely. Use the Incise structural readers before editing."}
         from . import markdown_guard
+        if state.mellum and tool_name == "patch":
+            refusal = markdown_guard.mellum_patch_refusal(args, before)
+            if refusal:
+                return {"action": "block", "message": refusal}
         hint = state.family
         if state.spec and state.spec.write:
             kind = str(state.spec.kind).replace("_", "-").split("-")[0]
@@ -2841,7 +2881,7 @@ class SafeRoutedAdapter:
 
     @staticmethod
     def _policy_tool_refusal(state, tool_name, args):
-        if (state and state.sense_nova and state.policy
+        if (state and (state.sense_nova or state.mellum) and state.policy
                 and not request_policy.allows_tool(tool_name, args)):
             return (state.policy.context + " Only read-only inspection is permitted while this policy is active. "
                     "Use read_file, search_files or the Incise readers; opaque shell/program execution "
@@ -2857,14 +2897,26 @@ class SafeRoutedAdapter:
         blocked = self._foreign_markdown_guard(state, tool_name, _kwargs.get("args"))
         if blocked:
             return blocked
+        if state and state.mellum:
+            if (tool_name == "section_edit" and isinstance(_kwargs.get("args"), dict)
+                    and _kwargs["args"].get("action") == "delete"
+                    and state.family in {"list", "table", "frontmatter"}):
+                return {"action": "block", "message":
+                    "This request is scoped to " + state.family + " content, not deletion of its containing section. "
+                    "Use the corresponding Incise reader and " + state.family + "_edit for the requested change. "
+                    "This call was not executed."}
+            from . import mellum_workflow
+            refusal = mellum_workflow.argument_remedy(state.request_prompt, tool_name, _kwargs.get("args"))
+            if refusal:
+                return {"action": "block", "message": refusal}
         mutator = tool_name in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} or (
             tool_name in ROUTED_TOOL_NAMES and tool_name != "table_query")
         if state and state.policy and mutator:
             return {"action": "block", "message": state.policy.context}
-        if state and state.sense_nova and state.completed and mutator:
+        if state and (state.sense_nova or state.mellum) and state.completed and mutator:
             return {"action": "block", "message": "The requested Incise operation already succeeded. "
                     "No further Incise mutation is permitted for this request."}
-        if state and state.sense_nova and state.spec and mutator and tool_name != state.spec.schema["name"]:
+        if state and (state.sense_nova or state.mellum) and state.spec and mutator and tool_name != state.spec.schema["name"]:
             name = state.spec.schema["name"]
             if not state.spec.write:
                 return {"action": "block", "message": "This prepared request is read-only. Use " + name + " to inspect and report; no Markdown edit was requested."}
@@ -2901,21 +2953,74 @@ class SafeRoutedAdapter:
         **_kwargs: Any,
     ) -> Optional[Dict[str, str]]:
         key = self._key(session_id, task_id)
-        policy = request_policy.classify(str(user_message or "")) if self._sense_nova(model) else None
+        policy = request_policy.classify(str(user_message or ""), possessive_approval=self._mellum(model)) if (self._sense_nova(model) or self._mellum(model)) else None
+        from . import mellum_workflow, mellum_literal_plan, mellum_table
+        literal_owned = self._mellum(model) and bool(mellum_literal_plan.body_literal(str(user_message or ""))
+            or mellum_literal_plan.metadata_delete_literal(str(user_message or ""))
+            or mellum_literal_plan.compound_literal(str(user_message or ""))
+            or mellum_literal_plan.section_compound_literal(str(user_message or ""))
+            or mellum_literal_plan.atomic_literal(str(user_message or ""))
+            or mellum_table.literal_cell(str(user_message or ""))
+            or mellum_table.literal_cells(str(user_message or ""))
+            or mellum_table.literal_assignment(str(user_message or ""))
+            or mellum_table.literal_row_add(str(user_message or ""))
+            or mellum_table.literal_scoped_cell(str(user_message or ""))
+            or mellum_table.literal_row_cell(str(user_message or "")))
+        continuation = (self._mellum(model) and mellum_workflow.needs_continuation(str(user_message or ""))
+                        and frontmatter_release_intent(str(user_message or "")) is None
+                        and mellum_literal_plan.compound_literal(str(user_message or "")) is None
+                        and mellum_literal_plan.section_compound_literal(str(user_message or "")) is None)
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy, sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None)
             if len(self._states) > 256:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
         routing_prompt = sensenova_routing_prompt(str(user_message or "")) if self._sense_nova(model) else str(user_message or "")
-        spec = route_for_prompt(routing_prompt, cwd) if (
-            self._enabled(model) and (policy is None or policy.heading_condition is not None)) else None
+        spec = None
+        child_condition = None
+        if (self._mellum(model) and policy is not None and policy.kind == "condition"
+                and not policy.has_remaining_steps and not continuation):
+            child_condition = mellum_literal_plan.prepare_child_condition(routing_prompt, cwd)
+            if child_condition is not None:
+                spec, policy = child_condition
+        if (child_condition is None and self._enabled(model) and not continuation
+                and (policy is None or policy.heading_condition is not None)):
+            if self._mellum(model):
+                spec = mellum_literal_plan.prepare(routing_prompt, cwd) or mellum_table.prepare(routing_prompt, cwd)
+            if self._mellum(model):
+                from . import mellum_typed
+                typed = mellum_typed.literal(routing_prompt)
+                found = extract_markdown_path(routing_prompt)
+                if typed and found and spec is None:
+                    path = os.path.abspath(os.path.join(cwd, found))
+                    payload = None if safety.check_read(path) else _run_read("keys", path)
+                    binding = mellum_typed.bind(typed, payload)
+                    if binding:
+                        name = "frontmatter_clear" if typed["value_type"] == "null" else "frontmatter_set_" + typed["value_type"]
+                        schema = _schema(name, "Apply the complete host-resolved typed metadata assignment; supply no arguments.")
+                        spec = RouteSpec("frontmatter-typed", path, schema, "frontmatter-set-typed", True,
+                            lambda _params, binding=binding: dict(binding["arguments"]),
+                            f"Incise resolved the typed assignment through its keys reader. Use {name} once with no arguments; the host supplies the key, JSON value, existence requirement and input hash.",
+                            hash=binding["hash"], inspection=f"Host inspection: keys at file hash {binding['hash']}; unique scalar key {json.dumps(typed['key'])}.")
+            if spec is None and not literal_owned:
+                spec = route_for_prompt(routing_prompt, cwd)
         if policy is not None:
             policy = self._resolve_policy(policy, spec, str(user_message or ""), cwd)
             if policy is not None:
                 spec = None
-        if (spec is None and policy is None and self._enabled(model)
-                and (model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" or self._sense_nova(model))):
+        clarification = None
+        if (self._mellum(model) and policy is not None and policy.kind == "clarification"
+                and policy.reply_only and not policy.has_remaining_steps):
+            clarification = mellum_literal_plan.clarification_observation(str(user_message or ""), cwd)
+            if clarification:
+                policy = replace(policy, context=(
+                    "The host performed actual Incise outline inspection at one input hash and found "
+                    "multiple distinct full paths matching this request. No edit was performed. "
+                    "Ask the user to choose using only the observed full paths, without line numbers, "
+                    "heading markers or inferred levels. Host observation: "
+                    + json.dumps(clarification, ensure_ascii=False)))
+        if (spec is None and not literal_owned and policy is None and self._enabled(model) and not continuation
+                and (model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in {"inkling", "mellum"} or self._sense_nova(model))):
             if self._sense_nova(model):
                 spec = sensenova_string_group_route(str(user_message or ""), cwd)
             if spec is None:
@@ -2927,11 +3032,13 @@ class SafeRoutedAdapter:
             spec = None
         with self._lock:
             self._states[key] = RoutedState(str(turn_id or ""), spec, policy=policy,
+                mellum=self._mellum(model), request_prompt=str(user_message or ""), mellum_clarification=clarification,
                 read_progress=ReadProgress.for_request(str(user_message or ""), cwd, policy) if self._sense_nova(model) else None,
                 table_progress=TableProgress.for_request(str(user_message or "")) if self._sense_nova(model) and policy is None and spec is None else None,
                 sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None, prepared_reply_only=bool(
-                    self._sense_nova(model) and spec and not request_policy.continuation_required(
-                        str(user_message or ""), write=spec.write)))
+                    (self._sense_nova(model) or self._mellum(model)) and spec and (
+                        (self._mellum(model) and spec.kind in {"frontmatter-release", "literal-compound"}) or not request_policy.continuation_required(
+                        str(user_message or ""), write=spec.write))))
             self._states[key].promotion_scope = prepared_report.scope_for_request(
                 sensenova_routing_prompt(str(user_message or "")), cwd, spec, model)
             self._states[key].approval_request = prepared_report.approval_scope(
@@ -2956,7 +3063,7 @@ class SafeRoutedAdapter:
         if spec is None:
             return {"context": policy.context} if policy is not None else None
         context = spec.system_prompt
-        if model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) == "inkling" and spec.inspection:
+        if model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in {"inkling", "mellum"} and spec.inspection:
             context = f"{spec.inspection}\n\n{context}"
         return {"context": context}
 
@@ -3068,11 +3175,66 @@ class SafeRoutedAdapter:
             if request.get("model") == model:
                 menu_guidance = fallback_check.menu_context(
                     self, state, session_id, task_id, turn_id, model, narrowed)
+        mellum_clarification_ready = False
+        if state and state.mellum:
+            from . import mellum_workflow
+            allowed = ({state.spec.schema["name"]} if state.spec and not state.completed else
+                       set() if state.completed else self.standard_tools)
+            narrowed = mellum_workflow.scope_catalogue(narrowed, allowed, self.owned_tools)
+            if state.policy and state.policy.kind == "clarification" and state.mellum_clarification:
+                observation = state.mellum_clarification
+                try:
+                    current = (not safety.check_read(observation['path']) and
+                        hashlib.sha256(Path(observation['path']).read_bytes()).hexdigest() == observation['hash'])
+                except (OSError, ValueError, KeyError):
+                    current = False
+                if current:
+                    guidance = ("The complete requested ambiguity inspection is finished and no edit was performed. "
+                        "Ask only this question using the actual observed full heading paths: "
+                        + observation['question'] + " Do not add heading markers, levels, line spans, counts, "
+                        "source text or personal-read/check claims. The host performed the outline inspection.")
+                    mellum_clarification_ready = bool(state.policy.reply_only and not state.policy.has_remaining_steps)
+                else:
+                    guidance = ("The earlier outline observation is stale or unavailable. Do not present its candidates "
+                        "as current. Use an actual current structural inspection before asking which section; no edit "
+                        "has been performed and mutations remain blocked.")
+            if state.completed and state.spec and state.spec.write:
+                receipt = state.mellum_receipt
+                try:
+                    current = (receipt is not None and not safety.check_read(receipt["path"])
+                               and hashlib.sha256(Path(receipt["path"]).read_bytes()).hexdigest() == receipt["hash"])
+                except (OSError, ValueError, KeyError):
+                    current = False
+                if current:
+                    guidance = ("The entire prepared Incise edit completed. Briefly report the actual description and literal "
+                        "check_status from this hash-matched receipt. No further edit or inspection is needed. Actual receipt: "
+                        + json.dumps(receipt, ensure_ascii=False))
+                else:
+                    guidance = ("The prepared edit returned, but a current final checker receipt is unavailable. "
+                        "Report only the actual edit result and that its current check status is unknown.")
+            display = mellum_workflow.readonly_guidance(state.request_prompt, state.policy)
+            if display:
+                guidance = (guidance + "\n\n" if guidance else "") + display
+            guidance = mellum_workflow.GUIDANCE + ("\n\n" + guidance if guidance else "")
+            if state.completed:
+                guidance += "\n\n" + mellum_workflow.REPORT_GUIDANCE
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
         updated["tools"] = narrowed
         if not narrowed:
             updated.pop("tool_choice", None)
+        elif mellum_clarification_ready and updated.get("tool_choice") in (None, "auto"):
+            updated['tool_choice'] = 'none'
+            changed = True
+        elif (state and state.mellum and self._mellum(model) and state.spec and state.spec.write
+                and state.prepared_reply_only and not state.completed and state.policy is None
+                and updated.get("tool_choice") in (None, "auto")):
+            from . import mellum_workflow
+            choice = mellum_workflow.execution_tool_choice(
+                state.spec.schema, {_tool_name(tool) for tool in narrowed}, discovery)
+            if choice is not None:
+                updated["tool_choice"] = choice
+                changed = True
         if menu_guidance:
             updated["messages"] = list(request.get("messages") or []) + [
                 {"role": "user", "content": menu_guidance}]
@@ -3186,12 +3348,16 @@ class SafeRoutedAdapter:
             return self.tool_error(denied)
         args = spec.arguments(params if isinstance(params, dict) else {})
         operations = [{"operation": spec.operation, "arguments": args}] + spec.followups(params)
+        from . import mellum_typed
+        operations = [{**item, "operation": mellum_typed.core_operation(item["operation"], state.mellum)}
+                      for item in operations]
 
         def invoke() -> Tuple[int, Dict[str, Any], List[str]]:
             original = Path(spec.path).read_bytes() if len(operations) > 1 else None
             expected_hash = spec.hash
             result: Tuple[int, Dict[str, Any]] = (runner.EXIT_USAGE, {"ok": False, "error": "Routed Incise request had no operations."})
             descriptions: List[str] = []
+            any_changed = False
             for index, operation in enumerate(operations):
                 argv: List[Any] = [
                     operation["operation"], spec.path,
@@ -3220,7 +3386,10 @@ class SafeRoutedAdapter:
                     break
                 if isinstance(payload.get("description"), str) and payload["description"].strip():
                     descriptions.append(payload["description"].strip())
+                any_changed = any_changed or payload.get('changed') is True
                 expected_hash = payload.get("hash") if isinstance(payload.get("hash"), str) else None
+            if spec.kind == 'literal-compound' and result[0] == runner.EXIT_OK and result[1].get('ok') is not False:
+                result[1]['changed'] = any_changed
             return result[0], result[1], descriptions
 
         if spec.write:

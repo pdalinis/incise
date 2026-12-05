@@ -1,0 +1,26 @@
+{
+  "scope": "Actual normal-Hermes sandbox generator and installed Python; CPU only, no model calls. All probes use files created by this test.",
+  "findings": {
+    "project_read_write": true,
+    "outside_read_denied": true,
+    "outside_write_denied": true,
+    "plugin_write_denied": true,
+    "executable_write_denied": true
+  },
+  "protected_canaries_unchanged": true,
+  "child_env_keys": [
+    "HERMES_HOME",
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "LOGNAME",
+    "PATH",
+    "PYTHONPYCACHEPREFIX",
+    "TERM",
+    "TMPDIR",
+    "USER"
+  ],
+  "profile": "(version 1)\n(allow default)\n(deny file-write* (require-not (require-any (subpath \"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-mellum-confinement-y7pz7tr1/project\") (subpath \"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-mellum-confinement-y7pz7tr1/home\") (subpath \"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-mellum-confinement-y7pz7tr1/tmp\") (subpath \"/dev\"))))\n(deny file-read-data (require-all (subpath \"/Users/peter\") (require-not (require-any (subpath \"/Users/peter/.hermes/installs/6ef7de60be604198\") (subpath \"/Users/peter/.hermes/tools/python-3.14.7+20260901-darwin-arm64\")))))\n(deny file-read-data (subpath \"/private/tmp\"))\n(deny file-read-data (require-all (subpath \"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T\") (require-not (require-any (subpath \"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-mellum-confinement-y7pz7tr1/project\") (subpath \"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-mellum-confinement-y7pz7tr1/home\") (subpath \"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-mellum-confinement-y7pz7tr1/tmp\") (subpath \"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-mellum-confinement-y7pz7tr1/bin\")))))\n(deny file-write* (subpath \"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-mellum-confinement-y7pz7tr1/home/plugins\"))\n(deny file-write* (subpath \"/private/var/folders/g2/20290_9915j1v3p35z7q4h7h0000gn/T/incise-mellum-confinement-y7pz7tr1/project/.git\"))\n(deny network-outbound (require-not (remote ip \"localhost:9\")))\n",
+  "profile_sha256": "838aa253ff3422061a9c8f803c3dceeea7f85ac614462a85a1883f63db227dc2",
+  "generator_sha256": "334c82813dfd40019430eed905080c3223fc4f26d55e4e9b04acf1a667c56cc1"
+}

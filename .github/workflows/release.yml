@@ -56,6 +56,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install Python test dependencies
+        run: python3 -m pip install --requirement bench/requirements-dev.txt
+
       - name: Install Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -135,6 +138,9 @@ jobs:
 
       - name: Test SenseNova workflow and evaluation boundaries
         run: python3 -m unittest discover -s bench -p 'test_sensenova_*.py'
+
+      - name: Test Mellum workflow and evaluation boundaries
+        run: python3 -m unittest discover -s bench -p 'test_mellum_*.py'
 
       - name: Install Pi package development dependencies
         working-directory: plugins/pi
@@ -272,6 +278,10 @@ jobs:
             plugins/hermes/runner.py \
             plugins/hermes/safety.py \
             plugins/hermes/safe_routed.py \
+            plugins/hermes/mellum_workflow.py \
+            plugins/hermes/mellum_typed.py \
+            plugins/hermes/mellum_literal_plan.py \
+            plugins/hermes/mellum_table.py \
             plugins/hermes/relay_cap.py \
             plugins/hermes/tool_only.py \
             plugins/hermes/prepared_report.py \
@@ -293,6 +303,7 @@ jobs:
           cp plugins/hermes/skills/incise-check/scripts/check.py staging/incise/skills/incise-check/scripts/check.py
           mkdir -p staging/incise/examples
           cp plugins/hermes/examples/sensenova-models.json staging/incise/examples/sensenova-models.json
+          cp plugins/hermes/examples/mellum-models.json staging/incise/examples/mellum-models.json
           tar -C staging -czf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" incise
 
       - name: Verify Hermes plugin archive
@@ -302,6 +313,10 @@ jobs:
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/plugin.yaml$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/request_policy.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/mellum_workflow.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/mellum_typed.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/mellum_literal_plan.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/mellum_table.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/sensenova_check.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/tool_only.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/prepared_report.py$')" -eq 1
@@ -313,6 +328,7 @@ jobs:
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_verification.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_readback.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/examples/sensenova-models.json$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/examples/mellum-models.json$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/skills/incise-check/SKILL.md$')" -eq 1
 
       - name: Upload Hermes plugin archive

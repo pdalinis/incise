@@ -1,0 +1,3945 @@
+{
+  "mode": "run",
+  "capped": false,
+  "elapsed_s": 0.34,
+  "completion_tokens": 0,
+  "input_tokens": 0,
+  "reasoning_tokens": 0,
+  "reasoning_characters": 0,
+  "n_turns": 3,
+  "turns": [
+    {
+      "content": "",
+      "reasoning_content": "",
+      "reasoning_characters": 0,
+      "tool_calls": [
+        {
+          "id": "scripted-0",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"edits\":[{\"oldText\":\"   1. [ ] Weigh lentils\\n\",\"newText\":\"\"}]}"
+          }
+        }
+      ],
+      "finish_reason": "toolUse",
+      "completion_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    {
+      "content": "",
+      "reasoning_content": "",
+      "reasoning_characters": 0,
+      "tool_calls": [
+        {
+          "id": "scripted-1",
+          "type": "function",
+          "function": {
+            "name": "list_remove_item",
+            "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"list\":{\"heading\":\"Kitchen notebook > Cooking prep\"},\"match\":\"Weigh lentils\"}"
+          }
+        }
+      ],
+      "finish_reason": "toolUse",
+      "completion_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    {
+      "content": "Scripted SDK completion;not model accuracy.",
+      "reasoning_content": "",
+      "reasoning_characters": 0,
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "completion_tokens": 0,
+      "reasoning_tokens": 0
+    }
+  ],
+  "tool_calls": [
+    {
+      "id": "scripted-0",
+      "type": "function",
+      "function": {
+        "name": "edit",
+        "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"edits\":[{\"oldText\":\"   1. [ ] Weigh lentils\\n\",\"newText\":\"\"}]}"
+      }
+    },
+    {
+      "id": "scripted-1",
+      "type": "function",
+      "function": {
+        "name": "list_remove_item",
+        "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"list\":{\"heading\":\"Kitchen notebook > Cooking prep\"},\"match\":\"Weigh lentils\"}"
+      }
+    }
+  ],
+  "tool_results": [
+    {
+      "tool_call_id": "scripted-0",
+      "name": "edit",
+      "is_error": true,
+      "content": "This change edits Markdown structure. Use md_lists then list_add_item or list_remove_item or list_set_checked for the requested change. Generic patch/edit remains available for a narrow prose-only change inside one existing paragraph; code files are unaffected.",
+      "details": {}
+    },
+    {
+      "tool_call_id": "scripted-1",
+      "name": "list_remove_item",
+      "is_error": false,
+      "content": "Applied: changed the body of \"Cooking prep\" (+1, -2 lines).\nIncise inspected lists at the edit input hash.\nIncise check: info; 2 finding(s), at the resulting file hash. No repairs applied.\nThe Incise operation has completed. Report only the change or read result established by its actual result, in one short sentence unless the user requested more detail. Do not infer original values, positions, counts or hierarchy that the result does not establish. Do not reconstruct the document or repeat the completed edit. Complete any remaining requested steps.",
+      "details": {
+        "exitCode": 0,
+        "hash": "faf0cc42bb4ea6109f08b7fa06c3cba001fa527376ff8748a6ee7038a2e765f9",
+        "path": "/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+        "changed": true,
+        "inspection": {
+          "schema_version": 1,
+          "source": "incise",
+          "path": "/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+          "hash": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "readers": [
+            "lists"
+          ],
+          "reports": [
+            {
+              "ok": true,
+              "text": "Lists in `/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md`:\n  heading \"Kitchen notebook > Cooking prep\"  ordinal 0\n    ordered list, marker \"1.\", 2 levels of nesting, 4 items, tight, 4 task checkboxes\n  heading \"Kitchen notebook > Cooking stages\"  ordinal 0\n    ordered list, marker \"10.\", 3 items, tight\n  heading \"Kitchen notebook > Next morning\"  ordinal 0\n    ordered list, marker \"1.\", 2 items, tight, 2 task checkboxes",
+              "hash": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+              "path": "/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md"
+            }
+          ],
+          "guarded": true
+        },
+        "verification": {
+          "source": "incise-check",
+          "verified": true,
+          "exitCode": 0,
+          "report": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+            "hash": "faf0cc42bb4ea6109f08b7fa06c3cba001fa527376ff8748a6ee7038a2e765f9",
+            "status": "info",
+            "findings": [
+              {
+                "code": "table.ragged_alignment",
+                "severity": "info",
+                "message": "table under \"Kitchen notebook > Meal plan\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                "address": {
+                  "table": {
+                    "heading": "Kitchen notebook > Meal plan",
+                    "ordinal": 0
+                  }
+                },
+                "span": {
+                  "start": 163,
+                  "end": 338
+                },
+                "repair_class": "explicit",
+                "repair": {
+                  "operation": "table-realign",
+                  "arguments": {
+                    "table": {
+                      "heading": "Kitchen notebook > Meal plan",
+                      "ordinal": 0
+                    }
+                  }
+                }
+              },
+              {
+                "code": "table.ragged_alignment",
+                "severity": "info",
+                "message": "table under \"Kitchen notebook > Cooks\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                "address": {
+                  "table": {
+                    "heading": "Kitchen notebook > Cooks",
+                    "ordinal": 0
+                  }
+                },
+                "span": {
+                  "start": 1189,
+                  "end": 1293
+                },
+                "repair_class": "explicit",
+                "repair": {
+                  "operation": "table-realign",
+                  "arguments": {
+                    "table": {
+                      "heading": "Kitchen notebook > Cooks",
+                      "ordinal": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        }
+      }
+    }
+  ],
+  "tool_execution_events": [
+    {
+      "tool_call_id": "scripted-0",
+      "name": "edit",
+      "is_error": true,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "This change edits Markdown structure. Use md_lists then list_add_item or list_remove_item or list_set_checked for the requested change. Generic patch/edit remains available for a narrow prose-only change inside one existing paragraph; code files are unaffected."
+          }
+        ],
+        "details": {}
+      },
+      "provider_request_count": 1
+    },
+    {
+      "tool_call_id": "scripted-1",
+      "name": "list_remove_item",
+      "is_error": false,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Applied: changed the body of \"Cooking prep\" (+1, -2 lines).\nIncise inspected lists at the edit input hash."
+          },
+          {
+            "type": "text",
+            "text": "\nIncise check: info; 2 finding(s), at the resulting file hash. No repairs applied.\nThe Incise operation has completed. Report only the change or read result established by its actual result, in one short sentence unless the user requested more detail. Do not infer original values, positions, counts or hierarchy that the result does not establish. Do not reconstruct the document or repeat the completed edit. Complete any remaining requested steps."
+          }
+        ],
+        "details": {
+          "exitCode": 0,
+          "hash": "faf0cc42bb4ea6109f08b7fa06c3cba001fa527376ff8748a6ee7038a2e765f9",
+          "path": "/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+          "changed": true,
+          "inspection": {
+            "schema_version": 1,
+            "source": "incise",
+            "path": "/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+            "hash": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+            "readers": [
+              "lists"
+            ],
+            "reports": [
+              {
+                "ok": true,
+                "text": "Lists in `/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md`:\n  heading \"Kitchen notebook > Cooking prep\"  ordinal 0\n    ordered list, marker \"1.\", 2 levels of nesting, 4 items, tight, 4 task checkboxes\n  heading \"Kitchen notebook > Cooking stages\"  ordinal 0\n    ordered list, marker \"10.\", 3 items, tight\n  heading \"Kitchen notebook > Next morning\"  ordinal 0\n    ordered list, marker \"1.\", 2 items, tight, 2 task checkboxes",
+                "hash": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+                "path": "/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md"
+              }
+            ],
+            "guarded": true
+          },
+          "verification": {
+            "source": "incise-check",
+            "verified": true,
+            "exitCode": 0,
+            "report": {
+              "schema_version": 1,
+              "path": "/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+              "hash": "faf0cc42bb4ea6109f08b7fa06c3cba001fa527376ff8748a6ee7038a2e765f9",
+              "status": "info",
+              "findings": [
+                {
+                  "code": "table.ragged_alignment",
+                  "severity": "info",
+                  "message": "table under \"Kitchen notebook > Meal plan\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                  "address": {
+                    "table": {
+                      "heading": "Kitchen notebook > Meal plan",
+                      "ordinal": 0
+                    }
+                  },
+                  "span": {
+                    "start": 163,
+                    "end": 338
+                  },
+                  "repair_class": "explicit",
+                  "repair": {
+                    "operation": "table-realign",
+                    "arguments": {
+                      "table": {
+                        "heading": "Kitchen notebook > Meal plan",
+                        "ordinal": 0
+                      }
+                    }
+                  }
+                },
+                {
+                  "code": "table.ragged_alignment",
+                  "severity": "info",
+                  "message": "table under \"Kitchen notebook > Cooks\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                  "address": {
+                    "table": {
+                      "heading": "Kitchen notebook > Cooks",
+                      "ordinal": 0
+                    }
+                  },
+                  "span": {
+                    "start": 1189,
+                    "end": 1293
+                  },
+                  "repair_class": "explicit",
+                  "repair": {
+                    "operation": "table-realign",
+                    "arguments": {
+                      "table": {
+                        "heading": "Kitchen notebook > Cooks",
+                        "ordinal": 0
+                      }
+                    }
+                  }
+                }
+              ],
+              "fix_safe": false,
+              "repaired": [],
+              "changed": false,
+              "written": false
+            }
+          }
+        }
+      },
+      "provider_request_count": 2
+    }
+  ],
+  "final_content": "Scripted SDK completion;not model accuracy.",
+  "active_tools": [
+    {
+      "event": "turn_start",
+      "tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "list_get",
+        "table_add_row",
+        "table_update_cell",
+        "table_delete_row",
+        "table_realign",
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked",
+        "section_append",
+        "section_replace_body",
+        "section_insert",
+        "section_delete",
+        "section_rename",
+        "section_set_level",
+        "frontmatter_set",
+        "frontmatter_delete",
+        "read",
+        "edit",
+        "write"
+      ]
+    },
+    {
+      "event": "tool_execution_start",
+      "tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "list_get",
+        "table_add_row",
+        "table_update_cell",
+        "table_delete_row",
+        "table_realign",
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked",
+        "section_append",
+        "section_replace_body",
+        "section_insert",
+        "section_delete",
+        "section_rename",
+        "section_set_level",
+        "frontmatter_set",
+        "frontmatter_delete",
+        "read",
+        "edit",
+        "write"
+      ]
+    },
+    {
+      "event": "turn_start",
+      "tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "list_get",
+        "table_add_row",
+        "table_update_cell",
+        "table_delete_row",
+        "table_realign",
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked",
+        "section_append",
+        "section_replace_body",
+        "section_insert",
+        "section_delete",
+        "section_rename",
+        "section_set_level",
+        "frontmatter_set",
+        "frontmatter_delete",
+        "read",
+        "edit",
+        "write"
+      ]
+    },
+    {
+      "event": "tool_execution_start",
+      "tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "list_get",
+        "table_add_row",
+        "table_update_cell",
+        "table_delete_row",
+        "table_realign",
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked",
+        "section_append",
+        "section_replace_body",
+        "section_insert",
+        "section_delete",
+        "section_rename",
+        "section_set_level",
+        "frontmatter_set",
+        "frontmatter_delete",
+        "read",
+        "edit",
+        "write"
+      ]
+    },
+    {
+      "event": "turn_start",
+      "tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "list_get",
+        "table_add_row",
+        "table_update_cell",
+        "table_delete_row",
+        "table_realign",
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked",
+        "section_append",
+        "section_replace_body",
+        "section_insert",
+        "section_delete",
+        "section_rename",
+        "section_set_level",
+        "frontmatter_set",
+        "frontmatter_delete",
+        "read",
+        "edit",
+        "write"
+      ]
+    }
+  ],
+  "provider_requests": [
+    {
+      "payload": {
+        "model": "mellum21-instruct-q8",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- list_get: Read exact Markdown list items before placement-sensitive edits\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use list_get and copy an exact item into list_add_item.after instead of guessing.\n- Use read to examine files instead of cat or sed.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. In this Mellum profile, md_outline supplies complete section paths and md_lists also supplies exact item text. Copy those addresses and texts; sibling entries do not extend the preceding path. When action-named tools are offered, choose the requested operation by its name: table_delete_row removes a row, list_set_checked changes an existing checkbox, list_remove_item removes an item, and section_set_level changes a heading's level. Adding content or renaming text does not perform those operations. New list item text is one unmarked line. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>"
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "In `bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md`: Erase just \"Weigh lentils\" from the nested part of Cooking prep; keep Prepare kitchen and Rinse rice."
+              }
+            ]
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "store": false,
+        "max_tokens": 2048,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "table_get",
+              "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to read."
+                  },
+                  "table": {
+                    "type": "object",
+                    "description": "Which table to edit, addressed by content. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "filter": {
+                    "type": "object",
+                    "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "path",
+                  "table"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "md_tables",
+              "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the markdown file."
+                  }
+                },
+                "required": [
+                  "path"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "md_lists",
+              "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the markdown file."
+                  }
+                },
+                "required": [
+                  "path"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "md_outline",
+              "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the markdown file."
+                  }
+                },
+                "required": [
+                  "path"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_get",
+              "description": "Read one markdown list's exact item text, depth, parent index, and checkbox state. Use this before list_add_item when placement depends on an existing item.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "list": {
+                    "type": "object",
+                    "properties": {
+                      "heading": {
+                        "type": "string"
+                      },
+                      "ordinal": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  }
+                },
+                "required": [
+                  "path",
+                  "list"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "table_add_row",
+              "description": "Add one row to an existing Markdown table. Preserve every other row.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "table": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Meal plan"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "values": {
+                        "description": "Bare cell values in the actual table column order: [\"Meal\",\"Portions\",\"Cook\",\"Fridge shelf\"]. Supply values only, without column labels.",
+                        "minItems": 4,
+                        "maxItems": 4
+                      },
+                      "position": {
+                        "type": "string",
+                        "description": "Where to insert: \"end\" (default) or \"start\".",
+                        "enum": [
+                          "end",
+                          "start"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "table",
+                      "values"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "table": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooks"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "values": {
+                        "description": "Bare cell values in the actual table column order: [\"Cook\",\"Usual shift\",\"Hours\"]. Supply values only, without column labels.",
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "position": {
+                        "type": "string",
+                        "description": "Where to insert: \"end\" (default) or \"start\".",
+                        "enum": [
+                          "end",
+                          "start"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "table",
+                      "values"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "table_update_cell",
+              "description": "Update one cell in the uniquely matching table row. Copy column names and row values from Incise readers.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "table": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Meal plan"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "where": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": false,
+                        "properties": {
+                          "Meal": {
+                            "type": "string",
+                            "enum": [
+                              "Lentil stew",
+                              "Lunch \\| Supper",
+                              "Stale soup"
+                            ]
+                          },
+                          "Portions": {
+                            "type": "string",
+                            "enum": [
+                              "2",
+                              "4",
+                              "1"
+                            ]
+                          },
+                          "Cook": {
+                            "type": "string",
+                            "enum": [
+                              "Ari",
+                              "Bao"
+                            ]
+                          },
+                          "Fridge shelf": {
+                            "type": "string",
+                            "enum": [
+                              "middle",
+                              "top",
+                              "bottom"
+                            ]
+                          }
+                        }
+                      },
+                      "column": {
+                        "type": "string",
+                        "description": "For update-cell: the column whose cell changes.",
+                        "enum": [
+                          "Meal",
+                          "Portions",
+                          "Cook",
+                          "Fridge shelf"
+                        ]
+                      },
+                      "value": {
+                        "type": "string",
+                        "description": "For update-cell: the new cell value."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "table",
+                      "where",
+                      "column",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "table": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooks"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "where": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": false,
+                        "properties": {
+                          "Cook": {
+                            "type": "string",
+                            "enum": [
+                              "Bao",
+                              "Ari"
+                            ]
+                          },
+                          "Usual shift": {
+                            "type": "string",
+                            "enum": [
+                              "Lunch \\| Supper",
+                              "Weekend"
+                            ]
+                          },
+                          "Hours": {
+                            "type": "string",
+                            "enum": [
+                              "3",
+                              "5"
+                            ]
+                          }
+                        }
+                      },
+                      "column": {
+                        "type": "string",
+                        "description": "For update-cell: the column whose cell changes.",
+                        "enum": [
+                          "Cook",
+                          "Usual shift",
+                          "Hours"
+                        ]
+                      },
+                      "value": {
+                        "type": "string",
+                        "description": "For update-cell: the new cell value."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "table",
+                      "where",
+                      "column",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "table_delete_row",
+              "description": "Delete only the uniquely matching row from an existing Markdown table.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "table": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Meal plan"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "where": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": false,
+                        "properties": {
+                          "Meal": {
+                            "type": "string",
+                            "enum": [
+                              "Lentil stew",
+                              "Lunch \\| Supper",
+                              "Stale soup"
+                            ]
+                          },
+                          "Portions": {
+                            "type": "string",
+                            "enum": [
+                              "2",
+                              "4",
+                              "1"
+                            ]
+                          },
+                          "Cook": {
+                            "type": "string",
+                            "enum": [
+                              "Ari",
+                              "Bao"
+                            ]
+                          },
+                          "Fridge shelf": {
+                            "type": "string",
+                            "enum": [
+                              "middle",
+                              "top",
+                              "bottom"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "table",
+                      "where"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "table": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooks"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "where": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": false,
+                        "properties": {
+                          "Cook": {
+                            "type": "string",
+                            "enum": [
+                              "Bao",
+                              "Ari"
+                            ]
+                          },
+                          "Usual shift": {
+                            "type": "string",
+                            "enum": [
+                              "Lunch \\| Supper",
+                              "Weekend"
+                            ]
+                          },
+                          "Hours": {
+                            "type": "string",
+                            "enum": [
+                              "3",
+                              "5"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "table",
+                      "where"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "table_realign",
+              "description": "Reformat padding across the whole selected table. Use only when the user requests realignment.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "table": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Meal plan"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "table"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "table": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooks"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "table"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_add_item",
+              "description": "Add one item to an existing list. For relative placement and nesting, copy the exact existing item text into after. Omit bullet and checkbox markers from text.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking prep"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "One new item's unmarked single-line content. Never reproduce existing list items, numbering or checkbox markers.",
+                        "pattern": "^[^\\r\\n]+$"
+                      },
+                      "after": {
+                        "type": "string",
+                        "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list.",
+                        "enum": [
+                          "Prepare kitchen",
+                          "Weigh lentils",
+                          "Rinse rice",
+                          "Start timer"
+                        ]
+                      },
+                      "position": {
+                        "type": "string",
+                        "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+                        "enum": [
+                          "end",
+                          "start"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking stages"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "One new item's unmarked single-line content. Never reproduce existing list items, numbering or checkbox markers.",
+                        "pattern": "^[^\\r\\n]+$"
+                      },
+                      "after": {
+                        "type": "string",
+                        "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list.",
+                        "enum": [
+                          "Setup",
+                          "Bake",
+                          "Cool"
+                        ]
+                      },
+                      "position": {
+                        "type": "string",
+                        "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+                        "enum": [
+                          "end",
+                          "start"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Next morning"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "One new item's unmarked single-line content. Never reproduce existing list items, numbering or checkbox markers.",
+                        "pattern": "^[^\\r\\n]+$"
+                      },
+                      "after": {
+                        "type": "string",
+                        "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list.",
+                        "enum": [
+                          "Rinse rice",
+                          "Open pantry"
+                        ]
+                      },
+                      "position": {
+                        "type": "string",
+                        "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+                        "enum": [
+                          "end",
+                          "start"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_remove_item",
+              "description": "Remove one existing list item by its exact text, preserving unrelated items.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking prep"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Prepare kitchen",
+                          "Weigh lentils",
+                          "Rinse rice",
+                          "Start timer"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking stages"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Setup",
+                          "Bake",
+                          "Cool"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Next morning"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Rinse rice",
+                          "Open pantry"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_set_checked",
+              "description": "Set one existing task checkbox to the requested boolean state, preserving its nesting.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking prep"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Prepare kitchen",
+                          "Weigh lentils",
+                          "Rinse rice",
+                          "Start timer"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match",
+                      "checked"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking stages"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Setup",
+                          "Bake",
+                          "Cool"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match",
+                      "checked"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Next morning"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Rinse rice",
+                          "Open pantry"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match",
+                      "checked"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_append",
+              "description": "Append text to the own body of an existing section. Use list_add_item for additions to an existing list. Cannot create a child section.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "enum": [
+                          "Kitchen notebook",
+                          "Kitchen notebook > Meal plan",
+                          "Kitchen notebook > Cooking prep",
+                          "Kitchen notebook > Batch cooking",
+                          "Kitchen notebook > Batch cooking > Lentil stew",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review > Taste notes",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Record",
+                          "Kitchen notebook > Batch cooking > Roast carrots",
+                          "Kitchen notebook > Market trip",
+                          "Kitchen notebook > Recipe index",
+                          "Kitchen notebook > Recipe index > Record",
+                          "Kitchen notebook > Cooking stages",
+                          "Kitchen notebook > Paper tray",
+                          "Kitchen notebook > Paper tray > Duplicate card",
+                          "Kitchen notebook > Cooks",
+                          "Kitchen notebook > Sample markup",
+                          "Kitchen notebook > Next morning"
+                        ]
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "enum": [
+                          0
+                        ]
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_replace_body",
+              "description": "Replace the entire own body of a section, preserving its descendants. Discards existing body text; requires overwrite=true when nonempty. Use only for an explicit body replacement.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "enum": [
+                          "Kitchen notebook",
+                          "Kitchen notebook > Meal plan",
+                          "Kitchen notebook > Cooking prep",
+                          "Kitchen notebook > Batch cooking",
+                          "Kitchen notebook > Batch cooking > Lentil stew",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review > Taste notes",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Record",
+                          "Kitchen notebook > Batch cooking > Roast carrots",
+                          "Kitchen notebook > Market trip",
+                          "Kitchen notebook > Recipe index",
+                          "Kitchen notebook > Recipe index > Record",
+                          "Kitchen notebook > Cooking stages",
+                          "Kitchen notebook > Paper tray",
+                          "Kitchen notebook > Paper tray > Duplicate card",
+                          "Kitchen notebook > Cooks",
+                          "Kitchen notebook > Sample markup",
+                          "Kitchen notebook > Next morning"
+                        ]
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "enum": [
+                          0
+                        ]
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading."
+                  },
+                  "overwrite": {
+                    "type": "boolean",
+                    "description": "For replace-body: confirms that discarding the section's existing text is intended. Required when it has any."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_insert",
+              "description": "Create a new section relative to an existing section. first-child/last-child create children of section; before/after create siblings. Pass body text without the new heading; use an empty body string for a heading without text.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "enum": [
+                          "Kitchen notebook",
+                          "Kitchen notebook > Meal plan",
+                          "Kitchen notebook > Cooking prep",
+                          "Kitchen notebook > Batch cooking",
+                          "Kitchen notebook > Batch cooking > Lentil stew",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review > Taste notes",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Record",
+                          "Kitchen notebook > Batch cooking > Roast carrots",
+                          "Kitchen notebook > Market trip",
+                          "Kitchen notebook > Recipe index",
+                          "Kitchen notebook > Recipe index > Record",
+                          "Kitchen notebook > Cooking stages",
+                          "Kitchen notebook > Paper tray",
+                          "Kitchen notebook > Paper tray > Duplicate card",
+                          "Kitchen notebook > Cooks",
+                          "Kitchen notebook > Sample markup",
+                          "Kitchen notebook > Next morning"
+                        ]
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "enum": [
+                          0
+                        ]
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "position": {
+                    "type": "string",
+                    "description": "For insert: where the new section goes relative to `section`. before/after make it a sibling; first-child/last-child make it a subsection. after and last-child go past the whole subtree.",
+                    "enum": [
+                      "before",
+                      "after",
+                      "first-child",
+                      "last-child"
+                    ]
+                  },
+                  "new_heading": {
+                    "type": "string",
+                    "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`."
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "For insert: the new section's body. Optional."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "position",
+                  "new_heading",
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_delete",
+              "description": "Delete a complete section. Pass subtree=true only when removing all its descendants is intended. Core refuses unsafe deletion without confirmation.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "enum": [
+                          "Kitchen notebook",
+                          "Kitchen notebook > Meal plan",
+                          "Kitchen notebook > Cooking prep",
+                          "Kitchen notebook > Batch cooking",
+                          "Kitchen notebook > Batch cooking > Lentil stew",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review > Taste notes",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Record",
+                          "Kitchen notebook > Batch cooking > Roast carrots",
+                          "Kitchen notebook > Market trip",
+                          "Kitchen notebook > Recipe index",
+                          "Kitchen notebook > Recipe index > Record",
+                          "Kitchen notebook > Cooking stages",
+                          "Kitchen notebook > Paper tray",
+                          "Kitchen notebook > Paper tray > Duplicate card",
+                          "Kitchen notebook > Cooks",
+                          "Kitchen notebook > Sample markup",
+                          "Kitchen notebook > Next morning"
+                        ]
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "enum": [
+                          0
+                        ]
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "subtree": {
+                    "type": "boolean",
+                    "description": "Confirm that deletion includes every descendant. Required explicitly; true authorizes complete subtree deletion."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "subtree"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_rename",
+              "description": "Rename one existing section heading, retaining its body and descendants.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "enum": [
+                          "Kitchen notebook",
+                          "Kitchen notebook > Meal plan",
+                          "Kitchen notebook > Cooking prep",
+                          "Kitchen notebook > Batch cooking",
+                          "Kitchen notebook > Batch cooking > Lentil stew",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review > Taste notes",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Record",
+                          "Kitchen notebook > Batch cooking > Roast carrots",
+                          "Kitchen notebook > Market trip",
+                          "Kitchen notebook > Recipe index",
+                          "Kitchen notebook > Recipe index > Record",
+                          "Kitchen notebook > Cooking stages",
+                          "Kitchen notebook > Paper tray",
+                          "Kitchen notebook > Paper tray > Duplicate card",
+                          "Kitchen notebook > Cooks",
+                          "Kitchen notebook > Sample markup",
+                          "Kitchen notebook > Next morning"
+                        ]
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "enum": [
+                          0
+                        ]
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "new_heading": {
+                    "type": "string",
+                    "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "new_heading"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_set_level",
+              "description": "Change an existing heading level. Descendants move with it by default; use subtree=false only when explicitly reparenting them.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "enum": [
+                          "Kitchen notebook",
+                          "Kitchen notebook > Meal plan",
+                          "Kitchen notebook > Cooking prep",
+                          "Kitchen notebook > Batch cooking",
+                          "Kitchen notebook > Batch cooking > Lentil stew",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review > Taste notes",
+                          "Kitchen notebook > Batch cooking > Lentil stew > Record",
+                          "Kitchen notebook > Batch cooking > Roast carrots",
+                          "Kitchen notebook > Market trip",
+                          "Kitchen notebook > Recipe index",
+                          "Kitchen notebook > Recipe index > Record",
+                          "Kitchen notebook > Cooking stages",
+                          "Kitchen notebook > Paper tray",
+                          "Kitchen notebook > Paper tray > Duplicate card",
+                          "Kitchen notebook > Cooks",
+                          "Kitchen notebook > Sample markup",
+                          "Kitchen notebook > Next morning"
+                        ]
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "enum": [
+                          0
+                        ]
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "level": {
+                    "type": "integer",
+                    "description": "For set-level: the heading level to move to, 1 to 6."
+                  },
+                  "subtree": {
+                    "type": "boolean",
+                    "description": "For set-level: move the subsections too. Default true. False reparents them, which is rarely what is wanted."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "level"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "frontmatter_set",
+              "description": "Set one frontmatter key to the requested JSON value. Preserve boolean, integer, string and null types; do not add extra quote characters.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- \"build.jobs\", not \"jobs\" -- and an item in a sequence is indexed from 0 -- \"authors[0].role\"."
+                  },
+                  "value": {
+                    "description": "For set: the new value, as one scalar. Send null to empty the key without removing it. The tool decides YAML quoting; send the value, not a quoted spelling of it."
+                  }
+                },
+                "required": [
+                  "path",
+                  "key",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "frontmatter_delete",
+              "description": "Remove one frontmatter key and its value without changing other keys or body text.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- \"build.jobs\", not \"jobs\" -- and an item in a sequence is indexed from 0 -- \"authors[0].role\"."
+                  }
+                },
+                "required": [
+                  "path",
+                  "key"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "read",
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to read (relative or absolute)"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "Line number to start reading from (1-indexed)"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "Maximum number of lines to read"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "edit",
+              "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "edits"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to edit (relative or absolute)"
+                  },
+                  "edits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "oldText",
+                        "newText"
+                      ],
+                      "properties": {
+                        "oldText": {
+                          "type": "string",
+                          "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                        },
+                        "newText": {
+                          "type": "string",
+                          "description": "Replacement text for this targeted edit."
+                        }
+                      }
+                    },
+                    "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "write",
+              "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to write (relative or absolute)"
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "Content to write to the file"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "seed": 10,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "repeat_penalty": 1,
+        "presence_penalty": 0
+      },
+      "model": "mellum21-instruct-q8",
+      "active_tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "list_get",
+        "table_add_row",
+        "table_update_cell",
+        "table_delete_row",
+        "table_realign",
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked",
+        "section_append",
+        "section_replace_body",
+        "section_insert",
+        "section_delete",
+        "section_rename",
+        "section_set_level",
+        "frontmatter_set",
+        "frontmatter_delete",
+        "read",
+        "edit",
+        "write"
+      ],
+      "tool_choice": null,
+      "seed": 10,
+      "max_tokens": 2048,
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "presence_penalty": 0,
+      "repeat_penalty": 1,
+      "parallel_tool_calls": null,
+      "cache_prompt": null,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "list_get",
+        "table_add_row",
+        "table_update_cell",
+        "table_delete_row",
+        "table_realign",
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked",
+        "section_append",
+        "section_replace_body",
+        "section_insert",
+        "section_delete",
+        "section_rename",
+        "section_set_level",
+        "frontmatter_set",
+        "frontmatter_delete",
+        "read",
+        "edit",
+        "write"
+      ],
+      "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- list_get: Read exact Markdown list items before placement-sensitive edits\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use list_get and copy an exact item into list_add_item.after instead of guessing.\n- Use read to examine files instead of cat or sed.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. In this Mellum profile, md_outline supplies complete section paths and md_lists also supplies exact item text. Copy those addresses and texts; sibling entries do not extend the preceding path. When action-named tools are offered, choose the requested operation by its name: table_delete_row removes a row, list_set_checked changes an existing checkbox, list_remove_item removes an item, and section_set_level changes a heading's level. Adding content or renaming text does not perform those operations. New list item text is one unmarked line. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>",
+      "system_prompt_sha256": "c15b50dcab742e25b949b9f8a2a571c506fd5875d7ea9c3efa4ab1919bcc94b0",
+      "system_prompt_bytes": 4413
+    },
+    {
+      "payload": {
+        "model": "mellum21-instruct-q8",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- list_get: Read exact Markdown list items before placement-sensitive edits\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use list_get and copy an exact item into list_add_item.after instead of guessing.\n- Use read to examine files instead of cat or sed.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. In this Mellum profile, md_outline supplies complete section paths and md_lists also supplies exact item text. Copy those addresses and texts; sibling entries do not extend the preceding path. When action-named tools are offered, choose the requested operation by its name: table_delete_row removes a row, list_set_checked changes an existing checkbox, list_remove_item removes an item, and section_set_level changes a heading's level. Adding content or renaming text does not perform those operations. New list item text is one unmarked line. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>"
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "In `bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md`: Erase just \"Weigh lentils\" from the nested part of Cooking prep; keep Prepare kitchen and Rinse rice."
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "scripted-0",
+                "type": "function",
+                "function": {
+                  "name": "edit",
+                  "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"edits\":[{\"oldText\":\"   1. [ ] Weigh lentils\\n\",\"newText\":\"\"}]}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "This change edits Markdown structure. Use md_lists then list_add_item or list_remove_item or list_set_checked for the requested change. Generic patch/edit remains available for a narrow prose-only change inside one existing paragraph; code files are unaffected.",
+            "tool_call_id": "scripted-0"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "store": false,
+        "max_tokens": 2048,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "list_add_item",
+              "description": "Add one item to an existing list. For relative placement and nesting, copy the exact existing item text into after. Omit bullet and checkbox markers from text.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking prep"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "One new item's unmarked single-line content. Never reproduce existing list items, numbering or checkbox markers.",
+                        "pattern": "^[^\\r\\n]+$"
+                      },
+                      "after": {
+                        "type": "string",
+                        "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list.",
+                        "enum": [
+                          "Prepare kitchen",
+                          "Weigh lentils",
+                          "Rinse rice",
+                          "Start timer"
+                        ]
+                      },
+                      "position": {
+                        "type": "string",
+                        "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+                        "enum": [
+                          "end",
+                          "start"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking stages"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "One new item's unmarked single-line content. Never reproduce existing list items, numbering or checkbox markers.",
+                        "pattern": "^[^\\r\\n]+$"
+                      },
+                      "after": {
+                        "type": "string",
+                        "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list.",
+                        "enum": [
+                          "Setup",
+                          "Bake",
+                          "Cool"
+                        ]
+                      },
+                      "position": {
+                        "type": "string",
+                        "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+                        "enum": [
+                          "end",
+                          "start"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Next morning"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "One new item's unmarked single-line content. Never reproduce existing list items, numbering or checkbox markers.",
+                        "pattern": "^[^\\r\\n]+$"
+                      },
+                      "after": {
+                        "type": "string",
+                        "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list.",
+                        "enum": [
+                          "Rinse rice",
+                          "Open pantry"
+                        ]
+                      },
+                      "position": {
+                        "type": "string",
+                        "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+                        "enum": [
+                          "end",
+                          "start"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_remove_item",
+              "description": "Remove one existing list item by its exact text, preserving unrelated items.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking prep"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Prepare kitchen",
+                          "Weigh lentils",
+                          "Rinse rice",
+                          "Start timer"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking stages"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Setup",
+                          "Bake",
+                          "Cool"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Next morning"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Rinse rice",
+                          "Open pantry"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_set_checked",
+              "description": "Set one existing task checkbox to the requested boolean state, preserving its nesting.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking prep"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Prepare kitchen",
+                          "Weigh lentils",
+                          "Rinse rice",
+                          "Start timer"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match",
+                      "checked"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Cooking stages"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Setup",
+                          "Bake",
+                          "Cool"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match",
+                      "checked"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "File to edit."
+                      },
+                      "list": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string",
+                            "enum": [
+                              "Kitchen notebook > Next morning"
+                            ]
+                          },
+                          "ordinal": {
+                            "type": "integer",
+                            "enum": [
+                              0
+                            ]
+                          }
+                        },
+                        "required": [
+                          "heading"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "match": {
+                        "type": "string",
+                        "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.",
+                        "enum": [
+                          "Rinse rice",
+                          "Open pantry"
+                        ]
+                      },
+                      "checked": {
+                        "type": "boolean",
+                        "description": "For set-checked: true to tick the box, false to untick it."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "list",
+                      "match",
+                      "checked"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "seed": 10,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "repeat_penalty": 1,
+        "presence_penalty": 0,
+        "tool_choice": "required"
+      },
+      "model": "mellum21-instruct-q8",
+      "active_tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "list_get",
+        "table_add_row",
+        "table_update_cell",
+        "table_delete_row",
+        "table_realign",
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked",
+        "section_append",
+        "section_replace_body",
+        "section_insert",
+        "section_delete",
+        "section_rename",
+        "section_set_level",
+        "frontmatter_set",
+        "frontmatter_delete",
+        "read",
+        "edit",
+        "write"
+      ],
+      "tool_choice": "required",
+      "seed": 10,
+      "max_tokens": 2048,
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "presence_penalty": 0,
+      "repeat_penalty": 1,
+      "parallel_tool_calls": null,
+      "cache_prompt": null,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "tools": [
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked"
+      ],
+      "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- list_get: Read exact Markdown list items before placement-sensitive edits\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use list_get and copy an exact item into list_add_item.after instead of guessing.\n- Use read to examine files instead of cat or sed.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. In this Mellum profile, md_outline supplies complete section paths and md_lists also supplies exact item text. Copy those addresses and texts; sibling entries do not extend the preceding path. When action-named tools are offered, choose the requested operation by its name: table_delete_row removes a row, list_set_checked changes an existing checkbox, list_remove_item removes an item, and section_set_level changes a heading's level. Adding content or renaming text does not perform those operations. New list item text is one unmarked line. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>",
+      "system_prompt_sha256": "c15b50dcab742e25b949b9f8a2a571c506fd5875d7ea9c3efa4ab1919bcc94b0",
+      "system_prompt_bytes": 4413
+    },
+    {
+      "payload": {
+        "model": "mellum21-instruct-q8",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- list_get: Read exact Markdown list items before placement-sensitive edits\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use list_get and copy an exact item into list_add_item.after instead of guessing.\n- Use read to examine files instead of cat or sed.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. In this Mellum profile, md_outline supplies complete section paths and md_lists also supplies exact item text. Copy those addresses and texts; sibling entries do not extend the preceding path. When action-named tools are offered, choose the requested operation by its name: table_delete_row removes a row, list_set_checked changes an existing checkbox, list_remove_item removes an item, and section_set_level changes a heading's level. Adding content or renaming text does not perform those operations. New list item text is one unmarked line. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>"
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "In `bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md`: Erase just \"Weigh lentils\" from the nested part of Cooking prep; keep Prepare kitchen and Rinse rice."
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "scripted-0",
+                "type": "function",
+                "function": {
+                  "name": "edit",
+                  "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"edits\":[{\"oldText\":\"   1. [ ] Weigh lentils\\n\",\"newText\":\"\"}]}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "This change edits Markdown structure. Use md_lists then list_add_item or list_remove_item or list_set_checked for the requested change. Generic patch/edit remains available for a narrow prose-only change inside one existing paragraph; code files are unaffected.",
+            "tool_call_id": "scripted-0"
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "scripted-1",
+                "type": "function",
+                "function": {
+                  "name": "list_remove_item",
+                  "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"list\":{\"heading\":\"Kitchen notebook > Cooking prep\"},\"match\":\"Weigh lentils\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Applied: changed the body of \"Cooking prep\" (+1, -2 lines).\nIncise inspected lists at the edit input hash.\n\nIncise check: info; 2 finding(s), at the resulting file hash. No repairs applied.\nThe Incise operation has completed. Report only the change or read result established by its actual result, in one short sentence unless the user requested more detail. Do not infer original values, positions, counts or hierarchy that the result does not establish. Do not reconstruct the document or repeat the completed edit. Complete any remaining requested steps.",
+            "tool_call_id": "scripted-1"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "store": false,
+        "max_tokens": 2048,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "table_get",
+              "description": "Read rows out of a markdown table. This does not change the file.\n`table` says WHICH table and is required. Copy it from the table list in the request; the last heading segment on its own is enough (e.g. \"Packages\").\n`filter` narrows the rows. Leave it out to get the whole table.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to read."
+                  },
+                  "table": {
+                    "type": "object",
+                    "description": "Which table to edit, addressed by content. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "filter": {
+                    "type": "object",
+                    "description": "Keeps only the rows whose cells match, as {\"ColumnName\": \"cell value\"}. Several columns are ANDed. Any number of rows may match, including none -- matching nothing is an answer, not an error. Example: {\"Priority\": \"high\"}.",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "path",
+                  "table"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "md_tables",
+              "description": "List every markdown table in a document: the heading each one sits under, its column names, and how many rows it has. Returns the structure, not the document text. Call this before a `table_edit` to get the exact `table` heading and `column` spellings it needs, and again if an edit is refused for a table or column that is not there.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the markdown file."
+                  }
+                },
+                "required": [
+                  "path"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "md_lists",
+              "description": "List every bullet or task list in a markdown document: the heading each one sits under, how many items it has, and whether they are checkboxes. Returns the structure, not item text. Call this before a `list_edit` to get the exact `list` heading; the safe-small profile provides `list_get` when exact item text is needed.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the markdown file."
+                  }
+                },
+                "required": [
+                  "path"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "md_outline",
+              "description": "List the headings of a markdown document as a tree, with the level and ordinal of each. Returns the structure, not the document text. Call this to find the heading to address a `section_edit` to, or to see what a file contains before editing it.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the markdown file."
+                  }
+                },
+                "required": [
+                  "path"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_get",
+              "description": "Read one markdown list's exact item text, depth, parent index, and checkbox state. Use this before list_add_item when placement depends on an existing item.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "list": {
+                    "type": "object",
+                    "properties": {
+                      "heading": {
+                        "type": "string"
+                      },
+                      "ordinal": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  }
+                },
+                "required": [
+                  "path",
+                  "list"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "table_add_row",
+              "description": "Add one row to an existing Markdown table. Preserve every other row.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "table": {
+                    "type": "object",
+                    "description": "Which table to edit, addressed by content. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "values": {
+                    "description": "The new row. Either an object keyed by column name, or an array of values in column order. The row's values in column order, one per column, all columns required. For the table Default | Left | Center | Right, the values i, j, k, l are [\"i\", \"j\", \"k\", \"l\"]. Use this when the request lists values in order rather than naming a column for each."
+                  },
+                  "position": {
+                    "type": "string",
+                    "description": "Where to insert: \"end\" (default) or \"start\".",
+                    "enum": [
+                      "end",
+                      "start"
+                    ]
+                  }
+                },
+                "required": [
+                  "path",
+                  "table",
+                  "values"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "table_update_cell",
+              "description": "Update one cell in the uniquely matching table row. Copy column names and row values from Incise readers.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "table": {
+                    "type": "object",
+                    "description": "Which table to edit, addressed by content. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "where": {
+                    "type": "object",
+                    "description": "Selects one existing row by its cell values, as {\"ColumnName\": \"cell value\"}. Must match exactly one row. Example: {\"Host\": \"stage-1\"}.",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "column": {
+                    "type": "string",
+                    "description": "For update-cell: the column whose cell changes."
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "For update-cell: the new cell value."
+                  }
+                },
+                "required": [
+                  "path",
+                  "table",
+                  "where",
+                  "column",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "table_delete_row",
+              "description": "Delete only the uniquely matching row from an existing Markdown table.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "table": {
+                    "type": "object",
+                    "description": "Which table to edit, addressed by content. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "where": {
+                    "type": "object",
+                    "description": "Selects one existing row by its cell values, as {\"ColumnName\": \"cell value\"}. Must match exactly one row. Example: {\"Host\": \"stage-1\"}.",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "path",
+                  "table",
+                  "where"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "table_realign",
+              "description": "Reformat padding across the whole selected table. Use only when the user requests realignment.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "table": {
+                    "type": "object",
+                    "description": "Which table to edit, addressed by content. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading the table sits under. Either the last heading (e.g. \"Environments\") or the full path (e.g. \"Deployment > Environments\")."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  }
+                },
+                "required": [
+                  "path",
+                  "table"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_add_item",
+              "description": "Add one item to an existing list. For relative placement and nesting, copy the exact existing item text into after. Omit bullet and checkbox markers from text.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "list": {
+                    "type": "object",
+                    "description": "Which list to edit, addressed by content. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading the list sits under. Either the last heading (e.g. \"All ones\") or the full path (e.g. \"Ordered list numbering > All ones\")."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among lists under that same heading, in document order. Required only when more than one list shares the heading. The list summary shows the ordinal of each."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "One new item's unmarked single-line content. Never reproduce existing list items, numbering or checkbox markers.",
+                    "pattern": "^[^\\r\\n]+$"
+                  },
+                  "after": {
+                    "type": "string",
+                    "description": "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list."
+                  },
+                  "position": {
+                    "type": "string",
+                    "description": "For add-item, when `after` is not given: \"end\" (default) or \"start\".",
+                    "enum": [
+                      "end",
+                      "start"
+                    ]
+                  },
+                  "checked": {
+                    "type": "boolean",
+                    "description": "For set-checked: true to tick the box, false to untick it."
+                  }
+                },
+                "required": [
+                  "path",
+                  "list",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_remove_item",
+              "description": "Remove one existing list item by its exact text, preserving unrelated items.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "list": {
+                    "type": "object",
+                    "description": "Which list to edit, addressed by content. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading the list sits under. Either the last heading (e.g. \"All ones\") or the full path (e.g. \"Ordered list numbering > All ones\")."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among lists under that same heading, in document order. Required only when more than one list shares the heading. The list summary shows the ordinal of each."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "match": {
+                    "type": "string",
+                    "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item."
+                  }
+                },
+                "required": [
+                  "path",
+                  "list",
+                  "match"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_set_checked",
+              "description": "Set one existing task checkbox to the requested boolean state, preserving its nesting.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "list": {
+                    "type": "object",
+                    "description": "Which list to edit, addressed by content. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading the list sits under. Either the last heading (e.g. \"All ones\") or the full path (e.g. \"Ordered list numbering > All ones\")."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among lists under that same heading, in document order. Required only when more than one list shares the heading. The list summary shows the ordinal of each."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "match": {
+                    "type": "string",
+                    "description": "For remove-item and set-checked: selects an existing item by its text. Must match exactly one item."
+                  },
+                  "checked": {
+                    "type": "boolean",
+                    "description": "For set-checked: true to tick the box, false to untick it."
+                  }
+                },
+                "required": [
+                  "path",
+                  "list",
+                  "match",
+                  "checked"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_append",
+              "description": "Append text to the own body of an existing section. Use list_add_item for additions to an existing list. Cannot create a child section.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "description": "Which section to act on, addressed by heading path. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_replace_body",
+              "description": "Replace the entire own body of a section, preserving its descendants. Discards existing body text; requires overwrite=true when nonempty. Use only for an explicit body replacement.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "description": "Which section to act on, addressed by heading path. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading."
+                  },
+                  "overwrite": {
+                    "type": "boolean",
+                    "description": "For replace-body: confirms that discarding the section's existing text is intended. Required when it has any."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_insert",
+              "description": "Create a new section relative to an existing section. first-child/last-child create children of section; before/after create siblings. Pass body text without the new heading; use an empty body string for a heading without text.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "description": "Which section to act on, addressed by heading path. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "position": {
+                    "type": "string",
+                    "description": "For insert: where the new section goes relative to `section`. before/after make it a sibling; first-child/last-child make it a subsection. after and last-child go past the whole subtree.",
+                    "enum": [
+                      "before",
+                      "after",
+                      "first-child",
+                      "last-child"
+                    ]
+                  },
+                  "new_heading": {
+                    "type": "string",
+                    "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`."
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "For insert: the new section's body. Optional."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "position",
+                  "new_heading",
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_delete",
+              "description": "Delete a complete section. Pass subtree=true only when removing all its descendants is intended. Core refuses unsafe deletion without confirmation.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "description": "Which section to act on, addressed by heading path. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "subtree": {
+                    "type": "boolean",
+                    "description": "Confirm that deletion includes every descendant. Required explicitly; true authorizes complete subtree deletion."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "subtree"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_rename",
+              "description": "Rename one existing section heading, retaining its body and descendants.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "description": "Which section to act on, addressed by heading path. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "new_heading": {
+                    "type": "string",
+                    "description": "For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "new_heading"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "section_set_level",
+              "description": "Change an existing heading level. Descendants move with it by default; use subtree=false only when explicitly reparenting them.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "section": {
+                    "type": "object",
+                    "description": "Which section to act on, addressed by heading path. Never by line number.",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "description": "The heading path, from the outline. Either the last segment (e.g. \"macOS\") or the full path (e.g. \"Install > macOS\"). Use the full path when the last segment appears more than once."
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "description": "0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH."
+                      }
+                    },
+                    "required": [
+                      "heading"
+                    ]
+                  },
+                  "level": {
+                    "type": "integer",
+                    "description": "For set-level: the heading level to move to, 1 to 6."
+                  },
+                  "subtree": {
+                    "type": "boolean",
+                    "description": "For set-level: move the subsections too. Default true. False reparents them, which is rarely what is wanted."
+                  }
+                },
+                "required": [
+                  "path",
+                  "section",
+                  "level"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "frontmatter_set",
+              "description": "Set one frontmatter key to the requested JSON value. Preserve boolean, integer, string and null types; do not add extra quote characters.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- \"build.jobs\", not \"jobs\" -- and an item in a sequence is indexed from 0 -- \"authors[0].role\"."
+                  },
+                  "value": {
+                    "description": "For set: the new value, as one scalar. Send null to empty the key without removing it. The tool decides YAML quoting; send the value, not a quoted spelling of it."
+                  }
+                },
+                "required": [
+                  "path",
+                  "key",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "frontmatter_delete",
+              "description": "Remove one frontmatter key and its value without changing other keys or body text.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File to edit."
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- \"build.jobs\", not \"jobs\" -- and an item in a sequence is indexed from 0 -- \"authors[0].role\"."
+                  }
+                },
+                "required": [
+                  "path",
+                  "key"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "read",
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to read (relative or absolute)"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "Line number to start reading from (1-indexed)"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "Maximum number of lines to read"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "edit",
+              "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "edits"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to edit (relative or absolute)"
+                  },
+                  "edits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "oldText",
+                        "newText"
+                      ],
+                      "properties": {
+                        "oldText": {
+                          "type": "string",
+                          "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                        },
+                        "newText": {
+                          "type": "string",
+                          "description": "Replacement text for this targeted edit."
+                        }
+                      }
+                    },
+                    "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "write",
+              "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to write (relative or absolute)"
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "Content to write to the file"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "seed": 10,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "repeat_penalty": 1,
+        "presence_penalty": 0
+      },
+      "model": "mellum21-instruct-q8",
+      "active_tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "list_get",
+        "table_add_row",
+        "table_update_cell",
+        "table_delete_row",
+        "table_realign",
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked",
+        "section_append",
+        "section_replace_body",
+        "section_insert",
+        "section_delete",
+        "section_rename",
+        "section_set_level",
+        "frontmatter_set",
+        "frontmatter_delete",
+        "read",
+        "edit",
+        "write"
+      ],
+      "tool_choice": null,
+      "seed": 10,
+      "max_tokens": 2048,
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "presence_penalty": 0,
+      "repeat_penalty": 1,
+      "parallel_tool_calls": null,
+      "cache_prompt": null,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "tools": [
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "list_get",
+        "table_add_row",
+        "table_update_cell",
+        "table_delete_row",
+        "table_realign",
+        "list_add_item",
+        "list_remove_item",
+        "list_set_checked",
+        "section_append",
+        "section_replace_body",
+        "section_insert",
+        "section_delete",
+        "section_rename",
+        "section_set_level",
+        "frontmatter_set",
+        "frontmatter_delete",
+        "read",
+        "edit",
+        "write"
+      ],
+      "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- table_get: Read selected rows from a Markdown table\n- md_tables: Inspect Markdown tables before structured table edits\n- md_lists: Inspect Markdown lists before structured list edits\n- md_outline: Inspect Markdown section structure before section edits\n- list_get: Read exact Markdown list items before placement-sensitive edits\n- read: Read file contents\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use table_get instead of reconstructing a Markdown table when only selected rows are needed.\n- Use md_tables before table_edit to copy exact table addresses and column names.\n- Use md_lists before list_edit to copy exact list addresses; it does not return item text.\n- Use md_outline before section_edit to copy exact heading paths.\n- Use list_get and copy an exact item into list_add_item.after instead of guessing.\n- Use read to examine files instead of cat or sed.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-owned-text-sdk-v2/recover-list\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. In this Mellum profile, md_outline supplies complete section paths and md_lists also supplies exact item text. Copy those addresses and texts; sibling entries do not extend the preceding path. When action-named tools are offered, choose the requested operation by its name: table_delete_row removes a row, list_set_checked changes an existing checkbox, list_remove_item removes an item, and section_set_level changes a heading's level. Adding content or renaming text does not perform those operations. New list item text is one unmarked line. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>",
+      "system_prompt_sha256": "c15b50dcab742e25b949b9f8a2a571c506fd5875d7ea9c3efa4ab1919bcc94b0",
+      "system_prompt_bytes": 4413
+    }
+  ],
+  "initial_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+  "final_sha256": "faf0cc42bb4ea6109f08b7fa06c3cba001fa527376ff8748a6ee7038a2e765f9",
+  "final_document": "---\ntitle: Kitchen notebook\nseasonal: false\nbatches: 11\nmemo: Use salt sparingly\nlegacy: false\nchecked: true\n---\n\nKitchen notebook\n================\n\n## Meal plan\n\n| Meal | Portions | Cook | Fridge shelf |\n| --- | ---: | --- | :--- |\n| Lentil stew | 2 | Ari | middle |\n| Lunch \\| Supper | 4 | Bao | top |\n| Stale soup | 1 | Ari | bottom |\n\n## Cooking prep\n\n1. [ ] Prepare kitchen\n   1. [x] Rinse rice\n2. [x] Start timer\n\n## Batch cooking\n\nRecord small adjustments in the recipe notes.\n\nKeep the ingredient labels for reference.\n\n### Lentil stew\n\nSimmer gently for 25 minutes.\n\n#### Sources\n\nConsult the handwritten recipe card.\n\n##### Review\n\nCompare the two cooking times.\n\n###### Taste notes\n\nBao records the seasoning.\n\n#### Record\n\nThe first batch used red lentils.\n\n### Roast carrots\n\nUse the shallow roasting tray.\n\n## Market trip\n\nVisit the market on Sunday. The delivery charge is 8 credits.\n\n## Recipe index\n\nKeep links to recipes that need another attempt.\n\n### Record\n\nA previous list used different ingredient names.\n\n## Cooking stages\n\n10. Setup\n11. Bake\n12. Cool\n\n## Paper tray\n\nThe tray label stays in place.\n\n### Duplicate card\n\nAn extra photocopy of the recipe.\n\n## Cooks\n\n| Cook | Usual shift | Hours |\n| --- | --- | ---: |\n| Bao | Lunch \\| Supper | 3 |\n| Ari | Weekend | 5 |\n\n## Sample markup\n\n~~~markdown\n## Meal plan\n| Meal | Portions | Cook | Fridge shelf |\n| --- | --- | --- | --- |\n| Lentil stew | 999 | Example | imaginary |\n1. [ ] Weigh lentils\n~~~\n\n## Next morning\n\n1. [x] Rinse rice\n2. [ ] Open pantry\n"
+}

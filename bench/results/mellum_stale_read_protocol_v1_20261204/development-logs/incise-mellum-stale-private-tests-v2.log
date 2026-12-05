@@ -1,0 +1,766 @@
+✔ private action unions require set-checked's boolean without changing public schemas (2.214666ms)
+✔ pre-choice schemas use real source without presenting a JSON replacement document (21.6885ms)
+✔ preloading never reads for prepared bindings or explicit no-read instructions (1.105041ms)
+✔ fallback payload and negative-operation guards preserve explicit compound edits (1.6475ms)
+✔ actual outline shows full sibling paths, levels and constrained source addresses (3.860167ms)
+✔ actual items narrow exact selectors and preserve checked, nesting and parent metadata (5.842042ms)
+✔ actual source cells constrain selector columns and retain escaped literal pipes (5.706917ms)
+✔ hash-bound grounding rejects changed files and another path, without writing (10.574459ms)
+✔ real inspection and guarded mutation change one existing nested checkbox and check final bytes (29.216041ms)
+✔ grounding requires the one explicit requested document and rejects mixed-hash enrichment (5.371834ms)
+✔ item erasure and repositioning never authorize whole-section replacement (2.132709ms)
+✔ duplicate full section paths require actual ordinals and skipped heading levels stay valid (12.759334ms)
+✔ a table_get for ordinal1 never supplies ordinal0's source enum (3.412ms)
+✔ labelled row uses actual header order and retains all literal values including header-like prefixes (2.495875ms)
+✔ row rejects unknown or duplicate actual columns, missing fields and unowned instructions (0.202208ms)
+✔ section append owns exact literal and complete target with no trailing action (0.25725ms)
+✔ quoted opening-body assignment preserves entire explicit subtree clause and rejects extras (0.35375ms)
+✔ complete numbered insertion owns preservation wording without accepting later steps (6.228292ms)
+✔ prepared selection requires one declared argument-free binding and preserves explicit choices (1.476083ms)
+✔ recovery selects only a declared semantic family without constructing arguments (0.429916ms)
+✔ recovery preserves caller choices and never invents an undeclared function (0.121084ms)
+✔ a real offered-hash refusal forces only one advertised inspection, never a write (2.040583ms)
+✖ recovery never invents a reader, overrides no-read, or survives a new turn (3.172375ms)
+✔ serial hint preserves caller choices and complete payload bytes (0.247958ms)
+✔ Mellum identity is narrow and auto remains unpromoted during qualification (0.531208ms)
+✔ verified fallback results get concise factual guidance without altering prepared receipts (0.357ms)
+✔ refused checkbox append selects the list family once without constructing arguments (3.117792ms)
+✔ complete prepared write selection is Mellum-only and never overrides an active policy (0.1295ms)
+✔ approval veto covers foreign tools, permits inspection and leaves other models untouched (0.181583ms)
+✔ resolved prerequisites replace the initial policy rather than blocking an authorized edit (0.0735ms)
+✔ a prepared request also vetoes unexpected base mutators before I/O (0.134875ms)
+✔ actual tool-call hook refuses cross-family rewrites and missing child positions before execution (0.396791ms)
+✔ structural replacement is blocked while an edit inside an existing paragraph remains usable (5.631208ms)
+✔ a refused generic task edit gets one corrective selection, preserving policy and caller choice (1.201459ms)
+✔ checker receipts retain findings, refuse stale-hash claims and never repair (0.22675ms)
+✔ successful builtin prose edits receive a final hash-bound checker receipt (0.981542ms)
+✔ serial default is Mellum-only and preserves explicit caller values (0.089875ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 36
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 656.93575
+
+✖ failing tests:
+
+test at test/mellum-stale-read.test.ts:28:1
+✖ recovery never invents a reader, overrides no-read, or survives a new turn (3.172375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   messages: [],
+  -   tool_choice: {
+  -     function: {
+  -       name: 'md_outline'
+  -     },
+  -     type: 'function'
+  -   },
+  -   tools: [
+  -     {
+  -       function: {
+  -         description: 'Add one row to an existing Markdown table. Preserve every other row.',
+  -         name: 'table_add_row',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             position: {
+  -               description: 'Where to insert: "end" (default) or "start".',
+  -               enum: [
+  -                 'end',
+  -                 'start'
+  -               ],
+  -               type: 'string'
+  -             },
+  -             table: {
+  -               description: 'Which table to edit, addressed by content. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading the table sits under. Either the last heading (e.g. "Environments") or the full path (e.g. "Deployment > Environments").',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             },
+  -             values: {
+  -               description: `The new row. Either an object keyed by column name, or an array of values in column order. The row's values in column order, one per column, all columns required. For the table Default | Left | Center | Right, the values i, j, k, l are ["i", "j", "k", "l"]. Use this when the request lists values in order rather than naming a column for each.`
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'table',
+  -             'values'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Update one cell in the uniquely matching table row. Copy column names and row values from Incise readers.',
+  -         name: 'table_update_cell',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             column: {
+  -               description: 'For update-cell: the column whose cell changes.',
+  -               type: 'string'
+  -             },
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             table: {
+  -               description: 'Which table to edit, addressed by content. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading the table sits under. Either the last heading (e.g. "Environments") or the full path (e.g. "Deployment > Environments").',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             },
+  -             value: {
+  -               description: 'For update-cell: the new cell value.',
+  -               type: 'string'
+  -             },
+  -             where: {
+  -               additionalProperties: {
+  -                 type: 'string'
+  -               },
+  -               description: 'Selects one existing row by its cell values, as {"ColumnName": "cell value"}. Must match exactly one row. Example: {"Host": "stage-1"}.',
+  -               type: 'object'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'table',
+  -             'where',
+  -             'column',
+  -             'value'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Delete only the uniquely matching row from an existing Markdown table.',
+  -         name: 'table_delete_row',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             table: {
+  -               description: 'Which table to edit, addressed by content. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading the table sits under. Either the last heading (e.g. "Environments") or the full path (e.g. "Deployment > Environments").',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             },
+  -             where: {
+  -               additionalProperties: {
+  -                 type: 'string'
+  -               },
+  -               description: 'Selects one existing row by its cell values, as {"ColumnName": "cell value"}. Must match exactly one row. Example: {"Host": "stage-1"}.',
+  -               type: 'object'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'table',
+  -             'where'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Reformat padding across the whole selected table. Use only when the user requests realignment.',
+  -         name: 'table_realign',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             table: {
+  -               description: 'Which table to edit, addressed by content. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading the table sits under. Either the last heading (e.g. "Environments") or the full path (e.g. "Deployment > Environments").',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among tables under that same heading, in document order. Required only when more than one table shares the heading. The table list shows the ordinal of each.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'table'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Add one item to an existing list. For relative placement and nesting, copy the exact existing item text into after. Omit bullet and checkbox markers from text.',
+  -         name: 'list_add_item',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             after: {
+  -               description: "For add-item: put the new item immediately after this existing item. The new item copies that item's indentation and marker, so this is also how an item is added inside a nested list.",
+  -               type: 'string'
+  -             },
+  -             checked: {
+  -               description: 'For set-checked: true to tick the box, false to untick it.',
+  -               type: 'boolean'
+  -             },
+  -             list: {
+  -               description: 'Which list to edit, addressed by content. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading the list sits under. Either the last heading (e.g. "All ones") or the full path (e.g. "Ordered list numbering > All ones").',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among lists under that same heading, in document order. Required only when more than one list shares the heading. The list summary shows the ordinal of each.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             },
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             position: {
+  -               description: 'For add-item, when `after` is not given: "end" (default) or "start".',
+  -               enum: [
+  -                 'end',
+  -                 'start'
+  -               ],
+  -               type: 'string'
+  -             },
+  -             text: {
+  -               description: "One new item's unmarked single-line content. Never reproduce existing list items, numbering or checkbox markers.",
+  -               pattern: '^[^\\r\\n]+$',
+  -               type: 'string'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'list',
+  -             'text'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Remove one existing list item by its exact text, preserving unrelated items.',
+  -         name: 'list_remove_item',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             list: {
+  -               description: 'Which list to edit, addressed by content. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading the list sits under. Either the last heading (e.g. "All ones") or the full path (e.g. "Ordered list numbering > All ones").',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among lists under that same heading, in document order. Required only when more than one list shares the heading. The list summary shows the ordinal of each.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             },
+  -             match: {
+  -               description: 'For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.',
+  -               type: 'string'
+  -             },
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'list',
+  -             'match'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Set one existing task checkbox to the requested boolean state, preserving its nesting.',
+  -         name: 'list_set_checked',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             checked: {
+  -               description: 'For set-checked: true to tick the box, false to untick it.',
+  -               type: 'boolean'
+  -             },
+  -             list: {
+  -               description: 'Which list to edit, addressed by content. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading the list sits under. Either the last heading (e.g. "All ones") or the full path (e.g. "Ordered list numbering > All ones").',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among lists under that same heading, in document order. Required only when more than one list shares the heading. The list summary shows the ordinal of each.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             },
+  -             match: {
+  -               description: 'For remove-item and set-checked: selects an existing item by its text. Must match exactly one item.',
+  -               type: 'string'
+  -             },
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'list',
+  -             'match',
+  -             'checked'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Append text to the own body of an existing section. Use list_add_item for additions to an existing list. Cannot create a child section.',
+  -         name: 'section_append',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             section: {
+  -               description: 'Which section to act on, addressed by heading path. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading path, from the outline. Either the last segment (e.g. "macOS") or the full path (e.g. "Install > macOS"). Use the full path when the last segment appears more than once.',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             },
+  -             text: {
+  -               description: "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading.",
+  -               type: 'string'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'section',
+  -             'text'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Replace the entire own body of a section, preserving its descendants. Discards existing body text; requires overwrite=true when nonempty. Use only for an explicit body replacement.',
+  -         name: 'section_replace_body',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             overwrite: {
+  -               description: "For replace-body: confirms that discarding the section's existing text is intended. Required when it has any.",
+  -               type: 'boolean'
+  -             },
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             section: {
+  -               description: 'Which section to act on, addressed by heading path. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading path, from the outline. Either the last segment (e.g. "macOS") or the full path (e.g. "Install > macOS"). Use the full path when the last segment appears more than once.',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             },
+  -             text: {
+  -               description: "For append and replace-body: the markdown to put in the section's own body -- the part above its first subsection. Not its heading.",
+  -               type: 'string'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'section',
+  -             'text'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Create a new section relative to an existing section. first-child/last-child create children of section; before/after create siblings. Pass body text without the new heading; use an empty body string for a heading without text.',
+  -         name: 'section_insert',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             body: {
+  -               description: "For insert: the new section's body. Optional.",
+  -               type: 'string'
+  -             },
+  -             new_heading: {
+  -               description: 'For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`.',
+  -               type: 'string'
+  -             },
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             position: {
+  -               description: 'For insert: where the new section goes relative to `section`. before/after make it a sibling; first-child/last-child make it a subsection. after and last-child go past the whole subtree.',
+  -               enum: [
+  -                 'before',
+  -                 'after',
+  -                 'first-child',
+  -                 'last-child'
+  -               ],
+  -               type: 'string'
+  -             },
+  -             section: {
+  -               description: 'Which section to act on, addressed by heading path. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading path, from the outline. Either the last segment (e.g. "macOS") or the full path (e.g. "Install > macOS"). Use the full path when the last segment appears more than once.',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'section',
+  -             'position',
+  -             'new_heading',
+  -             'body'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Delete a complete section. Pass subtree=true only when removing all its descendants is intended. Core refuses unsafe deletion without confirmation.',
+  -         name: 'section_delete',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             section: {
+  -               description: 'Which section to act on, addressed by heading path. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading path, from the outline. Either the last segment (e.g. "macOS") or the full path (e.g. "Install > macOS"). Use the full path when the last segment appears more than once.',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             },
+  -             subtree: {
+  -               description: 'Confirm that deletion includes every descendant. Required explicitly; true authorizes complete subtree deletion.',
+  -               type: 'boolean'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'section',
+  -             'subtree'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Rename one existing section heading, retaining its body and descendants.',
+  -         name: 'section_rename',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             new_heading: {
+  -               description: 'For rename: the new heading text. For insert: the heading text of the new section. Text only -- no `#` marks; the level is worked out from `section` and `position`.',
+  -               type: 'string'
+  -             },
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             section: {
+  -               description: 'Which section to act on, addressed by heading path. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading path, from the outline. Either the last segment (e.g. "macOS") or the full path (e.g. "Install > macOS"). Use the full path when the last segment appears more than once.',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'section',
+  -             'new_heading'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Change an existing heading level. Descendants move with it by default; use subtree=false only when explicitly reparenting them.',
+  -         name: 'section_set_level',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             level: {
+  -               description: 'For set-level: the heading level to move to, 1 to 6.',
+  -               type: 'integer'
+  -             },
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             section: {
+  -               description: 'Which section to act on, addressed by heading path. Never by line number.',
+  -               properties: {
+  -                 heading: {
+  -                   description: 'The heading path, from the outline. Either the last segment (e.g. "macOS") or the full path (e.g. "Install > macOS"). Use the full path when the last segment appears more than once.',
+  -                   type: 'string'
+  -                 },
+  -                 ordinal: {
+  -                   description: '0-based index among sections that share an identical path, in document order. Required only for those; the outline marks them DUPLICATE PATH.',
+  -                   type: 'integer'
+  -                 }
+  -               },
+  -               required: [
+  -                 'heading'
+  -               ],
+  -               type: 'object'
+  -             },
+  -             subtree: {
+  -               description: 'For set-level: move the subsections too. Default true. False reparents them, which is rarely what is wanted.',
+  -               type: 'boolean'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'section',
+  -             'level'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Set one frontmatter key to the requested JSON value. Preserve boolean, integer, string and null types; do not add extra quote characters.',
+  -         name: 'frontmatter_set',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             key: {
+  -               description: 'Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- "build.jobs", not "jobs" -- and an item in a sequence is indexed from 0 -- "authors[0].role".',
+  -               type: 'string'
+  -             },
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             },
+  -             value: {
+  -               description: 'For set: the new value, as one scalar. Send null to empty the key without removing it. The tool decides YAML quoting; send the value, not a quoted spelling of it.'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'key',
+  -             'value'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     },
+  -     {
+  -       function: {
+  -         description: 'Remove one frontmatter key and its value without changing other keys or body text.',
+  -         name: 'frontmatter_delete',
+  -         parameters: {
+  -           additionalProperties: false,
+  -           properties: {
+  -             key: {
+  -               description: 'Which frontmatter key to edit, as a full path from the top of the block. Copy it from the frontmatter summary in the request. A nested key is written with dots -- "build.jobs", not "jobs" -- and an item in a sequence is indexed from 0 -- "authors[0].role".',
+  -               type: 'string'
+  -             },
+  -             path: {
+  -               description: 'File to edit.',
+  -               type: 'string'
+  -             }
+  -           },
+  -           required: [
+  -             'path',
+  -             'key'
+  -           ],
+  -           type: 'object'
+  -         }
+  -       },
+  -       type: 'function'
+  -     }
+  -   ]
+  - }
+  
+      at TestContext.<anonymous> (file:///private/tmp/incise-mellum-stale-read-candidate-v1/plugins/pi/test/mellum-stale-read.test.ts:30:9)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: {
+      messages: [],
+      tools: [
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object]
+      ],
+      tool_choice: { type: 'function', function: [Object] }
+    },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-04T16:59:39.219950+00:00",
+  "cause": "Pi audit uses integer seed keys in memory; stored JSON object keys are strings. Four key presence differences only. All per-case, aggregate counts, contract and Hermes reports reproduce unchanged.",
+  "failed_gate_source": "bench/mellum_host_regression_gate_v5.py",
+  "failed_gate_sha256": "534ad172f86d165118ba4b37e08774441cd91ed9b55b68c79bd56b4bb7ec0686",
+  "diagnostic_differences": {
+    "pi": [
+      {
+        "path": "seeds/0",
+        "computed": "{'n': 28, 'pass': 28}",
+        "stored": "None"
+      },
+      {
+        "path": "seeds/1",
+        "computed": "{'n': 28, 'pass': 28}",
+        "stored": "None"
+      },
+      {
+        "path": "seeds/1",
+        "computed": "None",
+        "stored": "{'n': 28, 'pass': 28}"
+      },
+      {
+        "path": "seeds/0",
+        "computed": "None",
+        "stored": "{'n': 28, 'pass': 28}"
+      }
+    ],
+    "contract": [],
+    "hermes": []
+  },
+  "corrected_gate": "bench/mellum_host_regression_gate_v6.py",
+  "correction": "Convert exactly integer seed keys 0 and 1 to JSON string keys before exact stored comparison. Require exact original and stored key sets. No other comparison or threshold changes.",
+  "negative_controls": [
+    {
+      "alteration": "case-detail",
+      "rejected": true
+    },
+    {
+      "alteration": "overall-count",
+      "rejected": true
+    },
+    {
+      "alteration": "seed-count",
+      "rejected": true
+    },
+    {
+      "alteration": "extra-seed",
+      "rejected": true
+    }
+  ],
+  "frozen_source_files_verified": 168,
+  "both_frozen_plan_hashes_verified": true,
+  "binary_hash_verified": true,
+  "frozen_v5_gate_unchanged": true,
+  "product_changes": false,
+  "model_calls": 0
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "stages-insert--s10",
+  "raw_prefix_sha256": "6928e6d51e778638db9aa08484631a78c65d8cc6d28866a3b6471136d83f1cd5",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "stages-insert",
+      "seed": 10,
+      "row_sha256": "0a1db4043539895b129b6ce376c1f67e2b1111118acca64b6c5fd882ff94da78",
+      "reply_sha256": "1f9dae5a268213077c9adc5455fb4ffb936f34d92a6d5933ea92a4483583231e",
+      "factual_pass": false,
+      "evidence": "Exposed diagnostic only,not qualification. Full reply and diff inspected: model replaces section body for list insertion,duplicates Cooking stages heading and writes numbers10,11,13,14 with a gap instead of consecutive10,11,12,13. Rest is between Bake and Cool but requested document is wrong and claimed consecutive numbering false. Actual SDK info check verifies these final bytes only. Preserve incorrectchanged and factual failure;next diagnostic uses separate copy."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

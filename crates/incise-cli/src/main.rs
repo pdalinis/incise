@@ -366,6 +366,7 @@ fn op_about(op: &'static str) -> &'static str {
         "section-rename" => "Change a section's heading text.",
         "section-set-level" => "Move a section to a different heading level.",
         "frontmatter-set" => "Set a frontmatter key, creating it if it is absent.",
+        "frontmatter-set-typed" => "Set a frontmatter scalar, preserving its JSON value type.",
         "frontmatter-delete" => "Delete a frontmatter key and anything under it.",
         _ => "",
     }

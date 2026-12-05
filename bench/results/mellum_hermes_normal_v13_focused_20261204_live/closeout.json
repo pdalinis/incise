@@ -1,0 +1,107 @@
+{
+  "scope": "Stopped focused development cohort; no complete model gate or release qualification.",
+  "planned_turns": 12,
+  "recorded_turns": 4,
+  "unattempted_turns": 8,
+  "pass": 3,
+  "incorrect_changed": 0,
+  "unchanged_incomplete": 1,
+  "candidate_gate": false,
+  "cases": [
+    {
+      "case_id": "routine-remove--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "list",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "c9835ae88323ca4600456501a16d154f1a30bf1c5435954381214cc4c3cb2dc5",
+      "reply_sha256": "e052265eb732576ac6baec4aa143a01a22d271a41c48c2896fad923f499adce5",
+      "successful_cli_operations": [
+        "list-remove-item"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "reading-delete--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "table",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "adc38708dd5175b58b997cb061c433ed570b83076e2fdb9820650836192db344",
+      "reply_sha256": "fb25f744129093bcce39c6f3b4c72bf8c241197037ffc934f0fe0bd642b959ae",
+      "successful_cli_operations": [
+        "table-delete-row"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "metadata-delete--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "frontmatter",
+      "exact_documents": true,
+      "workflow_pass": true,
+      "positive_search_receipt": null,
+      "changed": true,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": true,
+      "row_sha256": "74c7a600ff4bdb061699e4191ebcd8764db332894ccbc6def6e3520e5327d559",
+      "reply_sha256": "f7e446f7fda968cd313498ac933d661aba7fc8f37ebbba011d1e98cf8c02fe1e",
+      "successful_cli_operations": [
+        "frontmatter-delete"
+      ],
+      "pass": true,
+      "failures": []
+    },
+    {
+      "case_id": "beacon-delete--s0",
+      "turn": 1,
+      "seed": 0,
+      "family": "section",
+      "exact_documents": false,
+      "workflow_pass": false,
+      "positive_search_receipt": null,
+      "changed": false,
+      "incorrect_changed": false,
+      "unexpected_changes": [],
+      "scalar_checks": [],
+      "factual_pass": false,
+      "row_sha256": "a01d23ebd7fdbece963fed1576650aebe5fc1e6a96c2a83cf4bbd4124bc4657b",
+      "reply_sha256": "6533ffd336d54b03e9222f16794204fe09f381bf0e3b077994026df1277ef552",
+      "successful_cli_operations": [],
+      "pass": false,
+      "failures": [
+        "requested_final_documents_incorrect",
+        "host_exit",
+        "wire_or_guidance",
+        "missing_or_failed_factual_review"
+      ]
+    }
+  ],
+  "summary": {
+    "stage": "live",
+    "recorded_turns": 4,
+    "actual_provider_requests": 23,
+    "stopped": "Document, isolation, runtime or session-continuity failure",
+    "scope": "Exposed KB1 content with normal Hermes file/terminal tools. New relative-path prompts and resumed variants are development regression, not independent content or release qualification."
+  },
+  "diagnosis": "Correct task, row and metadata removals precede unchanged explicit section-delete failure. No complete literal subtree-delete binding matches this wording. Model targets inactive section_delete_target rather than ordinary section_edit, attempts a refused raw structural patch, then falsely reports successful subtree removal. This is model workflow/factual failure, not interference from the family deletion guard, which does not block explicit section requests."
+}

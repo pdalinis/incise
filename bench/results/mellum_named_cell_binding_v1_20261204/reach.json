@@ -1,0 +1,76 @@
+{
+  "at": "2026-12-05T00:07:41.250145+00:00",
+  "scope": "Deterministic old/new request-grammar reach only. No model accuracy or live recovery claim.",
+  "baseline_commit": "104f6587",
+  "benchmark_impact": "Targeted live remeasurement required for complete identity-first assignments; full frozen-source regressions and new independent qualification still required before RC.",
+  "requests_checked": 272,
+  "cross_host_parser_parity": true,
+  "changed": [
+    {
+      "id": "mellum_pi_kb_independent4_v21_20261204:material-pipe--s4",
+      "prompt": "For the material named \"Black | White\", set Owner to Noor. Preserve the material name and the rest of the row.",
+      "before": null,
+      "after": {
+        "table": null,
+        "column": "Owner",
+        "label": "Black | White",
+        "value": "Noor",
+        "identity": "material",
+        "preserveLabel": true
+      }
+    },
+    {
+      "id": "mellum_pi_kb_independent4_v21_20261204:material-pipe--s5",
+      "prompt": "For the material named \"Black | White\", set Owner to Noor. Preserve the material name and the rest of the row.",
+      "before": null,
+      "after": {
+        "table": null,
+        "column": "Owner",
+        "label": "Black | White",
+        "value": "Noor",
+        "identity": "material",
+        "preserveLabel": true
+      }
+    },
+    {
+      "id": "mellum_hermes_normal_independent4_v35_20261204:material-pipe--s4:1",
+      "prompt": "In `studio.md`: For the material named \"Black | White\", set Owner to Noor. Preserve the material name and the rest of the row.",
+      "before": null,
+      "after": {
+        "table": null,
+        "column": "Owner",
+        "label": "Black | White",
+        "value": "Noor",
+        "identity": "material",
+        "preserveLabel": true
+      }
+    },
+    {
+      "id": "mellum_hermes_normal_independent4_v35_20261204:material-pipe--s5:1",
+      "prompt": "In `studio.md`: For the material named \"Black | White\", set Owner to Noor. Preserve the material name and the rest of the row.",
+      "before": null,
+      "after": {
+        "table": null,
+        "column": "Owner",
+        "label": "Black | White",
+        "value": "Noor",
+        "identity": "material",
+        "preserveLabel": true
+      }
+    }
+  ],
+  "unchanged_request_results": 268,
+  "mechanism": "Route identity-first complete assignments through existing exact-model literalAssignment binding. Actual tables and unfiltered rows must share one hash; naming column and row must resolve uniquely. Copy stored selector without changing caller source arguments or replacement values.",
+  "retained_contract": "No Rust/core/CLI/public schema/refusal changes. Default and other-model routing remain unchanged. No automatic escaping of table_get/filter or table_edit/where arguments.",
+  "prior_claims": "Pi20/Hermes32 full passes remain at their earlier frozen source. Independent Pi21 fails 2/3 recorded cases with a missing edit and false completion. Independent4 is model-exposed. No historical result or plan is repinned.",
+  "source_sha256": {
+    "plugins/pi/extension/mellum-table.ts": "9302806319371b68af3a9c34443b39d3e3d3095b33ea7667c252ad006636d1c6",
+    "plugins/hermes/mellum_table.py": "e5850b5b80965b881aec10a12356999deb5074dc167ffb1cd99d88aebfeb0c5a",
+    "plugins/pi/test/mellum-table.test.ts": "e5babdbf798aa28ec658773f48fd29aa01348f6cdde7833b5984bd3ac3bbd874",
+    "plugins/pi/test/prepared-writes.test.ts": "5697a6244ab765500e72249d79945dd3b0e2e50c564595963fbad5a646cc3a83",
+    "plugins/hermes/test_plugin.py": "58484f94a7909cc5018bde58e1fa29abd8929bb3977b036f6d776c19d8801a2c"
+  },
+  "producer_sha256": "decdb3a2d5bf505f772bc97d28c3636a73307efbef7cdd69333ed95b396e69ad",
+  "actual_model_calls": 0,
+  "candidate_gate": false
+}

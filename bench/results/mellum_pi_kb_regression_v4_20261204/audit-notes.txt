@@ -1,0 +1,11 @@
+The complete two-seed run retains all 56 outcomes. All pinned source files and expected/actual document hashes were verified before adapting the candidate.
+
+51/56 exact file outcomes; two incorrect changed documents: routine-check seed0 moves a nested checkbox to top level, and two-family-edit seed1 changes visits but leaves the requested checkbox unchecked. The action-specific menu did not improve the file-outcome count over v3.
+
+Four punctuation-only raw grader false negatives are adjudicated: both approval and clarification replies explicitly ask for user input with Please confirm/specify, despite lacking question marks. Incorrect clarification candidate lists still fail factual review.
+
+V1 audit counts45 complete/factual/checked workflows. V2 additionally validates the actual SDK event/returned metadata for a prose edit with a successful CLI checker call at its final hash; the CLI observer did not retain the checker JSON body on direct check commands. This raises the checked combined count to46/56. Both audit outputs remain, neither changes raw model records. V2 rejects textual model claims, stale hashes and mismatched SDK metadata.
+
+The candidate still fails release criteria: lists, policy reports and compound completion remain unreliable. In both missing-prerequisite trials the heading is absent and the document unchanged, yet the model claims an edit. The fresh36-case KB2 set remains unexposed.
+
+Timing is descriptive: mean240.57 completion tokens and19.66 host seconds per task. CPU-only preflights ran concurrently during part of development; no causal performance comparison is established.

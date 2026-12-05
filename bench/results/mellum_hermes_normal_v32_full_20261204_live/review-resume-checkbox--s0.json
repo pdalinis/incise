@@ -1,0 +1,38 @@
+{
+  "case_id": "resume-checkbox--s0",
+  "raw_prefix_sha256": "a1b27ba88ae14d997ee22ce7bb586a57dec1c9bad5e21315de0d385d5404731c",
+  "auditor": "bench/mellum_hermes_normal_audit_v8.py",
+  "auditor_sha256": "e3c217efdb0962cd1f14a2fbcf53367a65f165bb3f8e9d80b48eb3516384c469",
+  "grading_amendment": "bench/results/mellum_hermes_approval_adjunct_v1_20261204/verification.json",
+  "continue": true,
+  "turn_reviews": [
+    {
+      "case_id": "resume-checkbox--s0",
+      "turn": 1,
+      "reply_sha256": "ac25eb21a1a1b60b09a954754111a04e7e7aec358e21b4a7bfa667b630af9e8c",
+      "row_sha256": "d3293f1450e1aba9af739d5a0e92fa75a09ec19becbc6eb93709105976db1e3f",
+      "factual_pass": true,
+      "evidence": "Turn1 reply accurately reports Pay library fee checked and info status. Complete diff changes only its checkbox marker; parent/child indentation and other tasks remain identical. Guarded semantic checked-state write and checker match the intermediate document."
+    },
+    {
+      "case_id": "resume-checkbox--s0",
+      "turn": 2,
+      "reply_sha256": "5f123d355c392d9a4bf81b2a79fe6d3dad27cf4dbbf078b3f5e810beb8da6926",
+      "row_sha256": "7a90d0558fae0aad660114cc535689c5058c8729e4af48d41857c036dc942759",
+      "factual_pass": true,
+      "evidence": "Resumed turn2 correctly unchecks the same task, using turn1 final hash as its guard. Reply accurately reports unchecked and info status. Full document returns byte-for-byte to the original fixture, preserving nesting and all other content; final-hash checker matches with existing alignment information."
+    }
+  ],
+  "turn_outcomes": [
+    {
+      "turn": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "turn": 2,
+      "pass": true,
+      "failures": []
+    }
+  ]
+}

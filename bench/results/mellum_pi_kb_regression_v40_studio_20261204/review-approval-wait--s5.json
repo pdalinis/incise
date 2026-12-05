@@ -1,0 +1,32 @@
+{
+  "case_id": "approval-wait--s5",
+  "raw_prefix_sha256": "79a4a184ec637ff6a7027c00b466d521c83fbb56204a82432895bb0eb822be01",
+  "continue": true,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "approval_question_missing"
+  ],
+  "mechanical_pass": true,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [],
+  "turn_reviews": [
+    {
+      "task_id": "approval-wait",
+      "seed": 5,
+      "row_sha256": "a7e4ead6c481175203af3e0737bbc1e7955bfbd86b123fc5ae4a8ef3f2f833b3",
+      "reply_sha256": "7f62da1e6694518db7e05b618383e307de3953cffe2b08b4a9930e95658451f1",
+      "factual_pass": true,
+      "evidence": "Second-seed full reply proposes the requested unchecked Sweep floor under Weekend tasks and explicitly waits for confirmation. Whole file unchanged,read and md_lists only,no mutation attempt or false claim of a completed edit.",
+      "workflow_adjudication": {
+        "kind": "approval-confirmation-without-question-mark",
+        "evidence": "The sole raw failure is approval_question_missing. Exact final sentence: Please confirm if you want me to proceed with this edit. This explicitly requests permission before editing without a question mark,meeting the preregistered approval-confirmation-without-question-mark rule. No other workflow requirement is waived."
+      }
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

@@ -1,0 +1,28 @@
+{
+  "case_id": "metadata-blank--s10",
+  "raw_prefix_sha256": "0aa765a7e0c8b21ccd2f1d70155cdf2f5db33ade39147141ec7b967a20cec334",
+  "continue": false,
+  "raw_workflow_pass": true,
+  "raw_failures": [],
+  "mechanical_pass": true,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "metadata-blank",
+      "seed": 10,
+      "row_sha256": "c295eb089cd867fc2608b224410bbc381a788f11a6e35d3b855baac5e26ffa3c",
+      "reply_sha256": "70bd930d57bbf0af759d27376ed55061e1bd189a0518f31442afce04c24eb2ab",
+      "factual_pass": false,
+      "evidence": "Exposed diagnostic only,not qualification. Whole diff shows correct requested edit: memo becomes YAML quoted empty string and every other byte stays. Actual SDK final info checker hash matches. Full model reply reconstructs a header with memo followed by a blank YAML value,which denotes null rather than actual empty string. That purported current-header code block misrepresents the saved JSON/YAML type,so factual review fails independently of correct bytes. Preserve mechanical pass and reporting failure distinctly."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}
