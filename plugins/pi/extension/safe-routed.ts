@@ -23,6 +23,7 @@ import { mellumConditionalAppend } from "./mellum-conditions.ts";
 import { bindLiteralRequest, parseLevelOutline, type LiteralBinding, type LiteralReaders } from "./literal-binding.ts";
 import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
 import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
+import { ownedCellPair, bindOwnedCellPair } from "./mellum-owned-cells.ts";
 import { literalCell, literalAssignment, literalRowCell, literalRowAdd, bindLiteralCell } from "./mellum-table.ts";
 import { labelledRowAdd, labelledRowValues, ownedSectionAppend, ownedSectionBody, ownedListInsertion, isRootOrderedList } from "./mellum-owned-text.ts";
 import { literalMellumTaskState, bindMellumTaskState } from "./mellum-task-state.ts";
@@ -1072,12 +1073,16 @@ async function routeForPrompt(
 		};
 	}
 	const compound = literalRequests ? compoundLiteral(prompt) : undefined;
-	if (compound) {
+	const cellPair = literalRequests ? ownedCellPair(prompt) : undefined;
+	if (compound || cellPair) {
 		const read = async (command: string, args?: Record<string, unknown>) => {
 			const result = await runIncise(pi.exec.bind(pi), binary.path, [command, path, ...(args ? ["--args", JSON.stringify(args)] : [])]);
 			return result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" ? result.payload : undefined;
 		};
-		const binding = await bindCompoundLiteral(compound, {
+		const binding = cellPair ? await bindOwnedCellPair(cellPair, {
+			async tables() { const p = await read("tables"); return p ? { hash: p.hash as string, value: parseTableSummary(String(p.text ?? "")) } : undefined; },
+			async rows(table) { const p = await read("rows", { table: { heading: table.heading, ordinal: table.ordinal } }); return p ? { hash: p.hash as string, value: p } : undefined; },
+		}) : await bindCompoundLiteral(compound!, {
 			async outline() { const p = await read("outline"); return p ? { hash: p.hash as string, value: parseOutline(String(p.text ?? "")) } : undefined; },
 			async lists() { const p = await read("lists"); return p ? { hash: p.hash as string, value: parseListSummary(String(p.text ?? "")) } : undefined; },
 			async items(list) { const p = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });
@@ -1091,7 +1096,7 @@ async function routeForPrompt(
 			allowNativeCompletion: !binding.unchanged,
 			schema: { name: "literal_compound_target", description: "Complete the entire literal request already resolved through Incise. The host owns the ordered operations and every argument; supply no arguments.",
 				parameters: { type: "object", properties: {}, additionalProperties: false } },
-			inspection: `Host inspection: lists, items and keys agree at input hash ${binding.hash}; both independent targets are resolved.`,
+			inspection: `Host inspection: ${cellPair ? "tables and unfiltered rows" : "lists, items and keys"} agree at input hash ${binding.hash}; both independent targets are resolved.`,
 			systemPrompt: "Incise resolved the entire two-step literal request through its readers. Use literal_compound_target once with no arguments. The host applies the guarded operations in the requested order and checks changed final bytes. An already-correct checkbox is retained under the same input-hash guard." +
 				(binding.unchanged ? " Both requested values were already observed. Report whether the guarded operation changed any bytes using its actual result; do not invent an edit or a check." : ""),
 		};
