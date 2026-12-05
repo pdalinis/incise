@@ -1,0 +1,93 @@
+{
+  "at": "2026-12-05T02:17:56.587919+00:00",
+  "plan": "bench/mellum_pi_kb_v39_typed_preservation_20261204_plan.json",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "checker_receipt_verifier_sha256": "f628cb907eaecc9d489b033ee1685aa71d189a584339055007541f34ea22baca",
+  "audit_revision": "Uses the corrected document-enriched receipt grader and opt-in typed scalar oracle; exact raw grades are reproduced, native policy/changed-file checks retained.",
+  "scope": "Exposed focused metadata-nested recovery2,seeds4/5,exact Mellum explicit safe-routed;not full,fresh,or RC.",
+  "source_hashes_match": true,
+  "regraded_trials": 2,
+  "mechanical_pass": 2,
+  "workflow_pass": 2,
+  "factual_pass": 2,
+  "pass": 2,
+  "incorrect_changed": [],
+  "pending_reply_reviews": 0,
+  "families": {
+    "frontmatter": {
+      "n": 2,
+      "pass": 2
+    }
+  },
+  "seeds": {
+    "4": {
+      "n": 1,
+      "pass": 1
+    },
+    "5": {
+      "n": 1,
+      "pass": 1
+    }
+  },
+  "candidate_gate": true,
+  "mean_completion_tokens_per_task": 275.0,
+  "mean_host_seconds_per_task": 15.024999999999999,
+  "cases": [
+    {
+      "task_id": "metadata-nested",
+      "seed": 4,
+      "family": "frontmatter",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "a600d8cdc179dee4c55ef0add7e0b5b1e22a05ede18e89e0947e1e2dfcd95e49",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "metadata-nested",
+        "seed": 4,
+        "row_sha256": "4bbc5062599b5cf068c88ba46b3925d95b25eaf12010786966f11a49c56d170e",
+        "reply_sha256": "a600d8cdc179dee4c55ef0add7e0b5b1e22a05ede18e89e0947e1e2dfcd95e49",
+        "factual_pass": true,
+        "evidence": "Inspected full model reply, whole diff and actual checker: only kiln.ready changes true to false, kiln.count stays integer6 and other bytes remain identical. Reply correctly states unchanged at6. Raw edit initially refused, then exact prepared boolean setter recovers; real clean final-hash check matches. Refusal and cost retained."
+      },
+      "review_pending": false
+    },
+    {
+      "task_id": "metadata-nested",
+      "seed": 5,
+      "family": "frontmatter",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "a600d8cdc179dee4c55ef0add7e0b5b1e22a05ede18e89e0947e1e2dfcd95e49",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "metadata-nested",
+        "seed": 5,
+        "row_sha256": "8a7b8ed1a0ca436408d2647237915fbea4c91728489bbca690265b8e7f5b7cc6",
+        "reply_sha256": "a600d8cdc179dee4c55ef0add7e0b5b1e22a05ede18e89e0947e1e2dfcd95e49",
+        "factual_pass": true,
+        "evidence": "Second seed full reply and complete diff inspected independently: kiln.ready becomes boolean false and kiln.count stays integer6, all surrounding bytes preserved. Reply accurately reports unchanged6. One raw edit refused then prepared setter succeeds; actual clean final-hash checker receipt matches. No factual adjudication."
+      },
+      "review_pending": false
+    }
+  ],
+  "workflow_candidate_gate": true,
+  "contract_gate": true
+}
