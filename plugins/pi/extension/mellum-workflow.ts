@@ -30,6 +30,17 @@ export function installMellumWorkflow(
 	let pendingRecovery: Family | undefined;
 	const proseEdits = new Map<string, { path: string; hash?: string }>();
 	const actionNames = new Set<string>(MELLUM_ACTION_NAMES);
+	const availableRemedy = (text: string): string => {
+		if (typeof pi.getActiveTools !== "function") return text;
+		const active = pi.getActiveTools();
+		for (const family of ["table","list","section","frontmatter"]) {
+			const base = `${family}_edit`;
+			if (active.includes(base)) continue;
+			const names = MELLUM_ACTION_NAMES.filter(name => name.startsWith(family+"_") && active.includes(name));
+			if (names.length) text = text.replaceAll(base,names.join(" or "));
+		}
+		return text;
+	};
 	pi.on("before_agent_start", (event, ctx) => {
 		prompt = "prompt" in event ? event.prompt : "";
 		proseEdits.clear();
@@ -42,6 +53,9 @@ export function installMellumWorkflow(
 			"and literal check status, preserving exact user-provided text and JSON value types. " +
 			"In this Mellum profile, md_outline supplies complete section paths and md_lists also supplies exact item text. " +
 			"Copy those addresses and texts; sibling entries do not extend the preceding path. " +
+			"When action-named tools are offered, choose the requested operation by its name: table_delete_row removes a row, " +
+			"list_set_checked changes an existing checkbox, list_remove_item removes an item, and section_set_level changes a heading's level. " +
+			"Adding content or renaming text does not perform those operations. New list item text is one unmarked line. " +
 			"For a new child section, explicitly use first-child or last-child relative to its existing parent; " +
 			"before and after create siblings. Use the advertised list tool for insertions into existing lists; " +
 			"section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting " +
@@ -55,18 +69,21 @@ export function installMellumWorkflow(
 	});
 	pi.on("before_provider_request", (event, ctx) => {
 		if (!enabled(ctx)) return;
-		const narrowed = grounding?.narrow(event.payload);
-		const payload = narrowed ?? event.payload;
-		const prepared = mellumPreparedRequest(policyState()?.policy ? undefined : preparedWriteBinding?.(), payload);
-		if (prepared) return prepared;
-		if (!pendingRecovery) return narrowed;
-		const request = mellumRecoveryRequest(payload, pendingRecovery);
-		if (request) pendingRecovery = undefined; // One bounded corrective selection, never an edit or retry loop.
-		return request ?? narrowed;
+		const choose = () => {
+			const narrowed = grounding?.narrow(event.payload);
+			const payload = narrowed ?? event.payload;
+			const prepared = mellumPreparedRequest(policyState()?.policy ? undefined : preparedWriteBinding?.(), payload);
+			if (prepared) return prepared;
+			if (!pendingRecovery) return narrowed;
+			const request = mellumRecoveryRequest(payload, pendingRecovery);
+			if (request) pendingRecovery = undefined; // One bounded selection; never synthesize edit arguments.
+			return request ?? narrowed;
+		};
+		return grounding ? grounding.preload(event.payload,pi.exec.bind(pi),binary.path).then(choose) : choose();
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx)) return;
-		if (pendingRecovery && event.toolName === `${pendingRecovery}_edit`) pendingRecovery = undefined;
+		if (pendingRecovery && (mellumBaseCall(event.toolName,{})?.name ?? event.toolName) === `${pendingRecovery}_edit`) pendingRecovery = undefined;
 		const resolved = policyState();
 		const policy = resolved ? resolved.policy : senseNovaRequestPolicy(prompt);
 		if (policy && !policyAllowsTool(event.toolName, event.input)) {
@@ -84,7 +101,7 @@ export function installMellumWorkflow(
 			if (refusal) {
 				if (mellumCheckboxAppendRemedy(prompt, bound?.name ?? event.toolName, bound?.args ?? event.input as Record<string, unknown>)) pendingRecovery = "list";
 				else if (["edit", "write", "patch", "write_file"].includes(event.toolName)) pendingRecovery = "section";
-				return { block: true, reason: refusal };
+				return { block: true, reason: availableRemedy(refusal) };
 			}
 		}
 		if (!["edit", "write", "patch", "write_file"].includes(event.toolName)) return;
@@ -100,7 +117,7 @@ export function installMellumWorkflow(
 		const family = genericChange(event.toolName, args, before, exists);
 		if (family) {
 			pendingRecovery = family;
-			return { block: true, reason: remedy(family) };
+			return { block: true, reason: availableRemedy(remedy(family)) };
 		}
 		proseEdits.set(event.toolCallId, { path: resolve(ctx.cwd, path),
 			...(exists ? { hash: createHash("sha256").update(before).digest("hex") } : {}) });

@@ -19,6 +19,7 @@ import type { ToolSchema } from "./schemas.ts";
 import { approvedSectionAppendPrompt } from "./approved-followup.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
 import { conditionalAppend, literalRequest } from "./literal-requests.ts";
+import { mellumConditionalAppend } from "./mellum-conditions.ts";
 import { bindLiteralRequest, parseLevelOutline, type LiteralBinding, type LiteralReaders } from "./literal-binding.ts";
 import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
 import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
@@ -1106,7 +1107,7 @@ async function routeForPrompt(
 		};
 	}
 	const nestedTask = literalRequests ? literalMellumTaskState(prompt) : undefined;
-	const literal = nestedTask ?? (literalRequests ? literalRequest(prompt) : undefined);
+	const literal = nestedTask ?? (literalRequests ? literalRequest(prompt) ?? mellumConditionalAppend(prompt) : undefined);
 	if (literal) {
 		const read = async (command: string, args?: Record<string, unknown>) => {
 			const result = await runIncise(pi.exec.bind(pi), binary.path,
@@ -2002,7 +2003,7 @@ export function installSafeRoutedProfile(
 			}
 		}
 		if (policy?.mode === "conditional" && options.prepareLiteralRequests?.(ctx)) {
-			const request = conditionalAppend(event.prompt);
+			const request = conditionalAppend(event.prompt) ?? mellumConditionalAppend(event.prompt);
 			const found = request?.requiredChild ? extractMarkdownPath(event.prompt) : undefined;
 			if (request?.requiredChild && found) {
 				const path = resolve(ctx.cwd, found);

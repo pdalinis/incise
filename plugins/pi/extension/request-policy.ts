@@ -69,7 +69,9 @@ export function senseNovaRequestPolicy(prompt: string, mellumPolicies = false): 
 		context: "The user explicitly requested inspection without editing. Use only inspection tools and answer the requested question. " +
 			"Incise mutation tools are withheld for this request. Do not perform or claim an edit.",
 	};
-	const conditions = [...instructions.matchAll(/\b(?:if|unless|until|provided|only\s+when)\b/gi)];
+	const conditions = [...instructions.matchAll(mellumPolicies
+		? /\b(?:if|unless|until|provided|assuming|only\s+when)\b/gi
+		: /\b(?:if|unless|until|provided|only\s+when)\b/gi)];
 	if (conditions.length) {
 		// Recognize only one positive structural predicate outside quoted/code data.
 		const predicate = /\b(?:only\s+proceed\s+)?if\s+(?:a|the)\s+heading\s+(?:named\s+)?["“]([^"”\n]+)["”]\s+exists(?:\s+in\s+(?:`[^`\n]+\.md`|[^\s,;`"'<>]+\.md))?\s*([,;.])/gi;

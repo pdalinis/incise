@@ -11,6 +11,7 @@ import { mellumArgumentRemedy } from "../extension/mellum-arguments.ts";
 import { runIncise, type Exec } from "../extension/runner.ts";
 import type { ToolSchema } from "../extension/schemas.ts";
 import { inspectBeforeEdit } from "../extension/workflow-inspection.ts";
+import { mellumActionTools } from "../extension/mellum-tools.ts";
 
 const binary = resolve(import.meta.dirname,"../../../target/debug/incise");
 const exec: Exec = async (command,args) => {
@@ -43,6 +44,46 @@ test("private action unions require set-checked's boolean without changing publi
 	const {checked,...withoutChecked}=args;
 	assert.equal(valid(narrowed,"list_edit",{...withoutChecked,action:"remove-item"}),true);
 	assert.deepEqual(measured,before);assert.deepEqual(request,payload());
+});
+
+test("pre-choice source context is real, hash-consistent and does not mutate request/source",async()=>{
+	const s=await setup();try {
+		const request={messages:[{role:"system",content:"Original system."}],tools:mellumActionTools(measured).map(op=>({type:"function",function:op.schema}))};
+		const before=structuredClone(request),bytes=await readFile(s.path);let calls=0;
+		const counting: Exec=async(...args)=>{calls++;return exec(...args);};
+		await s.grounding.preload(request,counting,binary);const after=s.grounding.narrow(request) as any;
+		assert.ok(calls>=6);const count=calls;await s.grounding.preload(request,counting,binary);assert.equal(calls,count);
+		assert.match(after.messages[1].content,/Incise host source snapshot/);
+		assert.match(after.messages[1].content,/Notebook > Projects > Atlas > Record/);
+		assert.match(after.messages[1].content,/Wipe desk/);assert.match(after.messages[1].content,/Dusk/);
+		assert.equal(valid(after,"list_set_checked",{path:s.path,list:{heading:"Notebook > Prep"},match:"Wipe desk",checked:false}),true);
+		assert.equal(valid(after,"list_set_checked",{path:s.path,list:{heading:"Notebook > Prep"},match:"Wipe desk', ",checked:false}),false);
+		assert.deepEqual(request,before);assert.deepEqual(await readFile(s.path),bytes);
+	} finally {await rm(s.root,{recursive:true,force:true});}
+});
+
+test("preloading never reads for prepared bindings or explicit no-read instructions",async()=>{
+	const s=await setup();try {
+		const fail: Exec=async()=>{throw new Error("Unexpected file read");};
+		await s.grounding.preload({tools:[{type:"function",function:{name:"section_append_target"}}]},fail,binary);
+		s.grounding.reset('In `note.md`: Do not read or inspect this file yet.',s.root);
+		await s.grounding.preload(payload(),fail,binary);
+		assert.equal((s.grounding.narrow(payload()) as any).messages.length,0);
+	} finally {await rm(s.root,{recursive:true,force:true});}
+});
+
+test("fallback payload and negative-operation guards preserve explicit compound edits",()=>{
+	for(const text of ["One\nTwo","One\rTwo","3. Existing", "- [ ] Existing", "[x] Existing", "[ ]"])
+		assert.match(mellumArgumentRemedy('Add a new item.',"list_edit",{action:"add-item",text})!,/one unmarked line/);
+	assert.match(mellumArgumentRemedy('Clear the tick on "Polish" in Prep. Leave Backup intact.',"list_edit",{action:"add-item",text:"Polish"})!,/existing checkbox/);
+	assert.match(mellumArgumentRemedy('Erase just "Polish" from the nested prep list.',"list_edit",{action:"add-item",text:"Start"})!,/removes existing/);
+	assert.match(mellumArgumentRemedy('Remove Old from Jobs. Retain the two remaining rows.',"table_edit",{action:"update-cell",value:"REMOVED"})!,/whole table row/);
+	assert.match(mellumArgumentRemedy('Raise Review to heading level4.',"section_edit",{action:"rename",new_heading:"New"})!,/heading levels/);
+	assert.equal(mellumArgumentRemedy('Mark "Polish" checked and add "Put away" as a new item.',"list_edit",{action:"add-item",text:"Put away"}),undefined);
+	assert.equal(mellumArgumentRemedy('Remove Old row and update New cell to5.',"table_edit",{action:"update-cell",value:"5"}),undefined);
+	assert.equal(mellumArgumentRemedy('Raise Review and rename it to Results.',"section_edit",{action:"rename",new_heading:"Results"}),undefined);
+	assert.match(mellumArgumentRemedy('Rewrite only the opening body of Project to "New." Leave children intact.',"edit",{path:"note.md"})!,/section_edit action replace-body/);
+	assert.equal(mellumArgumentRemedy('Correct spelling inside the existing paragraph.',"edit",{path:"note.md"}),undefined);
 });
 
 test("actual outline shows full sibling paths, levels and constrained source addresses",async () => {
