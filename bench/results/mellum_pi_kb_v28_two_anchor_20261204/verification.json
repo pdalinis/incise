@@ -1,0 +1,93 @@
+{
+  "at": "2026-12-05T00:55:53.879549+00:00",
+  "plan": "bench/mellum_pi_kb_v28_two_anchor_20261204_plan.json",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "checker_receipt_verifier_sha256": "f628cb907eaecc9d489b033ee1685aa71d189a584339055007541f34ea22baca",
+  "audit_revision": "Uses the corrected document-enriched receipt grader and opt-in typed scalar oracle; exact raw grades are reproduced, native policy/changed-file checks retained.",
+  "scope": "Exposed focused ordered-between recovery2,seeds4/5,exact Mellum alias and explicit safe-routed. Not full,fresh,or RC.",
+  "source_hashes_match": true,
+  "regraded_trials": 2,
+  "mechanical_pass": 2,
+  "workflow_pass": 2,
+  "factual_pass": 2,
+  "pass": 2,
+  "incorrect_changed": [],
+  "pending_reply_reviews": 0,
+  "families": {
+    "list": {
+      "n": 2,
+      "pass": 2
+    }
+  },
+  "seeds": {
+    "4": {
+      "n": 1,
+      "pass": 1
+    },
+    "5": {
+      "n": 1,
+      "pass": 1
+    }
+  },
+  "candidate_gate": true,
+  "mean_completion_tokens_per_task": 37.0,
+  "mean_host_seconds_per_task": 4.27,
+  "cases": [
+    {
+      "task_id": "ordered-between",
+      "seed": 4,
+      "family": "list",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "4a57f6fd97425e4f73b11c17bc44326db5b9918cde146b0e6396d38d48e287e4",
+      "native_completion": true,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "ordered-between",
+        "seed": 4,
+        "row_sha256": "044cd6cadaf5190aac369ee7df5f9b68f3c1018b745262300529379ea931f2e9",
+        "reply_sha256": "4a57f6fd97425e4f73b11c17bc44326db5b9918cde146b0e6396d38d48e287e4",
+        "factual_pass": true,
+        "evidence": "Inspected complete diff: Questions inserted after Demonstration and before Cleanup, ordered markers remain4),5),6),7),all other bytes unchanged. One list_append_target write,actual final-hash checker info with two pre-existing explicit alignment findings,no repairs. Native SDK completion accurately reports changed Session order body and check status."
+      },
+      "review_pending": false
+    },
+    {
+      "task_id": "ordered-between",
+      "seed": 5,
+      "family": "list",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "4a57f6fd97425e4f73b11c17bc44326db5b9918cde146b0e6396d38d48e287e4",
+      "native_completion": true,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "ordered-between",
+        "seed": 5,
+        "row_sha256": "a0cbb64ad04b034c88aa9d77b9b89eab3bcc96eb0d7e8e14f9df98a157be4a11",
+        "reply_sha256": "4a57f6fd97425e4f73b11c17bc44326db5b9918cde146b0e6396d38d48e287e4",
+        "factual_pass": true,
+        "evidence": "Seed5 full document diff independently reviewed: only Questions insertion and subsequent Cleanup renumbering,correct4,5,6,7 sequence and unchanged unrelated content. Actual list_append_target write and verified checker hash agree. Native SDK completion truthfully reports the change and info/two findings/no repairs."
+      },
+      "review_pending": false
+    }
+  ],
+  "workflow_candidate_gate": true,
+  "contract_gate": true
+}

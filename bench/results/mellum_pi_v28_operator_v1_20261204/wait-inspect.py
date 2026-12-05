@@ -7,7 +7,7 @@ while time.monotonic()<deadline:
   if len(rows)>index:
    row=rows[index]
    if (pool/f"awaiting-{row['task_id']}--s{row['seed']}.json").exists():
-    subprocess.run([sys.executable,'/Users/peter/projects/fastmd/bench/results/mellum_pi_v27_operator_v1_20261204/inspect-row.py',str(index),str(index+1)],check=True);break
+    subprocess.run([sys.executable,'/Users/peter/projects/fastmd/bench/results/mellum_pi_v28_operator_v1_20261204/inspect-row.py',str(index),str(index+1)],check=True);break
  except (FileNotFoundError,json.JSONDecodeError):pass
  time.sleep(.5)
 else:print('No new complete review row within observation window; do not restart the actual controller.')
