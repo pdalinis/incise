@@ -27,6 +27,17 @@ function valid<T>(snapshot: Snapshot<T> | undefined): snapshot is Snapshot<T> {
 	return snapshot !== undefined && /^[a-f0-9]{64}$/.test(snapshot.hash);
 }
 
+/** Resolve a preservation label, allowing only an omitted generic list noun. */
+export function preservedListMatches(path: string, label: string): boolean {
+	const parts = (value: string) => value.split(">").map(part => part.trim().toLowerCase());
+	const actual = parts(path), wanted = parts(label);
+	const leaf = (value: string) => value.replace(/\s+(?:tasks|checklist|list)$/, "");
+	if (!actual.every(Boolean) || !wanted.every(Boolean) || actual.length < wanted.length) return false;
+	return wanted.every((part, index) => index === wanted.length - 1
+		? leaf(part) === leaf(actual[actual.length - wanted.length + index])
+		: part === actual[actual.length - wanted.length + index]);
+}
+
 /** Resolve only real, unique reader addresses. The executor must retain this hash guard. */
 export async function bindLiteralRequest(request: LiteralRequest, readers: LiteralReaders, allowUnchanged = false): Promise<LiteralBinding | undefined> {
 	if (request.kind === "append" || request.kind === "insert-child" || request.kind === "set-level" || request.kind === "rename") {
@@ -48,6 +59,11 @@ export async function bindLiteralRequest(request: LiteralRequest, readers: Liter
 	const found = summary.value.filter(entry => matches(entry.heading, request.list));
 	if (found.length !== 1) return;
 	const selected = found[0];
+	if (request.kind === "set-checked" && request.preserveList) {
+		const protectedLists = summary.value.filter(entry => preservedListMatches(entry.heading, request.preserveList!));
+		if (protectedLists.length !== 1 || (protectedLists[0].heading === selected.heading &&
+			protectedLists[0].ordinal === selected.ordinal)) return;
+	}
 	const current = await readers.items(selected);
 	if (!valid(current) || current.hash !== summary.hash) return;
 	const anchor = request.kind === "set-checked" || request.kind === "remove-task" ? request.item : request.after;

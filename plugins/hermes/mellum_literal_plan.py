@@ -258,6 +258,15 @@ def task_literal(text):
             return None
         return value
     match = re.fullmatch(
+        r'make\s+"([^"\r\n]+)"\s+(checked|unchecked)\s+(?:under|in)\s+(.+?);\s*'
+        r'leave\s+(?:the\s+)?(.+?)\s+list\s+alone\s*[.!]?', text, re.I)
+    if match:
+        heading, preserved = name(match[3]), name(match[4])
+        if match[1] != match[1].strip() or not heading or not preserved:
+            return None
+        return {'kind': 'set-checked', 'list': heading, 'item': match[1],
+                'checked': match[2].lower() == 'checked', 'preserve_list': preserved}
+    match = re.fullmatch(
         r'(?:change|set)\s+(.+?)\s+(?:back\s+)?to\s+(checked|unchecked)\s+in\s+(.+?)'
         r'(?:,\s*keeping\s+every\s+task\s+in\s+its\s+current\s+position)?\s*[.!]?', text, re.I)
     if match:
@@ -357,6 +366,18 @@ def atomic_literal(prompt):
     return None
 
 
+def preserved_list_matches(path, label):
+    """Match a preservation label with only an omitted generic list noun."""
+    actual = [part.strip().lower() for part in path.split('>')]
+    wanted = [part.strip().lower() for part in label.split('>')]
+    if not all(actual) or not all(wanted) or len(actual) < len(wanted):
+        return False
+    leaf = lambda value: re.sub(r'\s+(?:tasks|checklist|list)$', '', value)
+    return all(leaf(part) == leaf(actual[len(actual) - len(wanted) + index])
+               if index == len(wanted) - 1 else part == actual[len(actual) - len(wanted) + index]
+               for index, part in enumerate(wanted))
+
+
 def prepare_atomic(request, path, *, packet=None):
     from . import safe_routed as host
     kind = request['kind']
@@ -400,9 +421,14 @@ def prepare_atomic(request, path, *, packet=None):
         summary = host._run_read('lists', path)
         if not valid_hash(summary):
             return None
-        selected = host.resolve_list_entry(host.parse_list_summary(str(summary.get('text', ''))), request['list'])
+        entries = host.parse_list_summary(str(summary.get('text', '')))
+        selected = host.resolve_list_entry(entries, request['list'])
         if not selected:
             return None
+        if kind == 'set-checked' and request.get('preserve_list'):
+            protected = [entry for entry in entries if preserved_list_matches(entry.heading, request['preserve_list'])]
+            if len(protected) != 1 or (protected[0].heading, protected[0].ordinal) == (selected.heading, selected.ordinal):
+                return None
         address = {'heading': selected.heading, 'ordinal': selected.ordinal}
         packet = host._run_read('items', path, {'list': address})
         if not valid_hash(packet) or packet['hash'] != summary['hash']:

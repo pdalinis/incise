@@ -6,7 +6,7 @@ export type LiteralRequest =
 	| { kind: "rename"; section: string; heading: string }
 	| { kind: "add-item"; list: string; text: string; after: string }
 	| { kind: "remove-task"; list: string; item: string }
-	| { kind: "set-checked"; list: string; item: string; checked: boolean };
+	| { kind: "set-checked"; list: string; item: string; checked: boolean; preserveList?: string };
 
 function title(value: string): string | undefined {
 	const trimmed = value.trim();
@@ -68,7 +68,13 @@ function literalTaskRequest(request: string): Extract<LiteralRequest, { kind: "s
 			/\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b/i.test(raw)))) return;
 		return value;
 	};
-	let match = /^(?:change|set)\s+(.+?)\s+(?:back\s+)?to\s+(checked|unchecked)\s+in\s+(.+?)(?:,\s*keeping\s+every\s+task\s+in\s+its\s+current\s+position)?\s*[.!]?$/i.exec(request);
+	let match = /^make\s+"([^"\r\n]+)"\s+(checked|unchecked)\s+(?:under|in)\s+(.+?);\s*leave\s+(?:the\s+)?(.+?)\s+list\s+alone\s*[.!]?$/i.exec(request);
+	if (match) {
+		const list = name(match[3]), preserveList = name(match[4]);
+		if (match[1] !== match[1].trim() || !list || !preserveList) return;
+		return { kind: "set-checked", list, item: match[1], checked: match[2].toLowerCase() === "checked", preserveList };
+	}
+	match = /^(?:change|set)\s+(.+?)\s+(?:back\s+)?to\s+(checked|unchecked)\s+in\s+(.+?)(?:,\s*keeping\s+every\s+task\s+in\s+its\s+current\s+position)?\s*[.!]?$/i.exec(request);
 	if (match) {
 		const item = name(match[1]), list = name(match[3]);
 		if (item && list) return { kind: "set-checked", list, item, checked: match[2].toLowerCase() === "checked" };

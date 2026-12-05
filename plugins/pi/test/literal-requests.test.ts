@@ -37,6 +37,17 @@ test("checkbox preservation wording owns the whole request", () => {
 		request.replace('"Wash brushes"', '" Wash brushes"')]) assert.equal(literalRequest(bad), undefined, bad);
 });
 
+test("scoped checkbox state owns a separate list-preservation constraint", () => {
+	const request = 'Make "Label pigments" unchecked under Weekend tasks; leave the backup list alone.';
+	assert.deepEqual(literalRequest(request), { kind: "set-checked", list: "Weekend tasks", item: "Label pigments", checked: false, preserveList: "backup" });
+	assert.deepEqual(literalRequest('Make "File receipts" checked in "Office > Errands"; leave the "Archive tasks" list alone.'),
+		{ kind: "set-checked", list: "Office > Errands", item: "File receipts", checked: true, preserveList: "Archive tasks" });
+	for (const bad of ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+		request + '\nSet draft to true.', request.replace('Weekend tasks;', 'Weekend tasks if approved;'),
+		request.replace('backup list', 'backup and archive list'), request.replace('alone.', 'alone and report the budget.'),
+		request.replace('"Label pigments"', '" Label pigments"')]) assert.equal(literalRequest(bad), undefined, bad);
+});
+
 test("literal heading levels do not absorb unrelated requested changes", () => {
 	assert.deepEqual(literalRequest('Make "Travel > Access" a level-2 heading, retaining its text.'),
 		{ kind: "set-level", section: "Travel > Access", level: 2 });

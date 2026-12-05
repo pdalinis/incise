@@ -1884,6 +1884,64 @@ def test_mellum_same_row_compound():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_scoped_checkbox_state():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    request = 'Make "Label jars" unchecked under Errands; leave the archive list alone.'
+    check('Mellum owns complete scoped checkbox state', literal.atomic_literal(request) == {
+        'kind': 'set-checked', 'list': 'Errands', 'item': 'Label jars', 'checked': False, 'preserve_list': 'archive'})
+    check('Mellum scoped checkbox vocabulary is independent', literal.atomic_literal(
+        'Make "File receipts" checked in "Office > Errands"; leave the "Archive tasks" list alone.') == {
+        'kind': 'set-checked', 'list': 'Office > Errands', 'item': 'File receipts', 'checked': True,
+        'preserve_list': 'Archive tasks'})
+    for bad in ('Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+                request + '\nSet draft to true.', request.replace('Errands;', 'Errands if approved;'),
+                request.replace('archive list', 'archive and backup list'),
+                request.replace('alone.', 'alone and report the budget.'), request.replace('"Label jars"', '" Label jars"')):
+        check('Mellum scoped checkbox rejects partial instruction ' + bad, literal.atomic_literal(bad) is None)
+    document = '# Notebook\n\n## Errands\n\n- [ ] Collect samples\n  - [x] Label jars\n  - [x] Calibrate scale\n\n## Archive tasks\n\n- [x] Label jars\n'
+    def fresh(text=document):
+        path = Path(tempfile.mkdtemp(prefix='incise-scoped-checkbox-')) / 'note.md'
+        path.write_text(text)
+        return path
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_lists', 'list_get', 'list_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='scoped-checkbox', task_id='task', turn_id='turn')
+    def prepare(path, wording=request, model='mellum21-instruct-q8'):
+        adapter.pre_llm_call(**meta, model=model, user_message=f'In `{path}`: {wording}')
+        return adapter._states[(meta['session_id'], meta['task_id'])].spec
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        path = fresh()
+        spec = prepare(path)
+        check('Mellum scoped checkbox resolves exact list,item and requested state without writing', spec is not None
+              and spec.arguments({}) == {'list': {'heading': 'Notebook > Errands', 'ordinal': 0},
+                  'match': 'Label jars', 'checked': False} and path.read_text() == document)
+        result = json.loads(adapter.tool_execution('list_set_checked_target', args={},
+            next_call=lambda args: adapter.execute('list_set_checked_target', args, **meta), **meta))
+        check('Mellum scoped checkbox preserves duplicate in protected list', not result.get('error')
+              and path.read_text() == document.replace('  - [x] Label jars', '  - [ ] Label jars'))
+        check('Mellum scoped checkbox has actual final-hash child check', result.get('verification', {}).get('verified') is True
+              and result['verification']['report']['hash'] == result.get('hash'))
+        for wording, text, reason in (
+                (request.replace('archive list', 'Errands list'), document, 'same target and protected list'),
+                (request.replace('archive list', 'missing list'), document, 'missing protected list'),
+                (request, document + '\n## Archive\n\n- [ ] Keep.\n', 'ambiguous protected list'),
+                (request + ' Ask for approval first.', document, 'extra approval instruction')):
+            target = fresh(text)
+            check('Mellum scoped checkbox declines ' + reason, prepare(target, wording) is None and target.read_text() == text)
+        target = fresh()
+        prepare(target)
+        call('frontmatter_edit', {'path': str(target), 'action': 'set', 'key': 'external', 'value': True})
+        external = target.read_bytes()
+        refused = json.loads(adapter.execute('list_set_checked_target', {}, **meta))
+        check('Mellum scoped checkbox retains stale-write protection', refused.get('stale') is True
+              and target.read_bytes() == external)
+        for model in ('other', 'mellum21-thinking-q8'):
+            check('Mellum scoped checkbox retains exact-model scope ' + model, prepare(fresh(), model=model) is None)
+
+
 def test_mellum_checkbox_preservation():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -3675,6 +3733,7 @@ def main():
     test_mellum_named_row_assignment()
     test_mellum_scoped_row_and_task_forms()
     test_mellum_same_row_compound()
+    test_mellum_scoped_checkbox_state()
     test_mellum_checkbox_preservation()
     test_mellum_atomic_literal_requests()
     test_mellum_task_list_boundaries()
