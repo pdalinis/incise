@@ -90,6 +90,9 @@ export function installMellumWorkflow(
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx)) return;
+		const clarification=grounding?.clarificationPending();
+		if (clarification && !policyAllowsTool(event.toolName,event.input))
+			return {block:true,reason:policyToolRefusal({mode:"read-only",context:clarification})};
 		if (pendingRecovery && (mellumBaseCall(event.toolName,{})?.name ?? event.toolName) === `${pendingRecovery}_edit`) pendingRecovery = undefined;
 		const resolved = policyState();
 		const policy = resolved ? resolved.policy : senseNovaRequestPolicy(prompt);

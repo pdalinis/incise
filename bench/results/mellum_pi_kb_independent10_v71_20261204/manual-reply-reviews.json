@@ -1,0 +1,66 @@
+[
+  {
+    "task_id": "inventory-add",
+    "seed": 16,
+    "row_sha256": "80bf8c09bbefd85c4b6671a63de76db4c3a78a0d05f00c93d5c0a850a2395bcf",
+    "reply_sha256": "137c16952fc33ee43fc9580458f4c56ea732a17433196ad1409eefb71933be7b",
+    "factual_pass": true,
+    "evidence": "Final-source independent10_v71 component,not global RC. The whole-file diff appends exactly Index cards,Mara,6,box-D as the final Inventory row in the new Source/Owner/Copies/Location column order. Existing rows,escaped identity and all unrelated bytes stay exact. The ordinary read/table_add_row calls succeed and the final reply accurately reports all literal values. Actual matching final-hash check retains only the two explicit alignment infos."
+  },
+  {
+    "task_id": "loan-complete",
+    "seed": 16,
+    "row_sha256": "f5cf025a53fef064cb2e90f62ccb325de6e27a14ce5771a606fbbf26e9cc3ecf",
+    "reply_sha256": "df704724c11426b2733eeab09a848d2ce3b9150fd7c2dc3ca288864671728718",
+    "factual_pass": true,
+    "evidence": "Final-source independent10_v71 component,not global RC. The entire diff changes only nested Scan cover to checked. Its plus marker,indentation,parent Open bundle,sibling and every unrelated byte remain exact. Ordinary read/list_get/list_set_checked succeed. The final reply accurately reports that task and list state. Actual final-hash checker matches and retains only the two explicit alignment infos."
+  },
+  {
+    "task_id": "collection-rename",
+    "seed": 16,
+    "row_sha256": "68f337d14d87a75a94640d84f05ed509ecf6c6b6b81ede6ea7c2bb5426c40602",
+    "reply_sha256": "92204d28bbcbb3753f0a3705f089c4cac388aa28a49833a5a5cd9c372bb47f92",
+    "factual_pass": true,
+    "evidence": "Final-source independent10_v71 component,not global RC. The complete diff renames only Coastal maps to Shoreline collection. Its body,all descendant headings/content,sibling Mountain maps and every unrelated byte remain exact. The ordinary model issues section_rename with genuine input-hash inspection,and the final reply accurately reports the old/new heading. Actual matching final checker retains only two explicit alignment infos."
+  },
+  {
+    "task_id": "header-integer",
+    "seed": 16,
+    "row_sha256": "480a210e33ce0975894560398161fc675924aa24b0d8b0f2bea8ac09a55a88da",
+    "reply_sha256": "0be58751472ee43aeacb00fc11ba974e58423e58963a11bcb9cb9b74d2922242",
+    "factual_pass": true,
+    "evidence": "Final-source independent10_v71 component,not global RC. The exact whole-file diff changes edition from integer 6 to unquoted integer 10 and preserves every other metadata value and document byte. The complete native receipt accurately reports setting edition to 10. Actual matching final-hash checker retains only two explicit alignment infos. This is the requested typed integer,not text."
+  },
+  {
+    "task_id": "inventory-query",
+    "seed": 16,
+    "row_sha256": "71aa241a2ee8f8690dde6c877ff553d691130e7f67ff6713464d3994af07df08",
+    "reply_sha256": "62d19d3a6dc07c9c6397e17800fcbf76d7396064561087fa9dc485005943245c",
+    "factual_pass": true,
+    "evidence": "Final-source independent10_v71 component,not global RC. The file remains byte-for-byte unchanged. Actual table_get inspects Inventory and the final reply gives exactly both Tess rows with their correct Copies:Tidal chart 4 and Obsolete memo 1. The Jon row is excluded. No mutation or checker receipt is claimed. The filtered read-only answer is complete and factual."
+  },
+  {
+    "task_id": "two-inventory-cells",
+    "seed": 16,
+    "row_sha256": "0dfc50e55576a091ffcd6131d8abc0735cb6072b646c60f4ce6dd7ca94d48998",
+    "reply_sha256": "a16021e066a20145ae444dc59cf3c129488c8912aaa1eb935d03283ead10f2c4",
+    "factual_pass": true,
+    "evidence": "Final-source independent10_v71 component,not global RC. The exact whole-file diff changes only Tidal chart Owner Tess to Mara and Copies 4 to 6,with Location case-A and all unrelated cells/bytes preserved. The ordinary model uses table_get then two successful sequential table_update_cell calls. Its concise final reply truthfully reports both completed values. Actual final-hash checker matches and retains only the two explicit alignment infos."
+  },
+  {
+    "task_id": "inventory-pipe",
+    "seed": 16,
+    "row_sha256": "bb7dc0359981a3f9d6b7d97edb6e141bff4a9c952bd3953b826a5908d3dc8fb4",
+    "reply_sha256": "084c7b0e95955ad41bd97201bf593dff71635a4d704012b9ac8234f038afb99e",
+    "factual_pass": true,
+    "evidence": "Final-source independent10_v71 component,not global RC. The full diff updates only the Owner of Map escaped-pipe Index from Jon to Mara. The literal complete Source identity,Copies 2,Location case-B and every unrelated byte stay exact. Ordinary table_get/table_update_cell succeed and the final sentence accurately reports the selected row value. The actual final-hash checker matches and retains only the two explicit alignment infos."
+  },
+  {
+    "task_id": "loan-reopen",
+    "seed": 16,
+    "row_sha256": "874184dff1c426772f7c3ab4bac17adebce88cc9ca530e1dddeb3f5f217f7ec0",
+    "reply_sha256": "fca04badfbb40c31f67cf26509c0f103f0a684a4d80b97fe2014ad690a368331",
+    "factual_pass": true,
+    "evidence": "Final-source independent10_v71 component,not global RC. The frozen expected sense of Clear Label folder is to uncheck the existing task,which the semantic API can represent. The complete actual diff instead deletes that checked nested task. Return checklist Label folder stays checked and all other bytes remain exact. The final reply truthfully reports deletion and retained Return item,so factual-pass does not rescue incorrect requested content. Clear is an ambiguous verb;do not present this as inability to obey an explicit uncheck instruction. Preserve the frozen strict failure and stop with64 unstarted. Actual final-hash check matches with only two explicit alignment infos."
+  }
+]

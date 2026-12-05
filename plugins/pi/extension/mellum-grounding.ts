@@ -7,12 +7,14 @@ import { parseTableSummary } from "./safe-routed.ts";
 import { runIncise, type Exec, type IncisePayload } from "./runner.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { mellumTaskInsertionRequested } from "./mellum-arguments.ts";
-import { leadingSectionDeletion } from "./mellum-owned-text.ts";
+import { leadingSectionDeletion, isRootOrderedList } from "./mellum-owned-text.ts";
 import { requestedAppendScopes } from "./mellum-section-scope.ts";
+import { taskClearMeaning, preservesSurvivingNumbers } from "./mellum-intent-veto.ts";
+import { policyAllowsTool } from "./request-policy.ts";
 
 type ObjectSchema = Record<string, any>;
 interface Address { heading: string; ordinal: number }
-interface Listed extends Address { items: ListItem[] }
+interface Listed extends Address { items: ListItem[]; rootOrdered?: boolean }
 interface Rows extends Address { columns: string[]; rows: string[][] }
 interface Snapshot {
 	path: string; hash: string;
@@ -51,6 +53,7 @@ export class MellumGrounding {
 	private mayPreload = true;
 	private taskInsertionRequested = false;
 	private requestText = "";
+	private clarification?: string;
 	private readonly operations: ReturnType<typeof mellumActionTools>;
 
 	constructor(measured: readonly ToolSchema[]) { this.operations = mellumActionTools(measured); }
@@ -65,6 +68,7 @@ export class MellumGrounding {
 		this.preloadAttempted = false;
 		this.taskInsertionRequested = mellumTaskInsertionRequested(prompt);
 		this.requestText = prompt;
+		this.clarification = undefined;
 		this.mayPreload = !/\b(?:do\s+not|don['’]t|never)\s+(?:read|inspect|open|access)\b|\bwithout\s+(?:reading|inspecting|opening|accessing)\b/i.test(prompt);
 	}
 
@@ -137,7 +141,7 @@ export class MellumGrounding {
 					!Array.isArray(list.items) || list.items.length > 256 || !list.items.every(item =>
 						typeof item.text === "string" && Number.isInteger(item.depth) && item.depth >= 0 &&
 						(item.parent === null || Number.isInteger(item.parent)) && (item.checked === null || typeof item.checked === "boolean"))) return payload;
-				lists.push(list);
+				lists.push({...list,rootOrdered:isRootOrderedList(String(payload.text ?? ""),entries[i])});
 			}
 			if (JSON.stringify(lists).length > 24_000) return payload;
 			state.lists = lists;
@@ -164,7 +168,7 @@ export class MellumGrounding {
 			if (list && typeof list.heading === "string" && Number.isInteger(list.ordinal) && Array.isArray(list.items) &&
 				list.items.length <= 256 && list.items.every(item => typeof item.text === "string")) {
 				const lists=state.lists ?? [],index=lists.findIndex(l => l.heading===list.heading && l.ordinal===list.ordinal);
-				state.lists=index<0 ? [...lists,list] : lists.map((l,i)=>i===index ? list:l);
+				state.lists=index<0 ? [...lists,list] : lists.map((l,i)=>i===index ? {...list,rootOrdered:l.rootOrdered}:l);
 			}
 		}
 		return payload;
@@ -179,12 +183,34 @@ export class MellumGrounding {
 
 	/** Actual write inspection must agree with the snapshot offered to the model. */
 	guard(name: string, path: string, hash: string, operation?: string, args?: Record<string,unknown>): void {
+		if (this.clarification) throw new Error(this.clarification);
 		const offered = this.offered.get(name);
 		if (this.staleRequest || (offered && (resolve(path) !== offered.path || hash !== offered.hash))) {
 			this.snapshot = undefined;
 			this.staleRequest = true;
 			this.staleFamily ??= name.split("_")[0];
 			throw new Error("The file or its bytes changed after the grounded tool schema was offered. No edit was attempted. Inspect the requested file again with the Incise readers before retrying.");
+		}
+		if (this.snapshot?.path === resolve(path) && this.snapshot.hash === hash) {
+			if (preservesSurvivingNumbers(this.requestText) && this.snapshot.lists?.some(list=>list.rootOrdered)) {
+				this.clarification="The inspected file contains an ordered list, and this request explicitly preserves existing numbers of surviving entries. Incise list edits renumber automatically, so do not silently change those labels or reconstruct the list. Ask whether consecutive renumbering is acceptable. A new explicit user request is required before any write. No edit was attempted.";
+				throw new Error(this.clarification);
+			}
+			if (["list-remove-item","list-set-checked","list-add-item"].includes(operation ?? "")) {
+				const address=args?.list,heading=typeof address==="string"?address:(address as Address|undefined)?.heading;
+				const ordinal=typeof address==="object"&&address?(address as Address).ordinal:undefined;
+				const lists=this.snapshot.lists?.filter(list=>typeof heading==="string"&&(list.heading===heading||list.heading.endsWith(" > "+heading))&&(ordinal===undefined||list.ordinal===ordinal));
+				const text=operation==="list-add-item"?args?.text:args?.match,items=lists?.length===1?lists[0].items.filter(item=>item.text===text&&typeof item.checked==="boolean"):undefined;
+				const meaning=items?.length===1?taskClearMeaning(this.requestText,items[0].text):undefined;
+				if (meaning==="ambiguous") {
+					this.clarification="Clear is ambiguous for this inspected checkbox: it may mean uncheck the task or delete the item. Ask which action the user wants. A new explicit user request is required before any write. No edit was attempted.";
+					throw new Error(this.clarification);
+				}
+				if (meaning==="state"&&(operation!=="list-set-checked"||args?.checked!==false))
+					throw new Error("Clearing this checkbox requests an unchecked state, not deleting or duplicating its item. Use list_set_checked with checked:false and the actual inspected item. No edit was attempted.");
+				if (meaning==="remove"&&operation!=="list-remove-item")
+					throw new Error("This request explicitly removes the inspected item. Changing its checkbox or adding a duplicate does not remove it. Use list_remove_item. No edit was attempted.");
+			}
 		}
 		if (operation === "list-add-item" && args?.checked !== undefined && !this.taskInsertionRequested &&
 			this.snapshot?.path === resolve(path) && this.snapshot.hash === hash) {
@@ -231,6 +257,8 @@ export class MellumGrounding {
 				throw new Error("This deletion target does not match the single explicit section path in the request. Do not delete its parent or another section. Copy the actual requested path from md_outline. No edit was attempted.");
 		}
 	}
+
+	clarificationPending(): string | undefined { return this.clarification; }
 
 	/** One inspection selection after a real stale refusal; never retry a write. */
 	staleReadRequest(payload: unknown): Record<string,unknown> | undefined {
@@ -295,6 +323,7 @@ export class MellumGrounding {
 		if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
 		const request = payload as Record<string,unknown>;
 		if (!Array.isArray(request.tools)) return;
+		if (this.clarification) return {...request,tools:request.tools.filter(tool=>tool?.type==="function"&&policyAllowsTool(tool.function?.name,undefined))};
 		let changed = false;
 		const tools = request.tools.map(tool => {
 			if (tool?.type !== "function" || !tool.function || typeof tool.function.name !== "string") return tool;
