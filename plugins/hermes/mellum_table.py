@@ -133,7 +133,7 @@ def literal_assignment(prompt):
         r'(?P<preserve>\s+keep\s+the\s+literal\s+pipe(?:\s+character)?\s+in\s+'
         r'(?:the\s+)?(?P=entity)\s+name\s*[.!]?)?', text, re.I)
     if not match:
-        return None
+        return _literal_named_cell(text)
     raw_value, raw_column = match[1], match[2]
     for name in (raw_value, raw_column):
         if not name.startswith('"') and re.search(
@@ -150,6 +150,34 @@ def literal_assignment(prompt):
         return None
     return {'table': None, 'column': column, 'label': label, 'value': value, 'identity': match['entity'],
             'preserve_label': match['preserve'] is not None}
+
+
+def _literal_named_cell(text):
+    """The same complete assignment with its naming identity stated first."""
+    if len(text) > 16384:
+        return None
+    match = re.fullmatch(
+        r'for\s+(?:the\s+)?(?P<entity>[A-Za-z][A-Za-z-]*)\s+named\s+'
+        r'("(?:[^"\\\r\n]|\\.)*"),\s*(?:set|change|update)\s+(?:the\s+)?(.+?)\s+to\s+(.+?)\s*[.!]?'
+        r'(?P<preserve>\s+(?:keep|preserve)\s+(?:the\s+)?(?P=entity)\s+name\s+and\s+the\s+rest\s+of\s+the\s+row\s*[.!]?)?',
+        text, re.I)
+    if not match:
+        return None
+    for raw in (match[3], match[4]):
+        if not raw.startswith('"') and re.search(
+                r'\b(?:if|unless|then|and|also|before|after|when|wait|ask|only|except|to|keep|preserve)\b', raw, re.I):
+            return None
+    column = title(match[3])
+    try:
+        label = json.loads(match[2])
+        value = json.loads(match[4]) if match[4].startswith('"') else title(match[4])
+    except ValueError:
+        return None
+    if (not column or not isinstance(label, str) or not label or re.search(r'[\r\n]', label)
+            or not isinstance(value, str) or re.search(r'[\r\n]', value) or bare_pipe(value)):
+        return None
+    return {'table': None, 'column': column, 'label': label, 'value': value,
+            'identity': match['entity'], 'preserve_label': match['preserve'] is not None}
 
 
 def literal_row_cell(prompt):

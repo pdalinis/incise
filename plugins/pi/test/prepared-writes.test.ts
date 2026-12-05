@@ -62,6 +62,39 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
 
+test("Mellum identity-first row updates copy inspected selectors and preserve naming constraints", async t => {
+	const initial = "# Notebook\n\n## Supplies\n\n| Material | Quantity | Owner |\n| --- | --- | --- |\n| Blue \\| Gold | 2 rolls | Dev |\n| Linen | 3 rolls | Rae |\n";
+	const prompt = 'In note.md: For the material named "Blue | Gold", set Owner to Ari. Preserve the material name and the rest of the row.';
+	const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await h.start(prompt);
+	assert.equal(h.routing.preparedWriteBinding(), "table_update_cell_target");
+	assert.equal(await readFile(h.path, "utf8"), initial);
+	const result = await h.tools.get("table_update_cell_target").execute("named", {}, undefined, undefined, h.ctx);
+	assert.equal(await readFile(h.path, "utf8"), initial.replace("2 rolls | Dev", "2 rolls | Ari"));
+	assert.equal(result.terminate, true);
+	const checked = await h.emit("tool_result", { toolName: "table_update_cell_target", ...result, isError: false });
+	assert.equal(checked.details.verification.verified, true);
+	assert.equal(checked.details.verification.report.hash, (await h.checkNative()).hash);
+	for (const [document, model, request] of [
+		[initial, "other", prompt],
+		[initial, "mellum21-instruct-q8", prompt.replace("set Owner", "set Material")],
+		[initial, "mellum21-instruct-q8", prompt + " Ask for approval first."],
+		[initial + "\n## Other\n\n" + initial.slice(initial.indexOf("| Material")), "mellum21-instruct-q8", prompt],
+		[initial.replace("| Linen | 3 rolls | Rae |", "| Blue \\| Gold | 3 rolls | Rae |"), "mellum21-instruct-q8", prompt],
+	]) {
+		const declined = await harness(t, true, false, document, "note.md", model);
+		await declined.start(request);
+		assert.equal(declined.routing.preparedWriteBinding(), undefined);
+		assert.equal(await readFile(declined.path, "utf8"), document);
+	}
+	const stale = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await stale.start(prompt);
+	await writeFile(stale.path, initial + "\nExternal edit.\n");
+	await assert.rejects(stale.tools.get("table_update_cell_target").execute("stale-named", {}, undefined, undefined, stale.ctx),
+		(error: any) => error.kind === "stale" && error.exitCode === 3);
+	assert.equal(await readFile(stale.path, "utf8"), initial + "\nExternal edit.\n");
+});
+
 test("Mellum ordered row preparation preserves column boundaries, scope and stale guards", async t => {
 	const initial = "# Notes\n\n## Roster\n\n| Label | Slot | Owner |\n| --- | --- | --- |\n| Existing | noon | Ari |\n";
 	const request = "In note.md: Add this equipment entry at the end of Roster: New dinghy, evening, Jules.";

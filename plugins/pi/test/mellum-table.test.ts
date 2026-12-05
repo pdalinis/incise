@@ -49,6 +49,21 @@ test("named assignment owns the full value, column, entity and preservation cons
 		assert.equal(literalAssignment(prompt), undefined, prompt);
 });
 
+test("identity-first assignments own preservation and reject additional instructions", () => {
+	const request = 'For the material named "Black | White", set Owner to Noor. Preserve the material name and the rest of the row.';
+	assert.deepEqual(literalAssignment(request), { table: null, column: "Owner", label: "Black | White", value: "Noor", identity: "material", preserveLabel: true });
+	assert.deepEqual(literalAssignment('For supplier named "Paper | toner", update "Responsible person" to "Ari Chen".'),
+		{ table: null, column: "Responsible person", label: "Paper | toner", value: "Ari Chen", identity: "supplier", preserveLabel: false });
+	for (const bad of ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+		request + '\nSet draft to true.', request.replace('Owner to', 'Owner if approved to'),
+		request.replace('Noor.', 'Noor and Ari.'), request.replace('Noor.', '"bad | cell".'),
+		request.replace('Noor.', '"Noor\\nAri".'), request.replace('"Black | White"', '""'),
+		request.replace('"Black | White"', '"Black\\nWhite"'), request.replace('Preserve the material name', 'Preserve the supplier name'),
+		request.replace('the rest of the row.', 'the rest of the row and report the budget.'),
+		request.replace('Noor.', 'Noor to Ari.'), request.replace('Noor.', 'Noor except weekends.')])
+		assert.equal(literalAssignment(bad), undefined, bad);
+});
+
 test("scoped row replacement owns the literal value and refuses partial instructions", () => {
 	const request = 'For the South pier row in Sites, replace its Window cell with "sunrise" and retain the rest.';
 	assert.deepEqual(literalRowCell(request), { table: "Sites", column: "Window", label: "South pier", value: "sunrise" });

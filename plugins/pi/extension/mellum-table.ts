@@ -56,7 +56,7 @@ export function literalAssignment(prompt: string): LiteralCell | undefined {
 	if (/[\r\n]/.test(prompt.trim())) return;
 	const text = prompt.trim().replace(/^in\s+(?:`[^`\r\n]+\.md`|@?[A-Za-z0-9_./-]+\.md)\s*[:,]\s*/i, "");
 	const match = /^assign\s+(.+?)\s+as\s+(?:the\s+)?(.+?)\s+for\s+(?:the\s+)?([A-Za-z][A-Za-z-]*)\s+named\s+("(?:[^"\\\r\n]|\\.)*")\s*[.!]?(\s+keep\s+the\s+literal\s+pipe(?:\s+character)?\s+in\s+(?:the\s+)?\3\s+name\s*[.!]?)?$/i.exec(text);
-	if (!match) return;
+	if (!match) return literalNamedCell(text);
 	for (const raw of [match[1], match[2]]) if (!raw.startsWith('"') &&
 		/\b(?:if|unless|then|and|also|before|after|when|wait|ask|only|as|for|named|keep|preserve)\b/i.test(raw)) return;
 	const column = title(match[2]);
@@ -65,6 +65,21 @@ export function literalAssignment(prompt: string): LiteralCell | undefined {
 	if (!column || typeof label !== "string" || !label || /[\r\n]/.test(label) ||
 		typeof value !== "string" || /[\r\n]/.test(value) || barePipe(value)) return;
 	return { table: null, column, label, value, identity: match[3], preserveLabel: match[5] !== undefined };
+}
+
+/** The same named-row assignment with its identity stated before the update. */
+function literalNamedCell(text: string): LiteralCell | undefined {
+	if (text.length > 16384) return;
+	const match = /^for\s+(?:the\s+)?([A-Za-z][A-Za-z-]*)\s+named\s+("(?:[^"\\\r\n]|\\.)*"),\s*(?:set|change|update)\s+(?:the\s+)?(.+?)\s+to\s+(.+?)\s*[.!]?(\s+(?:keep|preserve)\s+(?:the\s+)?\1\s+name\s+and\s+the\s+rest\s+of\s+the\s+row\s*[.!]?)?$/i.exec(text);
+	if (!match) return;
+	for (const raw of [match[3], match[4]]) if (!raw.startsWith('"') &&
+		/\b(?:if|unless|then|and|also|before|after|when|wait|ask|only|except|to|keep|preserve)\b/i.test(raw)) return;
+	const column = title(match[3]);
+	let label: unknown, value: unknown;
+	try { label = JSON.parse(match[2]); value = match[4].startsWith('"') ? JSON.parse(match[4]) : title(match[4]); } catch { return; }
+	if (!column || typeof label !== "string" || !label || /[\r\n]/.test(label) ||
+		typeof value !== "string" || /[\r\n]/.test(value) || barePipe(value)) return;
+	return { table: null, column, label, value, identity: match[1], preserveLabel: match[5] !== undefined };
 }
 
 export function literalRowCell(prompt: string): LiteralCell | undefined {

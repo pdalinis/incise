@@ -1549,6 +1549,24 @@ def test_mellum_named_row_assignment():
     from unittest.mock import patch
     from incise import mellum_table
 
+    identity_first = 'For the material named "Black | White", set Owner to Noor. Preserve the material name and the rest of the row.'
+    check('Mellum owns identity-first cell assignment', mellum_table.literal_assignment(identity_first) == {
+        'table': None, 'column': 'Owner', 'label': 'Black | White', 'value': 'Noor', 'identity': 'material', 'preserve_label': True})
+    check('Mellum identity-first grammar is vocabulary independent', mellum_table.literal_assignment(
+        'For supplier named "Paper | toner", update "Responsible person" to "Ari Chen".') == {
+        'table': None, 'column': 'Responsible person', 'label': 'Paper | toner', 'value': 'Ari Chen', 'identity': 'supplier', 'preserve_label': False})
+    for bad in ('Do not ' + identity_first, 'If approved, ' + identity_first,
+                identity_first + ' Then delete Notes.', identity_first + '\nSet draft to true.',
+                identity_first.replace('Owner to', 'Owner if approved to'),
+                identity_first.replace('Noor.', 'Noor and Ari.'), identity_first.replace('Noor.', '"bad | cell".'),
+                identity_first.replace('Noor.', '"Noor\\nAri".'), identity_first.replace('"Black | White"', '""'),
+                identity_first.replace('"Black | White"', '"Black\\nWhite"'),
+                identity_first.replace('Preserve the material name', 'Preserve the supplier name'),
+                identity_first.replace('the rest of the row.', 'the rest of the row and report the budget.'),
+                identity_first.replace('Noor.', 'Noor to Ari.'), identity_first.replace('Noor.', 'Noor except weekends.')):
+        check('Mellum identity-first assignment owns all instructions ' + bad,
+              mellum_table.literal_assignment(bad) is None)
+
     request = 'Assign Ada as Lead for the site named "Blue | Green". Keep the literal pipe in the site name.'
     check("Mellum owns a complete assignment without guessing a table name",
           mellum_table.literal_assignment(request) == {
@@ -1583,6 +1601,23 @@ def test_mellum_named_row_assignment():
         return adapter._states[(meta['session_id'], meta['task_id'])].spec
 
     with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        named_doc = '# Notebook\n\n## Supplies\n\n| Material | Quantity | Owner |\n| --- | --- | --- |\n| Black \\| White | 2 cones | Dev |\n'
+        named = fresh(named_doc)
+        named_spec = prepare(named, identity_first)
+        check('Mellum identity-first request copies inspected stored selector', named_spec is not None
+              and named_spec.arguments({}) == {'table': {'heading': 'Notebook > Supplies', 'ordinal': 0},
+                  'where': {'Material': 'Black \\| White'}, 'column': 'Owner', 'value': 'Noor'})
+        named_result = json.loads(adapter.tool_execution('table_update_cell_target', args={},
+            next_call=lambda args: adapter.execute('table_update_cell_target', args, **meta), **meta))
+        check('Mellum identity-first guarded mutation preserves the complete row', not named_result.get('error')
+              and named.read_text() == named_doc.replace('2 cones | Dev', '2 cones | Noor'))
+        check('Mellum identity-first mutation has real final-hash check', named_result.get('verification', {}).get('verified') is True
+              and named_result['verification']['report']['hash'] == named_result.get('hash'))
+        for wording, reason in ((identity_first.replace('set Owner', 'set Material'), 'preserved identity'),
+                                (identity_first + ' Ask for approval first.', 'additional approval instruction')):
+            declined = fresh(named_doc)
+            check('Mellum identity-first declines ' + reason, prepare(declined, wording) is None
+                  and declined.read_text() == named_doc)
         path = fresh()
         before = path.read_bytes()
         spec = prepare(path)
