@@ -3020,6 +3020,69 @@ def test_mellum_workflow_guards_and_receipts():
             "section_edit", args={"action": "insert", "new_heading": "Supplies"}, **meta)["action"] == "block")
 
 
+def test_mellum_scoped_cell_preservation():
+    from unittest.mock import patch
+    from incise import mellum_table
+
+    request = 'In Materials, change Owner to Noor for the row with Material Linen. Preserve Quantity and the Loan stock table.'
+    parsed = mellum_table.literal_scoped_cell(request)
+    check("Mellum owns scoped cell and both preservation targets", parsed == {
+        'table': 'Materials', 'column': 'Owner', 'value': 'Noor', 'identity': 'Material',
+        'label': 'Linen', 'protected_column': 'Quantity', 'protected_table': 'Loan stock',
+        'exact_identity': True, 'preserve_label': True})
+    alternate = 'In "Supply register", set "Assigned person" to "Asha Patel" for the row with "Asset name" "Blue cord". Keep "Stock count" and the "Spare inventory" table unchanged.'
+    check("Scoped cell grammar supports unrelated quoted names", mellum_table.literal_scoped_cell(alternate) == {
+        'table': 'Supply register', 'column': 'Assigned person', 'value': 'Asha Patel',
+        'identity': 'Asset name', 'label': 'Blue cord', 'protected_column': 'Stock count',
+        'protected_table': 'Spare inventory', 'exact_identity': True, 'preserve_label': True})
+    for bad in [request + ' Then delete Journal.', 'If approved, ' + request,
+                request.replace('Preserve Quantity', 'Preserve Owner'),
+                request.replace('Noor', '"bad | value"'), request.replace('Noor', '"bad\\nvalue"'),
+                request.replace('Material Linen', 'Material Linen and delete Spare'),
+                request.replace('Loan stock', 'Loan stock if approved'),
+                request.replace('change Owner', 'do not change Owner')]:
+        check("Scoped cell parser declines partial/unsafe ownership " + bad,
+              mellum_table.literal_scoped_cell(bad) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_tables', 'table_get', 'table_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='scoped-cell-preservation', task_id='task', turn_id='turn')
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for wording in [request, request.replace('Material Linen', 'Material "Linen"'),
+                        request.replace('In Materials,', 'In Materials table,'),
+                        request.replace('Owner to Noor', 'Owner to "Noor"')]:
+            path = scratch('bench/synthetic/mellum-kb-independent4-v1-20261204/identity.md')
+            before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {wording}')
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            check("Scoped cell binds actual unique columns/table/row without writing " + wording,
+                  state.spec is not None and Path(path).read_bytes() == before)
+            if state.spec is None:
+                continue
+            check("Scoped cell copies exact source identity,not another Linen cell", state.spec.arguments({}) == {
+                'table': {'heading': 'Tool inventory > Materials', 'ordinal': 0},
+                'where': {'Material': 'Linen'}, 'column': 'Owner', 'value': 'Noor'})
+            result = json.loads(adapter.tool_execution('table_update_cell_target', args={},
+                next_call=lambda values: adapter.execute('table_update_cell_target', values, **meta), **meta))
+            check("Scoped cell preserves all unrelated file bytes", Path(path).read_bytes() == before.replace(
+                b'| Linen | 3 rolls | Shelf A | Rae |', b'| Linen | 3 rolls | Shelf A | Noor |'))
+            check("Scoped cell carries actual final-hash checker", result.get('verification', {}).get('verified')
+                  and result['verification']['report']['hash'] == result['hash'])
+        for wording in [request.replace('Quantity', 'Absent'), request.replace('Loan stock', 'Materials'),
+                        request.replace('change Owner', 'change Material'),
+                        request.replace('Loan stock', 'Absent'), request.replace('Material Linen', 'Missing Linen'),
+                        request.replace('Material Linen', 'Material Missing'),
+                        request.replace('Material Linen', 'Material "Spare spool"').replace('Noor', '"Ari"')]:
+            path = scratch('bench/synthetic/mellum-kb-independent4-v1-20261204/identity.md')
+            before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {wording}')
+            state = adapter._states[(meta['session_id'], meta['task_id'])]
+            # The final variant is a valid unrelated row, all other cases refuse.
+            valid = 'Spare spool' in wording
+            check("Scoped preservation binding validates actual addresses " + wording,
+                  (state.spec is not None) == valid and Path(path).read_bytes() == before)
+
+
 def test_mellum_exact_native_patch_guard():
     from unittest.mock import patch
     from incise import markdown_guard
@@ -4142,6 +4205,7 @@ def main():
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_exact_native_patch_guard()
+    test_mellum_scoped_cell_preservation()
     test_mellum_compound_receipt_and_discovery()
     test_route_manifest_declarations()
     test_inkling_discovery_transport()

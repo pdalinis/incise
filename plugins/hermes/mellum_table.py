@@ -205,10 +205,46 @@ def literal_row_cell(prompt):
     return {'table': table, 'column': column, 'label': label, 'value': value}
 
 
+def literal_scoped_cell(prompt):
+    """Own a complete scoped cell assignment and explicit preservation targets."""
+    text = request_text(prompt)
+    if text is None or len(text) > 16384:
+        return None
+    quoted = r'"(?:[^"\\\r\n]|\\.)*"'
+    atom = r'(?:' + quoted + r'|[A-Za-z][A-Za-z0-9_-]*)'
+    heading = r'(?:' + quoted + r'|[A-Za-z][A-Za-z0-9_-]*(?:\s+[A-Za-z][A-Za-z0-9_-]*)*?)'
+    match = re.fullmatch(
+        r'in\s+(?:the\s+)?(?P<table>' + heading + r')(?:\s+table)?,\s*'
+        r'(?:change|set|update)\s+(?:the\s+)?(?P<column>' + atom + r')\s+to\s+'
+        r'(?P<value>' + atom + r')\s+for\s+(?:the\s+)?row\s+with\s+'
+        r'(?P<identity>' + atom + r')\s+(?P<label>' + atom + r')\s*\.\s*'
+        r'(?:preserve|keep)\s+(?:the\s+)?(?P<protected_column>' + atom + r')\s+and\s+'
+        r'(?:the\s+)?(?P<protected_table>' + heading + r')\s+table(?:\s+unchanged)?\s*[.!]?',
+        text, re.I)
+    if not match:
+        return None
+    values = {}
+    for name, raw in match.groupdict().items():
+        if not raw.startswith('"') and re.search(
+                r'\b(?:if|unless|then|and|also|before|after|when|wait|ask|only|except|keep|preserve|table)\b', raw, re.I):
+            return None
+        try:
+            value = json.loads(raw) if raw.startswith('"') else raw.strip()
+        except ValueError:
+            return None
+        if not value or re.search(r'[\r\n]', value):
+            return None
+        values[name] = value
+    if bare_pipe(values['value']) or values['column'].lower() == values['protected_column'].lower():
+        return None
+    return {**values, 'exact_identity': True, 'preserve_label': True}
+
+
 def prepare(prompt, cwd):
     from . import safe_routed as host
     addition = literal_row_add(prompt)
-    request = literal_cell(prompt) or literal_cells(prompt) or literal_assignment(prompt) or literal_row_cell(prompt)
+    request = (literal_cell(prompt) or literal_cells(prompt) or literal_assignment(prompt)
+               or literal_row_cell(prompt) or literal_scoped_cell(prompt))
     found = host.extract_markdown_path(prompt)
     if not (request or addition) or not found:
         return None
@@ -225,6 +261,12 @@ def prepare(prompt, cwd):
     tables = host.parse_table_summary(str(summary.get('text', '')))
     if request['table'] is not None:
         selected = host.resolve_table_entry(tables, request['table'])
+        if request.get('protected_table'):
+            protected = host.resolve_table_entry(tables, request['protected_table'])
+            if (not selected or not protected or selected == protected
+                    or sum(column.lower() == request['protected_column'].lower()
+                           for column in selected.columns) != 1):
+                return None
         tables = [selected] if selected else []
     updates = request.get('updates', [request])
     candidates = []
@@ -258,7 +300,8 @@ def prepare(prompt, cwd):
         identity = None
         if request.get('identity'):
             named = [index for index, column in enumerate(columns)
-                     if column.lower() == request['identity'].lower() or column.lower() in {'name', 'title', 'label'}]
+                     if column.lower() == request['identity'].lower()
+                     or (not request.get('exact_identity') and column.lower() in {'name', 'title', 'label'})]
             if len(named) != 1:
                 possible = named if named else list(range(len(columns)))
                 if any(matches_label(row[index]) for row in rows for index in possible):
