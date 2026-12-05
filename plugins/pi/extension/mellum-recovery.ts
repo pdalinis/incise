@@ -1,3 +1,4 @@
+import { MELLUM_ACTION_NAMES } from "./mellum-tools.ts";
 import type { Family } from "./markdown-guard.ts";
 
 /** Choose only a complete, hash-bound host write supplied by the route controller. */
@@ -23,6 +24,11 @@ export function mellumRecoveryRequest(payload: unknown, family: Family): Record<
 	const request = payload as Record<string, unknown>;
 	if (request.tool_choice !== undefined && request.tool_choice !== "auto") return;
 	const name = `${family}_edit`;
-	if (!Array.isArray(request.tools) || !request.tools.some(tool => tool?.type === "function" && tool.function?.name === name)) return;
-	return { ...request, tool_choice: { type: "function", function: { name } } };
+	if (!Array.isArray(request.tools)) return;
+	if (request.tools.some(tool => tool?.type === "function" && tool.function?.name === name))
+		return { ...request, tool_choice: { type: "function", function: { name } } };
+	const names = MELLUM_ACTION_NAMES.filter(name => name.startsWith(family+"_"));
+	const tools = request.tools.filter(tool => tool?.type === "function" && names.includes(tool.function?.name));
+	if (!tools.length) return;
+	return { ...request, tools, tool_choice: "required" };
 }

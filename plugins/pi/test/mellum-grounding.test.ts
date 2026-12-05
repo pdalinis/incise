@@ -46,16 +46,17 @@ test("private action unions require set-checked's boolean without changing publi
 	assert.deepEqual(measured,before);assert.deepEqual(request,payload());
 });
 
-test("pre-choice source context is real, hash-consistent and does not mutate request/source",async()=>{
+test("pre-choice schemas use real source without presenting a JSON replacement document",async()=>{
 	const s=await setup();try {
 		const request={messages:[{role:"system",content:"Original system."}],tools:mellumActionTools(measured).map(op=>({type:"function",function:op.schema}))};
 		const before=structuredClone(request),bytes=await readFile(s.path);let calls=0;
 		const counting: Exec=async(...args)=>{calls++;return exec(...args);};
 		await s.grounding.preload(request,counting,binary);const after=s.grounding.narrow(request) as any;
 		assert.ok(calls>=6);const count=calls;await s.grounding.preload(request,counting,binary);assert.equal(calls,count);
-		assert.match(after.messages[1].content,/Incise host source snapshot/);
-		assert.match(after.messages[1].content,/Notebook > Projects > Atlas > Record/);
-		assert.match(after.messages[1].content,/Wipe desk/);assert.match(after.messages[1].content,/Dusk/);
+		assert.deepEqual(after.messages,request.messages);
+		assert.match(JSON.stringify(after.tools),/Notebook > Projects > Atlas > Record/);
+		assert.match(JSON.stringify(after.tools),/Wipe desk/);assert.match(JSON.stringify(after.tools),/Dusk/);
+		assert.match(JSON.stringify(after.tools),/actual table column order/);
 		assert.equal(valid(after,"list_set_checked",{path:s.path,list:{heading:"Notebook > Prep"},match:"Wipe desk",checked:false}),true);
 		assert.equal(valid(after,"list_set_checked",{path:s.path,list:{heading:"Notebook > Prep"},match:"Wipe desk', ",checked:false}),false);
 		assert.deepEqual(request,before);assert.deepEqual(await readFile(s.path),bytes);
