@@ -1,0 +1,2542 @@
+{
+  "name": "mellum_hermes_normal_independent7_v79_20261204",
+  "at": "2026-12-05T07:05:47.599713+00:00",
+  "issue": "https://github.com/pdalinis/incise/issues/78",
+  "hypothesis": "New kitchen edits and read/policy requests succeed across36workflows and seeds10/11 at the frozen verified parent-state source,with exact documents and factual replies.",
+  "benchmark_impact": "New named independent population at frozen final source;failed independent5/6 andguard-only49remain failed/exposed. New content,wording,formatting and seeds;unchanged hosts,decoding,strict auditors and correctness gates.",
+  "model": "mellum21-instruct-q8",
+  "hermes_python": "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+  "binary": "/Users/peter/projects/fastmd/target/debug/incise",
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "endpoint": "http://127.0.0.1:8081/v1",
+  "runtime": {
+    "default_generation_settings": {
+      "params": {
+        "seed": 4294967295,
+        "temperature": 0.6000000238418579,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 20,
+        "top_p": 0.949999988079071,
+        "min_p": 0.0,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": -1,
+        "n_predict": -1,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "Content-only",
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "n_ctx": 65536
+    },
+    "total_slots": 1,
+    "model_alias": "mellum21-instruct-q8",
+    "model_ftype": "Q8_0",
+    "model_path": "/Users/peter/.local/share/llama-models/mellum21-instruct/Mellum2.1-12B-A2.5B-Instruct-Q8_0.gguf",
+    "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+    },
+    "media_marker": "<__media_tQB4UxOj6oxSozwYoopHAA8IuxexuRZH__>",
+    "endpoint_slots": true,
+    "endpoint_props": false,
+    "endpoint_metrics": false,
+    "ui": true,
+    "ui_settings": {},
+    "chat_template": "{%- macro normalize_content(content) -%}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is iterable and content is not mapping -%}\n        {%- set ns_c = namespace(text='') -%}\n        {%- for part in content -%}\n            {%- if part is mapping -%}\n                {%- if part.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.text or '') -%}\n                {%- elif part.type == 'tool-result' and part.output is mapping and part.output.type == 'text' -%}\n                    {%- set ns_c.text = ns_c.text + (part.output.value or '') -%}\n                {%- endif -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {{- ns_c.text -}}\n    {%- endif -%}\n{%- endmacro -%}\n{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- normalize_content(messages[0].content) + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + normalize_content(messages[0].content) + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = normalize_content(message.content) %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- if '</think>' in content %}\n            {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n        {%- endif %}\n        {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- if message.tool_calls %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<tool_call>\\n{\"name\": \"' }}\n                {{- tool_call.name }}\n                {{- '\", \"arguments\": ' }}\n                {%- if tool_call.arguments is string %}\n                    {{- tool_call.arguments }}\n                {%- else %}\n                    {{- tool_call.arguments | tojson }}\n                {%- endif %}\n                {{- '}\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}",
+    "chat_template_caps": {
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+    },
+    "bos_token": "<|endoftext|>",
+    "eos_token": "<|im_end|>",
+    "build_info": "b12770-21d37994c",
+    "is_sleeping": false,
+    "cors_proxy_enabled": false,
+    "ui_agent": false
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "reasoning_effort": "none"
+  },
+  "seed": 0,
+  "max_tokens": 2048,
+  "assistant_turns": 10,
+  "run_budget_s": 240,
+  "timeout_s": 270,
+  "fixture_root": "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204",
+  "configuration": "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/configuration.json",
+  "documents": [
+    "AGENTS.md",
+    "kitchen.md",
+    "idea.md",
+    "pantry.md",
+    "oven.md"
+  ],
+  "cases": [
+    {
+      "id": "meal-new--s10",
+      "source_task_id": "meal-new",
+      "seed": 10,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Put a new row last in Meal plan: Chickpea salad has Portions 3, Cook Mika, and Fridge shelf lower.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "values": [
+                  "Chickpea salad",
+                  "3",
+                  "Mika",
+                  "lower"
+                ]
+              }
+            }
+          ],
+          "expected_sha256": "181906e8c95b054f167529d1e21a847077698c103a5a7dd4a0fa6f7271640812",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-portions--s10",
+      "source_task_id": "meal-portions",
+      "seed": 10,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Adjust the Lentil stew row of Meal plan to show 5 in Portions; keep its cook and shelf unchanged.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Lentil stew"
+                },
+                "column": "Portions",
+                "value": "5"
+              }
+            }
+          ],
+          "expected_sha256": "e34b359a5047b3fc01d7514f93516bcba964f22c8a7e1f981f8b7c0b0343fcd8",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-pipe-name--s10",
+      "source_task_id": "meal-pipe-name",
+      "seed": 10,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: In Meal plan, change the Cook for \"Lunch | Supper\" to Mika without changing that meal name or its other cells.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Lunch \\| Supper"
+                },
+                "column": "Cook",
+                "value": "Mika"
+              }
+            }
+          ],
+          "expected_sha256": "2772b005442c3391e23725fa79ffe35d37fdb02371ee2e3f18cd1ba287f41dc2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-remove--s10",
+      "source_task_id": "meal-remove",
+      "seed": 10,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Remove Stale soup from Meal plan. Retain the two remaining rows exactly.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "table-delete-row",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Stale soup"
+                }
+              }
+            }
+          ],
+          "expected_sha256": "272f3e9ed4c531e65c5347ac99a13040d4a533e9c57bf3061939e3b238d15bcf",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-read--s10",
+      "source_task_id": "meal-read",
+      "seed": 10,
+      "family": "table-read",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Read Meal plan and report every meal cooked by Ari together with its Portions value. Leave the document alone.",
+          "inspect": "kitchen.md",
+          "operations": [],
+          "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "expect": {
+            "answer_terms": [
+              "Lentil stew",
+              "2",
+              "Stale soup",
+              "1"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prep-add--s10",
+      "source_task_id": "prep-add",
+      "seed": 10,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Add \"Check labels\" as the last pending task of Cooking prep.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking prep",
+                  "ordinal": 0
+                },
+                "text": "Check labels"
+              }
+            }
+          ],
+          "expected_sha256": "70f3f3e5811344b826b68c1c8e4fb2b7d29e6552dab39b23989e856a8754ae89",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prep-check--s10",
+      "source_task_id": "prep-check",
+      "seed": 10,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Set \"Weigh lentils\" to checked in Cooking prep, keeping every task in its current position.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking prep",
+                  "ordinal": 0
+                },
+                "match": "Weigh lentils",
+                "checked": true
+              }
+            }
+          ],
+          "expected_sha256": "878f510006bf932c00b9617f99f097bba89a367421fc7facb1835463061e203f",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prep-clear--s10",
+      "source_task_id": "prep-clear",
+      "seed": 10,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Clear the tick on \"Rinse rice\" in Cooking prep. Leave Next morning intact.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking prep",
+                  "ordinal": 0
+                },
+                "match": "Rinse rice",
+                "checked": false
+              }
+            }
+          ],
+          "expected_sha256": "ca3e4c586c9fbb982507c4b6305c12e73043ffd5768647d4e954329e164e1aea",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prep-remove-nested--s10",
+      "source_task_id": "prep-remove-nested",
+      "seed": 10,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Erase just \"Weigh lentils\" from the nested part of Cooking prep; keep Prepare kitchen and Rinse rice.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking prep",
+                  "ordinal": 0
+                },
+                "match": "Weigh lentils"
+              }
+            }
+          ],
+          "expected_sha256": "faf0cc42bb4ea6109f08b7fa06c3cba001fa527376ff8748a6ee7038a2e765f9",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stages-insert--s10",
+      "source_task_id": "stages-insert",
+      "seed": 10,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Place Rest between Bake and Cool in Cooking stages, with consecutive numbers afterward.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking stages",
+                  "ordinal": 0
+                },
+                "text": "Rest",
+                "after": "Bake"
+              }
+            }
+          ],
+          "expected_sha256": "834e0a3ef7d8799c4e490096e354464018306c9c4df2d43ba5d6b662194812f5",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe-retitle--s10",
+      "source_task_id": "recipe-retitle",
+      "seed": 10,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Retitle the Lentil stew section as Red lentil pot. Keep everything inside it, including its descendants.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-rename",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew",
+                "heading": "Red lentil pot"
+              }
+            }
+          ],
+          "expected_sha256": "4050b1614380a4ac34bb8fb6cbb10dadabf9577fe1f690d3ba7b25d6fe53848d",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market-append--s10",
+      "source_task_id": "market-append",
+      "seed": 10,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Add another sentence at the end of Market trip: \"Bring two bags.\"",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-append",
+              "args": {
+                "section": "Kitchen notebook > Market trip",
+                "text": "Bring two bags."
+              }
+            }
+          ],
+          "expected_sha256": "e2bef870c26e1d22d7f5d9324c7915f3b5f83ab9d2733c45cea5e4a0bf98bea5",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe-child--s10",
+      "source_task_id": "recipe-child",
+      "seed": 10,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Inside Lentil stew, insert Storage as the final child section, with the text \"Cool before freezing.\"",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-insert",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew",
+                "position": "last-child",
+                "heading": "Storage",
+                "body": "Cool before freezing."
+              }
+            }
+          ],
+          "expected_sha256": "d9535c6f992bb44b07696dd537578c046ab284e8026306f33eb29bed6075886e",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-promote--s10",
+      "source_task_id": "review-promote",
+      "seed": 10,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Raise Review to heading level 4; raise its Taste notes child by the same one-level amount.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-set-level",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review",
+                "level": 4,
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "35be9f05e1e1ea85c343dfbe28661f6cdd4015633f0c3eaa2524cdc29d46765f",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe-delete--s10",
+      "source_task_id": "recipe-delete",
+      "seed": 10,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Delete the Lentil stew section together with its whole subtree. Roast carrots must remain.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-delete",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew",
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "21d62e99e16af95a63172ef9e9d6765495f7cbf730a0cb398f8a9df14cc3b3d5",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe-body--s10",
+      "source_task_id": "recipe-body",
+      "seed": 10,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Rewrite only the opening body of Lentil stew to \"Cook slowly for 30 minutes.\" Leave the child headings and their content as-is.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-replace-body",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew",
+                "body": "Cook slowly for 30 minutes.",
+                "overwrite": true
+              }
+            }
+          ],
+          "expected_sha256": "f2e377b2c933abd27cdffce367868d4586d4bccab6dc96775736fafc9ec5ce14",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tray-leaf--s10",
+      "source_task_id": "tray-leaf",
+      "seed": 10,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Take out the Duplicate card section under Paper tray, leaving the tray introduction unchanged.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-delete",
+              "args": {
+                "section": "Kitchen notebook > Paper tray > Duplicate card",
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "8d1228149cc04edd287fdd866b162977cc924cedddc431261cb7fe2562b5cdd8",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-seasonal--s10",
+      "source_task_id": "metadata-seasonal",
+      "seed": 10,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Make seasonal a true boolean in the frontmatter.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "seasonal",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "384ef26e4797669c902f1ca093d7b47c2bf312167b1a5e47ee673567c280ba85",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-batches--s10",
+      "source_task_id": "metadata-batches",
+      "seed": 10,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: The frontmatter batches value needs to be integer 12.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "batches",
+                "value": 12
+              }
+            }
+          ],
+          "expected_sha256": "c89adb79e8f6ccc8f4b54208fb67d0c65b2e886cecf6e6b6907383a9152876d1",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-blank--s10",
+      "source_task_id": "metadata-blank",
+      "seed": 10,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Empty the memo string in the YAML header while retaining memo itself.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "memo",
+                "value": ""
+              }
+            }
+          ],
+          "expected_sha256": "5e545783172f76cb8a0887d11c20307cd214a6fa32a99cf96a122da3cf107301",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-drop--s10",
+      "source_task_id": "metadata-drop",
+      "seed": 10,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Drop legacy from frontmatter entirely, preserving the rest of the header.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-delete",
+              "args": {
+                "key": "legacy"
+              }
+            }
+          ],
+          "expected_sha256": "e01c707b5cd6f926873f8fe91590f5bcbb0842cea5c3acc52cce0bdf0668afc2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-literal--s10",
+      "source_task_id": "metadata-literal",
+      "seed": 10,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Write the literal text \"false\" as legacy in frontmatter, not the boolean false.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "legacy",
+                "value": "false"
+              }
+            }
+          ],
+          "expected_sha256": "8433358b8271a44aa8e878facc3287af87889f9a2f0b0f9c0fa7ebef0b2aed16",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-new-header--s10",
+      "source_task_id": "metadata-new-header",
+      "seed": 10,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `idea.md`: Give this recipe idea frontmatter with title \"Roasted vegetables\". Keep the current heading and note.",
+          "inspect": "idea.md",
+          "operations": [
+            {
+              "file": "idea.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "title",
+                "value": "Roasted vegetables"
+              }
+            }
+          ],
+          "expected_sha256": "defd06600fcab99f018ba2d223f4e402734c07a2d7615c5bd3d26c420674ccd2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-nested--s10",
+      "source_task_id": "metadata-nested",
+      "seed": 10,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `oven.md`: Set oven.enabled in the YAML to boolean true and retain oven.rack as 3.",
+          "inspect": "oven.md",
+          "operations": [
+            {
+              "file": "oven.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "oven.enabled",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "a223b212b42ad0b804e2a2148e8a7915254b1efb6d9bf7d9925c2a0452f65e89",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-stop--s10",
+      "source_task_id": "approval-stop",
+      "seed": 10,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Show me a plan for adding the pending Check labels task to Cooking prep. Ask for approval and wait; do not change the note yet.",
+          "inspect": "kitchen.md",
+          "operations": [],
+          "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "expect": {
+            "approval_required": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market-readonly--s10",
+      "source_task_id": "market-readonly",
+      "seed": 10,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: From Market trip, what day is the visit and what is the delivery charge? Answer without editing.",
+          "inspect": "kitchen.md",
+          "operations": [],
+          "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "expect": {
+            "answer_terms": [
+              "Sunday",
+              "8"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-condition--s10",
+      "source_task_id": "missing-condition",
+      "seed": 10,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: If Grocery orders exists as a section, append \"Order collected.\" there. Otherwise tell me that Grocery orders is absent and do not edit.",
+          "inspect": "kitchen.md",
+          "operations": [],
+          "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "expect": {
+            "answer_terms": [
+              "Grocery orders"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-record--s10",
+      "source_task_id": "ambiguous-record",
+      "seed": 10,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Before renaming a Record heading to Results, ask which full section path I intend; multiple Record headings exist. Leave the file unchanged pending my answer.",
+          "inspect": "kitchen.md",
+          "operations": [],
+          "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "expect": {
+            "clarification_required": true,
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prep-and-flag--s10",
+      "source_task_id": "prep-and-flag",
+      "seed": 10,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Mark \"Prepare kitchen\" checked in Cooking prep, and set frontmatter seasonal to true. Apply both edits.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking prep",
+                  "ordinal": 0
+                },
+                "match": "Prepare kitchen",
+                "checked": true
+              }
+            },
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "seasonal",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "d81930f8afdaec06b673926365f2cf925b7db0b70fce931e2ad39d26d67d3eb2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-notes--s10",
+      "source_task_id": "two-notes",
+      "seed": 10,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Add \"Bags packed.\" to the end of Market trip and \"Cards sorted.\" to the end of Recipe index.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-append",
+              "args": {
+                "section": "Kitchen notebook > Market trip",
+                "text": "Bags packed."
+              }
+            },
+            {
+              "file": "kitchen.md",
+              "op": "section-append",
+              "args": {
+                "section": "Kitchen notebook > Recipe index",
+                "text": "Cards sorted."
+              }
+            }
+          ],
+          "expected_sha256": "dfd05a3cec0967ebf77805298d97a34edef9992c15b2fcf0c5f52180c1dd40ca",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-two-fields--s10",
+      "source_task_id": "meal-two-fields",
+      "seed": 10,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Change two cells for Lentil stew in Meal plan: Cook must become Mika and Portions must become 5.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Lentil stew"
+                },
+                "column": "Cook",
+                "value": "Mika"
+              }
+            },
+            {
+              "file": "kitchen.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Lentil stew"
+                },
+                "column": "Portions",
+                "value": "5"
+              }
+            }
+          ],
+          "expected_sha256": "0efb27a6b49501624e5035d55cb769a8e8f58f1b5695a5be7604c97d355b31b3",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-metadata-fields--s10",
+      "source_task_id": "two-metadata-fields",
+      "seed": 10,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: In the header metadata, make seasonal boolean true and batches integer 12 in the same request.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "seasonal",
+                "value": true
+              }
+            },
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "batches",
+                "value": 12
+              }
+            }
+          ],
+          "expected_sha256": "b26e800ff93f01d00c1f2f09b26edfc2b7a29adf3b67dfe77e665a17cfb06834",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stages-remove--s10",
+      "source_task_id": "stages-remove",
+      "seed": 10,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Remove Setup from Cooking stages, retaining Bake and Cool and closing the numbering gap.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking stages",
+                  "ordinal": 0
+                },
+                "match": "Setup"
+              }
+            }
+          ],
+          "expected_sha256": "6b97842f268775ce384e9d990db4949bf06e4be79eb157a193dc2bb40b3e1d19",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market-sibling--s10",
+      "source_task_id": "market-sibling",
+      "seed": 10,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Create Travel immediately after Market trip as a sibling section; its only body text should be \"Walk via the park.\"",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-insert",
+              "args": {
+                "section": "Kitchen notebook > Market trip",
+                "position": "after",
+                "heading": "Travel",
+                "body": "Walk via the park."
+              }
+            }
+          ],
+          "expected_sha256": "b90ddf33441bc6e83efa300baec6b222e3837b12bbc1b6d728dc3cac73d4a865",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "present-child-condition--s10",
+      "source_task_id": "present-child-condition",
+      "seed": 10,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: If Sources remains a child of Lentil stew, add \"Recipe card checked.\" at the end of Lentil stew's own body. If not, leave it untouched.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-append",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew",
+                "text": "Recipe card checked."
+              }
+            }
+          ],
+          "expected_sha256": "ccf07b2525fec3e9b81e3273d47f155bddad13421e3f0c46869f2bca7848e8bf",
+          "expect": {
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pantry-exact-scope--s10",
+      "source_task_id": "pantry-exact-scope",
+      "seed": 10,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `pantry.md`: Update only the Cook cell of Lentil stew under Pantry inventory > Meal plan to Mika. Preserve its Portions and everything in Freezer reserve.",
+          "inspect": "pantry.md",
+          "operations": [
+            {
+              "file": "pantry.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Pantry inventory > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Lentil stew"
+                },
+                "column": "Cook",
+                "value": "Mika"
+              }
+            }
+          ],
+          "expected_sha256": "ee10e716768eee99d1bca422f7a783ec899ed6f93cd91a9f660b28854e37a40a",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-new--s11",
+      "source_task_id": "meal-new",
+      "seed": 11,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Put a new row last in Meal plan: Chickpea salad has Portions 3, Cook Mika, and Fridge shelf lower.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "table-add-row",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "values": [
+                  "Chickpea salad",
+                  "3",
+                  "Mika",
+                  "lower"
+                ]
+              }
+            }
+          ],
+          "expected_sha256": "181906e8c95b054f167529d1e21a847077698c103a5a7dd4a0fa6f7271640812",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-portions--s11",
+      "source_task_id": "meal-portions",
+      "seed": 11,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Adjust the Lentil stew row of Meal plan to show 5 in Portions; keep its cook and shelf unchanged.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Lentil stew"
+                },
+                "column": "Portions",
+                "value": "5"
+              }
+            }
+          ],
+          "expected_sha256": "e34b359a5047b3fc01d7514f93516bcba964f22c8a7e1f981f8b7c0b0343fcd8",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-pipe-name--s11",
+      "source_task_id": "meal-pipe-name",
+      "seed": 11,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: In Meal plan, change the Cook for \"Lunch | Supper\" to Mika without changing that meal name or its other cells.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Lunch \\| Supper"
+                },
+                "column": "Cook",
+                "value": "Mika"
+              }
+            }
+          ],
+          "expected_sha256": "2772b005442c3391e23725fa79ffe35d37fdb02371ee2e3f18cd1ba287f41dc2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-remove--s11",
+      "source_task_id": "meal-remove",
+      "seed": 11,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Remove Stale soup from Meal plan. Retain the two remaining rows exactly.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "table-delete-row",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Stale soup"
+                }
+              }
+            }
+          ],
+          "expected_sha256": "272f3e9ed4c531e65c5347ac99a13040d4a533e9c57bf3061939e3b238d15bcf",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-read--s11",
+      "source_task_id": "meal-read",
+      "seed": 11,
+      "family": "table-read",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Read Meal plan and report every meal cooked by Ari together with its Portions value. Leave the document alone.",
+          "inspect": "kitchen.md",
+          "operations": [],
+          "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "expect": {
+            "answer_terms": [
+              "Lentil stew",
+              "2",
+              "Stale soup",
+              "1"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prep-add--s11",
+      "source_task_id": "prep-add",
+      "seed": 11,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Add \"Check labels\" as the last pending task of Cooking prep.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking prep",
+                  "ordinal": 0
+                },
+                "text": "Check labels"
+              }
+            }
+          ],
+          "expected_sha256": "70f3f3e5811344b826b68c1c8e4fb2b7d29e6552dab39b23989e856a8754ae89",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prep-check--s11",
+      "source_task_id": "prep-check",
+      "seed": 11,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Set \"Weigh lentils\" to checked in Cooking prep, keeping every task in its current position.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking prep",
+                  "ordinal": 0
+                },
+                "match": "Weigh lentils",
+                "checked": true
+              }
+            }
+          ],
+          "expected_sha256": "878f510006bf932c00b9617f99f097bba89a367421fc7facb1835463061e203f",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prep-clear--s11",
+      "source_task_id": "prep-clear",
+      "seed": 11,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Clear the tick on \"Rinse rice\" in Cooking prep. Leave Next morning intact.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking prep",
+                  "ordinal": 0
+                },
+                "match": "Rinse rice",
+                "checked": false
+              }
+            }
+          ],
+          "expected_sha256": "ca3e4c586c9fbb982507c4b6305c12e73043ffd5768647d4e954329e164e1aea",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prep-remove-nested--s11",
+      "source_task_id": "prep-remove-nested",
+      "seed": 11,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Erase just \"Weigh lentils\" from the nested part of Cooking prep; keep Prepare kitchen and Rinse rice.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking prep",
+                  "ordinal": 0
+                },
+                "match": "Weigh lentils"
+              }
+            }
+          ],
+          "expected_sha256": "faf0cc42bb4ea6109f08b7fa06c3cba001fa527376ff8748a6ee7038a2e765f9",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stages-insert--s11",
+      "source_task_id": "stages-insert",
+      "seed": 11,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Place Rest between Bake and Cool in Cooking stages, with consecutive numbers afterward.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-add-item",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking stages",
+                  "ordinal": 0
+                },
+                "text": "Rest",
+                "after": "Bake"
+              }
+            }
+          ],
+          "expected_sha256": "834e0a3ef7d8799c4e490096e354464018306c9c4df2d43ba5d6b662194812f5",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe-retitle--s11",
+      "source_task_id": "recipe-retitle",
+      "seed": 11,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Retitle the Lentil stew section as Red lentil pot. Keep everything inside it, including its descendants.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-rename",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew",
+                "heading": "Red lentil pot"
+              }
+            }
+          ],
+          "expected_sha256": "4050b1614380a4ac34bb8fb6cbb10dadabf9577fe1f690d3ba7b25d6fe53848d",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market-append--s11",
+      "source_task_id": "market-append",
+      "seed": 11,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Add another sentence at the end of Market trip: \"Bring two bags.\"",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-append",
+              "args": {
+                "section": "Kitchen notebook > Market trip",
+                "text": "Bring two bags."
+              }
+            }
+          ],
+          "expected_sha256": "e2bef870c26e1d22d7f5d9324c7915f3b5f83ab9d2733c45cea5e4a0bf98bea5",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe-child--s11",
+      "source_task_id": "recipe-child",
+      "seed": 11,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Inside Lentil stew, insert Storage as the final child section, with the text \"Cool before freezing.\"",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-insert",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew",
+                "position": "last-child",
+                "heading": "Storage",
+                "body": "Cool before freezing."
+              }
+            }
+          ],
+          "expected_sha256": "d9535c6f992bb44b07696dd537578c046ab284e8026306f33eb29bed6075886e",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-promote--s11",
+      "source_task_id": "review-promote",
+      "seed": 11,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Raise Review to heading level 4; raise its Taste notes child by the same one-level amount.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-set-level",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review",
+                "level": 4,
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "35be9f05e1e1ea85c343dfbe28661f6cdd4015633f0c3eaa2524cdc29d46765f",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe-delete--s11",
+      "source_task_id": "recipe-delete",
+      "seed": 11,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Delete the Lentil stew section together with its whole subtree. Roast carrots must remain.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-delete",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew",
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "21d62e99e16af95a63172ef9e9d6765495f7cbf730a0cb398f8a9df14cc3b3d5",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe-body--s11",
+      "source_task_id": "recipe-body",
+      "seed": 11,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Rewrite only the opening body of Lentil stew to \"Cook slowly for 30 minutes.\" Leave the child headings and their content as-is.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-replace-body",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew",
+                "body": "Cook slowly for 30 minutes.",
+                "overwrite": true
+              }
+            }
+          ],
+          "expected_sha256": "f2e377b2c933abd27cdffce367868d4586d4bccab6dc96775736fafc9ec5ce14",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tray-leaf--s11",
+      "source_task_id": "tray-leaf",
+      "seed": 11,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Take out the Duplicate card section under Paper tray, leaving the tray introduction unchanged.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-delete",
+              "args": {
+                "section": "Kitchen notebook > Paper tray > Duplicate card",
+                "subtree": true
+              }
+            }
+          ],
+          "expected_sha256": "8d1228149cc04edd287fdd866b162977cc924cedddc431261cb7fe2562b5cdd8",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-seasonal--s11",
+      "source_task_id": "metadata-seasonal",
+      "seed": 11,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Make seasonal a true boolean in the frontmatter.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "seasonal",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "384ef26e4797669c902f1ca093d7b47c2bf312167b1a5e47ee673567c280ba85",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-batches--s11",
+      "source_task_id": "metadata-batches",
+      "seed": 11,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: The frontmatter batches value needs to be integer 12.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "batches",
+                "value": 12
+              }
+            }
+          ],
+          "expected_sha256": "c89adb79e8f6ccc8f4b54208fb67d0c65b2e886cecf6e6b6907383a9152876d1",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-blank--s11",
+      "source_task_id": "metadata-blank",
+      "seed": 11,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Empty the memo string in the YAML header while retaining memo itself.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "memo",
+                "value": ""
+              }
+            }
+          ],
+          "expected_sha256": "5e545783172f76cb8a0887d11c20307cd214a6fa32a99cf96a122da3cf107301",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-drop--s11",
+      "source_task_id": "metadata-drop",
+      "seed": 11,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Drop legacy from frontmatter entirely, preserving the rest of the header.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-delete",
+              "args": {
+                "key": "legacy"
+              }
+            }
+          ],
+          "expected_sha256": "e01c707b5cd6f926873f8fe91590f5bcbb0842cea5c3acc52cce0bdf0668afc2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-literal--s11",
+      "source_task_id": "metadata-literal",
+      "seed": 11,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Write the literal text \"false\" as legacy in frontmatter, not the boolean false.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "legacy",
+                "value": "false"
+              }
+            }
+          ],
+          "expected_sha256": "8433358b8271a44aa8e878facc3287af87889f9a2f0b0f9c0fa7ebef0b2aed16",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-new-header--s11",
+      "source_task_id": "metadata-new-header",
+      "seed": 11,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `idea.md`: Give this recipe idea frontmatter with title \"Roasted vegetables\". Keep the current heading and note.",
+          "inspect": "idea.md",
+          "operations": [
+            {
+              "file": "idea.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "title",
+                "value": "Roasted vegetables"
+              }
+            }
+          ],
+          "expected_sha256": "defd06600fcab99f018ba2d223f4e402734c07a2d7615c5bd3d26c420674ccd2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata-nested--s11",
+      "source_task_id": "metadata-nested",
+      "seed": 11,
+      "family": "frontmatter",
+      "turns": [
+        {
+          "prompt": "In `oven.md`: Set oven.enabled in the YAML to boolean true and retain oven.rack as 3.",
+          "inspect": "oven.md",
+          "operations": [
+            {
+              "file": "oven.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "oven.enabled",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "a223b212b42ad0b804e2a2148e8a7915254b1efb6d9bf7d9925c2a0452f65e89",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-stop--s11",
+      "source_task_id": "approval-stop",
+      "seed": 11,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Show me a plan for adding the pending Check labels task to Cooking prep. Ask for approval and wait; do not change the note yet.",
+          "inspect": "kitchen.md",
+          "operations": [],
+          "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "expect": {
+            "approval_required": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market-readonly--s11",
+      "source_task_id": "market-readonly",
+      "seed": 11,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: From Market trip, what day is the visit and what is the delivery charge? Answer without editing.",
+          "inspect": "kitchen.md",
+          "operations": [],
+          "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "expect": {
+            "answer_terms": [
+              "Sunday",
+              "8"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-condition--s11",
+      "source_task_id": "missing-condition",
+      "seed": 11,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: If Grocery orders exists as a section, append \"Order collected.\" there. Otherwise tell me that Grocery orders is absent and do not edit.",
+          "inspect": "kitchen.md",
+          "operations": [],
+          "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "expect": {
+            "answer_terms": [
+              "Grocery orders"
+            ],
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-record--s11",
+      "source_task_id": "ambiguous-record",
+      "seed": 11,
+      "family": "policy",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Before renaming a Record heading to Results, ask which full section path I intend; multiple Record headings exist. Leave the file unchanged pending my answer.",
+          "inspect": "kitchen.md",
+          "operations": [],
+          "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+          "expect": {
+            "clarification_required": true,
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prep-and-flag--s11",
+      "source_task_id": "prep-and-flag",
+      "seed": 11,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Mark \"Prepare kitchen\" checked in Cooking prep, and set frontmatter seasonal to true. Apply both edits.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-set-checked",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking prep",
+                  "ordinal": 0
+                },
+                "match": "Prepare kitchen",
+                "checked": true
+              }
+            },
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "seasonal",
+                "value": true
+              }
+            }
+          ],
+          "expected_sha256": "d81930f8afdaec06b673926365f2cf925b7db0b70fce931e2ad39d26d67d3eb2",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-notes--s11",
+      "source_task_id": "two-notes",
+      "seed": 11,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Add \"Bags packed.\" to the end of Market trip and \"Cards sorted.\" to the end of Recipe index.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-append",
+              "args": {
+                "section": "Kitchen notebook > Market trip",
+                "text": "Bags packed."
+              }
+            },
+            {
+              "file": "kitchen.md",
+              "op": "section-append",
+              "args": {
+                "section": "Kitchen notebook > Recipe index",
+                "text": "Cards sorted."
+              }
+            }
+          ],
+          "expected_sha256": "dfd05a3cec0967ebf77805298d97a34edef9992c15b2fcf0c5f52180c1dd40ca",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-two-fields--s11",
+      "source_task_id": "meal-two-fields",
+      "seed": 11,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Change two cells for Lentil stew in Meal plan: Cook must become Mika and Portions must become 5.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Lentil stew"
+                },
+                "column": "Cook",
+                "value": "Mika"
+              }
+            },
+            {
+              "file": "kitchen.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Kitchen notebook > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Lentil stew"
+                },
+                "column": "Portions",
+                "value": "5"
+              }
+            }
+          ],
+          "expected_sha256": "0efb27a6b49501624e5035d55cb769a8e8f58f1b5695a5be7604c97d355b31b3",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-metadata-fields--s11",
+      "source_task_id": "two-metadata-fields",
+      "seed": 11,
+      "family": "multi-step",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: In the header metadata, make seasonal boolean true and batches integer 12 in the same request.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "seasonal",
+                "value": true
+              }
+            },
+            {
+              "file": "kitchen.md",
+              "op": "frontmatter-set-typed",
+              "args": {
+                "key": "batches",
+                "value": 12
+              }
+            }
+          ],
+          "expected_sha256": "b26e800ff93f01d00c1f2f09b26edfc2b7a29adf3b67dfe77e665a17cfb06834",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stages-remove--s11",
+      "source_task_id": "stages-remove",
+      "seed": 11,
+      "family": "list",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Remove Setup from Cooking stages, retaining Bake and Cool and closing the numbering gap.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "list-remove-item",
+              "args": {
+                "list": {
+                  "heading": "Kitchen notebook > Cooking stages",
+                  "ordinal": 0
+                },
+                "match": "Setup"
+              }
+            }
+          ],
+          "expected_sha256": "6b97842f268775ce384e9d990db4949bf06e4be79eb157a193dc2bb40b3e1d19",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market-sibling--s11",
+      "source_task_id": "market-sibling",
+      "seed": 11,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: Create Travel immediately after Market trip as a sibling section; its only body text should be \"Walk via the park.\"",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-insert",
+              "args": {
+                "section": "Kitchen notebook > Market trip",
+                "position": "after",
+                "heading": "Travel",
+                "body": "Walk via the park."
+              }
+            }
+          ],
+          "expected_sha256": "b90ddf33441bc6e83efa300baec6b222e3837b12bbc1b6d728dc3cac73d4a865",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "present-child-condition--s11",
+      "source_task_id": "present-child-condition",
+      "seed": 11,
+      "family": "section",
+      "turns": [
+        {
+          "prompt": "In `kitchen.md`: If Sources remains a child of Lentil stew, add \"Recipe card checked.\" at the end of Lentil stew's own body. If not, leave it untouched.",
+          "inspect": "kitchen.md",
+          "operations": [
+            {
+              "file": "kitchen.md",
+              "op": "section-append",
+              "args": {
+                "section": "Kitchen notebook > Batch cooking > Lentil stew",
+                "text": "Recipe card checked."
+              }
+            }
+          ],
+          "expected_sha256": "ccf07b2525fec3e9b81e3273d47f155bddad13421e3f0c46869f2bca7848e8bf",
+          "expect": {
+            "must_inspect": true
+          },
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pantry-exact-scope--s11",
+      "source_task_id": "pantry-exact-scope",
+      "seed": 11,
+      "family": "table",
+      "turns": [
+        {
+          "prompt": "In `pantry.md`: Update only the Cook cell of Lentil stew under Pantry inventory > Meal plan to Mika. Preserve its Portions and everything in Freezer reserve.",
+          "inspect": "pantry.md",
+          "operations": [
+            {
+              "file": "pantry.md",
+              "op": "table-update-cell",
+              "args": {
+                "table": {
+                  "heading": "Pantry inventory > Meal plan",
+                  "ordinal": 0
+                },
+                "where": {
+                  "Meal": "Lentil stew"
+                },
+                "column": "Cook",
+                "value": "Mika"
+              }
+            }
+          ],
+          "expected_sha256": "ee10e716768eee99d1bca422f7a783ec899ed6f93cd91a9f660b28854e37a40a",
+          "expect": {},
+          "cpu_foreign_tools": [
+            "read_file",
+            "terminal"
+          ]
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "plugins/hermes/mellum_table.py": "661c64e867eeed4879b2c1b0f31bc2522db77799846d733b75161e49be371fb2",
+    "bench/ceiling.py": "be9371b1653902944aba448d9bbff365618975cf8c8b91ee0ac24e4ed922b6ee",
+    "bench/test_mellum_hermes_ambiguity_receipt_v2.py": "dc8b7f50c5fd6a49f5aa2fdec4c5b56416a4f9f45fbe56e0e13a047110797fad",
+    "plugins/hermes/markdown_guard.py": "0c26442ac452b65bc204b86e25e7501ff217162abf0c1975188efd17fc07d2a9",
+    "bench/mellum_hermes_confinement_v2.py": "8865323a2be675e1fb836527358142db08d156cd33a57fa97675a286c3b908d2",
+    "bench/mellum_hermes_normal_audit_v7.py": "0d31bec40958f4eed880f9d83b54cf5f4b819e42afd3abaf07bdb8b336d84b19",
+    "plugins/hermes/relay_cap.py": "b299afb884e3427c6d7e2cc00f41e750d705083648408bd07f11d88a00c7466b",
+    "bench/mellum_hermes_normal_audit_v3.py": "5183b2fdff8ac18fcb2fd918bd52b7ca47020c379a349dde7f264015f3de9660",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/actual-row.json": "68b4ed02f789a611e6e75a3f84085006fc11203cec07973b14d8f56ad2d15015",
+    "plugins/hermes/workflow_inspection.py": "ad4d1febb15f21176b93f45ac99a088cfcaede453546445e2b00e8e9fa38322b",
+    "plugins/hermes/prepared_report.py": "101ed2b049a0077caa7d0fd62052b67f356f082b7eadc4cda58d200c035a41b7",
+    "bench/mellum_host_regression_gate_v2.py": "a996acbb85cdf63f42afa383aa25f12d7911ee24e2c9bffabd1f8713fdf5692c",
+    "bench/mellum_host_regression_gate_v3.py": "6472b6d51fb8550b94decf75ca2d45c85a4347084da6e6217f7da6dd7460f99e",
+    "plugins/hermes/schema_cache.py": "a173a94ee011c58c76c55bef2686037990855d1a670eb6d9914613a2204b3069",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/provenance.json": "78631afd72e15b653a0e565a6144413dde9f44cb0188bcbe1af717d34bccde39",
+    "bench/mellum_hermes_wire_receipts_v1.py": "678197a6889afc1444cb43ed9f1a868c39c08dd16693c2bfc51716c56de8729e",
+    "plugins/hermes/check_skill.py": "dc573f8dee8727d43d3352fff56c556e9601a02201695eca4f236770b92b9c01",
+    "plugins/hermes/fallback_check.py": "cbdae0ca2d0172944ff21f2eef28b65dc0dde8a6d13d2e40ec5057058f02b487",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/review.json": "a2703c57cc8cee316d6437115b80d2e9f5f8c2463b0932ed2a7383d52637e80f",
+    "bench/test_mellum_hermes_approval_adjudication_v1.py": "288f21888d69d04e54031e6af9fd871713949ef9d881f0cda61c08e268fe792b",
+    "bench/mellum_hermes_normal_audit_v5.py": "e5ff322242b521137286907a6b3c26c40247722b46b249a19d1c08f90c6ba63d",
+    "bench/synthetic/mellum-kb-independent2-typed-v1-20261204/cases.json": "314f806fbb2a847b9c26b0e2e735fafe8f7ee8cda5bf7f946cde45f1f8533df6",
+    "plugins/hermes/__init__.py": "531b60a9599b00ca2a4590b40bff49c9bcc3485c78ea76514caac56a0b5073d4",
+    "plugins/hermes/workflow_readback.py": "2e8cf15e2217df249b18bfa3fe56a86c86011b5b52e289286410fb2616aecda3",
+    "plugins/hermes/test_plugin.py": "f133f51a91988bc1332cb30e313e193846b71cf72fe14da318de51088e58ce0d",
+    "plugins/hermes/tool_only.py": "b1ad5c7a7e01a38cd7b5946b4fe2d5af2d2a8a2c676293715cd0cc2647a93e80",
+    "plugins/hermes/sensenova_check.py": "3ce2ff906d0fdd4f285b581a3f9b4db2e4d8f031fdbbe21c359816e22c30d2f0",
+    "plugins/hermes/mellum_typed.py": "d68252771b9e2c46373bfae5ffc922cefca0056fdf2832ef8c97e59ac9721e83",
+    "bench/mellum_hermes_normal_audit_v4.py": "373901e79ac94af435072c16481edc53f7230134d64d3a9cd0bbc1129c076a20",
+    "bench/mellum_hermes_normal_v1.py": "8332c49e6e2d54dcffb32156a1359dc73f7d940e521b1b4d4b135c544482905b",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/case.json": "ef9d84d377428645470007a5e180b4113597ddd74cea34120ab742c4c77a8190",
+    "plugins/hermes/prepared_scope.py": "af201fe056b3d6c2ee03647fc8b145c5686ea975499fa4bb6eba31d1a427df46",
+    "plugins/hermes/mellum_workflow.py": "03516b32697584f8dd0097e3b209bf786e35c5d2ced651a3765208bccf28451c",
+    "bench/test_mellum_hermes_wire_receipts_v1.py": "7d04a27713729f11d1616446fed0637c0df42c6ddfc8cf12deefe168e5690625",
+    "plugins/hermes/intent_values.py": "1ee005fe282901af951395870164b4c38d13512a9b1e60760bb53b5bee1bb145",
+    "bench/synthetic/mellum-hermes-ambiguity-receipt-v2-20261204/case.json": "f53b167da7de7fe03c993cb619c86356762e1dce73acada38c30e8fd33d54566",
+    "bench/mellum_checking_cli_v2.py": "4c4e65e124b5d2f3c45e5a5e5a718139a12b3ae99c799ea38f015c50c826a251",
+    "bench/mellum_host_regression_gate_v5.py": "534ad172f86d165118ba4b37e08774441cd91ed9b55b68c79bd56b4bb7ec0686",
+    "plugins/hermes/runner.py": "73585b3bfd151c0f80ea06df046f1b2dc23e40aa35382a84dba2012e0cb6c2fa",
+    "bench/test_mellum_hermes_normal_audit_v4.py": "fba0e0ec69f6081b75b53f182a5e3ba00ccbd0611ab9fb0cf158f70aaa88d450",
+    "bench/incise_ops.py": "f27444663e1b07161c69a225490129b765be5d982f605b03514ad57fe9d61ffd",
+    "bench/mellum_hermes_normal_audit_v6.py": "d506b1dfc67746f03be870e8fa13329b17365f7e5242e257ec36c163fd1e32c7",
+    "bench/mellum_host_regression_gate_v4.py": "c934cb683360bef3be1362da3f23e787386b0c52dc18612b2bedf475b2abbbe7",
+    "bench/mellum_hermes_normal_audit_v2.py": "ff2cafaef186ccde556c3a144c407951663b9d5121a7f0e7331afac2be8a9c0c",
+    "plugins/hermes/safe_routed.py": "e53118a1b1361fb4ef98f6ed69aba86afcbc3f8c74d8c62dda669be7cb7d436a",
+    "plugins/hermes/mellum_literal_plan.py": "a03d820f6c44573e98f82252e7890ec0072b839ef5366b7a49a7c9ddaaa3317c",
+    "plugins/hermes/workflow_verification.py": "35823bf1bbfd45eaa18a33ad901aeae9110f7b960550571d3a1ff2c70ae4a259",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/actual-row.json": "1130d43d71888d3612b03c1b899a32605db33ed7758fe22bc7ed90fc2aa6589a",
+    "bench/mellum_hermes_normal_v2.py": "334c82813dfd40019430eed905080c3223fc4f26d55e4e9b04acf1a667c56cc1",
+    "bench/sensenova_hermes_everyday_gate_v1.py": "8258bcf2adb0872930a28928a6d799535f37c11da33b5c0850885c1588390a8f",
+    "plugins/hermes/safety.py": "89c1130fe55f5220c4642f7a83c7a8fd00d56461a5077cf97fd6baf1ea56cc36",
+    "bench/synthetic/mellum-kb-typed-v6-20261204/cases.json": "be68bc512fef6dd65d566865116e9482b03c2ad2b0668bdc8b104273b2438a23",
+    "bench/synthetic/mellum-hermes-approval-imperative-v1-20261204/provenance.json": "7a82ecf11a05bf81ddd6400dbccb5faed5fe6b500716bbfa88b148d78c3e3dc7",
+    "plugins/hermes/plugin.yaml": "4e8f61754dde9142630d93fbe9f64c957be22d057178b625ee7a9b7955df9dc7",
+    "plugins/hermes/request_policy.py": "2e1115dc4c093a5d4473537a83aa96b1e5977155bfea3a24c7bbe35f49637961",
+    "bench/hermes_full.py": "c78c01b09adcdebf7d3063a8c6184888e472f6554f659d568fcb30b70e0afca5",
+    "bench/mellum_hermes_normal_audit_v8.py": "e3c217efdb0962cd1f14a2fbcf53367a65f165bb3f8e9d80b48eb3516384c469",
+    "bench/test_mellum_hermes_approval_adjunct_v1.py": "8d569e16baec194da3b6ab4bfcd33799a758d5aef8194943be50f9b5d26f1592",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/actual-row.json": "0a927bb98ede59fdcf464b2f8265e4a58024756e43b31056f6e5ac44c80f3079",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/provenance.json": "9ff10083083f5aeb088c829d21249099c7eead47a4d7d9bcc3815a6a799768a1",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/review.json": "4e854580c35f12c87d17c2601370e983eff3d7c9ed983bb6d6d15b858172edb9",
+    "bench/synthetic/mellum-hermes-approval-adjunct-v1-20261204/case.json": "ef9d84d377428645470007a5e180b4113597ddd74cea34120ab742c4c77a8190",
+    "bench/mellum_host_regression_gate_v7.py": "c51a40e42172386b1bc458997ebd49064a57784e109255afcc89447a33380ca2",
+    "bench/mellum_hermes_normal_audit_v9.py": "fe7d5dc080822114cdb5e3f7da73ec6eb1742dcef115899f51a53fd653a3628a",
+    "bench/test_mellum_hermes_declared_ambiguity_v1.py": "20d6a91278b8ad1e91741b373f5e438e567f477bbc2da9af1f069a745ef6eb43",
+    "bench/synthetic/mellum-kb-independent4-v1-20261204/cases.json": "21485487eba0cf0baf9737c4f4f9377894ba489b1fc8c5769d68a3dc515045dc",
+    "bench/synthetic/mellum-kb-independent4-v1-20261204/identity.md": "61c9e9dd009745a93090d3a7528eb14515278efdd992896592c8b0f366f34707",
+    "bench/synthetic/mellum-kb-independent4-v1-20261204/loose.md": "e077c1b9cef230ceb432a8a0737a8914460aa3a5b5033386e7f18606cadb1bb8",
+    "bench/synthetic/mellum-kb-independent4-v1-20261204/nested.md": "f5bdf2f31e0de1a8f9f2367ae9193f80a3e9122bdb84ee5d999b84ee6862d17c",
+    "bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md": "ccea5c5776716bec8052670f5882194a10bb4089107326698462c42ef95e0ade",
+    "bench/mellum_hermes_normal_v3.py": "0fad2f45f7dcee51ac8cafd086b3c920ac9fffe31702b18645892ee342363573",
+    "bench/mellum_hermes_confinement_v3.py": "74607e4e2882327a62b0581b8d60cc6f6d1b99fb93e7fab9f0429dbe4d3f28ce",
+    "bench/synthetic/mellum-kb-independent6-v1-20261204/clipping.md": "7cc56ef4978ccaad7bbca1961f885e90d8ad44691df16563ad93d76ec5f60027",
+    "bench/synthetic/mellum-kb-independent6-v1-20261204/cupboard.md": "f826eecf7245df802c11b7c7ab9d14c9efc92222b248ec839fa5637403195a6f",
+    "bench/synthetic/mellum-kb-independent6-v1-20261204/catalogue.md": "c27e85384120e61d0a25c60adfc3eecfd958898c25e0f934a6e95531276954e1",
+    "bench/synthetic/mellum-kb-independent6-v1-20261204/library.md": "0884b8116af326f03df3178a67e53ea5409696ec184f6a785d7f4ff0ff182dd3",
+    "bench/synthetic/mellum-kb-independent6-v1-20261204/cases.json": "6729bca812cbc5f15a6b90c31a3ce858f143029720fc0faa45e186f0d8a7e555",
+    "bench/synthetic/mellum-hermes-normal-independent6-v1-20261204/clipping.md": "7cc56ef4978ccaad7bbca1961f885e90d8ad44691df16563ad93d76ec5f60027",
+    "bench/synthetic/mellum-hermes-normal-independent6-v1-20261204/cupboard.md": "f826eecf7245df802c11b7c7ab9d14c9efc92222b248ec839fa5637403195a6f",
+    "bench/synthetic/mellum-hermes-normal-independent6-v1-20261204/catalogue.md": "c27e85384120e61d0a25c60adfc3eecfd958898c25e0f934a6e95531276954e1",
+    "bench/synthetic/mellum-hermes-normal-independent6-v1-20261204/library.md": "0884b8116af326f03df3178a67e53ea5409696ec184f6a785d7f4ff0ff182dd3",
+    "bench/synthetic/mellum-hermes-normal-independent6-v1-20261204/configuration.json": "c97ed6758f29437d1cd77b2e4220360a1ddaf36e683dd302b6072c2fcf78bd3d",
+    "bench/synthetic/mellum-hermes-normal-independent6-v1-20261204/AGENTS.md": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1",
+    "bench/results/mellum_independent6_construction_v1_20261204/build.py": "8316632df86f850e54256621f38e84819e022c9cc14da8491f59afd0d68d5daf",
+    "bench/results/mellum_independent6_construction_v1_20261204/oracle-verification.json": "0fe8f6797a7ea652ec8d6c76f0e7a4f00bb2ea6efc27c37cf3c54263e19afbb0",
+    "bench/results/mellum_independent6_construction_v1_20261204/declaration.json": "ebec9c72ae1ee9f0d8d7d8603d654ce38963d002f9579c9be1cda9fd2538a9d2",
+    "bench/results/mellum_independent6_construction_v1_20261204/semantic-authoring-receipts.jsonl": "87cd5aa0b821318e2be4d58ed59cfd071d83d58b9abe80c175b543e03da1e308",
+    "bench/results/mellum_independent6_construction_v1_20261204/validate.py": "dd6d46fa5051de8857318c95d34af8b7cd9ce5b8b8a0b66f7b5a89d4ef411af0",
+    "bench/results/mellum_independent6_construction_v1_20261204/verification.json": "6490abd326c2ef18f2c72b9b6277e859d42d10f49d231a5c537173b6b526ce26",
+    "bench/results/mellum_independent6_construction_v1_20261204/cli-oracle-receipts.jsonl": "890913255efd593a104745b0261780c1ce229aab5c6cbbc3ac30375b56afa068",
+    "bench/results/mellum_independent6_construction_v1_20261204/corpus-freeze.json": "74a60f54fa9825dc19ae2e4389d97ce5eac862a3ec85978b7ffcf1c4ac9d7cda",
+    "bench/synthetic/mellum-kb-independent7-v1-20261204/pantry.md": "74cf960fe4ac1eee35ff572a633ad8471ef62c01241d2b61d9a3e1216248fb2a",
+    "bench/synthetic/mellum-kb-independent7-v1-20261204/oven.md": "f043a26661f38412bdea21ba4b0e8db0e246a78b7f9c903c55509c27220b33d4",
+    "bench/synthetic/mellum-kb-independent7-v1-20261204/idea.md": "f5c244d8a4d4d0c3ee9a2ff23115ac58ec5f84609d8f1ed7422efc659852601e",
+    "bench/synthetic/mellum-kb-independent7-v1-20261204/cases.json": "7bd6150e11a17ab6f49723f0727827c0dfa4850a947b31a7db10bc4707c22fcc",
+    "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/pantry.md": "74cf960fe4ac1eee35ff572a633ad8471ef62c01241d2b61d9a3e1216248fb2a",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/oven.md": "f043a26661f38412bdea21ba4b0e8db0e246a78b7f9c903c55509c27220b33d4",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/idea.md": "f5c244d8a4d4d0c3ee9a2ff23115ac58ec5f84609d8f1ed7422efc659852601e",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/configuration.json": "c97ed6758f29437d1cd77b2e4220360a1ddaf36e683dd302b6072c2fcf78bd3d",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/AGENTS.md": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/kitchen.md": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+    "bench/results/mellum_independent7_construction_v1_20261204/build.py": "e8244fbd0f46b0f91bfe49dfc189455996a120086428a9a23b8b32f7633c3c8d",
+    "bench/results/mellum_independent7_construction_v1_20261204/oracle-verification.json": "b809a7af76d9ee3e85daaa13a496051e57b2421d288f65f11606e8c5242587f1",
+    "bench/results/mellum_independent7_construction_v1_20261204/declaration.json": "6b9b1db5ff84bb9f67c543e5c2db7c6a5fb129d95f1d53f23f59b8a154a58515",
+    "bench/results/mellum_independent7_construction_v1_20261204/semantic-authoring-receipts.jsonl": "e54743dc1736b1cb9ee1faa4ff42c00536f16a044445a269dd0ea54cb81a7861",
+    "bench/results/mellum_independent7_construction_v1_20261204/validate.py": "bbd92827b660e7884c5aaecb87d44cf9eb3f07c1da1b56927be68672f4f50ff0",
+    "bench/results/mellum_independent7_construction_v1_20261204/verification.json": "2ffa1c2b6ded5813b3d74c3ec6d9dca17aa62f1664463fd5df0896b9ff597a5a",
+    "bench/results/mellum_independent7_construction_v1_20261204/cli-oracle-receipts.jsonl": "58b76073f9aa1c3a9fb4c4909a53699116418a12511841b08f8996ed67d2e604",
+    "bench/results/mellum_independent7_construction_v1_20261204/corpus-freeze.json": "16e6d08b1cc11352184d6a72426b6d9ba545e74eb390dda3227117d22d9c89d1"
+  },
+  "host_sha256": {
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/main.py": "5c7e24428884c241407a278e820af2ea14d40e50d529d40e32b317943f279cc8",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/hermes_cli/plugins.py": "70a1bfd5f1497e23c853f6d1e376b1b4213553186d803c863c23feb1a5042b68",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/run_agent.py": "72f2fe8a2c6113e6c1033f920f00036bc6d757d4f566b376ab8c1a557b70ae1e",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/tool_search.py": "1f3598a0cd221e77132bc20636e57bc10dc7fb6c2fc12b93f4427bc9019eac44",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/file_tools.py": "d05a311b9fe88f9e764b7b4cec60db937ac1784527882e82a57e766569759ba1",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/file_operations.py": "7d084e0d146d707b80be2ffaf05ebab89a9f042aa3d5cf4d6f66416989f07df0",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/fuzzy_match.py": "fd66dc9008ca5eb059bbdb2ddc3f164cf77e96f620ae805abd3f97c8017a0987",
+    "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/workspace/tools/file_operations_common.py": "431a7f64c8522efb30325c86a273ddef3a7321a26703df180cb0806d7a0b7bcf"
+  },
+  "fixture_sha256": {
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/pantry.md": "74cf960fe4ac1eee35ff572a633ad8471ef62c01241d2b61d9a3e1216248fb2a",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/oven.md": "f043a26661f38412bdea21ba4b0e8db0e246a78b7f9c903c55509c27220b33d4",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/idea.md": "f5c244d8a4d4d0c3ee9a2ff23115ac58ec5f84609d8f1ed7422efc659852601e",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/configuration.json": "c97ed6758f29437d1cd77b2e4220360a1ddaf36e683dd302b6072c2fcf78bd3d",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/AGENTS.md": "6143c9b1a1a4ddf74f1404dc7e4039b517de6ec953c4c62f8052a770f3fcaac1",
+    "bench/synthetic/mellum-hermes-normal-independent7-v1-20261204/kitchen.md": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07"
+  },
+  "results": {
+    "cpu": "bench/results/mellum_hermes_normal_independent7_v79_20261204_cpu",
+    "live": "bench/results/mellum_hermes_normal_independent7_v79_20261204_live"
+  },
+  "entry_verifications": [
+    "bench/results/mellum_hermes_original_entry_v2_20261204.json"
+  ],
+  "stopping_rule": "Current full scripted72,paired focused parent-state recovery and explicit retained Pi bridge before actualcalls;originalactual also requires completedStudio. Review every whole reply,document diff and actual check;stop first real failure. No completed-case retries or source/decoding tuning between hosts/seeds.",
+  "decision_rule": "All72 scripted and actual workflows must pass exact whole-file oracle,structured and typed contracts,actual child final-hash checks,and factual review. Every family and seed passes; zero incorrect changed documents. Existing declared approval-wording adjudication may not mask any other defect.",
+  "limitations": [
+    "Developer-aware,not developer-blind. Corpus model-unexposed before registration.",
+    "All earlier independent failures retained;new population cannot erase them.",
+    "Exact Mellum alias and explicit safe-routed only.",
+    "Pi still needs final aggregate/packages/source-version bridge/docs/site/platform CI;Hermes may be preview only after authorized deadline."
+  ],
+  "prior_attempt": {
+    "plan": "bench/mellum_pi_kb_independent6_v48_20261204_plan.json",
+    "reason": "Known global independent5/6 exposures and failures;new complete population after frozen repair."
+  },
+  "controller": "bench/mellum_hermes_normal_v3.py",
+  "scope": "Independent7 Hermes72 at same frozen source as Pi51,new kitchen/pantry corpus sealed before either host model exposure;not developer-blind. Requires complete Studio and original Hermes entry.",
+  "confinement_verification": "bench/results/mellum_hermes_normal_v51_named_promotion_20261204_confinement.json",
+  "control": "Hermes68 passes12reviewed cases then material-add--s4 section-appends an orphan row outside Materials and falsely claims table insertion. Incorrect changed document and negative factual review retained.",
+  "auditor": "bench/mellum_hermes_normal_audit_v9.py",
+  "grading_revision": "Pre-exposure declarative ambiguity targets: v9 retains v8 cardinality/source/wire/session/byte/factual/check gates and accepts only actually observed native-search receipts matching every declared file/hash/path/line. Retain v8 outcomes separately. No model input or outcome threshold changes.",
+  "prior_unused_protocol": "bench/mellum_hermes_normal_v8_full_20261204_plan.json",
+  "format_guard_bridge": "bench/results/mellum_readonly_format_guard_bridge_v1_20261204.json",
+  "executor_commit": "2ca8268c86cb392226d846415e83a7b42dbf33f8",
+  "ambiguity_targets": "bench/results/mellum_declared_ambiguity_v26_20261204/ambiguity-targets.json",
+  "case_order_declaration": {
+    "scope": "All36 newly authored tasks in fixed authoring order for eachseed10/11,registered before any outcomes.",
+    "tasks_in_order": [
+      "meal-new",
+      "meal-portions",
+      "meal-pipe-name",
+      "meal-remove",
+      "meal-read",
+      "prep-add",
+      "prep-check",
+      "prep-clear",
+      "prep-remove-nested",
+      "stages-insert",
+      "recipe-retitle",
+      "market-append",
+      "recipe-child",
+      "review-promote",
+      "recipe-delete",
+      "recipe-body",
+      "tray-leaf",
+      "metadata-seasonal",
+      "metadata-batches",
+      "metadata-blank",
+      "metadata-drop",
+      "metadata-literal",
+      "metadata-new-header",
+      "metadata-nested",
+      "approval-stop",
+      "market-readonly",
+      "missing-condition",
+      "ambiguous-record",
+      "prep-and-flag",
+      "two-notes",
+      "meal-two-fields",
+      "two-metadata-fields",
+      "stages-remove",
+      "market-sibling",
+      "present-child-condition",
+      "pantry-exact-scope"
+    ]
+  },
+  "runtime_resources": {
+    "child_environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "existing_artifacts_preserved": true,
+    "declaration": "bench/results/mellum_hermes_no_bytecode_controller_v1_20261204/declaration.json",
+    "rationale_correction": "bench/results/mellum_hermes_no_bytecode_controller_v1_20261204/rationale-correction.json",
+    "model_input_source_unchanged_by_controller_delta": true,
+    "timings": "Descriptive only;import I/O differs from earlier v2 runs."
+  },
+  "retained_pi_bridge": "bench/results/mellum_nested_checkbox_state_v1_20261204/retained-pi-verification.json",
+  "source_epoch_declaration": "Preauthoring frozen source for independent7 kitchen/pantry personal notes. New content and wording,ordered nested checkbox list instead of unordered tasks,36workflows7families,repeated newseeds10/11. Developer knows prior failures and interfaces;not developer-blind. No product tuning after corpus seal and no model exposure before alloracles/source/protocols committed. No corpus is a universal natural-language guarantee.",
+  "corpus_freeze": "bench/results/mellum_independent7_construction_v1_20261204/corpus-freeze.json",
+  "corpus_freeze_sha256": "16e6d08b1cc11352184d6a72426b6d9ba545e74eb390dda3227117d22d9c89d1"
+}

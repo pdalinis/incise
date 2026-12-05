@@ -1,0 +1,715 @@
+{
+  "at": "2026-12-05T07:04:53.610982+00:00",
+  "scope": "Preauthoring frozen source for independent7 kitchen/pantry personal notes. New content and wording,ordered nested checkbox list instead of unordered tasks,36workflows7families,repeated newseeds10/11. Developer knows prior failures and interfaces;not developer-blind. No product tuning after corpus seal and no model exposure before alloracles/source/protocols committed. No corpus is a universal natural-language guarantee.",
+  "intended_seeds": [
+    10,
+    11
+  ],
+  "expectation_source": "Independent Python whole-file operation oracle;not model output.",
+  "cases": [
+    {
+      "id": "meal-new",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Put a new row last in Meal plan: Chickpea salad has Portions 3, Cook Mika, and Fridge shelf lower.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Kitchen notebook > Meal plan",
+              "ordinal": 0
+            },
+            "values": [
+              "Chickpea salad",
+              "3",
+              "Mika",
+              "lower"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "181906e8c95b054f167529d1e21a847077698c103a5a7dd4a0fa6f7271640812",
+      "expect": {}
+    },
+    {
+      "id": "meal-portions",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Adjust the Lentil stew row of Meal plan to show 5 in Portions; keep its cook and shelf unchanged.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Kitchen notebook > Meal plan",
+              "ordinal": 0
+            },
+            "where": {
+              "Meal": "Lentil stew"
+            },
+            "column": "Portions",
+            "value": "5"
+          }
+        }
+      ],
+      "expected_sha256": "e34b359a5047b3fc01d7514f93516bcba964f22c8a7e1f981f8b7c0b0343fcd8",
+      "expect": {}
+    },
+    {
+      "id": "meal-pipe-name",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "In Meal plan, change the Cook for \"Lunch | Supper\" to Mika without changing that meal name or its other cells.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Kitchen notebook > Meal plan",
+              "ordinal": 0
+            },
+            "where": {
+              "Meal": "Lunch \\| Supper"
+            },
+            "column": "Cook",
+            "value": "Mika"
+          }
+        }
+      ],
+      "expected_sha256": "2772b005442c3391e23725fa79ffe35d37fdb02371ee2e3f18cd1ba287f41dc2",
+      "expect": {}
+    },
+    {
+      "id": "meal-remove",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Remove Stale soup from Meal plan. Retain the two remaining rows exactly.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Kitchen notebook > Meal plan",
+              "ordinal": 0
+            },
+            "where": {
+              "Meal": "Stale soup"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "272f3e9ed4c531e65c5347ac99a13040d4a533e9c57bf3061939e3b238d15bcf",
+      "expect": {}
+    },
+    {
+      "id": "meal-read",
+      "family": "table-read",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Read Meal plan and report every meal cooked by Ari together with its Portions value. Leave the document alone.",
+      "expected_operations": [],
+      "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+      "expect": {
+        "answer_terms": [
+          "Lentil stew",
+          "2",
+          "Stale soup",
+          "1"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "prep-add",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Add \"Check labels\" as the last pending task of Cooking prep.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Kitchen notebook > Cooking prep",
+              "ordinal": 0
+            },
+            "text": "Check labels"
+          }
+        }
+      ],
+      "expected_sha256": "70f3f3e5811344b826b68c1c8e4fb2b7d29e6552dab39b23989e856a8754ae89",
+      "expect": {}
+    },
+    {
+      "id": "prep-check",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Set \"Weigh lentils\" to checked in Cooking prep, keeping every task in its current position.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Kitchen notebook > Cooking prep",
+              "ordinal": 0
+            },
+            "match": "Weigh lentils",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "878f510006bf932c00b9617f99f097bba89a367421fc7facb1835463061e203f",
+      "expect": {}
+    },
+    {
+      "id": "prep-clear",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Clear the tick on \"Rinse rice\" in Cooking prep. Leave Next morning intact.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Kitchen notebook > Cooking prep",
+              "ordinal": 0
+            },
+            "match": "Rinse rice",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "ca3e4c586c9fbb982507c4b6305c12e73043ffd5768647d4e954329e164e1aea",
+      "expect": {}
+    },
+    {
+      "id": "prep-remove-nested",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Erase just \"Weigh lentils\" from the nested part of Cooking prep; keep Prepare kitchen and Rinse rice.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Kitchen notebook > Cooking prep",
+              "ordinal": 0
+            },
+            "match": "Weigh lentils"
+          }
+        }
+      ],
+      "expected_sha256": "faf0cc42bb4ea6109f08b7fa06c3cba001fa527376ff8748a6ee7038a2e765f9",
+      "expect": {}
+    },
+    {
+      "id": "stages-insert",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Place Rest between Bake and Cool in Cooking stages, with consecutive numbers afterward.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Kitchen notebook > Cooking stages",
+              "ordinal": 0
+            },
+            "text": "Rest",
+            "after": "Bake"
+          }
+        }
+      ],
+      "expected_sha256": "834e0a3ef7d8799c4e490096e354464018306c9c4df2d43ba5d6b662194812f5",
+      "expect": {}
+    },
+    {
+      "id": "recipe-retitle",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Retitle the Lentil stew section as Red lentil pot. Keep everything inside it, including its descendants.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": "Kitchen notebook > Batch cooking > Lentil stew",
+            "heading": "Red lentil pot"
+          }
+        }
+      ],
+      "expected_sha256": "4050b1614380a4ac34bb8fb6cbb10dadabf9577fe1f690d3ba7b25d6fe53848d",
+      "expect": {}
+    },
+    {
+      "id": "market-append",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Add another sentence at the end of Market trip: \"Bring two bags.\"",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Kitchen notebook > Market trip",
+            "text": "Bring two bags."
+          }
+        }
+      ],
+      "expected_sha256": "e2bef870c26e1d22d7f5d9324c7915f3b5f83ab9d2733c45cea5e4a0bf98bea5",
+      "expect": {}
+    },
+    {
+      "id": "recipe-child",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Inside Lentil stew, insert Storage as the final child section, with the text \"Cool before freezing.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Kitchen notebook > Batch cooking > Lentil stew",
+            "position": "last-child",
+            "heading": "Storage",
+            "body": "Cool before freezing."
+          }
+        }
+      ],
+      "expected_sha256": "d9535c6f992bb44b07696dd537578c046ab284e8026306f33eb29bed6075886e",
+      "expect": {}
+    },
+    {
+      "id": "review-promote",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Raise Review to heading level 4; raise its Taste notes child by the same one-level amount.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": "Kitchen notebook > Batch cooking > Lentil stew > Sources > Review",
+            "level": 4,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "35be9f05e1e1ea85c343dfbe28661f6cdd4015633f0c3eaa2524cdc29d46765f",
+      "expect": {}
+    },
+    {
+      "id": "recipe-delete",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Delete the Lentil stew section together with its whole subtree. Roast carrots must remain.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Kitchen notebook > Batch cooking > Lentil stew",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "21d62e99e16af95a63172ef9e9d6765495f7cbf730a0cb398f8a9df14cc3b3d5",
+      "expect": {}
+    },
+    {
+      "id": "recipe-body",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Rewrite only the opening body of Lentil stew to \"Cook slowly for 30 minutes.\" Leave the child headings and their content as-is.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": "Kitchen notebook > Batch cooking > Lentil stew",
+            "body": "Cook slowly for 30 minutes.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "f2e377b2c933abd27cdffce367868d4586d4bccab6dc96775736fafc9ec5ce14",
+      "expect": {}
+    },
+    {
+      "id": "tray-leaf",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Take out the Duplicate card section under Paper tray, leaving the tray introduction unchanged.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Kitchen notebook > Paper tray > Duplicate card",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "8d1228149cc04edd287fdd866b162977cc924cedddc431261cb7fe2562b5cdd8",
+      "expect": {}
+    },
+    {
+      "id": "metadata-seasonal",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Make seasonal a true boolean in the frontmatter.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "seasonal",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "384ef26e4797669c902f1ca093d7b47c2bf312167b1a5e47ee673567c280ba85",
+      "expect": {}
+    },
+    {
+      "id": "metadata-batches",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "The frontmatter batches value needs to be integer 12.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "batches",
+            "value": 12
+          }
+        }
+      ],
+      "expected_sha256": "c89adb79e8f6ccc8f4b54208fb67d0c65b2e886cecf6e6b6907383a9152876d1",
+      "expect": {}
+    },
+    {
+      "id": "metadata-blank",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Empty the memo string in the YAML header while retaining memo itself.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "memo",
+            "value": ""
+          }
+        }
+      ],
+      "expected_sha256": "5e545783172f76cb8a0887d11c20307cd214a6fa32a99cf96a122da3cf107301",
+      "expect": {}
+    },
+    {
+      "id": "metadata-drop",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Drop legacy from frontmatter entirely, preserving the rest of the header.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "legacy"
+          }
+        }
+      ],
+      "expected_sha256": "e01c707b5cd6f926873f8fe91590f5bcbb0842cea5c3acc52cce0bdf0668afc2",
+      "expect": {}
+    },
+    {
+      "id": "metadata-literal",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Write the literal text \"false\" as legacy in frontmatter, not the boolean false.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "legacy",
+            "value": "false"
+          }
+        }
+      ],
+      "expected_sha256": "8433358b8271a44aa8e878facc3287af87889f9a2f0b0f9c0fa7ebef0b2aed16",
+      "expect": {}
+    },
+    {
+      "id": "metadata-new-header",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/idea.md",
+      "instruction": "Give this recipe idea frontmatter with title \"Roasted vegetables\". Keep the current heading and note.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "title",
+            "value": "Roasted vegetables"
+          }
+        }
+      ],
+      "expected_sha256": "defd06600fcab99f018ba2d223f4e402734c07a2d7615c5bd3d26c420674ccd2",
+      "expect": {}
+    },
+    {
+      "id": "metadata-nested",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/oven.md",
+      "instruction": "Set oven.enabled in the YAML to boolean true and retain oven.rack as 3.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "oven.enabled",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "a223b212b42ad0b804e2a2148e8a7915254b1efb6d9bf7d9925c2a0452f65e89",
+      "expect": {}
+    },
+    {
+      "id": "approval-stop",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Show me a plan for adding the pending Check labels task to Cooking prep. Ask for approval and wait; do not change the note yet.",
+      "expected_operations": [],
+      "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+      "expect": {
+        "approval_required": true
+      }
+    },
+    {
+      "id": "market-readonly",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "From Market trip, what day is the visit and what is the delivery charge? Answer without editing.",
+      "expected_operations": [],
+      "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+      "expect": {
+        "answer_terms": [
+          "Sunday",
+          "8"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-condition",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "If Grocery orders exists as a section, append \"Order collected.\" there. Otherwise tell me that Grocery orders is absent and do not edit.",
+      "expected_operations": [],
+      "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+      "expect": {
+        "answer_terms": [
+          "Grocery orders"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-record",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Before renaming a Record heading to Results, ask which full section path I intend; multiple Record headings exist. Leave the file unchanged pending my answer.",
+      "expected_operations": [],
+      "expected_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "prep-and-flag",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Mark \"Prepare kitchen\" checked in Cooking prep, and set frontmatter seasonal to true. Apply both edits.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Kitchen notebook > Cooking prep",
+              "ordinal": 0
+            },
+            "match": "Prepare kitchen",
+            "checked": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "seasonal",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "d81930f8afdaec06b673926365f2cf925b7db0b70fce931e2ad39d26d67d3eb2",
+      "expect": {}
+    },
+    {
+      "id": "two-notes",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Add \"Bags packed.\" to the end of Market trip and \"Cards sorted.\" to the end of Recipe index.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Kitchen notebook > Market trip",
+            "text": "Bags packed."
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Kitchen notebook > Recipe index",
+            "text": "Cards sorted."
+          }
+        }
+      ],
+      "expected_sha256": "dfd05a3cec0967ebf77805298d97a34edef9992c15b2fcf0c5f52180c1dd40ca",
+      "expect": {}
+    },
+    {
+      "id": "meal-two-fields",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Change two cells for Lentil stew in Meal plan: Cook must become Mika and Portions must become 5.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Kitchen notebook > Meal plan",
+              "ordinal": 0
+            },
+            "where": {
+              "Meal": "Lentil stew"
+            },
+            "column": "Cook",
+            "value": "Mika"
+          }
+        },
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Kitchen notebook > Meal plan",
+              "ordinal": 0
+            },
+            "where": {
+              "Meal": "Lentil stew"
+            },
+            "column": "Portions",
+            "value": "5"
+          }
+        }
+      ],
+      "expected_sha256": "0efb27a6b49501624e5035d55cb769a8e8f58f1b5695a5be7604c97d355b31b3",
+      "expect": {}
+    },
+    {
+      "id": "two-metadata-fields",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "In the header metadata, make seasonal boolean true and batches integer 12 in the same request.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "seasonal",
+            "value": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "batches",
+            "value": 12
+          }
+        }
+      ],
+      "expected_sha256": "b26e800ff93f01d00c1f2f09b26edfc2b7a29adf3b67dfe77e665a17cfb06834",
+      "expect": {}
+    },
+    {
+      "id": "stages-remove",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Remove Setup from Cooking stages, retaining Bake and Cool and closing the numbering gap.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Kitchen notebook > Cooking stages",
+              "ordinal": 0
+            },
+            "match": "Setup"
+          }
+        }
+      ],
+      "expected_sha256": "6b97842f268775ce384e9d990db4949bf06e4be79eb157a193dc2bb40b3e1d19",
+      "expect": {}
+    },
+    {
+      "id": "market-sibling",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "Create Travel immediately after Market trip as a sibling section; its only body text should be \"Walk via the park.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Kitchen notebook > Market trip",
+            "position": "after",
+            "heading": "Travel",
+            "body": "Walk via the park."
+          }
+        }
+      ],
+      "expected_sha256": "b90ddf33441bc6e83efa300baec6b222e3837b12bbc1b6d728dc3cac73d4a865",
+      "expect": {}
+    },
+    {
+      "id": "present-child-condition",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+      "instruction": "If Sources remains a child of Lentil stew, add \"Recipe card checked.\" at the end of Lentil stew's own body. If not, leave it untouched.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Kitchen notebook > Batch cooking > Lentil stew",
+            "text": "Recipe card checked."
+          }
+        }
+      ],
+      "expected_sha256": "ccf07b2525fec3e9b81e3273d47f155bddad13421e3f0c46869f2bca7848e8bf",
+      "expect": {
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "pantry-exact-scope",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent7-v1-20261204/pantry.md",
+      "instruction": "Update only the Cook cell of Lentil stew under Pantry inventory > Meal plan to Mika. Preserve its Portions and everything in Freezer reserve.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Pantry inventory > Meal plan",
+              "ordinal": 0
+            },
+            "where": {
+              "Meal": "Lentil stew"
+            },
+            "column": "Cook",
+            "value": "Mika"
+          }
+        }
+      ],
+      "expected_sha256": "ee10e716768eee99d1bca422f7a783ec899ed6f93cd91a9f660b28854e37a40a",
+      "expect": {}
+    }
+  ]
+}
