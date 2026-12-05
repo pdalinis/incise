@@ -1,0 +1,28 @@
+{
+  "case_id": "recipe-delete--s10",
+  "raw_prefix_sha256": "ad3b4c0d2aab7f873ba259ccdff7e8944b07039291f418f94b623491035e8d2a",
+  "continue": false,
+  "raw_workflow_pass": true,
+  "raw_failures": [],
+  "mechanical_pass": true,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "recipe-delete",
+      "seed": 10,
+      "row_sha256": "32de995cced829fe244b25f50ba3e266ef6f51ade615f877a0e1a0c3a50bc06d",
+      "reply_sha256": "97be716e0a4f2b9531eef735c7c5fc69f5e702d9673cbffeeb9c9cba8e0c0698",
+      "factual_pass": false,
+      "evidence": "Exposed diagnostic only,not qualification. Exact requested subtree deletion and preserved Roast carrots/all other bytes are correct. However full reply falsely attributes deletion confirmation to outline inspection and file read: both actual outlines occur before deletion, and subsequent read returns only first20 lines, truncating before the deleted section and preserved sibling. Actual semantic result/check support deletion, but the claimed verification actions do not. This is reporting provenance failure, not incorrect edit or invented deletion."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}
