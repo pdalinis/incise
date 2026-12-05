@@ -8,6 +8,7 @@ import { runIncise, type Exec, type IncisePayload } from "./runner.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { mellumTaskInsertionRequested } from "./mellum-arguments.ts";
 import { leadingSectionDeletion } from "./mellum-owned-text.ts";
+import { requestedAppendScopes } from "./mellum-section-scope.ts";
 
 type ObjectSchema = Record<string, any>;
 interface Address { heading: string; ordinal: number }
@@ -191,6 +192,15 @@ export class MellumGrounding {
 				(list.heading === heading || list.heading.endsWith(" > " + heading)) && (ordinal === undefined || list.ordinal === ordinal));
 			if (lists?.length === 1 && lists[0].items.length && lists[0].items.every(item => item.checked === null))
 				throw new Error("The inspected target is a plain list and this request does not ask for a task checkbox. Omit checked entirely; checked:false creates an unchecked task. No edit was attempted.");
+		}
+		if (operation === "section-append" && this.snapshot?.path === resolve(path) && this.snapshot.hash === hash) {
+			const sections = this.snapshot.sections ?? [], scopes = requestedAppendScopes(this.requestText,sections), address = args?.section;
+			const heading = typeof address === "string" ? address : (address as Address & {path?:string} | undefined)?.path ?? (address as Address | undefined)?.heading;
+			const ordinal = typeof address === "object" && address ? (address as Address).ordinal : undefined;
+			const actual = sections.filter(section => typeof heading === "string" &&
+				(section.heading === heading || section.heading.endsWith(" > " + heading)) && (ordinal === undefined || section.ordinal === ordinal));
+			if (scopes?.size && actual.length === 1 && !scopes.has(actual[0].heading))
+				throw new Error("This append target is outside the explicit section destinations in the request. Inspect md_outline and address the requested section itself, not the document heading or an ancestor. No edit was attempted.");
 		}
 		if (operation === "section-rename" && this.snapshot?.path === resolve(path) && this.snapshot.hash === hash) {
 			const title = args?.heading ?? args?.new_heading, address = args?.section;
