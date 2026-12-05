@@ -48,7 +48,7 @@ test("refused checkbox append selects the list family once without constructing 
 	assert.equal(await events.get("tool_call")(event,{...ctx,model:{id:"other"}}),undefined);
 	assert.match((await events.get("tool_call")(event,ctx)).reason,/set-checked/);
 	assert.deepEqual(calls,[]);
-	const payload={messages:[],tools:[{type:"function",function:{name:"list_edit",parameters:{required:["path"]}}}]};
+	const payload={parallel_tool_calls:false,messages:[],tools:[{type:"function",function:{name:"list_edit",parameters:{required:["path"]}}}]};
 	const original=structuredClone(payload);
 	assert.equal(events.get("before_provider_request")({payload:{...payload,tool_choice:"none"}},ctx),undefined);
 	assert.deepEqual(events.get("before_provider_request")({payload},ctx)?.tool_choice,{type:"function",function:{name:"list_edit"}});
@@ -62,7 +62,7 @@ test("refused checkbox append selects the list family once without constructing 
 
 test("complete prepared write selection is Mellum-only and never overrides an active policy", () => {
 	const binding = "list_append_target";
-	const payload = { messages: [], tools: [{ type: "function", function: { name: binding,
+	const payload = { parallel_tool_calls:false, messages: [], tools: [{ type: "function", function: { name: binding,
 		parameters: { type: "object", properties: {}, additionalProperties: false } } }] };
 	const { events, ctx } = setup({}, undefined, undefined, () => binding);
 	assert.deepEqual(events.get("before_provider_request")({ payload }, ctx)?.tool_choice,
@@ -142,7 +142,7 @@ test("a refused generic task edit gets one corrective selection, preserving poli
 		const { events, ctx } = setup();
 		const start = (prompt: string) => events.get("before_agent_start")({ prompt }, ctx);
 		const call = { toolName: "edit", input: { path, edits: [{ oldText: "- [ ] Buy tea", newText: "- [x] Buy tea" }] } };
-		const payload = { tools: [{ type: "function", function: { name: "list_edit" } }] };
+		const payload = { parallel_tool_calls:false, tools: [{ type: "function", function: { name: "list_edit" } }] };
 		start('Mark "Buy tea" done, then update metadata.');
 		assert.equal((await events.get("tool_call")(call, ctx)).block, true);
 		for (const tool_choice of ["none", "required", { type: "function", function: { name: "read" } }])
@@ -194,4 +194,12 @@ test("successful builtin prose edits receive a final hash-bound checker receipt"
 		assert.equal(result.details.mutationSource, "generic-prose-edit");
 		assert.deepEqual(calls, [{ command: "/test/incise", args: ["check", path, "--json"] }]);
 	} finally { await rm(work, { recursive: true, force: true }); }
+});
+
+
+test("serial default is Mellum-only and preserves explicit caller values",()=>{
+ const {events,ctx}=setup();const payload={messages:[],tools:[{type:"function",function:{name:"read"}}]};
+ assert.deepEqual(events.get("before_provider_request")({payload},ctx),{...payload,parallel_tool_calls:false});
+ assert.equal(events.get("before_provider_request")({payload},{...ctx,model:{id:"other"}}),undefined);
+ for(const parallel_tool_calls of [true,false])assert.equal(events.get("before_provider_request")({payload:{...payload,parallel_tool_calls}},ctx),undefined);
 });

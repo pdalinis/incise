@@ -43,6 +43,7 @@ export class MellumGrounding {
 	private snapshot?: Snapshot;
 	private offered = new Map<string, { path: string; hash: string }>();
 	private staleRequest = false;
+	private staleFamily?: string;
 	private preloadAttempted = false;
 	private mayPreload = true;
 	private readonly operations: ReturnType<typeof mellumActionTools>;
@@ -55,6 +56,7 @@ export class MellumGrounding {
 		this.snapshot = undefined;
 		this.offered.clear();
 		this.staleRequest = false;
+		this.staleFamily = undefined;
 		this.preloadAttempted = false;
 		this.mayPreload = !/\b(?:do\s+not|don['’]t|never)\s+(?:read|inspect|open|access)\b|\bwithout\s+(?:reading|inspecting|opening|accessing)\b/i.test(prompt);
 	}
@@ -171,8 +173,23 @@ export class MellumGrounding {
 		if (this.staleRequest || (offered && (resolve(path) !== offered.path || hash !== offered.hash))) {
 			this.snapshot = undefined;
 			this.staleRequest = true;
+			this.staleFamily ??= name.split("_")[0];
 			throw new Error("The file or its bytes changed after the grounded tool schema was offered. No edit was attempted. Inspect the requested file again with the Incise readers before retrying.");
 		}
+	}
+
+	/** One inspection selection after a real stale refusal; never retry a write. */
+	staleReadRequest(payload: unknown): Record<string,unknown> | undefined {
+		if (!this.staleFamily || !this.mayPreload || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
+		const request = payload as Record<string,unknown>;
+		if (request.tool_choice !== undefined && request.tool_choice !== "auto") return;
+		if (!Array.isArray(request.tools)) return;
+		const fallback = ({table:"md_tables",list:"md_lists",section:"md_outline"} as Record<string,string>)[this.staleFamily];
+		const name = ["read",fallback].find(name => name && (request.tools as any[]).some(tool =>
+			tool?.type === "function" && tool.function?.name === name));
+		if (!name) return;
+		this.staleFamily = undefined;
+		return {...request,tool_choice:{type:"function",function:{name}}};
 	}
 
 	private variants(operation: ReturnType<typeof mellumActionTools>[number], base: boolean): { schemas: ObjectSchema[]; grounded: boolean } {

@@ -1,0 +1,90 @@
+import type { LiteralRequest } from './literal-requests.ts';
+import type { LiteralBody } from './mellum-literal-plan.ts';
+
+const unowned=/\b(?:if|unless|until|provided|assuming|then|and|or|also|before|after|when|wait|ask|except|only)\b/i;
+function requestText(prompt:string):string|undefined {
+ const text=prompt.trim();if(text.length>16_384 || /[\r\n]/.test(text))return;
+ return text.replace(/^in\s+(?:`[^`\r\n]+\.md`|@?[A-Za-z0-9_./-]+\.md)\s*[:,]\s*/i,'');
+}
+function literal(raw:string):string|undefined {
+ const text=raw.trim();let value:unknown;
+ if(text.startsWith('"')){try{value=JSON.parse(text);}catch{return;}}
+ else {if(/["“”`\r\n.!?;:,]/.test(text)||unowned.test(text))return;value=text;}
+ if(typeof value!=='string'||!value||value!==value.trim()||value.length>4000||/[\r\n]/.test(value))return;
+ return value;
+}
+function label(raw:string):string|undefined {
+ const text=literal(raw);return text && text.length<=240 && text.split('>').every(p=>p.trim()) ? text:undefined;
+}
+function barePipe(text:string):boolean {
+ for(let i=0;i<text.length;i++)if(text[i]==='\\')i++;else if(text[i]==='|')return true;
+ return false;
+}
+/** Split only field commas outside JSON strings; reject unbalanced input. */
+function fields(text:string):string[]|undefined {
+ const parts:string[]=[];let quoted=false,escaped=false,start=0;
+ for(let i=0;i<text.length;i++){
+  const c=text[i];if(quoted){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')quoted=false;}
+  else if(c==='"')quoted=true;else if(c===','){parts.push(text.slice(start,i).trim());start=i+1;}
+ }
+ if(quoted)return;parts.push(text.slice(start).trim());
+ if(parts.length<1||parts.length>31||parts.some(p=>!p))return;
+ if(parts.length>1)parts[parts.length-1]=parts.at(-1)!.replace(/^and\s+/i,'');
+ return parts;
+}
+export interface LabelledRow { heading:string; first:string; fields:string[] }
+/** All cells are literal; actual headers are required before a row can be bound. */
+export function labelledRowAdd(prompt:string):LabelledRow|undefined {
+ const text=requestText(prompt);if(!text)return;
+ const m=/^(?:put|add|append|insert)\s+(?:a|the|one)\s+new\s+row\s+(?:last\s+in|at\s+the\s+end\s+of)\s+(.+?):\s*(.+?)\s+(?:has|with)\s+(.+?)\s*[.!]?$/i.exec(text);
+ if(!m)return;const heading=label(m[1]),first=literal(m[2]),parts=fields(m[3]);
+ if(!heading||!first||first.length>240||barePipe(first)||!parts)return;
+ return {heading,first,fields:parts};
+}
+export function labelledRowValues(request:LabelledRow,columns:readonly string[]):string[]|undefined {
+ if(columns.length!==request.fields.length+1||columns.length>32||
+  columns.some(c=>!c)||new Set(columns.map(c=>c.toLowerCase())).size!==columns.length)return;
+ const values=new Map<number,string>();values.set(0,request.first);
+ for(const field of request.fields){
+  if(/^(?:then|also|if|unless|provided|assuming|wait|ask|append|add|insert|delete|remove|change|update|set|mark|rename|replace|rewrite|create|read|inspect|check|verify|report|show)\b/i.test(field))return;
+  const candidates=columns.flatMap((column,index)=>{
+   if(index===0||field.slice(0,column.length).toLowerCase()!==column.toLowerCase()||!/^\s/.test(field.slice(column.length)))return [];
+   const value=literal(field.slice(column.length));return value===undefined||value.length>240||barePipe(value)?[]:[{index,value}];
+  });
+  if(candidates.length!==1||values.has(candidates[0].index))return;
+  values.set(candidates[0].index,candidates[0].value);
+ }
+ return values.size===columns.length?columns.map((_,i)=>values.get(i)!):undefined;
+}
+/** Section-end additions use Incise's paragraph-append semantics. */
+export function ownedSectionAppend(prompt:string):Extract<LiteralRequest,{kind:'append'}>|undefined {
+ const text=requestText(prompt);if(!text)return;
+ const m=/^(?:add|append)\s+(?:(?:another|a|one|the\s+following)\s+)?(?:sentence|paragraph)\s+(?:at|to)\s+(?:the\s+)?end\s+of\s+(.+?):\s*("(?:[^"\\\r\n]|\\.)*")\s*[.!]?$/i.exec(text);
+ if(!m)return;const section=label(m[1]),value=literal(m[2]);
+ return section&&value?{kind:'append',section,text:value}:undefined;
+}
+/** Own the complete body assignment and its explicit preservation clause. */
+export function ownedSectionBody(prompt:string):LiteralBody|undefined {
+ const text=requestText(prompt);if(!text)return;
+ const m=/^(?:replace|rewrite)\s+(?:only\s+)?(?:the\s+)?(?:opening\s+|own\s+)?body\s+of\s+(.+?)\s+(?:to|with)\s+("(?:[^"\\\r\n]|\\.)*")\s*[.!]?\s+(?:leave|keep|preserve)\s+(?:the\s+|its\s+)?child\s+(?:headings|sections)\s+and\s+(?:their\s+|the\s+)?content\s+(?:as-is|unchanged)\s*[.!]?$/i.exec(text);
+ if(!m)return;const section=label(m[1]),body=literal(m[2]);
+ if(!section||!body||/^ {0,3}#{1,6}(?:\s|$)/.test(body))return;
+ return {section,body};
+}
+
+export function ownedListInsertion(prompt:string):Extract<LiteralRequest,{kind:'add-item'}>|undefined {
+ const text=requestText(prompt);if(!text)return;
+ const m=/^(?:place|insert|put)\s+(.+?)\s+between\s+(.+?)\s+and\s+(.+?)\s+in\s+(.+?),\s*with\s+consecutive\s+numbers\s+afterwards?\s*[.!]?$/i.exec(text);
+ if(!m)return;const value=literal(m[1]),after=label(m[2]),before=label(m[3]),list=label(m[4]);
+ if(!value||value.length>240||!after||!before||!list||after===before||value===after||value===before)return;
+ return {kind:'add-item',list,text:value,after,before};
+}
+/** This predicate consumes the actual version-matched list summary. */
+export function isRootOrderedList(summary:string,entry:{heading:string;ordinal:number}):boolean {
+ const lines=summary.split(/\r?\n/),matches:number[]=[];
+ for(let i=0;i<lines.length;i++){
+  const m=/^  heading "(.*)"  ordinal ([0-9]+)$/.exec(lines[i]);
+  if(m&&m[1]===entry.heading&&Number(m[2])===entry.ordinal)matches.push(i);
+ }
+ return matches.length===1&&/^    ordered list, marker "[0-9]+[.)]"/.test(lines[matches[0]+1]??'');
+}

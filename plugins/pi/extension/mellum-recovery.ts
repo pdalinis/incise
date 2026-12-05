@@ -1,4 +1,12 @@
 import { MELLUM_ACTION_NAMES } from "./mellum-tools.ts";
+
+/** A compatibility hint; stale guards remain necessary when a server ignores it. */
+export function mellumSerialRequest(payload: unknown): Record<string,unknown> | undefined {
+	if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
+	const request = payload as Record<string,unknown>;
+	if (request.parallel_tool_calls !== undefined || !Array.isArray(request.tools) || !request.tools.length) return;
+	return {...request,parallel_tool_calls:false};
+}
 import type { Family } from "./markdown-guard.ts";
 
 /** Choose only a complete, hash-bound host write supplied by the route controller. */

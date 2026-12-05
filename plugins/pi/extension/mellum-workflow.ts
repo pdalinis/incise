@@ -9,7 +9,7 @@ import { policyAllowsTool, policyToolRefusal, senseNovaRequestPolicy, type Prepa
 import { runIncise } from "./runner.ts";
 import { mellumArgumentRemedy, mellumCheckboxAppendRemedy } from "./mellum-arguments.ts";
 import { MELLUM_ACTION_NAMES, mellumBaseCall } from "./mellum-tools.ts";
-import { mellumRecoveryRequest, mellumPreparedRequest } from "./mellum-recovery.ts";
+import { mellumRecoveryRequest, mellumPreparedRequest, mellumSerialRequest } from "./mellum-recovery.ts";
 import type { MellumGrounding } from "./mellum-grounding.ts";
 
 export const MELLUM_COMPLETION = "The Incise operation has completed. Report only the change or read result " +
@@ -71,13 +71,16 @@ export function installMellumWorkflow(
 		if (!enabled(ctx)) return;
 		const choose = () => {
 			const narrowed = grounding?.narrow(event.payload);
-			const payload = narrowed ?? event.payload;
+			const serial = mellumSerialRequest(narrowed ?? event.payload);
+			const payload = serial ?? narrowed ?? event.payload;
+			const inspection = grounding?.staleReadRequest(payload);
+			if (inspection) return inspection;
 			const prepared = mellumPreparedRequest(policyState()?.policy ? undefined : preparedWriteBinding?.(), payload);
 			if (prepared) return prepared;
-			if (!pendingRecovery) return narrowed;
+			if (!pendingRecovery) return serial ?? narrowed;
 			const request = mellumRecoveryRequest(payload, pendingRecovery);
 			if (request) pendingRecovery = undefined; // One bounded selection; never synthesize edit arguments.
-			return request ?? narrowed;
+			return request ?? serial ?? narrowed;
 		};
 		return grounding ? grounding.preload(event.payload,pi.exec.bind(pi),binary.path).then(choose) : choose();
 	});

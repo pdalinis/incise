@@ -24,6 +24,7 @@ import { bindLiteralRequest, parseLevelOutline, type LiteralBinding, type Litera
 import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
 import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
 import { literalCell, literalAssignment, literalRowCell, literalRowAdd, bindLiteralCell } from "./mellum-table.ts";
+import { labelledRowAdd, labelledRowValues, ownedSectionAppend, ownedSectionBody, ownedListInsertion, isRootOrderedList } from "./mellum-owned-text.ts";
 import { literalMellumTaskState, bindMellumTaskState } from "./mellum-task-state.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
@@ -1036,16 +1037,19 @@ async function routeForPrompt(
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
 	const literalAdd = literalRequests ? literalRowAdd(prompt) : undefined;
-	if (literalAdd) {
+	const labelledAdd = literalRequests ? labelledRowAdd(prompt) : undefined;
+	if (literalAdd || labelledAdd) {
 		const result = await runIncise(pi.exec.bind(pi), binary.path, ["tables", path]);
 		if (result.code !== 0 || result.payload.ok === false ||
 			typeof result.payload.hash !== "string" || !/^[a-f0-9]{64}$/.test(result.payload.hash)) return;
-		const table = resolveTableEntry(parseTableSummary(String(result.payload.text ?? "")), literalAdd.heading);
-		if (!table || table.columns.length !== literalAdd.values.length || new Set(table.columns).size !== table.columns.length) return;
+		const table = resolveTableEntry(parseTableSummary(String(result.payload.text ?? "")), (literalAdd ?? labelledAdd)!.heading);
+		if (!table) return;
+		const values = literalAdd?.values ?? labelledRowValues(labelledAdd!,table.columns);
+		if (!values || table.columns.length !== values.length || new Set(table.columns).size !== table.columns.length) return;
 		const schema = tableAddRowSchema(table);
 		return { kind: "table-add-row-target", path, hash: result.payload.hash, schema,
 			operation: "table-add-row", write: true,
-			arguments: () => ({ table: { heading: table.heading, ordinal: table.ordinal }, values: [...literalAdd.values] }),
+			arguments: () => ({ table: { heading: table.heading, ordinal: table.ordinal }, values: [...values] }),
 			inspection: `Host inspection: tables at input hash ${result.payload.hash}; one target with exactly ${table.columns.length} columns.`,
 			systemPrompt: `Incise resolved the complete comma-separated row against the inspected column order. Use ${schema.name} once with no arguments; the host supplies the exact cells and guarded input hash.`,
 		};
@@ -1107,7 +1111,8 @@ async function routeForPrompt(
 		};
 	}
 	const nestedTask = literalRequests ? literalMellumTaskState(prompt) : undefined;
-	const literal = nestedTask ?? (literalRequests ? literalRequest(prompt) ?? mellumConditionalAppend(prompt) : undefined);
+	const orderedInsertion = literalRequests ? ownedListInsertion(prompt) : undefined;
+	const literal = nestedTask ?? (literalRequests ? orderedInsertion ?? literalRequest(prompt) ?? mellumConditionalAppend(prompt) ?? ownedSectionAppend(prompt) : undefined);
 	if (literal) {
 		const read = async (command: string, args?: Record<string, unknown>) => {
 			const result = await runIncise(pi.exec.bind(pi), binary.path,
@@ -1121,9 +1126,12 @@ async function routeForPrompt(
 				const value = literal.kind === "set-level" && literal.requiredDescendant
 					? parseLevelOutline(String(result.text ?? "")) : parseOutline(String(result.text ?? ""));
 				return value ? { hash: result.hash as string, value } : undefined; },
-			async lists() { const result = await read("lists"); return result ? { hash: result.hash as string, value: parseListSummary(String(result.text ?? "")) } : undefined; },
+			async lists() { const result = await read("lists"); return result ? { hash: result.hash as string, value: parseListSummary(String(result.text ?? "")).filter(entry => !orderedInsertion || isRootOrderedList(String(result.text ?? ""),entry)) } : undefined; },
 			async items(list) { const result = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });
-				return result ? { hash: result.hash as string, value: listItems(result, list) } : undefined; },
+				if (!result) return;
+				const value = listItems(result,list);
+				if (orderedInsertion && value.some(item => [orderedInsertion.after,orderedInsertion.before].includes(item.text) && (item.depth!==0 || item.parent!==null))) return;
+				return { hash:result.hash as string,value }; },
 		};
 		const binding = nestedTask ? await bindMellumTaskState(nestedTask, readers) : await bindLiteralRequest(literal, readers);
 		// A recognized request with unresolved or stale addresses must not fall
@@ -1147,7 +1155,7 @@ async function routeForPrompt(
 			inspection: `Host inspection: ${binding.readers.join(" and ")} at file hash ${binding.hash}; unique target ${JSON.stringify(binding.target)}.`,
 		};
 	}
-	const ownedBody = literalRequests ? literalBody(prompt) : undefined;
+	const ownedBody = literalRequests ? literalBody(prompt) ?? ownedSectionBody(prompt) : undefined;
 	const section = ownedBody ? { kind: "section-replace-body" as const, target: ownedBody.section,
 		body: ownedBody.body, directChild: ownedBody.preservedChild } : sectionIntent(prompt);
 	const insertionRequest = sectionInsertionRequest(prompt);

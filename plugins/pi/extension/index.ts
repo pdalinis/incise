@@ -19,6 +19,7 @@ import { installMellumWorkflow, MELLUM_COMPLETION } from "./mellum-workflow.ts";
 import { MellumGrounding } from "./mellum-grounding.ts";
 import { mellumItemPayloadRemedy } from "./mellum-arguments.ts";
 import { mellumConditionalAppend } from "./mellum-conditions.ts";
+import { ownedListInsertion } from "./mellum-owned-text.ts";
 import { mellumCanFinish, mellumNeedsContinuation } from "./mellum-completion.ts";
 import { mellumActionTools, type MellumActionTool } from "./mellum-tools.ts";
 import { typedLiteral, mellumCoreOperation } from "./mellum-typed.ts";
@@ -274,7 +275,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				}
 				return fallback;
 			},
-			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined || mellumConditionalAppend(prompt) !== undefined; },
+			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined || mellumConditionalAppend(prompt) !== undefined || ownedListInsertion(prompt) !== undefined; },
 			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx); },
 			prepareWholeTableRead(ctx) { return senseNovaModel(ctx) || mellumModel(ctx); },
 			prepareContextualTable(ctx) { return senseNovaModel(ctx) && process.env.INCISE_SENSENOVA_TOOL_ONLY === "1"; },
