@@ -30,14 +30,15 @@ def literal(prompt):
     suffix = r"\s+in\s+(?:(?:this\s+note['’]s|the)\s+)?frontmatter\s*[.!]?$"
     text = re.sub(suffix, "", text, flags=re.I)
     match = re.fullmatch(
-        r"(?:set|update)\s+(?:the\s+)?(?:frontmatter\s+)?(?:key\s+)?"
+        r"(?:set|update|change)\s+(?:the\s+)?(?:frontmatter\s+)?(?:key\s+)?"
         r"(`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)(?:\s+frontmatter\s+(?:value|key))?"
         r"\s+to\s+(?:the\s+)?(?:literal\s+)?(string|integer|boolean|null)"
         r'(?:\s+("(?:[^"\\\r\n]|\\.)*"|true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?))?'
-        r"(?:,\s*not\s+(?:a|an)\s+(boolean|string|integer|null))?\s*[.!]?", text, re.I)
+        r"(?:,\s*not\s+(?:a|an)\s+(boolean|string|integer|null))?"
+        r"(?:\s+without\s+changing\s+(`?[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\d+\])*`?))?\s*[.!]?", text, re.I)
     if not match:
         return None
-    key, kind, encoded, conflict = match.groups()
+    key, kind, encoded, conflict, protected = match.groups()
     if key.startswith("`") != key.endswith("`"):
         return None
     kind = kind.lower()
@@ -50,7 +51,15 @@ def literal(prompt):
         return None
     if conflict and conflict.lower() == kind:
         return None
-    return {"key": key.strip("`"), "value_type": kind, "value": value}
+    key = key.strip("`")
+    if protected and protected.startswith("`") != protected.endswith("`"):
+        return None
+    preserve_key = protected.strip("`") if protected else None
+    if preserve_key and (key == preserve_key or preserve_key.startswith((key + '.', key + '['))
+                         or key.startswith((preserve_key + '.', preserve_key + '['))):
+        return None
+    return {"key": key, "value_type": kind, "value": value,
+            **({"preserve_key": preserve_key} if preserve_key else {})}
 
 
 def bind(request, packet):
@@ -62,6 +71,9 @@ def bind(request, packet):
         return None
     entries = [entry for entry in front["keys"] if isinstance(entry, dict) and entry.get("path") == request["key"]]
     if len(entries) != 1:
+        return None
+    if request.get("preserve_key") and sum(isinstance(entry, dict) and entry.get("path") == request["preserve_key"]
+                                           for entry in front["keys"]) != 1:
         return None
     entry = entries[0]
     if (entry.get("kind") not in {"scalar", "null", "item", "block"}

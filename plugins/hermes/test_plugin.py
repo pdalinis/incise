@@ -1124,6 +1124,62 @@ def test_mellum_typed_binding_and_refusals():
               and Path(path).read_bytes() == external)
 
 
+def test_mellum_typed_preserved_key():
+    from unittest.mock import patch
+    from incise import mellum_typed
+
+    prompt = 'Change frontmatter kiln.ready to boolean false without changing kiln.count.'
+    parsed = mellum_typed.literal(prompt)
+    check('typed preservation owns both key names', parsed == {
+        'key': 'kiln.ready', 'value_type': 'boolean', 'value': False, 'preserve_key': 'kiln.count'})
+    quoted = mellum_typed.literal('Update `authors[1].role` to string "without changing count" without changing `authors[0].role`.')
+    check('typed preservation retains quoted literal and sequence paths', quoted == {
+        'key': 'authors[1].role', 'value_type': 'string', 'value': 'without changing count', 'preserve_key': 'authors[0].role'})
+    for request in (prompt + ' Also delete Journal.', prompt + ' Ask for approval first.',
+                    'Do not ' + prompt, 'Only if ready, ' + prompt, prompt.replace('kiln.count', 'kiln.ready'),
+                    prompt.replace('kiln.count', 'kiln'), prompt.replace('kiln.count', 'kiln.ready.child'),
+                    prompt.replace('kiln.count', '`kiln.count'), prompt.replace('kiln.count', 'kiln.count and title'),
+                    prompt + '\n\nSet title to string "Other".'):
+        check('typed preservation declines partial or conflicting ownership ' + request, mellum_typed.literal(request) is None)
+    check('typed preservation blocks unauthorized count null', mellum_typed.argument_remedy(prompt, 'frontmatter_edit',
+          {'action': 'set', 'key': 'kiln.count', 'value': None}) is not None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['frontmatter_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='typed-preservation', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-independent4-v1-20261204/nested.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        path = scratch(fixture)
+        before = Path(path).read_bytes()
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {prompt}')
+        state = adapter._states[(meta['session_id'], meta['task_id'])]
+        check('typed preservation inspects without writing', Path(path).read_bytes() == before)
+        check('typed preservation prepares exact single setter', state.spec is not None
+              and state.spec.operation == 'frontmatter-set-typed'
+              and state.spec.arguments({}) == {'key': 'kiln.ready', 'value': False, 'must_exist': True})
+        result = json.loads(adapter.tool_execution('frontmatter_set_boolean', args={},
+            next_call=lambda values: adapter.execute('frontmatter_set_boolean', values, **meta), **meta))
+        check('typed preservation keeps integer count and all surrounding bytes',
+              Path(path).read_bytes() == before.replace(b'ready: true', b'ready: false'))
+        check('typed preservation checks actual final hash', result.get('verification', {}).get('verified') is True
+              and result['verification']['report']['hash'] == hashlib.sha256(Path(path).read_bytes()).hexdigest())
+        for model, request in [('other', prompt), ('mellum21-instruct-q8', prompt + ' Ask for approval first.')]:
+            adapter.pre_llm_call(**meta, model=model, user_message=f'In `{path}`: {request}')
+            check('typed preservation exact model and policy scope ' + model + request,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        packet = plugin.safe_routed._run_read('keys', path)
+        for keys in ([entry for entry in packet['frontmatter']['keys'] if entry['path'] != 'kiln.count'],
+                     packet['frontmatter']['keys'] + [next(entry for entry in packet['frontmatter']['keys'] if entry['path'] == 'kiln.count')]):
+            invalid = {**packet, 'frontmatter': {**packet['frontmatter'], 'keys': keys}}
+            check('typed preservation requires unique actual protected key', mellum_typed.bind(parsed, invalid) is None)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {prompt}')
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'kiln.count', 'value': 7})
+        external = Path(path).read_bytes()
+        refused = json.loads(adapter.execute('frontmatter_set_boolean', {}, **meta))
+        check('typed preservation refuses stale input and keeps external count', refused.get('stale') is True
+              and Path(path).read_bytes() == external)
+
+
 def test_mellum_literal_plans():
     from unittest.mock import patch
     from incise import mellum_literal_plan as plans
@@ -3988,6 +4044,7 @@ def main():
     test_mellum_identity_and_discovery_transport()
     test_mellum_typed_metadata_scope()
     test_mellum_typed_binding_and_refusals()
+    test_mellum_typed_preserved_key()
     test_mellum_literal_plans()
     test_mellum_complete_metadata_deletion()
     test_mellum_section_compound_binding()

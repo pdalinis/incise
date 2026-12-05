@@ -62,6 +62,37 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
 
+test("Mellum typed assignment preserves a separately resolved nested key and guards stale writes", async t => {
+	const initial = '---\nkiln:\n  ready: true\n  count: 6\n---\n\n# Firing record\n\nKeep.\n';
+	const prompt = 'In note.md: Change frontmatter kiln.ready to boolean false without changing kiln.count.';
+	const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await h.start(prompt);
+	assert.equal(h.routing.preparedWriteBinding(), "frontmatter_set_boolean");
+	assert.equal(await readFile(h.path, "utf8"), initial);
+	const result = await h.tools.get("frontmatter_set_boolean").execute("set", {}, undefined, undefined, h.ctx);
+	assert.equal(await readFile(h.path, "utf8"), initial.replace('ready: true', 'ready: false'));
+	const checked = await h.emit("tool_result", { toolName: "frontmatter_set_boolean", ...result, isError: false });
+	assert.equal(checked.details.verification.verified, true);
+	assert.equal(checked.details.verification.report.hash, (await h.checkNative()).hash);
+	for (const [document, model, request] of [
+		[initial, "other", prompt], [initial, "mellum21-instruct-q8", prompt + ' Ask for approval first.'],
+		[initial.replace('  count: 6\n', ''), "mellum21-instruct-q8", prompt],
+		[initial.replace('  count: 6', '  count: 6\n  count: 7'), "mellum21-instruct-q8", prompt],
+	]) {
+		const declined = await harness(t, true, false, document, "note.md", model);
+		await declined.start(request);
+		assert.equal(declined.routing.preparedWriteBinding(), undefined);
+		assert.equal(await readFile(declined.path, "utf8"), document);
+	}
+	const stale = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await stale.start(prompt);
+	const external = initial.replace('count: 6', 'count: 7');
+	await writeFile(stale.path, external);
+	await assert.rejects(stale.tools.get("frontmatter_set_boolean").execute("stale", {}, undefined, undefined, stale.ctx),
+		(error: any) => error.kind === "stale" && error.exitCode === 3);
+	assert.equal(await readFile(stale.path, "utf8"), external);
+});
+
 test("Mellum subtree promotion performs one guarded level change with named descendants", async t => {
 	const prompt = 'In note.md: Move Validation up to heading level 4, moving its Witness subsection together with it.';
 	const initial = '# Notebook\n\n## Research\n\n### Project\n\n#### Checks\n\n##### Validation\n\nKeep body.\n\n###### Witness\n\nKeep child.\n\n## Archive\n\nKeep neighbor.\n';

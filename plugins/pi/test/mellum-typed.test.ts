@@ -30,6 +30,20 @@ test('typed metadata cannot be redirected to table cells or a differently typed 
 	assert.equal(typedLiteralRemedy('Mark the task done, then set kind to string "ready".', 'list_edit', { action: 'set-checked' }), undefined);
 });
 
+test('typed assignment owns an explicit unchanged key without consuming extra intent', () => {
+	const prompt = 'Change frontmatter kiln.ready to boolean false without changing kiln.count.';
+	assert.deepEqual(typedLiteral(prompt), { key: 'kiln.ready', valueType: 'boolean', value: false, explicitFrontmatter: true, preserveKey: 'kiln.count' });
+	assert.deepEqual(typedLiteral('Update `authors[1].role` to string "without changing count" without changing `authors[0].role`.'),
+		{ key: 'authors[1].role', valueType: 'string', value: 'without changing count', explicitFrontmatter: false, preserveKey: 'authors[0].role' });
+	assert.ok(typedLiteralRemedy(prompt, 'frontmatter_edit', { action: 'set', key: 'kiln.count', value: null }));
+	assert.equal(typedLiteralRemedy(prompt, 'frontmatter_edit', { action: 'set', key: 'kiln.ready', value: false }), undefined);
+	for (const request of [prompt + ' Also delete Journal.', prompt + ' Ask for approval first.',
+		'Do not ' + prompt, 'Only if ready, ' + prompt, prompt.replace('kiln.count', 'kiln.ready'),
+		prompt.replace('kiln.count', 'kiln'), prompt.replace('kiln.count', 'kiln.ready.child'),
+		prompt.replace('kiln.count', '`kiln.count'), prompt.replace('kiln.count', 'kiln.count and title'),
+		prompt + '\n\nSet title to string "Other".']) assert.equal(typedLiteral(request), undefined, request);
+});
+
 test('extra steps, conflicting types, unsafe numbers and malformed JSON remain unbound', () => {
 	for (const prompt of ['Set status to the literal string "true", not a boolean. Also delete Journal.',
 		'Set status to the boolean "true".', 'Set status to the string true.',

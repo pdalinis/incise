@@ -1,5 +1,5 @@
 /** Fully bounded typed assignments; file data resolves the property separately. */
-export type TypedLiteral = { key: string; valueType: "string" | "integer" | "boolean" | "null"; value: string | number | boolean | null; explicitFrontmatter: boolean };
+export type TypedLiteral = { key: string; valueType: "string" | "integer" | "boolean" | "null"; value: string | number | boolean | null; explicitFrontmatter: boolean; preserveKey?: string };
 
 export function mellumCoreOperation(operation: string, enabled: boolean): string {
 	return enabled && operation === "frontmatter-set" ? "frontmatter-set-typed" : operation;
@@ -26,7 +26,7 @@ export function typedLiteral(prompt: string): TypedLiteral | undefined {
 	const suffix = /\s+in\s+(?:(?:this\s+note['’]s|the)\s+)?frontmatter\s*[.!]?$/i;
 	const explicitSuffix = suffix.test(text);
 	text = text.replace(suffix, "");
-	const match = /^(?:set|update)\s+(?:the\s+)?(frontmatter\s+)?(?:key\s+)?(`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)(\s+frontmatter\s+(?:value|key))?\s+to\s+(?:the\s+)?(?:literal\s+)?(string|integer|boolean|null)(?:\s+("(?:[^"\\\r\n]|\\.)*"|true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?))?(?:,\s*not\s+(?:a|an)\s+(boolean|string|integer|null))?\s*[.!]?$/i.exec(text);
+	const match = /^(?:set|update|change)\s+(?:the\s+)?(frontmatter\s+)?(?:key\s+)?(`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)(\s+frontmatter\s+(?:value|key))?\s+to\s+(?:the\s+)?(?:literal\s+)?(string|integer|boolean|null)(?:\s+("(?:[^"\\\r\n]|\\.)*"|true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?))?(?:,\s*not\s+(?:a|an)\s+(boolean|string|integer|null))?(?:\s+without\s+changing\s+(`?[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\d+\])*`?))?\s*[.!]?$/i.exec(text);
 	if (!match) return;
 	const key = match[2];
 	if (key.startsWith('`') !== key.endsWith('`')) return;
@@ -36,7 +36,13 @@ export function typedLiteral(prompt: string): TypedLiteral | undefined {
 	if (valueType === "string" ? typeof value !== "string" : valueType === "boolean" ? typeof value !== "boolean" :
 		valueType === "integer" ? !Number.isSafeInteger(value) : value !== null) return;
 	if (match[6]?.toLowerCase() === valueType) return;
-	return { key: key.replace(/^`|`$/g, ""), valueType, value: value as TypedLiteral["value"], explicitFrontmatter: explicitSuffix || Boolean(match[1] || match[3]) };
+	const target = key.replace(/^`|`$/g, ""), protectedKey = match[7];
+	if (protectedKey && protectedKey.startsWith('`') !== protectedKey.endsWith('`')) return;
+	const preserveKey = protectedKey?.replace(/^`|`$/g, "");
+	if (preserveKey && (target === preserveKey || [target + '.', target + '['].some(prefix => preserveKey.startsWith(prefix)) ||
+		[preserveKey + '.', preserveKey + '['].some(prefix => target.startsWith(prefix)))) return;
+	return { key: target, valueType, value: value as TypedLiteral["value"], explicitFrontmatter: explicitSuffix || Boolean(match[1] || match[3]),
+		...(preserveKey ? { preserveKey } : {}) };
 }
 
 /** These typed document properties must not be redirected to another operation family. */
@@ -59,6 +65,7 @@ export function bindTypedLiteral(request: TypedLiteral, packet: Record<string, u
 	const entries = keys.filter(entry => entry && typeof entry === "object" && entry.path === request.key);
 	if (entries.length !== 1 || !["scalar", "null", "item", "block"].includes(entries[0].kind) ||
 		["object", "array"].includes(entries[0].type) || typeof entries[0].value !== "string") return;
+	if (request.preserveKey && keys.filter(entry => entry && typeof entry === "object" && entry.path === request.preserveKey).length !== 1) return;
 	const current = entries[0].type === "string" ? decodedString(entries[0].value) : entries[0].value;
 	return { hash: packet.hash, args: { key: request.key, value: request.value, must_exist: true },
 		unchanged: entries[0].type === request.valueType && current === (request.value === null ? "" : String(request.value)) };
