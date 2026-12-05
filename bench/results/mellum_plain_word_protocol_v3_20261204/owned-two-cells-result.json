@@ -1,0 +1,548 @@
+{
+  "mode": "run",
+  "capped": false,
+  "elapsed_s": 0.3,
+  "completion_tokens": 0,
+  "input_tokens": 0,
+  "reasoning_tokens": 0,
+  "reasoning_characters": 0,
+  "n_turns": 1,
+  "turns": [
+    {
+      "content": "",
+      "reasoning_content": "",
+      "reasoning_characters": 0,
+      "tool_calls": [
+        {
+          "id": "scripted-0",
+          "type": "function",
+          "function": {
+            "name": "literal_compound_target",
+            "arguments": "{}"
+          }
+        }
+      ],
+      "finish_reason": "toolUse",
+      "completion_tokens": 0,
+      "reasoning_tokens": 0
+    }
+  ],
+  "tool_calls": [
+    {
+      "id": "scripted-0",
+      "type": "function",
+      "function": {
+        "name": "literal_compound_target",
+        "arguments": "{}"
+      }
+    }
+  ],
+  "tool_results": [
+    {
+      "tool_call_id": "scripted-0",
+      "name": "literal_compound_target",
+      "is_error": false,
+      "content": "Applied: changed the body of \"Meal plan\" (+1, -1 lines).\nApplied: changed the body of \"Meal plan\" (+1, -1 lines).\nIncise check: info; 2 finding(s), at the resulting file hash. No repairs applied.",
+      "details": {
+        "exitCode": 0,
+        "hash": "0efb27a6b49501624e5035d55cb769a8e8f58f1b5695a5be7604c97d355b31b3",
+        "path": "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+        "changed": true,
+        "route": "literal-compound",
+        "resolvedArguments": {
+          "table": {
+            "heading": "Kitchen notebook > Meal plan",
+            "ordinal": 0
+          },
+          "where": {
+            "Meal": "Lentil stew"
+          },
+          "column": "Cook",
+          "value": "Mika"
+        },
+        "validated": true,
+        "verification": {
+          "source": "incise-check",
+          "verified": true,
+          "exitCode": 0,
+          "report": {
+            "schema_version": 1,
+            "path": "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+            "hash": "0efb27a6b49501624e5035d55cb769a8e8f58f1b5695a5be7604c97d355b31b3",
+            "status": "info",
+            "findings": [
+              {
+                "code": "table.ragged_alignment",
+                "severity": "info",
+                "message": "table under \"Kitchen notebook > Meal plan\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                "address": {
+                  "table": {
+                    "heading": "Kitchen notebook > Meal plan",
+                    "ordinal": 0
+                  }
+                },
+                "span": {
+                  "start": 163,
+                  "end": 339
+                },
+                "repair_class": "explicit",
+                "repair": {
+                  "operation": "table-realign",
+                  "arguments": {
+                    "table": {
+                      "heading": "Kitchen notebook > Meal plan",
+                      "ordinal": 0
+                    }
+                  }
+                }
+              },
+              {
+                "code": "table.ragged_alignment",
+                "severity": "info",
+                "message": "table under \"Kitchen notebook > Cooks\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                "address": {
+                  "table": {
+                    "heading": "Kitchen notebook > Cooks",
+                    "ordinal": 0
+                  }
+                },
+                "span": {
+                  "start": 1214,
+                  "end": 1318
+                },
+                "repair_class": "explicit",
+                "repair": {
+                  "operation": "table-realign",
+                  "arguments": {
+                    "table": {
+                      "heading": "Kitchen notebook > Cooks",
+                      "ordinal": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "fix_safe": false,
+            "repaired": [],
+            "changed": false,
+            "written": false
+          }
+        }
+      }
+    }
+  ],
+  "tool_execution_events": [
+    {
+      "tool_call_id": "scripted-0",
+      "name": "literal_compound_target",
+      "is_error": false,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Applied: changed the body of \"Meal plan\" (+1, -1 lines).\nApplied: changed the body of \"Meal plan\" (+1, -1 lines)."
+          },
+          {
+            "type": "text",
+            "text": "\nIncise check: info; 2 finding(s), at the resulting file hash. No repairs applied."
+          }
+        ],
+        "details": {
+          "exitCode": 0,
+          "hash": "0efb27a6b49501624e5035d55cb769a8e8f58f1b5695a5be7604c97d355b31b3",
+          "path": "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+          "changed": true,
+          "route": "literal-compound",
+          "resolvedArguments": {
+            "table": {
+              "heading": "Kitchen notebook > Meal plan",
+              "ordinal": 0
+            },
+            "where": {
+              "Meal": "Lentil stew"
+            },
+            "column": "Cook",
+            "value": "Mika"
+          },
+          "validated": true,
+          "verification": {
+            "source": "incise-check",
+            "verified": true,
+            "exitCode": 0,
+            "report": {
+              "schema_version": 1,
+              "path": "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+              "hash": "0efb27a6b49501624e5035d55cb769a8e8f58f1b5695a5be7604c97d355b31b3",
+              "status": "info",
+              "findings": [
+                {
+                  "code": "table.ragged_alignment",
+                  "severity": "info",
+                  "message": "table under \"Kitchen notebook > Meal plan\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                  "address": {
+                    "table": {
+                      "heading": "Kitchen notebook > Meal plan",
+                      "ordinal": 0
+                    }
+                  },
+                  "span": {
+                    "start": 163,
+                    "end": 339
+                  },
+                  "repair_class": "explicit",
+                  "repair": {
+                    "operation": "table-realign",
+                    "arguments": {
+                      "table": {
+                        "heading": "Kitchen notebook > Meal plan",
+                        "ordinal": 0
+                      }
+                    }
+                  }
+                },
+                {
+                  "code": "table.ragged_alignment",
+                  "severity": "info",
+                  "message": "table under \"Kitchen notebook > Cooks\" ordinal 0 is rectangular but not uniformly aligned; use table-realign only if reformatting the whole table is intended.",
+                  "address": {
+                    "table": {
+                      "heading": "Kitchen notebook > Cooks",
+                      "ordinal": 0
+                    }
+                  },
+                  "span": {
+                    "start": 1214,
+                    "end": 1318
+                  },
+                  "repair_class": "explicit",
+                  "repair": {
+                    "operation": "table-realign",
+                    "arguments": {
+                      "table": {
+                        "heading": "Kitchen notebook > Cooks",
+                        "ordinal": 0
+                      }
+                    }
+                  }
+                }
+              ],
+              "fix_safe": false,
+              "repaired": [],
+              "changed": false,
+              "written": false
+            }
+          }
+        },
+        "terminate": true
+      },
+      "provider_request_count": 1
+    }
+  ],
+  "final_content": "",
+  "active_tools": [
+    {
+      "event": "turn_start",
+      "tools": [
+        "edit",
+        "write",
+        "literal_compound_target"
+      ]
+    },
+    {
+      "event": "tool_execution_start",
+      "tools": [
+        "edit",
+        "write",
+        "literal_compound_target"
+      ]
+    }
+  ],
+  "provider_requests": [
+    {
+      "payload": {
+        "model": "mellum21-instruct-q8",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- literal_compound_target: Complete the entire literal request already resolved through Incise. The host owns the ordered operations and every argument; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. In this Mellum profile, md_outline supplies complete section paths and md_lists also supplies exact item text. Copy those addresses and texts; sibling entries do not extend the preceding path. When action-named tools are offered, choose the requested operation by its name: table_delete_row removes a row, list_set_checked changes an existing checkbox, list_remove_item removes an item, and section_set_level changes a heading's level. Adding content or renaming text does not perform those operations. New list item text is one unmarked line. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Issue at most one tool call in each assistant reply. Wait for its result before selecting the next operation, including for multi-step requests. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nHost inspection: tables, rows agree at input hash a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07; both requested operations are resolved.\n\nIncise resolved the entire two-step literal request through its readers. Use literal_compound_target once with no arguments. The host applies the guarded operations in the requested order and checks changed final bytes.\n</incise_route>"
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "In `bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md`: Change two cells for Lentil stew in Meal plan: Cook must become Mika and Portions must become 5."
+              }
+            ]
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "store": false,
+        "max_tokens": 2048,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "edit",
+              "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "edits"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to edit (relative or absolute)"
+                  },
+                  "edits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "oldText",
+                        "newText"
+                      ],
+                      "properties": {
+                        "oldText": {
+                          "type": "string",
+                          "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                        },
+                        "newText": {
+                          "type": "string",
+                          "description": "Replacement text for this targeted edit."
+                        }
+                      }
+                    },
+                    "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "write",
+              "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to write (relative or absolute)"
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "Content to write to the file"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "literal_compound_target",
+              "description": "Complete the entire literal request already resolved through Incise. The host owns the ordered operations and every argument; supply no arguments.",
+              "parameters": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "seed": 10,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "repeat_penalty": 1,
+        "presence_penalty": 0,
+        "parallel_tool_calls": false,
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "literal_compound_target"
+          }
+        }
+      },
+      "model": "mellum21-instruct-q8",
+      "active_tools": [
+        "edit",
+        "write",
+        "literal_compound_target"
+      ],
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "literal_compound_target"
+        }
+      },
+      "seed": 10,
+      "max_tokens": 2048,
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "presence_penalty": 0,
+      "repeat_penalty": 1,
+      "parallel_tool_calls": false,
+      "cache_prompt": null,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "tools": [
+        "edit",
+        "write",
+        "literal_compound_target"
+      ],
+      "system_prompt": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n- literal_compound_target: Complete the entire literal request already resolved through Incise. The host owns the ordered operations and every argument; supply no arguments.\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /private/tmp/incise-mellum-installed-pi-v15-izywgm03/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<cwd>\n/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells\n</cwd>\n\n<incise_workflow>\nUse Incise for structured Markdown edits. Its host performs structural inspection before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. A structural check does not prove that every requested edit is complete. Report actual changes and literal check status, preserving exact user-provided text and JSON value types. In this Mellum profile, md_outline supplies complete section paths and md_lists also supplies exact item text. Copy those addresses and texts; sibling entries do not extend the preceding path. When action-named tools are offered, choose the requested operation by its name: table_delete_row removes a row, list_set_checked changes an existing checkbox, list_remove_item removes an item, and section_set_level changes a heading's level. Adding content or renaming text does not perform those operations. New list item text is one unmarked line. For a new child section, explicitly use first-child or last-child relative to its existing parent; before and after create siblings. Use the advertised list tool for insertions into existing lists; section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting its descendants, and is required if the user explicitly requests that complete deletion. Issue at most one tool call in each assistant reply. Wait for its result before selecting the next operation, including for multi-step requests. Wait when approval is required and finish all requested steps before claiming completion.\n</incise_workflow>\n\n<incise_route>\nHost inspection: tables, rows agree at input hash a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07; both requested operations are resolved.\n\nIncise resolved the entire two-step literal request through its readers. Use literal_compound_target once with no arguments. The host applies the guarded operations in the requested order and checks changed final bytes.\n</incise_route>",
+      "system_prompt_sha256": "ad16413cf25078037c7072e84c5b99c63da1720c3a90242bdb2a9b92a9ef53ee",
+      "system_prompt_bytes": 4316
+    }
+  ],
+  "initial_sha256": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+  "final_sha256": "0efb27a6b49501624e5035d55cb769a8e8f58f1b5695a5be7604c97d355b31b3",
+  "final_document": "---\ntitle: Kitchen notebook\nseasonal: false\nbatches: 11\nmemo: Use salt sparingly\nlegacy: false\nchecked: true\n---\n\nKitchen notebook\n================\n\n## Meal plan\n\n| Meal | Portions | Cook | Fridge shelf |\n| --- | ---: | --- | :--- |\n| Lentil stew | 5 | Mika | middle |\n| Lunch \\| Supper | 4 | Bao | top |\n| Stale soup | 1 | Ari | bottom |\n\n## Cooking prep\n\n1. [ ] Prepare kitchen\n   1. [ ] Weigh lentils\n   2. [x] Rinse rice\n2. [x] Start timer\n\n## Batch cooking\n\nRecord small adjustments in the recipe notes.\n\nKeep the ingredient labels for reference.\n\n### Lentil stew\n\nSimmer gently for 25 minutes.\n\n#### Sources\n\nConsult the handwritten recipe card.\n\n##### Review\n\nCompare the two cooking times.\n\n###### Taste notes\n\nBao records the seasoning.\n\n#### Record\n\nThe first batch used red lentils.\n\n### Roast carrots\n\nUse the shallow roasting tray.\n\n## Market trip\n\nVisit the market on Sunday. The delivery charge is 8 credits.\n\n## Recipe index\n\nKeep links to recipes that need another attempt.\n\n### Record\n\nA previous list used different ingredient names.\n\n## Cooking stages\n\n10. Setup\n11. Bake\n12. Cool\n\n## Paper tray\n\nThe tray label stays in place.\n\n### Duplicate card\n\nAn extra photocopy of the recipe.\n\n## Cooks\n\n| Cook | Usual shift | Hours |\n| --- | --- | ---: |\n| Bao | Lunch \\| Supper | 3 |\n| Ari | Weekend | 5 |\n\n## Sample markup\n\n~~~markdown\n## Meal plan\n| Meal | Portions | Cook | Fridge shelf |\n| --- | --- | --- | --- |\n| Lentil stew | 999 | Example | imaginary |\n1. [ ] Weigh lentils\n~~~\n\n## Next morning\n\n1. [x] Rinse rice\n2. [ ] Open pantry\n",
+  "host_inspections": [
+    {
+      "argv": [
+        "tables",
+        "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+        "--json"
+      ],
+      "exit": 0,
+      "reader_report": {
+        "ok": true,
+        "text": "Tables in `/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md`:\n  heading \"Kitchen notebook > Meal plan\"  ordinal 0\n    columns: Meal | Portions | Cook | Fridge shelf   (3 rows)\n  heading \"Kitchen notebook > Cooks\"  ordinal 0\n    columns: Cook | Usual shift | Hours   (2 rows)",
+        "hash": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+        "path": "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md"
+      },
+      "binary_sha256": "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11"
+    },
+    {
+      "argv": [
+        "rows",
+        "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+        "--args",
+        "{\"table\":{\"heading\":\"Kitchen notebook > Meal plan\",\"ordinal\":0}}",
+        "--json"
+      ],
+      "exit": 0,
+      "reader_report": {
+        "ok": true,
+        "text": "Table \"Kitchen notebook > Meal plan\" -- 3 of 3 rows\n| Meal | Portions | Cook | Fridge shelf |\n| --- | --- | --- | --- |\n| Lentil stew | 2 | Ari | middle |\n| Lunch \\| Supper | 4 | Bao | top |\n| Stale soup | 1 | Ari | bottom |",
+        "rows": {
+          "heading": "Kitchen notebook > Meal plan",
+          "columns": [
+            "Meal",
+            "Portions",
+            "Cook",
+            "Fridge shelf"
+          ],
+          "rows": [
+            [
+              "Lentil stew",
+              "2",
+              "Ari",
+              "middle"
+            ],
+            [
+              "Lunch \\| Supper",
+              "4",
+              "Bao",
+              "top"
+            ],
+            [
+              "Stale soup",
+              "1",
+              "Ari",
+              "bottom"
+            ]
+          ],
+          "matched": 3,
+          "total": 3
+        },
+        "hash": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+        "path": "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md"
+      },
+      "binary_sha256": "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11"
+    },
+    {
+      "argv": [
+        "tables",
+        "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+        "--json"
+      ],
+      "exit": 0,
+      "reader_report": {
+        "ok": true,
+        "text": "Tables in `/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md`:\n  heading \"Kitchen notebook > Meal plan\"  ordinal 0\n    columns: Meal | Portions | Cook | Fridge shelf   (3 rows)\n  heading \"Kitchen notebook > Cooks\"  ordinal 0\n    columns: Cook | Usual shift | Hours   (2 rows)",
+        "hash": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+        "path": "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md"
+      },
+      "binary_sha256": "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11"
+    },
+    {
+      "argv": [
+        "rows",
+        "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md",
+        "--args",
+        "{\"table\":{\"heading\":\"Kitchen notebook > Meal plan\",\"ordinal\":0}}",
+        "--json"
+      ],
+      "exit": 0,
+      "reader_report": {
+        "ok": true,
+        "text": "Table \"Kitchen notebook > Meal plan\" -- 3 of 3 rows\n| Meal | Portions | Cook | Fridge shelf |\n| --- | --- | --- | --- |\n| Lentil stew | 2 | Ari | middle |\n| Lunch \\| Supper | 4 | Bao | top |\n| Stale soup | 1 | Ari | bottom |",
+        "rows": {
+          "heading": "Kitchen notebook > Meal plan",
+          "columns": [
+            "Meal",
+            "Portions",
+            "Cook",
+            "Fridge shelf"
+          ],
+          "rows": [
+            [
+              "Lentil stew",
+              "2",
+              "Ari",
+              "middle"
+            ],
+            [
+              "Lunch \\| Supper",
+              "4",
+              "Bao",
+              "top"
+            ],
+            [
+              "Stale soup",
+              "1",
+              "Ari",
+              "bottom"
+            ]
+          ],
+          "matched": 3,
+          "total": 3
+        },
+        "hash": "a3b35982eb353b57204b6a4b4dd5ed6f11ba89d00e0cca3fd59bbb0b67563f07",
+        "path": "/private/tmp/incise-mellum-plain-word-sdk-v3/owned-two-cells/bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md"
+      },
+      "binary_sha256": "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11"
+    }
+  ]
+}

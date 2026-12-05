@@ -25,12 +25,17 @@ function operationAuthorization(prompt: string, name: string, args: Record<strin
 	const adding = /\b(?:add|append|insert|create|recreate|reinsert|restore|duplicate|copy)\b/i.test(text);
 	const removing = /\b(?:remove|delete|drop|erase|discard)\b/i.test(text);
 	const state = /\b(?:check|uncheck|tick|untick)\b|\b(?:mark|set|make|clear)\b[^.!?;\n]*\b(?:done|pending|checked|unchecked|tick|checkmark|checkbox)\b/i.test(text);
-	if (name === "list_edit" && state && !adding && !removing && ["add-item","remove-item"].includes(String(args.action)))
+	// A positive request to place a plain item treats its unquoted name as data.
+	const plainInsertion = [...text.matchAll(/\b(?:place|put)\s+(?:(?:the|a|an)\s+)?(?:new\s+)?plain\s+(?:list\s+)?item\b/gi)].some(match =>
+		!/\b(?:do\s+not|don['’]t|never|without|avoid|not)\s+(?:\w+\s+){0,2}$/i.test(text.slice(0,match.index)));
+	if (name === "list_edit" && plainInsertion && !removing && args.action === "remove-item")
+		return "This request adds an item and does not request removing an existing item. Do not undo the requested insertion. Use list_add_item for the addition and report its actual result. This call was not executed.";
+	if (name === "list_edit" && state && !plainInsertion && !adding && !removing && ["add-item","remove-item"].includes(String(args.action)))
 		return "The request changes an existing checkbox state. Use list_set_checked with the exact existing item and requested checked boolean; adding or removing an item would be a different edit. This call was not executed.";
 	const replacement = /\b(?:replace|rewrite|overwrite|revise|update|change|set|clear)\b/i.test(text);
 	const positive = (verbs: string) => [...text.matchAll(new RegExp(`\\b(?:${verbs})\\b`, "gi"))].some(match =>
 		!/\b(?:do\s+not|don['’]t|never|without|avoid|not)\s+(?:\w+\s+){0,2}$/i.test(text.slice(0,match.index)));
-	if (name === "list_edit" && args.action === "remove-item" && positive("add|append|insert|create|recreate|reinsert|restore|duplicate|copy") &&
+	if (name === "list_edit" && args.action === "remove-item" && (plainInsertion || positive("add|append|insert|create|recreate|reinsert|restore|duplicate|copy")) &&
 		!positive("remove|delete|drop|erase|discard") && !replacement)
 		return "This request adds an item and does not request removing an existing item. Do not undo the requested insertion. Use list_add_item for the addition and report its actual result. This call was not executed.";
 	if (name === "list_edit" && args.action === "add-item" && removing && !adding && !replacement &&

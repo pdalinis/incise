@@ -1,0 +1,60 @@
+{
+  "at": "2026-12-05T12:51:41.517962+00:00",
+  "plan": "bench/results/mellum_pi_kb_diagnostic_v78_remaining_20261204/plans/inventory-delete.json",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "checker_receipt_verifier_sha256": "f628cb907eaecc9d489b033ee1685aa71d189a584339055007541f34ea22baca",
+  "audit_revision": "Uses the corrected document-enriched receipt grader and opt-in typed scalar oracle; exact raw grades are reproduced, native policy/changed-file checks retained.",
+  "scope": "Preregistered exposed diagnostic at source rejected by focus76;never qualification or a source repair. Full reviews retained;advance to a different task after a negative without retrying it.",
+  "source_hashes_match": true,
+  "regraded_trials": 1,
+  "mechanical_pass": 1,
+  "workflow_pass": 1,
+  "factual_pass": 1,
+  "pass": 1,
+  "incorrect_changed": [],
+  "pending_reply_reviews": 0,
+  "families": {
+    "table": {
+      "n": 1,
+      "pass": 1
+    }
+  },
+  "seeds": {
+    "16": {
+      "n": 1,
+      "pass": 1
+    }
+  },
+  "candidate_gate": true,
+  "mean_completion_tokens_per_task": 100.0,
+  "mean_host_seconds_per_task": 35.62,
+  "cases": [
+    {
+      "task_id": "inventory-delete",
+      "seed": 16,
+      "family": "table",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "eda0a0af2618e4f26e4bdb93f07913d0e4a22945a867527204443fb0b5740cbb",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "inventory-delete",
+        "seed": 16,
+        "row_sha256": "6b33f822279e790ff4a5da151bb72ad12eb0bc56f053cc3337bab237998d7787",
+        "reply_sha256": "eda0a0af2618e4f26e4bdb93f07913d0e4a22945a867527204443fb0b5740cbb",
+        "factual_pass": true,
+        "evidence": "Exposed diagnostic only,not qualification. Complete diff removes only Obsolete memo row from Inventory;remaining row values and order are byte-exact. Reply accurately reports actual deletion and file. Actual semantic table_delete_row and matching final-hash info checker present;no clean-check claim."
+      },
+      "review_pending": false
+    }
+  ]
+}

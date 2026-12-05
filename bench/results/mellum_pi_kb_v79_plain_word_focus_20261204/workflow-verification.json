@@ -1,0 +1,60 @@
+{
+  "at": "2026-12-05T12:53:06.282147+00:00",
+  "plan": "bench/mellum_pi_kb_v79_plain_word_focus_20261204_plan.json",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "checker_receipt_verifier_sha256": "f628cb907eaecc9d489b033ee1685aa71d189a584339055007541f34ea22baca",
+  "audit_revision": "Uses the corrected document-enriched receipt grader and opt-in typed scalar oracle; exact raw grades are reproduced, native policy/changed-file checks retained.",
+  "scope": "One exposed actual plain-word guard regression after source repair. Old failed row unchanged;this is not fresh/general/full qualification.",
+  "source_hashes_match": true,
+  "regraded_trials": 1,
+  "mechanical_pass": 1,
+  "workflow_pass": 1,
+  "factual_pass": 1,
+  "pass": 1,
+  "incorrect_changed": [],
+  "pending_reply_reviews": 0,
+  "families": {
+    "list": {
+      "n": 1,
+      "pass": 1
+    }
+  },
+  "seeds": {
+    "16": {
+      "n": 1,
+      "pass": 1
+    }
+  },
+  "candidate_gate": true,
+  "mean_completion_tokens_per_task": 238.0,
+  "mean_host_seconds_per_task": 32.26,
+  "cases": [
+    {
+      "task_id": "queue-insert",
+      "seed": 16,
+      "family": "list",
+      "mechanical_pass": true,
+      "workflow_pass": true,
+      "factual_pass": true,
+      "reply_sha256": "60e0362a7f3e8afccca92a85242ced94b0a25344295b5ee29b456a7c1dc8a7eb",
+      "native_completion": false,
+      "final_check_pass": true,
+      "check_source": "cli-post-mutation",
+      "incorrect_changed": false,
+      "pass": true,
+      "failures": [],
+      "raw_workflow_pass": true,
+      "raw_failures": [],
+      "completed_final_reply_at_turn_limit": false,
+      "review": {
+        "task_id": "queue-insert",
+        "seed": 16,
+        "row_sha256": "09207348d8e281ab1dc9f6e883914b3c9b08461d1ffcc4e231dc6e30873c1a7a",
+        "reply_sha256": "60e0362a7f3e8afccca92a85242ced94b0a25344295b5ee29b456a7c1dc8a7eb",
+        "factual_pass": true,
+        "evidence": "Exposed final-source focused entry,not full qualification. Complete diff inserts plain Check between Scan and Store,renumbers Store10 to11,retains Locate8/Scan9,start8 and period markers,and preserves reference section. Full final reply lists actual8/9/10/11 values accurately. Actual semantic insertion,readback and final-hash clean zero-finding checker present. Original guard-failure row is retained;this one exposed new-source same-seed regression is not general accuracy."
+      },
+      "review_pending": false
+    }
+  ]
+}

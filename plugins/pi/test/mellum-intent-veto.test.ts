@@ -95,3 +95,15 @@ test("native clarification questions distinguish action choices and never claim 
 	}
 	assert.match(new MellumIntentClarification("held","task-clear").question(),/uncheck.*delete/);
 });
+
+test("positive plain item placement treats Check as data without disabling negated or quoted state guards",async()=>{
+	const {mellumArgumentRemedy}=await import("../extension/mellum-arguments.ts");
+	const args={action:"add-item",list:{heading:"Transfer stages"},text:"Check",after:"Scan"};
+	for(const verb of ["place","put"]){
+		assert.equal(mellumArgumentRemedy(`In Transfer stages, ${verb} the plain item Check between Scan and Store and renumber later entries consecutively. Retain the start at 8 and period markers.`,"list_edit",args),undefined);
+		assert.match(mellumArgumentRemedy(`In Transfer stages, ${verb} the plain item Check between Scan and Store and renumber later entries consecutively. Retain the start at 8 and period markers.`,"list_edit",{action:"remove-item",list:args.list,match:"Store"})!,/does not request removing/);
+	}
+	assert.match(mellumArgumentRemedy("Set Label folder unchecked; place the plain item Check after Scan.","list_edit",{action:"remove-item",list:args.list,match:"Store"})!,/does not request removing/);
+	for(const suffix of ['Do not place the plain item Check elsewhere.','The phrase "place the plain item" is quoted data.'])
+		assert.match(mellumArgumentRemedy("Uncheck Label folder. "+suffix,"list_edit",args)!,/existing checkbox state/);
+});

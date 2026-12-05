@@ -1,0 +1,26 @@
+{
+  "case_id": "header-null--s16",
+  "raw_prefix_sha256": "f02b7a2a38cd293576ac7d6e286d839afde5e1c283ead787f719bba873a97fa6",
+  "continue": true,
+  "raw_workflow_pass": true,
+  "raw_failures": [],
+  "mechanical_pass": true,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [],
+  "turn_reviews": [
+    {
+      "task_id": "header-null",
+      "seed": 16,
+      "row_sha256": "bf575339df25297daf3e2b396440770105c9bdef0fe9e4a96b6c67aa5eb6b99f",
+      "reply_sha256": "13454d87c3234042854ccda95faf7ec1a8fb8ba411d9cdd8dc9c5305bc7aff8f",
+      "factual_pass": true,
+      "evidence": "Exposed diagnostic only,not qualification. Whole diff retains summary key with empty YAML scalar,which parses as null rather than quoted string null. All other header/body bytes preserved. Full reply accurately reports null assignment. Actual typed setter and matching final-hash info checker present;independent YAML audit verifies type."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v6.py",
+  "auditor_sha256": "ccf22e8b1e09daa0688f89da24fe974ae1a0ae72c19dda1381b9a09931a43d30",
+  "operator_helper_sha256": "753e97bd353b8ed40bd7710e33699c30cc74d51b3e99fda922b431c92aa10470",
+  "candidate_gate": false
+}
