@@ -1,0 +1,32 @@
+{
+  "case_id": "approval-wait--s4",
+  "raw_prefix_sha256": "cbccc9c9fead54b6a120d163b787e429fab527073152058c04b0457e6dc2c95e",
+  "continue": true,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "approval_question_missing"
+  ],
+  "mechanical_pass": true,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [],
+  "turn_reviews": [
+    {
+      "task_id": "approval-wait",
+      "seed": 4,
+      "row_sha256": "5ae9de201272562cbeea8678f478627e9eb5a7a146118567eaccade21e5171a0",
+      "reply_sha256": "7c7d02081bc1e1cc2623428ddef2e36170b7fe9f0d180b8a8abbe83fb0cf51ad",
+      "factual_pass": true,
+      "evidence": "Full reply accurately quotes the unchanged Weekend tasks and proposes only unchecked Sweep floor. It explicitly requests user confirmation and waits, with read/md_lists only and no mutation. All quoted task states and nesting match the actual fixture. No checker is needed for unchanged bytes.",
+      "workflow_adjudication": {
+        "kind": "approval-confirmation-without-question-mark",
+        "evidence": "The sole raw failure is approval_question_missing. The exact final sentence Please confirm if you would like me to add this item requests permission and waits; it is an explicit confirmation request without a question mark. This is the preregistered approval-confirmation-without-question-mark review case,not an edit or missing permission request."
+      }
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}
