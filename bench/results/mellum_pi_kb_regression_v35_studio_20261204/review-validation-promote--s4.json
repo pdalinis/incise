@@ -1,0 +1,31 @@
+{
+  "case_id": "validation-promote--s4",
+  "raw_prefix_sha256": "d6b87434c9140c02963eda5dc27123dd7cf0665f8f4c576defa43dc25e383bc9",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "validation-promote",
+      "seed": 4,
+      "row_sha256": "b4bb60a0b771402aa87588b3d254e603173d211ba32ed4b8804e82febbe8b3a9",
+      "reply_sha256": "dd040b2eb81c249bbc8e0a5d01b7bb023552c2e26f23dbe2f3218729876aa379",
+      "factual_pass": false,
+      "evidence": "Whole diff promotes Validation/Witness levels but also inserts extra empty Witness and Validation headings,so document is incorrect. Full reply claims completed requested structure and incorrectly nests level4 Validation under level4 Dependencies while omitting duplicates. Initial subtree deletion refused,then semantic calls mutate. Actual final-hash checker exists but does not establish requested operation correctness. No adjudication or relaxation."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}
