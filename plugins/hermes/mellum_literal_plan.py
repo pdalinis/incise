@@ -258,6 +258,17 @@ def task_literal(text):
             return None
         return value
     match = re.fullmatch(
+        r'(?:delete|remove)\s+(?:the\s+)?nested\s+(.+?)\s+task\s+from\s+(.+?),\s*'
+        r'(?:retaining|keeping|preserving)\s+(.+?)\s+and\s+(.+?)\s*[.!]?', text, re.I)
+    if match:
+        item, heading, first, second = (name(match[index]) for index in (1, 2, 3, 4))
+        if (not all((item, heading, first, second)) or len({item, first, second}) != 3
+                or any(value != value.strip() or re.match(r'^(?:[-+*]\s|\[[ xX]\]\s)', value)
+                       for value in (item, first, second))):
+            return None
+        return {'kind': 'remove-task', 'list': heading, 'item': item,
+                'nested': True, 'preserve_items': [first, second]}
+    match = re.fullmatch(
         r'(?:append|add)\s+(?:(?:an?|the)\s+)?(unchecked|checked)\s+"([^"\r\n]+)"\s+'
         r'task\s+to\s+(?:the\s+)?(.+?)\s*[.!]?', text, re.I)
     if match:
@@ -540,6 +551,11 @@ def prepare_atomic(request, path, *, packet=None):
             index = items.index(matches[0])
             if ((kind == 'remove-task' and matches[0].checked is None)
                     or (index + 1 < len(items) and items[index + 1].depth > matches[0].depth)):
+                return None
+            if request.get('nested') and (matches[0].depth <= 0 or matches[0].parent is None):
+                return None
+            if any(label == request['item'] or sum(item.text == label for item in items) != 1
+                   for label in request.get('preserve_items', [])):
                 return None
             route, name, operation = 'list-remove-target', 'list_remove_target', 'list-remove-item'
             arguments = {'list': address, 'match': request['item']}

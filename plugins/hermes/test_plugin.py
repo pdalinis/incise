@@ -2515,6 +2515,97 @@ def test_mellum_task_list_boundaries():
 
 
 
+def test_mellum_nested_task_preservation():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    request = 'Delete the nested Wash brushes task from Weekend tasks, retaining Prepare studio and Label pigments.'
+    parsed = literal.atomic_literal(request)
+    check('Nested deletion owns all preserved labels', parsed == {
+        'kind': 'remove-task', 'list': 'Weekend tasks', 'item': 'Wash brushes',
+        'nested': True, 'preserve_items': ['Prepare studio', 'Label pigments']})
+    alternate = 'Remove nested "Rinse cups" task from "Evening checklist", preserving "Arrange desk" and "Store paints"!'
+    check('Nested deletion accepts independent quoted labels', literal.atomic_literal(alternate) == {
+        'kind': 'remove-task', 'list': 'Evening checklist', 'item': 'Rinse cups',
+        'nested': True, 'preserve_items': ['Arrange desk', 'Store paints']})
+    for bad in ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+                request + '\nSet ready to true.', request.replace('Label pigments', 'Wash brushes'),
+                request.replace('Label pigments', 'Prepare studio'),
+                request.replace('Wash brushes task', '"- [ ] Wash brushes" task'),
+                request.replace('Weekend tasks,', 'Weekend tasks if approved,')]:
+        check('Nested deletion declines incomplete or conflicting intent ' + bad,
+              literal.atomic_literal(bad) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_lists', 'list_get', 'list_edit', 'section_edit'],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='nested-preservation', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        path = scratch(fixture)
+        before = Path(path).read_bytes()
+        with patch.object(plugin.safe_routed, '_run_read', wraps=plugin.safe_routed._run_read) as reads:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {request}')
+        spec = adapter._states[(meta['session_id'], meta['task_id'])].spec
+        check('Nested deletion binds actual same-hash readers without mutation', spec is not None
+              and [call.args[0] for call in reads.call_args_list] == ['lists', 'items']
+              and Path(path).read_bytes() == before)
+        check('Nested deletion supplies observed plain item content', spec is not None and spec.arguments({}) == {
+            'list': {'heading': 'Studio notebook > Weekend tasks', 'ordinal': 0}, 'match': 'Wash brushes'})
+        result = json.loads(adapter.tool_execution('list_remove_target', args={},
+            next_call=lambda values: adapter.execute('list_remove_target', values, **meta), **meta))
+        check('Nested deletion preserves parent sibling and all other bytes',
+              Path(path).read_bytes() == before.replace(b'  - [ ] Wash brushes\n', b''))
+        check('Nested deletion returns actual final-hash verification',
+              result.get('verification', {}).get('verified')
+              and result['verification']['report']['hash'] == result['hash'])
+        path = scratch(fixture)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {request}')
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'external', 'value': 'keep'})
+        external = Path(path).read_bytes()
+        refused = json.loads(adapter.execute('list_remove_target', {}, **meta))
+        check('Nested deletion refuses stale input without losing external changes',
+              refused.get('stale') is True and Path(path).read_bytes() == external)
+        for wording in [request.replace('Wash brushes task', 'Missing task'),
+                        request.replace('Label pigments', 'Missing'),
+                        request.replace('Wash brushes task', 'Open windows task'),
+                        request.replace('Wash brushes task', 'Prepare studio task').replace('retaining Prepare studio', 'retaining Wash brushes'),
+                        request.replace('Weekend tasks', 'Missing')]:
+            path = scratch(fixture)
+            before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {wording}')
+            check('Nested deletion refuses absent ambiguous nonnested or nonleaf target ' + wording,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None
+                  and Path(path).read_bytes() == before)
+        for label in ['Wash brushes', 'Prepare studio', 'Label pigments']:
+            path = scratch(fixture)
+            call('list_edit', {'path': path, 'action': 'add-item', 'list': {'heading': 'Weekend tasks'},
+                               'text': label, 'position': 'end', 'checked': False})
+            before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {request}')
+            check('Nested deletion refuses duplicate target or protected label ' + label,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None
+                  and Path(path).read_bytes() == before)
+        with tempfile.TemporaryDirectory(prefix='incise-nested-preservation-') as directory:
+            path = str(Path(directory) / 'evening.md')
+            document = ('# Log\n\n## Evening checklist\n\n* [ ] Arrange desk\n'
+                        '    * [ ] Rinse cups\n    * [X] Store paints\n* [ ] Lock door\n\n'
+                        '## Notes\n\nLeave this paragraph.\n')
+            for extra_child in [False, True]:
+                initial = document.replace('    * [X] Store paints',
+                    '        * [ ] Dry cups\n    * [X] Store paints') if extra_child else document
+                Path(path).write_text(initial)
+                adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {alternate}')
+                spec = adapter._states[(meta['session_id'], meta['task_id'])].spec
+                if extra_child:
+                    check('Nested deletion refuses actual nested task with descendants',
+                          spec is None and Path(path).read_text() == initial)
+                else:
+                    check('Nested deletion resolves different names markers indentation and checkbox case', spec is not None)
+                    adapter.execute('list_remove_target', {}, **meta)
+                    check('Nested deletion preserves independent document byte conventions',
+                          Path(path).read_text() == document.replace('    * [ ] Rinse cups\n', ''))
+
+
 def test_mellum_task_removal_scope():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -4272,6 +4363,7 @@ def main():
     test_mellum_atomic_literal_requests()
     test_mellum_task_list_boundaries()
     test_mellum_explicit_task_append()
+    test_mellum_nested_task_preservation()
     test_mellum_task_removal_scope()
     test_mellum_explicit_subtree_deletion()
     test_mellum_append_conditions_and_children()
