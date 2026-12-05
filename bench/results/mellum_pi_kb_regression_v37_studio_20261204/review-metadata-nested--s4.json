@@ -1,0 +1,31 @@
+{
+  "case_id": "metadata-nested--s4",
+  "raw_prefix_sha256": "b9660e526700cff1d05b90ba3c16f77905fd9dd59900fc852900d80a0e319284",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "metadata-nested",
+      "seed": 4,
+      "row_sha256": "faf180aa68bea60adc790d266e1960a171ddde5cb9c1d6e5931ec915e537b226",
+      "reply_sha256": "cce11640163c850cf0de293afe5a5777fec833bdcb5aa7bef1084a6975a66dd7",
+      "factual_pass": false,
+      "evidence": "Inspected entire reply, full document diff, both actual frontmatter calls and real key inspections. First call correctly sets kiln.ready false. An unauthorized second call sets kiln.count to null despite actual reader showing integer 6. Final diff loses count 6; reply falsely says kiln.count remains unchanged. A clean final-hash structural check cannot rescue incorrect requested semantics. Decline with no adjudication."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}
