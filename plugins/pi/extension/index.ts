@@ -122,7 +122,7 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 					pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name))))) {
 					inspection = await inspectBeforeEdit(pi.exec.bind(pi), binary.path, invocation.operation, invocation.path, invocation.args, signal,
 						mellumEnabled(ctx) && grounding ? (reader,payload) => grounding.reader(reader,payload,pi.exec.bind(pi),binary.path,signal,invocation.args) : undefined);
-					if (mellumEnabled(ctx)) grounding?.guard(schema.name,invocation.path,inspection.hash);
+					if (mellumEnabled(ctx)) grounding?.guard(schema.name,invocation.path,inspection.hash,invocation.operation,invocation.args);
 					argv.push("--if-match", inspection.hash);
 				}
 				return runIncise(pi.exec.bind(pi), binary.path, argv, signal);

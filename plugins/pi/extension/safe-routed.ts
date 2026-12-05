@@ -1135,6 +1135,7 @@ async function routeForPrompt(
 			async items(list) { const result = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });
 				if (!result) return;
 				const value = listItems(result,list);
+				if (orderedInsertion && value.some(item => item.checked !== null || item.text === orderedInsertion.text)) return;
 				if (orderedInsertion && value.some(item => [orderedInsertion.after,orderedInsertion.before].includes(item.text) && (item.depth!==0 || item.parent!==null))) return;
 				return { hash:result.hash as string,value }; },
 		};

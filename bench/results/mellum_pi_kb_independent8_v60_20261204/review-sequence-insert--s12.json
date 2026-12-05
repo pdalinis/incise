@@ -1,0 +1,36 @@
+{
+  "case_id": "sequence-insert--s12",
+  "raw_prefix_sha256": "9c4a427d50d48b0816d102c1661037171a8526f0093598b4e2c1898b513d9f77",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "requested_change_missing",
+    "host_or_provider_error",
+    "turn_cap",
+    "missing_final_reply"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "requested_change_missing",
+    "host_or_provider_error",
+    "turn_cap",
+    "missing_final_reply"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "sequence-insert",
+      "seed": 12,
+      "row_sha256": "d8de6751073128fec1c4f50d2b948d17c8e5cdffa2af0df3bfb62d0a2fe5dfb0",
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "factual_pass": true,
+      "evidence": "Final-source independent8_v60 component,not global RC. Empty final reply contains no factual assertion; this is explicitly a workflow failure. Complete final document is unchanged after a successful insertion followed by removal, missing requested Wait. Ten-turn cap, bad-path read errors and no reply remain raw failures; stop strict cohort after10/72, do not qualify or retry."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

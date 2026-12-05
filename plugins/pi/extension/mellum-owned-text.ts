@@ -74,6 +74,15 @@ export function ownedSectionBody(prompt:string):LiteralBody|undefined {
 
 export function ownedListInsertion(prompt:string):Extract<LiteralRequest,{kind:'add-item'}>|undefined {
  const text=requestText(prompt);if(!text)return;
+ const relative=/^(?:insert|add|place|put)\s+(.+?)\s+(?:immediately\s+)?after\s+(.+?)\s+in\s+(.+?)\s+and\s+renumber\s+(?:the\s+)?following\s+(?:entries|items)\s+consecutively\.\s+(?:preserve|keep)\s+(?:the\s+)?starting\s+number\s+and\s+marker\s+style\s*[.!]?$/i.exec(text);
+ if(relative){
+  // The complete insertion grammar owns this object slot. A single word is
+  // literal item data even when it is also an instruction verb (e.g. Wait).
+  const item=relative[1].trim();
+  const value=literal(item)??(/^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u.test(item)?item:undefined),after=label(relative[2]),list=label(relative[3]);
+  if(!value||value.length>240||!after||!list||value===after)return;
+  return {kind:'add-item',list,text:value,after};
+ }
  const m=/^(?:place|insert|put)\s+(.+?)\s+between\s+(.+?)\s+and\s+(.+?)\s+in\s+(.+?),\s*with\s+consecutive\s+numbers\s+afterwards?\s*[.!]?$/i.exec(text);
  if(!m)return;const value=literal(m[1]),after=label(m[2]),before=label(m[3]),list=label(m[4]);
  if(!value||value.length>240||!after||!before||!list||after===before||value===after||value===before)return;

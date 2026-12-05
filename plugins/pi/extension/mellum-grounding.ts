@@ -6,6 +6,7 @@ import { mellumActionTools } from "./mellum-tools.ts";
 import { parseTableSummary } from "./safe-routed.ts";
 import { runIncise, type Exec, type IncisePayload } from "./runner.ts";
 import type { ToolSchema } from "./schemas.ts";
+import { mellumTaskInsertionRequested } from "./mellum-arguments.ts";
 
 type ObjectSchema = Record<string, any>;
 interface Address { heading: string; ordinal: number }
@@ -46,6 +47,7 @@ export class MellumGrounding {
 	private staleFamily?: string;
 	private preloadAttempted = false;
 	private mayPreload = true;
+	private taskInsertionRequested = false;
 	private readonly operations: ReturnType<typeof mellumActionTools>;
 
 	constructor(measured: readonly ToolSchema[]) { this.operations = mellumActionTools(measured); }
@@ -58,6 +60,7 @@ export class MellumGrounding {
 		this.staleRequest = false;
 		this.staleFamily = undefined;
 		this.preloadAttempted = false;
+		this.taskInsertionRequested = mellumTaskInsertionRequested(prompt);
 		this.mayPreload = !/\b(?:do\s+not|don['’]t|never)\s+(?:read|inspect|open|access)\b|\bwithout\s+(?:reading|inspecting|opening|accessing)\b/i.test(prompt);
 	}
 
@@ -168,13 +171,23 @@ export class MellumGrounding {
 	}
 
 	/** Actual write inspection must agree with the snapshot offered to the model. */
-	guard(name: string, path: string, hash: string): void {
+	guard(name: string, path: string, hash: string, operation?: string, args?: Record<string,unknown>): void {
 		const offered = this.offered.get(name);
 		if (this.staleRequest || (offered && (resolve(path) !== offered.path || hash !== offered.hash))) {
 			this.snapshot = undefined;
 			this.staleRequest = true;
 			this.staleFamily ??= name.split("_")[0];
 			throw new Error("The file or its bytes changed after the grounded tool schema was offered. No edit was attempted. Inspect the requested file again with the Incise readers before retrying.");
+		}
+		if (operation === "list-add-item" && args?.checked !== undefined && !this.taskInsertionRequested &&
+			this.snapshot?.path === resolve(path) && this.snapshot.hash === hash) {
+			const address = args.list;
+			const heading = typeof address === "string" ? address : (address as Address | undefined)?.heading;
+			const ordinal = typeof address === "object" && address ? (address as Address).ordinal : undefined;
+			const lists = this.snapshot.lists?.filter(list => typeof heading === "string" &&
+				(list.heading === heading || list.heading.endsWith(" > " + heading)) && (ordinal === undefined || list.ordinal === ordinal));
+			if (lists?.length === 1 && lists[0].items.length && lists[0].items.every(item => item.checked === null))
+				throw new Error("The inspected target is a plain list and this request does not ask for a task checkbox. Omit checked entirely; checked:false creates an unchecked task. No edit was attempted.");
 		}
 	}
 
@@ -206,6 +219,8 @@ export class MellumGrounding {
 		if (operation.baseName === "list_edit" && state.lists?.length) {
 			return { grounded: true, schemas: state.lists.map(list => {
 				const schema = structuredClone(initial); schema.properties.list = addressSchema(list,state.lists!.filter(l => l.heading === list.heading).length > 1);
+				if (operation.action === "add-item" && !this.taskInsertionRequested && list.items.length && list.items.every(item => item.checked === null))
+					delete schema.properties.checked;
 				const items = unique(list.items.map(item => item.text));
 				for (const key of ["match","after"]) if (schema.properties[key] && items.length)
 					schema.properties[key] = { ...schema.properties[key], enum: items };

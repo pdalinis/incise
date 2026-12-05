@@ -1,0 +1,46 @@
+{
+  "at": "2026-12-05T10:33:15.703614+00:00",
+  "scope": "Preflight metadata correction,not model/product behavior change. Copied scripted SDK producer changed binary path to B2 but retained old B1 observer hash label. Earlier unqualified scripted sessions execute B2 by their environment path but reader provenance labels are wrong. Do not treat those mislabeled reader receipts as correct B2 provenance. Original evidence retained;new named SDK proof computes/verifies actual hash before calls.",
+  "affected_scripted_only": [
+    {
+      "folder": "bench/results/mellum_final_root_sdk_v1_20261204",
+      "observed_reader_hash_labels": [
+        "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11"
+      ],
+      "matches_actual_B2_label": true
+    },
+    {
+      "folder": "bench/results/mellum_owned_cells_sdk_v1_20261204",
+      "observed_reader_hash_labels": [
+        "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9"
+      ],
+      "matches_actual_B2_label": false
+    },
+    {
+      "folder": "bench/results/mellum_paired_package_preflight_v16_20261204/installed-scripted-sdk",
+      "observed_reader_hash_labels": [
+        "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9"
+      ],
+      "matches_actual_B2_label": false
+    }
+  ],
+  "actual_model_runs_independently_verified_correct": [
+    {
+      "pool": "mellum_pi_kb_v58_final_focus_20261204",
+      "reader_receipts": 18,
+      "binary_sha256": "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11"
+    },
+    {
+      "pool": "mellum_pi_kb_v59_owned_cells_20261204",
+      "reader_receipts": 18,
+      "binary_sha256": "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11"
+    },
+    {
+      "pool": "mellum_pi_kb_independent8_v60_20261204",
+      "reader_receipts": 140,
+      "binary_sha256": "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11"
+    }
+  ],
+  "B2_sha256": "bc263b6d3266999f922d4e3a6cd2ab4f3160f2f4ba093152982d77089fa8cb11",
+  "candidate_gate": false
+}

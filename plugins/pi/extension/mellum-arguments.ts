@@ -6,6 +6,13 @@ function instructionText(prompt: string): string {
 		.replace(/(^|[\s([:])'[^'\n]*'(?=$|[\s)\],.!?:;])/g, " ");
 }
 
+/** Quoted item content is data, not a request to create a task checkbox. */
+export function mellumTaskInsertionRequested(prompt: string): boolean {
+	const text = instructionText(prompt);
+	return [...text.matchAll(/\b(?:task|todo|checkbox|checked|unchecked|pending|done)\b/gi)].some(match =>
+		!/\b(?:do\s+not|don['’]t|never|without|not|no)\s+(?:\w+\s+){0,3}$/i.test(text.slice(0,match.index)));
+}
+
 /** The fallback inserter owns one plain item, never a reconstructed list. */
 export function mellumItemPayloadRemedy(args: Record<string,unknown>): string | undefined {
 	if (typeof args.text !== "string") return;
@@ -21,6 +28,11 @@ function operationAuthorization(prompt: string, name: string, args: Record<strin
 	if (name === "list_edit" && state && !adding && !removing && ["add-item","remove-item"].includes(String(args.action)))
 		return "The request changes an existing checkbox state. Use list_set_checked with the exact existing item and requested checked boolean; adding or removing an item would be a different edit. This call was not executed.";
 	const replacement = /\b(?:replace|rewrite|overwrite|revise|update|change|set|clear)\b/i.test(text);
+	const positive = (verbs: string) => [...text.matchAll(new RegExp(`\\b(?:${verbs})\\b`, "gi"))].some(match =>
+		!/\b(?:do\s+not|don['’]t|never|without|avoid|not)\s+(?:\w+\s+){0,2}$/i.test(text.slice(0,match.index)));
+	if (name === "list_edit" && args.action === "remove-item" && positive("add|append|insert|create|recreate|reinsert|restore|duplicate|copy") &&
+		!positive("remove|delete|drop|erase|discard") && !replacement)
+		return "This request adds an item and does not request removing an existing item. Do not undo the requested insertion. Use list_add_item for the addition and report its actual result. This call was not executed.";
 	if (name === "list_edit" && args.action === "add-item" && removing && !adding && !replacement &&
 		!/\b(?:word|phrase|text|character|spelling|substring)\b/i.test(text))
 		return "This request removes existing content and does not request a new list item. Use list_remove_item with the actual existing item text. This call was not executed.";

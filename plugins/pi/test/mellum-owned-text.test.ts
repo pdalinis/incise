@@ -55,3 +55,15 @@ test('complete numbered insertion owns preservation wording without accepting la
  assert.equal(isRootOrderedList(line+'    ordered list, marker "10.", 3 items',{...entry,ordinal:1}),false);
  assert.equal(isRootOrderedList((line+'    ordered list, marker "10.", 3 items\n').repeat(2),entry),false);
 });
+
+test('relative ordered insertion owns the complete numbering and marker preservation request',async()=>{
+ const {ownedListInsertion}=await import('../extension/mellum-owned-text.ts');
+ const {mellumCanFinish}=await import('../extension/mellum-completion.ts');
+ const prompt='Insert Pause immediately after Build in Run steps and renumber the following entries consecutively. Preserve the starting number and marker style.';
+ assert.deepEqual(ownedListInsertion(prompt),{kind:'add-item',list:'Run steps',text:'Pause',after:'Build'});
+ assert.equal(mellumCanFinish('list-append-target',prompt,{name:'list_append_target',description:'owned',parameters:{type:'object',properties:{},additionalProperties:false}}),true);
+ assert.equal(ownedListInsertion(prompt.replace('Pause','"Wait and see"'))?.text,'Wait and see');
+ for(const word of ['Wait','Delete','if'])assert.equal(ownedListInsertion(prompt.replace('Pause',word))?.text,word);
+ for(const text of [prompt+' Then delete Other.','If approved, '+prompt,prompt.replace('Pause','Build'),prompt.replace('Pause','Pause and remove Old'),prompt+' Ask before editing.',prompt.replace('marker style','checkbox state')])
+  assert.equal(ownedListInsertion(text),undefined,text);
+});
