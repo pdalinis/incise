@@ -258,6 +258,14 @@ def task_literal(text):
             return None
         return value
     match = re.fullmatch(
+        r'in\s+(.+?),\s*(?:place|insert|add)\s+"([^"\r\n]+)"\s+after\s+(.+?)\s+and\s+before\s+(.+?)\s*[.!]?',
+        text, re.I)
+    if match:
+        heading, after, before = name(match[1]), name(match[3]), name(match[4])
+        if not heading or not after or not before or match[2] != match[2].strip():
+            return None
+        return {'kind': 'add-item', 'list': heading, 'text': match[2], 'after': after, 'before': before}
+    match = re.fullmatch(
         r'make\s+"([^"\r\n]+)"\s+(checked|unchecked)\s+(?:under|in)\s+(.+?);\s*'
         r'leave\s+(?:the\s+)?(.+?)\s+list\s+alone\s*[.!]?', text, re.I)
     if match:
@@ -445,6 +453,15 @@ def prepare_atomic(request, path, *, packet=None):
                 return None
         elif len(matches) != 1:
             return None
+        if kind == 'add-item' and 'before' in request:
+            following = [item for item in items if item.text == request['before']]
+            if len(following) != 1 or any(item.text == request['text'] for item in items):
+                return None
+            next_sibling = next((item for item in items[items.index(matches[0]) + 1:]
+                                 if item.depth <= matches[0].depth), None)
+            if (next_sibling is not following[0] or following[0].depth != matches[0].depth
+                    or following[0].parent != matches[0].parent):
+                return None
         target, readers = selected.heading, 'lists and items'
         if kind == 'set-checked':
             if matches[0].checked is None or matches[0].checked == request['checked']:

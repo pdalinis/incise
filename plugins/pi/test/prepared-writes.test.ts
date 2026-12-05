@@ -62,6 +62,37 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
 
+test("Mellum two-anchor preparation performs guarded ordered insertion", async t => {
+	const initial = "# Notebook\n\n## Agenda\n\n4) Welcome\n5) Demo\n6) Cleanup\n";
+	const prompt = 'In note.md: In Agenda, place "Questions" after Demo and before Cleanup.';
+	const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await h.start(prompt);
+	assert.equal(h.routing.preparedWriteBinding(), "list_append_target");
+	assert.equal(await readFile(h.path, "utf8"), initial);
+	const result = await h.tools.get("list_append_target").execute("between", {}, undefined, undefined, h.ctx);
+	assert.equal(await readFile(h.path, "utf8"), initial.replace("6) Cleanup", "6) Questions\n7) Cleanup"));
+	const checked = await h.emit("tool_result", { toolName: "list_append_target", ...result, isError: false });
+	assert.equal(checked.details.verification.verified, true);
+	assert.equal(checked.details.verification.report.hash, (await h.checkNative()).hash);
+	for (const [document, model, request] of [
+		[initial, "other", prompt],
+		[initial.replace("6) Cleanup", "6) Other\n7) Cleanup"), "mellum21-instruct-q8", prompt],
+		[initial, "mellum21-instruct-q8", prompt.replace('after Demo and before Cleanup', 'after Cleanup and before Demo')],
+		[initial, "mellum21-instruct-q8", prompt + " Ask for approval first."],
+	]) {
+		const declined = await harness(t, true, false, document, "note.md", model);
+		await declined.start(request);
+		assert.equal(declined.routing.preparedWriteBinding(), undefined);
+		assert.equal(await readFile(declined.path, "utf8"), document);
+	}
+	const stale = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await stale.start(prompt);
+	await writeFile(stale.path, initial + "\nExternal edit.\n");
+	await assert.rejects(stale.tools.get("list_append_target").execute("stale-between", {}, undefined, undefined, stale.ctx),
+		(error: any) => error.kind === "stale" && error.exitCode === 3);
+	assert.equal(await readFile(stale.path, "utf8"), initial + "\nExternal edit.\n");
+});
+
 test("Mellum scoped checkbox state preserves duplicate tasks in a separate list", async t => {
 	const initial = "# Notebook\n\n## Errands\n\n- [ ] Collect samples\n  - [x] Label jars\n  - [x] Calibrate scale\n\n## Archive tasks\n\n- [x] Label jars\n";
 	const prompt = 'In note.md: Make "Label jars" unchecked under Errands; leave the archive list alone.';

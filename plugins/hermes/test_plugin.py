@@ -1884,6 +1884,73 @@ def test_mellum_same_row_compound():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_two_anchor_insertion():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    request = 'In Agenda, place "Questions" after Demo and before Cleanup.'
+    check('Mellum owns both ordered insertion anchors', literal.atomic_literal(request) == {
+        'kind': 'add-item', 'list': 'Agenda', 'text': 'Questions', 'after': 'Demo', 'before': 'Cleanup'})
+    check('Mellum two-anchor grammar preserves quoted literal content', literal.atomic_literal(
+        'In "Office > Agenda", insert "Discuss and decide" after "Open meeting" and before "Close meeting".') == {
+        'kind': 'add-item', 'list': 'Office > Agenda', 'text': 'Discuss and decide',
+        'after': 'Open meeting', 'before': 'Close meeting'})
+    for bad in ('Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+                request + '\nSet draft to true.', request.replace('Demo and', 'Demo if approved and'),
+                request.replace('Cleanup.', 'Cleanup and report the budget.'), request.replace('"Questions"', '" Questions"')):
+        check('Mellum two-anchor insertion refuses partial instructions ' + bad, literal.atomic_literal(bad) is None)
+    prefix = '# Notebook\n\n## Agenda\n\n'
+    def fresh(body):
+        path = Path(tempfile.mkdtemp(prefix='incise-two-anchor-')) / 'note.md'
+        path.write_text(prefix + body)
+        return path
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_lists', 'list_get', 'list_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='two-anchor', task_id='task', turn_id='turn')
+    def prepare(path, model='mellum21-instruct-q8'):
+        adapter.pre_llm_call(**meta, model=model, user_message=f'In `{path}`: {request}')
+        return adapter._states[(meta['session_id'], meta['task_id'])].spec
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for before, after in (
+                ('4) Welcome\n5) Demo\n6) Cleanup\n', '4) Welcome\n5) Demo\n6) Questions\n7) Cleanup\n'),
+                ('4) Welcome\n5) Demo\n   - Child\n6) Cleanup\n', '4) Welcome\n5) Demo\n   - Child\n6) Questions\n7) Cleanup\n'),
+                ('- Parent\n  4) Welcome\n  5) Demo\n  6) Cleanup\n', '- Parent\n  4) Welcome\n  5) Demo\n  6) Questions\n  7) Cleanup\n'),
+                ('- Welcome\n- Demo\n- Cleanup\n', '- Welcome\n- Demo\n- Questions\n- Cleanup\n')):
+            path = fresh(before)
+            spec = prepare(path)
+            check('Mellum two-anchor preparation copies list address and validated after anchor', spec is not None
+                  and spec.arguments({}) == {'list': {'heading': 'Notebook > Agenda', 'ordinal': 0},
+                      'text': 'Questions', 'after': 'Demo'} and path.read_text() == prefix + before)
+            result = json.loads(adapter.tool_execution('list_append_target', args={},
+                next_call=lambda args: adapter.execute('list_append_target', args, **meta), **meta))
+            check('Mellum two-anchor insertion preserves numbering,delimiter and descendants', not result.get('error')
+                  and path.read_text() == prefix + after)
+            check('Mellum two-anchor insertion carries actual final-hash check', result.get('verification', {}).get('verified') is True
+                  and result['verification']['report']['hash'] == result.get('hash'))
+        for body in ('4) Demo\n5) Other\n6) Cleanup\n', '4) Cleanup\n5) Demo\n',
+                     '4) Demo\n5) Cleanup\n6) Cleanup\n', '4) Demo\n5) Questions\n6) Cleanup\n',
+                     '4) Demo\n   - Cleanup\n5) End\n'):
+            path = fresh(body)
+            check('Mellum two-anchor insertion declines inconsistent anchors ' + body,
+                  prepare(path) is None and path.read_text() == prefix + body)
+        path = fresh('4) Welcome\n5) Demo\n6) Cleanup\n')
+        original_read = plugin.safe_routed._run_read
+        def drifted(operation, path, args=None):
+            value = original_read(operation, path, args)
+            return {**value, 'hash': '0' * 64} if value and operation == 'items' else value
+        with patch.object(plugin.safe_routed, '_run_read', side_effect=drifted):
+            check('Mellum two-anchor insertion rejects mixed reader hashes', prepare(path) is None)
+        prepare(path)
+        call('frontmatter_edit', {'path': str(path), 'action': 'set', 'key': 'external', 'value': True})
+        external = path.read_bytes()
+        refused = json.loads(adapter.execute('list_append_target', {}, **meta))
+        check('Mellum two-anchor insertion preserves intervening external changes', refused.get('stale') is True
+              and path.read_bytes() == external)
+        for model in ('other', 'mellum21-thinking-q8'):
+            check('Mellum two-anchor insertion retains exact-model scope ' + model, prepare(path, model=model) is None)
+
+
 def test_mellum_scoped_checkbox_state():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -3733,6 +3800,7 @@ def main():
     test_mellum_named_row_assignment()
     test_mellum_scoped_row_and_task_forms()
     test_mellum_same_row_compound()
+    test_mellum_two_anchor_insertion()
     test_mellum_scoped_checkbox_state()
     test_mellum_checkbox_preservation()
     test_mellum_atomic_literal_requests()

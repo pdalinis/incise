@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import test from "node:test";
@@ -28,6 +28,34 @@ function apply(path: string, binding: LiteralBinding) {
 	assert.equal(checked.hash, result.hash);
 	assert.equal(checked.status, "clean");
 }
+
+test("two-anchor list insertion preserves numbering, delimiters and sibling subtrees", async () => {
+	const work = mkdtempSync(resolve(tmpdir(), "incise-two-anchor-"));
+	try {
+		const path = resolve(work, "note.md");
+		const request = literalRequest('In Agenda, place "Questions" after Demo and before Cleanup.')!;
+		for (const [before, after] of [
+			['4) Welcome\n5) Demo\n6) Cleanup\n', '4) Welcome\n5) Demo\n6) Questions\n7) Cleanup\n'],
+			['4) Welcome\n5) Demo\n   - Child\n6) Cleanup\n', '4) Welcome\n5) Demo\n   - Child\n6) Questions\n7) Cleanup\n'],
+			['- Parent\n  4) Welcome\n  5) Demo\n  6) Cleanup\n', '- Parent\n  4) Welcome\n  5) Demo\n  6) Questions\n  7) Cleanup\n'],
+			['- Welcome\n- Demo\n- Cleanup\n', '- Welcome\n- Demo\n- Questions\n- Cleanup\n'],
+		]) {
+			const prefix = '# Notebook\n\n## Agenda\n\n';
+			writeFileSync(path, prefix + before);
+			const binding = (await bindLiteralRequest(request, readers(path)))!;
+			assert.equal(binding.operation, "list-add-item");
+			assert.deepEqual(binding.arguments, { list: { heading: "Notebook > Agenda", ordinal: 0 }, text: "Questions", after: "Demo" });
+			apply(path, binding);
+			assert.equal(readFileSync(path, "utf8"), prefix + after);
+		}
+		for (const list of ['4) Demo\n5) Other\n6) Cleanup\n', '4) Cleanup\n5) Demo\n',
+			'4) Demo\n5) Cleanup\n6) Cleanup\n', '4) Demo\n5) Questions\n6) Cleanup\n',
+			'4) Demo\n   - Cleanup\n5) End\n']) {
+			writeFileSync(path, '# Notebook\n\n## Agenda\n\n' + list);
+			assert.equal(await bindLiteralRequest(request, readers(path)), undefined, list);
+		}
+	} finally { rmSync(work, { recursive: true, force: true }); }
+});
 
 test("a grounded checkbox binding changes its state without moving the nested item", async () => {
 	const work = mkdtempSync(resolve(tmpdir(), "incise-literal-checkbox-"));

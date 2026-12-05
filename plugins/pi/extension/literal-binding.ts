@@ -69,6 +69,14 @@ export async function bindLiteralRequest(request: LiteralRequest, readers: Liter
 	const anchor = request.kind === "set-checked" || request.kind === "remove-task" ? request.item : request.after;
 	const items = current.value.filter(item => item.text === anchor);
 	if (items.length !== 1) return;
+	if (request.kind === "add-item" && request.before !== undefined) {
+		const following = current.value.filter(item => item.text === request.before);
+		if (following.length !== 1 || current.value.some(item => item.text === request.text)) return;
+		const nextSibling = current.value.slice(current.value.indexOf(items[0]) + 1)
+			.find(item => item.depth <= items[0].depth);
+		if (nextSibling !== following[0] || following[0].depth !== items[0].depth ||
+			following[0].parent !== items[0].parent) return;
+	}
 	if (request.kind === "set-checked" &&
 		(items[0].checked === null || (!allowUnchanged && items[0].checked === request.checked))) return;
 	if (request.kind === "remove-task") {

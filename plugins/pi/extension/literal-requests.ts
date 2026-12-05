@@ -4,7 +4,7 @@ export type LiteralRequest =
 	| { kind: "insert-child"; section: string; heading: string; position: "first-child" | "last-child"; body: string }
 	| { kind: "set-level"; section: string; level: number }
 	| { kind: "rename"; section: string; heading: string }
-	| { kind: "add-item"; list: string; text: string; after: string }
+	| { kind: "add-item"; list: string; text: string; after: string; before?: string }
 	| { kind: "remove-task"; list: string; item: string }
 	| { kind: "set-checked"; list: string; item: string; checked: boolean; preserveList?: string };
 
@@ -61,14 +61,20 @@ export function literalRequest(prompt: string): LiteralRequest | undefined {
 }
 
 /** Complete task requests only; unquoted names cannot absorb another clause. */
-function literalTaskRequest(request: string): Extract<LiteralRequest, { kind: "set-checked" | "remove-task" }> | undefined {
+function literalTaskRequest(request: string): Extract<LiteralRequest, { kind: "set-checked" | "remove-task" | "add-item" }> | undefined {
 	const name = (raw: string): string | undefined => {
 		const value = title(raw);
 		if (!value || (!/^["“]/.test(raw.trim()) && (/[,:]/.test(raw) ||
 			/\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b/i.test(raw)))) return;
 		return value;
 	};
-	let match = /^make\s+"([^"\r\n]+)"\s+(checked|unchecked)\s+(?:under|in)\s+(.+?);\s*leave\s+(?:the\s+)?(.+?)\s+list\s+alone\s*[.!]?$/i.exec(request);
+	let match = /^in\s+(.+?),\s*(?:place|insert|add)\s+"([^"\r\n]+)"\s+after\s+(.+?)\s+and\s+before\s+(.+?)\s*[.!]?$/i.exec(request);
+	if (match) {
+		const list = name(match[1]), after = name(match[3]), before = name(match[4]);
+		if (!list || !after || !before || match[2] !== match[2].trim()) return;
+		return { kind: "add-item", list, text: match[2], after, before };
+	}
+	match = /^make\s+"([^"\r\n]+)"\s+(checked|unchecked)\s+(?:under|in)\s+(.+?);\s*leave\s+(?:the\s+)?(.+?)\s+list\s+alone\s*[.!]?$/i.exec(request);
 	if (match) {
 		const list = name(match[3]), preserveList = name(match[4]);
 		if (match[1] !== match[1].trim() || !list || !preserveList) return;

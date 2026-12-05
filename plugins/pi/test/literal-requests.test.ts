@@ -48,6 +48,17 @@ test("scoped checkbox state owns a separate list-preservation constraint", () =>
 		request.replace('"Label pigments"', '" Label pigments"')]) assert.equal(literalRequest(bad), undefined, bad);
 });
 
+test("relative insertion owns both anchors and rejects additional instructions", () => {
+	const request = 'In Session order, place "Questions" after Demonstration and before Cleanup.';
+	assert.deepEqual(literalRequest(request), { kind: "add-item", list: "Session order", text: "Questions", after: "Demonstration", before: "Cleanup" });
+	assert.deepEqual(literalRequest('In "Office > Agenda", insert "Discuss and decide" after "Open meeting" and before "Close meeting".'),
+		{ kind: "add-item", list: "Office > Agenda", text: "Discuss and decide", after: "Open meeting", before: "Close meeting" });
+	for (const bad of ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+		request + '\nSet draft to true.', request.replace('Demonstration and', 'Demonstration if approved and'),
+		request.replace('Cleanup.', 'Cleanup and report the budget.'), request.replace('"Questions"', '" Questions"')])
+		assert.equal(literalRequest(bad), undefined, bad);
+});
+
 test("literal heading levels do not absorb unrelated requested changes", () => {
 	assert.deepEqual(literalRequest('Make "Travel > Access" a level-2 heading, retaining its text.'),
 		{ kind: "set-level", section: "Travel > Access", level: 2 });
