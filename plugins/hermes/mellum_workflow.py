@@ -152,6 +152,11 @@ def argument_remedy(prompt, tool_name, args):
                             "This call was not executed.")
     if tool_name != "section_edit" or not isinstance(args, dict):
         return None
+    from . import mellum_table
+    if mellum_table.literal_row_add(prompt):
+        return ("This request adds a row to an existing table. Use md_tables then table_edit action add-row "
+                "with one value per inspected column. A section append separates the new line from the table "
+                "and does not add a table row. This call was not executed.")
     from . import mellum_literal_plan
     task = mellum_literal_plan.atomic_literal(prompt)
     if task and task.get('kind') == 'add-task' and 'checked' in task:

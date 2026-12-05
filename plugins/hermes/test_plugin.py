@@ -1541,6 +1541,104 @@ def test_mellum_ordered_row_addition():
               and Path(path).read_bytes() == external)
 
 
+def test_mellum_named_row_addition():
+    from unittest.mock import patch
+    from incise import mellum_table, mellum_workflow
+
+    request = 'Append a Materials row with Material Cotton tape, Quantity 4 spools, Location Shelf B, and Owner Noor.'
+    check('Mellum owns complete column-labelled row addition', mellum_table.literal_row_add(request) == {
+        'heading': 'Materials', 'named_cells': ['Material Cotton tape', 'Quantity 4 spools', 'Location Shelf B', 'Owner Noor']})
+    for bad in ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+                request + '\nSet ready to true.', request.replace('Shelf B', 'bad | cell'),
+                request.replace('Materials row', 'Materials if approved row'),
+                request.replace('4 spools', ''), request.replace('Shelf B', '"a,b"')]:
+        check('Named row addition declines partial or unsafe intent ' + bad,
+              mellum_table.literal_row_add(bad) is None)
+    check('Named row request refuses section-family detour', 'table_edit' in mellum_workflow.argument_remedy(
+        request, 'section_edit', {'action': 'append', 'text': '| Cotton tape | 4 spools | Shelf B | Noor |'}))
+    check('Existing positional row syntax also refuses orphan-row section append',
+          'table_edit' in mellum_workflow.argument_remedy(
+              'Add this equipment entry at the end of Equipment: West dinghy, evening, Jules.',
+              'section_edit', {'action': 'append'}))
+    check('Ordinary section prose append remains available', mellum_workflow.argument_remedy(
+        'Append "A row with new information is pending." to Journal.', 'section_edit', {'action': 'append'}) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['table_edit', 'md_tables', 'section_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='named-row-addition', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        path = scratch(fixture)
+        before = Path(path).read_bytes()
+        with patch.object(plugin.safe_routed, '_run_read', wraps=plugin.safe_routed._run_read) as reads:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {request}')
+        spec = adapter._states[(meta['session_id'], meta['task_id'])].spec
+        check('Named row binds actual columns without editing', spec is not None
+              and [call.args[0] for call in reads.call_args_list] == ['tables']
+              and Path(path).read_bytes() == before and spec.arguments({}) == {
+                  'table': {'heading': 'Studio notebook > Materials', 'ordinal': 0},
+                  'values': ['Cotton tape', '4 spools', 'Shelf B', 'Noor']})
+        bad = {'path': path, 'action': 'append', 'section': {'heading': 'Materials'},
+               'text': '| Cotton tape | 4 spools | Shelf B | Noor |'}
+        dispatched = []
+        blocked = adapter.pre_tool_call('section_edit', args=bad, **meta)
+        refused = json.loads(adapter.tool_execution('section_edit', args=bad,
+            next_call=lambda values: dispatched.append(values), **meta))
+        check('Named row blocks orphan-row section append at both boundaries',
+              blocked and blocked['action'] == 'block' and refused.get('error')
+              and not dispatched and Path(path).read_bytes() == before)
+        result = json.loads(adapter.tool_execution('table_add_row_target', args={},
+            next_call=lambda values: adapter.execute('table_add_row_target', values, **meta), **meta))
+        expected = before.replace(b'| Old wax | 1 block | Cupboard | Rae |\n',
+            b'| Old wax | 1 block | Cupboard | Rae |\n| Cotton tape | 4 spools | Shelf B | Noor |\n')
+        check('Named row appends inside table with all other bytes preserved', Path(path).read_bytes() == expected)
+        check('Named row returns actual final-hash checker', result.get('verification', {}).get('verified')
+              and result['verification']['report']['hash'] == result['hash'])
+        packet = plugin.runner.invoke(['rows', path, '--args', json.dumps({'table': {'heading': 'Materials'}})])[1]
+        check('Actual table reader recognizes added row as fourth table member',
+              packet.get('rows', {}).get('total') == 4
+              and packet['rows']['rows'][-1] == ['Cotton tape', '4 spools', 'Shelf B', 'Noor'])
+        for wording in [request.replace('Materials row', 'Missing row'),
+                        request.replace('Quantity 4 spools, ', ''),
+                        request.replace('Owner Noor', 'Unknown Noor'),
+                        request.replace('Owner Noor', 'Quantity Noor')]:
+            path = scratch(fixture)
+            before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {wording}')
+            check('Named row refuses missing unknown duplicate or incomplete columns ' + wording,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None
+                  and Path(path).read_bytes() == before)
+            check('Unprepared named row still blocks section-family bypass ' + wording,
+                  adapter.pre_tool_call('section_edit', args={'path': path, 'action': 'append'}, **meta)['action'] == 'block')
+        path = scratch(fixture)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {request}')
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'external', 'value': 'keep'})
+        external = Path(path).read_bytes()
+        refused = json.loads(adapter.execute('table_add_row_target', {}, **meta))
+        check('Named row stale refusal preserves external changes', refused.get('stale') is True
+              and Path(path).read_bytes() == external)
+        with tempfile.TemporaryDirectory(prefix='incise-named-row-') as directory:
+            path = str(Path(directory) / 'supplies.md')
+            document = '# Supply log\n\n## Inventory\n\n| Handler | Units | Item |\n| --- | --- | --- |\n| Uma | 2 | Glue |\n\n## Notes\n\nRetain this.\n'
+            Path(path).write_text(document)
+            wording = 'Add an Inventory row with Item Canvas cord, Handler Rafi, and Units 7 packs.'
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {wording}')
+            spec = adapter._states[(meta['session_id'], meta['task_id'])].spec
+            check('Named row maps different labels into actual inspected column order',
+                  spec is not None and spec.arguments({})['values'] == ['Rafi', '7 packs', 'Canvas cord'])
+            adapter.execute('table_add_row_target', {}, **meta)
+            check('Independent named row preserves exact document and row membership',
+                  Path(path).read_text() == document.replace('| Uma | 2 | Glue |\n',
+                      '| Uma | 2 | Glue |\n| Rafi | 7 packs | Canvas cord |\n'))
+            ambiguous = '# Log\n\n## Inventory\n\n| Owner | Owner name |\n| --- | --- |\n| A | B |\n'
+            Path(path).write_text(ambiguous)
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: '
+                'Append an Inventory row with Owner Rafi, and Owner name Uma.')
+            check('Named row refuses ambiguous overlapping column-label prefixes',
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None
+                  and Path(path).read_text() == ambiguous)
+
+
 def test_mellum_literal_table_source():
     from unittest.mock import patch
     from incise import mellum_table
@@ -4351,6 +4449,7 @@ def main():
     test_mellum_section_compound_binding()
     test_mellum_literal_table_source()
     test_mellum_ordered_row_addition()
+    test_mellum_named_row_addition()
     test_mellum_named_row_assignment()
     test_mellum_scoped_row_and_task_forms()
     test_mellum_same_row_compound()

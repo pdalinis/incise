@@ -19,23 +19,32 @@ def bare_pipe(text):
 
 
 def literal_row_add(prompt):
-    """Own one unquoted comma-separated row in the inspected column order."""
+    """Own one complete unquoted row, positional or labelled by inspected columns."""
     text = request_text(prompt)
     if text is None:
         return None
     match = re.fullmatch(
         r'add\s+(?:this|an?)\s+(?:[A-Za-z][A-Za-z-]*\s+)?(?:entry|row)\s+'
         r'at\s+the\s+end\s+of\s+(.+?):\s*(.+?)\s*\.?', text, re.I)
+    named = False
+    if not match:
+        match = re.fullmatch(
+            r'(?:append|add)\s+an?\s+(.+?)\s+row\s+with\s+(.+?)\s*\.?', text, re.I)
+        named = True
     if not match:
         return None
     heading = title(match[1])
     values = [value.strip() for value in match[2].split(',')]
+    if named:
+        values[-1] = re.sub(r'^and\s+', '', values[-1], flags=re.I)
+        if any(not re.search(r'\S\s+\S', value) for value in values):
+            return None
     unsafe = r'["“”`\r\n.!?;:]|\b(?:if|unless|then|and|also|before|after|when|wait|ask|only|except)\b'
     if (not heading or re.search(unsafe, heading, re.I) or not 2 <= len(values) <= 32
             or any(not value or len(value) > 240 or re.search(unsafe, value, re.I)
                    or bare_pipe(value) for value in values)):
         return None
-    return {'heading': heading, 'values': values}
+    return {'heading': heading, 'named_cells' if named else 'values': values}
 
 
 def prepare_row_add(request, path):
@@ -44,14 +53,31 @@ def prepare_row_add(request, path):
     if not valid_hash(packet):
         return None
     table = host.resolve_table_entry(host.parse_table_summary(str(packet.get('text', ''))), request['heading'])
-    if (not table or len(table.columns) != len(request['values'])
+    cells = request.get('named_cells', request.get('values', []))
+    if (not table or len(table.columns) != len(cells)
             or len(set(table.columns)) != len(table.columns)):
         return None
+    values = list(cells)
+    if 'named_cells' in request:
+        assigned = {}
+        for cell in cells:
+            matches = [(column, re.fullmatch(re.escape(column) + r'\s+(.+)', cell, re.I))
+                       for column in table.columns]
+            matches = [(column, match[1]) for column, match in matches if match]
+            if len(matches) != 1 or matches[0][0] in assigned:
+                return None
+            column, value = matches[0]
+            if not value.strip() or value != value.strip():
+                return None
+            assigned[column] = value
+        if set(assigned) != set(table.columns):
+            return None
+        values = [assigned[column] for column in table.columns]
     return host.RouteSpec('table-add-row-target', path,
         host._schema('table_add_row_target',
                      'Add the complete row in the inspected column order. The host owns every cell; supply no arguments.'),
         'table-add-row', True, lambda _params: {
-            'table': {'heading': table.heading, 'ordinal': table.ordinal}, 'values': list(request['values'])},
+            'table': {'heading': table.heading, 'ordinal': table.ordinal}, 'values': values},
         'Incise resolved the complete comma-separated row against the inspected column order. '
         'Use table_add_row_target once with no arguments; the host supplies the exact cells and guarded input hash.',
         hash=packet['hash'], inspection=f'Host inspection: tables at input hash {packet["hash"]}; '
