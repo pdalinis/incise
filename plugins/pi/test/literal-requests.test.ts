@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { literalRequest } from "../extension/literal-requests.ts";
+import { clarifyingRename, literalRequest } from "../extension/literal-requests.ts";
+
+test("ambiguity-aware rename requires the repeated target and complete wait instruction", () => {
+	const request = 'Rename Log to "Updates". If multiple sections match Log, ask which full heading path I mean and wait without editing.';
+	assert.deepEqual(clarifyingRename(request), { kind: "rename", section: "Log", heading: "Updates" });
+	assert.deepEqual(literalRequest(request), { kind: "rename", section: "Log", heading: "Updates" });
+	assert.deepEqual(clarifyingRename('In `notes.md`: Rename the "Research and Notes" heading to "Next steps". If multiple headings match "Research and Notes", ask me which full heading path I mean and wait without editing.'),
+		{ kind: "rename", section: "Research and Notes", heading: "Next steps" });
+	for (const bad of ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Archive.', request + '\nInspect the note.',
+		request.replace('match Log,', 'match Journal,'), request.replace('Log to', 'Log if approved to'),
+		request.replace('"Updates"', '" Updates"'), request.replace('without editing.', 'without editing unless approved.')])
+		assert.equal(clarifyingRename(bad), undefined, bad);
+});
 
 test("file context does not become part of a literal semantic address", () => {
 	assert.deepEqual(literalRequest('In `field notes.md`: Append this exact sentence to Trip log: "Bring the blue bag."'),

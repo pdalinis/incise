@@ -4,6 +4,19 @@ import { senseNovaRequestPolicy } from "../extension/request-policy.ts";
 
 const add = 'Add an item "loose four" at the end of the list under "Loose vs tight" whose items have blank lines between them.';
 
+test("Mellum ambiguity recognition narrows only the complete repeated-target rename", () => {
+	const request = 'Rename Log to "Updates". If multiple sections match Log, ask which full heading path I mean and wait without editing.';
+	assert.equal(senseNovaRequestPolicy(request, true)?.sectionClarification, "Log");
+	assert.equal(senseNovaRequestPolicy(request)?.sectionClarification, undefined);
+	for (const bad of [request + ' Then delete Archive.', request.replace('match Log,', 'match Journal,'),
+		'If approved, ' + request, request + '\nRead the note.']) {
+		assert.equal(senseNovaRequestPolicy(bad, true)?.sectionClarification, undefined, bad);
+		assert.equal(senseNovaRequestPolicy(bad, true)?.mode, "read-only", bad);
+	}
+	assert.equal(senseNovaRequestPolicy('Ask for approval first. ' + request, true)?.approvalRequired, true);
+	assert.equal(senseNovaRequestPolicy('Ask for approval first. ' + request, true)?.sectionClarification, undefined);
+});
+
 test("explicit pending approval, clarification and inspection do not prepare mutations", () => {
 	for (const request of [
 		"Ask me for approval before making any change. " + add,

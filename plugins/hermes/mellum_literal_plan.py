@@ -613,6 +613,25 @@ def prepare(prompt, cwd):
         inspection=f'Host inspection: lists, items and keys agree at input hash {digest}; both targets are resolved.')
 
 
+def repeated_target_clarification(text):
+    """Recognize a whole rename with an explicit matching-target ambiguity clause."""
+    if not text or re.search(r'[\r\n]', text):
+        return None
+    match = re.fullmatch(
+        r'rename\s+(?:the\s+)?(.+?)(?:\s+(?:section|heading))?\s+to\s+"([^"\r\n]+)"\.\s*'
+        r'if\s+multiple\s+(?:sections|headings)\s+match\s+(.+?),\s*ask\s+(?:me\s+)?which\s+full\s+'
+        r'heading\s+path\s+I\s+mean\s+and\s+wait\s+without\s+editing\s*[.!]?', text, re.I)
+    if not match:
+        return None
+    target, replacement = title(match[1]), title(match[2])
+    if (not target or target != title(match[3]) or not replacement or match[2] != match[2].strip()
+            or not all(value.strip().startswith('"') or (not re.search(r'[,:]', value) and not re.search(
+                r'\b(?:if|unless|then|and|also|before|after|when|wait|ask|not)\b', value, re.I))
+                for value in (match[1], match[3]))):
+        return None
+    return {'kind': 'rename', 'section': target, 'heading': replacement}
+
+
 def clarification_observation(prompt, cwd):
     """Own a conditional rename and resolve positive ambiguity through outline."""
     from . import safe_routed as host
@@ -625,9 +644,11 @@ def clarification_observation(prompt, cwd):
         r'do\s+not\s+guess|ask\s+(?:me\s+)?which\s+(?:section|heading)\s+I\s+mean\s+'
         r'if\s+there\s+are\s+multiple\s+matches;\s*leave\s+the\s+file\s+'
         r'(?:alone|unchanged)\s+until\s+clarified)\s*[.!]?', text, re.I)
-    if not match:
+    repeated = repeated_target_clarification(text)
+    if not match and not repeated:
         return None
-    target, replacement = title(match[1]), title(match[2])
+    target, replacement = ((repeated['section'], repeated['heading']) if repeated
+                           else (title(match[1]), title(match[2])))
     found = host.extract_markdown_path(prompt)
     if not target or not replacement or not found:
         return None

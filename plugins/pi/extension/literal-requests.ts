@@ -106,6 +106,16 @@ function literalTaskRequest(request: string): Extract<LiteralRequest, { kind: "s
 /** The entire rename and ambiguity instruction must be owned before narrowing. */
 export function clarifyingRename(prompt: string): Extract<LiteralRequest, { kind: "rename" }> | undefined {
 	const request = prompt.trim().replace(/^in\s+(?:`[^`\r\n]+\.md`|@?[A-Za-z0-9_./-]+\.md)\s*[:,]\s*/i, "");
+	const repeated = !/[\r\n]/.test(request) && /^rename\s+(?:the\s+)?(.+?)(?:\s+(?:section|heading))?\s+to\s+"([^"\r\n]+)"\.\s*if\s+multiple\s+(?:sections|headings)\s+match\s+(.+?),\s*ask\s+(?:me\s+)?which\s+full\s+heading\s+path\s+I\s+mean\s+and\s+wait\s+without\s+editing\s*[.!]?$/i.exec(request);
+	if (repeated) {
+		const section = title(repeated[1]), condition = title(repeated[3]), heading = title('"' + repeated[2] + '"');
+		if (section && section === condition && heading && repeated[2] === repeated[2].trim() &&
+			[1, 3].every(index => /^["“]/.test(repeated[index].trim()) ||
+				(!/[,:]/.test(repeated[index]) && !/\b(?:if|unless|then|and|also|before|after|when|wait|ask|not)\b/i.test(repeated[index])))) {
+			return { kind: "rename", section, heading };
+		}
+		return;
+	}
 	const match = /^rename\s+(?:the\s+)?(.+?)\s+(?:section|heading)\s+to\s+"([^"\r\n]+)"\.\s*if\s+more\s+than\s+one\s+(?:section|heading)\s+matches,\s*ask\s+me\s+which\s+one;\s*do\s+not\s+guess\s*[.!]?$/i.exec(request);
 	if (!match) return;
 	const section = title(match[1]), heading = title('"' + match[2] + '"');

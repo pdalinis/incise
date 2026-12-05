@@ -3060,17 +3060,19 @@ def test_mellum_readonly_display_guidance():
         check("Other model read-only guidance is unchanged", 'Do not echo extra JSON backslashes' not in str(other['messages']))
 
 
-def test_mellum_observed_clarification_paths(noun_free=False):
+def test_mellum_observed_clarification_paths(noun_free=False, repeated_target=False):
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
     adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
         standard_tools=['section_edit', 'md_outline'], serialize_write=plugin._serialize_write,
         tool_error=plugin.tool_error, tool_result=plugin.tool_result)
     meta = dict(session_id='observed-clarification', task_id='task', turn_id='turn')
-    path = scratch('bench/synthetic/mellum-kb-independent2-20261204/commons.md'
+    path = scratch('bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md' if repeated_target else
+                   'bench/synthetic/mellum-kb-independent2-20261204/commons.md'
                    if noun_free else 'bench/synthetic/mellum-kb-v4-20261204/atlas.md')
     before = Path(path).read_bytes()
-    text = ('Rename History to "Timeline". Ask which section I mean if there are multiple matches; leave the file alone until clarified.'
+    text = ('Rename Log to "Updates". If multiple sections match Log, ask which full heading path I mean and wait without editing.'
+            if repeated_target else 'Rename History to "Timeline". Ask which section I mean if there are multiple matches; leave the file alone until clarified.'
             if noun_free else 'Rename the Notes section to "Observations". If more than one section matches, ask me which one; do not guess.')
     prompt = f'In `{path}`: ' + text
     foreign = [{'type': 'function', 'function': {'name': name, 'parameters': {}}}
@@ -3081,7 +3083,8 @@ def test_mellum_observed_clarification_paths(noun_free=False):
         state = adapter._states[(meta['session_id'], meta['task_id'])]
         observation = state.mellum_clarification
         check("Mellum clarification copies only real full outline paths", observation is not None
-              and observation['candidates'] == (['Commons Notebook > Work > Kestrel > History', 'Commons Notebook > Archive > History']
+              and observation['candidates'] == (['Studio notebook > Experiments > Glaze trials > Log', 'Studio notebook > Index > Log']
+                  if repeated_target else ['Commons Notebook > Work > Kestrel > History', 'Commons Notebook > Archive > History']
                   if noun_free else ['Personal Atlas > Projects > Notes', 'Personal Atlas > Journal > Notes']))
         check("Mellum clarification remains read-only with no bound edit", state.policy.kind == 'clarification'
               and state.spec is None and Path(path).read_bytes() == before)
@@ -3098,8 +3101,8 @@ def test_mellum_observed_clarification_paths(noun_free=False):
         check("Observed clarification still blocks mutations", adapter.pre_tool_call('section_edit',
               session_id=meta['session_id'], task_id=meta['task_id'])['action'] == 'block')
         for unsupported in [prompt + ' Also append "Extra" to Journal.', prompt + '\nRead the note.',
-                            prompt.replace('History to', 'Archive to') if noun_free else prompt.replace('Notes section', 'Journal section'),
-                            prompt.replace('History to', 'Absent to') if noun_free else prompt.replace('Notes section', 'Absent section')]:
+                            prompt.replace('Log', 'Journal') if repeated_target else prompt.replace('History to', 'Archive to') if noun_free else prompt.replace('Notes section', 'Journal section'),
+                            prompt.replace('Log', 'Absent') if repeated_target else prompt.replace('History to', 'Absent to') if noun_free else prompt.replace('Notes section', 'Absent section')]:
             adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=unsupported)
             state = adapter._states[(meta['session_id'], meta['task_id'])]
             check("Unowned/unique/missing request does not invent positive ambiguity " + unsupported,
@@ -3117,6 +3120,22 @@ def test_mellum_observed_clarification_paths(noun_free=False):
               and observation['question'] not in stale['messages'][-1]['content'] and Path(path).read_bytes() == after_external)
         adapter.pre_llm_call(**meta, model='sensenova-loop-9b-q8', user_message=prompt)
         check("Other model policies do not inherit Mellum clarification observations", adapter._states[(meta['session_id'], meta['task_id'])].mellum_clarification is None)
+
+
+def test_mellum_repeated_clarification_literal():
+    from incise import mellum_literal_plan as literal
+    request = 'Rename Log to "Updates". If multiple sections match Log, ask which full heading path I mean and wait without editing.'
+    check('Mellum repeated clarification owns entire rename and condition', literal.repeated_target_clarification(request) == {
+        'kind': 'rename', 'section': 'Log', 'heading': 'Updates'})
+    check('Mellum repeated clarification keeps quoted intent words literal', literal.repeated_target_clarification(
+        'Rename the "Research and Notes" heading to "Next steps". If multiple headings match "Research and Notes", ask me which full heading path I mean and wait without editing.') == {
+        'kind': 'rename', 'section': 'Research and Notes', 'heading': 'Next steps'})
+    for bad in ('Do not ' + request, 'If approved, ' + request, request + ' Then delete Archive.',
+                request + '\nInspect the note.', request.replace('match Log,', 'match Journal,'),
+                request.replace('Log to', 'Log if approved to'), request.replace('"Updates"', '" Updates"'),
+                request.replace('without editing.', 'without editing unless approved.')):
+        check('Mellum repeated clarification refuses partial or inconsistent intent ' + bad,
+              literal.repeated_target_clarification(bad) is None)
 
 
 def test_mellum_possessive_approval_policy():
@@ -3874,6 +3893,8 @@ def main():
     test_mellum_possessive_approval_policy()
     test_mellum_observed_clarification_paths()
     test_mellum_observed_clarification_paths(noun_free=True)
+    test_mellum_observed_clarification_paths(repeated_target=True)
+    test_mellum_repeated_clarification_literal()
     test_mellum_readonly_display_guidance()
     test_sensenova_reply_only_policy()
     test_sensenova_prepared_reports()

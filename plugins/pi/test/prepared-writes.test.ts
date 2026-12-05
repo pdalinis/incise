@@ -47,7 +47,7 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 	installMellumWorkflow(pi, binary, ctx => ctx.model?.id === "mellum21-instruct-q8",
 		() => routing.requestPolicyState(), name => routing.markdownMutationRemedy(name), () => routing.preparedWriteBinding());
 	routing = installSafeRoutedProfile(pi, binary, { standardTools: standard, isEnabled: () => true,
-		requestPolicy: (_ctx, prompt) => senseNovaRequestPolicy(prompt), nativeCompletion: () => terminal,
+		requestPolicy: (ctx, prompt) => senseNovaRequestPolicy(prompt, ctx.model?.id === "mellum21-instruct-q8"), nativeCompletion: () => terminal,
 		prepareLiteralRequests: ctx => ctx.model?.id === "mellum21-instruct-q8",
 		prepareContextualTable: () => contextual, useOperationDelta: () => true });
 	const ctx = { cwd: directory, model: { id: model },
@@ -61,6 +61,42 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 		async checkNative() { return JSON.parse((await execute(binary.path, ["check", path, "--json"], { encoding: "utf8" })).stdout); },
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
+
+test("Mellum repeated-target clarification reports only actual paths and refuses stale observations", async t => {
+	const initial = '# Notebook\n\n## Research\n\n### Project\n\n#### Checks\n\n##### Witness\n\nKeep.\n\n#### Log\n\nFirst.\n\n## Archive\n\n### Log\n\nSecond.\n';
+	const prompt = 'In note.md: Rename Log to "Updates". If multiple sections match Log, ask which full heading path I mean and wait without editing.';
+	const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await h.start(prompt);
+	assert.equal(h.routing.preparedWriteBinding(), undefined);
+	assert.equal(h.routing.requestPolicyState()?.policy?.mode, "read-only");
+	const tool = h.tools.get("section_clarification_target");
+	assert.ok(tool);
+	await assert.rejects(tool.execute("args", { heading: "Invented" }, undefined, undefined, h.ctx), /takes no arguments/);
+	const result = await tool.execute("clarify", {}, undefined, undefined, h.ctx);
+	assert.equal(result.terminate, true);
+	assert.deepEqual(result.details.candidates, ["Notebook > Research > Project > Log", "Notebook > Archive > Log"]);
+	assert.equal(result.details.hash, (await h.checkNative()).hash);
+	assert.equal(result.content[0].text, 'Unchanged: more than one section matches "Log":\n- Notebook > Research > Project > Log\n- Notebook > Archive > Log\nWhich section should I rename?');
+	assert.equal(await readFile(h.path, "utf8"), initial);
+	for (const [document, model, request] of [
+		[initial, "other", prompt], [initial, "sensenova-loop-9b-q8", prompt],
+		[initial, "mellum21-instruct-q8", prompt + ' Ask for approval first.'],
+		[initial, "mellum21-instruct-q8", prompt.replace('match Log,', 'match Journal,')],
+		['# Notebook\n\n## Log\n\nUnique.\n', "mellum21-instruct-q8", prompt],
+		['# Notebook\n\n## Other\n\nMissing.\n', "mellum21-instruct-q8", prompt],
+		['# Notebook\n\n## Log\n\nFirst.\n\n## Log\n\nSecond.\n', "mellum21-instruct-q8", prompt],
+	]) {
+		const declined = await harness(t, true, false, document, "note.md", model);
+		await declined.start(request);
+		assert.equal(declined.tools.has("section_clarification_target"), false, request);
+		assert.equal(await readFile(declined.path, "utf8"), document);
+	}
+	const stale = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await stale.start(prompt);
+	await writeFile(stale.path, initial + '\nExternal change.\n');
+	await assert.rejects(stale.tools.get("section_clarification_target").execute("stale", {}, undefined, undefined, stale.ctx), /changed after ambiguity inspection/);
+	assert.equal(await readFile(stale.path, "utf8"), initial + '\nExternal change.\n');
+});
 
 test("Mellum parent-first child insertion keeps existing subtrees and adjacent sections", async t => {
 	const initial = '# Notebook\n\n## Research\n\nKeep own body.\n\n### Existing\n\nKeep child.\n\n## Archive\n\nKeep neighbor.\n';
