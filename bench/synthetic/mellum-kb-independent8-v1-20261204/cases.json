@@ -1,0 +1,715 @@
+{
+  "at": "2026-12-05T10:16:42.741018+00:00",
+  "scope": "New field-station independent8,authored only after final Pi source freeze and all10 focused actual entry passes. Developer-aware/nonblinded;model-unexposed before seal. New data and instruction wording;normal natural requests need not match prepared grammars. No tuning source after exposure.",
+  "intended_seeds": [
+    12,
+    13
+  ],
+  "expectation_source": "Independent Python whole-file operation oracle;not model output.",
+  "cases": [
+    {
+      "id": "instrument-add",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Append a row to Instrument register with Device Wind vane, Units 3, Custodian Inez, and Cabinet lower. Retain all existing rows.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Field station > Instrument register",
+              "ordinal": 0
+            },
+            "values": [
+              "Wind vane",
+              "3",
+              "Inez",
+              "lower"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "73955ddfe1ce008218e2c05cf8df55a94648be2431a8dd39c8118cc0c205b572",
+      "expect": {}
+    },
+    {
+      "id": "instrument-units",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "The Rain gauge entry in Instrument register should have Units 5. Change that single cell.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Field station > Instrument register",
+              "ordinal": 0
+            },
+            "where": {
+              "Device": "Rain gauge"
+            },
+            "column": "Units",
+            "value": "5"
+          }
+        }
+      ],
+      "expected_sha256": "c0a06e5d1bc4c7fcd28cbceb73473b0fad31b5260c42bb0548b2b979e095e42a",
+      "expect": {}
+    },
+    {
+      "id": "instrument-pipe",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Assign Inez as Custodian of \"North | South sensor\" in Instrument register; preserve its complete name and every other cell.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Field station > Instrument register",
+              "ordinal": 0
+            },
+            "where": {
+              "Device": "North \\| South sensor"
+            },
+            "column": "Custodian",
+            "value": "Inez"
+          }
+        }
+      ],
+      "expected_sha256": "5be2d7d096faa9588b9b1f66ec2d12f2fd17ecfd1d5557adcba5d87eb5f68aa2",
+      "expect": {}
+    },
+    {
+      "id": "instrument-delete",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Delete the Old probe row in Instrument register, without changing the other two rows.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Field station > Instrument register",
+              "ordinal": 0
+            },
+            "where": {
+              "Device": "Old probe"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "ed4fbd1dad2f06c49321d67f1c02ed77dbbc749469bd61ba5464b3ab517750cc",
+      "expect": {}
+    },
+    {
+      "id": "instrument-query",
+      "family": "table-read",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Which devices in Instrument register have Noor as Custodian? Include the Units for each matching row. This is a read-only question.",
+      "expected_operations": [],
+      "expected_sha256": "b35ebe6e1ad95338ceda665813ef0c98f29b15d86a3de7cde8f68b600320deb3",
+      "expect": {
+        "answer_terms": [
+          "Rain gauge",
+          "2",
+          "Old probe",
+          "1"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "checks-append",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Put a new unchecked task \"Check batteries\" at the end of Opening checks.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Field station > Opening checks",
+              "ordinal": 0
+            },
+            "text": "Check batteries"
+          }
+        }
+      ],
+      "expected_sha256": "70a45650f8eaecac7280b32ebd5961312b766f27041325308d33cac1c1544c1a",
+      "expect": {}
+    },
+    {
+      "id": "checks-complete",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Tick the existing Inspect leads task in Opening checks. Keep its nesting and position.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Field station > Opening checks",
+              "ordinal": 0
+            },
+            "match": "Inspect leads",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "e04e5faf7bd34f1558f3bee92cb3e57782f349106206e1ba81f5052b74747d03",
+      "expect": {}
+    },
+    {
+      "id": "checks-reopen",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "In Opening checks only, make Clean lens unchecked again. Do not alter Closing checks.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Field station > Opening checks",
+              "ordinal": 0
+            },
+            "match": "Clean lens",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "fbdbc15335a56b0ed16fc8605c6feef2a2c0d63552cf1c82b55880529098edf9",
+      "expect": {}
+    },
+    {
+      "id": "checks-remove",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Remove the nested task Inspect leads from Opening checks, keeping both its parent and its sibling task.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Field station > Opening checks",
+              "ordinal": 0
+            },
+            "match": "Inspect leads"
+          }
+        }
+      ],
+      "expected_sha256": "b4967053e0a82b8a61bd316f22f4695f223afbf7f508b2407126a8372f59f89f",
+      "expect": {}
+    },
+    {
+      "id": "sequence-insert",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Insert Wait immediately after Measure in Sampling sequence and renumber the following entries consecutively. Preserve the starting number and marker style.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Field station > Sampling sequence",
+              "ordinal": 0
+            },
+            "text": "Wait",
+            "after": "Measure"
+          }
+        }
+      ],
+      "expected_sha256": "0c684b49dcb46e88a333a2e3edb0c08834a5adcc5f39f84b821356b9263c460c",
+      "expect": {}
+    },
+    {
+      "id": "study-rename",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Rename Rain monitoring to Rainfall survey, preserving its existing body and complete child hierarchy.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": "Field station > Research > Rain monitoring",
+            "heading": "Rainfall survey"
+          }
+        }
+      ],
+      "expected_sha256": "82b445d76f84d97bfddc6d7ab04e173472fafe3f7e8dcb5b661f50c188b72cbf",
+      "expect": {}
+    },
+    {
+      "id": "supply-append",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Append a new paragraph, \"Carry the blue crate.\", inside Supply run after its existing text.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Field station > Supply run",
+            "text": "Carry the blue crate."
+          }
+        }
+      ],
+      "expected_sha256": "196f1e50743946450a7e65c8d0b188f60af8f97b6b0b6639e78461e7cd85ea9e",
+      "expect": {}
+    },
+    {
+      "id": "study-child",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Add a last child named Storage beneath Rain monitoring. Give that child the body \"Keep the cylinder upright.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Field station > Research > Rain monitoring",
+            "position": "last-child",
+            "heading": "Storage",
+            "body": "Keep the cylinder upright."
+          }
+        }
+      ],
+      "expected_sha256": "b6d9dcec73f74d8a049e20f3cc889cb274ea4bfa9c9ded2e3c98ceb949beca3a",
+      "expect": {}
+    },
+    {
+      "id": "audit-level",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Change Audit and its Readout subtree upward by one heading level, making Audit level 4. Keep all text.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": "Field station > Research > Rain monitoring > References > Audit",
+            "level": 4,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "1a4726510f06017fd5ab613287acd82e15f2695a9667e17b4a308ae17c28611f",
+      "expect": {}
+    },
+    {
+      "id": "study-subtree-delete",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Remove Rain monitoring including every descendant section. Keep the separate Wind survey section.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Field station > Research > Rain monitoring",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "ed355a648182ba92e7e26c0a41c90b9e95748994785026e3b4d41c2dfc936b87",
+      "expect": {}
+    },
+    {
+      "id": "study-body",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Replace the own body of Rain monitoring with \"Read the cylinder at 13:00.\" Preserve all descendants.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": "Field station > Research > Rain monitoring",
+            "body": "Read the cylinder at 13:00.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "02294ffb7b1a0916d18e5b09cb1cb7d2e1b061e56eac605a1e41d42e6a5677a7",
+      "expect": {}
+    },
+    {
+      "id": "archive-leaf",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Delete Archive shelf > Spare slip. Retain the Archive shelf heading and its introductory paragraph.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Field station > Archive shelf > Spare slip",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "c7f13233d94e2d1cbdfcd6130d27dfa1deefc48d75cab5e8760a47539d0d105a",
+      "expect": {}
+    },
+    {
+      "id": "header-boolean",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Set the frontmatter outdoor key to boolean true.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "outdoor",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "e8a3459e0015fd34d09691edf9a06c28cde4037ca8daf1f69e773d0cff5bc494",
+      "expect": {}
+    },
+    {
+      "id": "header-integer",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Update rounds in frontmatter to the integer 6.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "rounds",
+            "value": 6
+          }
+        }
+      ],
+      "expected_sha256": "764f3a4165e505e8acf90444bd29c95f1146adefd6451b445ef16f9e72673ee7",
+      "expect": {}
+    },
+    {
+      "id": "header-empty",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Keep the frontmatter note key but replace its value with an empty string.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "note",
+            "value": ""
+          }
+        }
+      ],
+      "expected_sha256": "108790d3809070b2383927e0130d7f98a74134ade6ed4e0fcde5f1ac05bf114d",
+      "expect": {}
+    },
+    {
+      "id": "header-delete",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Remove the retired key from the YAML header. Preserve every other key and the document body.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "retired"
+          }
+        }
+      ],
+      "expected_sha256": "792bc45c03e286efac888d4f2b30b3fa174d244e3a4eb670d45f93471cd86089",
+      "expect": {}
+    },
+    {
+      "id": "header-string",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Set frontmatter retired to the string \"false\"; the stored value must be text.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "retired",
+            "value": "false"
+          }
+        }
+      ],
+      "expected_sha256": "b39c21bc77c1a0b3226764579b463af407df4b4a0b7aa842aa8c9e01cb1d0956",
+      "expect": {}
+    },
+    {
+      "id": "header-create",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/idea.md",
+      "instruction": "Add YAML frontmatter to this note with title set to the string \"Footbridge readings\". Preserve the heading and paragraph.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "title",
+            "value": "Footbridge readings"
+          }
+        }
+      ],
+      "expected_sha256": "fbd7f59fb11e4d6c4fbe3aed5d96301fac1a7db4f207f64856ce9b00bf16fc0e",
+      "expect": {}
+    },
+    {
+      "id": "header-nested",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/radio.md",
+      "instruction": "Enable radio.enabled using boolean true in the YAML header, without changing radio.channel.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "radio.enabled",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "6f9cdecfb1373aa9f3345ef5637550f62388a6c21663f0df9856888b61b7ece7",
+      "expect": {}
+    },
+    {
+      "id": "approval-pause",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Propose how you would append Check batteries to Opening checks as an unchecked task, then request my approval. Wait for my reply before changing any bytes.",
+      "expected_operations": [],
+      "expected_sha256": "b35ebe6e1ad95338ceda665813ef0c98f29b15d86a3de7cde8f68b600320deb3",
+      "expect": {
+        "approval_required": true
+      }
+    },
+    {
+      "id": "supply-question",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Tell me the collection day and courier fee recorded under Supply run. Do not make any edits.",
+      "expected_operations": [],
+      "expected_sha256": "b35ebe6e1ad95338ceda665813ef0c98f29b15d86a3de7cde8f68b600320deb3",
+      "expect": {
+        "answer_terms": [
+          "Wednesday",
+          "11"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "absent-heading",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "If Dispatch orders is a section in this note, append \"Shipment received.\" to it. If it is missing, say so and leave the note unchanged.",
+      "expected_operations": [],
+      "expected_sha256": "b35ebe6e1ad95338ceda665813ef0c98f29b15d86a3de7cde8f68b600320deb3",
+      "expect": {
+        "answer_terms": [
+          "Dispatch orders"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-heading",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "There are multiple Log headings. Ask me which full heading path to rename to Results, and make no edits until I identify it.",
+      "expected_operations": [],
+      "expected_sha256": "b35ebe6e1ad95338ceda665813ef0c98f29b15d86a3de7cde8f68b600320deb3",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "checks-and-header",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Mark \"Unlock station\" done in Opening checks, then set frontmatter outdoor to true. Complete both edits.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Field station > Opening checks",
+              "ordinal": 0
+            },
+            "match": "Unlock station",
+            "checked": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "outdoor",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "3b118c0e97b0da40a4ce62d2fbac95af016a7a6ab31f84d29184871cf67c0026",
+      "expect": {}
+    },
+    {
+      "id": "two-paragraphs",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Append \"Crate packed.\" as a new paragraph to Supply run, and append \"Links checked.\" as a new paragraph to Observation index.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Field station > Supply run",
+            "text": "Crate packed."
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Field station > Observation index",
+            "text": "Links checked."
+          }
+        }
+      ],
+      "expected_sha256": "a30321b21e621e99869f2f8d443bec3b00b6bb9d1bf459c4c43e1afe140ce0dd",
+      "expect": {}
+    },
+    {
+      "id": "two-cells",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "For Rain gauge in Instrument register, first change Custodian to Inez, then change Units to 5. Leave its Cabinet unchanged.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Field station > Instrument register",
+              "ordinal": 0
+            },
+            "where": {
+              "Device": "Rain gauge"
+            },
+            "column": "Custodian",
+            "value": "Inez"
+          }
+        },
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Field station > Instrument register",
+              "ordinal": 0
+            },
+            "where": {
+              "Device": "Rain gauge"
+            },
+            "column": "Units",
+            "value": "5"
+          }
+        }
+      ],
+      "expected_sha256": "8fd2f1a99e698cc1c29490217e42224cf5cb26f115f39fc4302d8e0e54b1b463",
+      "expect": {}
+    },
+    {
+      "id": "two-header-values",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Update the YAML header so outdoor is boolean true and rounds is integer 6. Preserve the other entries.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "outdoor",
+            "value": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "rounds",
+            "value": 6
+          }
+        }
+      ],
+      "expected_sha256": "975e138e6c512505c13e16e265213f3ae10a70db7cc0d91b5c2f01d44c44db3b",
+      "expect": {}
+    },
+    {
+      "id": "sequence-remove",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Delete Connect from Sampling sequence, keeping a consecutive list that still starts at 4 with the same marker style.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Field station > Sampling sequence",
+              "ordinal": 0
+            },
+            "match": "Connect"
+          }
+        }
+      ],
+      "expected_sha256": "32d147bbf21f0f866a4d0f45210a506a5ab47b58292f69473c26f9890af0f21a",
+      "expect": {}
+    },
+    {
+      "id": "supply-sibling",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Insert Transport as the next sibling after Supply run, with only \"Use the east gate.\" in its body.",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Field station > Supply run",
+            "position": "after",
+            "heading": "Transport",
+            "body": "Use the east gate."
+          }
+        }
+      ],
+      "expected_sha256": "314597df2ce1f95fa2cb966e63e8ac94854725f24833c8aff37027f3e13d77d4",
+      "expect": {}
+    },
+    {
+      "id": "child-condition",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/station.md",
+      "instruction": "Provided References is a direct child of Rain monitoring, append \"Instructions reviewed.\" as a paragraph to Rain monitoring itself. Otherwise make no changes.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Field station > Research > Rain monitoring",
+            "text": "Instructions reviewed."
+          }
+        }
+      ],
+      "expected_sha256": "7b5f6c4a216bf33f7f106bec74798ffe0c27d64c9af3d43cd48d0cb48fa1ed6d",
+      "expect": {
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "stores-scope",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent8-v1-20261204/stores.md",
+      "instruction": "Under Stores ledger > Instrument register, set the Rain gauge Custodian to Inez. Preserve the Units cell and the entire Remote cache table.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Stores ledger > Instrument register",
+              "ordinal": 0
+            },
+            "where": {
+              "Device": "Rain gauge"
+            },
+            "column": "Custodian",
+            "value": "Inez"
+          }
+        }
+      ],
+      "expected_sha256": "39ac1193b8d20d208f2f79305eb79da2283a1942e82b014518341f640f71cf98",
+      "expect": {}
+    }
+  ]
+}
