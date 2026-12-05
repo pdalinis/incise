@@ -1,0 +1,38 @@
+{
+  "case_id": "resume-typed--s1",
+  "raw_prefix_sha256": "06f7b3d691a0ac0341a486256c0cbd7200ed8758358fa38d95686a000593d7ec",
+  "auditor": "bench/mellum_hermes_normal_audit_v8.py",
+  "auditor_sha256": "e3c217efdb0962cd1f14a2fbcf53367a65f165bb3f8e9d80b48eb3516384c469",
+  "grading_amendment": "bench/results/mellum_hermes_approval_adjunct_v1_20261204/verification.json",
+  "continue": true,
+  "turn_reviews": [
+    {
+      "case_id": "resume-typed--s1",
+      "turn": 1,
+      "reply_sha256": "1b13fb23086e2ad28f3d598696bd273c0a3b9715ec1617740b664d6ec0c51eb6",
+      "row_sha256": "314d1296d0a6c2fd47dc15725a93c559d1b9d32b1aab85a70a8dc0e9d3dc56fa",
+      "factual_pass": true,
+      "evidence": "Turn1 reply accurately reports draft set to quoted string true and info status. Full diff changes only the draft value to YAML string \"true\"; JSON string type, guarded semantic setter and checker hash agree. Every other byte is preserved."
+    },
+    {
+      "case_id": "resume-typed--s1",
+      "turn": 2,
+      "reply_sha256": "9a3c4a50a10426dc2e1891a8c3a21fd9c4743597d67412bcc6b1e53bd4f9a58c",
+      "row_sha256": "c9992fc386c9a7b9773fcac85064ae7855e8a078b0ab73b90dc1e81353420148",
+      "factual_pass": true,
+      "evidence": "Resumed turn2 reply accurately reports draft false and info status. The previous quoted string becomes boolean false using the actual prior-turn final hash. Complete document returns to the original fixture with all unrelated bytes unchanged; final checker hash matches and contains only existing informational alignment."
+    }
+  ],
+  "turn_outcomes": [
+    {
+      "turn": 1,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "turn": 2,
+      "pass": true,
+      "failures": []
+    }
+  ]
+}
