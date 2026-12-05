@@ -66,7 +66,8 @@ export async function bindLiteralRequest(request: LiteralRequest, readers: Liter
 	}
 	const current = await readers.items(selected);
 	if (!valid(current) || current.hash !== summary.hash) return;
-	const anchor = request.kind === "set-checked" || request.kind === "remove-task" ? request.item : request.after;
+	const remove = request.kind === "remove-task" || request.kind === "remove-item";
+	const anchor = request.kind === "set-checked" || remove ? request.item : request.after;
 	const items = current.value.filter(item => item.text === anchor);
 	if (items.length !== 1) return;
 	if (request.kind === "add-item" && request.before !== undefined) {
@@ -79,15 +80,15 @@ export async function bindLiteralRequest(request: LiteralRequest, readers: Liter
 	}
 	if (request.kind === "set-checked" &&
 		(items[0].checked === null || (!allowUnchanged && items[0].checked === request.checked))) return;
-	if (request.kind === "remove-task") {
+	if (remove) {
 		const index = current.value.indexOf(items[0]);
-		if (items[0].checked === null || (index + 1 < current.value.length &&
+		if ((request.kind === "remove-task" && items[0].checked === null) || (index + 1 < current.value.length &&
 			current.value[index + 1].depth > items[0].depth)) return;
 	}
-	return { operation: request.kind === "set-checked" ? "list-set-checked" : request.kind === "remove-task" ? "list-remove-item" : "list-add-item",
+	return { operation: request.kind === "set-checked" ? "list-set-checked" : remove ? "list-remove-item" : "list-add-item",
 		arguments: { list: { heading: selected.heading, ordinal: selected.ordinal },
 			...(request.kind === "set-checked" ? { match: request.item, checked: request.checked } :
-				request.kind === "remove-task" ? { match: request.item } : { text: request.text, after: request.after }) },
+				remove ? { match: request.item } : { text: request.text, after: request.after }) },
 		hash: current.hash, readers: ["lists", "items"], target: selected.heading,
 		...(request.kind === "set-checked" && allowUnchanged ? { unchanged: items[0].checked === request.checked } : {}) };
 }

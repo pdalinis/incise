@@ -1,0 +1,66 @@
+{
+  "at": "2026-12-05T01:29:28.992788+00:00",
+  "scope": "Deterministic complete order-preserving leaf removal with actual list/items binding and verified writes only; no actual model recovery measured.",
+  "commands": {
+    "pi": [
+      [
+        "npm",
+        "test"
+      ],
+      "plugins/pi"
+    ],
+    "typecheck": [
+      [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "plugins/pi"
+    ],
+    "hermes": [
+      [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "."
+    ],
+    "evaluation": [
+      [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_mellum_*.py"
+      ],
+      "."
+    ]
+  },
+  "process_exits": {
+    "pi": 0,
+    "typecheck": 0,
+    "hermes": 0,
+    "evaluation": 0
+  },
+  "source_sha256": {
+    "plugins/pi/extension/literal-requests.ts": "0f92f6babcbe391c90e72d98a42614a0701880c8e640d0d1a2cf277d86fd4b2e",
+    "plugins/hermes/mellum_literal_plan.py": "9a3776bfe241b5490f0282fcc8e0f766790e85bc56613eba460cfb60348cb4fb",
+    "plugins/pi/test/literal-requests.test.ts": "b26944951d67a875b4d32e98a600aa0fc46e1b0de5b79ead3a8af17e24c75e62",
+    "plugins/pi/test/prepared-writes.test.ts": "eca1f5cff6f4afb3be309f70ece9d6287b75002f4f48b4b82d123f36635405d1",
+    "plugins/pi/extension/literal-binding.ts": "54ce17edf7f2e44e91fda7e68e5d1e554e753b863dd2709256f13371acc09ad4",
+    "plugins/pi/test/literal-binding.test.ts": "6583b364bfcd682d00a6bd06a93e0a378672019a4178964eaad11ef0679e69fd",
+    "plugins/hermes/test_plugin.py": "32fca9382c2c1bad9e6a24591917494a723c2496d9c99c742d1b273eab0b2353"
+  },
+  "binary_sha256": "a2cfea832ecaa7580d4a385a6ba290a9f7202aa2be223a8d088f06a878161fd9",
+  "logs_sha256": {
+    "hermes-v1.log": "cde63a51859241cc3e7001607bc3e3279b19fffa3f4c87313c21188b74aaa2e8",
+    "typecheck-v1.log": "7b6b00cc7d0eaf78b9f9e11f43825a9dc5fc8b6bbf6896e19a8e1ceee3a53bdd",
+    "evaluation-v1.log": "900ae2cd934636b851582f197c357625cd29adfdc78ac9cc530c4cbe19c3584c",
+    "pi-v1.log": "76352770725a842a0e347f86b276f64dc77f9d98604c72adefe5a2c78ac71d4c"
+  },
+  "producer_sha256": "49f4397345d65f3d4d8332abcd5c4c5dc7361789bdadd11a0abbcf0668b4eb03",
+  "actual_model_calls": 0,
+  "candidate_gate": false
+}

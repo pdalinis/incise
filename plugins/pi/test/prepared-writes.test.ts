@@ -62,6 +62,36 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
 
+test("Mellum ordinary list removal keeps source numbering and guards the complete request", async t => {
+	const initial = '# Notebook\n\n## Agenda\n\n4) Welcome\n5) Demo\n6) Cleanup\n';
+	const prompt = 'In note.md: Delete Demo from Agenda while keeping the other ordered items in order.';
+	const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await h.start(prompt);
+	assert.equal(h.routing.preparedWriteBinding(), "list_remove_target");
+	assert.equal(await readFile(h.path, "utf8"), initial);
+	const result = await h.tools.get("list_remove_target").execute("remove", {}, undefined, undefined, h.ctx);
+	assert.equal(await readFile(h.path, "utf8"), initial.replace('5) Demo\n6) Cleanup', '5) Cleanup'));
+	const checked = await h.emit("tool_result", { toolName: "list_remove_target", ...result, isError: false });
+	assert.equal(checked.details.verification.verified, true);
+	assert.equal(checked.details.verification.report.hash, (await h.checkNative()).hash);
+	for (const [document, model, request] of [
+		[initial, "other", prompt], [initial, "mellum21-instruct-q8", prompt + ' Ask for approval first.'],
+		[initial.replace('5) Demo', '5) Demo\n   - Keep child'), "mellum21-instruct-q8", prompt],
+		[initial.replace('6) Cleanup', '6) Demo'), "mellum21-instruct-q8", prompt],
+	]) {
+		const declined = await harness(t, true, false, document, "note.md", model);
+		await declined.start(request);
+		assert.equal(declined.routing.preparedWriteBinding(), undefined);
+		assert.equal(await readFile(declined.path, "utf8"), document);
+	}
+	const stale = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await stale.start(prompt);
+	await writeFile(stale.path, initial + '\nExternal change.\n');
+	await assert.rejects(stale.tools.get("list_remove_target").execute("stale", {}, undefined, undefined, stale.ctx),
+		(error: any) => error.kind === "stale" && error.exitCode === 3);
+	assert.equal(await readFile(stale.path, "utf8"), initial + '\nExternal change.\n');
+});
+
 test("Mellum repeated-target clarification reports only actual paths and refuses stale observations", async t => {
 	const initial = '# Notebook\n\n## Research\n\n### Project\n\n#### Checks\n\n##### Witness\n\nKeep.\n\n#### Log\n\nFirst.\n\n## Archive\n\n### Log\n\nSecond.\n';
 	const prompt = 'In note.md: Rename Log to "Updates". If multiple sections match Log, ask which full heading path I mean and wait without editing.';

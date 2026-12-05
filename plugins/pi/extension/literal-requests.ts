@@ -6,6 +6,7 @@ export type LiteralRequest =
 	| { kind: "rename"; section: string; heading: string }
 	| { kind: "add-item"; list: string; text: string; after: string; before?: string }
 	| { kind: "remove-task"; list: string; item: string }
+	| { kind: "remove-item"; list: string; item: string }
 	| { kind: "set-checked"; list: string; item: string; checked: boolean; preserveList?: string };
 
 function title(value: string): string | undefined {
@@ -71,14 +72,20 @@ export function literalRequest(prompt: string): LiteralRequest | undefined {
 }
 
 /** Complete task requests only; unquoted names cannot absorb another clause. */
-function literalTaskRequest(request: string): Extract<LiteralRequest, { kind: "set-checked" | "remove-task" | "add-item" }> | undefined {
+function literalTaskRequest(request: string): Extract<LiteralRequest, { kind: "set-checked" | "remove-task" | "remove-item" | "add-item" }> | undefined {
 	const name = (raw: string): string | undefined => {
 		const value = title(raw);
 		if (!value || (!/^["“]/.test(raw.trim()) && (/[,:]/.test(raw) ||
 			/\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b/i.test(raw)))) return;
 		return value;
 	};
-	let match = /^in\s+(.+?),\s*(?:place|insert|add)\s+"([^"\r\n]+)"\s+after\s+(.+?)\s+and\s+before\s+(.+?)\s*[.!]?$/i.exec(request);
+	let match = /^(?:delete|remove|drop)\s+(.+?)\s+from\s+(.+?)\s+while\s+(?:keeping|preserving)\s+the\s+other\s+(?:ordered\s+)?items\s+in\s+order\s*[.!]?$/i.exec(request);
+	if (match) {
+		const item = name(match[1]), list = name(match[2]);
+		if (item && list && item === item.trim() && list === list.trim()) return { kind: "remove-item", list, item };
+		return;
+	}
+	match = /^in\s+(.+?),\s*(?:place|insert|add)\s+"([^"\r\n]+)"\s+after\s+(.+?)\s+and\s+before\s+(.+?)\s*[.!]?$/i.exec(request);
 	if (match) {
 		const list = name(match[1]), after = name(match[3]), before = name(match[4]);
 		if (!list || !after || !before || match[2] !== match[2].trim()) return;

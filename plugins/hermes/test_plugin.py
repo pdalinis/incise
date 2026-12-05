@@ -1884,6 +1884,72 @@ def test_mellum_same_row_compound():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_order_preserving_removal():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+    request = 'Delete Demo from Agenda while keeping the other ordered items in order.'
+    check('Mellum ordinary leaf removal owns order preservation', literal.atomic_literal(request) == {
+        'kind': 'remove-item', 'list': 'Agenda', 'item': 'Demo'})
+    check('Mellum ordinary removal retains quoted intent words as literal names', literal.atomic_literal(
+        'Remove "Discuss and decide" from "Office > Agenda" while preserving the other items in order.') == {
+        'kind': 'remove-item', 'list': 'Office > Agenda', 'item': 'Discuss and decide'})
+    for bad in ('Do not ' + request, 'If approved, ' + request, request + ' Then delete Archive.',
+                request + '\nSet draft to true.', request.replace('Demo from', 'Demo if approved from'),
+                request.replace('Agenda while', 'Agenda and Archive while'),
+                request.replace('in order.', 'in order unless approved.'), request.replace('Demo from', '" Demo" from')):
+        check('Mellum ordinary removal refuses partial or conditional intent ' + bad, literal.atomic_literal(bad) is None)
+    path = Path(tempfile.mkdtemp(prefix='incise-ordered-removal-')) / 'note.md'
+    prefix = '# Notebook\n\n## Agenda\n\n'
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_lists', 'list_get', 'list_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='ordered-removal', task_id='task', turn_id='turn')
+    def prepare(model='mellum21-instruct-q8', prompt=request):
+        adapter.pre_llm_call(**meta, model=model, user_message=f'In `{path}`: {prompt}')
+        return adapter._states[(meta['session_id'], meta['task_id'])].spec
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for before, after in (
+                ('4) Welcome\n5) Demo\n6) Cleanup\n', '4) Welcome\n5) Cleanup\n'),
+                ('9. Welcome\n10. Demo\n11. Cleanup\n', '9. Welcome\n10. Cleanup\n'),
+                ('- Parent\n  4) Welcome\n  5) Demo\n  6) Cleanup\n', '- Parent\n  4) Welcome\n  5) Cleanup\n'),
+                ('4) Welcome\n   - Keep child\n5) Demo\n6) Cleanup\n', '4) Welcome\n   - Keep child\n5) Cleanup\n'),
+                ('- Welcome\n- Demo\n- Cleanup\n', '- Welcome\n- Cleanup\n')):
+            path.write_text(prefix + before)
+            spec = prepare()
+            check('Mellum ordinary removal copies actual unique source item', spec is not None
+                  and spec.arguments({}) == {'list': {'heading': 'Notebook > Agenda', 'ordinal': 0}, 'match': 'Demo'}
+                  and path.read_text() == prefix + before)
+            result = json.loads(adapter.tool_execution('list_remove_target', args={},
+                next_call=lambda args: adapter.execute('list_remove_target', args, **meta), **meta))
+            check('Mellum ordinary removal retains numbering delimiters and other subtrees', not result.get('error')
+                  and path.read_text() == prefix + after)
+            check('Mellum ordinary removal has actual final-hash checker', result.get('verification', {}).get('verified') is True
+                  and result['verification']['report']['hash'] == result.get('hash'))
+        for body in ('4) Welcome\n5) Cleanup\n', '4) Demo\n5) Demo\n6) Cleanup\n',
+                     '4) Demo\n   - Keep descendant\n5) Cleanup\n'):
+            path.write_text(prefix + body)
+            check('Mellum ordinary removal declines missing duplicate or nonleaf item ' + body,
+                  prepare() is None and path.read_text() == prefix + body)
+        path.write_text(prefix + '4) Welcome\n5) Demo\n6) Cleanup\n')
+        check('Existing task-only removal does not widen to ordinary ordered items',
+              literal.prepare_atomic({'kind': 'remove-task', 'list': 'Agenda', 'item': 'Demo'}, str(path)) is None)
+        for model in ('other', 'mellum21-thinking-q8'):
+            check('Mellum ordinary removal exact-model scope ' + model, prepare(model=model) is None)
+        check('Mellum ordinary removal retains pending approval', prepare(prompt=request + ' Ask for approval first.') is None)
+        original_read = plugin.safe_routed._run_read
+        def drifted(operation, path, args=None):
+            value = original_read(operation, path, args)
+            return {**value, 'hash': '0' * 64} if value and operation == 'items' else value
+        with patch.object(plugin.safe_routed, '_run_read', side_effect=drifted):
+            check('Mellum ordinary removal rejects mixed inspection hashes', prepare() is None)
+        prepare()
+        call('frontmatter_edit', {'path': str(path), 'action': 'set', 'key': 'external', 'value': True})
+        external = path.read_bytes()
+        result = json.loads(adapter.execute('list_remove_target', {}, **meta))
+        check('Mellum ordinary removal preserves intervening external change', result.get('stale') is True
+              and path.read_bytes() == external)
+
+
 def test_mellum_parent_first_child():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -3871,6 +3937,7 @@ def main():
     test_mellum_named_row_assignment()
     test_mellum_scoped_row_and_task_forms()
     test_mellum_same_row_compound()
+    test_mellum_order_preserving_removal()
     test_mellum_parent_first_child()
     test_mellum_two_anchor_insertion()
     test_mellum_scoped_checkbox_state()

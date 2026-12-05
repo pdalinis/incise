@@ -82,6 +82,17 @@ test("relative insertion owns both anchors and rejects additional instructions",
 		assert.equal(literalRequest(bad), undefined, bad);
 });
 
+test("list removal owns the item, list and order-preservation constraint", () => {
+	const request = 'Delete Demonstration from Session order while keeping the other ordered items in order.';
+	assert.deepEqual(literalRequest(request), { kind: "remove-item", list: "Session order", item: "Demonstration" });
+	assert.deepEqual(literalRequest('Remove "Discuss and decide" from "Office > Agenda" while preserving the other items in order.'),
+		{ kind: "remove-item", list: "Office > Agenda", item: "Discuss and decide" });
+	for (const bad of ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Archive.', request + '\nSet draft to true.',
+		request.replace('Demonstration from', 'Demonstration if approved from'), request.replace('order while', 'order and Archive while'),
+		request.replace('in order.', 'in order unless approved.'), request.replace('Demonstration from', '" Demonstration" from')])
+		assert.equal(literalRequest(bad), undefined, bad);
+});
+
 test("literal heading levels do not absorb unrelated requested changes", () => {
 	assert.deepEqual(literalRequest('Make "Travel > Access" a level-2 heading, retaining its text.'),
 		{ kind: "set-level", section: "Travel > Access", level: 2 });

@@ -29,6 +29,34 @@ function apply(path: string, binding: LiteralBinding) {
 	assert.equal(checked.status, "clean");
 }
 
+test("leaf removal preserves core numbering, delimiters and surviving subtrees", async () => {
+	const work = mkdtempSync(resolve(tmpdir(), "incise-literal-removal-"));
+	try {
+		const path = resolve(work, "note.md");
+		const request = literalRequest('Delete Demo from Agenda while keeping the other ordered items in order.')!;
+		for (const [before, after] of [
+			['4) Welcome\n5) Demo\n6) Cleanup\n', '4) Welcome\n5) Cleanup\n'],
+			['9. Welcome\n10. Demo\n11. Cleanup\n', '9. Welcome\n10. Cleanup\n'],
+			['- Parent\n  4) Welcome\n  5) Demo\n  6) Cleanup\n', '- Parent\n  4) Welcome\n  5) Cleanup\n'],
+			['4) Welcome\n   - Keep child\n5) Demo\n6) Cleanup\n', '4) Welcome\n   - Keep child\n5) Cleanup\n'],
+			['- Welcome\n- Demo\n- Cleanup\n', '- Welcome\n- Cleanup\n'],
+		]) {
+			const prefix = '# Notebook\n\n## Agenda\n\n';
+			writeFileSync(path, prefix + before);
+			const binding = (await bindLiteralRequest(request, readers(path)))!;
+			assert.equal(binding.operation, "list-remove-item");
+			assert.deepEqual(binding.arguments, { list: { heading: "Notebook > Agenda", ordinal: 0 }, match: "Demo" });
+			apply(path, binding);
+			assert.equal(readFileSync(path, "utf8"), prefix + after);
+		}
+		for (const list of ['4) Welcome\n5) Cleanup\n', '4) Demo\n5) Demo\n6) Cleanup\n',
+			'4) Demo\n   - Keep descendant\n5) Cleanup\n']) {
+			writeFileSync(path, '# Notebook\n\n## Agenda\n\n' + list);
+			assert.equal(await bindLiteralRequest(request, readers(path)), undefined, list);
+		}
+	} finally { rmSync(work, { recursive: true, force: true }); }
+});
+
 test("two-anchor list insertion preserves numbering, delimiters and sibling subtrees", async () => {
 	const work = mkdtempSync(resolve(tmpdir(), "incise-two-anchor-"));
 	try {

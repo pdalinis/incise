@@ -258,6 +258,13 @@ def task_literal(text):
             return None
         return value
     match = re.fullmatch(
+        r'(?:delete|remove|drop)\s+(.+?)\s+from\s+(.+?)\s+while\s+(?:keeping|preserving)\s+'
+        r'the\s+other\s+(?:ordered\s+)?items\s+in\s+order\s*[.!]?', text, re.I)
+    if match:
+        item, heading = name(match[1]), name(match[2])
+        return ({'kind': 'remove-item', 'list': heading, 'item': item}
+                if item and heading and item == item.strip() and heading == heading.strip() else None)
+    match = re.fullmatch(
         r'in\s+(.+?),\s*(?:place|insert|add)\s+"([^"\r\n]+)"\s+after\s+(.+?)\s+and\s+before\s+(.+?)\s*[.!]?',
         text, re.I)
     if match:
@@ -455,7 +462,7 @@ def prepare_atomic(request, path, *, packet=None):
         try:
             items = host.list_items(packet, selected)
             matches = [] if kind == 'add-task' else [item for item in items
-                       if item.text == request['item' if kind in {'set-checked', 'remove-task'} else 'after']]
+                       if item.text == request['item' if kind in {'set-checked', 'remove-task', 'remove-item'} else 'after']]
         except ValueError:
             return None
         if kind == 'add-task':
@@ -479,9 +486,10 @@ def prepare_atomic(request, path, *, packet=None):
                 return None
             route, name, operation = 'list-set-checked-target', 'list_set_checked_target', 'list-set-checked'
             arguments = {'list': address, 'match': request['item'], 'checked': request['checked']}
-        elif kind == 'remove-task':
+        elif kind in {'remove-task', 'remove-item'}:
             index = items.index(matches[0])
-            if matches[0].checked is None or (index + 1 < len(items) and items[index + 1].depth > matches[0].depth):
+            if ((kind == 'remove-task' and matches[0].checked is None)
+                    or (index + 1 < len(items) and items[index + 1].depth > matches[0].depth)):
                 return None
             route, name, operation = 'list-remove-target', 'list_remove_target', 'list-remove-item'
             arguments = {'list': address, 'match': request['item']}
