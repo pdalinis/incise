@@ -23,6 +23,17 @@ test("checkbox intent retains the exact item and requested boolean state", () =>
 		{ kind: "set-checked", list: "Travel > Departure tasks", item: "Collect passport", checked: false });
 });
 
+test("parent-first child insertion owns placement, heading and literal body", () => {
+	const request = 'Under Research notes, add a last child heading called "Cooling" containing "Wait until Monday.".';
+	assert.deepEqual(literalRequest(request), { kind: "insert-child", section: "Research notes", heading: "Cooling", position: "last-child", body: "Wait until Monday." });
+	assert.deepEqual(literalRequest('Under "Plans > If approved", insert a first subsection named "Next" with body "Then delete nothing."'),
+		{ kind: "insert-child", section: "Plans > If approved", heading: "Next", position: "first-child", body: "Then delete nothing." });
+	for (const bad of ['Do not ' + request, 'If approved, ' + request, request + ' Delete Archive.', request + '\nSet draft to true.',
+		request.replace('Research notes,', 'Research notes if approved,'), request.replace('last child', 'child'),
+		request.replace('"Cooling"', '" Cooling"'), request.replace('Research notes,', 'Research notes, then wait,')])
+		assert.equal(literalRequest(bad), undefined, bad);
+});
+
 test("checkbox preservation wording owns the whole request", () => {
 	for (const verb of ["Keep", "Preserve"]) for (const structure of ["nesting", "hierarchy"]) {
 		assert.deepEqual(literalRequest(`Mark "Collect passport" as complete in Departure tasks. ${verb} the ${structure}.`),

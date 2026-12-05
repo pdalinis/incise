@@ -364,6 +364,17 @@ def atomic_literal(prompt):
                          r'(?:,\s*(?:retaining|keeping)\s+(?:its|the)\s+text)?\s*[.!]?', text, re.I)
     if match and title(match[1]):
         return {'kind': 'set-level', 'section': title(match[1]), 'level': int(match[2])}
+    match = re.fullmatch(r'under\s+(.+?),\s*(?:create|add|insert)\s+(?:a\s+)?(first|last|final)\s+'
+                         r'(?:child\s+(?:section|heading)|subsection)\s+(?:called|named)\s+"([^"\r\n]+)"\s+'
+                         r'(?:containing(?:\s+only)?|with\s+(?:the\s+)?(?:body|text))\s+"([^"\r\n]*)"\s*[.!]?', text, re.I)
+    if match:
+        section = title(match[1])
+        if (section and title(match[3]) == match[3] and (match[1].strip().startswith(('"', '“')) or (
+                not re.search(r'[,:]', match[1]) and not re.search(
+                    r'\b(?:if|unless|then|and|also|before|after|when|wait|ask|not)\b', match[1], re.I)))):
+            return {'kind': 'insert-child', 'section': section, 'heading': match[3],
+                    'position': 'first-child' if match[2].lower() == 'first' else 'last-child', 'body': match[4]}
+        return None
     match = re.fullmatch(r'(?:create|add|insert)\s+(?:a\s+)?(first|last|final)\s+'
                          r'(?:child\s+(?:section|heading)|subsection)\s+(?:called|named)\s+"([^"\r\n]+)"\s+'
                          r'(?:inside|under|within)\s+(.+?),\s*(?:containing(?:\s+only)?|with\s+(?:the\s+)?(?:body|text))'

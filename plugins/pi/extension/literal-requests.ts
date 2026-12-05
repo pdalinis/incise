@@ -36,6 +36,16 @@ export function literalRequest(prompt: string): LiteralRequest | undefined {
 		const section = title(match[1]);
 		if (section) return { kind: "set-level", section, level: Number(match[2]) };
 	}
+	match = /^under\s+(.+?),\s*(?:create|add|insert)\s+(?:a\s+)?(first|last|final)\s+(?:child\s+(?:section|heading)|subsection)\s+(?:called|named)\s+"([^"\r\n]+)"\s+(?:containing(?:\s+only)?|with\s+(?:the\s+)?(?:body|text))\s+"([^"\r\n]*)"\s*[.!]?$/i.exec(request);
+	if (match) {
+		const section = title(match[1]);
+		if (section && title(match[3]) === match[3] && (/^["“]/.test(match[1].trim()) ||
+			(!/[,:]/.test(match[1]) && !/\b(?:if|unless|then|and|also|before|after|when|wait|ask|not)\b/i.test(match[1])))) {
+			return { kind: "insert-child", section, heading: match[3],
+				position: match[2].toLowerCase() === "first" ? "first-child" : "last-child", body: match[4] };
+		}
+		return;
+	}
 	match = /^(?:create|add|insert)\s+(?:a\s+)?(first|last|final)\s+(?:child\s+(?:section|heading)|subsection)\s+(?:called|named)\s+"([^"\r\n]+)"\s+(?:inside|under|within)\s+(.+?),\s*(?:containing(?:\s+only)?|with\s+(?:the\s+)?(?:body|text))\s+"([^"\r\n]*)"\s*[.!]?$/i.exec(request);
 	if (match) {
 		const section = title(match[3]);

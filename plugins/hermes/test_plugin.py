@@ -1884,6 +1884,58 @@ def test_mellum_same_row_compound():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_parent_first_child():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    request = 'Under Research, add a last child heading called "Cooling" containing "Wait until Monday.".'
+    check('Mellum owns parent-first child placement and body', literal.atomic_literal(request) == {
+        'kind': 'insert-child', 'section': 'Research', 'heading': 'Cooling', 'position': 'last-child', 'body': 'Wait until Monday.'})
+    check('Mellum parent-first child keeps quoted intent words literal', literal.atomic_literal(
+        'Under "Plans > If approved", insert a first subsection named "Next" with body "Then delete nothing."') == {
+        'kind': 'insert-child', 'section': 'Plans > If approved', 'heading': 'Next', 'position': 'first-child', 'body': 'Then delete nothing.'})
+    for bad in ('Do not ' + request, 'If approved, ' + request, request + ' Delete Archive.',
+                request + '\nSet draft to true.', request.replace('Research,', 'Research if approved,'),
+                request.replace('last child', 'child'), request.replace('"Cooling"', '" Cooling"'),
+                request.replace('Research,', 'Research, then wait,')):
+        check('Mellum parent-first child refuses extra or conditional intent ' + bad, literal.atomic_literal(bad) is None)
+    before = '# Notebook\n\n## Research\n\nKeep own body.\n\n### Existing\n\nKeep child.\n\n## Archive\n\nKeep neighbor.\n'
+    expected = before.replace('## Archive', '### Cooling\n\nWait until Monday.\n\n## Archive')
+    path = Path(tempfile.mkdtemp(prefix='incise-parent-first-')) / 'note.md'
+    path.write_text(before)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_outline', 'section_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='parent-first', task_id='task', turn_id='turn')
+    def prepare(model='mellum21-instruct-q8', prompt=request):
+        adapter.pre_llm_call(**meta, model=model, user_message=f'In `{path}`: {prompt}')
+        return adapter._states[(meta['session_id'], meta['task_id'])].spec
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        spec = prepare()
+        check('Mellum parent-first child copies actual unique outline target', spec is not None
+              and spec.arguments({}) == {'section': 'Notebook > Research', 'heading': 'Cooling',
+                  'position': 'last-child', 'body': 'Wait until Monday.'} and path.read_text() == before)
+        result = json.loads(adapter.tool_execution('section_insert_target', args={},
+            next_call=lambda args: adapter.execute('section_insert_target', args, **meta), **meta))
+        check('Mellum parent-first child preserves own body existing descendants and neighbors',
+              not result.get('error') and path.read_text() == expected)
+        check('Mellum parent-first child has actual final-hash check', result.get('verification', {}).get('verified') is True
+              and result['verification']['report']['hash'] == result.get('hash'))
+        path.write_text(before)
+        for model in ('other', 'mellum21-thinking-q8'):
+            check('Mellum parent-first child exact model scope ' + model, prepare(model=model) is None)
+        check('Mellum parent-first child preserves approval intent', prepare(prompt=request + ' Ask for approval first.') is None)
+        path.write_text(before + '\n## Research\n\nDuplicate.\n')
+        check('Mellum parent-first child refuses ambiguous parent', prepare() is None)
+        path.write_text(before)
+        prepare()
+        call('frontmatter_edit', {'path': str(path), 'action': 'set', 'key': 'external', 'value': True})
+        external = path.read_bytes()
+        result = json.loads(adapter.execute('section_insert_target', {}, **meta))
+        check('Mellum parent-first child preserves intervening external change', result.get('stale') is True
+              and path.read_bytes() == external)
+
+
 def test_mellum_two_anchor_insertion():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -3800,6 +3852,7 @@ def main():
     test_mellum_named_row_assignment()
     test_mellum_scoped_row_and_task_forms()
     test_mellum_same_row_compound()
+    test_mellum_parent_first_child()
     test_mellum_two_anchor_insertion()
     test_mellum_scoped_checkbox_state()
     test_mellum_checkbox_preservation()

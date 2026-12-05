@@ -62,6 +62,35 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
 
+test("Mellum parent-first child insertion keeps existing subtrees and adjacent sections", async t => {
+	const initial = '# Notebook\n\n## Research\n\nKeep own body.\n\n### Existing\n\nKeep child.\n\n## Archive\n\nKeep neighbor.\n';
+	const prompt = 'In note.md: Under Research, add a last child heading called "Cooling" containing "Wait until Monday.".';
+	const h = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await h.start(prompt);
+	assert.equal(h.routing.preparedWriteBinding(), "section_insert_target");
+	assert.equal(await readFile(h.path, "utf8"), initial);
+	const result = await h.tools.get("section_insert_target").execute("child", {}, undefined, undefined, h.ctx);
+	assert.equal(await readFile(h.path, "utf8"), initial.replace('## Archive', '### Cooling\n\nWait until Monday.\n\n## Archive'));
+	const checked = await h.emit("tool_result", { toolName: "section_insert_target", ...result, isError: false });
+	assert.equal(checked.details.verification.verified, true);
+	assert.equal(checked.details.verification.report.hash, (await h.checkNative()).hash);
+	for (const [document, model, request] of [
+		[initial, "other", prompt], [initial, "mellum21-instruct-q8", prompt + ' Ask for approval first.'],
+		[initial + '\n## Research\n\nDuplicate.\n', "mellum21-instruct-q8", prompt],
+	]) {
+		const declined = await harness(t, true, false, document, "note.md", model);
+		await declined.start(request);
+		assert.equal(declined.routing.preparedWriteBinding(), undefined);
+		assert.equal(await readFile(declined.path, "utf8"), document);
+	}
+	const stale = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await stale.start(prompt);
+	await writeFile(stale.path, initial + '\nExternal change.\n');
+	await assert.rejects(stale.tools.get("section_insert_target").execute("stale-child", {}, undefined, undefined, stale.ctx),
+		(error: any) => error.kind === "stale" && error.exitCode === 3);
+	assert.equal(await readFile(stale.path, "utf8"), initial + '\nExternal change.\n');
+});
+
 test("Mellum two-anchor preparation performs guarded ordered insertion", async t => {
 	const initial = "# Notebook\n\n## Agenda\n\n4) Welcome\n5) Demo\n6) Cleanup\n";
 	const prompt = 'In note.md: In Agenda, place "Questions" after Demo and before Cleanup.';
