@@ -18,6 +18,14 @@ Result:        One targeted edit; unrelated bytes stay unchanged.
 
 [Documentation](https://pdalinis.github.io/incise/) · [Install](#quick-start) · [Benchmarks](#measured-with-small-models) · [Releases](https://github.com/pdalinis/incise/releases)
 
+## Mellum 2.1 Instruct Q8 (developer preview)
+
+Try Mellum 2.1 Instruct Q8 in Pi and Hermes with the explicit experimental `0.10.0-preview.2` developer preview. Install Pi with `pi install npm:pi-incise@0.10.0-preview.2`, select exact `mellum21-instruct-q8`, and opt in with `INCISE_PROFILE=safe-routed`. Mellum is outside `auto`.
+
+**Not a qualified beta.** A preceding-source Pi diagnostic passed 24/28 workflows, with two incorrect documents and three false completion reports. A guard false positive was subsequently fixed and its separate actual retest passed. Hermes full current-source qualification is unfinished. Use copied or version-controlled notes and inspect actual diffs and receipts.
+
+See [Mellum setup and known failures](MELLUM.md), [Pi setup](plugins/pi/README.md#mellum-21-instruct-q8), [Hermes preview setup](plugins/hermes/README.md#mellum-21-instruct-q8), and [the retained evidence](bench/MELLUM_20261204.md).
+
 ## SenseNova Loop 9B in Pi and Hermes
 
 <a id="sensenova-loop-9b-experimental-pi-integration"></a>

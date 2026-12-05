@@ -1,0 +1,120 @@
+{
+  "at": "2026-12-05T15:28:23.825552+00:00",
+  "scope": "Final developer-preview deterministic source checks against fresh matching CLI in full isolated checkout. No model inference or model qualification.",
+  "private_root": "/private/tmp/incise-dev-preview-source-20261205",
+  "binary_sha256": "7575607b119fc3c3aa8ba886749e4f3138954b8b3e38a0e97b214d06637dde92",
+  "checks": [
+    {
+      "name": "invariants",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/test_incise_ops.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "fc7c2cba7e5406cc96c6d1f5542f4d07ae2436833466233310dcfe4434a2597d"
+    },
+    {
+      "name": "differential",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/difftest.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "62c4e64acc4aefa51e9570eec5d5c22a1305034cd5312b260cf9dad9edd12695"
+    },
+    {
+      "name": "schemas",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/schematest.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "1b55d7fb43ea74f7f7016c1e2e08536b1064bd00d77f475d949c303dbea7b963"
+    },
+    {
+      "name": "replay",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "bench/replaycheck.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "f4e2c95f6dc107491b5c0523477ce9a8e7b3270a4789d90f9ff49952c4b26e7e"
+    },
+    {
+      "name": "hermes",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "plugins/hermes/test_plugin.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "df645b1b648d68905b6a75f9bb07dc59723bb04d7e48c669e10a59e358421946"
+    },
+    {
+      "name": "sensenova-boundaries",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_sensenova_*.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "ced2fd2cb61d8c3c993e9605ac5a1453de784a46566ba8119b30bb0a7417ed5e"
+    },
+    {
+      "name": "mellum-boundaries",
+      "argv": [
+        "/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bench",
+        "-p",
+        "test_mellum_*.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "ab357232a8cf5699467367691364584f347ca52afe09873809e9e32ace652f09"
+    },
+    {
+      "name": "pi",
+      "argv": [
+        "npm",
+        "test",
+        "--prefix",
+        "plugins/pi"
+      ],
+      "exit_code": 0,
+      "log_sha256": "d0c14104192b1a89d2705aead96dbf424a76b4a81bdbc6a67aee675e8e086344"
+    },
+    {
+      "name": "pi-typecheck",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck",
+        "--prefix",
+        "plugins/pi"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a264062d018d96a80cd094fa68ab6c1b7771be6f7594f0debe7045ccad42b9fe"
+    },
+    {
+      "name": "pi-pack",
+      "argv": [
+        "npm",
+        "run",
+        "pack:check",
+        "--prefix",
+        "plugins/pi"
+      ],
+      "exit_code": 0,
+      "log_sha256": "d85cb4ed6711cb996656577eabb0ba4b6982c2cd2a7ece79b735dfc0db355f45"
+    }
+  ],
+  "all_pass": true,
+  "model_qualification_gate": false
+}

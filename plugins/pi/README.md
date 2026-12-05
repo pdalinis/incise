@@ -35,6 +35,16 @@ LFM3-specific support was abandoned on 25 November 2026 after the evaluation fai
 
 For Inkling 2 Mini, the measured local UD-Q3_K_XL setup used Pi SDK 1.0.4, a 32,768-token context, `maxTokens: 2048`, temperature 0.6, top-p 0.95, top-k 0, min-p 0, repeat penalty 1, and presence penalty 0. Send native `reasoning_effort: "none"`; the model still emitted reasoning in this runtime. Select the local model separately; the plugin does not change decoding settings. Inkling uses Pi’s structured prompt options to keep the prompt’s tool list aligned with the active route, and receives the existing hash-bound inspection for checkbox edits.
 
+## Mellum 2.1 Instruct Q8
+
+**Experimental developer preview, not a qualified beta or release candidate.** Version `0.10.0-preview.2` adds opt-in Mellum support for exact model ID `mellum21-instruct-q8` with `INCISE_PROFILE=safe-routed`. Pi is the primary development target; Hermes remains a preview with unfinished full current-source actual-model qualification. Mellum is not selected by `auto`.
+
+The preceding-source exposed Pi diagnostic passed **24/28** strict workflows, with **two incorrect changed documents** and **three false completion reports**. One pass used a predeclared punctuation-only permission correction. A fourth failure was our guard misreading the plain item Check as a checkbox command. That guard was separately corrected, and one actual post-fix regression passes. This does not refresh the old rate or establish general accuracy. The planned final-source 200-workflow qualification is incomplete.
+
+Known failures include interpreting reopen as adding a new task,changing an unrequested parent heading while missing the requested descendant change, and reporting success after a refused or partially completed operation. Review actual diffs and operation receipts on disposable notes or a version-controlled copy. A clean structural check does not prove the requested content is correct. Keep these limitations when sharing results.
+
+Install with `pi install npm:pi-incise@0.10.0-preview.2`. Merge [the provider example](examples/mellum-models.json) into existing settings. Follow [the full setup recipe](../../MELLUM.md#pi-provider-and-launch),including the measured read/edit/write composition and excluded bash. Use `/incise-doctor` to verify the matching binary and active profile.
+
 ## SenseNova Loop 9B Q8
 
 <a id="experimental-sensenova-loop-9b-q8"></a>

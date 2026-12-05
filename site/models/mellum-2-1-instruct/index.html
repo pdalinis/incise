@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mellum 2.1 Instruct with Incise — Local Markdown Editing</title>
+  <meta name="description" content="Explore Mellum 2.1 Instruct Q8 with Incise: Pi and Hermes development status, Markdown editing metrics, measured settings and qualification evidence.">
+  <link rel="canonical" href="https://pdalinis.github.io/incise/models/mellum-2-1-instruct/">
+  <link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png"><link rel="stylesheet" href="/incise/assets/styles.css">
+  <meta property="og:type" content="website"><meta property="og:title" content="Mellum 2.1 Instruct with Incise"><meta property="og:description" content="Local knowledge-base editing, measured development results and transparent qualification status."><meta property="og:url" content="https://pdalinis.github.io/incise/models/mellum-2-1-instruct/">
+  <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta property="og:image:alt" content="Incise: semantic Markdown editing for AI agents">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta name="twitter:image:alt" content="Incise: semantic Markdown editing for AI agents">
+</head>
+<body>
+  <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
+  <main class="wrap model-detail">
+    <a class="back-link" href="/incise/#models">All models</a>
+    <div class="eyebrow" style="font-size:0.875rem">Developer preview · Explicit safe-routed</div>
+    <h1>Mellum 2.1 Instruct</h1>
+    <p class="lede">A local model for a personal Markdown knowledge base: update a reading table, check a nested task, revise a section or set a YAML value. Incise provides semantic addresses, guarded edits and actual operation receipts.</p>
+    <p><span class="badge" style="font-size:0.875rem">Experimental developer preview</span> <span class="muted">Exact model ID: <code>mellum21-instruct-q8</code></span></p>
+    <div class="callout"><strong>Experimental developer preview — not a qualified beta.</strong> Version 0.10.0-preview.2 is available for early Pi and Hermes testing. Known incorrect edits and false completion reports remain; Hermes full model qualification is unfinished. Use copied or version-controlled notes and inspect the actual changes.</div>
+    <div class="actions"><a class="button" href="#hosts">See host status</a><a class="button secondary" href="#performance">Local measurements</a><a class="button secondary" href="#setup">Preview setup</a><a class="button secondary" href="https://github.com/pdalinis/incise/issues/78">Track qualification</a></div>
+
+    <section id="hosts" aria-labelledby="hosts-heading">
+      <h2 id="hosts-heading">Pi and Hermes</h2>
+      <div class="grid host-grid">
+        <article class="card"><h3>Pi</h3><p class="metric">Developer preview</p><p>The preceding-source exposed diagnostic passed 24/28 strict workflows, with two incorrect documents and three false completion reports. An integration guard false positive was separately fixed, and its actual post-fix insertion regression passes. Full current-source model qualification remains incomplete.</p><p class="fineprint">Current implementation checks include 292 Pi tests, five integration checks and 69 scripted SDK sessions with zero model calls. These checks establish implementation behavior, not model accuracy.</p></article>
+        <article class="card"><h3>Hermes</h3><p class="metric">Experimental preview</p><p>Focused parent-state recovery and package checks are retained. Full current-source actual regression and independent qualification remain unfinished.</p><p class="fineprint">Hermes is included for early testing. Pi results do not establish Hermes reliability; retained host failures and unfinished qualification remain part of this preview.</p></article>
+      </div>
+      <p>Both profiles require explicit <code>INCISE_PROFILE=safe-routed</code> and the exact checkpoint identity. Mellum has not been promoted into <code>auto</code>. Results cover the recorded host compositions and isolated evaluation projects; they do not establish universal interception of terminal writes or support for other harnesses.</p>
+    </section>
+
+    <section id="performance" aria-labelledby="performance-heading">
+      <h2 id="performance-heading">Measured costs on a 24 GB M4 Mac</h2>
+      <p>The figures below describe historical full development runs at earlier plugin sources. They do not establish current-source accuracy or speed. An earlier focused10 averages 4.272 child seconds and 35.6 output tokens per workflow, but its selected complete bindings are not comparable to a full regression population.</p>
+      <div class="grid">
+        <article class="card"><h3>Earlier Hermes generation</h3><p class="metric">35.0 tok/s</p><p>Historical weighted server decode speed across 181 responses, including retries.</p></article>
+        <article class="card"><h3>Earlier Pi edit workflow</h3><p class="metric">11.4 seconds</p><p>Mean complete child time across 62 editing workflows in the Studio regression.</p></article>
+        <article class="card"><h3>Earlier Pi output</h3><p class="metric">140 tokens</p><p>Mean output tokens per editing workflow, including recovered refused attempts. Some workflows request two mutations.</p></article>
+        <article class="card"><h3>Earlier Hermes edit workflow</h3><p class="metric">44.8 seconds</p><p>Historical mean complete host time across 62 editing turns, including retries.</p></article>
+      </div>
+      <p class="fineprint">The 62 Pi editing workflows contain 70 requested atomic mutations and use 8,696 output tokens: 124.2 output tokens per requested mutation. Ten read-only or policy workflows are excluded from these editing ratios. The earlier Hermes development run includes 62 editing turns and 70 requested mutations: 95.2 output tokens per editing turn and 84.3 per requested mutation. Decode timing comes from that historical Hermes population. Host timing includes startup, prompt processing, tools and generation; review waits are excluded. These descriptive results do not establish a controlled comparison between hosts or other models.</p>
+      <p><a href="https://github.com/pdalinis/incise/blob/main/bench/results/mellum_pi_studio_metrics_v1_20261204.json">Pi Studio timing and token denominators</a> · <a href="https://github.com/pdalinis/incise/blob/main/bench/results/mellum_hermes_normal_v18_full_metrics_v1_20261204.json">Historical Hermes timing, token denominators and scope</a></p>
+    </section>
+
+    <section id="setup" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">Preview setup</h2>
+      <p>Install the matching <a href="https://github.com/pdalinis/incise/releases/tag/v0.10.0-preview.2">0.10.0-preview.2 prerelease</a>. In Pi, run <code>pi install npm:pi-incise@0.10.0-preview.2</code>. For Hermes, install the matching CLI and attached plugin archive. Follow the <a href="https://github.com/pdalinis/incise/blob/v0.10.0-preview.2/MELLUM.md">complete preview guide</a> and start a fresh conversation after upgrading.</p>
+      <ul class="steps"><li>OpenAI-compatible local endpoint: <code>http://127.0.0.1:8081/v1</code>.</li><li>Recorded runtime: stock llama.cpp <code>b12770-21d37994c</code>, 65,536-token context, one GPU slot, Q8 K/V cache and flash attention.</li><li>Per-response output cap: 2,048 tokens. Thinking off, temperature 0.6, top-p 0.95, top-k 20, min-p 0, repeat penalty 1, and presence penalty 0. Current Pi defaults parallel calls to false when the caller has not chosen; Hermes uses its explicit false launch control. The observed server can still emit multiple calls; hash guards remain authoritative.</li><li>Original Atlas uses seeds 0/1, Studio 4/5 and an earlier exposed focused entry 12/13. Earlier independent cohorts, including independent8, are now exposed. No current fresh independent cohort is claimed. Provider examples use seed0.</li></ul>
+      <h3>Hermes launch controls</h3>
+      <pre><code>INCISE_PROFILE=safe-routed \
+INCISE_HERMES_MAX_TOKENS=2048 \
+INCISE_HERMES_PARALLEL_TOOL_CALLS=false \
+hermes chat --provider mellum-local --model mellum21-instruct-q8 \
+  --toolsets incise,file,terminal,skills,todo</code></pre>
+      <p>Configure the <code>mellum-local</code> provider separately and merge its entry into your existing configuration. These environment controls are part of the measured Hermes recipe; a provider's output setting alone does not prove the actual wire cap. The plugin does not install the model, restart the server or replace your provider configuration.</p>
+      <p>In Pi, keep Incise enabled alongside the measured read/edit/write tools. Its <code>--tools</code> allowlist also applies to extension tools, so a builtin-only allowlist can disable Incise. Use the preview setup guide and inspect <code>/incise-doctor</code> before editing.</p>
+    </section>
+
+    <section id="checks" aria-labelledby="checks-heading">
+      <h2 id="checks-heading">Receipts you can inspect</h2>
+      <p>Incise resolves addresses through its readers and guards mutations with the input hash. Typed frontmatter edits distinguish a boolean <code>true</code> from the string <code>"true"</code>, and clearing a value from deleting its key.</p>
+      <p>A matching <code>incise-check</code> receipt records structural status for the final bytes. Status <code>info</code> can retain an explicit alignment finding; it does not mean the file is clean or authorize reformatting. The structural check does not establish that the model completed the requested content change. The workflow audits also compare the whole document and review factual replies.</p>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading">Evidence and remaining gates</h2>
+      <ul class="steps"><li><a href="https://github.com/pdalinis/incise/issues/78">Qualification issue and release criteria</a></li><li><a href="https://github.com/pdalinis/incise/blob/main/bench/MELLUM_20261204.md">Development report, retained failures and current follow-up</a></li><li><a href="https://github.com/pdalinis/incise/blob/main/bench/results/mellum_pi_kb_regression_v40_studio_20261204/verification.json">Historical Pi Studio regression audit</a></li><li><a href="https://github.com/pdalinis/incise/blob/main/bench/results/mellum_hermes_normal_v60_scoped_cell_20261204_live/verification.json">Hermes focused scoped-table recovery</a></li><li><a href="https://github.com/pdalinis/incise/blob/main/bench/results/mellum_hermes_package_preflight_v19_20261204/verification.json">Hermes extracted-package checks</a></li></ul>
+      <p>This developer preview is explicitly experimental and does not satisfy the qualified-release gate. A future qualified release still requires all 200 final-source workflows, at least 95% overall and 90% per family and seed, no incorrect changed documents, truthful completions, and matching checks and packages. Known failures include treating reopen as adding a new task, changing an unrequested parent heading, and reporting completion after refused or partial edits. Earlier negative results remain recorded. Scripted SDK and ideal dispatch checks do not establish model accuracy.</p>
+    </section>
+    <section aria-labelledby="explore-heading"><h2 id="explore-heading">Explore another model</h2><div class="actions"><a class="button secondary" href="/incise/models/sensenova-loop-9b/">SenseNova Loop 9B</a><a class="button secondary" href="/incise/models/inkling-2-mini/">Inkling 2 Mini</a><a class="button secondary" href="/incise/models/gemma-4-26b/">Gemma 4 26B</a></div></section>
+  </main>
+  <footer><div class="wrap footer-row"><span>Incise is MIT licensed. Results retain their recorded scope.</span><a href="https://github.com/pdalinis/incise">Source on GitHub</a></div></footer>
+</body>
+</html>
