@@ -1,0 +1,46 @@
+{
+  "at": "2026-12-05T03:35:02.435885+00:00",
+  "scope": "Local native AppleSilicon MSRV1.85.0 tests and release build only;not remote cross-platformCI or model qualification.",
+  "toolchains": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "checks": [
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "/private/tmp/incise-mellum-msrv-target-v1"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 27.46,
+      "log_sha256": "14dafc94277152a6f75f06cb135ceaaea88f9818a1827a5613006214055b8fe9"
+    },
+    {
+      "argv": [
+        "cargo",
+        "build",
+        "--workspace",
+        "--release",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "/private/tmp/incise-mellum-msrv-target-v1"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 8.884,
+      "log_sha256": "7c7c3a3155814483f39f1679bb2ccd23e584d470ad002411fa688496eddd77fa"
+    }
+  ],
+  "all_required_pass": true,
+  "source_inputs_unchanged": true,
+  "measured_B1_unchanged": true,
+  "plan_sha256": "47363794149db56c04ec80bfb483e4836d3b585085cabf23db03c908e5333d67",
+  "producer_sha256": "1dc7d68d814bfc3a3e3e572266798c04cac7502d1c838d92799ee2c9fffdc115",
+  "actual_model_calls": 0,
+  "candidate_gate": false
+}
