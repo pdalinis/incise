@@ -60,6 +60,13 @@ test("pre-choice schemas use real source without presenting a JSON replacement d
 		assert.equal(valid(after,"list_set_checked",{path:s.path,list:{heading:"Notebook > Prep"},match:"Wipe desk",checked:false}),true);
 		assert.equal(valid(after,"list_set_checked",{path:s.path,list:{heading:"Notebook > Prep"},match:"Wipe desk', ",checked:false}),false);
 		assert.deepEqual(request,before);assert.deepEqual(await readFile(s.path),bytes);
+		const outline=await runIncise(exec,binary,["outline",s.path]);
+		const changed=await runIncise(exec,binary,["section-append",s.path,"--args",JSON.stringify({section:"Notebook > Projects > Atlas > Record",text:"Recorded."}),"--if-match",String(outline.payload.hash)]);assert.equal(changed.code,0);
+		assert.equal((await runIncise(exec,binary,["check",s.path])).payload.hash,changed.payload.hash);
+		s.grounding.changed(s.path,String(changed.payload.hash));await s.grounding.preload(request,counting,binary);assert.ok(calls>count);
+		const refreshed=calls;await s.grounding.preload(request,counting,binary);assert.equal(calls,refreshed);
+		s.grounding.narrow(request);assert.doesNotThrow(()=>s.grounding.guard("section_append",s.path,String(changed.payload.hash)));
+		assert.throws(()=>s.grounding.guard("section_append",s.path,String(outline.payload.hash)),/bytes changed/);
 	} finally {await rm(s.root,{recursive:true,force:true});}
 });
 

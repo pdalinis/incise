@@ -9,7 +9,7 @@ import { policyAllowsTool, policyToolRefusal, senseNovaRequestPolicy, type Prepa
 import { runIncise } from "./runner.ts";
 import { mellumArgumentRemedy, mellumCheckboxAppendRemedy } from "./mellum-arguments.ts";
 import { MELLUM_ACTION_NAMES, mellumBaseCall } from "./mellum-tools.ts";
-import { mellumRecoveryRequest, mellumPreparedRequest, mellumSerialRequest } from "./mellum-recovery.ts";
+import { mellumRecoveryRequest, mellumPreparedRequest, mellumSerialRequest, mellumFragmentFamily } from "./mellum-recovery.ts";
 import type { MellumGrounding } from "./mellum-grounding.ts";
 
 export const MELLUM_COMPLETION = "The Incise operation has completed. Report only the change or read result " +
@@ -121,7 +121,7 @@ export function installMellumWorkflow(
 			if ((error as NodeJS.ErrnoException).code === "ENOENT") exists = false;
 			else return { block: true, reason: "Cannot inspect these Markdown bytes safely. Use the Incise structural readers before editing." };
 		}
-		const family = genericChange(event.toolName, args, before, exists);
+		const family = genericChange(event.toolName, args, before, exists) ?? mellumFragmentFamily(event.toolName,args);
 		if (family) {
 			pendingRecovery = family;
 			return { block: true, reason: availableRemedy(remedy(family)) };

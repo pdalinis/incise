@@ -28,7 +28,13 @@ test("actual normalized wrong-root append refuses before mutation and correct or
 	try {
 		const path=resolve(work,"note.md");await copyFile(resolve(root,"bench/synthetic/mellum-kb-independent8-v1-20261204/station.md"),path);const before=await readFile(path,"utf8");
 		const grounding=new MellumGrounding(schemas);grounding.reset('In `note.md`: Put a separate paragraph reading "Crate packed." at the end of Supply run. Then put a separate paragraph reading "Links checked." at the end of Observation index.',work);
-		const outline=await runIncise(exec,binary,["outline",path]);await grounding.reader("md_outline",outline.payload,exec,binary);grounding.narrow({tools:mellumActionTools(schemas).map(op=>({type:"function",function:op.schema}))});
+		const outline=await runIncise(exec,binary,["outline",path]);await grounding.reader("md_outline",outline.payload,exec,binary);
+		const payload={tools:mellumActionTools(schemas).map(op=>({type:"function",function:op.schema}))},saved=structuredClone(payload);
+		const narrowed=grounding.narrow(payload)!;assert.deepEqual(payload,saved);
+		const append=(narrowed.tools as any[]).find(t=>t.function.name==="section_append").function.parameters;
+		assert.deepEqual(append.properties.section.properties.heading.enum,["Field station > Supply run","Field station > Observation index"]);
+		const rename=(narrowed.tools as any[]).find(t=>t.function.name==="section_rename").function.parameters;
+		assert.ok(JSON.stringify(rename).includes('"Field station"'));
 		const bad=prepareInvocation("section_edit",{path,action:"append",section:{heading:"Field station"},text:"\nCrate packed."},work),original=structuredClone(bad.args);
 		assert.throws(()=>grounding.guard("section_append",path,String(outline.payload.hash),"section-append",bad.args),/outside the explicit section destinations/);
 		assert.deepEqual(bad.args,original);assert.equal(await readFile(path,"utf8"),before);

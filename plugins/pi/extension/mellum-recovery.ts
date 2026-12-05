@@ -7,7 +7,20 @@ export function mellumSerialRequest(payload: unknown): Record<string,unknown> | 
 	if (request.parallel_tool_calls !== undefined || !Array.isArray(request.tools) || !request.tools.length) return;
 	return {...request,parallel_tool_calls:false};
 }
-import type { Family } from "./markdown-guard.ts";
+import { changedFamily, type Family } from "./markdown-guard.ts";
+
+/** A structural fragment needs semantic recovery even when its locator is absent. */
+export function mellumFragmentFamily(tool: string, args: Record<string,unknown>): Family | undefined {
+	const path = args.path ?? args.file_path;
+	if (typeof path !== "string" || !/\.(?:md|markdown)$/i.test(path) || !["edit","patch"].includes(tool)) return;
+	const edits = tool === "edit" ? args.edits : [{oldText:args.old_string,newText:args.new_string}];
+	if (!Array.isArray(edits)) return;
+	for (const edit of edits) {
+		if (!edit || typeof edit.oldText !== "string" || !edit.oldText || typeof edit.newText !== "string") continue;
+		const family = changedFamily(edit.oldText,edit.newText);
+		if (family) return family;
+	}
+}
 
 /** Choose only a complete, hash-bound host write supplied by the route controller. */
 export function mellumPreparedRequest(binding: string | undefined, payload: unknown): Record<string, unknown> | undefined {

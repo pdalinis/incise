@@ -24,6 +24,17 @@ function setup(report: Record<string, unknown> = {}, policy?: Record<string, unk
 	return { events, calls, ctx: { cwd: "/tmp", model: { id: "mellum21-instruct-q8" } } };
 }
 
+test("missing structural fragment refuses before native edit while inline prose and other models remain available",async()=>{
+	const work=await mkdtemp(join(tmpdir(),"incise-fragment-"));try {
+		const path=join(work,"note.md");await writeFile(path,"# Notes\n\nOriginal paragraph.\n");
+		const {events,ctx}=setup();events.get("before_agent_start")({prompt:`In ${path}: add a paragraph.`,systemPrompt:"Original."},ctx);
+		const event={toolCallId:"fragment",toolName:"edit",input:{path,edits:[{oldText:"Missing old paragraph.",newText:"Missing old paragraph.\n\nAdded paragraph."}]}};
+		const refused=await events.get("tool_call")(event,ctx);assert.equal(refused.block,true);assert.match(refused.reason,/Markdown structure/);
+		assert.equal(await events.get("tool_call")(event,{...ctx,model:{id:"other"}}),undefined);
+		assert.equal(await events.get("tool_call")({...event,toolCallId:"inline",input:{path,edits:[{oldText:"Original",newText:"Revised"}]}},ctx),undefined);
+	}finally{await rm(work,{recursive:true,force:true});}
+});
+
 test("Mellum identity is narrow and auto remains unpromoted during qualification", () => {
 	assert.equal(modelFamily({ id: "mellum21-instruct-q8" }), "mellum");
 	assert.equal(selectProfile("auto", { id: "mellum21-instruct-q8" }).effective, "standard");

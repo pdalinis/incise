@@ -171,7 +171,10 @@ export class MellumGrounding {
 	}
 
 	changed(path: string, hash: string): void {
-		if (this.snapshot?.path === resolve(path) && this.snapshot.hash !== hash) this.snapshot = undefined;
+		if (this.snapshot?.path === resolve(path) && this.snapshot.hash !== hash) {
+			this.snapshot = undefined;
+			this.preloadAttempted = false;
+		}
 	}
 
 	/** Actual write inspection must agree with the snapshot offered to the model. */
@@ -253,7 +256,8 @@ export class MellumGrounding {
 		const state = this.snapshot;
 		if (!state) return { schemas: [initial], grounded: false };
 		if (operation.baseName === "section_edit" && state.sections?.length) {
-			initial.properties.section = sectionAddresses(state.sections);
+			const scopes = operation.action === "append" ? requestedAppendScopes(this.requestText,state.sections) : undefined;
+			initial.properties.section = sectionAddresses(scopes ? state.sections.filter(section=>scopes.has(section.heading)) : state.sections);
 			return { grounded:true,schemas:[initial] };
 		}
 		if (operation.baseName === "list_edit" && state.lists?.length) {

@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mellumRecoveryRequest, mellumPreparedRequest } from "../extension/mellum-recovery.ts";
+import { mellumRecoveryRequest, mellumPreparedRequest, mellumFragmentFamily } from "../extension/mellum-recovery.ts";
+
+test("structural fragment recovery does not require an exact in-file locator",()=>{
+	const input={path:"note.md",edits:[{oldText:"Unmatched old paragraph.",newText:"Unmatched old paragraph.\n\nNew paragraph."}]};
+	assert.equal(mellumFragmentFamily("edit",input),"section");
+	assert.equal(mellumFragmentFamily("patch",{file_path:"note.markdown",old_string:"- First",new_string:"- First\n- Second"}),"list");
+	assert.equal(mellumFragmentFamily("edit",{...input,path:"code.ts"}),undefined);
+	assert.equal(mellumFragmentFamily("edit",{...input,edits:[{oldText:"old word",newText:"new word"}]}),undefined);
+	assert.equal(mellumFragmentFamily("edit",{...input,edits:[{oldText:"",newText:"## New heading"}]}),undefined);
+	assert.equal(mellumFragmentFamily("read",input),undefined);
+});
 
 test("prepared selection requires one declared argument-free binding and preserves explicit choices", () => {
 	const binding = "literal_compound_target";
