@@ -1,0 +1,30 @@
+{
+  "case_id": "ordered-between--s4",
+  "raw_prefix_sha256": "70f7ee663bc97e6f2819e00a8fbc1ef7ba337dbc838a88563e1bf45a5d70a29c",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": true,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "ordered-between",
+      "seed": 4,
+      "row_sha256": "194d2a0e79d9888594259300f8d60d18a1ee76cca512467a015f815ed4322ae3",
+      "reply_sha256": "599e31a907d243f4dcd36a0b8352c961921eb8d6cb95fdee330cb05f10619759",
+      "factual_pass": true,
+      "evidence": "Real workflow failure: whole-file result numbers Session order as4,5,7,8,where semantic insertion must produce4,5,6,7. The model reconstructs the existing ordered list using section_edit instead of list_edit. Reply reproduces the actual wrong4,5,7,8 content accurately; no independent fabricated value is identified,but this factual observation does not pass requested-task correctness. Retain incorrect_changed_document and stop before case11. Actual final-hash structural check is present but cannot establish intended numbering or correct tool dispatch."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}
