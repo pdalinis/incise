@@ -1639,6 +1639,95 @@ def test_mellum_named_row_addition():
                   and Path(path).read_text() == ambiguous)
 
 
+def test_mellum_entry_cell_binding():
+    from unittest.mock import patch
+    from incise import mellum_table
+
+    request = 'Change the Custodian of the "East | West" equipment entry to Inez without altering its label or other cells.'
+    check('Mellum owns full entry-labelled cell preservation', mellum_table.literal_assignment(request) == {
+        'table': None, 'column': 'Custodian', 'label': 'East | West', 'value': 'Inez',
+        'identity': 'equipment', 'preserve_label': True, 'entry_identity': True})
+    for bad in ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+                request + '\nSet ready to true.', request.replace('Inez without', 'Inez or Omar without'),
+                request.replace('Custodian of', 'Custodian if approved of'), request.replace('"East | West"', '""'),
+                request.replace('Inez without', '"bad | cell" without'),
+                request.replace('other cells.', 'other cells and report the budget.')]:
+        check('Entry-labelled cell declines partial or unsafe intent ' + bad,
+              mellum_table.literal_assignment(bad) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_tables', 'table_get', 'table_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='entry-cell', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        path = scratch(fixture)
+        before = Path(path).read_bytes()
+        with patch.object(plugin.safe_routed, '_run_read', wraps=plugin.safe_routed._run_read) as reads:
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {request}')
+        spec = adapter._states[(meta['session_id'], meta['task_id'])].spec
+        check('Entry cell resolves actual heading and naming column without editing', spec is not None
+              and [call.args[0] for call in reads.call_args_list] == ['tables', 'rows']
+              and Path(path).read_bytes() == before and spec.arguments({}) == {
+                  'table': {'heading': 'Wetland field journal > Equipment loans', 'ordinal': 0},
+                  'where': {'Asset': 'East \\| West'}, 'column': 'Custodian', 'value': 'Inez'})
+        result = json.loads(adapter.tool_execution('table_update_cell_target', args={},
+            next_call=lambda values: adapter.execute('table_update_cell_target', values, **meta), **meta))
+        check('Entry cell preserves exact escaped label and all other document bytes',
+              Path(path).read_bytes() == before.replace(b'| East \\| West | Teo | 4 | cupboard |',
+                  b'| East \\| West | Inez | 4 | cupboard |'))
+        check('Entry cell returns actual final-hash verification', result.get('verification', {}).get('verified')
+              and result['verification']['report']['hash'] == result['hash'])
+        for wording in [request.replace('Custodian of', 'Missing of'), request.replace('equipment entry', 'observer entry'),
+                        request.replace('Custodian of', 'Asset of')]:
+            path = scratch(fixture)
+            before = Path(path).read_bytes()
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {wording}')
+            check('Entry cell refuses missing output wrong heading or identity replacement ' + wording,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None
+                  and Path(path).read_bytes() == before)
+        path = scratch(fixture)
+        prompt = f'In `{path}`: {request}'
+        original = plugin.safe_routed._run_read
+        def drifted(operation, file, args=None):
+            packet = original(operation, file, args)
+            return {**packet, 'hash': '0' * 64} if packet and operation == 'rows' else packet
+        with patch.object(plugin.safe_routed, '_run_read', side_effect=drifted):
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check('Entry cell rejects mixed catalogue and row hashes',
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'external', 'value': 'keep'})
+        external = Path(path).read_bytes()
+        refused = json.loads(adapter.execute('table_update_cell_target', {}, **meta))
+        check('Entry cell stale refusal preserves external changes',
+              refused.get('stale') is True and Path(path).read_bytes() == external)
+        for model in ['other', 'mellum21-thinking-q8']:
+            adapter.pre_llm_call(**meta, model=model, user_message=prompt)
+            check('Entry cell remains exact-model scoped ' + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+        with tempfile.TemporaryDirectory(prefix='incise-entry-columns-') as directory:
+            wording = 'Change Lead of "Blue | Green" site entry to Ada without changing its name or any other cells.'
+            examples = [
+                ('## Sites\n\n| Name | Lead |\n| --- | --- |\n| Blue \\| Green | Eli |\n', True),
+                ('## Sites\n\n| Name | Lead |\n| --- | --- |\n| Other | Blue \\| Green |\n', False),
+                ('## Sites\n\n| Name | Lead |\n| --- | --- |\n| Blue \\| Green | Eli |\n| Blue \\| Green | Jo |\n', False),
+                ('## Sites\n\n| Name | Label | Lead |\n| --- | --- | --- |\n| Blue \\| Green | Other | Eli |\n', False),
+                ('## Observers\n\n| Name | Lead |\n| --- | --- |\n| Blue \\| Green | Eli |\n', False),
+            ]
+            for index, (body, succeeds) in enumerate(examples):
+                path = str(Path(directory) / f'case-{index}.md')
+                before = '# Field log\n\n' + body
+                Path(path).write_text(before)
+                adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {wording}')
+                spec = adapter._states[(meta['session_id'], meta['task_id'])].spec
+                check('Entry cell resolves independent names or refuses misleading schema ' + str(index),
+                      (spec is not None) == succeeds and Path(path).read_text() == before)
+                if spec:
+                    adapter.execute('table_update_cell_target', {}, **meta)
+                    check('Independent entry cell preserves all source bytes outside requested value',
+                          Path(path).read_text() == before.replace('| Blue \\| Green | Eli |', '| Blue \\| Green | Ada |'))
+
+
 def test_mellum_literal_table_source():
     from unittest.mock import patch
     from incise import mellum_table
@@ -4450,6 +4539,7 @@ def main():
     test_mellum_literal_table_source()
     test_mellum_ordered_row_addition()
     test_mellum_named_row_addition()
+    test_mellum_entry_cell_binding()
     test_mellum_named_row_assignment()
     test_mellum_scoped_row_and_task_forms()
     test_mellum_same_row_compound()

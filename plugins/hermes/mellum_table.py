@@ -159,7 +159,7 @@ def literal_assignment(prompt):
         r'(?P<preserve>\s+keep\s+the\s+literal\s+pipe(?:\s+character)?\s+in\s+'
         r'(?:the\s+)?(?P=entity)\s+name\s*[.!]?)?', text, re.I)
     if not match:
-        return _literal_named_cell(text)
+        return _literal_named_cell(text) or _literal_entry_cell(text)
     raw_value, raw_column = match[1], match[2]
     for name in (raw_value, raw_column):
         if not name.startswith('"') and re.search(
@@ -176,6 +176,33 @@ def literal_assignment(prompt):
         return None
     return {'table': None, 'column': column, 'label': label, 'value': value, 'identity': match['entity'],
             'preserve_label': match['preserve'] is not None}
+
+
+def _literal_entry_cell(text):
+    """An entry kind must also match the actual table heading before binding."""
+    if len(text) > 16384:
+        return None
+    match = re.fullmatch(
+        r'(?:change|set|update)\s+(?:the\s+)?(.+?)\s+of\s+(?:the\s+)?'
+        r'("(?:[^"\\\r\n]|\\.)*")\s+([A-Za-z][A-Za-z-]*)\s+entry\s+to\s+(.+?)\s+'
+        r'without\s+(?:altering|changing)\s+(?:its|the)\s+(?:label|name)\s+or\s+(?:any\s+)?other\s+cells\s*[.!]?', text, re.I)
+    if not match:
+        return None
+    for raw in (match[1], match[4]):
+        if not raw.startswith('"') and re.search(
+                r'\b(?:if|unless|then|and|or|not|also|before|after|when|wait|ask|only|except|to|of|without|keep|preserve)\b', raw, re.I):
+            return None
+    column = title(match[1])
+    try:
+        label = json.loads(match[2])
+        value = json.loads(match[4]) if match[4].startswith('"') else title(match[4])
+    except ValueError:
+        return None
+    if (not column or not isinstance(label, str) or not label or re.search(r'[\r\n]', label)
+            or not isinstance(value, str) or re.search(r'[\r\n]', value) or bare_pipe(value)):
+        return None
+    return {'table': None, 'column': column, 'label': label, 'value': value,
+            'identity': match[3], 'preserve_label': True, 'entry_identity': True}
 
 
 def _literal_named_cell(text):
@@ -297,6 +324,10 @@ def prepare(prompt, cwd):
     updates = request.get('updates', [request])
     candidates = []
     for table in tables:
+        if request.get('entry_identity') and not any(
+                word in {request['identity'].lower(), request['identity'].lower() + 's'}
+                for word in re.split(r'[^a-z-]+', table.heading.split('>')[-1].lower())):
+            continue
         if not all(any(column.lower() == update['column'].lower() for column in table.columns)
                    for update in updates):
             continue
@@ -327,7 +358,9 @@ def prepare(prompt, cwd):
         if request.get('identity'):
             named = [index for index, column in enumerate(columns)
                      if column.lower() == request['identity'].lower()
-                     or (not request.get('exact_identity') and column.lower() in {'name', 'title', 'label'})]
+                     or (not request.get('exact_identity') and column.lower() in {'name', 'title', 'label'})
+                     or (request.get('entry_identity') and (column.lower() in {'asset', 'item'}
+                         or column.lower() == request['identity'].lower() + ' name'))]
             if len(named) != 1:
                 possible = named if named else list(range(len(columns)))
                 if any(matches_label(row[index]) for row in rows for index in possible):

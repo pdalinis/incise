@@ -206,3 +206,74 @@ test("private row binding copies actual stored selectors; the default source con
 		assert.equal(readFileSync(file, "utf8"), external);
 	} finally { rmSync(work, { recursive: true, force: true }); }
 });
+
+test("entry-labelled cell requests own the full preservation constraint", () => {
+	const request = 'Change the Custodian of the "East | West" equipment entry to Inez without altering its label or other cells.';
+	assert.deepEqual(literalAssignment(request), { table: null, column: "Custodian", label: "East | West", value: "Inez",
+		identity: "equipment", preserveLabel: true, entryIdentity: true });
+	for (const bad of ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+		request + '\nSet ready to true.', request.replace('Inez without', 'Inez or Omar without'),
+		request.replace('Custodian of', 'Custodian if approved of'), request.replace('"East | West"', '""'),
+		request.replace('Inez without', '"bad | cell" without'), request.replace('other cells.', 'other cells and report the budget.')])
+		assert.equal(literalAssignment(bad), undefined, bad);
+});
+
+test("entry binding uses actual heading and naming column with exact escaped source", async () => {
+	const work = mkdtempSync(resolve(tmpdir(), "incise-entry-cell-"));
+	try {
+		const file = resolve(work, "journal.md");
+		copyFileSync(resolve(root, "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md"), file);
+		const before = readFileSync(file, "utf8");
+		const request = literalAssignment('Change the Custodian of the "East | West" equipment entry to Inez without altering its label or other cells.')!;
+		const readers = cellReaders(file), binding = (await bindLiteralCell(request, readers))!;
+		assert.deepEqual(binding.arguments, { table: { heading: "Wetland field journal > Equipment loans", ordinal: 0 },
+			where: { Asset: "East \\| West" }, column: "Custodian", value: "Inez" });
+		assert.equal(readFileSync(file, "utf8"), before);
+		const bad = spawnSync(binary, ["table-update-cell", file, "--args", JSON.stringify({ ...binding.arguments,
+			where: { Asset: "East | West" } }), "--if-match", binding.hash, "--json"]);
+		assert.equal(bad.status, 1);
+		assert.match(JSON.parse(bad.stdout.toString()).error, /contains a `\|`/);
+		assert.equal(readFileSync(file, "utf8"), before);
+		const result = cli("table-update-cell", file, binding.arguments, binding.hash);
+		assert.equal(cli("check", file).hash, result.hash);
+		assert.equal(readFileSync(file, "utf8"), before.replace('| East \\| West | Teo | 4 | cupboard |',
+			'| East \\| West | Inez | 4 | cupboard |'));
+		assert.equal((await bindLiteralCell(request, readers))?.unchanged, true);
+		assert.equal(await bindLiteralCell({ ...request, column: "Asset" }, readers), undefined);
+		assert.equal(await bindLiteralCell(request, { ...readers, async rows(table) {
+			const p = await readers.rows(table); return { ...p, hash: "0".repeat(64) };
+		} }), undefined);
+		const current = (await bindLiteralCell({ ...request, value: "Omar" }, readers))!;
+		cli("frontmatter-set", file, { key: "external", value: true }, current.hash);
+		const external = readFileSync(file, "utf8"); cli("check", file);
+		assert.equal(spawnSync(binary, ["table-update-cell", file, "--args", JSON.stringify(current.arguments),
+			"--if-match", current.hash, "--json"]).status, 3);
+		assert.equal(readFileSync(file, "utf8"), external);
+	} finally { rmSync(work, { recursive: true, force: true }); }
+});
+
+test("entry binding refuses misleading columns and headings and supports independent names", async () => {
+	const work = mkdtempSync(resolve(tmpdir(), "incise-entry-columns-"));
+	try {
+		const request = literalAssignment('Change Lead of "Blue | Green" site entry to Ada without changing its name or any other cells.')!;
+		for (const [index, body, succeeds] of [
+			[0, '## Sites\n\n| Name | Lead |\n| --- | --- |\n| Blue \\| Green | Eli |\n', true],
+			[1, '## Sites\n\n| Name | Lead |\n| --- | --- |\n| Other | Blue \\| Green |\n', false],
+			[2, '## Sites\n\n| Name | Lead |\n| --- | --- |\n| Blue \\| Green | Eli |\n| Blue \\| Green | Jo |\n', false],
+			[3, '## Sites\n\n| Name | Label | Lead |\n| --- | --- | --- |\n| Blue \\| Green | Other | Eli |\n', false],
+			[4, '## Observers\n\n| Name | Lead |\n| --- | --- |\n| Blue \\| Green | Eli |\n', false],
+			[5, '## Sites\n\n| Name | Owner |\n| --- | --- |\n| Blue \\| Green | Eli |\n', false],
+		] as Array<[number, string, boolean]>) {
+			const file = resolve(work, `case-${index}.md`), before = '# Field log\n\n' + body;
+			writeFileSync(file, before);
+			const binding = await bindLiteralCell(request, cellReaders(file));
+			assert.equal(Boolean(binding), succeeds, String(index));
+			assert.equal(readFileSync(file, "utf8"), before);
+			if (binding) {
+				const result = cli("table-update-cell", file, binding.arguments, binding.hash);
+				assert.equal(cli("check", file).hash, result.hash);
+				assert.equal(readFileSync(file, "utf8"), before.replace('| Blue \\| Green | Eli |', '| Blue \\| Green | Ada |'));
+			}
+		}
+	} finally { rmSync(work, { recursive: true, force: true }); }
+});
