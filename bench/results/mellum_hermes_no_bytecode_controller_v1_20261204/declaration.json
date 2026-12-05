@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-05T01:52:57.147477+00:00",
+  "scope": "Preregister resource-only controller successor before any v3 CPU or model outcomes. v2 preserved byte-for-byte.",
+  "prior_controller": "bench/mellum_hermes_normal_v2.py",
+  "prior_sha256": "334c82813dfd40019430eed905080c3223fc4f26d55e4e9b04acf1a667c56cc1",
+  "successor_controller": "bench/mellum_hermes_normal_v3.py",
+  "successor_sha256": "0fad2f45f7dcee51ac8cafd086b3c920ac9fffe31702b18645892ee342363573",
+  "exact_only_code_delta": {
+    "before": "PYTHONPYCACHEPREFIX=str(home/'cache/pycache'), GIT_CONFIG_NOSYSTEM='1'",
+    "after": "PYTHONPYCACHEPREFIX=str(home/'cache/pycache'), PYTHONDONTWRITEBYTECODE='1', GIT_CONFIG_NOSYSTEM='1'"
+  },
+  "removing_only_delta_reproduces_prior_bytes": true,
+  "resource_environment": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "reason": "Preserve all existing current-Mellum artifacts as requested,while preventing future isolated homes from duplicating about49MB of regenerable Python bytecode per case. Full72 CPU+72 actual homes would otherwise need about7GB;current free space is smaller.",
+  "free_bytes_at_preparation": 10240000000,
+  "benchmark_impact": "No intended model-facing effect. Prompts,schemas,sampling,confinement,per-case file/session setup,grading and reviewer gates retain identical source. Python import/cache I/O timings may differ;all timings descriptive. Actual focused CPU and model verification plus full qualification still required.",
+  "actual_cpu_or_model_outcomes": 0,
+  "candidate_gate": false
+}
