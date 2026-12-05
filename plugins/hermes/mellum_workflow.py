@@ -152,6 +152,15 @@ def argument_remedy(prompt, tool_name, args):
                             "This call was not executed.")
     if tool_name != "section_edit" or not isinstance(args, dict):
         return None
+    if args.get('action') == 'append' and isinstance(args.get('text'), str):
+        payload = re.sub(r'```[\s\S]*?```|~~~[\s\S]*?~~~', ' ', args['text'])
+        text = instructions(prompt)
+        if (re.search(r'^[ \t]*(?:[-+*]|\d+[.)])\s+\[[ xX]\](?:\s|$)', payload, re.M)
+                and (re.search(r'\b(?:check|uncheck|complete|finish|tick|untick)\b', text, re.I)
+                     or re.search(r'\b(?:mark|set|make|change|clear)\b[^.!?;\r\n]*\b(?:done|complete|completed|pending|checked|unchecked|checkmark|checkbox)\b', text, re.I))):
+            return ("A section append cannot change an existing task checkbox; it creates a separate item and may lose its nesting. "
+                    "Inspect with md_lists and list_get, then use list_edit action set-checked with the existing item's exact match "
+                    "and requested checked boolean. This call was not executed.")
     from . import mellum_table
     if mellum_table.literal_row_add(prompt):
         return ("This request adds a row to an existing table. Use md_tables then table_edit action add-row "

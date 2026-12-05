@@ -7,7 +7,7 @@ import type { ResolvedBinary } from "./binary.ts";
 import { genericChange, remedy, type Family } from "./markdown-guard.ts";
 import { policyAllowsTool, policyToolRefusal, senseNovaRequestPolicy, type PreparedRequestPolicy } from "./request-policy.ts";
 import { runIncise } from "./runner.ts";
-import { mellumArgumentRemedy } from "./mellum-arguments.ts";
+import { mellumArgumentRemedy, mellumCheckboxAppendRemedy } from "./mellum-arguments.ts";
 import { MELLUM_ACTION_NAMES, mellumBaseCall } from "./mellum-tools.ts";
 import { mellumRecoveryRequest, mellumPreparedRequest } from "./mellum-recovery.ts";
 
@@ -75,7 +75,8 @@ export function installMellumWorkflow(
 			}
 			const refusal = mellumArgumentRemedy(prompt, bound?.name ?? event.toolName, bound?.args ?? event.input as Record<string, unknown>);
 			if (refusal) {
-				if (["edit", "write", "patch", "write_file"].includes(event.toolName)) pendingRecovery = "section";
+				if (mellumCheckboxAppendRemedy(prompt, bound?.name ?? event.toolName, bound?.args ?? event.input as Record<string, unknown>)) pendingRecovery = "list";
+				else if (["edit", "write", "patch", "write_file"].includes(event.toolName)) pendingRecovery = "section";
 				return { block: true, reason: refusal };
 			}
 		}

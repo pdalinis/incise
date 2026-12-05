@@ -32,6 +32,25 @@ test("Mellum identity is narrow and auto remains unpromoted during qualification
 		assert.equal(modelFamily({ id }), "unknown");
 });
 
+test("refused checkbox append selects the list family once without constructing arguments", async () => {
+	const { events, ctx, calls } = setup();
+	events.get("before_agent_start")({ prompt: 'In Evening routine, mark Switch off lamp done. Keep it nested under Close reading room.' }, ctx);
+	const event={toolName:"section_edit",input:{action:"append",path:"note.md",section:{heading:"Evening routine"},text:"* [x] Switch off lamp"}};
+	assert.equal(await events.get("tool_call")(event,{...ctx,model:{id:"other"}}),undefined);
+	assert.match((await events.get("tool_call")(event,ctx)).reason,/set-checked/);
+	assert.deepEqual(calls,[]);
+	const payload={messages:[],tools:[{type:"function",function:{name:"list_edit",parameters:{required:["path"]}}}]};
+	const original=structuredClone(payload);
+	assert.equal(events.get("before_provider_request")({payload:{...payload,tool_choice:"none"}},ctx),undefined);
+	assert.deepEqual(events.get("before_provider_request")({payload},ctx)?.tool_choice,{type:"function",function:{name:"list_edit"}});
+	assert.deepEqual(payload,original);
+	assert.equal(events.get("before_provider_request")({payload},ctx),undefined);
+	assert.equal(await events.get("tool_call")({toolName:"list_edit",input:{path:"note.md",action:"set-checked",list:{heading:"Evening routine"},match:"Switch off lamp",checked:true}},ctx),undefined);
+	events.get("before_agent_start")({prompt:"Ask for approval before checking the task."},ctx);
+	assert.equal((await events.get("tool_call")(event,ctx)).block,true);
+	assert.equal(events.get("before_provider_request")({payload},ctx),undefined);
+});
+
 test("complete prepared write selection is Mellum-only and never overrides an active policy", () => {
 	const binding = "list_append_target";
 	const payload = { messages: [], tools: [{ type: "function", function: { name: binding,

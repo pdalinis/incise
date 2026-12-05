@@ -3319,6 +3319,54 @@ def test_mellum_execution_choice_scope():
         'Replace the body under Summary.', 'edit', {"path": "app.py"}) is None)
 
 
+def test_mellum_checkbox_append_guard():
+    from unittest.mock import patch
+    from incise import mellum_workflow
+    prompts = ['In Evening routine, mark Switch off lamp done. Keep it nested under Close reading room.',
+               'Check "Inspect locks" under Closing.', 'Uncheck "Inspect locks" under Closing.',
+               'Complete the existing Inspect locks task.', 'Clear the checkmark for Inspect locks.',
+               'Set Inspect locks to unchecked in Closing.', 'Tick Inspect locks in Closing.']
+    for prompt in prompts:
+        for text in ['* [x] Inspect locks', '  - [ ] Inspect locks', '3. [X] Inspect locks']:
+            check('Checkbox append guard owns task-state mismatch ' + prompt + text,
+                  'set-checked' in (mellum_workflow.argument_remedy(prompt, 'section_edit',
+                      {'action': 'append', 'text': text}) or ''))
+    for prompt, text in [('Append "Check the forecast." to Notes.', 'Check the forecast.'),
+                         ('Append "Mark Inspect locks done" as a quotation.', '* [x] Inspect locks'),
+                         ('Check the syntax, then append this fenced example.', '```markdown\n* [x] Inspect locks\n```'),
+                         ('Add a new unchecked task Inspect locks.', '* [ ] Inspect locks')]:
+        check('Checkbox guard preserves non-state append ' + prompt,
+              mellum_workflow.argument_remedy(prompt, 'section_edit', {'action': 'append', 'text': text}) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['list_edit', 'section_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    path = scratch('bench/synthetic/mellum-kb-independent6-v1-20261204/library.md')
+    before = Path(path).read_bytes()
+    meta = dict(session_id='mellum-checkbox-append', task_id='task', turn_id='turn')
+    args = {'path': path, 'action': 'append', 'section': {'heading': 'Evening routine'}, 'text': '* [x] Switch off lamp'}
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + prompts[0])
+        blocked = adapter.pre_tool_call('section_edit', args=args, **meta)
+        check('Actual Hermes hook refuses appended checkbox before execution', blocked and blocked['action'] == 'block'
+              and 'set-checked' in blocked['message'] and Path(path).read_bytes() == before)
+        calls = []
+        result = json.loads(adapter.tool_execution('section_edit', args=args,
+            next_call=lambda values: calls.append(values), **meta))
+        check('Actual Hermes middleware also refuses mismatched append without I/O', not calls
+              and result.get('error') and Path(path).read_bytes() == before)
+        correct = {'path': path, 'action': 'set-checked', 'list': {'heading': 'Home library > Evening routine', 'ordinal': 0},
+                   'match': 'Switch off lamp', 'checked': True}
+        check('Existing list state operation stays available', adapter.pre_tool_call('list_edit', args=correct, **meta) is None)
+        changed = json.loads(adapter.tool_execution('list_edit', args=correct,
+            next_call=lambda values: plugin._handle_edit('list_edit', values), **meta))
+        check('Recovered actual CLI changes only existing nested checkbox', Path(path).read_bytes()
+              == before.replace(b'  * [ ] Switch off lamp\n', b'  * [x] Switch off lamp\n'))
+        check('Recovered task check is bound to actual final hash', changed['verification']['verified']
+              and changed['verification']['report']['hash'] == hashlib.sha256(Path(path).read_bytes()).hexdigest())
+        adapter.pre_llm_call(**meta, model='other-model', user_message=f'In `{path}`: ' + prompts[0])
+        check('Checkbox guard does not activate for other aliases', adapter.pre_tool_call('section_edit', args=args, **meta) is None)
+
+
 def test_mellum_workflow_guards_and_receipts():
     from unittest.mock import patch
 
@@ -4561,6 +4609,7 @@ def main():
     test_mellum_discovery_catalogue_scope()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
+    test_mellum_checkbox_append_guard()
     test_mellum_exact_native_patch_guard()
     test_mellum_scoped_cell_preservation()
     test_mellum_compound_receipt_and_discovery()

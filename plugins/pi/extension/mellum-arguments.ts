@@ -1,12 +1,31 @@
 import { typedLiteralRemedy } from "./mellum-typed.ts";
 
+function instructionText(prompt: string): string {
+	return prompt.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
+		.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
+		.replace(/(^|[\s([:])'[^'\n]*'(?=$|[\s)\],.!?:;])/g, " ");
+}
+
+/** A section append cannot change the state of an existing task checkbox. */
+export function mellumCheckboxAppendRemedy(prompt: string, toolName: string, args: Record<string, unknown>): string | undefined {
+	if (toolName !== "section_edit" || args.action !== "append" || typeof args.text !== "string") return;
+	const payload = args.text.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ");
+	if (!/^[ \t]*(?:[-+*]|\d+[.)])\s+\[[ xX]\](?:\s|$)/m.test(payload)) return;
+	const instructions = instructionText(prompt);
+	if (!/\b(?:check|uncheck|complete|finish|tick|untick)\b/i.test(instructions) &&
+		!/\b(?:mark|set|make|change|clear)\b[^.!?;\r\n]*\b(?:done|complete|completed|pending|checked|unchecked|checkmark|checkbox)\b/i.test(instructions)) return;
+	return "A section append cannot change an existing task checkbox; it creates a separate item and may lose its nesting. " +
+		"Inspect with md_lists and list_get, then use list_edit action set-checked with the existing item's exact match " +
+		"and requested checked boolean. This call was not executed.";
+}
+
 /** Reject known cross-operation mistakes before an Incise mutation is attempted. */
 export function mellumArgumentRemedy(prompt: string, toolName: string, args: Record<string, unknown>): string | undefined {
 	const typed = typedLiteralRemedy(prompt, toolName, args);
 	if (typed) return typed;
-	const instructions = prompt.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
-		.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
-		.replace(/(^|[\s([:])'[^'\n]*'(?=$|[\s)\],.!?:;])/g, " ");
+	const checkbox = mellumCheckboxAppendRemedy(prompt, toolName, args);
+	if (checkbox) return checkbox;
+	const instructions = instructionText(prompt);
 	if (["edit", "patch", "write", "write_file"].includes(toolName) && /\.(?:md|markdown)$/i.test(String(args.path ?? args.file_path ?? ""))) {
 		for (const action of instructions.matchAll(/\b(?:replace|rewrite|overwrite|clear|empty)\b/gi)) {
 			if (/\b(?:do\s+not|don't|never)\s*$/i.test(instructions.slice(0, action.index))) continue;

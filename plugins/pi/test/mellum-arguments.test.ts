@@ -3,6 +3,24 @@ import test from "node:test";
 import { mellumArgumentRemedy } from "../extension/mellum-arguments.ts";
 import { sectionDeleteIntent } from "../extension/safe-routed.ts";
 
+test("checkbox state changes cannot become appended task duplicates", () => {
+	for (const prompt of ['In Evening routine, mark Switch off lamp done. Keep it nested under Close reading room.',
+		'Check "Inspect locks" under Closing.', 'Uncheck "Inspect locks" under Closing.',
+		'Complete the existing Inspect locks task.', 'Clear the checkmark for Inspect locks.',
+		'Set Inspect locks to unchecked in Closing.', 'Tick Inspect locks in Closing.']) {
+		for (const text of ['* [x] Inspect locks', '  - [ ] Inspect locks', '3. [X] Inspect locks']) {
+			assert.match(mellumArgumentRemedy(prompt, "section_edit", { action: "append", text })!, /set-checked/);
+			assert.equal(mellumArgumentRemedy(prompt, "list_edit", { action: "set-checked", match: "Inspect locks", checked: true }), undefined);
+		}
+	}
+	for (const [prompt,text] of [
+		['Append "Check the forecast." to Notes.','Check the forecast.'],
+		['Append "Mark Inspect locks done" as a quotation.','* [x] Inspect locks'],
+		['Check the syntax, then append this fenced example.','```markdown\n* [x] Inspect locks\n```'],
+		['Add a new unchecked task Inspect locks.','* [ ] Inspect locks'],
+	]) assert.equal(mellumArgumentRemedy(prompt,"section_edit",{action:"append",text}),undefined);
+});
+
 test("explicit section-body operations cannot become generic paragraph edits", () => {
 	for (const prompt of ['Replace only the body directly under Lantern with "New budget." Keep its children.',
 		'Rewrite the Summary section body as "New summary."', 'Clear the contents beneath Summary.']) {
