@@ -39,11 +39,21 @@ export function mellumArgumentRemedy(prompt: string, toolName: string, args: Rec
 		}
 	}
 	if (toolName !== "section_edit") return;
-	if (args.action === "replace-body" && /\b(?:add|insert|append|remove|delete|mark)\b/i.test(instructions) &&
-		!/\b(?:replace|rewrite|overwrite|revise)\b/i.test(instructions)) {
-		return "This request adds, removes or updates an item; replacing the section body would rewrite unrelated structure. " +
-			"Use md_lists and list_edit for an existing list item, or md_tables and table_edit for an existing table. " +
-			"Use section_edit append or insert for an explicitly requested section change. This call was not executed.";
+	if (args.action === "replace-body") {
+		let authorized = false;
+		for (const action of instructions.matchAll(/\b(?:replace|rewrite|overwrite|revise|reset|clear|empty)\b/gi)) {
+			if (/\b(?:do\s+not|don['’]t|never|without|avoid)\s*(?:\w+\s+){0,2}$/i.test(instructions.slice(0,action.index))) continue;
+			const clause = instructions.slice(action.index! + action[0].length).split(/[.!?;\n]/,1)[0];
+			if (/\b(?:body|contents?|description|prose)\b/i.test(clause)) authorized = true;
+		}
+		if (!authorized) return "Replacing an entire section body requires an explicit request to replace, rewrite or clear that body. " +
+			"Use md_lists and list_get, then list_edit for an existing list item, or md_tables and table_edit for a table. " +
+			"Use section_edit append or insert for a requested addition. This call was not executed.";
+		const body = String(args.text ?? args.body ?? "").replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g," ");
+		if (/^ {0,3}#{1,6}(?:[ \t]|$)/m.test(body) || /^[^\n]+\n {0,3}(?:=+|-+)[ \t]*$/m.test(body)) {
+			return "A section's own-body replacement cannot contain a heading: that would create or duplicate section structure. " +
+				"Pass only the requested body text, without its heading. Use section_edit insert for a new section. This call was not executed.";
+		}
 	}
 	if (args.action === "append" && /\b(?:add|insert)\b[^\n]*\bafter\b/i.test(instructions) &&
 		/^(?:[-+*]\s|\d+[.)]\s)/.test(String(args.text ?? "").trimStart())) {

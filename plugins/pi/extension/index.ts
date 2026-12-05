@@ -16,6 +16,7 @@ import { binaryVersion, processError, runIncise } from "./runner.ts";
 import { senseNovaRequestPolicy } from "./request-policy.ts";
 import { installSenseNovaWorkflow } from "./sensenova-workflow.ts";
 import { installMellumWorkflow, MELLUM_COMPLETION } from "./mellum-workflow.ts";
+import { MellumGrounding } from "./mellum-grounding.ts";
 import { mellumCanFinish, mellumNeedsContinuation } from "./mellum-completion.ts";
 import { mellumActionTools, type MellumActionTool } from "./mellum-tools.ts";
 import { typedLiteral, mellumCoreOperation } from "./mellum-typed.ts";
@@ -91,7 +92,7 @@ function argvFor(name: string, operation: string, path: string, args: ToolArgume
 }
 
 function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSchema, workflow: boolean,
-	mellumEnabled: (ctx: { model?: { id?: string } }) => boolean, binding?: MellumActionTool): void {
+	mellumEnabled: (ctx: { model?: { id?: string } }) => boolean, binding?: MellumActionTool, grounding?: MellumGrounding): void {
 	const prompt = PROMPT_METADATA[schema.name];
 	pi.registerTool({
 		name: schema.name,
@@ -111,7 +112,9 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 				const argv = argvFor(schema.name, invocation.operation, invocation.path, invocation.args);
 				if (invocation.write && (mellumEnabled(ctx) || (workflow && ctx.model?.id === "sensenova-loop-9b-q8" &&
 					pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name))))) {
-					inspection = await inspectBeforeEdit(pi.exec.bind(pi), binary.path, invocation.operation, invocation.path, invocation.args, signal);
+					inspection = await inspectBeforeEdit(pi.exec.bind(pi), binary.path, invocation.operation, invocation.path, invocation.args, signal,
+						mellumEnabled(ctx) && grounding ? (reader,payload) => grounding.reader(reader,payload,pi.exec.bind(pi),binary.path,signal,invocation.args) : undefined);
+					if (mellumEnabled(ctx)) grounding?.guard(schema.name,invocation.path,inspection.hash);
 					argv.push("--if-match", inspection.hash);
 				}
 				return runIncise(pi.exec.bind(pi), binary.path, argv, signal);
@@ -122,6 +125,7 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 			if (result.code !== 0 || result.payload.ok === false) throw processError(result);
 
 			if (invocation.write) {
+				if (mellumEnabled(ctx) && typeof result.payload.hash === "string") grounding?.changed(invocation.path,result.payload.hash);
 				return {
 					content: [{ type: "text", text: String(result.payload.description ?? "") + (inspection ? `\nIncise inspected ${inspection.readers.join(" and ")} at the edit input hash.` : "") }],
 					details: {
@@ -133,8 +137,9 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 					},
 				};
 			}
+			const view = mellumEnabled(ctx) && grounding ? await grounding.reader(schema.name,result.payload,pi.exec.bind(pi),binary.path,signal,invocation.args) : result.payload;
 			return {
-				content: [{ type: "text", text: String(result.payload.text ?? "") }],
+				content: [{ type: "text", text: String(view.text ?? "") }],
 				details: {
 					exitCode: result.code,
 					hash: result.payload.hash,
@@ -142,6 +147,7 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 					rows: result.payload.rows,
 					list: result.payload.list,
 					frontmatter: result.payload.frontmatter,
+					...(view.grounding ? { grounding: view.grounding } : {}),
 				},
 			};
 		},
@@ -206,21 +212,25 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		(!process.env.INCISE_MODEL_FAMILY || process.env.INCISE_MODEL_FAMILY.toLowerCase() === "sensenova"));
 	let routeControl: ReturnType<typeof installSafeRoutedProfile> | undefined;
 	const mellumModel = (ctx: { model?: { id?: string } }) => profile === "safe-routed" && ctx.model?.id === "mellum21-instruct-q8";
+	const mellumGrounding = profile === "safe-routed" ? new MellumGrounding(diagnostics.schemas) : undefined;
 	if (profile === "safe-routed") installMellumWorkflow(pi, binary, mellumModel,
 		() => routeControl?.requestPolicyState(), name => routeControl?.markdownMutationRemedy(name),
-		() => routeControl?.preparedWriteBinding());
+		() => routeControl?.preparedWriteBinding(),mellumGrounding);
 	if (senseNovaWorkflow) installSenseNovaWorkflow(pi, binary,
 		name => routeControl?.markdownMutationRemedy(name), () => routeControl?.requestPolicyState(),
 		() => routeControl?.preparedReadBinding(), () => routeControl?.approvedFollowupBinding(),
 		() => routeControl?.preparedWriteBinding());
 	const schemas = [...diagnostics.schemas, ...structural];
 	const mellumTools = profile === "safe-routed" ? mellumActionTools(diagnostics.schemas) : [];
-	diagnostics.registeredTools = [...schemas.map((schema) => schema.name), ...mellumTools.map(tool => tool.schema.name)];
+	const mellumReaders = profile === "safe-routed" ? (await loadMeasuredSchemas(pi.exec.bind(pi),binary.path,"safe-small"))
+		.filter(schema => schema.name === "list_get") : [];
+	diagnostics.registeredTools = [...schemas.map((schema) => schema.name), ...mellumTools.map(tool => tool.schema.name),...mellumReaders.map(schema => schema.name)];
 	for (const schema of schemas) {
-		registerTool(pi, binary, schema, senseNovaWorkflow, mellumModel);
+		registerTool(pi, binary, schema, senseNovaWorkflow, mellumModel,undefined,mellumGrounding);
 	}
 
-	for (const tool of mellumTools) registerTool(pi, binary, tool.schema, false, mellumModel, tool);
+	for (const tool of mellumTools) registerTool(pi, binary, tool.schema, false, mellumModel, tool,mellumGrounding);
+	for (const schema of mellumReaders) registerTool(pi,binary,schema,false,mellumModel,undefined,mellumGrounding);
 
 	if (profile !== "auto") diagnostics.profileDecision = selectProfile(profile, undefined);
 	if (profile === "auto" || profile === "safe-routed") {
@@ -241,11 +251,12 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		}
 		routeControl = installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
-			additionalOwnedTools: mellumTools.map(tool => tool.schema.name),
+			additionalOwnedTools: [...mellumTools.map(tool => tool.schema.name),...mellumReaders.map(schema => schema.name)],
 			prepareLiteralRequests(ctx) { return mellumModel(ctx); },
 			preserveFrontmatterTypes(ctx) { return mellumModel(ctx); },
 			fallbackTools(ctx, prompt) {
-				if (!mellumModel(ctx) || mellumNeedsContinuation(prompt)) return;
+				if (!mellumModel(ctx)) return;
+				if (mellumNeedsContinuation(prompt)) return [...schemas.map(schema => schema.name),...mellumReaders.map(schema => schema.name)];
 				if (typedLiteral(prompt)) {
 					return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), "frontmatter_set"];
 				}
@@ -253,7 +264,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				if (/\b(?:create|add|insert)\b[^\n]*\b(?:child\s+(?:section|heading)|subsection)\b/i.test(instructions)) {
 					return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), "section_insert"];
 				}
-				return undefined;
+				return [...schemas.map(schema => schema.name),...mellumReaders.map(schema => schema.name)];
 			},
 			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined; },
 			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx); },

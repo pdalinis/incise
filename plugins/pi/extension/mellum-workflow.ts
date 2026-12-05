@@ -10,6 +10,7 @@ import { runIncise } from "./runner.ts";
 import { mellumArgumentRemedy, mellumCheckboxAppendRemedy } from "./mellum-arguments.ts";
 import { MELLUM_ACTION_NAMES, mellumBaseCall } from "./mellum-tools.ts";
 import { mellumRecoveryRequest, mellumPreparedRequest } from "./mellum-recovery.ts";
+import type { MellumGrounding } from "./mellum-grounding.ts";
 
 export const MELLUM_COMPLETION = "The Incise operation has completed. Report only the change or read result " +
 	"established by its actual result, in one short sentence unless the user requested more detail. " +
@@ -23,6 +24,7 @@ export function installMellumWorkflow(
 	policyState: () => { policy: PreparedRequestPolicy | undefined } | undefined,
 	preparedRemedy: (name: string) => string | undefined,
 	preparedWriteBinding?: () => string | undefined,
+	grounding?: MellumGrounding,
 ): void {
 	let prompt = "";
 	let pendingRecovery: Family | undefined;
@@ -33,10 +35,13 @@ export function installMellumWorkflow(
 		proseEdits.clear();
 		pendingRecovery = undefined;
 		if (!enabled(ctx)) return;
+		grounding?.reset(prompt,ctx.cwd);
 		const guidance = "Use Incise for structured Markdown edits. Its host performs structural inspection " +
 			"before edits and checks resulting bytes; receipts describe host actions, not model-issued calls. " +
 			"A structural check does not prove that every requested edit is complete. Report actual changes " +
 			"and literal check status, preserving exact user-provided text and JSON value types. " +
+			"In this Mellum profile, md_outline supplies complete section paths and md_lists also supplies exact item text. " +
+			"Copy those addresses and texts; sibling entries do not extend the preceding path. " +
 			"For a new child section, explicitly use first-child or last-child relative to its existing parent; " +
 			"before and after create siblings. Use the advertised list tool for insertions into existing lists; " +
 			"section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting " +
@@ -50,12 +55,14 @@ export function installMellumWorkflow(
 	});
 	pi.on("before_provider_request", (event, ctx) => {
 		if (!enabled(ctx)) return;
-		const prepared = mellumPreparedRequest(policyState()?.policy ? undefined : preparedWriteBinding?.(), event.payload);
+		const narrowed = grounding?.narrow(event.payload);
+		const payload = narrowed ?? event.payload;
+		const prepared = mellumPreparedRequest(policyState()?.policy ? undefined : preparedWriteBinding?.(), payload);
 		if (prepared) return prepared;
-		if (!pendingRecovery) return;
-		const request = mellumRecoveryRequest(event.payload, pendingRecovery);
+		if (!pendingRecovery) return narrowed;
+		const request = mellumRecoveryRequest(payload, pendingRecovery);
 		if (request) pendingRecovery = undefined; // One bounded corrective selection, never an edit or retry loop.
-		return request;
+		return request ?? narrowed;
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx)) return;
@@ -126,6 +133,9 @@ export function installMellumWorkflow(
 			verification = { source: "incise-check", verified: false, error: String(error) };
 			text = "The edit succeeded, but incise check could not run. Do not claim validation.";
 		}
-		return { content: [...event.content, { type: "text", text: "\n" + text }], details: { ...details, verification } };
+		const fallback = Boolean(prose) || actionNames.has(event.toolName) ||
+			["table_edit","list_edit","section_edit","frontmatter_edit"].includes(event.toolName);
+		return { content: [...event.content, { type: "text", text: "\n" + text +
+			(verification.verified && fallback ? "\n" + MELLUM_COMPLETION : "") }], details: { ...details, verification } };
 	});
 }

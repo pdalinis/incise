@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-import { installMellumWorkflow } from "../extension/mellum-workflow.ts";
+import { installMellumWorkflow, MELLUM_COMPLETION } from "../extension/mellum-workflow.ts";
 import { modelFamily, selectProfile } from "../extension/profiles.ts";
 
 function setup(report: Record<string, unknown> = {}, policy?: Record<string, unknown>, prepared?: (name: string) => string | undefined,
@@ -30,6 +30,15 @@ test("Mellum identity is narrow and auto remains unpromoted during qualification
 	assert.equal(selectProfile("safe-routed", { id: "mellum21-instruct-q8" }).effective, "safe-routed");
 	for (const id of ["mellum21-thinking-q8", "mellum2-instruct-q8", "mellum21-instruct-q4"])
 		assert.equal(modelFamily({ id }), "unknown");
+});
+
+test("verified fallback results get concise factual guidance without altering prepared receipts",async()=>{
+	const {events,ctx}=setup({schema_version:1,hash:"same",status:"info",findings:[]});
+	for(const name of ["list_edit","section_append","literal_compound_target"]){
+		const result=await events.get("tool_result")({toolName:name,isError:false,content:[{type:"text",text:"Applied."}],
+			details:{path:"/tmp/a.md",hash:"same",changed:true,route:"literal"}},ctx);
+		assert.equal(result.content.some((p:any)=>p.text?.includes(MELLUM_COMPLETION)),name!=="literal_compound_target");
+	}
 });
 
 test("refused checkbox append selects the list family once without constructing arguments", async () => {
