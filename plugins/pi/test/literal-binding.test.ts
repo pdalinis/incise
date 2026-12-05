@@ -4,9 +4,8 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import test from "node:test";
-import { bindLiteralRequest, type LiteralReaders, type LiteralBinding } from "../extension/literal-binding.ts";
+import { bindLiteralRequest, parseLevelOutline, type LiteralReaders, type LiteralBinding } from "../extension/literal-binding.ts";
 import { literalRequest } from "../extension/literal-requests.ts";
-import { parseOutline } from "../extension/safe-routed.ts";
 import { parseListSummary, listItems } from "../extension/minicpm-list.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
@@ -16,18 +15,48 @@ function read(command: string, path: string, args?: unknown) {
 }
 function readers(path: string): LiteralReaders {
 	return {
-		async outline() { const result = read("outline", path); return { hash: result.hash, value: parseOutline(result.text) }; },
+		async outline() { const result = read("outline", path); const value = parseLevelOutline(result.text); return value ? { hash: result.hash, value } : undefined; },
 		async lists() { const result = read("lists", path); return { hash: result.hash, value: parseListSummary(result.text) }; },
 		async items(list) { const result = read("items", path, { list }); return { hash: result.hash, value: listItems(result, list) }; },
 	};
 }
-function apply(path: string, binding: LiteralBinding) {
+function apply(path: string, binding: LiteralBinding, requireClean = true) {
 	const result = JSON.parse(execFileSync(binary, [binding.operation, path, "--args", JSON.stringify(binding.arguments),
 		"--if-match", binding.hash, "--json"], { encoding: "utf8" }));
 	const checked = read("check", path);
 	assert.equal(checked.hash, result.hash);
-	assert.equal(checked.status, "clean");
+	if (requireClean) assert.equal(checked.status, "clean");
 }
+
+test("subtree promotion uses actual levels across skipped headings and requires a unique named descendant", async () => {
+	const work = mkdtempSync(resolve(tmpdir(), "incise-subtree-level-"));
+	try {
+		const path = resolve(work, "note.md");
+		const request = literalRequest('Move Validation up to heading level 4, moving its Witness subsection together with it.')!;
+		for (const before of [
+			'# Notebook\n\n## Research\n\n### Project\n\n#### Checks\n\n##### Validation\n\nKeep body.\n\n###### Witness\n\nKeep child.\n\n## Archive\n\nKeep neighbor.\n',
+			'# Notebook\n\n##### Validation\n\nKeep body.\n\n###### Witness\n\nKeep child.\n\n## Archive\n\nKeep neighbor.\n',
+		]) {
+			writeFileSync(path, before);
+			const binding = (await bindLiteralRequest(request, readers(path)))!;
+			assert.equal(binding.operation, "section-set-level");
+			assert.equal(binding.arguments.level, 4);
+			assert.equal(binding.arguments.subtree, true);
+			apply(path, binding, false);
+			assert.equal(readFileSync(path, "utf8"), before.replace('##### Validation', '#### Validation').replace('###### Witness', '##### Witness'));
+		}
+		for (const document of [
+			'# Notebook\n\n##### Validation\n\nMissing child.\n',
+			'# Notebook\n\n##### Validation\n\n###### Witness\n\nFirst.\n\n###### Witness\n\nSecond.\n',
+			'# Notebook\n\n### Validation\n\n#### Witness\n\nWould move down.\n',
+			'# Notebook\n\n#### Validation\n\n##### Witness\n\nAlready level4.\n',
+		]) {
+			writeFileSync(path, document);
+			assert.equal(await bindLiteralRequest(request, readers(path)), undefined, document);
+		}
+		assert.equal(parseLevelOutline('   Validation   (body)'), undefined);
+	} finally { rmSync(work, { recursive: true, force: true }); }
+});
 
 test("leaf removal preserves core numbering, delimiters and surviving subtrees", async () => {
 	const work = mkdtempSync(resolve(tmpdir(), "incise-literal-removal-"));

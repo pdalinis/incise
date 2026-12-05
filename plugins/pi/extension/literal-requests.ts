@@ -2,7 +2,7 @@
 export type LiteralRequest =
 	| { kind: "append"; section: string; text: string; requiredChild?: string }
 	| { kind: "insert-child"; section: string; heading: string; position: "first-child" | "last-child"; body: string }
-	| { kind: "set-level"; section: string; level: number }
+	| { kind: "set-level"; section: string; level: number; requiredDescendant?: string; direction?: "up" }
 	| { kind: "rename"; section: string; heading: string }
 	| { kind: "add-item"; list: string; text: string; after: string; before?: string }
 	| { kind: "remove-task"; list: string; item: string }
@@ -31,6 +31,15 @@ export function literalRequest(prompt: string): LiteralRequest | undefined {
 	if (match) {
 		const section = title(match[1]);
 		if (section && match[2] === match[2].trim()) return { kind: "append", section, text: match[2] };
+	}
+	match = /^move\s+(.+?)\s+up\s+to\s+heading\s+level\s+([1-6]),\s*moving\s+its\s+(.+?)\s+subsection\s+together\s+with\s+it\s*[.!]?$/i.exec(request);
+	if (match) {
+		const section = title(match[1]), requiredDescendant = title(match[3]);
+		if (section && requiredDescendant && [match[1], match[3]].every(name => /^["“]/.test(name.trim()) ||
+			(!/[,:]/.test(name) && !/\b(?:if|unless|then|and|also|before|after|when|wait|ask|not)\b/i.test(name)))) {
+			return { kind: "set-level", section, level: Number(match[2]), requiredDescendant, direction: "up" };
+		}
+		return;
 	}
 	match = /^(?:make|set)\s+(.+?)\s+(?:to\s+)?(?:a\s+)?level-([1-6])\s+heading(?:,\s*(?:retaining|keeping)\s+(?:its|the)\s+text)?\s*[.!]?$/i.exec(request);
 	if (match) {

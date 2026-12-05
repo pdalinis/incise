@@ -3,7 +3,7 @@ import type { ListEntry, ListItem } from "./minicpm-list.ts";
 
 export interface Snapshot<T> { hash: string; value: T }
 export interface LiteralReaders {
-	outline(): Promise<Snapshot<Array<{ path: string }>> | undefined>;
+	outline(): Promise<Snapshot<Array<{ path: string; level?: number }>> | undefined>;
 	lists(): Promise<Snapshot<ListEntry[]> | undefined>;
 	items(list: ListEntry): Promise<Snapshot<ListItem[]> | undefined>;
 }
@@ -27,6 +27,21 @@ function valid<T>(snapshot: Snapshot<T> | undefined): snapshot is Snapshot<T> {
 	return snapshot !== undefined && /^[a-f0-9]{64}$/.test(snapshot.hash);
 }
 
+/** Incise outline indentation is the actual heading level, including skipped levels. */
+export function parseLevelOutline(text: string): Array<{ path: string; heading: string; level: number }> | undefined {
+	const stack: Array<{ heading: string; level: number }> = [], entries: Array<{ path: string; heading: string; level: number }> = [];
+	for (const line of text.split(/\r?\n/)) {
+		const match = /^( {2,})(.*?)\s{3}\((?:body|no body of its own)(?:, .*?)?\)$/.exec(line);
+		if (!match) continue;
+		const level = match[1].length / 2, heading = match[2].trim();
+		if (!Number.isInteger(level) || level < 1 || level > 6 || !heading) return;
+		while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+		entries.push({ path: [...stack.map(entry => entry.heading), heading].join(" > "), heading, level });
+		stack.push({ heading, level });
+	}
+	return entries;
+}
+
 /** Resolve a preservation label, allowing only an omitted generic list noun. */
 export function preservedListMatches(path: string, label: string): boolean {
 	const parts = (value: string) => value.split(">").map(part => part.trim().toLowerCase());
@@ -46,6 +61,13 @@ export async function bindLiteralRequest(request: LiteralRequest, readers: Liter
 		const found = outline.value.filter(entry => matches(entry.path, request.section));
 		if (found.length !== 1) return;
 		const section = found[0].path;
+		if (request.kind === "set-level" && request.requiredDescendant) {
+			const required = request.requiredDescendant;
+			const descendants = outline.value.filter(entry => entry.path.startsWith(section + " > ") && matches(entry.path, required));
+			const level = found[0].level;
+			if (descendants.length !== 1 || typeof level !== "number" || !Number.isInteger(level) || level < 1 || level > 6 ||
+				(request.direction === "up" && request.level >= level)) return;
+		}
 		if (request.kind === "append" && request.requiredChild &&
 			!outline.value.some(entry => entry.path === section + " > " + request.requiredChild)) return;
 		return { operation: request.kind === "append" ? "section-append" : request.kind === "set-level" ? "section-set-level" : request.kind === "rename" ? "section-rename" : "section-insert",

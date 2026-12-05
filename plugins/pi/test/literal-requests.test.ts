@@ -99,6 +99,16 @@ test("literal heading levels do not absorb unrelated requested changes", () => {
 	assert.equal(literalRequest('Make Access a level-2 heading and rename it to Arrival.'), undefined);
 });
 
+test("subtree promotion owns the numeric level and named descendant constraint", () => {
+	const request = 'Move Validation up to heading level 4, moving its Witness subsection together with it.';
+	assert.deepEqual(literalRequest(request), { kind: "set-level", section: "Validation", level: 4, requiredDescendant: "Witness", direction: "up" });
+	assert.deepEqual(literalRequest('Move "Research > Checks" up to heading level 3, moving its "Before and after" subsection together with it.'),
+		{ kind: "set-level", section: "Research > Checks", level: 3, requiredDescendant: "Before and after", direction: "up" });
+	for (const bad of ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Archive.', request + '\nRead the note.',
+		request.replace('Validation up', 'Validation if approved up'), request.replace('Witness subsection', 'Witness and Notes subsection'),
+		request.replace('level 4', 'level 7'), request.replace('with it.', 'with it unless approved.')]) assert.equal(literalRequest(bad), undefined, bad);
+});
+
 test("additional steps, missing placement and negation never become a partial binding", () => {
 	for (const prompt of [
 		'Append this sentence to Journal: "Arrived." Then rename Journal to Visits.',

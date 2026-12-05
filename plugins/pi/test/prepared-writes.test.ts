@@ -62,6 +62,39 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
 
+test("Mellum subtree promotion performs one guarded level change with named descendants", async t => {
+	const prompt = 'In note.md: Move Validation up to heading level 4, moving its Witness subsection together with it.';
+	const initial = '# Notebook\n\n## Research\n\n### Project\n\n#### Checks\n\n##### Validation\n\nKeep body.\n\n###### Witness\n\nKeep child.\n\n## Archive\n\nKeep neighbor.\n';
+	for (const document of [initial, '# Notebook\n\n##### Validation\n\nKeep body.\n\n###### Witness\n\nKeep child.\n\n## Archive\n\nKeep neighbor.\n']) {
+		const h = await harness(t, true, false, document, "note.md", "mellum21-instruct-q8");
+		await h.start(prompt);
+		assert.equal(h.routing.preparedWriteBinding(), "section_set_level_target");
+		assert.equal(await readFile(h.path, "utf8"), document);
+		const result = await h.tools.get("section_set_level_target").execute("promote", {}, undefined, undefined, h.ctx);
+		assert.equal(await readFile(h.path, "utf8"), document.replace('##### Validation', '#### Validation').replace('###### Witness', '##### Witness'));
+		const checked = await h.emit("tool_result", { toolName: "section_set_level_target", ...result, isError: false });
+		assert.equal(checked.details.verification.verified, true);
+		assert.equal(checked.details.verification.report.hash, (await h.checkNative()).hash);
+	}
+	for (const [document, model, request] of [
+		[initial, "other", prompt], [initial, "mellum21-instruct-q8", prompt + ' Ask for approval first.'],
+		[initial, "mellum21-instruct-q8", prompt.replace('level 4', 'level 5')],
+		[initial, "mellum21-instruct-q8", prompt.replace('its Witness', 'its Missing')],
+		[initial.replace('Keep child.', 'Keep child.\n\n###### Witness\n\nDuplicate.'), "mellum21-instruct-q8", prompt],
+	]) {
+		const declined = await harness(t, true, false, document, "note.md", model);
+		await declined.start(request);
+		assert.equal(declined.routing.preparedWriteBinding(), undefined);
+		assert.equal(await readFile(declined.path, "utf8"), document);
+	}
+	const stale = await harness(t, true, false, initial, "note.md", "mellum21-instruct-q8");
+	await stale.start(prompt);
+	await writeFile(stale.path, initial + '\nExternal change.\n');
+	await assert.rejects(stale.tools.get("section_set_level_target").execute("stale", {}, undefined, undefined, stale.ctx),
+		(error: any) => error.kind === "stale" && error.exitCode === 3);
+	assert.equal(await readFile(stale.path, "utf8"), initial + '\nExternal change.\n');
+});
+
 test("Mellum ordinary list removal keeps source numbering and guards the complete request", async t => {
 	const initial = '# Notebook\n\n## Agenda\n\n4) Welcome\n5) Demo\n6) Cleanup\n';
 	const prompt = 'In note.md: Delete Demo from Agenda while keeping the other ordered items in order.';

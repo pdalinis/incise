@@ -367,6 +367,16 @@ def atomic_literal(prompt):
                     r'\b(?:if|unless|then|and|also|before|after|when|wait|ask)\b', match[3], re.I))))):
         return {'kind': 'append', 'section': title(match[1]), 'text': match[2],
                 **({'preserved_child': title(match[3])} if match[3] is not None else {})}
+    match = re.fullmatch(r'move\s+(.+?)\s+up\s+to\s+heading\s+level\s+([1-6]),\s*'
+                         r'moving\s+its\s+(.+?)\s+subsection\s+together\s+with\s+it\s*[.!]?', text, re.I)
+    if match:
+        section, descendant = title(match[1]), title(match[3])
+        if (section and descendant and all(value.strip().startswith('"') or (not re.search(r'[,:]', value)
+                and not re.search(r'\b(?:if|unless|then|and|also|before|after|when|wait|ask|not)\b', value, re.I))
+                for value in (match[1], match[3]))):
+            return {'kind': 'set-level', 'section': section, 'level': int(match[2]),
+                    'requiredDescendant': descendant, 'direction': 'up'}
+        return None
     match = re.fullmatch(r'(?:make|set)\s+(.+?)\s+(?:to\s+)?(?:a\s+)?level-([1-6])\s+heading'
                          r'(?:,\s*(?:retaining|keeping)\s+(?:its|the)\s+text)?\s*[.!]?', text, re.I)
     if match and title(match[1]):
@@ -404,6 +414,25 @@ def preserved_list_matches(path, label):
                for index, part in enumerate(wanted))
 
 
+def level_outline(text):
+    """Retain actual numeric heading levels and ancestry across skipped levels."""
+    stack, entries = [], []
+    for line in text.splitlines():
+        match = re.fullmatch(r'( {2,})(.*?)\s{3}\((?:body|no body of its own)(?:, .*?)?\)', line)
+        if not match:
+            continue
+        level, heading = len(match[1]) / 2, match[2].strip()
+        if not level.is_integer() or not 1 <= level <= 6 or not heading:
+            return None
+        level = int(level)
+        while stack and stack[-1]['level'] >= level:
+            stack.pop()
+        entries.append({'path': ' > '.join([entry['heading'] for entry in stack] + [heading]),
+                        'heading': heading, 'level': level})
+        stack.append({'heading': heading, 'level': level})
+    return entries
+
+
 def prepare_atomic(request, path, *, packet=None):
     from . import safe_routed as host
     kind = request['kind']
@@ -412,10 +441,22 @@ def prepare_atomic(request, path, *, packet=None):
             packet = host._run_read('outline', path)
         if not valid_hash(packet):
             return None
-        outline = host.parse_outline(str(packet.get('text', '')))
+        levels = (level_outline(str(packet.get('text', '')))
+                  if kind == 'set-level' and request.get('requiredDescendant') else None)
+        if kind == 'set-level' and request.get('requiredDescendant') and levels is None:
+            return None
+        outline = ([host.OutlineEntry(entry['path'], entry['heading']) for entry in levels]
+                   if levels is not None else host.parse_outline(str(packet.get('text', ''))))
         target = host.resolve_outline_target(outline, request['section'])
         if not target:
             return None
+        if kind == 'set-level' and request.get('requiredDescendant'):
+            parts = [part.strip() for part in request['requiredDescendant'].split('>')]
+            descendants = [entry for entry in levels if entry['path'].startswith(target + ' > ')
+                           and entry['path'].split(' > ')[-len(parts):] == parts]
+            current = next(entry['level'] for entry in levels if entry['path'] == target)
+            if len(descendants) != 1 or (request.get('direction') == 'up' and request['level'] >= current):
+                return None
         if request.get('preserved_child') and sum(
                 entry.path == target + ' > ' + request['preserved_child'] for entry in outline) != 1:
             return None

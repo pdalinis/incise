@@ -1884,6 +1884,65 @@ def test_mellum_same_row_compound():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_named_descendant_promotion():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+    request = 'Move Validation up to heading level 4, moving its Witness subsection together with it.'
+    check('Mellum promotion owns actual level and named descendant constraint', literal.atomic_literal(request) == {
+        'kind': 'set-level', 'section': 'Validation', 'level': 4, 'requiredDescendant': 'Witness', 'direction': 'up'})
+    check('Mellum promotion keeps quoted descendant intent words literal', literal.atomic_literal(
+        'Move "Research > Checks" up to heading level 3, moving its "Before and after" subsection together with it.') == {
+        'kind': 'set-level', 'section': 'Research > Checks', 'level': 3, 'requiredDescendant': 'Before and after', 'direction': 'up'})
+    for bad in ('Do not ' + request, 'If approved, ' + request, request + ' Then delete Archive.', request + '\nRead the note.',
+                request.replace('Validation up', 'Validation if approved up'), request.replace('Witness subsection', 'Witness and Notes subsection'),
+                request.replace('level 4', 'level 7'), request.replace('with it.', 'with it unless approved.')):
+        check('Mellum promotion refuses partial intent ' + bad, literal.atomic_literal(bad) is None)
+    initial = '# Notebook\n\n## Research\n\n### Project\n\n#### Checks\n\n##### Validation\n\nKeep body.\n\n###### Witness\n\nKeep child.\n\n## Archive\n\nKeep neighbor.\n'
+    gap = '# Notebook\n\n##### Validation\n\nKeep body.\n\n###### Witness\n\nKeep child.\n\n## Archive\n\nKeep neighbor.\n'
+    path = Path(tempfile.mkdtemp(prefix='incise-subtree-promotion-')) / 'note.md'
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_outline', 'section_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='subtree-promotion', task_id='task', turn_id='turn')
+    def prepare(model='mellum21-instruct-q8', prompt=request):
+        adapter.pre_llm_call(**meta, model=model, user_message=f'In `{path}`: {prompt}')
+        return adapter._states[(meta['session_id'], meta['task_id'])].spec
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for before in (initial, gap):
+            path.write_text(before)
+            with patch.object(plugin.safe_routed, '_run_read', wraps=plugin.safe_routed._run_read) as reads:
+                spec = prepare()
+            check('Mellum promotion uses one actual outline and retains input hash across skipped levels',
+                  spec is not None and spec.hash == hashlib.sha256(before.encode()).hexdigest()
+                  and spec.arguments({}) == {'section': 'Notebook > Validation' if before == gap
+                      else 'Notebook > Research > Project > Checks > Validation', 'level': 4, 'subtree': True}
+                  and reads.call_count == 1 and reads.call_args.args[0] == 'outline' and path.read_text() == before)
+            result = json.loads(adapter.tool_execution('section_set_level_target', args={},
+                next_call=lambda args: adapter.execute('section_set_level_target', args, **meta), **meta))
+            expected = before.replace('##### Validation', '#### Validation').replace('###### Witness', '##### Witness')
+            check('Mellum promotion moves whole subtree once without duplicate headings or body loss',
+                  not result.get('error') and path.read_text() == expected)
+            check('Mellum promotion has actual matching final-hash checker', result.get('verification', {}).get('verified') is True
+                  and result['verification']['report']['hash'] == result.get('hash'))
+        for before in ('# Notebook\n\n##### Validation\n\nMissing child.\n',
+                       '# Notebook\n\n##### Validation\n\n###### Witness\n\nFirst.\n\n###### Witness\n\nSecond.\n',
+                       '# Notebook\n\n### Validation\n\n#### Witness\n\nWould move down.\n',
+                       '# Notebook\n\n#### Validation\n\n##### Witness\n\nAlready level4.\n'):
+            path.write_text(before)
+            check('Mellum promotion declines absent ambiguous or contradictory descendant/level ' + before,
+                  prepare() is None and path.read_text() == before)
+        check('Mellum numeric outline rejects invalid indentation', literal.level_outline('   Validation   (body)') is None)
+        path.write_text(initial)
+        for model in ('other', 'mellum21-thinking-q8'):
+            check('Mellum promotion exact-model scope ' + model, prepare(model=model) is None)
+        check('Mellum promotion preserves pending approval', prepare(prompt=request + ' Ask for approval first.') is None)
+        prepare()
+        call('frontmatter_edit', {'path': str(path), 'action': 'set', 'key': 'external', 'value': True})
+        external = path.read_bytes()
+        result = json.loads(adapter.execute('section_set_level_target', {}, **meta))
+        check('Mellum promotion preserves intervening external edits', result.get('stale') is True and path.read_bytes() == external)
+
+
 def test_mellum_order_preserving_removal():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -3937,6 +3996,7 @@ def main():
     test_mellum_named_row_assignment()
     test_mellum_scoped_row_and_task_forms()
     test_mellum_same_row_compound()
+    test_mellum_named_descendant_promotion()
     test_mellum_order_preserving_removal()
     test_mellum_parent_first_child()
     test_mellum_two_anchor_insertion()

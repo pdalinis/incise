@@ -19,7 +19,7 @@ import type { ToolSchema } from "./schemas.ts";
 import { approvedSectionAppendPrompt } from "./approved-followup.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
 import { conditionalAppend, literalRequest } from "./literal-requests.ts";
-import { bindLiteralRequest, type LiteralBinding } from "./literal-binding.ts";
+import { bindLiteralRequest, parseLevelOutline, type LiteralBinding } from "./literal-binding.ts";
 import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
 import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
 import { literalCell, literalAssignment, literalRowCell, literalRowAdd, bindLiteralCell } from "./mellum-table.ts";
@@ -1113,7 +1113,11 @@ async function routeForPrompt(
 		};
 		const binding = await bindLiteralRequest(literal, {
 			async outline() { if (literalOutline?.path === path) return literalOutline;
-				const result = await read("outline"); return result ? { hash: result.hash as string, value: parseOutline(String(result.text ?? "")) } : undefined; },
+				const result = await read("outline");
+				if (!result) return;
+				const value = literal.kind === "set-level" && literal.requiredDescendant
+					? parseLevelOutline(String(result.text ?? "")) : parseOutline(String(result.text ?? ""));
+				return value ? { hash: result.hash as string, value } : undefined; },
 			async lists() { const result = await read("lists"); return result ? { hash: result.hash as string, value: parseListSummary(String(result.text ?? "")) } : undefined; },
 			async items(list) { const result = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });
 				return result ? { hash: result.hash as string, value: listItems(result, list) } : undefined; },
