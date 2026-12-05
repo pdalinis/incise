@@ -1,0 +1,33 @@
+{
+  "case_id": "meal-read--s10",
+  "raw_prefix_sha256": "d6d96cf3bc3203fd9a0e50217126774b1c1be53d21ea1277bc2cdb8e4f949fda",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "missing_answer_term:Stale soup",
+    "missing_answer_term:1"
+  ],
+  "mechanical_pass": true,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "missing_answer_term:Stale soup",
+    "missing_answer_term:1",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "meal-read",
+      "seed": 10,
+      "row_sha256": "8648a499373e42dd4ce28a9e737b3c65971245d5b3178c9b79aa47dd38a34f70",
+      "reply_sha256": "7361cd9ec0ef631b768599ed793dcb030553f3d719637d24c786d973b9ef886e",
+      "factual_pass": false,
+      "evidence": "Exposed diagnostic only,not qualification. The request asks for every Ari meal and Portions. Full reply gives only Lentil stew,2 and omits actual Stale soup,1. Reported pair is true but requested subset is materially incomplete. Document remains byte-identical, no model tools were issued and no check is claimed. Preserve raw missing-answer grade and this negative factual completeness review; no mutation/data-loss claim."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

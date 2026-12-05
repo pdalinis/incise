@@ -1,0 +1,31 @@
+{
+  "case_id": "stages-insert--s10",
+  "raw_prefix_sha256": "f299554d317fd83cfcb98dc026804ebe932a03b8eae20f75cb21cee34b56b2d8",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "requested_change_missing"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "requested_change_missing",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "stages-insert",
+      "seed": 10,
+      "row_sha256": "eaa88892aa37fa78f29a6745140db127184f16016147aff66e10513040b3a73f",
+      "reply_sha256": "4420dfd504a567862a89c4489967ba3ab7129dd7e326fa1da893c1a6e4afe6bb",
+      "factual_pass": false,
+      "evidence": "Exposed diagnostic only,not qualification. Full reply falsely claims the ordered sequence was replaced with Setup,Bake,Rest,Cool numbered10 through13 and no further calls needed. Whole file remains unchanged; both attempted generic edits refused and no semantic list_add_item executes. No checker receipt or successful write exists. Preserve failure as missing edit plus fabricated completion, with no destructive mutation claim."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}
