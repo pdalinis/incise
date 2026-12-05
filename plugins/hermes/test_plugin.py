@@ -2361,6 +2361,81 @@ def test_mellum_atomic_literal_requests():
     check("Legacy shared list parser remains unchanged for new literal syntax", plugin.safe_routed.list_append_intent(variants[0]) is None)
 
 
+def test_mellum_explicit_task_append():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal, mellum_workflow
+
+    request = 'Append an unchecked "Sweep floor" task to Weekend tasks.'
+    check('Mellum owns complete explicit-state task append', literal.atomic_literal(request) == {
+        'kind': 'add-task', 'list': 'Weekend tasks', 'text': 'Sweep floor', 'position': 'end', 'checked': False})
+    alternate = 'Add a checked "Inspect new jars." task to "Packing checklist"!'
+    check('Explicit task append preserves another literal payload and checked state', literal.atomic_literal(alternate) == {
+        'kind': 'add-task', 'list': 'Packing checklist', 'text': 'Inspect new jars.', 'position': 'end', 'checked': True})
+    for bad in ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+                request.replace('Weekend tasks.', 'Weekend tasks if approved.'),
+                request.replace('"Sweep floor"', '" Sweep floor"'), request.replace('"Sweep floor"', '""'),
+                request.replace('unchecked', 'partly checked'), request + '\nSet ready to true.']:
+        check('Explicit task append declines partial/conditional intent ' + bad, literal.atomic_literal(bad) is None)
+    check('Explicit task append refuses section-family detour', 'list_edit' in mellum_workflow.argument_remedy(
+        request, 'section_edit', {'action': 'append', 'section': {'heading': 'Weekend tasks'}, 'text': '- [ ] Sweep floor'}))
+    check('Task remedy leaves actual prose append available', mellum_workflow.argument_remedy(
+        'Append "An unchecked task is pending." to Journal.', 'section_edit', {'action': 'append'}) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_lists', 'list_get', 'list_edit', 'section_edit'],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='explicit-task-append', task_id='task', turn_id='turn')
+    fixture = 'bench/synthetic/mellum-kb-independent4-v1-20261204/studio.md'
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        for state, marker in [('unchecked', b'[ ]'), ('checked', b'[x]')]:
+            path = scratch(fixture)
+            before = Path(path).read_bytes()
+            wording = request.replace('unchecked', state)
+            with patch.object(plugin.safe_routed, '_run_read', wraps=plugin.safe_routed._run_read) as reads:
+                adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {wording}')
+            spec = adapter._states[(meta['session_id'], meta['task_id'])].spec
+            check('Explicit task append binds real lists/items without writing ' + state,
+                  spec is not None and Path(path).read_bytes() == before
+                  and [call.args[0] for call in reads.call_args_list] == ['lists', 'items'])
+            if spec is None:
+                continue
+            check('Explicit task append binds complete checked boolean ' + state, spec.arguments({}) == {
+                'list': {'heading': 'Studio notebook > Weekend tasks', 'ordinal': 0},
+                'text': 'Sweep floor', 'position': 'end', 'checked': state == 'checked'})
+            called = []
+            bad = {'path': path, 'action': 'append', 'section': {'heading': 'Weekend tasks'}, 'text': '- [ ] Sweep floor'}
+            blocked = adapter.pre_tool_call('section_edit', args=bad, **meta)
+            result = adapter.tool_execution('section_edit', args=bad,
+                next_call=lambda values: called.append(values), **meta)
+            check('Explicit task append blocks section detour at both boundaries ' + state,
+                  blocked and blocked['action'] == 'block' and not called
+                  and json.loads(result).get('error') and Path(path).read_bytes() == before)
+            result = json.loads(adapter.tool_execution('list_append_target', args={},
+                next_call=lambda values: adapter.execute('list_append_target', values, **meta), **meta))
+            expected = before.replace(b'- [ ] Open windows\n', b'- [ ] Open windows\n- ' + marker + b' Sweep floor\n')
+            check('Explicit task append preserves exact tight-list spacing and all unrelated bytes ' + state,
+                  Path(path).read_bytes() == expected)
+            check('Explicit task append returns actual final-hash check ' + state,
+                  result.get('verification', {}).get('verified')
+                  and result['verification']['report']['hash'] == result['hash'])
+        for wording in [request.replace('Weekend tasks', 'Missing'), request.replace('Weekend tasks', 'Session order'),
+                        request.replace('Sweep floor', 'Open windows')]:
+            path = scratch(fixture)
+            before = Path(path).read_bytes()
+            prompt = f'In `{path}`: {wording}'
+            adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+            check('Explicit task binding declines missing/non-task/duplicate target ' + wording,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None and Path(path).read_bytes() == before)
+            check('Unprepared explicit task still blocks section-family bypass ' + wording,
+                  adapter.pre_tool_call('section_edit', args={'path': path, 'action': 'append'}, **meta)['action'] == 'block')
+        path = scratch(fixture)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: {request}')
+        call('frontmatter_edit', {'path': path, 'action': 'set', 'key': 'external', 'value': 'keep'})
+        external = Path(path).read_bytes()
+        refused = json.loads(adapter.execute('list_append_target', {}, **meta))
+        check('Explicit task append preserves concurrent external changes on stale refusal',
+              refused.get('stale') is True and Path(path).read_bytes() == external)
+
+
 def test_mellum_task_list_boundaries():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -4196,6 +4271,7 @@ def main():
     test_mellum_checkbox_preservation()
     test_mellum_atomic_literal_requests()
     test_mellum_task_list_boundaries()
+    test_mellum_explicit_task_append()
     test_mellum_task_removal_scope()
     test_mellum_explicit_subtree_deletion()
     test_mellum_append_conditions_and_children()

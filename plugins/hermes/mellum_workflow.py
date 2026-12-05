@@ -152,6 +152,12 @@ def argument_remedy(prompt, tool_name, args):
                             "This call was not executed.")
     if tool_name != "section_edit" or not isinstance(args, dict):
         return None
+    from . import mellum_literal_plan
+    task = mellum_literal_plan.atomic_literal(prompt)
+    if task and task.get('kind') == 'add-task' and 'checked' in task:
+        return ("This request appends a task to an existing list. Use md_lists then list_edit action add-item "
+                "with the requested checked state. A section append inserts section-body spacing and is not "
+                "this list operation. This call was not executed.")
     text = instructions(prompt)
     if (args.get("action") == "replace-body" and re.search(r"\b(?:add|insert|append|remove|delete|mark)\b", text, re.I)
             and not re.search(r"\b(?:replace|rewrite|overwrite|revise)\b", text, re.I)):

@@ -258,6 +258,15 @@ def task_literal(text):
             return None
         return value
     match = re.fullmatch(
+        r'(?:append|add)\s+(?:(?:an?|the)\s+)?(unchecked|checked)\s+"([^"\r\n]+)"\s+'
+        r'task\s+to\s+(?:the\s+)?(.+?)\s*[.!]?', text, re.I)
+    if match:
+        heading, payload = name(match[3]), match[2]
+        if not heading or payload != payload.strip() or len(payload) > 4000:
+            return None
+        return {'kind': 'add-task', 'list': heading, 'text': payload,
+                'position': 'end', 'checked': match[1].lower() == 'checked'}
+    match = re.fullmatch(
         r'(?:delete|remove|drop)\s+(.+?)\s+from\s+(.+?)\s+while\s+(?:keeping|preserving)\s+'
         r'the\s+other\s+(?:ordered\s+)?items\s+in\s+order\s*[.!]?', text, re.I)
     if match:
@@ -537,7 +546,7 @@ def prepare_atomic(request, path, *, packet=None):
         else:
             route, name, operation = 'list-append-target', 'list_append_target', 'list-add-item'
             arguments = {'list': address, 'text': request['text']}
-            arguments.update({'position': request['position'], 'checked': False} if kind == 'add-task'
+            arguments.update({'position': request['position'], 'checked': request.get('checked', False)} if kind == 'add-task'
                              else {'after': request['after']})
     return host.RouteSpec(route, path,
         host._schema(name, 'Apply the complete literal request to the target resolved by Incise. The host owns every argument; supply no arguments.'),
