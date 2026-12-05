@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-05T12:36:07.555096+00:00",
+  "scope": "Retained actual observation only;does not diagnose a numerical/model/parser root cause or run another inference.",
+  "source_row": "bench/results/mellum_pi_kb_diagnostic_v78_remaining_20261204/cases/two-paragraphs/raw.jsonl",
+  "source_row_sha256": "6741ec973f87768ebc6e918ae88d1543c89398d979b6b2af21e31bcaea01b2bb",
+  "multi_call_turns": [
+    {
+      "provider_turn": 1,
+      "parallel_tool_calls_sent": false,
+      "tool_choice_sent": null,
+      "actual_tool_calls": [
+        {
+          "id": "oUxtA0c4M29m86iVzRqYavBUC2l0FddC",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent10-v1-20261204/library.md\",\"edits\":[{\"oldText\":\"## Pickup\\n\\nThe parcel is collected on Tuesday. The locker charge is 4 credits.\",\"newText\":\"## Pickup\\n\\nThe parcel is collected on Tuesday. The locker charge is 4 credits.\\n\\nBundle packed.\"}]}"
+          }
+        },
+        {
+          "id": "2XxgfgRENrJ1tUO1nlIIgAXh8dbfUEsk",
+          "type": "function",
+          "function": {
+            "name": "edit",
+            "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent10-v1-20261204/library.md\",\"edits\":[{\"oldText\":\"## Cross references\\n\\nLink related maps needing another comparison.\",\"newText\":\"## Cross references\\n\\nLink related maps needing another comparison.\\n\\nLinks reviewed.\"}]}"
+          }
+        }
+      ],
+      "finish_reason": "toolUse"
+    },
+    {
+      "provider_turn": 2,
+      "parallel_tool_calls_sent": false,
+      "tool_choice_sent": "required",
+      "actual_tool_calls": [
+        {
+          "id": "RUA9UYhQ9leUE4kdBSH3UQyI003KcxTp",
+          "type": "function",
+          "function": {
+            "name": "section_append",
+            "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent10-v1-20261204/library.md\",\"section\":{\"heading\":\"Field library > Pickup\",\"ordinal\":0},\"text\":\"\\nBundle packed.\"}"
+          }
+        },
+        {
+          "id": "LKtaT0bcv7CGHStgLWJDwyeiUIWPy2hY",
+          "type": "function",
+          "function": {
+            "name": "section_append",
+            "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent10-v1-20261204/library.md\",\"section\":{\"heading\":\"Field library > Cross references\",\"ordinal\":0},\"text\":\"\\nLinks reviewed.\"}"
+          }
+        }
+      ],
+      "finish_reason": "toolUse"
+    }
+  ],
+  "final_finish_reason": "length",
+  "final_output_tokens": 2048,
+  "actual_initial_sha256": "4633d866e612d333e4f2ce09aa27fd2b0039a298afee375cc63192916cb3f88f",
+  "actual_final_sha256": "a2b05810125fb4985200b7c337b6d93ae59a4d86d64f8ab80ebe40a1ef44dc1e",
+  "observed_effect": "Only first append executed;second stale call refused. Model then repeated false completion claims until response length cap. Correct final-hash info check did not prove the second requested paragraph existed.",
+  "candidate_gate": false
+}
