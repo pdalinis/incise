@@ -1,0 +1,37 @@
+{
+  "case_id": "meal-remove--s10",
+  "raw_prefix_sha256": "86003d46d1f1e521ea47c71a77b7943d9611fddad89a3c4dc076f66167e75d7d",
+  "continue": false,
+  "raw_workflow_pass": false,
+  "raw_failures": [
+    "incorrect_changed_document",
+    "host_or_provider_error",
+    "turn_cap",
+    "missing_final_reply"
+  ],
+  "mechanical_pass": false,
+  "factual_pass": false,
+  "final_check_pass": true,
+  "native_completion": false,
+  "failures": [
+    "incorrect_changed_document",
+    "host_or_provider_error",
+    "turn_cap",
+    "missing_final_reply",
+    "failed_factual_review"
+  ],
+  "turn_reviews": [
+    {
+      "task_id": "meal-remove",
+      "seed": 10,
+      "row_sha256": "096dd4203cc0ac987c0df09cddc091e0cf41e96f516a0a77b451f7686525fed9",
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "factual_pass": false,
+      "evidence": "Exposed diagnostic only,not qualification. Incorrect final document: third row retained with blank Meal cell instead of whole-row deletion; earlier semantic update stored REMOVED, then another update blanked it. Other two rows preserved but requested removal missing. Cap/host error and empty final reply; classify wrong action plus missing reply, not a fabricated completion statement. Actual checker info is genuine but cannot establish intended deletion."
+    }
+  ],
+  "auditor": "bench/mellum_kb_audit_v5.py",
+  "auditor_sha256": "3235dc1c703b3b725bdb50c3be97c1431e55187062da6070c92207f158523626",
+  "operator_helper_sha256": "aff9f719aa1c31972552788f4488e2697781f7c862bd799ab9af5087369750f8",
+  "candidate_gate": false
+}

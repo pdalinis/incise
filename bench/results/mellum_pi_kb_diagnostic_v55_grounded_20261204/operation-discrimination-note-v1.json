@@ -1,0 +1,65 @@
+{
+  "at": "2026-12-05T08:21:33.360571+00:00",
+  "scope": "Observed interim diagnostic55 negative cases. No source change, regrade, qualification or completed-case retry. Finish the frozen sweep first.",
+  "finding": "Grounding actual selectors does not establish that the selected operation matches user intent. These three incorrect changed documents begin with update-cell or add-item when removal/state change was requested. Core executes valid submitted operations; this is not evidence of a byte-preservation defect in core.",
+  "schema_observation": "Private family oneOf variants put action after other argument properties. A late discriminator and repeated family branches are plausible contributors to operation-selection mistakes,not a causal conclusion.",
+  "potential_followups": [
+    "Consider an explicit early action discriminator or already registered action-named tools, with real source-derived selectors.",
+    "Consider host source context before the first unbound model choice, rather than only after a model reader or attempted edit.",
+    "Handle complete positive parent-child prerequisites through actual inspected hierarchy; preserve refusal for unowned/compound/ambiguous conditions."
+  ],
+  "impact": "Any followup is new composition-wide source/config treatment and needs new named measurement. Current repair is unqualified and must not ship on the basis of the first three passes.",
+  "cases": [
+    {
+      "task_id": "meal-remove",
+      "raw_sha256": "86003d46d1f1e521ea47c71a77b7943d9611fddad89a3c4dc076f66167e75d7d",
+      "incorrect_changed": true,
+      "calls": [
+        {
+          "name": "table_edit",
+          "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"table\":{\"heading\":\"Kitchen notebook > Meal plan\",\"ordinal\":0},\"where\":{\"Meal\":\"Stale soup\"},\"column\":\"Meal\",\"value\":\"REMOVED\",\"action\":\"update-cell\"}"
+        },
+        {
+          "name": "table_edit",
+          "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"table\":{\"heading\":\"Kitchen notebook > Meal plan\",\"ordinal\":0},\"where\":{\"Meal\":\"Stale soup\"},\"column\":\"Meal\",\"value\":\"\",\"action\":\"update-cell\"}"
+        },
+        {
+          "name": "table_edit",
+          "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"table\":{\"heading\":\"Kitchen notebook > Meal plan\",\"ordinal\":0},\"where\":{\"Meal\":\"REMOVED\"},\"column\":\"Meal\",\"value\":\"\",\"action\":\"update-cell\"}"
+        }
+      ]
+    },
+    {
+      "task_id": "prep-clear",
+      "raw_sha256": "e75d8cfd8581c2cf586f946052c3e5afe6f21899a42b7691e7390b5dbbaf2350",
+      "incorrect_changed": true,
+      "calls": [
+        {
+          "name": "list_edit",
+          "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"list\":{\"heading\":\"Cooking prep\",\"ordinal\":0},\"text\":\"Prepare kitchen\\n    Weigh lentils\\n    Rinse rice\",\"action\":\"add-item\",\"after\":\"Weigh lentils\"}"
+        },
+        {
+          "name": "list_edit",
+          "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"list\":{\"heading\":\"Cooking prep\",\"ordinal\":0},\"match\":\"Weigh lentils\",\"checked\":false,\"action\":\"set-checked\"}"
+        }
+      ]
+    },
+    {
+      "task_id": "prep-remove-nested",
+      "raw_sha256": "882b7834e95242c3a0950f1623edfd595bd1bae1997960cb42b6ddcaa96b17fd",
+      "incorrect_changed": true,
+      "calls": [
+        {
+          "name": "list_edit",
+          "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"list\":{\"heading\":\"Cooking prep\",\"ordinal\":0},\"text\":\"Prepare kitchen\",\"action\":\"add-item\",\"after\":\"\"}"
+        },
+        {
+          "name": "list_edit",
+          "arguments": "{\"path\":\"bench/synthetic/mellum-kb-independent7-v1-20261204/kitchen.md\",\"list\":{\"heading\":\"Kitchen notebook > Cooking prep\",\"ordinal\":0},\"match\":\"Weigh lentils\",\"action\":\"remove-item\"}"
+        }
+      ]
+    }
+  ],
+  "candidate_gate": false,
+  "release_candidate_gate": false
+}
