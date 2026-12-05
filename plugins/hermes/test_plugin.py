@@ -3020,6 +3020,78 @@ def test_mellum_workflow_guards_and_receipts():
             "section_edit", args={"action": "insert", "new_heading": "Supplies"}, **meta)["action"] == "block")
 
 
+def test_mellum_exact_native_patch_guard():
+    from unittest.mock import patch
+    from incise import markdown_guard
+
+    before = '| Material | Owner |\n| --- | --- |\n| Linen | Rae |\n'
+    captured = {'path': 'identity.md', 'old_string': '|| Linen | Rae |',
+                'new_string': '|| Linen | Noor |'}
+    check("Captured fuzzy table locator is not an exact edit",
+          markdown_guard.generic_change('patch', captured, before) is None)
+    check("Mellum refuses captured fuzzy table locator before native execution",
+          'fuzzy replacement' in markdown_guard.mellum_patch_refusal(captured, before))
+    prose = 'An old sentence.\n'
+    exact = {'path': 'note.md', 'old_string': 'old', 'new_string': 'new'}
+    check("Exact prose replacement remains available",
+          markdown_guard.mellum_patch_refusal(exact, prose) is None
+          and markdown_guard.generic_change('patch', exact, prose) is None)
+    for label, args, content in [
+        ('missing', {'new_string': 'new'}, prose),
+        ('empty', {**exact, 'old_string': ''}, prose),
+        ('whitespace', {**exact, 'old_string': ' '}, prose),
+        ('nonstring', {**exact, 'old_string': 7}, prose),
+        ('missing replacement', {'old_string': 'old'}, prose),
+        ('ambiguous', exact, prose + prose),
+        ('truthy string', {**exact, 'replace_all': 'false'}, prose + prose),
+        ('integer boolean', {**exact, 'replace_all': 1}, prose),
+        ('LF locator on CRLF bytes', {**exact, 'old_string': prose}, prose.replace('\n', '\r\n')),
+        ('escape conversion', {**exact, 'old_string': 'a\tb', 'new_string': 'c\\td'}, 'a\tb'),
+        ('BOM in locator', {**exact, 'old_string': '\ufeffAn'}, '\ufeff' + prose),
+    ]:
+        check("Unprovable native patch refused: " + label,
+              markdown_guard.mellum_patch_refusal(args, content) is not None)
+    for label, args, content in [
+        ('replace all', {**exact, 'replace_all': True}, prose + prose),
+        ('CRLF exact', {**exact, 'old_string': prose.replace('\n', '\r\n')}, prose.replace('\n', '\r\n')),
+        ('BOM stripped by backend', exact, '\ufeff' + prose),
+        ('literal escape', {**exact, 'new_string': 'new\\ttext'}, prose),
+    ]:
+        check("Provable native patch allowed: " + label,
+              markdown_guard.mellum_patch_refusal(args, content) is None)
+
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_tables', 'table_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='exact-patch', task_id='task', turn_id='turn')
+    with tempfile.TemporaryDirectory(prefix='incise-exact-patch-') as directory, \
+            patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        path = Path(directory) / 'note.markdown'
+        path.write_text(prose)
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8',
+            user_message='Correct a spelling error in the existing paragraph.')
+        args = {**exact, 'path': str(path), 'old_string': 'missing'}
+        decision = adapter.pre_tool_call('patch', args=args, **meta)
+        check("Actual Mellum hook blocks unmatched Markdown locator",
+              decision and decision['action'] == 'block' and path.read_text() == prose)
+        called = []
+        result = adapter.tool_execution('patch', args=args,
+            next_call=lambda values: called.append(values), **meta)
+        check("Actual Mellum execution boundary blocks unmatched Markdown locator",
+              not called and json.loads(result).get('error') and path.read_text() == prose)
+        check("Actual Mellum hook permits exact prose locator", adapter.pre_tool_call(
+            'patch', args={**exact, 'path': str(path)}, **meta) is None)
+        check("Mellum exact guard keeps non-Markdown replace behavior", adapter.pre_tool_call(
+            'patch', args={**args, 'path': str(path.with_suffix('.py'))}, **meta) is None)
+        check("Mellum blocks pathless multi-file patch mode", adapter.pre_tool_call(
+            'patch', args={'mode': 'patch', 'patch': '*** Begin Patch\n*** Update File: note.md\n*** End Patch'},
+            **meta)['action'] == 'block')
+        adapter.pre_llm_call(**meta, model='sensenova-loop-9b-q8',
+            user_message='Correct a spelling error in the existing paragraph.')
+        check("SenseNova keeps existing unmatched-locator behavior",
+              adapter.pre_tool_call('patch', args=args, **meta) is None)
+
+
 def test_mellum_compound_receipt_and_discovery():
     from unittest.mock import patch
 
@@ -4069,6 +4141,7 @@ def main():
     test_mellum_discovery_catalogue_scope()
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
+    test_mellum_exact_native_patch_guard()
     test_mellum_compound_receipt_and_discovery()
     test_route_manifest_declarations()
     test_inkling_discovery_transport()

@@ -2835,6 +2835,12 @@ class SafeRoutedAdapter:
     def _foreign_markdown_guard(self, state, tool_name, args):
         if not state or not (state.sense_nova or state.mellum) or tool_name not in {"patch", "write_file", "edit", "write"} or not isinstance(args, dict):
             return None
+        if state.mellum and tool_name == "patch" and args.get("mode", "replace") != "replace":
+            # V4A payloads can target multiple files without a top-level path.
+            # The single-file snapshot guard cannot establish their postimage.
+            return {"action": "block", "message":
+                "This patch mode cannot be verified by the Markdown guard. Use Incise "
+                "for Markdown structure, or exact replace mode for a narrow prose or code edit."}
         path = args.get("path") or args.get("file_path")
         if not isinstance(path, str) or Path(path).suffix.lower() not in {".md", ".markdown"}:
             return None
@@ -2862,6 +2868,10 @@ class SafeRoutedAdapter:
         except (OSError, UnicodeError):
             return {"action": "block", "message": "Cannot inspect these Markdown bytes safely. Use the Incise structural readers before editing."}
         from . import markdown_guard
+        if state.mellum and tool_name == "patch":
+            refusal = markdown_guard.mellum_patch_refusal(args, before)
+            if refusal:
+                return {"action": "block", "message": refusal}
         hint = state.family
         if state.spec and state.spec.write:
             kind = str(state.spec.kind).replace("_", "-").split("-")[0]

@@ -108,6 +108,39 @@ def generic_change(tool,args,before,exists=True,structured_request=None):
     return changed_family(normalized,after)
 
 
+def mellum_patch_refusal(args,before):
+    """Require the native patch backend to take its exact-match branch.
+
+    A missed locator is not a native refusal: Hermes may fuzzily replace a
+    different span. Do not normalize here; that would predict another backend
+    strategy rather than prove the exact branch. The caller scopes this check
+    to observed Markdown bytes and the explicitly selected Mellum profile.
+    """
+    old,new=args.get('old_string'),args.get('new_string')
+    replace_all=args.get('replace_all',False)
+    if (args.get('mode','replace')!='replace' or not isinstance(old,str)
+            or not old.strip() or not isinstance(new,str) or type(replace_all) is not bool):
+        return ('Cannot verify this Markdown patch as an exact replacement. '
+                'Use the Incise structural readers and edit tools for structural changes. '
+                'For a narrow prose correction, read the file and supply nonempty exact '
+                'old_string and new_string in replace mode.')
+    # The backend strips a leading BOM before matching. An exact match must
+    # therefore be established in those same bytes, not against the raw BOM.
+    content=before[1:] if before.startswith('\ufeff') else before
+    count=content.count(old)
+    if not count or (count!=1 and not replace_all):
+        return ('This Markdown patch has no unique exact locator; fuzzy replacement '
+                'is not permitted. Use the Incise structural readers and edit tools '
+                'for structural changes. For a narrow prose correction, read the file '
+                'and copy the exact text without display line numbers or separators; '
+                'use replace_all=true only when every exact occurrence should change.')
+    if any(literal in new and control in old
+           for literal,control in (('\\t','\t'),('\\r','\r'))):
+        return ('This Markdown patch would invoke native escape conversion. '
+                'Use literal replacement text or the Incise structural edit tools.')
+    return None
+
+
 def remedy(family):
     reader={'frontmatter':'frontmatter_edit','table':'md_tables then table_edit','list':'md_lists then list_edit','section':'md_outline then section_edit'}[family]
     return 'This change edits Markdown structure. Use '+reader+' for the requested change. Generic patch/edit remains available for a narrow prose-only change inside one existing paragraph; code files are unaffected.'
