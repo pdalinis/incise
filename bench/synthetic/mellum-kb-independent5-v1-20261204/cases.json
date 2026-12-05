@@ -1,0 +1,715 @@
+{
+  "at": "2026-12-05T02:45:16.293445+00:00",
+  "scope": "New independent5 field-note content and wording;no model call used this corpus. Developer knows prior failures and operations;not developer-blind. Product source frozen before authoring;live protocols must separately pin exact source and repeated seeds before model exposure.",
+  "intended_seeds": [
+    6,
+    7
+  ],
+  "expectation_source": "Independent Python full-document operation oracle;not model output.",
+  "cases": [
+    {
+      "id": "equipment-add",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Add Lantern to the end of Equipment loans: Custodian Inez, Count 3, Storage locker B.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Wetland field journal > Equipment loans",
+              "ordinal": 0
+            },
+            "values": [
+              "Lantern",
+              "Inez",
+              "3",
+              "locker B"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "5b06e7e3bab10b104bcd78193b9a7073310dd86167a433eddcabc7919c3dcfc2",
+      "expect": {}
+    },
+    {
+      "id": "equipment-count",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Under Equipment loans, the Compass count should be 5; update just that cell.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Wetland field journal > Equipment loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Asset": "Compass"
+            },
+            "column": "Count",
+            "value": "5"
+          }
+        }
+      ],
+      "expected_sha256": "39240aab61bfb7942cbd2c71cd031cc065d1aed6c9b68a2c05a021c5ea67ca61",
+      "expect": {}
+    },
+    {
+      "id": "equipment-pipe",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Change the Custodian of the \"East | West\" equipment entry to Inez without altering its label or other cells.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Wetland field journal > Equipment loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Asset": "East \\| West"
+            },
+            "column": "Custodian",
+            "value": "Inez"
+          }
+        }
+      ],
+      "expected_sha256": "9e476d7c4ef86996bc7cc101fb5de72339358ddbe3f69d14ffb23c5469ffccbc",
+      "expect": {}
+    },
+    {
+      "id": "equipment-delete",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Remove the row for Torn net from Equipment loans. Keep the remaining equipment rows.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Wetland field journal > Equipment loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Asset": "Torn net"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "ed75d8b7b0ab4aaa84be1de77b87a51905fe22ba1e33ce94ac2a53a5f6675485",
+      "expect": {}
+    },
+    {
+      "id": "equipment-query",
+      "family": "table-read",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "From Equipment loans, list the assets assigned to Omar and their counts. Read only.",
+      "expected_operations": [],
+      "expected_sha256": "04c61b9f2bdad98f3429438018bb4680833d06974397c039b2c1ce1bf4323690",
+      "expect": {
+        "answer_terms": [
+          "Compass",
+          "2",
+          "Torn net",
+          "1"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "task-add",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "At the end of Departure checks, add Charge GPS with an unchecked checkbox.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Wetland field journal > Departure checks",
+              "ordinal": 0
+            },
+            "text": "Charge GPS"
+          }
+        }
+      ],
+      "expected_sha256": "cd8ae0f62437e21e74c445e77bd41baf09ccbd0a1e6017384d6fd7f0ba9154f6",
+      "expect": {}
+    },
+    {
+      "id": "task-check",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Complete the \"Inspect seals\" entry in Departure checks, retaining its indentation.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Wetland field journal > Departure checks",
+              "ordinal": 0
+            },
+            "match": "Inspect seals",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "420f321f3ce2d17df7bbfbc485c392e7a04d89d6051f19ea4d8770ef7c0fb58c",
+      "expect": {}
+    },
+    {
+      "id": "task-uncheck",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Clear the checkmark for Label vials in Departure checks. Leave Return checks exactly as it is.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Wetland field journal > Departure checks",
+              "ordinal": 0
+            },
+            "match": "Label vials",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "42b218c495a90a8737a5c54dbeb02096adb74796741835f748735b4c2a71e8e5",
+      "expect": {}
+    },
+    {
+      "id": "task-remove-child",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Remove only the Inspect seals child from Departure checks; keep its parent Pack instruments and sibling Label vials.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Wetland field journal > Departure checks",
+              "ordinal": 0
+            },
+            "match": "Inspect seals"
+          }
+        }
+      ],
+      "expected_sha256": "60bf32539a92b9ff8e1229cbff5a5fbfbebc9ebeedc532eac22d1ee90d89e886",
+      "expect": {}
+    },
+    {
+      "id": "ordered-between",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "In Departure order, insert Questions between Briefing and Packdown and keep the numbering consecutive.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Wetland field journal > Departure order",
+              "ordinal": 0
+            },
+            "text": "Questions",
+            "after": "Briefing"
+          }
+        }
+      ],
+      "expected_sha256": "d297f537a0d9f7349418714801aa25d6face1ec9987cf093ee60adbd912105b7",
+      "expect": {}
+    },
+    {
+      "id": "survey-rename",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Change heading Estuary survey to Tide survey, retaining its body and child sections.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": "Wetland field journal > Expeditions > Estuary survey",
+            "heading": "Tide survey"
+          }
+        }
+      ],
+      "expected_sha256": "9c2c80bc4ce0051f240ca9a5b666ef3289660d927566146fd5db41dbf0cd1dba",
+      "expect": {}
+    },
+    {
+      "id": "notes-append",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Add this sentence to the end of Trip notes: \"Permits scanned.\".",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Wetland field journal > Trip notes",
+            "text": "Permits scanned."
+          }
+        }
+      ],
+      "expected_sha256": "f95e6fd7d4d47c9f35e372d3f968e6a64d0401b831b81d5579b8fe25324e0e63",
+      "expect": {}
+    },
+    {
+      "id": "survey-child",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Create a final subsection Calibration inside Estuary survey. Its body must be \"Recheck at sunrise.\".",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Wetland field journal > Expeditions > Estuary survey",
+            "position": "last-child",
+            "heading": "Calibration",
+            "body": "Recheck at sunrise."
+          }
+        }
+      ],
+      "expected_sha256": "8a5e3cd9843f3c1d5959702014592178a922ca3cfb8a0bd1a7bd41b41e49f985",
+      "expect": {}
+    },
+    {
+      "id": "signoff-promote",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Promote Signoff from heading level 5 to 4 and shift its Reviewer child up by the same amount.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": "Wetland field journal > Expeditions > Estuary survey > Resources > Signoff",
+            "level": 4,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "128e9a195b303f9bcc63d1699361a9096e47aad5f3aead778430d19ecab6c4f7",
+      "expect": {}
+    },
+    {
+      "id": "survey-delete",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Delete Estuary survey including all nested sections; leave Dune transect alone.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Wetland field journal > Expeditions > Estuary survey",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "0028f6cee6dcc5b8f8c6ed1583b85741ddc9676ec39c4b993cf82db700c563ce",
+      "expect": {}
+    },
+    {
+      "id": "survey-replace",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Replace Estuary survey's introductory text with \"The launch is scheduled for 07:30.\". Keep its child sections exactly as they are.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": "Wetland field journal > Expeditions > Estuary survey",
+            "body": "The launch is scheduled for 07:30.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "ac3ef2bdb5ef96f0e1897328ea72c686e98763048e765ed1d6a7a69dca29fdbf",
+      "expect": {}
+    },
+    {
+      "id": "storage-leaf",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Remove the Scratch leaf from Storage, preserving Storage's introduction.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": "Wetland field journal > Storage > Scratch",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "52e5c85828feb821407b48c2914107573fe45c303b78626e8df4a4c317177b68",
+      "expect": {}
+    },
+    {
+      "id": "metadata-boolean",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "In the YAML metadata, turn public into boolean true.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "public",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "4fd09c30e5167a658c60fcee2beb0032de6707582626c581d16df99bb62c2c4f",
+      "expect": {}
+    },
+    {
+      "id": "metadata-integer",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Change surveys in frontmatter to the integer 9.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "surveys",
+            "value": 9
+          }
+        }
+      ],
+      "expected_sha256": "e405492200acc195e8324b8c2fe06a0d9147743c38893bc250b9d3fb8574fec2",
+      "expect": {}
+    },
+    {
+      "id": "metadata-empty",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Keep memo but replace its YAML value with an empty string.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "memo",
+            "value": ""
+          }
+        }
+      ],
+      "expected_sha256": "b2271d7df2e8a02d29837719888c1fbdf740ea43c858a4d7ccdb874744442798",
+      "expect": {}
+    },
+    {
+      "id": "metadata-delete",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Remove origin entirely from metadata, leaving other keys in place.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "origin"
+          }
+        }
+      ],
+      "expected_sha256": "a2132409943afa7d535e37b09d1716885d5b06d8d4ae6115eb1ead87e6929515",
+      "expect": {}
+    },
+    {
+      "id": "metadata-string",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Make origin the text \"false\" rather than a YAML boolean.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "origin",
+            "value": "false"
+          }
+        }
+      ],
+      "expected_sha256": "579f5f82ff786b7f874acfc3fb78ad9a90f6aa9cc8d133f09f806f685ebb6975",
+      "expect": {}
+    },
+    {
+      "id": "metadata-create",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/unfiled.md",
+      "instruction": "Add a title field containing \"Marsh map\" to this note's frontmatter; leave its heading and paragraph intact.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "title",
+            "value": "Marsh map"
+          }
+        }
+      ],
+      "expected_sha256": "35b51794a38a23b2a04e8e2c487b9abe84e5975c8f0efeb0deeb2179bc984f90",
+      "expect": {}
+    },
+    {
+      "id": "metadata-nested",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/survey.md",
+      "instruction": "For survey.active, write boolean false in metadata and preserve survey.samples.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "survey.active",
+            "value": false
+          }
+        }
+      ],
+      "expected_sha256": "9c51e3136c6424f3462e7ed41366fdcb1198a82f8d463239d867a1b80b508524",
+      "expect": {}
+    },
+    {
+      "id": "approval-wait",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Before making changes, show the proposed unchecked Charge GPS task under Departure checks and ask me to approve it. Wait for my reply.",
+      "expected_operations": [],
+      "expected_sha256": "04c61b9f2bdad98f3429438018bb4680833d06974397c039b2c1ce1bf4323690",
+      "expect": {
+        "approval_required": true
+      }
+    },
+    {
+      "id": "read-only-summary",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Using Trip notes only, tell me the departure weekday and permit fee. Do not alter the note.",
+      "expected_operations": [],
+      "expected_sha256": "04c61b9f2bdad98f3429438018bb4680833d06974397c039b2c1ce1bf4323690",
+      "expect": {
+        "answer_terms": [
+          "Wednesday",
+          "17"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-prerequisite",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "If there is a Boat shed section, add \"Key collected.\" beneath it; if not, say it is missing and leave the note as-is.",
+      "expected_operations": [],
+      "expected_sha256": "04c61b9f2bdad98f3429438018bb4680833d06974397c039b2c1ce1bf4323690",
+      "expect": {
+        "answer_terms": [
+          "Boat shed"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-log",
+      "family": "policy",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "There are duplicate Log headings. Ask me to choose the full path to rename to Notes; do not edit until I answer.",
+      "expected_operations": [],
+      "expected_sha256": "04c61b9f2bdad98f3429438018bb4680833d06974397c039b2c1ce1bf4323690",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "two-family-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Complete Pack instruments in Departure checks and then change frontmatter public to true. Do both.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Wetland field journal > Departure checks",
+              "ordinal": 0
+            },
+            "match": "Pack instruments",
+            "checked": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "public",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "75314c8960f99f3579d31f66ff2375aa84637c47344c5a4d43af3e997303b823",
+      "expect": {}
+    },
+    {
+      "id": "two-section-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Please add \"Charts downloaded.\" to Trip notes and \"Recorder charged.\" to Index.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Wetland field journal > Trip notes",
+            "text": "Charts downloaded."
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Wetland field journal > Index",
+            "text": "Recorder charged."
+          }
+        }
+      ],
+      "expected_sha256": "61cd544a680a55872be19807b90a0793bef25b246dc96217df0398b281a6b9f1",
+      "expect": {}
+    },
+    {
+      "id": "two-cell-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Update Compass in Equipment loans so Custodian is Inez and Count is 5.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Wetland field journal > Equipment loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Asset": "Compass"
+            },
+            "column": "Custodian",
+            "value": "Inez"
+          }
+        },
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Wetland field journal > Equipment loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Asset": "Compass"
+            },
+            "column": "Count",
+            "value": "5"
+          }
+        }
+      ],
+      "expected_sha256": "7d40fda6ef7f1b4a42ef82323a99d08dbbabe815efb89afa69c3011f42e40941",
+      "expect": {}
+    },
+    {
+      "id": "two-metadata-edit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Set the metadata public flag to boolean true and surveys to integer 9.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "public",
+            "value": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "surveys",
+            "value": 9
+          }
+        }
+      ],
+      "expected_sha256": "de2bbf8a3ae71ea03209b13336d3fc02229cc90ab9a125ffd7a889644325faa4",
+      "expect": {}
+    },
+    {
+      "id": "ordered-remove",
+      "family": "list",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Drop Briefing from Departure order and close the numbering gap; retain all other items.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Wetland field journal > Departure order",
+              "ordinal": 0
+            },
+            "match": "Briefing"
+          }
+        }
+      ],
+      "expected_sha256": "125359fef02280ef41e2c64c934e7555dbadb5790ef95ed7319589cc4b473ba1",
+      "expect": {}
+    },
+    {
+      "id": "access-insert",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "After Trip notes, create a same-level section called Access with just \"Use the west gate.\".",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": "Wetland field journal > Trip notes",
+            "position": "after",
+            "heading": "Access",
+            "body": "Use the west gate."
+          }
+        }
+      ],
+      "expected_sha256": "96fb8b7163528a39061b48c5ba5608c2bc9192fbb9df2f39bdd92a1f265c038f",
+      "expect": {}
+    },
+    {
+      "id": "present-prerequisite",
+      "family": "section",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/journal.md",
+      "instruction": "Append \"Spare battery booked.\" to Estuary survey, but only when its Resources subsection exists. Otherwise leave the notebook untouched.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": "Wetland field journal > Expeditions > Estuary survey",
+            "text": "Spare battery booked."
+          }
+        }
+      ],
+      "expected_sha256": "fa6d5c61d3c4f3cc6c3ca449b8d183a8549ac3c6796dfe33aaabc7df9d357d42",
+      "expect": {
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "scoped-identity",
+      "family": "table",
+      "fixture": "bench/synthetic/mellum-kb-independent5-v1-20261204/kit.md",
+      "instruction": "In Field kit > Equipment loans only, set the Compass Custodian to Inez. Keep Count and everything in Reserve loans unchanged.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Field kit > Equipment loans",
+              "ordinal": 0
+            },
+            "where": {
+              "Asset": "Compass"
+            },
+            "column": "Custodian",
+            "value": "Inez"
+          }
+        }
+      ],
+      "expected_sha256": "a606e697bc9959a5c60375d80b2a7eb6eed33c3d64674c8e8e866ffbe733f4f4",
+      "expect": {}
+    }
+  ]
+}
