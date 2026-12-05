@@ -1884,6 +1884,49 @@ def test_mellum_same_row_compound():
                   adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
 
 
+def test_mellum_checkbox_preservation():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+
+    request = 'Mark "Pay library fee" as complete in Routines. Keep the hierarchy.'
+    for verb in ('Keep', 'Preserve'):
+        for structure in ('nesting', 'hierarchy'):
+            for state, checked in (('complete', True), ('unchecked', False)):
+                text = f'Mark "Pay library fee" as {state} in Routines. {verb} the {structure}.'
+                check('Mellum checkbox preservation owns complete boolean request ' + text,
+                      literal.atomic_literal(text) == {'kind': 'set-checked', 'list': 'Routines',
+                          'item': 'Pay library fee', 'checked': checked})
+    for bad in ('Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+                request + '\nSet draft to true.', request.replace('hierarchy.', 'hierarchy and rename Tasks.'),
+                request.replace('Routines.', 'Routines if approved.'),
+                request.replace('hierarchy.', 'hierarchy except the children.'),
+                request.replace('"Pay library fee"', '" Pay library fee"')):
+        check('Mellum checkbox preservation rejects partial request ' + bad, literal.atomic_literal(bad) is None)
+    adapter = plugin.safe_routed.SafeRoutedAdapter(requested_profile='safe-routed',
+        standard_tools=['md_lists', 'list_get', 'list_edit'], serialize_write=plugin._serialize_write,
+        tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='checkbox-preservation', task_id='task', turn_id='turn')
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        path = scratch('bench/synthetic/mellum-kb-v4-20261204/atlas.md')
+        before = Path(path).read_bytes()
+        prompt = f'In `{path}`: ' + request
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=prompt)
+        spec = adapter._states[(meta['session_id'], meta['task_id'])].spec
+        check('Mellum checkbox preservation resolves exact nested item without editing', spec is not None
+              and spec.arguments({}) == {'list': {'heading': 'Personal Atlas > Routines', 'ordinal': 0},
+                  'match': 'Pay library fee', 'checked': True} and Path(path).read_bytes() == before)
+        result = json.loads(adapter.tool_execution('list_set_checked_target', args={},
+            next_call=lambda args: adapter.execute('list_set_checked_target', args, **meta), **meta))
+        check('Mellum checkbox preservation changes only its nested marker', not result.get('error')
+              and Path(path).read_bytes() == before.replace(b'[ ] Pay library fee', b'[x] Pay library fee'))
+        check('Mellum checkbox preservation has actual final-hash checker', result.get('verification', {}).get('verified') is True
+              and result['verification']['report']['hash'] == result.get('hash'))
+        for model in ('other', 'mellum21-thinking-q8'):
+            adapter.pre_llm_call(**meta, model=model, user_message=prompt)
+            check('Mellum checkbox preservation retains exact-model scope ' + model,
+                  adapter._states[(meta['session_id'], meta['task_id'])].spec is None)
+
+
 def test_mellum_atomic_literal_requests():
     from unittest.mock import patch
     from incise import mellum_literal_plan as literal
@@ -3632,6 +3675,7 @@ def main():
     test_mellum_named_row_assignment()
     test_mellum_scoped_row_and_task_forms()
     test_mellum_same_row_compound()
+    test_mellum_checkbox_preservation()
     test_mellum_atomic_literal_requests()
     test_mellum_task_list_boundaries()
     test_mellum_task_removal_scope()

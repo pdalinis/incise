@@ -23,6 +23,20 @@ test("checkbox intent retains the exact item and requested boolean state", () =>
 		{ kind: "set-checked", list: "Travel > Departure tasks", item: "Collect passport", checked: false });
 });
 
+test("checkbox preservation wording owns the whole request", () => {
+	for (const verb of ["Keep", "Preserve"]) for (const structure of ["nesting", "hierarchy"]) {
+		assert.deepEqual(literalRequest(`Mark "Collect passport" as complete in Departure tasks. ${verb} the ${structure}.`),
+			{ kind: "set-checked", list: "Departure tasks", item: "Collect passport", checked: true });
+		assert.deepEqual(literalRequest(`Mark "Collect passport" unchecked in Departure tasks. ${verb} the ${structure}.`),
+			{ kind: "set-checked", list: "Departure tasks", item: "Collect passport", checked: false });
+	}
+	const request = 'Mark "Wash brushes" as complete in Weekend tasks. Keep the hierarchy.';
+	for (const bad of ['Do not ' + request, 'If approved, ' + request, request + ' Then delete Notes.',
+		request + '\nSet draft to true.', request.replace('hierarchy.', 'hierarchy and rename Tasks.'),
+		request.replace('Weekend tasks.', 'Weekend tasks if approved.'), request.replace('hierarchy.', 'hierarchy except the children.'),
+		request.replace('"Wash brushes"', '" Wash brushes"')]) assert.equal(literalRequest(bad), undefined, bad);
+});
+
 test("literal heading levels do not absorb unrelated requested changes", () => {
 	assert.deepEqual(literalRequest('Make "Travel > Access" a level-2 heading, retaining its text.'),
 		{ kind: "set-level", section: "Travel > Access", level: 2 });

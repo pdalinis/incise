@@ -49,8 +49,10 @@ export function literalRequest(prompt: string): LiteralRequest | undefined {
 			return { kind: "add-item", list, text: match[2], after: match[3] };
 		}
 	}
-	match = /^mark\s+"([^"\r\n]+)"\s+(?:as\s+)?(done|complete|completed|pending|checked|unchecked)\s+in\s+(.+?)(?:\.\s*preserve\s+the\s+nesting)?\s*[.!]?$/i.exec(request);
+	match = /^mark\s+"([^"\r\n]+)"\s+(?:as\s+)?(done|complete|completed|pending|checked|unchecked)\s+in\s+(.+?)(?:\.\s*(?:keep|preserve)\s+the\s+(?:nesting|hierarchy))?\s*[.!]?$/i.exec(request);
 	if (match) {
+		if (!match[3].trim().startsWith('"') &&
+			/\b(?:if|unless|then|and|also|before|after|when|wait|ask|except)\b/i.test(match[3])) return;
 		const list = title(match[3]);
 		if (list && match[1] === match[1].trim()) return { kind: "set-checked", list, item: match[1],
 			checked: !["pending", "unchecked"].includes(match[2].toLowerCase()) };

@@ -103,8 +103,11 @@ def prepare_metadata_delete(request, path):
 
 def checkbox_literal(text):
     match = re.fullmatch(r'mark\s+"([^"\r\n]+)"\s+(?:as\s+)?(done|complete|completed|pending|checked|unchecked)\s+in\s+'
-                         r'(.+?)(?:\.\s*preserve\s+the\s+nesting)?\s*[.!]?', text, re.I)
+                         r'(.+?)(?:\.\s*(?:keep|preserve)\s+the\s+(?:nesting|hierarchy))?\s*[.!]?', text, re.I)
     if not match or match[1] != match[1].strip():
+        return None
+    if not match[3].strip().startswith('"') and re.search(
+            r'\b(?:if|unless|then|and|also|before|after|when|wait|ask|except)\b', match[3], re.I):
         return None
     heading = title(match[3])
     return {'kind': 'set-checked', 'list': heading, 'item': match[1],
