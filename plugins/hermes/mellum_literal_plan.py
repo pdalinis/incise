@@ -101,6 +101,41 @@ def prepare_metadata_delete(request, path):
         inspection=f'Host inspection: keys at input hash {packet["hash"]}; unique existing key {json.dumps(key)}.')
 
 
+def nested_checkbox_literal(text):
+    """Own a complete task-state change with an explicit preserved parent."""
+    text = request_text(text)
+    if not text:
+        return None
+    def name(raw):
+        raw = raw.strip()
+        quoted = re.fullmatch(r'(?:"([^"\r\n]+)"|“([^”\r\n]+)”)', raw)
+        value = (quoted[1] or quoted[2]) if quoted else raw
+        if (not value or value != value.strip() or len(value) > 240 or re.search(r'["“”\r\n]', value)
+                or (not quoted and (re.search(r'[.,:;!?]', value) or re.search(
+                    r'\b(?:and|or|if|unless|when|then|also|not|before|after|wait|ask)\b', value, re.I)))):
+            return None
+        return value
+    tail = r'\.\s*(?:keep|leave|retain)\s+it\s+nested\s+(?:under|beneath)\s+(.+?)\s*[.!]?'
+    match = re.fullmatch(r'(?:in|under|within)\s+(.+?),\s*(?:mark|set|make)\s+(.+?)\s+'
+        r'(?:(?:as|to)\s+)?(done|complete|completed|checked|unchecked|pending)' + tail, text, re.I)
+    if match:
+        heading, item, state, parent = name(match[1]), name(match[2]), match[3], name(match[4])
+    else:
+        match = re.fullmatch(r'(?:mark|set|make)\s+(.+?)\s+(?:(?:as|to)\s+)?'
+            r'(done|complete|completed|checked|unchecked|pending)\s+(?:in|under|within)\s+(.+?)' + tail, text, re.I)
+        if match:
+            heading, item, state, parent = name(match[3]), name(match[1]), match[2], name(match[4])
+        else:
+            match = re.fullmatch(r'(?:in|under|within)\s+(.+?),\s*(check|uncheck|tick|untick|complete)\s+(.+?)' + tail, text, re.I)
+            if not match:
+                return None
+            heading, item, state, parent = name(match[1]), name(match[3]), match[2], name(match[4])
+    if not heading or not item or not parent or item == parent:
+        return None
+    return {'kind': 'set-checked', 'list': heading, 'item': item,
+            'checked': state.lower() not in {'pending', 'unchecked', 'uncheck', 'untick'}, 'required_parent': parent}
+
+
 def checkbox_literal(text):
     match = re.fullmatch(r'mark\s+"([^"\r\n]+)"\s+(?:as\s+)?(done|complete|completed|pending|checked|unchecked)\s+in\s+'
                          r'(.+?)(?:\.\s*(?:keep|preserve)\s+the\s+(?:nesting|hierarchy))?\s*[.!]?', text, re.I)
@@ -250,6 +285,9 @@ def conditional_append_literal(prompt):
 
 
 def task_literal(text):
+    nested = nested_checkbox_literal(text)
+    if nested:
+        return nested
     def name(raw):
         quoted = re.fullmatch(r'(?:"([^"\r\n]+)"|“([^”\r\n]+)”)', raw.strip())
         value = title('"' + (quoted[1] or quoted[2]) + '"') if quoted else title(raw)
@@ -532,6 +570,14 @@ def prepare_atomic(request, path, *, packet=None):
                 return None
         elif len(matches) != 1:
             return None
+        if kind == 'set-checked' and request.get('required_parent'):
+            parents = [item for item in items if item.text == request['required_parent']]
+            if len(parents) != 1:
+                return None
+            parent = parents[0]
+            if (items.index(parent) >= items.index(matches[0]) or matches[0].parent != items.index(parent)
+                    or matches[0].depth <= parent.depth):
+                return None
         if kind == 'add-item' and 'before' in request:
             following = [item for item in items if item.text == request['before']]
             if len(following) != 1 or any(item.text == request['text'] for item in items):

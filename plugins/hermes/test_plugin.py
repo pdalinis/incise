@@ -3319,6 +3319,75 @@ def test_mellum_execution_choice_scope():
         'Replace the body under Summary.', 'edit', {"path": "app.py"}) is None)
 
 
+def test_mellum_nested_checkbox_state():
+    from unittest.mock import patch
+    from incise import mellum_literal_plan as literal
+    import subprocess
+    host = plugin.safe_routed
+    prompt = 'In Evening routine, mark Switch off lamp done. Keep it nested under Close reading room.'
+    request = literal.atomic_literal(prompt)
+    check('Mellum owns complete parent-preserving task-state request', request == {
+        'kind': 'set-checked', 'list': 'Evening routine', 'item': 'Switch off lamp', 'checked': True,
+        'required_parent': 'Close reading room'})
+    for text in ['Within Closing, set "Inspect locks" to unchecked. Retain it nested beneath "Secure doors".',
+                 'Make "Inspect locks" pending under Closing. Leave it nested under "Secure doors".',
+                 'Under Closing, uncheck "Inspect locks". Keep it nested under "Secure doors".']:
+        check('Nested task-state alternate wording ' + text, literal.atomic_literal(text) == {
+            'kind': 'set-checked', 'list': 'Closing', 'item': 'Inspect locks', 'checked': False, 'required_parent': 'Secure doors'})
+    for text in [prompt + ' Then change metadata.', 'Do not ' + prompt, 'If approved, ' + prompt,
+                 prompt + '\nAlso delete Archive.', prompt.replace('Evening routine', 'Evening routine and Morning routine'),
+                 prompt.replace('Switch off lamp done', 'Switch off lamp and Lock door done'),
+                 prompt.replace('Close reading room', 'Close reading room and File receipts'),
+                 prompt.replace('Close reading room', 'Switch off lamp'), prompt.replace('Keep it nested', 'Move it')]:
+        check('Nested task-state refuses additional or contradictory intent ' + text, literal.atomic_literal(text) is None)
+    path = scratch('bench/synthetic/mellum-kb-independent6-v1-20261204/library.md')
+    before = Path(path).read_bytes()
+    summary = host._run_read('lists', path)
+    address = {'heading': 'Home library > Evening routine', 'ordinal': 0}
+    packet = host._run_read('items', path, {'list': address})
+    import copy
+    variants = []
+    wrong = copy.deepcopy(packet); wrong['hash'] = 'b' * 64; variants.append(wrong)
+    wrong = copy.deepcopy(packet); wrong['list']['items'][2]['parent'] = None; variants.append(wrong)
+    wrong = copy.deepcopy(packet); wrong['list']['items'][2]['parent'] = 3; variants.append(wrong)
+    wrong = copy.deepcopy(packet); wrong['list']['items'][2]['depth'] = 0; variants.append(wrong)
+    wrong = copy.deepcopy(packet); wrong['list']['items'].append(copy.deepcopy(wrong['list']['items'][0])); variants.append(wrong)
+    wrong = copy.deepcopy(packet); wrong['list']['items'].append(copy.deepcopy(wrong['list']['items'][2])); variants.append(wrong)
+    for index, wrong in enumerate(variants):
+        with patch.object(host, '_run_read', side_effect=lambda command, *_args, **_kwargs: summary if command == 'lists' else wrong):
+            check('Nested task-state refuses stale or unowned reader relation ' + str(index), literal.prepare_atomic(request, path) is None)
+    adapter = host.SafeRoutedAdapter(requested_profile='safe-routed', standard_tools=['list_edit', 'section_edit'],
+        serialize_write=plugin._serialize_write, tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+    meta = dict(session_id='mellum-nested-checkbox-state', task_id='task', turn_id='turn')
+    with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + prompt)
+        spec = adapter._states[(meta['session_id'],meta['task_id'])].spec
+        check('Actual Hermes prepares argument-free checkbox state at input hash', spec is not None
+              and spec.schema['name'] == 'list_set_checked_target' and spec.hash == hashlib.sha256(before).hexdigest()
+              and spec.arguments({}) == {'list': address, 'match': 'Switch off lamp', 'checked': True})
+        result = json.loads(adapter.tool_execution('list_set_checked_target', args={},
+            next_call=lambda values: adapter.execute('list_set_checked_target', values, **meta), **meta))
+        check('Actual nested checkbox operation changes only existing marker', Path(path).read_bytes()
+              == before.replace(b'  * [ ] Switch off lamp\n', b'  * [x] Switch off lamp\n'))
+        check('Nested checkbox actual final checker hash verified', result['verification']['verified']
+              and result['verification']['report']['hash'] == hashlib.sha256(Path(path).read_bytes()).hexdigest())
+        inverse = prompt.replace('done.', 'unchecked.')
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + inverse)
+        outlined = host._run_read('outline', path)
+        cli = subprocess.run([os.environ['INCISE_BIN'], 'section-append', path, '--args', json.dumps({
+            'section': 'Home library > Archive', 'text': 'External note.'}), '--if-match', outlined['hash'], '--json'], capture_output=True, text=True)
+        check('Nested checkbox stale probe external semantic update succeeds', cli.returncode == 0)
+        external = Path(path).read_bytes()
+        stale = json.loads(adapter.tool_execution('list_set_checked_target', args={},
+            next_call=lambda values: adapter.execute('list_set_checked_target', values, **meta), **meta))
+        check('Nested checkbox execution refuses stale input without changing external bytes', stale.get('stale') is True
+              and Path(path).read_bytes() == external)
+        checked = json.loads(subprocess.check_output([os.environ['INCISE_BIN'], 'check', path, '--json'], text=True))
+        check('External semantic update final hash checked', checked['hash'] == hashlib.sha256(external).hexdigest())
+        adapter.pre_llm_call(**meta, model='other-model', user_message=f'In `{path}`: ' + prompt)
+        check('Nested checkbox literal binding remains exact-alias only', adapter._states[(meta['session_id'],meta['task_id'])].spec is None)
+
+
 def test_mellum_checkbox_append_guard():
     from unittest.mock import patch
     from incise import mellum_workflow
@@ -3345,7 +3414,8 @@ def test_mellum_checkbox_append_guard():
     meta = dict(session_id='mellum-checkbox-append', task_id='task', turn_id='turn')
     args = {'path': path, 'action': 'append', 'section': {'heading': 'Evening routine'}, 'text': '* [x] Switch off lamp'}
     with patch.dict(os.environ, {'INCISE_MODEL_FAMILY': ''}):
-        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8', user_message=f'In `{path}`: ' + prompts[0])
+        adapter.pre_llm_call(**meta, model='mellum21-instruct-q8',
+            user_message=f'In `{path}`: Please finish the existing Switch off lamp task in Evening routine.')
         blocked = adapter.pre_tool_call('section_edit', args=args, **meta)
         check('Actual Hermes hook refuses appended checkbox before execution', blocked and blocked['action'] == 'block'
               and 'set-checked' in blocked['message'] and Path(path).read_bytes() == before)
@@ -4610,6 +4680,7 @@ def main():
     test_mellum_execution_choice_scope()
     test_mellum_workflow_guards_and_receipts()
     test_mellum_checkbox_append_guard()
+    test_mellum_nested_checkbox_state()
     test_mellum_exact_native_patch_guard()
     test_mellum_scoped_cell_preservation()
     test_mellum_compound_receipt_and_discovery()

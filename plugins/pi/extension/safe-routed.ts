@@ -19,10 +19,11 @@ import type { ToolSchema } from "./schemas.ts";
 import { approvedSectionAppendPrompt } from "./approved-followup.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
 import { conditionalAppend, literalRequest } from "./literal-requests.ts";
-import { bindLiteralRequest, parseLevelOutline, type LiteralBinding } from "./literal-binding.ts";
+import { bindLiteralRequest, parseLevelOutline, type LiteralBinding, type LiteralReaders } from "./literal-binding.ts";
 import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePacket } from "./mellum-typed.ts";
 import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
 import { literalCell, literalAssignment, literalRowCell, literalRowAdd, bindLiteralCell } from "./mellum-table.ts";
+import { literalMellumTaskState, bindMellumTaskState } from "./mellum-task-state.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
@@ -1104,14 +1105,15 @@ async function routeForPrompt(
 			systemPrompt: `Incise resolved the complete typed assignment through its keys reader. Use ${schema.name} once with no arguments; the host supplies the exact key, JSON value, must-exist requirement and input hash.`,
 		};
 	}
-	const literal = literalRequests ? literalRequest(prompt) : undefined;
+	const nestedTask = literalRequests ? literalMellumTaskState(prompt) : undefined;
+	const literal = nestedTask ?? (literalRequests ? literalRequest(prompt) : undefined);
 	if (literal) {
 		const read = async (command: string, args?: Record<string, unknown>) => {
 			const result = await runIncise(pi.exec.bind(pi), binary.path,
 				[command, path, ...(args ? ["--args", JSON.stringify(args)] : [])]);
 			return result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" ? result.payload : undefined;
 		};
-		const binding = await bindLiteralRequest(literal, {
+		const readers: LiteralReaders = {
 			async outline() { if (literalOutline?.path === path) return literalOutline;
 				const result = await read("outline");
 				if (!result) return;
@@ -1121,7 +1123,8 @@ async function routeForPrompt(
 			async lists() { const result = await read("lists"); return result ? { hash: result.hash as string, value: parseListSummary(String(result.text ?? "")) } : undefined; },
 			async items(list) { const result = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });
 				return result ? { hash: result.hash as string, value: listItems(result, list) } : undefined; },
-		});
+		};
+		const binding = nestedTask ? await bindMellumTaskState(nestedTask, readers) : await bindLiteralRequest(literal, readers);
 		// A recognized request with unresolved or stale addresses must not fall
 		// through to a less specific partial prepared operation.
 		if (!binding) return undefined;
