@@ -25,7 +25,7 @@ import { typedLiteral, bindTypedLiteral, mellumCoreOperation, mellumReadablePack
 import { literalBody, compoundLiteral, bindCompoundLiteral } from "./mellum-literal-plan.ts";
 import { ownedCellPair, bindOwnedCellPair } from "./mellum-owned-cells.ts";
 import { literalCell, literalAssignment, literalRowCell, literalRowAdd, bindLiteralCell } from "./mellum-table.ts";
-import { labelledRowAdd, labelledRowValues, ownedSectionAppend, ownedSectionBody, ownedListInsertion, isRootOrderedList } from "./mellum-owned-text.ts";
+import { labelledRowAdd, labelledRowValues, ownedSectionAppend, ownedSectionBody, ownedSectionRename, ownedSectionLevel, ownsLevelSnapshot, ownedLeafDelete, ownedListInsertion, isRootOrderedList } from "./mellum-owned-text.ts";
 import { literalMellumTaskState, bindMellumTaskState } from "./mellum-task-state.ts";
 
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
@@ -1037,6 +1037,18 @@ async function routeForPrompt(
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
+	const leaf = literalRequests ? ownedLeafDelete(prompt) : undefined;
+	if (leaf) {
+		const result = await runIncise(pi.exec.bind(pi),binary.path,["outline",path]);
+		if (result.code !== 0 || result.payload.ok === false || typeof result.payload.hash !== "string") return;
+		const entries = parseOutline(String(result.payload.text ?? "")),target = resolveOutlineTarget(entries,leaf.section),parent = resolveOutlineTarget(entries,leaf.parent);
+		if (!target || !parent || !target.startsWith(parent+" > ") || entries.some(entry=>entry.path.startsWith(target+" > "))) return;
+		return {kind:"section-delete-target",path,hash:result.payload.hash,operation:"section-delete",write:true,
+			arguments:()=>({section:target,subtree:false}),allowNativeCompletion:true,
+			schema:{name:"section_delete_target",description:"Delete the complete requested leaf section while retaining the inspected parent heading and its introduction. Supply no arguments.",parameters:{type:"object",properties:{},additionalProperties:false}},
+			inspection:`Host inspection: actual outline at input hash ${result.payload.hash};unique leaf and protected parent resolved.`,
+			systemPrompt:"Incise resolved the entire leaf deletion and parent-preservation request through its actual outline. Use section_delete_target once without arguments. The host supplies the unique leaf and guarded input hash;the parent heading and introduction are retained."};
+	}
 	const literalAdd = literalRequests ? literalRowAdd(prompt) : undefined;
 	const labelledAdd = literalRequests ? labelledRowAdd(prompt) : undefined;
 	if (literalAdd || labelledAdd) {
@@ -1096,8 +1108,9 @@ async function routeForPrompt(
 			allowNativeCompletion: !binding.unchanged,
 			schema: { name: "literal_compound_target", description: "Complete the entire literal request already resolved through Incise. The host owns the ordered operations and every argument; supply no arguments.",
 				parameters: { type: "object", properties: {}, additionalProperties: false } },
-			inspection: `Host inspection: ${cellPair ? "tables and unfiltered rows" : "lists, items and keys"} agree at input hash ${binding.hash}; both independent targets are resolved.`,
-			systemPrompt: "Incise resolved the entire two-step literal request through its readers. Use literal_compound_target once with no arguments. The host applies the guarded operations in the requested order and checks changed final bytes. An already-correct checkbox is retained under the same input-hash guard." +
+			inspection: `Host inspection: ${binding.readers.join(", ")} agree at input hash ${binding.hash}; both requested operations are resolved.`,
+				systemPrompt: "Incise resolved the entire two-step literal request through its readers. Use literal_compound_target once with no arguments. The host applies the guarded operations in the requested order and checks changed final bytes." +
+					(compound?.some(step=>"kind" in step&&step.kind==="set-checked") ? " An already-correct checkbox is retained under the same input-hash guard." : "") +
 				(binding.unchanged ? " Both requested values were already observed. Report whether the guarded operation changed any bytes using its actual result; do not invent an edit or a check." : ""),
 		};
 	}
@@ -1117,7 +1130,8 @@ async function routeForPrompt(
 	}
 	const nestedTask = literalRequests ? literalMellumTaskState(prompt) : undefined;
 	const orderedInsertion = literalRequests ? ownedListInsertion(prompt) : undefined;
-	const literal = nestedTask ?? (literalRequests ? orderedInsertion ?? literalRequest(prompt) ?? mellumConditionalAppend(prompt) ?? ownedSectionAppend(prompt) : undefined);
+	const ownedLevel = literalRequests ? ownedSectionLevel(prompt) : undefined;
+	const literal = nestedTask ?? (literalRequests ? orderedInsertion ?? ownedLevel?.request ?? literalRequest(prompt) ?? ownedSectionRename(prompt) ?? mellumConditionalAppend(prompt) ?? ownedSectionAppend(prompt) : undefined);
 	if (literal) {
 		const read = async (command: string, args?: Record<string, unknown>) => {
 			const result = await runIncise(pi.exec.bind(pi), binary.path,
@@ -1125,11 +1139,12 @@ async function routeForPrompt(
 			return result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" ? result.payload : undefined;
 		};
 		const readers: LiteralReaders = {
-			async outline() { if (literalOutline?.path === path) return literalOutline;
+			async outline() { if (literalOutline?.path === path && !ownedLevel) return literalOutline;
 				const result = await read("outline");
 				if (!result) return;
 				const value = literal.kind === "set-level" && literal.requiredDescendant
 					? parseLevelOutline(String(result.text ?? "")) : parseOutline(String(result.text ?? ""));
+				if (ownedLevel && (!value || !ownsLevelSnapshot(ownedLevel,value))) return;
 				return value ? { hash: result.hash as string, value } : undefined; },
 			async lists() { const result = await read("lists"); return result ? { hash: result.hash as string, value: parseListSummary(String(result.text ?? "")).filter(entry => !orderedInsertion || isRootOrderedList(String(result.text ?? ""),entry)) } : undefined; },
 			async items(list) { const result = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } });

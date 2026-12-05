@@ -8,8 +8,8 @@ export interface LiteralBody {
 	body: string;
 	preservedChild?: string;
 }
-export type CompoundLiteral = [Extract<LiteralRequest, { kind: "set-checked" }>, TypedLiteral] |
-	[TypedLiteral, Extract<LiteralRequest, { kind: "set-checked" }>];
+type CompoundStep = Extract<LiteralRequest, { kind: "set-checked" | "append" }> | TypedLiteral;
+export type CompoundLiteral = [CompoundStep, CompoundStep];
 
 function requestText(prompt: string): string | undefined {
 	const text = prompt.trim();
@@ -65,7 +65,7 @@ function twoClauses(text: string): [string, string] | undefined {
 			continue;
 		}
 		if (char === '"' || char === "`") { quote = char; continue; }
-		const delimiter = /^(?:,?\s+then\s+|\s+and\s+(?:then\s+)?)/i.exec(text.slice(i));
+		const delimiter = /^(?:,?\s+then\s+|,?\s+and\s+(?:then\s+)?)/i.exec(text.slice(i));
 		if (delimiter) {
 			parts.push(text.slice(start, i).trim());
 			i += delimiter[0].length - 1;
@@ -77,7 +77,17 @@ function twoClauses(text: string): [string, string] | undefined {
 	return parts.length === 2 && parts.every(Boolean) ? parts as [string, string] : undefined;
 }
 
-/** Only independently addressable checkbox + scalar assignments commute here.
+function paragraphLiteral(text:string):Extract<LiteralRequest,{kind:"append"}>|undefined {
+	const m=/^append\s+("(?:[^"\\\r\n]|\\.)*")\s+as\s+(?:a\s+)?new\s+paragraph\s+to\s+(.+?)\s*[.!]?$/i.exec(text);
+	if(!m)return;const section=title(m[2]);let value:unknown;
+	try{value=JSON.parse(m[1]);}catch{return;}
+	if(!section||/\b(?:if|unless|then|and|also|before|after|when|wait|ask|only|except)\b/i.test(section)||
+		typeof value!=="string"||!value.trim()||value.length>4000||/[\r\n]/.test(value)||
+		/^ {0,3}(?:#{1,6}(?:\s|$)|[-+*](?:\s|$)|\d+[.)](?:\s|$)|\|)/.test(value))return;
+	return {kind:"append",section,text:value};
+}
+
+/** Own either a checkbox/scalar pair or two ordered literal paragraph additions.
  * Other plans stay with the ordinary tools; never compile a partial request.
  */
 export function compoundLiteral(prompt: string): CompoundLiteral | undefined {
@@ -89,17 +99,21 @@ export function compoundLiteral(prompt: string): CompoundLiteral | undefined {
 	const firstMeta = metadataLiteral(clauses[0]), secondMeta = metadataLiteral(clauses[1]);
 	if (firstList?.kind === "set-checked" && secondMeta) return [firstList, secondMeta];
 	if (firstMeta && secondList?.kind === "set-checked") return [firstMeta, secondList];
+	const firstAppend=paragraphLiteral(clauses[0]),secondAppend=paragraphLiteral(clauses[1]);
+	if(firstAppend&&secondAppend)return [firstAppend,secondAppend];
 }
 
 export async function bindCompoundLiteral(request: CompoundLiteral, readers: LiteralReaders & {
 	keys(): Promise<Snapshot<Record<string, unknown>> | undefined>;
-}): Promise<{ hash: string; operations: { operation: string; arguments: Record<string, unknown> }[]; unchanged: boolean } | undefined> {
+}): Promise<{ hash: string; operations: { operation: string; arguments: Record<string, unknown> }[]; unchanged: boolean; readers: string[] } | undefined> {
 	let hash: string | undefined, unchanged = true;
+	const readNames=new Set<string>();
 	const operations: { operation: string; arguments: Record<string, unknown> }[] = [];
 	for (const step of request) {
 		if ("kind" in step) {
 			const binding = await bindLiteralRequest(step, readers, true);
 			if (!binding || (hash !== undefined && binding.hash !== hash)) return;
+			for(const name of binding.readers)readNames.add(name);
 			hash = binding.hash;
 			unchanged &&= binding.unchanged === true;
 			// Core deliberately refuses an already-correct checkbox. Its reader
@@ -108,6 +122,7 @@ export async function bindCompoundLiteral(request: CompoundLiteral, readers: Lit
 			if (!binding.unchanged) operations.push({ operation: binding.operation, arguments: binding.arguments });
 		} else {
 			const packet = await readers.keys();
+			readNames.add("keys");
 			if (!packet || packet.hash !== packet.value.hash) return;
 			const binding = bindTypedLiteral(step, packet.value);
 			if (!binding || (hash !== undefined && binding.hash !== hash)) return;
@@ -116,5 +131,5 @@ export async function bindCompoundLiteral(request: CompoundLiteral, readers: Lit
 			operations.push({ operation: "frontmatter-set-typed", arguments: binding.args });
 		}
 	}
-	return hash && operations.length >= 1 ? { hash, operations, unchanged } : undefined;
+	return hash && operations.length >= 1 ? { hash, operations, unchanged, readers:[...readNames] } : undefined;
 }

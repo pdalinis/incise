@@ -14,7 +14,7 @@ export function mellumConditionalAppend(prompt: string): Extract<LiteralRequest,
 	let request=prompt.trim().replace(/^in\s+(?:`[^`\r\n]+\.md`|@?[A-Za-z0-9_./-]+\.md)\s*[:,]\s*/i,"");
 	request=request.replace(/\s*\.\s*(?:otherwise|if\s+not),?\s+(?:leave\s+(?:it|everything|(?:the\s+)?(?:file|note|document))\s+(?:untouched|unchanged|alone)|(?:do\s+not\s+edit|make\s+no\s+changes))\s*[.!]?$/i,"");
 	let predicate: string,action: string;
-	const first=/^(?:(?:only\s+)?if|provided\s+that|assuming\s+that)\s+(.+?),\s*(?:then\s+)?((?:append|add|attach)\s+.+)$/i.exec(request);
+	const first=/^(?:(?:only\s+)?if|provided(?:\s+that)?|assuming\s+that)\s+(.+?),\s*(?:then\s+)?((?:append|add|attach)\s+.+)$/i.exec(request);
 	if (first) [,predicate,action]=first;
 	else {
 		const last=/^((?:append|add|attach)\s+.+?)\s+only\s+if\s+(.+?)\s*[.]?$/i.exec(request);
@@ -32,7 +32,7 @@ export function mellumConditionalAppend(prompt: string): Extract<LiteralRequest,
 	if (!child || !parent || child.includes(">") || child===parent) return;
 	const quoted='("(?:[^"\\\\\\r\\n]|\\\\.)*"|“[^”\\r\\n]*”)';
 	const own=new RegExp('^(?:append|add|attach)\\s+'+quoted+'\\s+(?:(?:at|to)\\s+(?:the\\s+)?end\\s+of\\s+|to\\s+)(.+?)[’\']s\\s+own\\s+body$','i').exec(action);
-	const simple=own ? undefined : new RegExp('^(?:append|add|attach)\\s+'+quoted+'\\s+to\\s+(.+)$','i').exec(action);
+	const simple=own ? undefined : new RegExp('^(?:append|add|attach)\\s+'+quoted+'\\s+(?:as\\s+(?:a\\s+)?(?:new\\s+)?paragraph\\s+)?to\\s+(.+?)(?:\\s+itself)?$','i').exec(action);
 	const edit=own ?? simple;
 	if (!edit || label(edit[2])!==parent) return;
 	let text: unknown;

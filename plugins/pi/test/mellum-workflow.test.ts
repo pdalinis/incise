@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-import { installMellumWorkflow, MELLUM_COMPLETION } from "../extension/mellum-workflow.ts";
+import { installMellumWorkflow, MELLUM_COMPLETION, MELLUM_LEVEL_COMPLETION } from "../extension/mellum-workflow.ts";
 import { modelFamily, selectProfile } from "../extension/profiles.ts";
 
 function setup(report: Record<string, unknown> = {}, policy?: Record<string, unknown>, prepared?: (name: string) => string | undefined,
@@ -39,6 +39,30 @@ test("verified fallback results get concise factual guidance without altering pr
 			details:{path:"/tmp/a.md",hash:"same",changed:true,route:"literal"}},ctx);
 		assert.equal(result.content.some((p:any)=>p.text?.includes(MELLUM_COMPLETION)),name!=="literal_compound_target");
 	}
+});
+
+test("verified level receipts clarify root numbers without inventing descendant values",async()=>{
+	const {events,ctx}=setup({schema_version:1,hash:"same",status:"info",findings:[]});
+	for(const [name,route,input] of [["section_set_level",undefined,{}],["section_set_level_target","section-set-level-target",{}],["section_edit",undefined,{action:"set-level"}],["section_append",undefined,{}]] as const){
+		const event={toolName:name,input,isError:false,content:[{type:"text",text:"Actual operation."}],details:{path:"/tmp/a.md",hash:"same",changed:true,...(route?{route}:{})}};
+		const result=await events.get("tool_result")(event,ctx);
+		assert.equal(result.content.some((p:any)=>p.text?.includes(MELLUM_LEVEL_COMPLETION)),name!=="section_append");
+		assert.equal(await events.get("tool_result")({...event,isError:true},ctx),undefined);
+		assert.equal(await events.get("tool_result")(event,{...ctx,model:{id:"other"}}),undefined);
+	}
+	const bad=setup({schema_version:1,hash:"wrong",status:"clean",findings:[]});
+	const result=await bad.events.get("tool_result")({toolName:"section_set_level",isError:false,content:[],details:{path:"/tmp/a.md",hash:"same",changed:true}},bad.ctx);
+	assert.equal(result.content.some((p:any)=>p.text?.includes(MELLUM_LEVEL_COMPLETION)),false);
+});
+
+test("Mellum guidance requests one call per reply while unrelated model prompts stay unchanged",()=>{
+	const {events,ctx}=setup();
+	const event={prompt:"Apply both edits.",systemPrompt:"Original system."};
+	const result=events.get("before_agent_start")(event,ctx);
+	assert.match(result.systemPrompt,/at most one tool call in each assistant reply/);
+	assert.match(result.systemPrompt,/Wait for its result before selecting the next operation/);
+	assert.equal(events.get("before_agent_start")(event,{...ctx,model:{id:"other"}}),undefined);
+	assert.equal(event.systemPrompt,"Original system.");
 });
 
 test("refused checkbox append selects the list family once without constructing arguments", async () => {

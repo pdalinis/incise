@@ -72,6 +72,50 @@ export function ownedSectionBody(prompt:string):LiteralBody|undefined {
  return {section,body};
 }
 
+/** Own the complete name assignment and its optional preservation clause. */
+export function ownedSectionRename(prompt:string):Extract<LiteralRequest,{kind:'rename'}>|undefined {
+ const text=requestText(prompt);if(!text)return;
+ const m=/^(?:rename|retitle)\s+(?:the\s+(?:section|heading)\s+)?(.+?)\s+(?:to|as)\s+(.+?)(?:,\s*(?:preserving|keeping)\s+(?:its|the)\s+(?:existing\s+)?body\s+and\s+(?:(?:its|the)\s+)?(?:complete|entire|whole)\s+child\s+hierarchy)\s*[.!]?$/i.exec(text)
+  ?? /^(?:rename|retitle)\s+(?:the\s+(?:section|heading)\s+)?(.+?)\s+(?:to|as)\s+(.+?)\s*[.!]?$/i.exec(text);
+ if(!m)return;const section=label(m[1]),raw=m[2].trim(),heading=literal(raw);
+ if(!section||!heading||heading.length>240||raw.includes('>')&&!raw.startsWith('"'))return;
+ return {kind:'rename',section,heading};
+}
+
+export interface OwnedLevel { request:Extract<LiteralRequest,{kind:'set-level'}>;delta:-1|1 }
+export function ownedSectionLevel(prompt:string):OwnedLevel|undefined {
+ const text=requestText(prompt);if(!text)return;
+ const m=/^change\s+(.+?)\s+and\s+its\s+(.+?)\s+subtree\s+(upward|downward)\s+by\s+one\s+heading\s+level,\s*making\s+(.+?)\s+level\s+([1-6])\.\s+keep\s+all\s+text\s*[.!]?$/i.exec(text);
+ if(!m)return;const section=label(m[1]),child=label(m[2]),repeated=label(m[4]);
+ if(!section||!child||!repeated||section.toLowerCase()!==repeated.toLowerCase())return;
+ return {request:{kind:'set-level',section,requiredDescendant:child,level:Number(m[5]),...(m[3].toLowerCase()==='upward'?{direction:'up' as const}:{})},delta:m[3].toLowerCase()==='upward'?-1:1};
+}
+/** The named direct-child branch must account for every descendant affected. */
+export function ownsLevelSnapshot(owned:OwnedLevel,entries:readonly {path:string;level?:number}[]):boolean {
+ const matches=(path:string,wanted:string)=>{const p=path.split('>').map(s=>s.trim().toLowerCase()),w=wanted.split('>').map(s=>s.trim().toLowerCase());return w.every(Boolean)&&p.length>=w.length&&w.every((s,i)=>s===p[p.length-w.length+i]);};
+ const roots=entries.filter(e=>matches(e.path,owned.request.section));if(roots.length!==1)return false;
+ const target=roots[0],descendants=entries.filter(e=>e.path.startsWith(target.path+' > '));
+ const children=descendants.filter(e=>matches(e.path,owned.request.requiredDescendant!));if(children.length!==1)return false;
+ const child=children[0];
+ return typeof target.level==='number'&&target.level+owned.delta===owned.request.level&&
+  child.path.split(' > ').length===target.path.split(' > ').length+1&&
+  descendants.every(e=>(e.path===child.path||e.path.startsWith(child.path+' > '))&&typeof e.level==='number'&&e.level+owned.delta>=1&&e.level+owned.delta<=6);
+}
+
+/** A veto hint only: a single leading deletion of an explicit heading path. */
+export function leadingSectionDeletion(prompt:string):string|undefined {
+ const text=requestText(prompt);if(!text)return;
+ const m=/^(?:delete|remove)\s+("(?:[^"\\\r\n]|\\.)*"|[^.!?\r\n]+?)(?:[.!?](?=\s|$)|$)/i.exec(text);
+ if(!m)return;const target=label(m[1]);if(!target||!target.includes('>'))return;
+ const rest=text.slice(m[0].length).replace(/"(?:[^"\\]|\\.)*"/g,' ');
+ return /\b(?:delete|remove|drop|erase|discard)\b/i.test(rest)?undefined:target;
+}
+export function ownedLeafDelete(prompt:string):{section:string;parent:string}|undefined {
+ const text=requestText(prompt);if(!text)return;
+ const m=/^(?:delete|remove)\s+(.+?)\.\s+retain\s+(?:the\s+)?(.+?)\s+heading\s+and\s+its\s+introductory\s+paragraph\s*[.!]?$/i.exec(text);
+ if(!m)return;const section=label(m[1]),parent=label(m[2]);return section&&parent&&section!==parent?{section,parent}:undefined;
+}
+
 export function ownedListInsertion(prompt:string):Extract<LiteralRequest,{kind:'add-item'}>|undefined {
  const text=requestText(prompt);if(!text)return;
  const relative=/^(?:insert|add|place|put)\s+(.+?)\s+(?:immediately\s+)?after\s+(.+?)\s+in\s+(.+?)\s+and\s+renumber\s+(?:the\s+)?following\s+(?:entries|items)\s+consecutively\.\s+(?:preserve|keep)\s+(?:the\s+)?starting\s+number\s+and\s+marker\s+style\s*[.!]?$/i.exec(text);

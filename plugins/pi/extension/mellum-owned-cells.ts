@@ -29,6 +29,6 @@ export async function bindOwnedCellPair(request: [LiteralCell, LiteralCell], rea
 		JSON.stringify(first.arguments.table) !== JSON.stringify(second.arguments.table) ||
 		JSON.stringify(first.arguments.where) !== JSON.stringify(second.arguments.where) ||
 		first.arguments.column === second.arguments.column) return;
-	return { hash: first.hash, unchanged: first.unchanged && second.unchanged,
+	return { hash: first.hash, unchanged: first.unchanged && second.unchanged, readers:["tables","rows"],
 		operations: [first, second].map(binding => ({ operation: "table-update-cell", arguments: binding.arguments })) };
 }

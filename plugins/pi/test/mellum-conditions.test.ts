@@ -45,3 +45,21 @@ test("actual observed unique parent and direct-child relation are still mandator
 	assert.equal(await bindLiteralRequest(request,readers([parent,{...child,path:'Notes > Project > Branch > Evidence'}])),undefined);
 	assert.equal(await bindLiteralRequest(request,readers([parent,{...parent},child])),undefined);
 });
+
+
+test("provided paragraph form owns the complete condition and emphatic target",async()=>{
+ const prompt='Provided References is a direct child of Rain monitoring, append "Instructions reviewed." as a paragraph to Rain monitoring itself. Otherwise make no changes.';
+ const parsed=mellumConditionalAppend(prompt);
+ assert.deepEqual(parsed,{kind:"append",section:"Rain monitoring",requiredChild:"References",text:"Instructions reviewed."});
+ assert.equal(senseNovaRequestPolicy(prompt,true)?.mode,"conditional");
+ const hash="b".repeat(64),parent={heading:"Rain monitoring",path:"Station > Rain monitoring"};
+ const readers=(value:any[])=>({outline:async()=>({hash,value}),lists:async()=>undefined,items:async()=>undefined});
+ const bound=await bindLiteralRequest(parsed!,readers([parent,{heading:"References",path:"Station > Rain monitoring > References"}]));
+ assert.equal(bound?.hash,hash);assert.equal(bound?.operation,"section-append");
+ assert.equal(await bindLiteralRequest(parsed!,readers([parent,{heading:"References",path:"Station > Rain monitoring > Branch > References"}])),undefined);
+ for(const bad of [prompt+' Then remove Supply run.',prompt.replace('to Rain monitoring itself','to Observation index itself'),
+  prompt.replace('is a direct child','is not a direct child'),prompt.replace('of Rain monitoring,','of Rain monitoring and approved is true,'),
+  prompt.replace('itself.','itself after approval.')])assert.equal(mellumConditionalAppend(bad),undefined,bad);
+ assert.deepEqual(mellumConditionalAppend('Provided "Refs" is a direct child of "Project itself", append "Checked." as a new paragraph to "Project itself".'),
+  {kind:"append",section:"Project itself",requiredChild:"Refs",text:"Checked."});
+});

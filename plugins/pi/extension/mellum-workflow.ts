@@ -17,6 +17,9 @@ export const MELLUM_COMPLETION = "The Incise operation has completed. Report onl
 	"Do not infer original values, positions, counts or hierarchy that the result does not establish. " +
 	"Do not reconstruct the document or repeat the completed edit. Complete any remaining requested steps.";
 
+export const MELLUM_LEVEL_COMPLETION = "The level numbers above refer to the addressed heading. " +
+	"Descendants keep their relative levels when moved as a subtree; they are not all assigned that same level.";
+
 export function installMellumWorkflow(
 	pi: ExtensionAPI,
 	binary: ResolvedBinary,
@@ -60,6 +63,7 @@ export function installMellumWorkflow(
 			"before and after create siblings. Use the advertised list tool for insertions into existing lists; " +
 			"section body append does not place an item within a list. When deleting a section, subtree=true also authorizes deleting " +
 			"its descendants, and is required if the user explicitly requests that complete deletion. " +
+			"Issue at most one tool call in each assistant reply. Wait for its result before selecting the next operation, including for multi-step requests. " +
 			"Wait when approval is required and finish all requested steps before claiming completion.";
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
 			event.systemPromptOptions.sections.incise_workflow = guidance;
@@ -155,7 +159,10 @@ export function installMellumWorkflow(
 		}
 		const fallback = Boolean(prose) || actionNames.has(event.toolName) ||
 			["table_edit","list_edit","section_edit","frontmatter_edit"].includes(event.toolName);
+		const levelChange = event.toolName === "section_set_level" || details.route === "section-set-level-target" ||
+			(event.toolName === "section_edit" && event.input?.action === "set-level");
 		return { content: [...event.content, { type: "text", text: "\n" + text +
+			(verification.verified && levelChange ? "\n" + MELLUM_LEVEL_COMPLETION : "") +
 			(verification.verified && fallback ? "\n" + MELLUM_COMPLETION : "") }], details: { ...details, verification } };
 	});
 }

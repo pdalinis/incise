@@ -7,6 +7,7 @@ import { parseTableSummary } from "./safe-routed.ts";
 import { runIncise, type Exec, type IncisePayload } from "./runner.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { mellumTaskInsertionRequested } from "./mellum-arguments.ts";
+import { leadingSectionDeletion } from "./mellum-owned-text.ts";
 
 type ObjectSchema = Record<string, any>;
 interface Address { heading: string; ordinal: number }
@@ -48,6 +49,7 @@ export class MellumGrounding {
 	private preloadAttempted = false;
 	private mayPreload = true;
 	private taskInsertionRequested = false;
+	private requestText = "";
 	private readonly operations: ReturnType<typeof mellumActionTools>;
 
 	constructor(measured: readonly ToolSchema[]) { this.operations = mellumActionTools(measured); }
@@ -61,6 +63,7 @@ export class MellumGrounding {
 		this.staleFamily = undefined;
 		this.preloadAttempted = false;
 		this.taskInsertionRequested = mellumTaskInsertionRequested(prompt);
+		this.requestText = prompt;
 		this.mayPreload = !/\b(?:do\s+not|don['’]t|never)\s+(?:read|inspect|open|access)\b|\bwithout\s+(?:reading|inspecting|opening|accessing)\b/i.test(prompt);
 	}
 
@@ -189,6 +192,31 @@ export class MellumGrounding {
 			if (lists?.length === 1 && lists[0].items.length && lists[0].items.every(item => item.checked === null))
 				throw new Error("The inspected target is a plain list and this request does not ask for a task checkbox. Omit checked entirely; checked:false creates an unchecked task. No edit was attempted.");
 		}
+		if (operation === "section-rename" && this.snapshot?.path === resolve(path) && this.snapshot.hash === hash) {
+			const title = args?.heading ?? args?.new_heading, address = args?.section;
+			const heading = typeof address === "string" ? address : (address as Address & {path?:string} | undefined)?.path ?? (address as Address | undefined)?.heading;
+			const ordinal = typeof address === "object" && address ? (address as Address).ordinal : undefined;
+			const found = this.snapshot.sections?.filter(section => typeof heading === "string" &&
+				(section.heading === heading || section.heading.endsWith(" > " + heading)) && (ordinal === undefined || section.ordinal === ordinal));
+			if (typeof title === "string" && found?.length === 1) {
+				const parent = found[0].heading.split(" > ").slice(0,-1).join(" > ");
+				const supplied = this.requestText.includes(title) || [...this.requestText.matchAll(/"(?:[^"\\]|\\.)*"/g)].some(match => {
+					try { return JSON.parse(match[0]) === title; } catch { return false; }
+				});
+				if (parent && title.toLowerCase().startsWith(parent.toLowerCase() + " > ") && !supplied)
+					throw new Error("The replacement heading contains the inspected ancestor address. Supply only the requested new heading text; ancestors belong in section.heading. An ancestor path may be literal title text only when the user supplies that exact literal. No edit was attempted.");
+			}
+		}
+		if (operation === "section-delete" && this.snapshot?.path === resolve(path) && this.snapshot.hash === hash) {
+			const requested = leadingSectionDeletion(this.requestText), address = args?.section;
+			const heading = typeof address === "string" ? address : (address as Address & {path?:string} | undefined)?.path ?? (address as Address | undefined)?.heading;
+			const ordinal = typeof address === "object" && address ? (address as Address).ordinal : undefined;
+			const matches = (path:string,wanted:string) => { const p=path.split('>').map(s=>s.trim().toLowerCase()),w=wanted.split('>').map(s=>s.trim().toLowerCase());return p.length>=w.length&&w.every((s,i)=>s===p[p.length-w.length+i]); };
+			const expected = requested ? this.snapshot.sections?.filter(s=>matches(s.heading,requested)) : undefined;
+			const actual = typeof heading === "string" ? this.snapshot.sections?.filter(s=>matches(s.heading,heading)&&(ordinal===undefined||s.ordinal===ordinal)) : undefined;
+			if (expected?.length === 1 && actual?.length === 1 && expected[0].heading !== actual[0].heading)
+				throw new Error("This deletion target does not match the single explicit section path in the request. Do not delete its parent or another section. Copy the actual requested path from md_outline. No edit was attempted.");
+		}
 	}
 
 	/** One inspection selection after a real stale refusal; never retry a write. */
@@ -207,6 +235,8 @@ export class MellumGrounding {
 
 	private variants(operation: ReturnType<typeof mellumActionTools>[number], base: boolean): { schemas: ObjectSchema[]; grounded: boolean } {
 		const initial = structuredClone(operation.schema.parameters) as ObjectSchema;
+		if (operation.action === "rename" && initial.properties.new_heading) initial.properties.new_heading = {
+			...initial.properties.new_heading, description: "Only the new heading's literal text. Ancestor paths identify the old target in section.heading; do not copy them into the replacement text unless explicitly requested as literal title content." };
 		if (operation.schema.name === "list_add_item") initial.properties.text = {
 			...initial.properties.text,pattern:"^[^\\r\\n]+$",description:"One new item's unmarked single-line content. Never reproduce existing list items, numbering or checkbox markers." };
 		if (base) { initial.properties.action = { type: "string", enum: [operation.action] }; initial.required.push("action"); }

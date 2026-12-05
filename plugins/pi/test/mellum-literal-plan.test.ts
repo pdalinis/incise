@@ -100,3 +100,23 @@ test("compound binding uses one real input snapshot, preserves bytes and detects
 		assert.equal(readFileSync(path, "utf8"), before.replace("[ ] Pay library fee", "[x] Pay library fee").replace("visits: 3", "visits: 7"));
 	} finally { rmSync(work, { recursive: true, force: true }); }
 });
+
+test('paragraph pairs own both literal texts and reject extra or conditional steps',()=>{
+ const prompt='Append "Budget, and labels checked." as a new paragraph to Journal, and append "Links checked." as a new paragraph to Index.';
+ assert.deepEqual(compoundLiteral(prompt),[{kind:'append',section:'Journal',text:'Budget, and labels checked.'},{kind:'append',section:'Index',text:'Links checked.'}]);
+ assert.deepEqual(compoundLiteral(prompt.replace('to Index.','to Journal.'))?.map(s=>'kind' in s?s.kind:undefined),['append','append']);
+ for(const text of [prompt+' Then delete Other.','If approved, '+prompt,prompt.replace('Links checked.','# New heading'),prompt.replace('Links checked.','- New item'),prompt.replace('Links checked.','First.\\nSecond.'),prompt+' Ask before editing.'])assert.equal(compoundLiteral(text),undefined,text);
+});
+test('real paragraph compound uses only matching outline snapshots and exact ordered changes',async()=>{
+ const work=mkdtempSync(resolve(tmpdir(),'incise-paragraph-pair-'));try{
+  const path=resolve(work,'note.md');copyFileSync(resolve(root,'bench/synthetic/mellum-kb-independent8-v1-20261204/station.md'),path);const before=readFileSync(path,'utf8');
+  const request=compoundLiteral('Append "Crate packed." as a new paragraph to Supply run, and append "Links checked." as a new paragraph to Observation index.')!;
+  const actual=readers(path),binding=await bindCompoundLiteral(request,actual);assert.ok(binding);
+  assert.deepEqual(binding.readers,['outline']);assert.deepEqual(binding.operations.map(op=>op.operation),['section-append','section-append']);
+  let n=0;assert.equal(await bindCompoundLiteral(request,{...actual,async outline(){const p=await actual.outline();return ++n===2?{...p,hash:'0'.repeat(64)}:p;}}),undefined);
+  assert.equal(readFileSync(path,'utf8'),before);
+  let hash=binding.hash;for(const op of binding.operations){hash=cli(op.operation,path,op.arguments,hash).hash;assert.equal(cli('check',path).hash,hash);}
+  const cases=JSON.parse(readFileSync(resolve(root,'bench/synthetic/mellum-kb-independent8-v1-20261204/cases.json'),'utf8')).cases;
+  assert.equal(hash,cases.find((c:any)=>c.id==='two-paragraphs').expected_sha256);
+ }finally{rmSync(work,{recursive:true,force:true});}
+});
