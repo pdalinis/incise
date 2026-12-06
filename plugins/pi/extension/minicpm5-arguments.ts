@@ -136,3 +136,15 @@ export function miniCpm5InsertRefusal(prompt: string, args: Record<string, unkno
 	if (args.new_heading !== request[1] && args.body.trim()) return "The requested line belongs to the child subsection. Insert its parent with body=\"\", then insert the named child under that new parent. This call was not executed.";
 	if (args.new_heading === request[1] && args.body !== request[2]) return `Use the exact requested child body: ${JSON.stringify(request[2])}. This call was not executed.`;
 }
+
+/** Native refusal remedies must name tools actually present in this turn. */
+export function miniCpm5ActiveRemedy(family: string, names: readonly string[]): string {
+	const tools = names.filter(name => name.startsWith(family + "_") && !name.endsWith("_get"));
+	return `This change edits Markdown structure. Use ${tools.length ? tools.join(", ") : "the currently advertised Incise structural tools"} for this ${family} change. This native call was not executed.`;
+}
+
+export function miniCpm5CodeFiles(prompt: string): boolean {
+	return /\.(?:py|tsx?|jsx?|rs|go|java|json|ya?ml|toml|sh|cpp|c|h)\b/i.test(prompt.replace(/"[^"\n]*"|“[^”\n]*”/g, " "));
+}
+
+export const MINICPM5_CODE_PATH_GUIDANCE = "All relative file paths resolve from the current project working directory. Referencing a Markdown file does not change that directory; code-file paths are not relative to the Markdown file's folder.";

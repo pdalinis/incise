@@ -12,7 +12,7 @@ import { typedAssignments, mismatch, listText, listMismatch } from "./intent-val
 import { STRICT_PREPARED_WRITES, ToolOnlyRuntime, toolOnlyRequested } from "./tool-only.ts";
 import { isMiniCpm5MoeModel } from "./profiles.ts";
 import { MELLUM_ACTION_NAMES } from "./mellum-tools.ts";
-import { miniCpm5InsertRefusal, miniCpm5Assignments, miniCpm5ScalarValue, miniCpm5ProseOnly, miniCpm5FirstFamily } from "./minicpm5-arguments.ts";
+import { miniCpm5InsertRefusal, miniCpm5Assignments, miniCpm5ScalarValue, miniCpm5ProseOnly, miniCpm5FirstFamily, miniCpm5ActiveRemedy, miniCpm5CodeFiles, MINICPM5_CODE_PATH_GUIDANCE } from "./minicpm5-arguments.ts";
 import { miniCpm5DeleteRefusal } from "./minicpm5-sections.ts";
 
 /** Normalize only an explicit standalone Markdown file context for internal routing. */
@@ -181,8 +181,9 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		firstEditCompleted = false;
 		strictRefusal = undefined;
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
-		const guidance = isMiniCpm5MoeModel(ctx.model) ? WORKFLOW_GUIDANCE.replaceAll("frontmatter_edit", "frontmatter_set") +
+		let guidance = isMiniCpm5MoeModel(ctx.model) ? WORKFLOW_GUIDANCE.replaceAll("frontmatter_edit", "frontmatter_set") +
 			"\nUse only currently advertised tool names. Addresses are objects: table={heading:\"Services\"}, section={heading:\"Guide\"}, list={heading:\"Plan\"}. Heading text omits # markers. For section_insert, new_heading is required separately from body. Create child headings with separate section_insert calls; do not put headings in body. Complete every requested step before reporting success. A refused call performed no edit." : WORKFLOW_GUIDANCE;
+		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5CodeFiles(prompt)) guidance += "\n" + MINICPM5_CODE_PATH_GUIDANCE;
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
 			event.systemPromptOptions.sections.incise_workflow = guidance;
 			return;
@@ -320,7 +321,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			return;
 		}
 		if (typeof path !== "string") return;
-		if (family) return { block: true, reason: remedy(family) };
+		if (family) return { block: true, reason: isMiniCpm5MoeModel(ctx.model) ? miniCpm5ActiveRemedy(family, pi.getActiveTools()) : remedy(family) };
 		let before = "", exists = true;
 		try { before = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await readFile(resolve(ctx.cwd, path))); }
 		catch (error) {
@@ -328,7 +329,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			else return { block: true, reason: "Cannot inspect these Markdown bytes safely. Use the Incise structural readers before editing." };
 		}
 		const change = genericChange(event.toolName, args, before, exists, family);
-		if (change) return { block: true, reason: remedy(change) };
+		if (change) return { block: true, reason: isMiniCpm5MoeModel(ctx.model) ? miniCpm5ActiveRemedy(change, pi.getActiveTools()) : remedy(change) };
 	});
 	pi.on("tool_result", async (event, ctx) => {
 		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt) && event.toolName === "edit" && !event.isError && typeof event.input.path === "string") {

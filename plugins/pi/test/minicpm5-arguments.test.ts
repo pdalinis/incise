@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5InsertRefusal, miniCpm5StructuralOnly, miniCpm5TypedValue, miniCpm5Assignments, miniCpm5ProseOnly, miniCpm5FirstFamily } from "../extension/minicpm5-arguments.ts";
+import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5InsertRefusal, miniCpm5StructuralOnly, miniCpm5TypedValue, miniCpm5Assignments, miniCpm5ProseOnly, miniCpm5FirstFamily, miniCpm5ActiveRemedy, miniCpm5CodeFiles } from "../extension/minicpm5-arguments.ts";
 
 test("MiniCPM5 literal table values cannot start accidental columns", () => {
 	for (const [value, expected] of [["Sol | Team", "Sol \\| Team"], ["Sol \\| Team", "Sol \\| Team"], ["a\\\\|b", "a\\\\\\|b"], ["plain", "plain"]]) {
@@ -75,4 +75,13 @@ test("a named child body cannot be duplicated into its new parent", () => {
 	assert.equal(miniCpm5InsertRefusal(prompt, { new_heading: "8.3", body: "" }), undefined);
 	assert.equal(miniCpm5InsertRefusal(prompt, { new_heading: "Changed", body: "- Preserve literal content." }), undefined);
 	assert(miniCpm5InsertRefusal(prompt, { new_heading: "Changed", body: "- Preserve literal content.\\n" }));
+});
+
+test("MiniCPM5 recovery names advertised tools and keeps code paths at cwd", () => {
+	const remedy = miniCpm5ActiveRemedy("frontmatter", ["read", "frontmatter_set", "frontmatter_get"]);
+	assert.match(remedy, /frontmatter_set/);
+	assert.doesNotMatch(remedy, /frontmatter_edit|frontmatter_get/);
+	assert.equal(miniCpm5CodeFiles('In `notes.md`: edit `helper.py`.'), true);
+	assert.equal(miniCpm5CodeFiles('Append "helper.py" to Notes.'), false);
+	assert.equal(miniCpm5CodeFiles('Change the table in `notes.md`.'), false);
 });

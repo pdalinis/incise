@@ -3655,7 +3655,10 @@ class SafeRoutedAdapter:
               and updated["messages"][0].get("role") == "system"
               and isinstance(updated["messages"][0].get("content"), str)):
             marker = "[Incise MiniCPM5 workflow guidance]"
-            updated["messages"] = system_guidance(updated.get("messages") or [], GUIDANCE.replace(MARKER, marker), marker)
+            mini_guidance = GUIDANCE.replace(MARKER, marker)
+            if state and re.search(r'\.(?:py|tsx?|jsx?|rs|go|java|json|ya?ml|toml|sh|cpp|c|h)\b', re.sub(r'"[^"\n]*"|“[^”\n]*”', ' ', state.request_prompt), re.I):
+                mini_guidance += "\nAll relative file paths resolve from the current project working directory. Referencing a Markdown file does not change that directory; code-file paths are not relative to the Markdown file's folder."
+            updated["messages"] = system_guidance(updated.get("messages") or [], mini_guidance, marker)
             changed = True
         self._benchmark_request_controls(updated)
         if (state and state.sense_nova and state.policy
