@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import test from "node:test";
 import { SessionManager, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { approvedSectionAppendPrompt } from "../extension/approved-followup.ts";
+import { approvedSectionAppendPrompt, miniCpm5ApprovedAppendPrompt } from "../extension/approved-followup.ts";
 import { installSafeRoutedProfile } from "../extension/safe-routed.ts";
 import { approvedAppendPayload, installSenseNovaWorkflow } from "../extension/sensenova-workflow.ts";
 import { senseNovaRequestPolicy } from "../extension/request-policy.ts";
@@ -23,6 +23,20 @@ function messages(prompt = request): any[] {
 	];
 }
 const entries = (values = messages()) => values.map(message => ({ type: "message", message }));
+
+test("MiniCPM file-prefixed approvals preserve the native proof and file scope", () => {
+	const original = 'In `logs/review.md`: Ask me for approval before appending "Reviewed." to Notes.';
+	const branch = entries(messages(original)), snapshot = structuredClone(branch);
+	const answer = 'In `logs/review.md`: Yes, proceed with that exact pending append.';
+	assert.equal(miniCpm5ApprovedAppendPrompt(answer, branch), 'In logs/review.md, add the sentence "Reviewed." to the "Notes" section.');
+	assert.deepEqual(branch, snapshot);
+	assert.equal(miniCpm5ApprovedAppendPrompt(answer.replace('logs/review.md', 'other.md'), branch), undefined);
+	assert.equal(miniCpm5ApprovedAppendPrompt(answer.replace('Yes, proceed', 'Do not proceed'), branch), undefined);
+	const failed = structuredClone(branch); failed[2].message.isError = true;
+	assert.equal(miniCpm5ApprovedAppendPrompt(answer, failed), undefined);
+	assert.equal(miniCpm5ApprovedAppendPrompt(answer, branch.slice(0, 2)), undefined);
+	assert.equal(miniCpm5ApprovedAppendPrompt(answer, entries(messages(original + ' Preview first.'))), undefined);
+});
 
 test("approved append choice preserves complete payloads and explicit caller choices", () => {
 	const payload = { model: "local", messages: [{ role: "user", content: approval }],

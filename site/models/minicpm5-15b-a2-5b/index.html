@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniCPM5-15B-A2.5B with Incise — Pi &amp; Hermes Support</title>
+  <meta name="description" content="ModelBest-hosted MiniCPM5-15B-A2.5B in Pi and Hermes with Incise 0.10.0: 96/96 structural and 50/50 fresh workflows per tested host, with retained-session checks.">
+  <link rel="canonical" href="https://pdalinis.github.io/incise/models/minicpm5-15b-a2-5b/">
+  <link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png"><link rel="stylesheet" href="/incise/assets/styles.css">
+  <meta property="og:type" content="website"><meta property="og:title" content="MiniCPM5-15B-A2.5B with Incise"><meta property="og:description" content="ModelBest-hosted MiniCPM5-15B-A2.5B in Pi and Hermes with Incise 0.10.0: 96/96 structural and 50/50 fresh workflows per tested host, with retained-session checks."><meta property="og:url" content="https://pdalinis.github.io/incise/models/minicpm5-15b-a2-5b/">
+  <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta property="og:image:width" content="1774"><meta property="og:image:height" content="887"><meta property="og:image:alt" content="Incise: semantic Markdown editing for AI agents">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png"><meta name="twitter:image:alt" content="Incise: semantic Markdown editing for AI agents">
+</head>
+<body>
+  <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
+  <main class="wrap model-detail">
+    <a class="back-link" href="/incise/#models">← All supported models</a>
+    <div class="eyebrow">Incise 0.10.0 · ModelBest API · Pi and Hermes</div>
+    <h1>MiniCPM5-15B-A2.5B</h1>
+    <p class="lede">Guarded Markdown editing with the hosted MiniCPM5 MoE model. Each tested host completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns.</p>
+    <div class="actions"><a class="button" href="#setup">Set up the model</a><a class="button secondary" href="#evidence">Inspect the evidence</a></div>
+    <section id="results"><h2>Recorded workflow results</h2>
+      <div class="table-scroll"><table><caption>Two-seed RC qualification retained by the 0.10.0 stable promotion</caption><thead><tr><th scope="col">Host</th><th scope="col">Structural</th><th scope="col">Fresh</th><th scope="col">Session turns</th></tr></thead><tbody><tr><th scope="row">Pi</th><td>96/96</td><td>50/50</td><td>10/10</td></tr><tr><th scope="row">Hermes</th><td>96/96</td><td>50/50</td><td>10/10</td></tr></tbody></table></div>
+      <p>No incorrect changed final/intermediate documents or material false completion claims were observed in these selected cohorts. The mixed tasks also checked code postimages and actual command output. Earlier failed development pools remain in the evidence.</p>
+      <p>Pi used native executor completion in 94/96 structural and 26/50 fresh workflows. These are genuine tool receipts, recorded separately from model-written narration. Hermes reports from actual guarded execution and current-hash receipts.</p>
+    </section>
+    <section id="setup"><h2>Install matching 0.10.0 packages</h2>
+      <pre><code>cargo install incise-cli --version 0.10.0 --locked
+pi install npm:pi-incise@0.10.0</code></pre>
+      <p>Prebuilt macOS/Linux arm64/x64 CLI binaries and the matching <code>incise-hermes-v0.10.0.tar.gz</code> plugin are in the <a href="https://github.com/pdalinis/incise/releases/tag/v0.10.0">0.10.0 release</a>. If selecting an extracted CLI, set <code>INCISE_BIN</code> to its absolute executable path. Follow the <a href="https://github.com/pdalinis/incise/blob/v0.10.0/plugins/hermes/README.md#installation">Hermes installation steps</a>.</p>
+      <p>Merge the <a href="https://github.com/pdalinis/incise/blob/v0.10.0/plugins/pi/examples/minicpm5-moe-models.json">Pi provider example</a> or <a href="https://github.com/pdalinis/incise/blob/v0.10.0/plugins/hermes/examples/minicpm5-moe-models.json">Hermes provider example</a> into existing settings. Supply <code>MODELBEST_API_KEY</code> through the environment. Select provider <code>modelbest</code>, exact model ID <code>MiniCPM5-15B-A2.5B</code>, and <code>INCISE_PROFILE=auto</code>. Keep thinking disabled. No local model installation is needed.</p>
+      <p>The recipe configures a 4096-token output cap, temperature 1.0, top-p 0.95, disabled parallel calls and a 131072-token client context setting. Hermes uses eager schemas with <code>tools.tool_search.enabled: off</code>. Pi example cost fields are unconfigured placeholders.</p>
+    </section>
+    <section id="evidence"><h2>Scope and retained evidence</h2>
+      <p>The measured hosts are Pi SDK 1.7.0 and the installed Hermes CLI <code>0.23.6+1.g7decb5e</code> checkout on <code>local/gemma-tooling-v5</code>. Stable promotion changes version metadata and documentation while retaining the qualified runtime code, with actual-host CPU interface/execution equivalence checks.</p>
+      <p>The 48 structural tasks run at two seeds per host; the 25 fresh tasks also run at two seeds. Fresh cases were authored and used during development, so they are not independent holdouts. Host routing does substantial work. Provider hardware, precision, immutable checkpoint identity and deterministic seeding are unestablished. Existing malformed read fixtures retain their original manual checker findings.</p>
+      <p>Mean structural workflow times were 1.83 seconds for Pi and 7.36 seconds for Hermes, with 19.2 and 48.6 output tokens per workflow. These include host/observer overhead during concurrent validation and do not establish raw generation speed or a controlled host comparison.</p>
+      <ul class="steps"><li><a href="https://github.com/pdalinis/incise/blob/v0.10.0/MINICPM5_MOE.md">Complete setup and limits</a></li><li><a href="https://github.com/pdalinis/incise/blob/v0.10.0/bench/results/minicpm5_moe_rc_final029_20261206/qualification.json">RC qualification and source provenance</a></li><li><a href="https://github.com/pdalinis/incise/blob/v0.10.0/bench/results/minicpm5_moe_stable_promotion001_20261206/summary.json">Stable promotion receipt</a></li><li><a href="https://github.com/pdalinis/incise/blob/v0.10.0/bench/results/minicpm5_moe_stable_merge002_20261206/summary.json">Post-integration equivalence</a></li><li><a href="https://github.com/pdalinis/incise/blob/v0.10.0/bench/results/minicpm5_moe_rc_development_index_v2_20261206.json">Retained development pools</a></li></ul>
+      <p>The <a href="/incise/models/minicpm5-2b/">MiniCPM5 2B Q8 study</a> retains its separate checkpoint, runtime and ten-seed scope. Earlier model claims remain unchanged.</p>
+    </section>
+  </main>
+  <footer><div class="wrap footer-row"><span>Incise is MIT licensed. Results retain their recorded scope.</span><a href="https://github.com/pdalinis/incise">Source on GitHub</a></div></footer>
+</body>
+</html>

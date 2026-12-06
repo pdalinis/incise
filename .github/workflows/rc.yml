@@ -1,0 +1,259 @@
+name: RC artifacts
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/minicpm5-0.10.0-rc.1]
+    paths: ["Cargo.toml", "Cargo.lock", "crates/**", "plugins/**", "README.md", "LICENSE", ".github/release-scope.json", ".github/workflows/rc.yml"]
+
+# Build and upload reviewable archives only. No publication job or write token.
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTUP_TOOLCHAIN: "1.98.1"
+
+jobs:
+  validate:
+    name: Validate RC package versions
+    runs-on: ubuntu-latest
+    outputs:
+      publish_npm: ${{ steps.versions.outputs.publish_npm }}
+      npm_version: ${{ steps.versions.outputs.npm_version }}
+      release_tag: ${{ steps.versions.outputs.release_tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.19.0"
+      - name: Verify candidate versions
+        id: versions
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, re, tomllib
+          from pathlib import Path
+          scope=json.loads(Path('.github/release-scope.json').read_text())
+          version=scope['version']
+          assert re.fullmatch(r'\d+\.\d+\.\d+(?:-rc\.\d+)?',version), version
+          assert tomllib.loads(Path('Cargo.toml').read_text())['workspace']['package']['version']==version
+          manifest=json.loads(Path('plugins/pi/package.json').read_text())
+          assert manifest['version']==version and all(v==version for v in manifest['optionalDependencies'].values())
+          for path in Path('plugins/pi/native').glob('*/package.json'):
+              assert json.loads(path.read_text())['version']==version,path
+          assert re.search(r'^version:\s*[\"\']?'+re.escape(version)+r'[\"\']?\s*$',Path('plugins/hermes/plugin.yaml').read_text(),re.M)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+              output.write('publish_npm=true\nnpm_version='+version+'\nrelease_tag=v'+version+'\n')
+          PYTHON
+      - name: Pack main Pi package
+        run: |
+          mkdir -p ../../dist/npm
+          npm pack --ignore-scripts --pack-destination ../../dist/npm
+        working-directory: plugins/pi
+      - name: Upload main Pi package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pi-incise-npm-main
+          path: dist/npm/*.tgz
+          if-no-files-found: error
+
+  package:
+    name: Package ${{ matrix.archive }}
+    needs: validate
+    env:
+      INCISE_RC_TAG: ${{ needs.validate.outputs.release_tag }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            archive: x86_64-unknown-linux-gnu
+            format: tar
+            npm_dir: linux-x64-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            archive: aarch64-unknown-linux-gnu
+            format: tar
+            npm_dir: linux-arm64-gnu
+          - os: macos-26-intel
+            target: aarch64-apple-darwin
+            archive: aarch64-apple-darwin
+            format: tar
+            npm_dir: darwin-arm64
+          - os: macos-26-intel
+            target: x86_64-apple-darwin
+            archive: x86_64-apple-darwin
+            format: tar
+            npm_dir: darwin-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          toolchain: "1.98.1"
+          targets: ${{ matrix.target }}
+
+      - name: Build release binary
+        run: cargo build --release -p incise-cli --locked --target ${{ matrix.target }}
+
+      - name: Test native target
+        if: matrix.target != 'aarch64-apple-darwin'
+        run: cargo test --workspace --locked --target ${{ matrix.target }}
+
+      - name: Exercise native CLI
+        if: matrix.target != 'aarch64-apple-darwin'
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib, json, os, shutil, subprocess, tempfile
+          from pathlib import Path
+          binary=(Path('target')/os.environ['TARGET']/'release/incise').resolve()
+          version=json.loads(Path('.github/release-scope.json').read_text())['version']
+          assert subprocess.check_output([str(binary),'--version'],text=True).strip()=='incise '+version
+          with tempfile.TemporaryDirectory() as temporary:
+              document=Path(temporary)/'tasks.md'
+              shutil.copy2('corpus/lists/tasks.md',document)
+              receipt=json.loads(subprocess.check_output([str(binary),'lists',str(document),'--json']))
+              args={'list':{'heading':'Nested'},'match':'child pending','checked':True}
+              subprocess.run([str(binary),'list-set-checked',str(document),'--args',json.dumps(args),'--if-match',receipt['hash'],'--json'],check=True)
+              checked=json.loads(subprocess.check_output([str(binary),'check',str(document),'--json']))
+              assert checked['hash']==hashlib.sha256(document.read_bytes()).hexdigest()
+              text=document.read_text()
+              assert '  - [x] child pending' in text and '- [ ] parent task' in text
+          PYTHON
+
+      - name: Create Unix archive
+        if: matrix.format == 'tar'
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          mkdir -p staging dist
+          cp "target/$TARGET/release/incise" README.md LICENSE staging/
+          tar -C staging -czf "dist/incise-${INCISE_RC_TAG}-${ARCHIVE}.tar.gz" incise README.md LICENSE
+
+      - name: Pack native npm package
+        if: needs.validate.outputs.publish_npm == 'true'
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          NPM_DIR: ${{ matrix.npm_dir }}
+        run: |
+          package_dir="plugins/pi/native/$NPM_DIR"
+          mkdir -p "$package_dir/bin" dist/npm
+          cp "target/$TARGET/release/incise" "$package_dir/bin/incise"
+          chmod 755 "$package_dir/bin/incise"
+          cp LICENSE "$package_dir/LICENSE"
+          (
+            cd "$package_dir"
+            shasum -a 256 bin/incise > SHA256SUMS
+          )
+          npm pack --ignore-scripts --pack-destination dist/npm "./$package_dir"
+
+      - name: Upload release archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: incise-${{ matrix.archive }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+      - name: Upload native npm package
+        if: needs.validate.outputs.publish_npm == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pi-incise-npm-${{ matrix.npm_dir }}
+          path: dist/npm/*.tgz
+          if-no-files-found: error
+
+  package-hermes:
+    name: Package Hermes plugin
+    needs: validate
+    env:
+      INCISE_RC_TAG: ${{ needs.validate.outputs.release_tag }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Create Hermes plugin archive
+        shell: bash
+        run: |
+          mkdir -p staging/incise dist
+          cp \
+            plugins/hermes/__init__.py \
+            plugins/hermes/plugin.yaml \
+            plugins/hermes/README.md \
+            plugins/hermes/runner.py \
+            plugins/hermes/safety.py \
+            plugins/hermes/safe_routed.py \
+            plugins/hermes/minicpm5_approval.py \
+            plugins/hermes/mellum_workflow.py \
+            plugins/hermes/mellum_typed.py \
+            plugins/hermes/mellum_literal_plan.py \
+            plugins/hermes/mellum_table.py \
+            plugins/hermes/relay_cap.py \
+            plugins/hermes/tool_only.py \
+            plugins/hermes/prepared_report.py \
+            plugins/hermes/prepared_scope.py \
+            plugins/hermes/fallback_check.py \
+            plugins/hermes/request_policy.py \
+            plugins/hermes/sensenova_check.py \
+            plugins/hermes/markdown_guard.py \
+            plugins/hermes/intent_values.py \
+            plugins/hermes/workflow_inspection.py \
+            plugins/hermes/workflow_verification.py \
+            plugins/hermes/workflow_readback.py \
+            plugins/hermes/check_skill.py \
+            plugins/hermes/schema_cache.py \
+            staging/incise/
+          cp LICENSE staging/incise/LICENSE
+          mkdir -p staging/incise/skills/incise-check/scripts
+          cp skills/incise-check/SKILL.md staging/incise/skills/incise-check/SKILL.md
+          cp plugins/hermes/skills/incise-check/scripts/check.py staging/incise/skills/incise-check/scripts/check.py
+          mkdir -p staging/incise/examples
+          cp plugins/hermes/examples/sensenova-models.json staging/incise/examples/sensenova-models.json
+          cp plugins/hermes/examples/mellum-models.json staging/incise/examples/mellum-models.json
+          cp plugins/hermes/examples/minicpm5-moe-models.json staging/incise/examples/minicpm5-moe-models.json
+          tar -C staging -czf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" incise
+
+      - name: Verify Hermes plugin archive
+        shell: bash
+        run: |
+          tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz"
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/plugin.yaml$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/request_policy.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/mellum_workflow.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/mellum_typed.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/mellum_literal_plan.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/mellum_table.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/sensenova_check.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/tool_only.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/prepared_report.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/prepared_scope.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/fallback_check.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/markdown_guard.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/intent_values.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/workflow_inspection.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/workflow_verification.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/workflow_readback.py$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/examples/sensenova-models.json$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/examples/mellum-models.json$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/examples/minicpm5-moe-models.json$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${INCISE_RC_TAG}.tar.gz" | grep -c '^incise/skills/incise-check/SKILL.md$')" -eq 1
+
+      - name: Upload Hermes plugin archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: incise-hermes
+          path: dist/*
+          if-no-files-found: error
+

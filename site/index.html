@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Incise 0.7 — Precise Markdown Tools for Local Models</title>
-  <meta name="description" content="Precise Markdown tools for local models in Pi and Hermes. Explore measured SenseNova Loop 9B support, local-model profiles and inspectable results.">
+  <title>Incise 0.10 — Precise Markdown Tools for AI Models</title>
+  <meta name="description" content="Precise Markdown tools for Pi and Hermes. Set up ModelBest-hosted MiniCPM5 MoE or measured local-model profiles, with retained evidence.">
   <link rel="canonical" href="https://pdalinis.github.io/incise/">
   <link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png">
@@ -28,7 +28,7 @@
     "description": "Semantic, byte-preserving Markdown editing for AI agents and automation.",
     "url": "https://pdalinis.github.io/incise/",
     "downloadUrl": "https://github.com/pdalinis/incise/releases",
-    "softwareVersion": "0.9.0",
+    "softwareVersion": "0.10.0",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS",
     "license": "https://opensource.org/license/mit",
@@ -41,16 +41,16 @@
   <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">Early preview · SenseNova in ordinary coding sessions</div>
-      <h1>Precise Markdown for your local model.</h1>
-      <p class="lede">Give your agent exact operations for tables, task lists, sections and YAML frontmatter. The model requests the change. Incise resolves the target and edits the document without reconstructing the surrounding text. SenseNova now has measured profiles in both Pi and Hermes.</p>
-      <div class="actions"><a class="button" href="/incise/models/sensenova-loop-9b/">Choose your SenseNova setup</a><a class="button secondary" href="#models">Browse model profiles</a><a class="button secondary" href="/incise/benchmarks/">Inspect the results</a></div>
+      <div class="eyebrow">Incise 0.10.0 · MiniCPM5 in Pi and Hermes</div>
+      <h1>Precise Markdown for your AI model.</h1>
+      <p class="lede">Give your agent exact operations for tables, task lists, sections and YAML frontmatter. The model requests the change. Incise resolves the target and edits the document without reconstructing the surrounding text. MiniCPM5-15B-A2.5B now has a qualified ModelBest API recipe in both Pi and Hermes.</p>
+      <div class="actions"><a class="button" href="/incise/models/minicpm5-15b-a2-5b/">Set up MiniCPM5 MoE</a><a class="button secondary" href="#models">Browse model profiles</a><a class="button secondary" href="/incise/benchmarks/">Inspect the results</a></div>
     </section>
 
     <section aria-labelledby="preview-heading">
       <h2 id="preview-heading">Try SenseNova with your normal coding tools.</h2>
-      <div class="callout"><strong>Incise 0.10.0-preview.1 is available for early testing.</strong> Pi and Hermes keep project instructions, session history and file/terminal tools while Incise performs structural edits. Experimental preview: correct edits can still receive false model-written summaries.</div>
-      <p>The latest Hermes attempt made 37 correct edits, then stopped on a false deleted-value report. Full cross-host accuracy and latency qualification remain incomplete. Inspect native receipts and document diffs.</p>
+      <div class="callout"><strong>The SenseNova ordinary-session preview retains its experimental scope.</strong> Pi and Hermes keep project instructions, session history and file/terminal tools while Incise performs structural edits. Experimental preview: correct edits can still receive false model-written summaries.</div>
+      <p>The recorded SenseNova Hermes attempt made 37 correct edits, then stopped on a false deleted-value report. Full cross-host accuracy and latency qualification remain incomplete. Inspect native receipts and document diffs.</p>
       <div class="actions"><a class="button" href="https://github.com/pdalinis/incise/releases/tag/v0.10.0-preview.1">Get the early preview</a><a class="button secondary" href="/incise/models/sensenova-loop-9b/#ordinary-workflows">Setup, evidence and known limits</a></div>
     </section>
 
@@ -64,9 +64,16 @@
 
     <section id="models" aria-labelledby="models-heading">
       <div class="eyebrow">Find your model</div>
-      <h2 id="models-heading">Find the right setup for your local model.</h2>
-      <p class="lede">Choose a model to inspect its host support, setup, recorded results and limitations. Four model profiles use <code>INCISE_PROFILE=auto</code>; SenseNova uses explicitly selected, measured Pi and Hermes profiles. Mellum has an experimental developer preview with explicit <code>safe-routed</code>.</p>
+      <h2 id="models-heading">Find the right setup for your model.</h2>
+      <p class="lede">Choose a model to inspect its host support, setup, recorded results and limitations. The ModelBest-hosted MiniCPM5 MoE recipe and four local model profiles use <code>INCISE_PROFILE=auto</code>; SenseNova uses explicitly selected, measured Pi and Hermes profiles. Mellum has an experimental developer preview with explicit <code>safe-routed</code>.</p>
       <div class="grid model-grid">
+        <a class="card model-card" href="/incise/models/minicpm5-15b-a2-5b/" aria-labelledby="model-minicpm-moe">
+          <div class="model-card-top"><span class="badge">Incise 0.10.0 · Hosted API</span><span class="muted">Pi · Hermes</span></div>
+          <h3 id="model-minicpm-moe">MiniCPM5-15B-A2.5B</h3><p>ModelBest-hosted Markdown editing with guarded operations and native code tools.</p>
+          <dl class="model-results"><div><dt>Pi</dt><dd>96/96 structural</dd></div><div><dt>Hermes</dt><dd>96/96 structural</dd></div></dl>
+          <p class="fineprint">Each tested host also passed 50/50 authored fresh workflows and 10/10 retained-session turns. Inspect the exact host recipe and evidence.</p><span class="model-card-link">Setup, results &amp; scope →</span>
+        </a>
+
         <a class="card model-card" href="/incise/models/sensenova-loop-9b/" aria-labelledby="model-sensenova">
           <div class="model-card-top"><span class="badge">Three seeds per host</span><span class="muted">Pi · Hermes</span></div>
           <h3 id="model-sensenova">SenseNova Loop 9B</h3>
@@ -156,9 +163,9 @@
     <section>
       <h2>Use your model in Pi or Hermes.</h2>
       <div class="grid host-grid">
-        <article class="card"><h3>Pi</h3><pre><code>pi install npm:pi-incise@0.8.0
+        <article class="card"><h3>Pi</h3><pre><code>pi install npm:pi-incise@0.10.0
 INCISE_PROFILE=auto pi</code></pre><p>Select your model, then follow its settings above. <a href="/incise/docs/#pi">Install and verify the Pi extension.</a></p></article>
-        <article class="card"><h3>Hermes Agent</h3><pre><code>cargo install incise-cli --version 0.9.0 --locked
+        <article class="card"><h3>Hermes Agent</h3><pre><code>cargo install incise-cli --version 0.10.0 --locked
 INCISE_PROFILE=auto hermes chat</code></pre><p>Install the version-matched plugin and enable the Incise toolset before starting. <a href="/incise/docs/#hermes">Install and verify the Hermes plugin.</a></p></article>
       </div>
     </section>

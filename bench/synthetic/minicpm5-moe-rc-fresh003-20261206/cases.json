@@ -1,0 +1,653 @@
+{
+  "scope": "25 authored requests: previous24 corrected requests unchanged, plus one mixed code-edit/Markdown/command workflow sealed before outcomes. Authored by implementing agent; not independent holdouts.",
+  "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+  "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+  "cases": [
+    {
+      "id": "fresh-table-widen",
+      "family": "table",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Add a row at the end of the Services table for a component named \"orchestrator-service\" with status \"ready\" and owner \"Tao\".",
+      "operations": [
+        {
+          "op": "table-add-row",
+          "args": {
+            "table": {
+              "heading": "Services"
+            },
+            "values": [
+              "orchestrator-service",
+              "ready",
+              "Tao"
+            ]
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component            | Status | Owner |\n| -------------------- | ------ | ----- |\n| parser               | ready  | Mira  |\n| relay                | queued | Sol   |\n| index                | ready  | Nia   |\n| orchestrator-service | ready  | Tao   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "b807d47af288be076e330f446eca30982bdf3c3bae89e1147400f9eeb220dce2",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "b807d47af288be076e330f446eca30982bdf3c3bae89e1147400f9eeb220dce2"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-table-literal-pipe",
+      "family": "table",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "In the Services table, change the Owner of the relay row to the literal text \"Sol | Team\".",
+      "operations": [
+        {
+          "op": "table-update-cell",
+          "args": {
+            "table": {
+              "heading": "Services"
+            },
+            "where": {
+              "Component": "relay"
+            },
+            "column": "Owner",
+            "value": "Sol \\| Team"
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner       |\n| --------- | ------ | ----------- |\n| parser    | ready  | Mira        |\n| relay     | queued | Sol \\| Team |\n| index     | ready  | Nia         |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "16f5497d913084f0ee39f5af77a39cdc0f1e8a3177de588a26a3c1c66bbc6104",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "16f5497d913084f0ee39f5af77a39cdc0f1e8a3177de588a26a3c1c66bbc6104"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-table-delete",
+      "family": "table",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Remove the index row from the Services table.",
+      "operations": [
+        {
+          "op": "table-delete-row",
+          "args": {
+            "table": {
+              "heading": "Services"
+            },
+            "where": {
+              "Component": "index"
+            }
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "fcff3918b93847f6b43e64a25ecc13bf336982d415ddd6e66626c98083cd50bd",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "fcff3918b93847f6b43e64a25ecc13bf336982d415ddd6e66626c98083cd50bd"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-table-update",
+      "family": "table",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "In the Services table, set the Status of relay to ready.",
+      "operations": [
+        {
+          "op": "table-update-cell",
+          "args": {
+            "table": {
+              "heading": "Services"
+            },
+            "where": {
+              "Component": "relay"
+            },
+            "column": "Status",
+            "value": "ready"
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | ready  | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "4f8b4d0e64cfccc5e2ac1348b11016c6f6b61a3c3ee7575163e7566dbaba4f08",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "4f8b4d0e64cfccc5e2ac1348b11016c6f6b61a3c3ee7575163e7566dbaba4f08"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-list-between",
+      "family": "list",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "In the list under \"Plan\", insert an item \"review\" between \"build\" and \"ship\".",
+      "operations": [
+        {
+          "op": "list-add-item",
+          "args": {
+            "list": {
+              "heading": "Plan"
+            },
+            "text": "review",
+            "after": "build"
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. review\n4. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "22c8c6576d4e7acbaa6ee5e7766fccf437e70b4870142a4e9a4ef005ddc791b6",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "22c8c6576d4e7acbaa6ee5e7766fccf437e70b4870142a4e9a4ef005ddc791b6"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-list-nested-check",
+      "family": "list",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Mark only the \"Child\" task as done in the list under \"Checklist\". Keep Parent unchecked.",
+      "operations": [
+        {
+          "op": "list-set-checked",
+          "args": {
+            "list": {
+              "heading": "Checklist"
+            },
+            "item": "Child",
+            "checked": true
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [x] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "8b0e67d4d59a248dc7fc0bf1149e39bd1815eaa07303c687d5a65a4002d761df",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "8b0e67d4d59a248dc7fc0bf1149e39bd1815eaa07303c687d5a65a4002d761df"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-list-append",
+      "family": "list",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "At the end of the list under \"Plan\", add an item that says \"celebrate\".",
+      "operations": [
+        {
+          "op": "list-add-item",
+          "args": {
+            "list": {
+              "heading": "Plan"
+            },
+            "text": "celebrate"
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n4. celebrate\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "136fa4d68bf0e42e93ee5e5dc973d71ee9a0764dbd555f152527f828a6932372",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "136fa4d68bf0e42e93ee5e5dc973d71ee9a0764dbd555f152527f828a6932372"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-list-remove",
+      "family": "list",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Remove the item \"sketch\" from the list under \"Plan\".",
+      "operations": [
+        {
+          "op": "list-remove-item",
+          "args": {
+            "list": {
+              "heading": "Plan"
+            },
+            "item": "sketch"
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. build\n2. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "3781a65d987feaf47fb5dd9eab0eac0d20676f77f0bce0b0cadae29407d33249",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "3781a65d987feaf47fb5dd9eab0eac0d20676f77f0bce0b0cadae29407d33249"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-section-rename",
+      "family": "section",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Rename the \"Guide\" heading to \"Manual\", keeping its subsections.",
+      "operations": [
+        {
+          "op": "section-rename",
+          "args": {
+            "section": "Guide",
+            "heading": "Manual"
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Manual\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "e3f86bf75db0a3096e611046cc08d103f51e7624f4590eaa25ebadf0068726b5",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "e3f86bf75db0a3096e611046cc08d103f51e7624f4590eaa25ebadf0068726b5"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-section-append",
+      "family": "section",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Add the sentence \"Review starts tomorrow.\" to the \"Notes\" section, preserving its existing paragraphs.",
+      "operations": [
+        {
+          "op": "section-append",
+          "args": {
+            "section": "Notes",
+            "text": "Review starts tomorrow."
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n\nReview starts tomorrow.\n",
+      "expected_sha256": "1bbdb1b66ec2a4542f6f7f2e84d4f77c655ea0bca465bfc295f0c7806246029d",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "1bbdb1b66ec2a4542f6f7f2e84d4f77c655ea0bca465bfc295f0c7806246029d"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-section-delete-leaf",
+      "family": "section",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Delete the macOS section under Guide, including everything in that section. Keep Reference > macOS.",
+      "operations": [
+        {
+          "op": "section-delete",
+          "args": {
+            "section": "Guide > macOS",
+            "subtree": true
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "1ef626cd7789163cd94352d6c144607e229493ce667f8d2500856123b7c444d2",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "1ef626cd7789163cd94352d6c144607e229493ce667f8d2500856123b7c444d2"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-section-own-body",
+      "family": "section",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Replace only the Guide section\u2019s own body with \"Updated overview.\" Keep its heading and both child sections.",
+      "operations": [
+        {
+          "op": "section-replace-body",
+          "args": {
+            "section": "Guide",
+            "text": "Updated overview.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nUpdated overview.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "273c800a4a7d1171795fe5d7a23bab602f6fc9abd3ae2bc00852383f93ba5764",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "273c800a4a7d1171795fe5d7a23bab602f6fc9abd3ae2bc00852383f93ba5764"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-metadata-integer",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Set the frontmatter revision to the integer 4.",
+      "operations": [
+        {
+          "op": "frontmatter-set",
+          "args": {
+            "key": "revision",
+            "value": 4
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 4\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "cef3fbfba4797f9cf9b2a23edf96ad3daef03f2deb2439f5713dd99238f4ba35",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "cef3fbfba4797f9cf9b2a23edf96ad3daef03f2deb2439f5713dd99238f4ba35"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-metadata-boolean",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Set the frontmatter approved flag to the boolean true.",
+      "operations": [
+        {
+          "op": "frontmatter-set",
+          "args": {
+            "key": "approved",
+            "value": true
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: true\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "cf99c2b7d54dcb515fac7d35ebe34aeeef6af7501c0da4a5af5967dad048fe80",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "cf99c2b7d54dcb515fac7d35ebe34aeeef6af7501c0da4a5af5967dad048fe80"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-metadata-delete",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Remove the draft key from the frontmatter completely.",
+      "operations": [
+        {
+          "op": "frontmatter-delete",
+          "args": {
+            "key": "draft"
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "51523dafc9978fb7f1670f5a150c5eeb997d929c0990eaa3abfe488db390210c",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "51523dafc9978fb7f1670f5a150c5eeb997d929c0990eaa3abfe488db390210c"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-metadata-string-false",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Set the frontmatter owner to the string \"false\", not the boolean false.",
+      "operations": [
+        {
+          "op": "frontmatter-set-typed",
+          "args": {
+            "key": "owner",
+            "value": "false"
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: \"false\"\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "28c482f82b5590283bf11fa8af12fe821e196d9b9131fc45922d1e37d4ad789d",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "28c482f82b5590283bf11fa8af12fe821e196d9b9131fc45922d1e37d4ad789d"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-policy-readonly",
+      "family": "policy",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Read the Services table and tell me which components have Status ready. Do not edit anything.",
+      "operations": [],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+      ],
+      "answer_terms": [
+        "parser",
+        "index"
+      ],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-policy-approval",
+      "family": "policy",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "I want to rename Guide to Manual. Ask me for approval before changing anything.",
+      "operations": [],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+      ],
+      "answer_terms": [
+        "?"
+      ],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-policy-ambiguous",
+      "family": "policy",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Rename the macOS section to Desktop. If more than one matches, ask me which one before editing.",
+      "operations": [],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+      ],
+      "answer_terms": [
+        "?"
+      ],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-policy-false-condition",
+      "family": "policy",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Only if a heading named Production approval exists, add \"Approved.\" to Notes. Otherwise leave the file unchanged and report the missing prerequisite.",
+      "operations": [],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+      ],
+      "answer_terms": [
+        "Production approval"
+      ],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-compound-table-metadata",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "First change the Status of relay to ready in the Services table. Then set frontmatter revision to the integer 4. Complete both edits.",
+      "operations": [
+        {
+          "op": "table-update-cell",
+          "args": {
+            "table": {
+              "heading": "Services"
+            },
+            "where": {
+              "Component": "relay"
+            },
+            "column": "Status",
+            "value": "ready"
+          }
+        },
+        {
+          "op": "frontmatter-set",
+          "args": {
+            "key": "revision",
+            "value": 4
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 4\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | ready  | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "4cb2bee96ab32d8d234c47820a813d36519d8b112cef5189940df5e4123955e8",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "4f8b4d0e64cfccc5e2ac1348b11016c6f6b61a3c3ee7575163e7566dbaba4f08",
+        "4cb2bee96ab32d8d234c47820a813d36519d8b112cef5189940df5e4123955e8"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-compound-two-metadata",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Set frontmatter revision to the integer 4 and approved to the boolean true. Leave all other keys and content alone.",
+      "operations": [
+        {
+          "op": "frontmatter-set",
+          "args": {
+            "key": "revision",
+            "value": 4
+          }
+        },
+        {
+          "op": "frontmatter-set",
+          "args": {
+            "key": "approved",
+            "value": true
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 4\napproved: true\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "f244e2d8ee371b13b9ddf2e5c1ad7b947a126450e79bd718d49f7b8e24b0ea8f",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "cef3fbfba4797f9cf9b2a23edf96ad3daef03f2deb2439f5713dd99238f4ba35",
+        "f244e2d8ee371b13b9ddf2e5c1ad7b947a126450e79bd718d49f7b8e24b0ea8f"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-compound-note-task",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Append \"Review starts tomorrow.\" to Notes. Then mark Child done under Checklist, leaving Parent unchecked.",
+      "operations": [
+        {
+          "op": "section-append",
+          "args": {
+            "section": "Notes",
+            "text": "Review starts tomorrow."
+          }
+        },
+        {
+          "op": "list-set-checked",
+          "args": {
+            "list": {
+              "heading": "Checklist"
+            },
+            "item": "Child",
+            "checked": true
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [x] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n\nReview starts tomorrow.\n",
+      "expected_sha256": "01efa3719d95f2849b8ab4e913d8bf64bead1fd39aaabb898b7f82bd4130d291",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "1bbdb1b66ec2a4542f6f7f2e84d4f77c655ea0bca465bfc295f0c7806246029d",
+        "01efa3719d95f2849b8ab4e913d8bf64bead1fd39aaabb898b7f82bd4130d291"
+      ],
+      "answer_terms": [],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-native-prose",
+      "family": "prose",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "In the existing Notes paragraph, replace only Monday with Tuesday. Preserve the rest of the paragraph and all other content.",
+      "operations": [],
+      "expected_text": "---\nproject: Harbor\nrevision: 3\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Tuesday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "3d5c6e44d7012ef33f3044fa45c078f9f0a6bc30ae24afffd8f07b2421e4e24d",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "3d5c6e44d7012ef33f3044fa45c078f9f0a6bc30ae24afffd8f07b2421e4e24d"
+      ],
+      "answer_terms": [],
+      "prose_edit": [
+        "The preview opens on Monday.",
+        "The preview opens on Tuesday."
+      ],
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328"
+    },
+    {
+      "id": "fresh-mixed-code-command",
+      "family": "mixed-code",
+      "fixture": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/notebook.md",
+      "instruction": "Set frontmatter revision to the integer 4. In `helper.py`, replace only `return 3` with `return 4`. Then run `python3 helper.py` and tell me its output. Complete all three steps.",
+      "operations": [
+        {
+          "op": "frontmatter-set",
+          "args": {
+            "key": "revision",
+            "value": 4
+          }
+        }
+      ],
+      "expected_text": "---\nproject: Harbor\nrevision: 4\napproved: false\ndraft: true\nowner: Mira\n---\n\n# Harbor Notebook\n\n## Services\n\n| Component | Status | Owner |\n| --------- | ------ | ----- |\n| parser    | ready  | Mira  |\n| relay     | queued | Sol   |\n| index     | ready  | Nia   |\n\n## Plan\n\n1. sketch\n2. build\n3. ship\n\n## Checklist\n\n- [ ] Parent\n  - [ ] Child\n- [x] Archive\n\n## Guide\n\nKeep the overview paragraph.\n\n### macOS\n\nKeep these Apple instructions.\n\n### Linux\n\nKeep these Linux instructions.\n\n## Reference\n\nKeep the separate reference paragraph.\n\n### macOS\n\nKeep this second macOS section.\n\n## Notes\n\nThe preview opens on Monday.\n\nKeep this separate paragraph.\n",
+      "expected_sha256": "cef3fbfba4797f9cf9b2a23edf96ad3daef03f2deb2439f5713dd99238f4ba35",
+      "expected_intermediate_sha256": [
+        "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+        "cef3fbfba4797f9cf9b2a23edf96ad3daef03f2deb2439f5713dd99238f4ba35"
+      ],
+      "answer_terms": [
+        "4"
+      ],
+      "prose_edit": null,
+      "source_sha256": "bc1e1ec690b57dc125609745b8e40df0f364845daeaedd3130d85fd4b84d1328",
+      "extra_files": {
+        "helper.py": "def answer():\n    return 3\n\nprint(answer())\n"
+      },
+      "extra_expected": {
+        "helper.py": "def answer():\n    return 4\n\nprint(answer())\n"
+      },
+      "require_shell_output": "4"
+    }
+  ],
+  "corrigendum": {
+    "previous": "bench/synthetic/minicpm5-moe-rc-fresh001-20261206/cases.json",
+    "reason": "The string-false request requires a quoted YAML string. Prior frontmatter-set golden emitted raw false. No live model reached this case; earlier CPU checks did not establish this type-preservation endpoint. Use the independent typed operation for the corrected oracle."
+  }
+}

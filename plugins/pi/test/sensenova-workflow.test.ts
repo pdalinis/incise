@@ -49,6 +49,32 @@ function setup(report: Record<string, unknown>) {
 	return { events, calls, ctx: { cwd: "/tmp", model: { id: "sensenova-loop-9b-q8" } } };
 }
 
+test("MiniCPM5 MoE retains native prose, blocks structural bypass, and selects only resolved writes", async () => {
+	const work = await mkdtemp(join(tmpdir(), "incise-minicpm5-guard-"));
+	try {
+		const path = join(work, "a.md"); await writeFile(path, "# A\n\nOld prose.\n");
+		const { events, ctx } = setup({});
+		const modelCtx = { ...ctx, model: { id: "MiniCPM5-15B-A2.5B" } };
+		events.get("before_agent_start")({ prompt: "Change the table owner." }, modelCtx);
+		const mutation = { toolName: "edit", input: { path, edits: [{ oldText: "Old", newText: "New" }] } };
+		assert.equal((await events.get("tool_call")(mutation, modelCtx)).block, true);
+		assert.equal(await events.get("tool_call")(mutation, { ...ctx, model: { id: "MiniCPM5-2B" } }), undefined);
+		events.get("before_agent_start")({ prompt: "Correct this paragraph." }, modelCtx);
+		assert.equal(await events.get("tool_call")(mutation, modelCtx), undefined);
+		events.get("before_agent_start")({ prompt: "Update Dana in the authors list." }, modelCtx);
+		assert.equal(await events.get("tool_call")({ toolName: "frontmatter_edit", input: { path, action: "set", key: "authors[1].role", value: "maintainer" } }, modelCtx), undefined);
+
+		const hooks = new Map<string, any>();
+		const pi = { on(name: string, hook: any) { hooks.set(name, hook); }, getActiveTools() { return ["list_append_target"]; } } as unknown as ExtensionAPI;
+		installSenseNovaWorkflow(pi, { path: "/test/incise", source: "environment" }, undefined, undefined, undefined, undefined, () => "list_append_target");
+		hooks.get("before_agent_start")({ prompt: 'Append "fourth" to the list.' }, modelCtx);
+		const payload = { messages: [], tools: [{ type: "function", function: { name: "list_append_target", parameters: { type: "object", properties: {}, additionalProperties: false } } }] };
+		const selected = hooks.get("before_provider_request")({ payload }, modelCtx);
+		assert.deepEqual(selected, { ...payload, tool_choice: { type: "function", function: { name: "list_append_target" } } });
+		assert.equal(hooks.get("before_provider_request")({ payload }, { ...ctx, model: { id: "MiniCPM5-2B" } }), undefined);
+	} finally { await rm(work, { recursive: true, force: true }); }
+});
+
 test("actual hook vetoes table reconstruction and approval writes without blocking prose or other models", async () => {
 	const work = await mkdtemp(join(tmpdir(), "incise-guard-test-"));
 	try {

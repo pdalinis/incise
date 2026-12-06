@@ -135,6 +135,11 @@ jobs:
       - name: Test Hermes plugin adapter
         run: python3 plugins/hermes/test_plugin.py
 
+      - name: Test MiniCPM5 host argument and approval boundaries
+        run: |
+          python3 bench/test_minicpm5_moe_arguments.py
+          python3 bench/test_minicpm5_moe_approval.py
+
       - name: Upload test artifacts on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

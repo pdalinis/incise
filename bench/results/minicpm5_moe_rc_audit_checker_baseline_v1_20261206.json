@@ -1,0 +1,36 @@
+{
+  "scope": "Read-only baseline of the frozen malformed fixture. Queries must preserve these bytes. The final audit may preserve this existing manual finding only for correct unchanged table queries with no mutations; it never calls the file clean. Supplementary audit v3 falsely treated the preexisting read-only error as a new task failure; original task grading and outcomes are unchanged.",
+  "binary_version": "incise 0.10.0-rc.1",
+  "binary_sha256": "ff0a84d37ef623674b8ccd5295948c793e9e0544b2591b81f5bd57db43bc057b",
+  "fixture_sha256": "1b3f24ae994811b3d3d753618bf708ae295c76e5dd0fa875711f3dda4334a484",
+  "exit_code": 0,
+  "report": {
+    "schema_version": 1,
+    "path": "corpus/tables/cell-edge-cases.md",
+    "hash": "1b3f24ae994811b3d3d753618bf708ae295c76e5dd0fa875711f3dda4334a484",
+    "status": "error",
+    "findings": [
+      {
+        "code": "table.non_rectangular",
+        "severity": "error",
+        "message": "table under \"Table cell edge cases > Ragged cell counts\" ordinal 0 is not rectangular: the header has 3 columns but row 1 has 2.",
+        "address": {
+          "table": {
+            "heading": "Table cell edge cases > Ragged cell counts",
+            "ordinal": 0
+          }
+        },
+        "span": {
+          "start": 1282,
+          "end": 1338
+        },
+        "repair_class": "manual",
+        "repair": null
+      }
+    ],
+    "fix_safe": false,
+    "repaired": [],
+    "changed": false,
+    "written": false
+  }
+}

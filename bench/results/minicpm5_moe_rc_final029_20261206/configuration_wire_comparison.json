@@ -1,0 +1,40 @@
+{
+  "scope": "Actual packaged example-loader CPU requests versus corresponding actual-model first requests. Endpoint/authentication/isolated paths are separate transport observations; these controlled decoding fields and first system-message roles agree. Seed is only a benchmark setting. No new model quality result inferred.",
+  "controls": [
+    "model",
+    "max_tokens",
+    "temperature",
+    "top_p",
+    "parallel_tool_calls",
+    "chat_template_kwargs",
+    "stream",
+    "stream_options",
+    "store"
+  ],
+  "checks": [
+    {
+      "host": "pi",
+      "case": "set-build-target",
+      "controls_equal_except_test_seed": true,
+      "system_role_equal": true
+    },
+    {
+      "host": "pi",
+      "case": "update-cell-multi-table",
+      "controls_equal_except_test_seed": true,
+      "system_role_equal": true
+    },
+    {
+      "host": "hermes",
+      "case": "set-build-target",
+      "controls_equal_except_test_seed": true,
+      "system_role_equal": true
+    },
+    {
+      "host": "hermes",
+      "case": "update-cell-multi-table",
+      "controls_equal_except_test_seed": true,
+      "system_role_equal": true
+    }
+  ]
+}

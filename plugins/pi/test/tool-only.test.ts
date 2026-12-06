@@ -189,3 +189,13 @@ test("complete write selection is opt-in, current, model-scoped and releases aft
 	assert.equal(aborted, 1);
 	assert.equal((await hooks.get("tool_call")({ toolName: binding, input: {} }, ctx)).block, true);
 });
+
+test("a complete MiniCPM5 compound can select only its closed advertised binding", () => {
+	const original = writePayload("literal_compound_target");
+	assert.equal(preparedWritePayload("literal_compound_target", original), undefined);
+	assert.deepEqual(preparedWritePayload("literal_compound_target", original, true)?.tool_choice, { type: "function", function: { name: "literal_compound_target" } });
+	const open = structuredClone(original); (open.tools[1].function.parameters.properties as any).body = {type: "string"};
+	assert.equal(preparedWritePayload("literal_compound_target", open, true), undefined);
+	assert.equal(preparedWritePayload("literal_compound_target", {...original, tool_choice:"none"}, true), undefined);
+	assert.equal(preparedWritePayload("other_compound", original, true), undefined);
+});

@@ -16,7 +16,7 @@ const before = "---\nbuild:\n  jobs: 4\n---\n\n# Guide\n\n## Notes\n\nKeep.\n\n#
 const standard = ["section_edit", "table_edit", "list_edit", "frontmatter_edit", "md_outline", "md_tables", "md_lists", "table_get"];
 const execute = promisify(execFile);
 
-async function harness(t: any, terminal = true, contextual = false, initial = before, filename = "guide.md", model = "sensenova-loop-9b-q8") {
+async function harness(t: any, terminal = true, contextual = false, initial = before, filename = "guide.md", model = "sensenova-loop-9b-q8", registryRefresh = false) {
 	const directory = await mkdtemp(join(tmpdir(), "incise-prepared-write-"));
 	t.after(() => rm(directory, { recursive: true, force: true }));
 	const path = join(directory, filename);
@@ -38,7 +38,7 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 			catch (error: any) { return { stdout: error.stdout, stderr: error.stderr, code: error.code, killed: false }; }
 		},
 		on(name: string, handler: any) { hooks.set(name, [...hooks.get(name) ?? [], handler]); },
-		registerTool(tool: any) { tools.set(tool.name, tool); },
+		registerTool(tool: any) { tools.set(tool.name, tool); if (registryRefresh) active = [...new Set([...active, "bash", "edit", "write"])]; },
 		getActiveTools() { return [...active]; }, setActiveTools(names: string[]) { active = [...names]; },
 	} as unknown as ExtensionAPI;
 	let routing: ReturnType<typeof installSafeRoutedProfile>;
@@ -47,6 +47,8 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 	installMellumWorkflow(pi, binary, ctx => ctx.model?.id === "mellum21-instruct-q8",
 		() => routing.requestPolicyState(), name => routing.markdownMutationRemedy(name), () => routing.preparedWriteBinding());
 	routing = installSafeRoutedProfile(pi, binary, { standardTools: standard, isEnabled: () => true,
+		preserveForeignRead: ctx => ctx.model?.id === "MiniCPM5-15B-A2.5B",
+		restrictStructuralWrites: (ctx, prompt) => ctx.model?.id === "MiniCPM5-15B-A2.5B" && /\b(?:section|heading)\b/i.test(prompt),
 		requestPolicy: (ctx, prompt) => senseNovaRequestPolicy(prompt, ctx.model?.id === "mellum21-instruct-q8"), nativeCompletion: () => terminal,
 		prepareLiteralRequests: ctx => ctx.model?.id === "mellum21-instruct-q8",
 		prepareContextualTable: () => contextual, useOperationDelta: () => true });
@@ -57,10 +59,19 @@ async function harness(t: any, terminal = true, contextual = false, initial = be
 		for (const hook of hooks.get(name) ?? []) result = await hook(event, ctx) ?? result;
 		return result;
 	};
-	return { routing, tools, path, ctx, emit, refuseOwner(concurrent = false) { fault = concurrent ? "concurrent" : "owner"; },
+	return { routing, tools, path, ctx, emit, active: () => [...active], refuseOwner(concurrent = false) { fault = concurrent ? "concurrent" : "owner"; },
 		async checkNative() { return JSON.parse((await execute(binary.path, ["check", path, "--json"], { encoding: "utf8" })).stdout); },
 		async start(prompt: string) { await emit("before_agent_start", { prompt, systemPrompt: "Operator" }); } };
 }
+
+test("dynamic registry refresh cannot restore MiniCPM coding writes during a structural request", async t => {
+	const h = await harness(t, true, false, before, "guide.md", "MiniCPM5-15B-A2.5B", true);
+	await h.start('In guide.md: Rename the "Notes" heading to "Decisions".');
+	assert(h.active().includes("section_rename_target"));
+	for (const name of ["bash", "edit", "write"]) assert(!h.active().includes(name));
+	await h.start('In guide.md: Correct the wording inside the existing paragraph.');
+	for (const name of ["read", "bash", "edit", "write"]) assert(h.active().includes(name));
+});
 
 test("Mellum typed assignment preserves a separately resolved nested key and guards stale writes", async t => {
 	const initial = '---\nkiln:\n  ready: true\n  count: 6\n---\n\n# Firing record\n\nKeep.\n';

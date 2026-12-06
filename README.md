@@ -18,6 +18,12 @@ Result:        One targeted edit; unrelated bytes stay unchanged.
 
 [Documentation](https://pdalinis.github.io/incise/) · [Install](#quick-start) · [Benchmarks](#measured-with-small-models) · [Releases](https://github.com/pdalinis/incise/releases)
 
+## MiniCPM5-15B-A2.5B
+
+Incise `0.10.0` supports ModelBest-hosted `MiniCPM5-15B-A2.5B` in Pi and Hermes. Each tested host completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns. Use the exact [configuration and host recipe](MINICPM5_MOE.md); the [retained qualification](bench/results/minicpm5_moe_rc_final029_20261206/qualification.json) and [stable promotion](bench/results/minicpm5_moe_stable_promotion001_20261206/summary.json) record the evidence and version transfer.
+
+Install Pi with `pi install npm:pi-incise@0.10.0`. Install the matching CLI with `cargo install incise-cli --version 0.10.0 --locked`, or use a [prebuilt archive](https://github.com/pdalinis/incise/releases/tag/v0.10.0). Hermes uses the matching [plugin archive](https://github.com/pdalinis/incise/releases/download/v0.10.0/incise-hermes-v0.10.0.tar.gz). Supply `MODELBEST_API_KEY` through the environment, select `INCISE_PROFILE=auto`, and disable thinking. Earlier MiniCPM5 2B Q8 results retain their original scope.
+
 ## Mellum 2.1 Instruct Q8 (developer preview)
 
 Try Mellum 2.1 Instruct Q8 in Pi and Hermes with the explicit experimental `0.10.0-preview.2` developer preview. Install Pi with `pi install npm:pi-incise@0.10.0-preview.2`, select exact `mellum21-instruct-q8`, and opt in with `INCISE_PROFILE=safe-routed`. Mellum is outside `auto`.
