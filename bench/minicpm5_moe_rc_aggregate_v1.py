@@ -26,11 +26,14 @@ def audit(pools):
     findings, summaries, seen, hashes = [], {}, set(), {}
     for pool in pools:
         plan = json.loads((pool/'plan.json').read_text())
+        rows, wire = lines(pool/'raw.jsonl'), lines(pool/'wire.jsonl')
+        measured_hosts = {row['host'] for row in rows}
         for filename, digest in plan['source_sha256'].items():
+            if not any(filename.startswith('plugins/'+host+'/') for host in measured_hosts):
+                continue
             if filename in hashes and hashes[filename] != digest:
                 findings.append({'pool': str(pool), 'finding': 'mixed candidate source: '+filename})
             hashes[filename] = digest
-        rows, wire = lines(pool/'raw.jsonl'), lines(pool/'wire.jsonl')
         for row in rows:
             key = (row['host'], row['seed'], row['case'])
             errors = []

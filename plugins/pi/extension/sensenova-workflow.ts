@@ -1,4 +1,6 @@
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { ResolvedBinary } from "./binary.ts";
@@ -148,6 +150,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	let readBindingOnly: string | undefined;
 	let approvedBindingOnly: string | undefined;
 	let writeBindingOnly: string | undefined;
+	let proseReceipt: { path: string; hash: string; description: string; status: string; findings: unknown[] } | undefined;
 	let strictRefusal: string | undefined;
 	const strictRuntime = new ToolOnlyRuntime();
 	const strictFailure = (error: unknown, ctx: ExtensionContext): never => {
@@ -172,6 +175,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		readBindingOnly = undefined;
 		approvedBindingOnly = undefined;
 		writeBindingOnly = undefined;
+		proseReceipt = undefined;
 		strictRefusal = undefined;
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
 		const guidance = isMiniCpm5MoeModel(ctx.model) ? WORKFLOW_GUIDANCE.replaceAll("frontmatter_edit", "frontmatter_set") +
@@ -190,6 +194,16 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		if (!enabled(ctx.model)) return;
 		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt)) {
 			const payload = event.payload as Record<string, unknown>;
+			if (proseReceipt) {
+				try {
+					if (createHash("sha256").update(readFileSync(proseReceipt.path)).digest("hex") === proseReceipt.hash && Array.isArray(payload.messages)) {
+						const updated = { ...payload, tools: [], messages: [...payload.messages, { role: "user", content: "The native paragraph edit returned successfully and Incise checked its resulting bytes. Briefly report this actual receipt and its literal check status. No further tool calls are needed. Receipt: " + JSON.stringify(proseReceipt) }] };
+						delete (updated as Record<string, unknown>).tool_choice;
+						return updated;
+					}
+				} catch { /* An unavailable or stale receipt cannot finish the edit. */ }
+				proseReceipt = undefined;
+			}
 			if (Array.isArray(payload.messages)) return { ...payload, messages: [...payload.messages, { role: "user", content: "This turn requests a literal change inside one existing paragraph. Read that paragraph, then use the native edit tool for only the requested replacement. Preserve all other bytes. No section body replacement or structural change is requested." }] };
 		}
 
@@ -306,6 +320,18 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		if (change) return { block: true, reason: remedy(change) };
 	});
 	pi.on("tool_result", async (event, ctx) => {
+		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt) && event.toolName === "edit" && !event.isError && typeof event.input.path === "string") {
+			const path = resolve(ctx.cwd, event.input.path);
+			try {
+				const hash = createHash("sha256").update(await readFile(path)).digest("hex");
+				const checked = await runIncise(pi.exec.bind(pi), binary.path, ["check", path]);
+				const report = checked.payload;
+				if (checked.code === 0 && report.hash === hash && report.schema_version === 1 && ["clean", "info", "warning", "error"].includes(String(report.status)) && Array.isArray(report.findings)) {
+					proseReceipt = { path, hash, description: event.content.filter(part => part.type === "text").map(part => part.text).join("\n"), status: String(report.status), findings: report.findings };
+					return { content: [...event.content, { type: "text", text: `\nIncise checked these resulting bytes: ${report.status}; ${report.findings.length} finding(s). No repairs applied. The native paragraph edit returned successfully.` }], details: { ...(event.details && typeof event.details === "object" ? event.details : {}), path, hash, verification: { source: "incise-check", verified: true, exitCode: checked.code, report } } };
+				}
+			} catch { /* Preserve the actual editor result if a check is unavailable. */ }
+		}
 		if (!enabled(ctx.model) || event.isError || !event.details || typeof event.details !== "object") return;
 		const details = event.details as Record<string, unknown>;
 		if (details.changed !== true || typeof details.path !== "string" || typeof details.hash !== "string") return;
