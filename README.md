@@ -20,7 +20,9 @@ Result:        One targeted edit; unrelated bytes stay unchanged.
 
 ## MiniCPM5-15B-A2.5B release candidate
 
-The `0.10.0-rc.1` development branch adds ModelBest-hosted `MiniCPM5-15B-A2.5B` integration for Pi and Hermes. Qualification is in progress; this is not a qualified release claim. See [configuration, evidence and release gates](MINICPM5_MOE.md). The earlier MiniCPM5 2B Q8 results do not qualify this different model.
+The `0.10.0-rc.1` candidate adds ModelBest-hosted `MiniCPM5-15B-A2.5B` support for Pi and Hermes. Each tested host completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns. Use the exact [configuration and host recipe](MINICPM5_MOE.md); the [release decision](bench/results/minicpm5_moe_rc_final029_20261206/qualification.json) records evidence and CI provenance.
+
+Review candidate source and workflow archives in [PR #82](https://github.com/pdalinis/incise/pull/82). No candidate package, tag, crate or website has been published by this work. Earlier MiniCPM5 2B Q8 results retain their original scope.
 
 ## Mellum 2.1 Instruct Q8 (developer preview)
 

@@ -2,9 +2,9 @@
 
 ## Status
 
-Release-candidate development is in progress. The model is not yet release-qualified. Current evidence is limited to the explicitly named actual-host entry screens; full composition, fresh ordinary workflows, retention, package and platform checks remain required.
+Release candidate `0.10.0-rc.1` is qualified for the documented ModelBest recipe on the tested hosts. Full structural, fresh and retained-session gates, factual review, archive/configuration checks, prior-model CPU retention, required source CI and all four native artifact targets passed. See the [release decision](bench/results/minicpm5_moe_rc_final029_20261206/qualification.json) and [PR #82](https://github.com/pdalinis/incise/pull/82). No tag, package, crate or website has been published by this work.
 
-The measured backend is ModelBest’s international API, model ID `MiniCPM5-15B-A2.5B`. Provider hardware, precision and checkpoint immutability are not established. Local GGUF and other providers are outside the current measurement.
+The measured backend is ModelBest’s international API, exact model ID `MiniCPM5-15B-A2.5B`. Provider hardware, precision and checkpoint immutability are not established. The measured hosts are Pi SDK 1.7.0 and the installed Hermes CLI `0.23.6+1.g7decb5e` (commit `7decb5e6474e612d427ca11fcaa04941e4d4e8b1`, branch `local/gemma-tooling-v5`). These results retain that exact host scope; the Hermes installation is a local checkout.
 
 ## Pi configuration
 
@@ -28,6 +28,29 @@ Hermes uses eager schemas, blocks native structural patch bypasses for this exac
 
 ## Evidence and release gates
 
-The initial generic-tool comparison and the stopped actual-host screens remain development evidence. Their outcomes are not upgraded after a fix. New candidates receive new committed protocols and result directories.
+The initial comparison, stopped screens and all superseded candidates remain development evidence. Their outcomes are not upgraded after a fix. Each candidate uses its own committed protocol and result directory. Earlier MiniCPM5 2B Q8, Gemma, Ornith, Inkling, SenseNova and Mellum claims retain their original models, versions and scope.
 
-A qualified candidate requires version-matched Pi and Hermes packages; current-source actual-model results on the full structural composition and fresh ordinary workflows; preservation and completion review; existing-model retention; deterministic suites; and supported-platform CI. No package or website publication follows automatically from passing a local screen.
+This candidate requires version-matched packages; complete current-host-source structural, fresh and retained-session cohorts; preservation and factual review; prior-model retention; archive/configuration checks; deterministic suites; and supported-platform CI. Current Hermes results are retained only where every measured Hermes runtime file and the binary match the final source; later changes were confined to Pi. The final decision and CI provenance are recorded separately from the mechanical audit.
+
+Prior-model retention compares actual first-request bytes against main across four structural families: 20 Pi and 24 Hermes comparisons. These CPU checks do not refresh earlier model quality results. Extracted packages also pass actual-host CPU workflows and real provider-configuration loading with dummy-key authentication. The API key is absent from examples, packages and logs.
+
+## Measured RC workflows
+
+The current-source cohorts passed exact final and permitted intermediate document checks, required answers, code postimages, actual command output and factual completion review.
+
+| Host   | Cohort          | Passed | Mean wall seconds | Output tokens per workflow |
+| ------ | --------------- | ------ | ----------------- | -------------------------- |
+| Pi     | Full structural | 96/96  | 1.83              | 19.2                       |
+| Pi     | Fresh ordinary  | 50/50  | 3.25              | 108.6                      |
+| Hermes | Full structural | 96/96  | 7.36              | 48.6                       |
+| Hermes | Fresh ordinary  | 50/50  | 8.37              | 118.7                      |
+
+Both hosts also passed two five-turn retained sessions: 10/10 user turns per host. They cover approval, actual receipt recovery, a read-only answer, typed metadata and a paragraph edit that preserves earlier work. All four selected mixed-code trials changed metadata and code and ran the real command with output `4`.
+
+Pi used actual native executor completion in 94/96 structural and 26/50 fresh trials. Those receipts are separate from model-written narration. Hermes reports from actual guarded execution and current-hash receipts. Host routing does substantial work; these are integration results. Wall times include host/observer overhead under concurrent validation and are not a controlled production comparison or raw generation tokens/s.
+
+Each structural cohort contains 48 tasks at two seeds; each fresh cohort contains 25 authored tasks at two seeds. The fresh cases were used during development and are not independent holdouts. Ordinary tasks allow eight provider turns; the mixed code/Markdown/command task allows twelve, with the same 180-second timeout and 4096 output-token limit. There are no outcome retries within a named pool. Earlier failures remain in the development index.
+
+Four unchanged escaped-cell query trials preserve a preexisting manual `table.non_rectangular` error in the frozen fixture. Other informational alignment findings also remain unchanged. The matching checker receipts retain their literal statuses; these files are not called clean.
+
+See the [prospective cohort selection](bench/minicpm5_moe_rc_final_selection029_20261206_plan.json), [mechanical audit](bench/results/minicpm5_moe_rc_final029_20261206/mechanical_audit.json), [factual review](bench/results/minicpm5_moe_rc_final029_20261206/narration_review.json), and [retained development inventory](bench/results/minicpm5_moe_rc_development_index_v2_20261206.json).

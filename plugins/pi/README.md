@@ -4,7 +4,9 @@ Structured, byte-preserving Markdown tools for [Pi](https://pi.dev). The package
 
 ## MiniCPM5-15B-A2.5B release candidate
 
-The `0.10.0-rc.1` development candidate supports the exact `MiniCPM5-15B-A2.5B` model ID with `INCISE_PROFILE=auto`. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your Pi model configuration and set `MODELBEST_API_KEY`. Use thinking off. Cost fields are unconfigured placeholders. Simple resolved edits can finish through the actual executor result. Native structural edits are guarded; paragraph edits remain available. See [qualification status and limits](../../MINICPM5_MOE.md).
+The `0.10.0-rc.1` candidate supports exact model ID `MiniCPM5-15B-A2.5B` with `INCISE_PROFILE=auto`. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your existing Pi configuration and set `MODELBEST_API_KEY`. Select `modelbest` and keep thinking off. Cost fields are unconfigured placeholders.
+
+The measured Pi SDK 1.7.0 recipe completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns. Fully owned edits and queries can finish through actual native executor receipts; other requests retain model continuation. Ordered structural batches execute sequentially for this exact model. Native tools remain available for code and paragraph edits; existing explicitly named project code files receive read-only path observations. See [setup, evidence and limits](../../MINICPM5_MOE.md). Candidate packages are available for review through [PR #82](https://github.com/pdalinis/incise/pull/82), with publication handled separately.
 
 ## Install
 

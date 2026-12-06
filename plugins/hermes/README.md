@@ -6,7 +6,9 @@ The adapter keeps Markdown semantics in the `incise` binary. Hermes owns tool re
 
 ## MiniCPM5-15B-A2.5B release candidate
 
-The `0.10.0-rc.1` development candidate adds `MiniCPM5-15B-A2.5B` compatibility with Hermes’s native discovery bridge. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your existing configuration and set `MODELBEST_API_KEY`. Select `modelbest`, the exact model ID and `INCISE_PROFILE=auto`. Keep thinking disabled. See [qualification status and limits](../../MINICPM5_MOE.md).
+The `0.10.0-rc.1` candidate supports exact model ID `MiniCPM5-15B-A2.5B` with `INCISE_PROFILE=auto`. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your existing configuration and set `MODELBEST_API_KEY`. Select `modelbest`, keep thinking disabled, and set `tools.tool_search.enabled` to `off` for the measured eager-schema recipe.
+
+The installed Hermes CLI `0.23.6+1.g7decb5e` checkout (`local/gemma-tooling-v5`) completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns. This is the actual measured host scope. Native discovery bridge compatibility has unit coverage and remains separate from the eager recipe’s live qualification. See [setup, evidence and limits](../../MINICPM5_MOE.md). Candidate source and archives are reviewable through [PR #82](https://github.com/pdalinis/incise/pull/82); publication is separate.
 
 ## Requirements
 
