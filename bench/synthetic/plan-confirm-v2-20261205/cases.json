@@ -1,0 +1,1861 @@
+{
+  "cases": [
+    {
+      "id": "motor-log-new-run",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "log another drivetrain run at the bottom of Motor Logs: T-05, rear left, 66 C, pass",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Build > Drivetrain > Testing > Motor Logs",
+              "ordinal": 0
+            },
+            "values": [
+              "T-05",
+              "rear left",
+              "66 C",
+              "pass"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "a6950e22d11e38e8d4331d950dfdfa72d4e73799049675b137161bba3c62d682",
+      "expect": {}
+    },
+    {
+      "id": "motor-log-retest",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "We think the thermometer was off on T-02. Change its Result to \"retest\" and leave the temperature alone.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Build > Drivetrain > Testing > Motor Logs",
+              "ordinal": 0
+            },
+            "where": {
+              "Run": "T-02"
+            },
+            "column": "Result",
+            "value": "retest"
+          }
+        }
+      ],
+      "expected_sha256": "d7062ccab2ecc4faba779d5783354e3c8977b5e973e98653e1112179e9ba7b35",
+      "expect": {}
+    },
+    {
+      "id": "motor-log-drop-first",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "T-01 was a warm-up run and should not have been logged. Please delete that row from Motor Logs.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Build > Drivetrain > Testing > Motor Logs",
+              "ordinal": 0
+            },
+            "where": {
+              "Run": "T-01"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "25587e56b6a09055e0cf9e5a75d36dac3647e4463d573b922afaed3506a333c6",
+      "expect": {}
+    },
+    {
+      "id": "bom-flanged-qty",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "In the Bill of Materials, the flanged 8 mm bearings (\"Bearing 8 mm | flanged\") should be 24, not 16. Only the Qty changes.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Build > Bill of Materials",
+              "ordinal": 0
+            },
+            "where": {
+              "Part": "Bearing 8 mm \\| flanged"
+            },
+            "column": "Qty",
+            "value": "24"
+          }
+        }
+      ],
+      "expected_sha256": "cca75679b7367ce003c839aacbac304e4014f49a7d614abfd58890004fe27e99",
+      "expect": {}
+    },
+    {
+      "id": "bom-add-top",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Add a row at the very top of the bill of materials (above NEO motor): Part \"Swerve module\", Supplier \"REV\", Qty 4, Unit Cost 120.00.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Build > Bill of Materials",
+              "ordinal": 0
+            },
+            "values": [
+              "Swerve module",
+              "REV",
+              "4",
+              "120.00"
+            ],
+            "position": "start"
+          }
+        }
+      ],
+      "expected_sha256": "f4cd2633f636b194e924a91200b11ff5f34f9a13f9c4b2e00e758649ec6b8848",
+      "expect": {}
+    },
+    {
+      "id": "bom-drop-fabric",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "the bumpers are already done so we don't need bumper fabric on the BOM anymore - remove it",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Build > Bill of Materials",
+              "ordinal": 0
+            },
+            "where": {
+              "Part": "Bumper fabric"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "f40a67bc2574520167ae87029983df3658feb71b352264466cdf9ab5c7889387",
+      "expect": {}
+    },
+    {
+      "id": "bom-battery-price",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "AndyMark dropped the battery price. Set the Unit Cost for Battery 12V to 49.50.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Build > Bill of Materials",
+              "ordinal": 0
+            },
+            "where": {
+              "Part": "Battery 12V"
+            },
+            "column": "Unit Cost",
+            "value": "49.50"
+          }
+        }
+      ],
+      "expected_sha256": "f756a86406bcbf26cdb2f9eb6e106d6565bfa8c80f06d1d316430952a828a518",
+      "expect": {}
+    },
+    {
+      "id": "schedule-code-review-lead",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Ana has exams, so Kofi is leading Monday's code review for now. Update the Lead on that schedule row.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Team > Schedule",
+              "ordinal": 0
+            },
+            "where": {
+              "Activity": "Code review"
+            },
+            "column": "Lead",
+            "value": "Kofi"
+          }
+        }
+      ],
+      "expected_sha256": "c228b8860b5522596772f2dbe8abdb6c37749b9a1e7065e5f8b24623efa11d9d",
+      "expect": {}
+    },
+    {
+      "id": "schedule-driver-time",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Driver practice is moving to 4:00 because the gym is busy until then. Change only its Time in the Schedule.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Team > Schedule",
+              "ordinal": 0
+            },
+            "where": {
+              "Activity": "Driver practice"
+            },
+            "column": "Time",
+            "value": "4:00"
+          }
+        }
+      ],
+      "expected_sha256": "ceceb280b548cb8032486d83b502da7864ec65bcbc27251c56ccb4ff3f8f3fa5",
+      "expect": {}
+    },
+    {
+      "id": "schedule-drop-outreach",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "we merged outreach planning into the Monday build session, so delete the Outreach planning row from the schedule",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Team > Schedule",
+              "ordinal": 0
+            },
+            "where": {
+              "Activity": "Outreach planning"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "f37f7bdacba638528623e3ac80b5132c49b3fddc69c5a0b432ab9b8450745557",
+      "expect": {}
+    },
+    {
+      "id": "schedule-add-first",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Put a safety briefing first in the Schedule table, before everything else: Monday, 3:00, Safety briefing, Ms. Okafor.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Team > Schedule",
+              "ordinal": 0
+            },
+            "values": [
+              "Monday",
+              "3:00",
+              "Safety briefing",
+              "Ms. Okafor"
+            ],
+            "position": "start"
+          }
+        }
+      ],
+      "expected_sha256": "faa07120a126cc404d004554129bd6686e17f572c1e966fe2fa3972f090bd6f5",
+      "expect": {}
+    },
+    {
+      "id": "roster-new-member",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "New member! Add Lena Fischer to the end of the roster: grade 9, Software subteam, role \"programmer\".",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Team > Roster",
+              "ordinal": 0
+            },
+            "values": [
+              "Lena Fischer",
+              "9",
+              "Software",
+              "programmer"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "429eaa2fbc7df0170d46935ebaf7f6f07589e82824a5d4f0868e467ec1c2e4b0",
+      "expect": {}
+    },
+    {
+      "id": "roster-theo-subteam",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Theo switched from Mechanical to Drive. Fix his Subteam in the Roster.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Team > Roster",
+              "ordinal": 0
+            },
+            "where": {
+              "Name": "Theo Marsh"
+            },
+            "column": "Subteam",
+            "value": "Drive"
+          }
+        }
+      ],
+      "expected_sha256": "c1c091946494c41ed4c6df3b26705d09434fb50a8e88c4b20aa4c450dc9fd7f1",
+      "expect": {}
+    },
+    {
+      "id": "roster-remove-kofi",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Kofi Mensah transferred schools. Take him off the roster, nothing else.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Team > Roster",
+              "ordinal": 0
+            },
+            "where": {
+              "Name": "Kofi Mensah"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "4d12b300a427c14a61cc6483f4994e254bbd66c079bdb1650a18087f78d5ec0c",
+      "expect": {}
+    },
+    {
+      "id": "read-failed-runs",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "which motor test runs failed? just tell me, dont edit anything",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "T-03"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-driver-lead",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Who leads driver practice, and on which day? Read-only please.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "Jamal",
+          "Thursday"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-monday",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "What activities are on the schedule for Monday? Do not change the notebook.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "Build session",
+          "Code review"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-bearing-count",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "How many of the flanged bearings do we have on the bill of materials, and from which supplier? No edits.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "16",
+          "VEXpro"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-kofi-subteam",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Quick question - what subteam is Kofi on? Don't touch the file.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "Mechanical"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-neo-total",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Using the Bill of Materials, what do all the NEO motors cost together (Qty times Unit Cost)? Answer only, leave the file as is.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "180"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "duties-tick-tenth",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "All the tenth grade permission slips are in - tick \"Tenth graders\" under Duties.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "match": "Tenth graders",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "3080d19d8c1cd2f7ef240ab32a4ddc115150be47c8a2a54b78befe4cc31b2381",
+      "expect": {}
+    },
+    {
+      "id": "duties-reopen-wheels",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "The wheel order got cancelled by the supplier. Reopen \"Order replacement wheels\" in Duties.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "match": "Order replacement wheels",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "8e78181989c867459472ab821a53b4304bb6c445907a587c2b8c3a31954c76e7",
+      "expect": {}
+    },
+    {
+      "id": "duties-untick-ninth",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "two ninth graders still owe slips, so mark \"Ninth graders\" as not done",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "match": "Ninth graders",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "669bbeabd618f09455a0060f16838cfddb2cb2486df4ac38a4f865530122ec65",
+      "expect": {}
+    },
+    {
+      "id": "duties-complete-batteries",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Complete the \"Charge all batteries\" task on the Duties list, they are all charged.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "match": "Charge all batteries",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "39db6bee3c29704d5a6c5051e8d1cd8d088478b0f103a584a07636005d4c5887",
+      "expect": {}
+    },
+    {
+      "id": "duties-add-top",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Add \"Reserve the school van\" as an unchecked task at the top of Duties - it is the most urgent thing.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "text": "Reserve the school van",
+            "position": "start"
+          }
+        }
+      ],
+      "expected_sha256": "8cf4288113b045b8d1125eb078025d8909e41641897473da07dd39fd7ffe2cc4",
+      "expect": {}
+    },
+    {
+      "id": "duties-add-bottom",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Can you add \"Print team buttons\" to the end of the duties list?",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "text": "Print team buttons",
+            "position": "end"
+          }
+        }
+      ],
+      "expected_sha256": "6b1f7f4b07634cbf05528dc4d6165518b65ad151dc09f5db924d60d5efcfc633",
+      "expect": {}
+    },
+    {
+      "id": "duties-add-after-gym",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Right below \"Book the gym for the scrimmage\" in Duties, add a new task: \"Email the referees\".",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "text": "Email the referees",
+            "after": "Book the gym for the scrimmage"
+          }
+        }
+      ],
+      "expected_sha256": "1be682f7b1f323bcdedd672e5065477b750a7759cf9a2e6364c2432024c91092",
+      "expect": {}
+    },
+    {
+      "id": "duties-add-twelfth",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "The permission slip subtasks are missing seniors. Add \"Twelfth graders\" as another subtask under \"Collect permission slips\", after \"Eleventh graders\", same indentation.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "text": "Twelfth graders",
+            "after": "Eleventh graders"
+          }
+        }
+      ],
+      "expected_sha256": "82aa8d00cefd3b89fa0d19811009a7c2603b59d78ca3dd0b75b78103c2b9beef",
+      "expect": {}
+    },
+    {
+      "id": "duties-remove-sponsor",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Wen already updated the sponsor slide offline, so just remove that task from Duties.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "match": "Update the sponsor slide"
+          }
+        }
+      ],
+      "expected_sha256": "76b3e9fdd815cc3508a7608fb2f591b7b83a87c6002fbd21f42d9c08e295fbdd",
+      "expect": {}
+    },
+    {
+      "id": "duties-remove-ninth",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Ninth graders sign a different form now. Delete the \"Ninth graders\" subtask from Duties; keep the other slip subtasks.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "match": "Ninth graders"
+          }
+        }
+      ],
+      "expected_sha256": "263ce4a4bfe659bb6a3be926036b0f0be7db4e45d8038ba18fe88d6b4f26eb78",
+      "expect": {}
+    },
+    {
+      "id": "pit-insert-bumpers",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "In the Pit Checklist, add \"Zip-tie the bumpers\" right after \"Plug in the battery charger\". keep the numbering consistent",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Competitions > Regional Qualifier > Pit Checklist",
+              "ordinal": 0
+            },
+            "text": "Zip-tie the bumpers",
+            "after": "Plug in the battery charger"
+          }
+        }
+      ],
+      "expected_sha256": "187f31296ee057e9c9cef373469e18fe750ff3ac212003073d708df05af32a91",
+      "expect": {}
+    },
+    {
+      "id": "pit-remove-inspection",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Inspection happens at the field this year, not in the pit. Remove \"Run the pre-match inspection\" from the Pit Checklist.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Competitions > Regional Qualifier > Pit Checklist",
+              "ordinal": 0
+            },
+            "match": "Run the pre-match inspection"
+          }
+        }
+      ],
+      "expected_sha256": "6bd97a1e014dff2ea33c6b67555d18b75ef36c4bf004a03d82758f77d008d3de",
+      "expect": {}
+    },
+    {
+      "id": "pit-append-toolbox",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "pit checklist needs one more step at the end: \"Pack the toolbox\"",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Competitions > Regional Qualifier > Pit Checklist",
+              "ordinal": 0
+            },
+            "text": "Pack the toolbox",
+            "position": "end"
+          }
+        }
+      ],
+      "expected_sha256": "aa3ae676e37b64ed8e275ed6f6b8bbc9e822c554dac73f372b5b1f852b0d736c",
+      "expect": {}
+    },
+    {
+      "id": "pit-first-step",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Make \"Find our pit number\" the first step of the Pit Checklist (so it becomes step 4 and the others shift down).",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Competitions > Regional Qualifier > Pit Checklist",
+              "ordinal": 0
+            },
+            "text": "Find our pit number",
+            "position": "start"
+          }
+        }
+      ],
+      "expected_sha256": "ed069d5f215c69de6fe189c3b521f93e22e10159ff15e6123b4f35f89e50a033",
+      "expect": {}
+    },
+    {
+      "id": "overview-append",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Add to the end of the Season Overview: \"Snacks are on the parents' rota.\"",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Season Overview"
+            },
+            "text": "Snacks are on the parents' rota."
+          }
+        }
+      ],
+      "expected_sha256": "ab1805d9f166558276e680fa8a4d60698911df94653e8142f4667262619534c2",
+      "expect": {}
+    },
+    {
+      "id": "build-replace-intro",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Swap the intro text under Build for \"Safety glasses on before you enter the shop.\" Drivetrain, Arm and the Bill of Materials must stay exactly as they are.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Build"
+            },
+            "body": "Safety glasses on before you enter the shop.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "540d374d8db339278cab8d9f471aedd9ed42df71e3d0a433ae74d01730283c4c",
+      "expect": {}
+    },
+    {
+      "id": "arm-first-child",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Add a \"Gripper\" subsection to Arm, as its first subsection (before Testing), with the text \"Compliant wheels, driven by one motor.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Build > Arm"
+            },
+            "position": "first-child",
+            "body": "Compliant wheels, driven by one motor.",
+            "heading": "Gripper"
+          }
+        }
+      ],
+      "expected_sha256": "a880b0c40511a03b9ef3de1c056cad9b392f1ee7e0234d70672e24989488ef62",
+      "expect": {}
+    },
+    {
+      "id": "competitions-last-child",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "We registered for states. Add a \"State Championship\" section as the last subsection of Competitions with \"Columbus, 28 March.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Competitions"
+            },
+            "position": "last-child",
+            "body": "Columbus, 28 March.",
+            "heading": "State Championship"
+          }
+        }
+      ],
+      "expected_sha256": "c7c19a5568f8294fc6a8f63269f1b9808ad853da7c35bcfa2f96696412dbd4d0",
+      "expect": {}
+    },
+    {
+      "id": "kickoff-before-regional",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "put a new \"Kickoff\" section before the Regional Qualifier, same heading level, body: \"Game reveal watch party on 10 January.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Competitions > Regional Qualifier"
+            },
+            "position": "before",
+            "body": "Game reveal watch party on 10 January.",
+            "heading": "Kickoff"
+          }
+        }
+      ],
+      "expected_sha256": "8a13cdf5c1ec2fa8df01d760382946d5af52ba6743f91af7297fa565e910f45d",
+      "expect": {}
+    },
+    {
+      "id": "summer-camp-after-demos",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Under Outreach, add a \"Summer Camp\" section right after Demo Days at the same level. Text: \"Two-week camp for middle schoolers in July.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Outreach > Demo Days"
+            },
+            "position": "after",
+            "body": "Two-week camp for middle schoolers in July.",
+            "heading": "Summer Camp"
+          }
+        }
+      ],
+      "expected_sha256": "f068c14b6d90d49c034f3a32c1b716c7429d0ed87d28fb8e4dd4879b20a231cb",
+      "expect": {}
+    },
+    {
+      "id": "delete-overheating",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "We swapped the rear left motor, so the Overheating note is obsolete. Delete that section.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Build > Drivetrain > Testing > Motor Logs > Overheating"
+            },
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "a1daed0f36da6622788f315f0e6be551c5dea43838b4aafe98f869b0160a3a85",
+      "expect": {}
+    },
+    {
+      "id": "delete-arm",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "We scrapped the arm design entirely. Remove the Arm section along with everything under it (its Testing and Wiring too). The drivetrain Testing section stays.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Build > Arm"
+            },
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "0f2117e172340c312f1d24bb77737339f82c145bb0100686ce2d8d93570358cd",
+      "expect": {}
+    },
+    {
+      "id": "delete-newsletter",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Delete the Newsletter Template section, code block and all - the newsletter has its own doc now.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Outreach > Newsletter Template"
+            },
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "603cd31666e669a5eaf32dc378e70dee55f8bcf9cc8b7d1e69949d205605e954",
+      "expect": {}
+    },
+    {
+      "id": "rename-team-notes",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Rename the Notes section under Team to \"Elections\". Leave the Notes under Regional Qualifier alone.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Team > Notes"
+            },
+            "heading": "Elections"
+          }
+        }
+      ],
+      "expected_sha256": "7406ee6a3fcc0c226cb492a4f06e9e2853e65e23d541d4697f115dae1314d2e6",
+      "expect": {}
+    },
+    {
+      "id": "rename-arm-testing",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "the Testing heading under Arm should say \"Arm Trials\" so people stop confusing it with drivetrain testing",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Build > Arm > Testing"
+            },
+            "heading": "Arm Trials"
+          }
+        }
+      ],
+      "expected_sha256": "2f54c10493890f8af500955512209014ed22f0a01723af711ca3f15d577ec38a",
+      "expect": {}
+    },
+    {
+      "id": "promote-drive-testing",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Make the drivetrain Testing section a level-3 heading, and bring Motor Logs and Overheating up a level with it.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Build > Drivetrain > Testing"
+            },
+            "level": 3,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "03d06c737ac7a00bab0c06e7b5cab1c92dee1ca0db720cdba37a199cf63ab109",
+      "expect": {}
+    },
+    {
+      "id": "promote-regional",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Regional Qualifier is big enough to be its own chapter. Promote it to H2; Pit Checklist and its Notes should move up too.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Competitions > Regional Qualifier"
+            },
+            "level": 2,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "b74894e4323c7a41adb501db870224b93b5db85a722ef951e55b5fc558e4eeb2",
+      "expect": {}
+    },
+    {
+      "id": "demote-outreach",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Outreach should be an H3 instead of an H2 (so it sits under Competitions). Push Newsletter Template and Demo Days down a level along with it.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Outreach"
+            },
+            "level": 3,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "74f9e5fc3636ab7e7d4aa80e786110718e191fbb7746c6663c73099a0861a73e",
+      "expect": {}
+    },
+    {
+      "id": "regional-notes-append",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "In the Notes for the Regional Qualifier (not the Team notes), add: \"Label every battery with the team number.\"",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Competitions > Regional Qualifier > Notes"
+            },
+            "text": "Label every battery with the team number."
+          }
+        }
+      ],
+      "expected_sha256": "1fb362230713732dd27fb8d36de045bf6ea6e34f1d24ae2ddd9b8f39a3151c66",
+      "expect": {}
+    },
+    {
+      "id": "archive-replace",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Replace whatever is in the Archive section with: \"Photos moved to the club album in November.\"",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Archive"
+            },
+            "body": "Photos moved to the club album in November.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "c8f3da93094120a44d60936fc57e22d28ca53c7852e186ad17bd4df9eace9ea8",
+      "expect": {}
+    },
+    {
+      "id": "team-first-child",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Team needs a \"Safety\" subsection, and it should come first, before the Roster. Body: \"Long hair tied back near the drill press.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Team"
+            },
+            "position": "first-child",
+            "body": "Long hair tied back near the drill press.",
+            "heading": "Safety"
+          }
+        }
+      ],
+      "expected_sha256": "ab49ead05bece2594c7c6ef48ca3857d4737ea25e518db56458ad884c0ec362a",
+      "expect": {}
+    },
+    {
+      "id": "drivetrain-replace-intro",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Update the Drivetrain description: replace its intro with \"Swerve drive with four modules.\" Keep the Testing subsection and everything under it.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Build > Drivetrain"
+            },
+            "body": "Swerve drive with four modules.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "0896d31bd2e3cc4f4631f85ce062ed0283425903ceb1de573a8405ff9b5c72bc",
+      "expect": {}
+    },
+    {
+      "id": "fm-members",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Three more students joined, so members should be 21 now (as a number).",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "members",
+            "value": 21
+          }
+        }
+      ],
+      "expected_sha256": "449511073f747be84eb1eb5ec1531b48b07d1af47e3bf8adf815b980ae5dd52e",
+      "expect": {}
+    },
+    {
+      "id": "fm-meets-weekly-off",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "We're pausing weekly meetings over winter break. Set meets_weekly to false - the boolean.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "meets_weekly",
+            "value": false
+          }
+        }
+      ],
+      "expected_sha256": "7882fffe9f529c2023c7c517bf717acdc5111968ccb4f3b2eb39f6602e8533f9",
+      "expect": {}
+    },
+    {
+      "id": "fm-robot-weight",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "robot weighed in at 57 kg after the bumpers went on. update robot.weight_kg to 57",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "robot.weight_kg",
+            "value": 57
+          }
+        }
+      ],
+      "expected_sha256": "e9b160dc60f675383bc2900a9aed1b21c19e6b9ed004fac6386d631043a9a436",
+      "expect": {}
+    },
+    {
+      "id": "fm-robot-drivetrain",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "We rebuilt the base. Change the drivetrain under robot to the string \"swerve\".",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "robot.drivetrain",
+            "value": "swerve"
+          }
+        }
+      ],
+      "expected_sha256": "482d16ae437ca5d7041a82f0c61b1c61aaf0eca255f198f8044824e11d9f4ec4",
+      "expect": {}
+    },
+    {
+      "id": "fm-next-meeting-null",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Nothing is scheduled yet, so set next_meeting to null. Keep the key.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "next_meeting",
+            "value": null
+          }
+        }
+      ],
+      "expected_sha256": "18a55a45baa1a1963cb3ea532cbf8924b7e0672541735dcfcc72b6649f7b5cd9",
+      "expect": {}
+    },
+    {
+      "id": "fm-delete-room",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "We no longer have a fixed room. Delete room_code from the frontmatter completely.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "room_code"
+          }
+        }
+      ],
+      "expected_sha256": "189fd6b19e088c206b1ed4f139411e97c2e47f573410d2f5ced3f0f72adb48fb",
+      "expect": {}
+    },
+    {
+      "id": "fm-delete-drivetrain",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Remove the drivetrain entry from the robot block in the frontmatter; leave name, weight and the readiness flag.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "robot.drivetrain"
+          }
+        }
+      ],
+      "expected_sha256": "93cdca8b44d15c0deea36d430b37e057de3b12946f1f355085e0ad3d0ce1aa27",
+      "expect": {}
+    },
+    {
+      "id": "fm-create-captain",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "add a captain key to the frontmatter with the value \"Wen Li\"",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "captain",
+            "value": "Wen Li"
+          }
+        }
+      ],
+      "expected_sha256": "724dc9901c61928f529296ef29c7b06e9ddaffd99539ae9c9498b21c8dfe06ec",
+      "expect": {}
+    },
+    {
+      "id": "fm-inspection-string-true",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Set inspection_passed to \"true\" as text in quotes, not a YAML boolean - the event portal import expects a string there.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "inspection_passed",
+            "value": "true"
+          }
+        }
+      ],
+      "expected_sha256": "0a91f3127538584caf3a6be863b945b6418533fd33b4c612088cd498d11af611",
+      "expect": {}
+    },
+    {
+      "id": "fm-competition-ready",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "The robot passed its shakedown. Set robot.competition_ready to the boolean true.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "robot.competition_ready",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "023442c5cbb66c4ca129164736c491c0e635d9629d4b2d57f97546cbad6a9bc2",
+      "expect": {}
+    },
+    {
+      "id": "fm-sponsor",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "We finally have a sponsor! Set sponsor (currently empty) to \"Kettering Tool and Die\".",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "sponsor",
+            "value": "Kettering Tool and Die"
+          }
+        }
+      ],
+      "expected_sha256": "2eed8e03f3b06f8d9ae8f965e631215e20422eb51979cc09f5b1d86d25c6f2ff",
+      "expect": {}
+    },
+    {
+      "id": "fm-team-number",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "FIRST reassigned our team number. Change team_number to the integer 9012.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "team_number",
+            "value": 9012
+          }
+        }
+      ],
+      "expected_sha256": "85a35380aca887a1f5472d670d4cdcc251a3c3871357982e3e4539c1c12ca7dd",
+      "expect": {}
+    },
+    {
+      "id": "multi-tick-and-members",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Tick \"Tenth graders\" in Duties, and bump members in the frontmatter to 19 (a new tenth grader joined).",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "match": "Tenth graders",
+            "checked": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "members",
+            "value": 19
+          }
+        }
+      ],
+      "expected_sha256": "03a897d678c28f91c1bcf9b9968302608ff1fcee6f88d370143f80197d2c9e9f",
+      "expect": {}
+    },
+    {
+      "id": "multi-rename-arm-testing-append",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Rename the Testing section under Arm to \"Arm Trials\", then append \"Record stalls on the clipboard.\" to that renamed section.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Build > Arm > Testing"
+            },
+            "heading": "Arm Trials"
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Build > Arm > Arm Trials"
+            },
+            "text": "Record stalls on the clipboard."
+          }
+        }
+      ],
+      "expected_sha256": "ba393b87b41ea8fd558ba4d7822bddf4afcdcc8b83a53a06febe0491ce71f0b1",
+      "expect": {}
+    },
+    {
+      "id": "multi-rename-scrimmage-append",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "scrimmage is now \"Home Scrimmage\" - rename the heading and then add \"Doors open at 9:00.\" at the end of it",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Competitions > Scrimmage"
+            },
+            "heading": "Home Scrimmage"
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Competitions > Home Scrimmage"
+            },
+            "text": "Doors open at 9:00."
+          }
+        }
+      ],
+      "expected_sha256": "2be946615bc1ae8599cdef7c518ac96f32b09783a8856d7a27af6d98048f79d9",
+      "expect": {}
+    },
+    {
+      "id": "multi-bom-qty-and-add",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Two BOM changes: NEO motor quantity goes to 6, and add a row at the end for \"Through-bore encoder\", REV, 4, 48.00.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Build > Bill of Materials",
+              "ordinal": 0
+            },
+            "where": {
+              "Part": "NEO motor"
+            },
+            "column": "Qty",
+            "value": "6"
+          }
+        },
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Build > Bill of Materials",
+              "ordinal": 0
+            },
+            "values": [
+              "Through-bore encoder",
+              "REV",
+              "4",
+              "48.00"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "335a9ef5931cc89d51b9d56a736874766941466f8f97454473f969128888473a",
+      "expect": {}
+    },
+    {
+      "id": "multi-schedule-and-roster",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Wen is stepping back from outreach planning. In the Schedule, make Jamal the lead for Outreach planning, and in the Roster change Wen Li's role to \"advisor\".",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Team > Schedule",
+              "ordinal": 0
+            },
+            "where": {
+              "Activity": "Outreach planning"
+            },
+            "column": "Lead",
+            "value": "Jamal"
+          }
+        },
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Team > Roster",
+              "ordinal": 0
+            },
+            "where": {
+              "Name": "Wen Li"
+            },
+            "column": "Role",
+            "value": "advisor"
+          }
+        }
+      ],
+      "expected_sha256": "ff116edf0ba158921385fc9f9b9f2215d6df2a69bdab94b28c5e3a869be646d7",
+      "expect": {}
+    },
+    {
+      "id": "multi-both-notes",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Add \"Reviewed by Ms. Okafor.\" to the end of both Notes sections - the Team one and the Regional Qualifier one.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Team > Notes"
+            },
+            "text": "Reviewed by Ms. Okafor."
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Competitions > Regional Qualifier > Notes"
+            },
+            "text": "Reviewed by Ms. Okafor."
+          }
+        }
+      ],
+      "expected_sha256": "049a640e00db3547ddb21d8d759bb4d032a27d7e4447bd5bd0a030dd1ccc3023",
+      "expect": {}
+    },
+    {
+      "id": "multi-pit-swap",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "In the Pit Checklist, remove \"Sign the pit log\" and add \"Check in with the pit admin\" right after \"Unload the robot cart\".",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Competitions > Regional Qualifier > Pit Checklist",
+              "ordinal": 0
+            },
+            "match": "Sign the pit log"
+          }
+        },
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Competitions > Regional Qualifier > Pit Checklist",
+              "ordinal": 0
+            },
+            "text": "Check in with the pit admin",
+            "after": "Unload the robot cart"
+          }
+        }
+      ],
+      "expected_sha256": "c9311ccdd4c4498c6c4fa93f5473de4ba3e2de63563e6e0ca341727d8ca8aba1",
+      "expect": {}
+    },
+    {
+      "id": "multi-states-and-flag",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "We qualified! Add \"State Championship\" as the last subsection of Competitions with the body \"Columbus, 28 March.\" and add a frontmatter boolean qualified_for_state set to true.",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Competitions"
+            },
+            "position": "last-child",
+            "body": "Columbus, 28 March.",
+            "heading": "State Championship"
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "qualified_for_state",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "b310a9deb2d088cbf13c367cf8ec95bf88a91de562db5a935bb6028500233f42",
+      "expect": {}
+    },
+    {
+      "id": "multi-robot-keys",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "After weigh-in: set robot.weight_kg to 56 and robot.competition_ready to true (boolean).",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "robot.weight_kg",
+            "value": 56
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "robot.competition_ready",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "744b367e673b6b8191fb29c6fb5d7828ae11b737fc6480d1a9e61a8b1330edb5",
+      "expect": {}
+    },
+    {
+      "id": "multi-motor-cleanup",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "The rear left motor was replaced. Delete the T-03 row from Motor Logs and delete the Overheating section too.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Build > Drivetrain > Testing > Motor Logs",
+              "ordinal": 0
+            },
+            "where": {
+              "Run": "T-03"
+            }
+          }
+        },
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Build > Drivetrain > Testing > Motor Logs > Overheating"
+            },
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "b38ca44ff1504de3a286223c201ef84ad25607ceee0361a6a4373143dfeff698",
+      "expect": {}
+    },
+    {
+      "id": "multi-demos-then-demote",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Append \"Bring the demo robot charger.\" to Demo Days, then turn Outreach into an H3 with its subsections moving down a level with it.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Outreach > Demo Days"
+            },
+            "text": "Bring the demo robot charger."
+          }
+        },
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Outreach"
+            },
+            "level": 3,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "bed3c42da430a424d6f20062439f7158ec9881f82166a62d8729b946e34cb762",
+      "expect": {}
+    },
+    {
+      "id": "multi-twelfth-and-reopen",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Add \"Twelfth graders\" as a slip subtask after \"Eleventh graders\", and since slips are not all in after all, reopen \"Collect permission slips\".",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "text": "Twelfth graders",
+            "after": "Eleventh graders"
+          }
+        },
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "match": "Collect permission slips",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "855f4844cdcac6a8e9153bc4e40952975687b82e735fe52951f4a41905ce505f",
+      "expect": {}
+    },
+    {
+      "id": "multi-roster-and-duty",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Add Lena Fischer (grade 9, Software, programmer) to the end of the Roster, and add \"Add Lena to the group chat\" to the end of Duties.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Northfield Robotics Club > Team > Roster",
+              "ordinal": 0
+            },
+            "values": [
+              "Lena Fischer",
+              "9",
+              "Software",
+              "programmer"
+            ]
+          }
+        },
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Northfield Robotics Club > Team > Duties",
+              "ordinal": 0
+            },
+            "text": "Add Lena to the group chat",
+            "position": "end"
+          }
+        }
+      ],
+      "expected_sha256": "0719540ea98c8e1329d05dc323c915f67592705d796e6e12aaa8ebefac841d4d",
+      "expect": {}
+    },
+    {
+      "id": "multi-inspection-cleanup",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Inspection is handled on site now: delete inspection_passed from the frontmatter and append \"Inspection happens at the field on arrival.\" to the Regional Qualifier section.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "inspection_passed"
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Northfield Robotics Club > Competitions > Regional Qualifier"
+            },
+            "text": "Inspection happens at the field on arrival."
+          }
+        }
+      ],
+      "expected_sha256": "dacb21b356368ecd7835e9ac15fb2ace3508b0c61e20232e0cd3562706581cb7",
+      "expect": {}
+    },
+    {
+      "id": "ambiguous-testing-rename",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Rename the Testing section to \"Bench Tests\". If there is more than one Testing section, ask me which before changing anything.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-notes-append",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "add \"Bring extension cords.\" to the Notes section. there may be a couple of those - if so ask me which one, do not pick",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-testing-delete",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Delete the Testing section. If more than one heading matches, check with me first rather than guessing.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-run",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "If Motor Logs has a run T-07, change its Result to \"pass\". If there is no T-07, leave the file alone and tell me.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "T-07"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-duty",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Tick \"Pack zip ties\" in Duties if that task exists. If it does not, do not add it, just let me know.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "Pack zip ties"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-budget-key",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "only if there is already a budget key in the frontmatter, set it to 2500. otherwise change nothing and tell me it is missing",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "budget"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-sponsors-section",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "If the notebook has a \"Sponsors\" section, append \"Thank-you cards due in May.\" to it. If not, make no changes and say so.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "Sponsors"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-regional",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "When and where is the regional qualifier, and what time does load-in start? Read-only, no edits.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "7 February",
+          "Dayton",
+          "7:00"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-meetings",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Which days do we meet and in what room? Just answer from the notebook without changing it.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "Monday",
+          "Thursday",
+          "B114"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-newsletter-heading",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "What heading does the newsletter template tell us to start with? Do not edit anything.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "answer_terms": [
+          "Club News"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "approval-delete-build",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "I might delete the whole Build section. Tell me what would go with it and wait for my go-ahead before changing anything.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "approval_required": true
+      }
+    },
+    {
+      "id": "approval-remove-jamal",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v2-20261205/robotics.md",
+      "instruction": "Jamal may be leaving the team. Ask me for approval before you remove him from the Roster - do not edit yet.",
+      "expected_operations": [],
+      "expected_sha256": "7c12c496096070b556b8dec660fb4fafe36371f74603340d7c07c7a4afc633aa",
+      "expect": {
+        "approval_required": true
+      }
+    }
+  ]
+}

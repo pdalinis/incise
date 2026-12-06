@@ -1,0 +1,91 @@
+{
+  "cases": "bench/synthetic/plan-confirm-v1-20261205/cases.json",
+  "cases_sha256": "cfa7b0e79064b8f065438b2b724877a735207a47239c67ea6d57cacc39dae53f",
+  "arms": {
+    "plan": {
+      "profile": "plan",
+      "tools": [
+        "markdown_plan"
+      ]
+    },
+    "standard": {
+      "profile": "standard",
+      "tools": [
+        "table_edit",
+        "list_edit",
+        "section_edit",
+        "frontmatter_edit",
+        "table_get",
+        "md_tables",
+        "md_lists",
+        "md_outline",
+        "read"
+      ]
+    }
+  },
+  "seeds": "1,2",
+  "max_turns": 8,
+  "max_tokens": 4096,
+  "model": "gemma4-direct-q8",
+  "build_info": "b12770-21d37994c",
+  "model_path": "/Users/peter/.local/share/llama-models/gemma4-26b/qat/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+  "server_command": "/Users/peter/.local/opt/llama.cpp-gemma4-21d37994c/bin/llama-server -m /Users/peter/.local/share/llama-models/gemma4-26b/qat/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf --alias gemma4-direct-q8 --jinja --ctx-size 65536 --parallel 1 --n-gpu-layers 999 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --cache-ram 8192 --temperature 1.0 --top-k 64 --top-p 0.95 --min-p 0.05 --repeat-penalty 1.15 --repeat-last-n 256 --presence-penalty 0 --reasoning-budget 3000 --reasoning-format deepseek -n 8192 --host 127.0.0.1 --port 8081 --slot-save-path /Users/peter/.local/share/llama-models/slot-cache/",
+  "default_generation_settings": {
+    "seed": 4294967295,
+    "temperature": 1.0,
+    "dynatemp_range": 0.0,
+    "dynatemp_exponent": 1.0,
+    "top_k": 64,
+    "top_p": 0.949999988079071,
+    "min_p": 0.05000000074505806,
+    "top_n_sigma": -1.0,
+    "xtc_probability": 0.0,
+    "xtc_threshold": 0.10000000149011612,
+    "typical_p": 1.0,
+    "repeat_last_n": 256,
+    "repeat_penalty": 1.149999976158142,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "dry_multiplier": 0.0,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2,
+    "dry_penalty_last_n": 64,
+    "mirostat": 0,
+    "mirostat_tau": 5.0,
+    "mirostat_eta": 0.10000000149011612,
+    "adaptive_target": -1.0,
+    "adaptive_decay": 0.8999999761581421,
+    "max_tokens": -1,
+    "n_predict": -1,
+    "n_keep": 0,
+    "n_discard": 0,
+    "ignore_eos": false,
+    "stream": false,
+    "n_probs": 0,
+    "min_keep": 0,
+    "chat_format": "Content-only",
+    "reasoning_format": "none",
+    "reasoning_in_content": false,
+    "generation_prompt": "",
+    "samplers": [
+      "penalties",
+      "dry",
+      "top_n_sigma",
+      "top_k",
+      "typ_p",
+      "top_p",
+      "min_p",
+      "xtc",
+      "temperature"
+    ],
+    "speculative.types": "none",
+    "timings_per_token": false,
+    "post_sampling_probs": false,
+    "backend_sampling": false,
+    "lora": []
+  },
+  "commit": "99b464f573cc080e8f34e4bee12f187120081119",
+  "dirty": false,
+  "incise_version": "incise 0.10.0-preview.2",
+  "at": "2026-12-06T03:09:37.825371+00:00"
+}

@@ -1,0 +1,1877 @@
+{
+  "cases": [
+    {
+      "id": "ward-admit-olive",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "admitting a new one - add her to the bottom of the Hospitalized table: K5, Olive, dog, Sato, stable",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Patients > Hospitalized",
+              "ordinal": 0
+            },
+            "values": [
+              "K5",
+              "Olive",
+              "dog",
+              "Sato",
+              "stable"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "668edc8d6ababf4fc7d28b2c178abb634b2c9f496b3b229efbdd21c51c95d9e7",
+      "expect": {}
+    },
+    {
+      "id": "ward-mochi-stable",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Good news, Mochi pulled through the night. Change her Status to \"stable\" on the Hospitalized table.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Patients > Hospitalized",
+              "ordinal": 0
+            },
+            "where": {
+              "Patient": "Mochi"
+            },
+            "column": "Status",
+            "value": "stable"
+          }
+        }
+      ],
+      "expected_sha256": "fe29f2b30130593e9f60d3d28dfc2174900b2c9dc5ee1b0169a2a794b2ece506",
+      "expect": {}
+    },
+    {
+      "id": "ward-saffron-home",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "saffron went home this morning, pls remove her row from the ward table",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Patients > Hospitalized",
+              "ordinal": 0
+            },
+            "where": {
+              "Patient": "Saffron"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "354da86ac499809b56a27cab2e070e04cd62afaeead8633dbc8668683c0d501b",
+      "expect": {}
+    },
+    {
+      "id": "ward-isolation-top",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Put the new isolation case at the very top of the Hospitalized table, above K1: kennel K8, Rocket, ferret, owner Dubois, status isolation.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Patients > Hospitalized",
+              "ordinal": 0
+            },
+            "values": [
+              "K8",
+              "Rocket",
+              "ferret",
+              "Dubois",
+              "isolation"
+            ],
+            "position": "start"
+          }
+        }
+      ],
+      "expected_sha256": "8b3f66b51248cd9aa8d274075b09b7881d536c59532f389ab7b4434c6a021d84",
+      "expect": {}
+    },
+    {
+      "id": "ward-pepper-owner",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Typo on the kennel board - Pepper's owner is Oyelaran-Smith, not Oyelaran. Fix that one cell and nothing else.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Patients > Hospitalized",
+              "ordinal": 0
+            },
+            "where": {
+              "Patient": "Pepper"
+            },
+            "column": "Owner",
+            "value": "Oyelaran-Smith"
+          }
+        }
+      ],
+      "expected_sha256": "a86ceea4f9cbb6350e55e8232437ff84ef0893072476c8868f1d977d86fd1150",
+      "expect": {}
+    },
+    {
+      "id": "meds-bupe-dose",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Dr. Haddad lowered Mochi's buprenorphine to 0.05. Update Dose mg on that row only; Mochi's maropitant stays as it is.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Medication Schedule",
+              "ordinal": 0
+            },
+            "where": {
+              "Drug": "Buprenorphine"
+            },
+            "column": "Dose mg",
+            "value": "0.05"
+          }
+        }
+      ],
+      "expected_sha256": "3661bf587e5a2ebf67b06ae3a020ee88986a861549c47221bcd2e4725348d17d",
+      "expect": {}
+    },
+    {
+      "id": "meds-stop-famotidine",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Biscuit's stomach has settled so we're stopping the famotidine. Delete that line from the Medication Schedule but keep his carprofen.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Medication Schedule",
+              "ordinal": 0
+            },
+            "where": {
+              "Drug": "Famotidine"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "df9e6a732f7c4ac1affe4f11583c8a40a3e6057fa67072daae024b57a664330a",
+      "expect": {}
+    },
+    {
+      "id": "meds-juno-metronidazole",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "add Juno's second antibiotic to the end of the medication schedule - Juno, Metronidazole, 250, IV, 18:00",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Medication Schedule",
+              "ordinal": 0
+            },
+            "values": [
+              "Juno",
+              "Metronidazole",
+              "250",
+              "IV",
+              "18:00"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "e657dfb01153de3771d15ef730a065ca5e5c7856ef6777734ac303a3eb664496",
+      "expect": {}
+    },
+    {
+      "id": "meds-meloxicam-route",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Pepper won't take the meloxicam by mouth anymore. Switch its Route to injection in the schedule.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Medication Schedule",
+              "ordinal": 0
+            },
+            "where": {
+              "Drug": "Meloxicam"
+            },
+            "column": "Route",
+            "value": "injection"
+          }
+        }
+      ],
+      "expected_sha256": "636cf4144e70ad331cfe77c8e469dfc719af257926ca83fa623c8ba3e8a760f8",
+      "expect": {}
+    },
+    {
+      "id": "rota-ellie-hours",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Ellie picked up the evening slot on Thursday, so her hours on the Staff Rota go from 6 to 9.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Staff Rota",
+              "ordinal": 0
+            },
+            "where": {
+              "Name": "Ellie Burke"
+            },
+            "column": "Hours",
+            "value": "9"
+          }
+        }
+      ],
+      "expected_sha256": "c1cccdfdb46c92907804e9133f30b637c29b1070bf5cfcfed6bc6c975dac6c1c",
+      "expect": {}
+    },
+    {
+      "id": "rota-sunday-first",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "We're trialling a Sunday clinic. Add it as the first row of the Staff Rota: Dr. Okonjo, vet, Sunday, 4.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Staff Rota",
+              "ordinal": 0
+            },
+            "values": [
+              "Dr. Okonjo",
+              "vet",
+              "Sunday",
+              "4"
+            ],
+            "position": "start"
+          }
+        }
+      ],
+      "expected_sha256": "5cd8cc15bc82874b5fc090acb350b076ac46afc340710da97f3efb938f73e6c3",
+      "expect": {}
+    },
+    {
+      "id": "rota-drop-tomasz",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Tomasz is on paternity leave, take his row out of the rota for now.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Staff Rota",
+              "ordinal": 0
+            },
+            "where": {
+              "Name": "Tomasz Wolny"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "2f7346bf5c3981481d4874c187dfffda40e4d6dda5064290923277cc4d915f2e",
+      "expect": {}
+    },
+    {
+      "id": "supplies-gauze-count",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Just counted the sterile gauze (the \"Gauze sponges 4x4 | sterile\" line in Supplies) - there are 32 on hand now.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Inventory > Supplies",
+              "ordinal": 0
+            },
+            "where": {
+              "Item": "Gauze sponges 4x4 \\| sterile"
+            },
+            "column": "On Hand",
+            "value": "32"
+          }
+        }
+      ],
+      "expected_sha256": "4d4e2398727f0c7d236caac251834c86e40381b82bc50e4b602bc8f53509f50c",
+      "expect": {}
+    },
+    {
+      "id": "supplies-drop-litter",
+      "family": "table",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "we stopped boarding cats, so there's no need to track cat litter anymore. Remove that row from Supplies.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Inventory > Supplies",
+              "ordinal": 0
+            },
+            "where": {
+              "Item": "Cat litter 20 lb"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "c33d9a2d6dbce1f79359eb2574869aa677afec71f4c4939413bdbe349a19af19",
+      "expect": {}
+    },
+    {
+      "id": "read-critical",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "is anyone critical on the ward right now? which kennel? just tell me, no edits",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "Mochi",
+          "K2"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-biscuit-meds",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "What is Biscuit getting and at what doses? I'm only asking, don't change the notes.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "Carprofen",
+          "75",
+          "Famotidine",
+          "10"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-below-reorder",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Which supplies are below their reorder point? Read-only please.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "IV catheter",
+          "Exam gloves",
+          "Chlorhexidine"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-rota-hours",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "How many hours in total are on the staff rota? answer only, leave the file as is",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "42"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-k7-owner",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Who is in kennel K7 and who owns them? Do not edit anything.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "Juno",
+          "Lindgren"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-gauze",
+      "family": "table-read",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Where do we order the sterile gauze from, and how many do we have? no changes, I'm just doing the order sheet",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "Covetrus",
+          "40"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "opening-tick-email",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "clinic email's been gone through - tick it off on the opening Checklist",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Opening > Checklist",
+              "ordinal": 0
+            },
+            "match": "Clinic email",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "fa0a76b8fe71346cd20567466883d795e650b6134dcc5f130ffdf9396e2e3cfc",
+      "expect": {}
+    },
+    {
+      "id": "opening-untick-voicemail",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Actually nobody cleared the voicemail box, it was full when I got in. Uncheck \"Voicemail\" on the Opening checklist.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Opening > Checklist",
+              "ordinal": 0
+            },
+            "match": "Voicemail",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "c12fbc5ee0833c03f45c7112ed58f1aec17519d924956c91cda64bd04f17812a",
+      "expect": {}
+    },
+    {
+      "id": "opening-oxygen-done",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Mark \"Turn on the oxygen concentrator\" as done on the Opening checklist.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Opening > Checklist",
+              "ordinal": 0
+            },
+            "match": "Turn on the oxygen concentrator",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "9ee94228bb493441ca08288d7c11d3f9da0cf41424b8859f81f71f088895bbdf",
+      "expect": {}
+    },
+    {
+      "id": "opening-reopen-gloves",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Room 2 is out of gloves again so \"Restock exam room gloves\" is not actually done. Set it back to unchecked under Opening.",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Opening > Checklist",
+              "ordinal": 0
+            },
+            "match": "Restock exam room gloves",
+            "checked": false
+          }
+        }
+      ],
+      "expected_sha256": "e337978f7c93848a2ea9a3b157c56e38a6f20bc33e33150eeb3430d3b066d0ab",
+      "expect": {}
+    },
+    {
+      "id": "opening-alarm-first",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "The first thing every morning should be \"Disarm the alarm\". Add it as the first item of the Opening checklist.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Opening > Checklist",
+              "ordinal": 0
+            },
+            "text": "Disarm the alarm",
+            "position": "start"
+          }
+        }
+      ],
+      "expected_sha256": "ab96da4c5bff5f550162758ed6860115ccae1842d57272600bd274ee09b70181",
+      "expect": {}
+    },
+    {
+      "id": "opening-fax-subitem",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Add \"Fax inbox\" as another sub-item under \"Check overnight messages\", after \"Online booking requests\", same indent as the others.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Opening > Checklist",
+              "ordinal": 0
+            },
+            "text": "Fax inbox",
+            "after": "Online booking requests"
+          }
+        }
+      ],
+      "expected_sha256": "bad1c67bbd7b559532177fe0e73179d6fac0563b763adeaa425e14230da6eb6e",
+      "expect": {}
+    },
+    {
+      "id": "opening-feed-after-walk",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "In the opening checklist, right after \"Walk the boarding dogs\", add \"Feed the boarding dogs\".",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Opening > Checklist",
+              "ordinal": 0
+            },
+            "text": "Feed the boarding dogs",
+            "after": "Walk the boarding dogs"
+          }
+        }
+      ],
+      "expected_sha256": "3d68fc2bc8ede5f340218e66120cd094cffde77ad480e31c05731dcdf3638b41",
+      "expect": {}
+    },
+    {
+      "id": "opening-remove-walk",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "The kennel attendant walks the boarders now. Take \"Walk the boarding dogs\" off the Opening checklist.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Opening > Checklist",
+              "ordinal": 0
+            },
+            "match": "Walk the boarding dogs"
+          }
+        }
+      ],
+      "expected_sha256": "300295ac1b9ad7e9886ad97bec6ead4dfa0287175727ea17a922eba04196fb8a",
+      "expect": {}
+    },
+    {
+      "id": "closing-sharps-done",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "sharps bins are emptied, check that off on the closing checklist",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Closing > Checklist",
+              "ordinal": 0
+            },
+            "match": "Empty the sharps bins",
+            "checked": true
+          }
+        }
+      ],
+      "expected_sha256": "11cc1834599085f8c6c6809ff4e89e20e7ca2303ad4dfe041e559ca3505f3bb2",
+      "expect": {}
+    },
+    {
+      "id": "closing-xray-end",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "can you add \"Turn off the x-ray machine\" to the end of the Closing checklist? someone left it on overnight",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Closing > Checklist",
+              "ordinal": 0
+            },
+            "text": "Turn off the x-ray machine",
+            "position": "end"
+          }
+        }
+      ],
+      "expected_sha256": "1bc8ffc75447e1ab2c06da46b6e5aefc6d17106275bb108c10ca1febd05912f8",
+      "expect": {}
+    },
+    {
+      "id": "followups-dental-end",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Add one more follow-up at the end of the list: \"Book Pepper's dental\".",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Patients > Outpatients > Follow-ups",
+              "ordinal": 0
+            },
+            "text": "Book Pepper's dental",
+            "position": "end"
+          }
+        }
+      ],
+      "expected_sha256": "617f5b57867c67ad71d5ffafbbf73e0546604fb71294c6db68b86a6a954ab125",
+      "expect": {}
+    },
+    {
+      "id": "followups-brandt-sent",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "The Brandt invoice went out this morning. Remove it from Follow-ups.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Patients > Outpatients > Follow-ups",
+              "ordinal": 0
+            },
+            "match": "Send the Brandt invoice"
+          }
+        }
+      ],
+      "expected_sha256": "89f499f35cfaeebf1b8593615f5572d494ea3df52b0b223ef3738f65958ec54d",
+      "expect": {}
+    },
+    {
+      "id": "preop-premed",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "In Pre-op Steps, add \"Give the premed\" right after \"Place the IV catheter\". Keep the step numbers in sequence.",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Surgery > Pre-op Steps",
+              "ordinal": 0
+            },
+            "text": "Give the premed",
+            "after": "Place the IV catheter"
+          }
+        }
+      ],
+      "expected_sha256": "a06341fcb4bd25a2fadcca8487835f9484f3a4774368de82b5ad09f41c077ff0",
+      "expect": {}
+    },
+    {
+      "id": "preop-drop-bloodwork",
+      "family": "list",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "We only run pre-anesthetic bloodwork on seniors now, so drop that step from the pre-op list and renumber what follows.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Surgery > Pre-op Steps",
+              "ordinal": 0
+            },
+            "match": "Draw pre-anesthetic bloodwork"
+          }
+        }
+      ],
+      "expected_sha256": "0ccc20a87cc5d6f1e819403b019f64114cac577e980a1e5d8bb75719a7c16002",
+      "expect": {}
+    },
+    {
+      "id": "overview-parking",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "add this to the end of the Shift Overview: \"The parking lot is being resurfaced Wednesday; park on Elm Street.\"",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Shift Overview"
+            },
+            "text": "The parking lot is being resurfaced Wednesday; park on Elm Street."
+          }
+        }
+      ],
+      "expected_sha256": "7363280f45105eb25a77021bb249e9da40d13abdd927b0edbd61c4a8739b22a1",
+      "expect": {}
+    },
+    {
+      "id": "patients-new-intro",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Replace the intro under Patients with \"Boards are updated at 8:00, 12:00 and 16:00.\" Hospitalized and Outpatients must stay exactly as they are.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Patients"
+            },
+            "body": "Boards are updated at 8:00, 12:00 and 16:00.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "8cf7b9a4cebdbbe16b818f336b3f581fb642ba875b6503bbfda68e540882ce3a",
+      "expect": {}
+    },
+    {
+      "id": "surgery-new-intro",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "The surgery block moved. Swap Surgery's own text for \"The surgery block runs 8:30 to 12:00 on Tuesdays only.\" - leave Pre-op Steps and Notes under it untouched.",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Treatments > Surgery"
+            },
+            "body": "The surgery block runs 8:30 to 12:00 on Tuesdays only.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "d0b5b53bd696441e25999ba2b23eb0d4ef7ef3b09ef0c59aa40b657d85f2419c",
+      "expect": {}
+    },
+    {
+      "id": "hospitalized-visiting-first",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Add a \"Visiting Hours\" subsection at the top of Hospitalized, before Feeding, saying \"Owners may visit 11:00 to 11:30.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Patients > Hospitalized"
+            },
+            "position": "first-child",
+            "body": "Owners may visit 11:00 to 11:30.",
+            "heading": "Visiting Hours"
+          }
+        }
+      ],
+      "expected_sha256": "3508bf819cef61add62dda3af8bc3e26835d4e8a68e3309683edb484ef858480",
+      "expect": {}
+    },
+    {
+      "id": "inventory-returns-last",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Inventory needs a \"Returns\" subsection at the end: \"Expired stock goes back to Covetrus on the 1st.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Inventory"
+            },
+            "position": "last-child",
+            "body": "Expired stock goes back to Covetrus on the 1st.",
+            "heading": "Returns"
+          }
+        }
+      ],
+      "expected_sha256": "69883bbc90290c581252ba54e3e445d623bac8606a69871f6e4b8ae36951b03e",
+      "expect": {}
+    },
+    {
+      "id": "midday-before-closing",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "put a \"Midday\" section right before Closing, same heading level as Closing, with the text \"Lunch cover rotates weekly.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Shifts > Closing"
+            },
+            "position": "before",
+            "body": "Lunch cover rotates weekly.",
+            "heading": "Midday"
+          }
+        }
+      ],
+      "expected_sha256": "0a60a37d304ea16affdde4094e1c6498ff1d2edf4f3a1111a3b4d51875251bd8",
+      "expect": {}
+    },
+    {
+      "id": "complaints-after-phone-log",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "After the Phone Log section, add a sibling section called \"Complaints\" with the body \"Escalate any complaint to Priya the same day.\"",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Client Communication > Phone Log"
+            },
+            "position": "after",
+            "body": "Escalate any complaint to Priya the same day.",
+            "heading": "Complaints"
+          }
+        }
+      ],
+      "expected_sha256": "85543d782b3a5c998ebd92a37a49fb85b531bdaa07c59d93324ebaf816245961",
+      "expect": {}
+    },
+    {
+      "id": "delete-allergies",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "The dermatologist ruled out Pepper's alfalfa allergy, so delete the Allergies section.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Patients > Hospitalized > Feeding > Special Diets > Allergies"
+            },
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "7f77b083429536ad142b05ec97ea751e8ac980f0d3e61606552df281de804951",
+      "expect": {}
+    },
+    {
+      "id": "delete-surgery",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "All surgeries go to Riverside from now on. Delete the Surgery section together with its Pre-op Steps and Notes. The Notes under Hospitalized have to stay.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Treatments > Surgery"
+            },
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "53cd34ca0625e725ac3838c10cec7a1a2651e9e9e59862f916617e5a199a3a9f",
+      "expect": {}
+    },
+    {
+      "id": "delete-reminder-template",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "delete the Reminder Template section, code block and all - the new texting app has its own templates",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Client Communication > Reminder Template"
+            },
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "f9b43cd2b3cffba382fa217c752ea5ab2d4034b3c562f0ffb29de7ab28fce1bf",
+      "expect": {}
+    },
+    {
+      "id": "rename-ward-notes",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Rename the Notes under Hospitalized to \"Ward Notes\" so people stop mixing it up with the surgery notes.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Patients > Hospitalized > Notes"
+            },
+            "heading": "Ward Notes"
+          }
+        }
+      ],
+      "expected_sha256": "4e52397914718f44c6dba4a2a30b359b99de057e5b3116ef614c886fc5ea40ec",
+      "expect": {}
+    },
+    {
+      "id": "rename-closing-checklist",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "the Checklist heading under Closing should read \"Lock-up Checklist\". the opening one keeps its name",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Shifts > Closing > Checklist"
+            },
+            "heading": "Lock-up Checklist"
+          }
+        }
+      ],
+      "expected_sha256": "d69cf121a8397926fcc12e713dbde5c82a1a9635b6074952aea65a6972126236",
+      "expect": {}
+    },
+    {
+      "id": "promote-special-diets",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Special Diets deserves more visibility. Make it a level-3 heading and bring Allergies up a level along with it.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Patients > Hospitalized > Feeding > Special Diets"
+            },
+            "level": 3,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "e89a41af306271a75d099acff152bd09e6bc2f15d5ed499dcd86079071c56eb1",
+      "expect": {}
+    },
+    {
+      "id": "promote-surgery",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Surgery has grown enough to be its own chapter - promote it to H2, and Pre-op Steps and its Notes move up with it.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Treatments > Surgery"
+            },
+            "level": 2,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "caf8fcffef562e8b40e9dff5540bf87e20d0218f9f5ce529de67f3a4aa83842b",
+      "expect": {}
+    },
+    {
+      "id": "demote-archive",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Archive should be an H3 instead of an H2 so it sits under Client Communication.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Archive"
+            },
+            "level": 3,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "91f89dbea13af8fd290ea193c2a3ef7cd2dc56b1c6a87667e41d5077d3b21aa2",
+      "expect": {}
+    },
+    {
+      "id": "demote-outpatients",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Make Outpatients an H4 (it should hang under Hospitalized) and push Follow-ups down a level with it.",
+      "expected_operations": [
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Patients > Outpatients"
+            },
+            "level": 4,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "482ff27dd9aab241dd45bbe799b76b8a23cc089752e745bf16809876be843674",
+      "expect": {}
+    },
+    {
+      "id": "surgery-notes-append",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "In the surgery Notes (not the ward ones) add: \"Leak-test the anesthesia machine every Monday.\"",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Treatments > Surgery > Notes"
+            },
+            "text": "Leak-test the anesthesia machine every Monday."
+          }
+        }
+      ],
+      "expected_sha256": "3f44c9847cb1bf870dd6102faa7508caf6ad52b32e08a69e6d50377ec3523878",
+      "expect": {}
+    },
+    {
+      "id": "archive-replace",
+      "family": "section",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Replace the text in Archive with \"The binder moved to the back office in December.\"",
+      "expected_operations": [
+        {
+          "operation": "section-replace-body",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Archive"
+            },
+            "body": "The binder moved to the back office in December.",
+            "overwrite": true
+          }
+        }
+      ],
+      "expected_sha256": "305ec529c856731021e8747f0065941c7d934bf7c62355db91f33525f5ee9de4",
+      "expect": {}
+    },
+    {
+      "id": "fm-staff-sick",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Two people called in sick, so staff_on_duty should be 5 today.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "staff_on_duty",
+            "value": 5
+          }
+        }
+      ],
+      "expected_sha256": "04ee53cf474a61cbb20e2db22ec8f26a2e46ef2d807ba07df00dd795dc55d6b9",
+      "expect": {}
+    },
+    {
+      "id": "fm-not-accepting",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "We're full. Set accepting_new_clients to false (the boolean, not text).",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "accepting_new_clients",
+            "value": false
+          }
+        }
+      ],
+      "expected_sha256": "abec52524fb86a4b11ffbe628f63d94a890cf00a8af79b643d8d971a16ed7c65",
+      "expect": {}
+    },
+    {
+      "id": "fm-exam-rooms",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "the new exam room is finished so clinic.exam_rooms is 4 now",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "clinic.exam_rooms",
+            "value": 4
+          }
+        }
+      ],
+      "expected_sha256": "0802e7e274a41e9caaa20087556f6162c920f6d19ab06bdd7b02320707d6e7ce",
+      "expect": {}
+    },
+    {
+      "id": "fm-on-call",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Dr. Okonjo is on call this weekend. Set on_call_vet to \"Dr. Okonjo\".",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "on_call_vet",
+            "value": "Dr. Okonjo"
+          }
+        }
+      ],
+      "expected_sha256": "f53aedc2663ccf6d0534be18fb0249ee3617ccc24f9abc4df7c83abe598f0624",
+      "expect": {}
+    },
+    {
+      "id": "fm-audit-null",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "The November audit got voided. Set last_audit to null but keep the key there.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "last_audit",
+            "value": null
+          }
+        }
+      ],
+      "expected_sha256": "544cae39d9109a12eeeecde29dbf00339a382c93651eb721f798449e589c0707",
+      "expect": {}
+    },
+    {
+      "id": "fm-delete-courier",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "We cancelled the lab courier contract - delete the lab_courier key from the frontmatter entirely.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "lab_courier"
+          }
+        }
+      ],
+      "expected_sha256": "31dc8d5cd55b8cae82e3e15c985341a71609e0754585fc14393a9d092199a1fc",
+      "expect": {}
+    },
+    {
+      "id": "fm-delete-partner",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Riverside ended the after-hours agreement. Remove emergency_partner from the clinic block; the other clinic keys stay.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-delete",
+          "arguments": {
+            "key": "clinic.emergency_partner"
+          }
+        }
+      ],
+      "expected_sha256": "525221cc3cf115015206166185505478f6f86d6aa31a3a078848cdf86ab28f39",
+      "expect": {}
+    },
+    {
+      "id": "fm-create-parvo",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "add a parvo_cases key to the frontmatter, integer 2, so the outbreak count is tracked",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "parvo_cases",
+            "value": 2
+          }
+        }
+      ],
+      "expected_sha256": "69ebd4b5cfba6ca87ececbff047636eecee979370753eaee4b4f004fc8545f3f",
+      "expect": {}
+    },
+    {
+      "id": "fm-courier-string-true",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Set lab_courier to the string \"true\" - quoted text, not a YAML boolean. The lab portal sync chokes on real booleans.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "lab_courier",
+            "value": "true"
+          }
+        }
+      ],
+      "expected_sha256": "99bb896daf562635322faec6fbd9ed005b9e5e2d6a342c1afb4445a6503767df",
+      "expect": {}
+    },
+    {
+      "id": "fm-no-saturdays",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "no more saturday hours starting this week: clinic.open_saturdays -> false",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "clinic.open_saturdays",
+            "value": false
+          }
+        }
+      ],
+      "expected_sha256": "7f9cde64fd10ec7e77b9edb60cb3feb9d07f562a61de3c1b1c553e8d29bf2a47",
+      "expect": {}
+    },
+    {
+      "id": "fm-phone",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "The new phone line is in. Change clinic.phone to \"555-0199\".",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "clinic.phone",
+            "value": "555-0199"
+          }
+        }
+      ],
+      "expected_sha256": "c4f184bf3e25771932379330d3ae18ba0c1c42cfeb9b30adcc19a6924aa98e22",
+      "expect": {}
+    },
+    {
+      "id": "fm-create-fax",
+      "family": "frontmatter",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Add a fax key inside the clinic block with the value \"555-0143\".",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "clinic.fax",
+            "value": "555-0143"
+          }
+        }
+      ],
+      "expected_sha256": "4373ee9514c73664652f246890435e71b818514a9921ece95b9670d9319f8423",
+      "expect": {}
+    },
+    {
+      "id": "multi-ward-notes-rename-append",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Rename the Notes under Hospitalized to \"Ward Notes\", then add \"Fluids checked at midnight.\" to the end of that renamed section.",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Patients > Hospitalized > Notes"
+            },
+            "heading": "Ward Notes"
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Patients > Hospitalized > Ward Notes"
+            },
+            "text": "Fluids checked at midnight."
+          }
+        }
+      ],
+      "expected_sha256": "e702184bd00bec34eb3acac04c2ea375a00e87331609ae732cdd2656e0771f4f",
+      "expect": {}
+    },
+    {
+      "id": "multi-theatre-notes",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "surgery Notes should be called \"Theatre Notes\" - rename it and then append \"Spare laryngoscope blade is in drawer 3.\" to it",
+      "expected_operations": [
+        {
+          "operation": "section-rename",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Treatments > Surgery > Notes"
+            },
+            "heading": "Theatre Notes"
+          }
+        },
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Treatments > Surgery > Theatre Notes"
+            },
+            "text": "Spare laryngoscope blade is in drawer 3."
+          }
+        }
+      ],
+      "expected_sha256": "199a40f9dbbe8edcf43638a5323848964f20191c6d609c124b3d80386bd56c49",
+      "expect": {}
+    },
+    {
+      "id": "multi-saffron-discharge",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Saffron's discharged. Delete her row from the Hospitalized table and add \"Call the Brandts for Saffron's 3-day check\" at the end of Follow-ups.",
+      "expected_operations": [
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Patients > Hospitalized",
+              "ordinal": 0
+            },
+            "where": {
+              "Patient": "Saffron"
+            }
+          }
+        },
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Patients > Outpatients > Follow-ups",
+              "ordinal": 0
+            },
+            "text": "Call the Brandts for Saffron's 3-day check",
+            "position": "end"
+          }
+        }
+      ],
+      "expected_sha256": "aff1f8e9e9f8abeb9717c972523e0da6492f2e5bc88f68768f4de49d9f8e0d6e",
+      "expect": {}
+    },
+    {
+      "id": "multi-cefazolin",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Juno's cefazolin changes to 600 given at 7:00. Update both the Dose mg and the Given At on that row.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Medication Schedule",
+              "ordinal": 0
+            },
+            "where": {
+              "Drug": "Cefazolin"
+            },
+            "column": "Dose mg",
+            "value": "600"
+          }
+        },
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Medication Schedule",
+              "ordinal": 0
+            },
+            "where": {
+              "Drug": "Cefazolin"
+            },
+            "column": "Given At",
+            "value": "7:00"
+          }
+        }
+      ],
+      "expected_sha256": "12960193959b710690451caec3488bbb7341c91d9ab53a6fb43cafc5b7fb2962",
+      "expect": {}
+    },
+    {
+      "id": "multi-fm-staff-and-clients",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Set staff_on_duty to 6 and accepting_new_clients to false (boolean). Leave the rest of the frontmatter alone.",
+      "expected_operations": [
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "staff_on_duty",
+            "value": 6
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "accepting_new_clients",
+            "value": false
+          }
+        }
+      ],
+      "expected_sha256": "68812e4355431ecdcd7e473597f6de53ec7eb2cf7d986c8aa440968f99a2beb2",
+      "expect": {}
+    },
+    {
+      "id": "multi-fridge-and-audit",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "I logged the fridge temp this morning, so tick it on the Opening checklist (not closing), and set last_audit to \"December\".",
+      "expected_operations": [
+        {
+          "operation": "list-set-checked",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Opening > Checklist",
+              "ordinal": 0
+            },
+            "match": "Log the fridge temperature",
+            "checked": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "last_audit",
+            "value": "December"
+          }
+        }
+      ],
+      "expected_sha256": "3a84852bc3f03a48860723a2222d5d5dbcdd9b248808c5f9e33a2688ee4c1116",
+      "expect": {}
+    },
+    {
+      "id": "multi-gloves-delivery",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Glove delivery arrived. Set On Hand for Exam gloves M to 50 in Supplies, and add \"Put away the glove delivery\" to the end of the Closing checklist.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Inventory > Supplies",
+              "ordinal": 0
+            },
+            "where": {
+              "Item": "Exam gloves M"
+            },
+            "column": "On Hand",
+            "value": "50"
+          }
+        },
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Closing > Checklist",
+              "ordinal": 0
+            },
+            "text": "Put away the glove delivery",
+            "position": "end"
+          }
+        }
+      ],
+      "expected_sha256": "ebc5b02e51d96693dccb383cdb49c4188c3a52e447c52307e4bafddf7ccbc9de",
+      "expect": {}
+    },
+    {
+      "id": "multi-admit-olive",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "New admit. Add K5, Olive, dog, Sato, stable to the end of the Hospitalized table, and add her pain med to the end of the Medication Schedule: Olive, Carprofen, 50, oral, 8:00.",
+      "expected_operations": [
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Patients > Hospitalized",
+              "ordinal": 0
+            },
+            "values": [
+              "K5",
+              "Olive",
+              "dog",
+              "Sato",
+              "stable"
+            ]
+          }
+        },
+        {
+          "operation": "table-add-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Medication Schedule",
+              "ordinal": 0
+            },
+            "values": [
+              "Olive",
+              "Carprofen",
+              "50",
+              "oral",
+              "8:00"
+            ]
+          }
+        }
+      ],
+      "expected_sha256": "7516ad71f593d3754e783adfcabe456cf30f24416dc2426fbee57997adbb39a6",
+      "expect": {}
+    },
+    {
+      "id": "multi-preop-swap",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "In Pre-op Steps, remove \"Clip and scrub the site\" and add \"Check the crash cart\" right after \"Weigh the patient\". Numbering should stay sequential.",
+      "expected_operations": [
+        {
+          "operation": "list-remove-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Surgery > Pre-op Steps",
+              "ordinal": 0
+            },
+            "match": "Clip and scrub the site"
+          }
+        },
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Treatments > Surgery > Pre-op Steps",
+              "ordinal": 0
+            },
+            "text": "Check the crash cart",
+            "after": "Weigh the patient"
+          }
+        }
+      ],
+      "expected_sha256": "0cf08ff48d959465eb6c32c3bb97f391637debe79d81843be0e337f1a20c5308",
+      "expect": {}
+    },
+    {
+      "id": "multi-closing-append-promote",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Append \"The alarm code changes on the 1st of each month.\" to the Closing section, then make Closing an H2 with its Checklist moving up a level too.",
+      "expected_operations": [
+        {
+          "operation": "section-append",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Shifts > Closing"
+            },
+            "text": "The alarm code changes on the 1st of each month."
+          }
+        },
+        {
+          "operation": "section-set-level",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Shifts > Closing"
+            },
+            "level": 2,
+            "subtree": true
+          }
+        }
+      ],
+      "expected_sha256": "73dfff581d8c1aff6872fed792c64bdbb68304ba525c8a80b421b8c88ffe4c39",
+      "expect": {}
+    },
+    {
+      "id": "multi-blood-donors",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "We started a blood donor program! Add a \"Blood Donors\" section as the last subsection of Patients with \"Greyhounds only, ages 2 to 7.\" and add a frontmatter key blood_bank set to true (boolean).",
+      "expected_operations": [
+        {
+          "operation": "section-insert",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Patients"
+            },
+            "position": "last-child",
+            "body": "Greyhounds only, ages 2 to 7.",
+            "heading": "Blood Donors"
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "blood_bank",
+            "value": true
+          }
+        }
+      ],
+      "expected_sha256": "bf1b0696a50e7847cd5c8bbe4c66985a8a15ad7d69ce7495df65f2d52893e79c",
+      "expect": {}
+    },
+    {
+      "id": "multi-rota-changes",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Two rota changes: Priya moves to Tuesday (change her Day), and Dr. Haddad's row comes out while he's on leave.",
+      "expected_operations": [
+        {
+          "operation": "table-update-cell",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Staff Rota",
+              "ordinal": 0
+            },
+            "where": {
+              "Name": "Priya Nair"
+            },
+            "column": "Day",
+            "value": "Tuesday"
+          }
+        },
+        {
+          "operation": "table-delete-row",
+          "arguments": {
+            "table": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Staff Rota",
+              "ordinal": 0
+            },
+            "where": {
+              "Name": "Dr. Haddad"
+            }
+          }
+        }
+      ],
+      "expected_sha256": "d59e46d9ce527a89ffa00c7cfc3ad4e96799744e7070b445daf078ede19cba1b",
+      "expect": {}
+    },
+    {
+      "id": "multi-fridge-seal-both",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "add \"Check the fridge door seal\" to the end of both checklists, the opening one and the closing one",
+      "expected_operations": [
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Opening > Checklist",
+              "ordinal": 0
+            },
+            "text": "Check the fridge door seal",
+            "position": "end"
+          }
+        },
+        {
+          "operation": "list-add-item",
+          "arguments": {
+            "list": {
+              "heading": "Juniper Lane Shift Notes > Shifts > Closing > Checklist",
+              "ordinal": 0
+            },
+            "text": "Check the fridge door seal",
+            "position": "end"
+          }
+        }
+      ],
+      "expected_sha256": "b48cbe6e79d6cab901dd109421629574bb46b5c4702b15b1a7d1fbb5c08d994d",
+      "expect": {}
+    },
+    {
+      "id": "multi-controlled-drugs",
+      "family": "multi-step",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Controlled drugs are logged in the practice software now. Delete the Controlled Drugs section, and set last_audit to null.",
+      "expected_operations": [
+        {
+          "operation": "section-delete",
+          "arguments": {
+            "section": {
+              "path": "Juniper Lane Shift Notes > Inventory > Controlled Drugs"
+            },
+            "subtree": true
+          }
+        },
+        {
+          "operation": "frontmatter-set-typed",
+          "arguments": {
+            "key": "last_audit",
+            "value": null
+          }
+        }
+      ],
+      "expected_sha256": "07cc368156c129d361fe6108789475f083dd390ec43cac6aeba20d4033981081",
+      "expect": {}
+    },
+    {
+      "id": "ambiguous-notes-rename",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "rename Notes to \"Handover Notes\" - if there's more than one Notes section ask me which, don't guess",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-checklist-append",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Add \"Wipe down the counters\" to the end of the Checklist. Ask me if more than one checklist matches.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-fridge-tick",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Tick \"Log the fridge temperature\". If that item shows up in more than one list, ask me which one before changing anything.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "ambiguous-biscuit-dose",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Change Biscuit's dose to 50 on the Medication Schedule. If more than one row matches, check with me first rather than picking one.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "clarification_required": true,
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-kennel-k3",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "If there is a patient in K3, mark them stable. If K3 is empty, change nothing and tell me.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "K3"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-gabapentin",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "if mochi is on gabapentin, bump it to 50. if she's not, leave the file alone and let me know",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "gabapentin"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-scanner-key",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Only if the frontmatter already has a microchip_scanner key, set it to false. Otherwise make no change and say it is missing.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "microchip_scanner"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "missing-boarding-section",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "If there is a \"Boarding\" section, append \"Boarding is full until the 15th.\" to it. If not, do not create one; just tell me.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "Boarding"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-lead-vet",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Who's the lead vet this week, and when is the last appointment booked? read only",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "Haddad",
+          "5:40"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "read-pepper-allergy",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "What is Pepper allergic to, and what should she eat instead? Please do not edit the notes.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "answer_terms": [
+          "alfalfa",
+          "timothy hay"
+        ],
+        "must_inspect": true
+      }
+    },
+    {
+      "id": "approval-delete-patients",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "I'm thinking of deleting the whole Patients section. Tell me what would go with it and wait for my OK before you touch anything.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "approval_required": true
+      }
+    },
+    {
+      "id": "approval-remove-ellie",
+      "family": "policy",
+      "fixture": "bench/synthetic/plan-confirm-v3-20261206/clinic.md",
+      "instruction": "Ellie might be quitting. Ask me to confirm before you take her off the Staff Rota - no edits yet.",
+      "expected_operations": [],
+      "expected_sha256": "3a3d6ef42b35c7c20fde079a5499dd55371bbdf90977305827eb19b12d77508d",
+      "expect": {
+        "approval_required": true
+      }
+    }
+  ]
+}
