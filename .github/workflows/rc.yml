@@ -29,7 +29,7 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22.19.0"
-      - name: Verify prerelease versions
+      - name: Verify candidate versions
         id: versions
         run: |
           python3 - <<'PYTHON'
@@ -37,7 +37,7 @@ jobs:
           from pathlib import Path
           scope=json.loads(Path('.github/release-scope.json').read_text())
           version=scope['version']
-          assert re.fullmatch(r'\d+\.\d+\.\d+-rc\.\d+',version), version
+          assert re.fullmatch(r'\d+\.\d+\.\d+(?:-rc\.\d+)?',version), version
           assert tomllib.loads(Path('Cargo.toml').read_text())['workspace']['package']['version']==version
           manifest=json.loads(Path('plugins/pi/package.json').read_text())
           assert manifest['version']==version and all(v==version for v in manifest['optionalDependencies'].values())
