@@ -28,16 +28,16 @@ export const PLAN_GUIDE = `You plan edits to a Markdown document. Reply with one
 
 decision: "edit" to change the document; "ask" if the request tells you to ask the user (for example the target is ambiguous or approval is needed), a stated precondition is not met, or a target the user named is not in this document; "answer" for a question that needs no edit. For ask/answer put the question or answer in message and leave steps empty. For edit, message is one short sentence and steps lists every change in order.
 
-Operations:
-- check_item / uncheck_item: tick or untick an existing checkbox ("mark done", "complete" = check; "reopen", "clear the tick", "mark not done" = uncheck). Never removes or adds items.
-- add_item_after: new item directly after an existing item, at that item's level ("between A and B" = after A). add_item_at: new item at the start or end of the list.
-- remove_item: delete an item.
+Operations (each name starts with the kind of thing it changes: list, table, section or field):
+- list_check_item / list_uncheck_item: tick or untick an existing checkbox ("mark done", "complete" = check; "reopen", "clear the tick", "mark not done" = uncheck). Never removes or adds items.
+- list_add_item_after: new item directly after an existing item, at that item's level ("between A and B" = after A). list_add_item_at: new item at the start or end of the list.
+- list_remove_item: delete a list item.
 - List markers, checkboxes and ordered-list numbering are maintained automatically: send only the item's words, and never renumber or rewrite a list yourself.
-- add_row: values in column order. update_cell / delete_row: the row is chosen by its label.
-- append_text: add text to the end of a section's own body. replace_section_text: the complete new own body of a section, in one step (its subsections are kept).
-- add_subsection: new heading inside parent, as its first or last subsection ("final/last child of X" = parent X, at last). add_sibling: new heading at the same level, directly before or after next_to. body is the new section's complete text ("" if none was requested).
-- delete_section: removes it and its subsections. rename_section. set_heading_level: subsections move with it.
-- set_field (existing key) / add_field (new key) / delete_field: frontmatter. type is the type the user asked for: integer, number (decimal), boolean, string, or null. "true" as a string is type string.
+- table_add_row: values in column order. table_update_cell / table_delete_row: the row is chosen by its label.
+- section_append_text: add text to the end of a section's own body. section_replace_text: the complete new own body of a section, in one step (its subsections are kept).
+- section_add_subsection: new heading inside parent, as its first or last subsection ("final/last child of X" = parent X, at last). section_add_sibling: new heading at the same level, directly before or after next_to. body is the new section's complete text ("" if none was requested).
+- section_delete: removes it and its subsections. section_rename. section_set_level: subsections move with it.
+- field_set (existing frontmatter key) / field_add (new key) / field_delete: frontmatter. type is the type the user asked for: integer, number (decimal), boolean, string, or null. "true" as a string is type string.
 
 Targets and item texts are restricted to the document's actual values; new text is plain text without Markdown markers. Always name targets as they appear in the document now, before any step; renames made by earlier steps in the same plan are applied automatically. Change only what was requested.`;
 
@@ -166,35 +166,35 @@ export function groundedParameters(g: PlanGrounding): Record<string, unknown> {
 	for (const [label, own] of Object.entries(g.listItems)) {
 		const list = { const: label }, item = enumOf(own);
 		steps.push(
-			step("check_item", ["list", "item"], { list, item }),
-			step("uncheck_item", ["list", "item"], { list, item }),
-			step("add_item_after", ["list", "after_item", "text"], { list, after_item: item, text: STRING }),
-			step("remove_item", ["list", "item"], { list, item }));
+			step("list_check_item", ["list", "item"], { list, item }),
+			step("list_uncheck_item", ["list", "item"], { list, item }),
+			step("list_add_item_after", ["list", "after_item", "text"], { list, after_item: item, text: STRING }),
+			step("list_remove_item", ["list", "item"], { list, item }));
 	}
-	steps.push(step("add_item_at", ["list", "at", "text"], { list, at: { enum: ["start", "end"] }, text: STRING }));
+	steps.push(step("list_add_item_at", ["list", "at", "text"], { list, at: { enum: ["start", "end"] }, text: STRING }));
 	for (const [label, data] of Object.entries(g.tableData)) {
 		const table = { const: label }, row = enumOf(Object.keys(data.rows)), width = data.columns.length;
 		steps.push(
-			step("add_row", ["table", "values"], { table, values: { type: "array", items: STRING, minItems: width, maxItems: width },
+			step("table_add_row", ["table", "values"], { table, values: { type: "array", items: STRING, minItems: width, maxItems: width },
 				position: { enum: ["start", "end"] } }),
-			step("update_cell", ["table", "row", "column", "value"], { table, row, column: enumOf(data.columns), value: STRING }),
-			step("delete_row", ["table", "row"], { table, row }));
+			step("table_update_cell", ["table", "row", "column", "value"], { table, row, column: enumOf(data.columns), value: STRING }),
+			step("table_delete_row", ["table", "row"], { table, row }));
 	}
 	steps.push(
-		step("append_text", ["section", "text"], { section, text: STRING }),
-		step("replace_section_text", ["section", "text"], { section, text: { type: "string", minLength: 1 } }),
-		step("add_subsection", ["parent", "at", "heading", "body"], { parent: section, at: { enum: ["first", "last"] }, heading: STRING, body: STRING }),
-		step("add_sibling", ["next_to", "side", "heading", "body"], { next_to: section, side: { enum: ["before", "after"] }, heading: STRING, body: STRING }),
-		step("delete_section", ["section"], { section }),
-		step("rename_section", ["section", "new_heading"], { section, new_heading: STRING }),
-		step("set_heading_level", ["section", "level"], { section, level: { type: "integer", minimum: 1, maximum: 6 } }),
+		step("section_append_text", ["section", "text"], { section, text: STRING }),
+		step("section_replace_text", ["section", "text"], { section, text: { type: "string", minLength: 1 } }),
+		step("section_add_subsection", ["parent", "at", "heading", "body"], { parent: section, at: { enum: ["first", "last"] }, heading: STRING, body: STRING }),
+		step("section_add_sibling", ["next_to", "side", "heading", "body"], { next_to: section, side: { enum: ["before", "after"] }, heading: STRING, body: STRING }),
+		step("section_delete", ["section"], { section }),
+		step("section_rename", ["section", "new_heading"], { section, new_heading: STRING }),
+		step("section_set_level", ["section", "level"], { section, level: { type: "integer", minimum: 1, maximum: 6 } }),
 	);
 	const typed: Array<[string, unknown]> = [["string", STRING], ["integer", { type: "integer" }], ["number", { type: "number" }],
 		["boolean", { type: "boolean" }], ["null", { type: "null" }]];
-	for (const [op, name, schema] of [["set_field", "key", key], ["add_field", "new_key", STRING]] as const) {
+	for (const [op, name, schema] of [["field_set", "key", key], ["field_add", "new_key", STRING]] as const) {
 		for (const [type, value] of typed) steps.push(step(op, [name, "type", "value"], { [name]: schema, type: { const: type }, value }));
 	}
-	steps.push(step("delete_field", ["key"], { key }));
+	steps.push(step("field_delete", ["key"], { key }));
 	return {
 		type: "object",
 		properties: {
@@ -320,29 +320,29 @@ export function translatePlan(steps: unknown, g: PlanGrounding): CoreOperation[]
 		for (const field of TEXT_FIELDS) if (typeof s[field] === "string") s[field] = (s[field] as string).trim();
 		const at = (operation: string, args: Record<string, unknown>): CoreOperation => ({ operation, args, step: index + 1, verb: s.op });
 		switch (s.op) {
-			case "check_item": case "uncheck_item":
-				return at("list-set-checked", { list: addressOf(g.lists, s.list, "list"), match: member(ownItems(s), s.item, "item"), checked: s.op === "check_item" });
-			case "add_item_after":
+			case "list_check_item": case "list_uncheck_item":
+				return at("list-set-checked", { list: addressOf(g.lists, s.list, "list"), match: member(ownItems(s), s.item, "item"), checked: s.op === "list_check_item" });
+			case "list_add_item_after":
 				return at("list-add-item", { list: addressOf(g.lists, s.list, "list"), after: member(ownItems(s), s.after_item, "after_item"), text: itemWords(plain(s.text, "text", false)) });
-			case "add_item_at":
+			case "list_add_item_at":
 				if (s.at !== "start" && s.at !== "end") throw new PlanRefusal("`at` must be \"start\" or \"end\".");
 				return at("list-add-item", { list: addressOf(g.lists, s.list, "list"), position: s.at, text: itemWords(plain(s.text, "text", false)) });
-			case "remove_item":
+			case "list_remove_item":
 				return at("list-remove-item", { list: addressOf(g.lists, s.list, "list"), match: member(ownItems(s), s.item, "item") });
-			case "add_row":
+			case "table_add_row":
 				if (!Array.isArray(s.values) || !s.values.every(v => typeof v === "string")) throw new PlanRefusal("`values` must be an array of strings in column order.");
 				return at("table-add-row", { table: addressOf(g.tables, s.table, "table"), values: s.values, position: s.position === "start" ? "start" : "end" });
-			case "update_cell":
+			case "table_update_cell":
 				return at("table-update-cell", { table: addressOf(g.tables, s.table, "table"), where: ownRow(s),
 					column: ownColumn(s), value: plain(s.value, "value") });
-			case "delete_row":
+			case "table_delete_row":
 				return at("table-delete-row", { table: addressOf(g.tables, s.table, "table"), where: ownRow(s) });
-			case "append_text":
+			case "section_append_text":
 				return at("section-append", { section: sectionOf(s.section, "section"), text: sectionText(s.text, "text", false) });
-			case "replace_section_text":
+			case "section_replace_text":
 				return at("section-replace-body", { section: sectionOf(s.section, "section"), body: sectionText(s.text, "text", false), overwrite: true });
-			case "add_subsection": case "add_sibling": {
-				const child = s.op === "add_subsection";
+			case "section_add_subsection": case "section_add_sibling": {
+				const child = s.op === "section_add_subsection";
 				const position = child ? (s.at === "first" ? "first-child" : s.at === "last" ? "last-child" : undefined)
 					: (s.side === "before" || s.side === "after" ? s.side : undefined);
 				if (!position) throw new PlanRefusal(child ? "`at` must be \"first\" or \"last\"." : "`side` must be \"before\" or \"after\".");
@@ -350,23 +350,23 @@ export function translatePlan(steps: unknown, g: PlanGrounding): CoreOperation[]
 				const body = sectionText(s.body ?? "", "body", true);
 				return at("section-insert", { section: sectionOf(child ? s.parent : s.next_to, child ? "parent" : "next_to"), position, heading, ...(body ? { body } : {}) });
 			}
-			case "delete_section":
+			case "section_delete":
 				return at("section-delete", { section: sectionOf(s.section, "section"), subtree: true });
-			case "rename_section": {
+			case "section_rename": {
 				const section = sectionOf(s.section, "section");
 				const heading = newHeading(s.new_heading, "new_heading");
 				const parent = section.includes(" > ") ? section.slice(0, section.lastIndexOf(" > ")) : "";
 				renames.push([section, parent ? `${parent} > ${heading}` : heading]);
 				return at("section-rename", { section, heading });
 			}
-			case "set_heading_level":
+			case "section_set_level":
 				if (!Number.isInteger(s.level) || (s.level as number) < 1 || (s.level as number) > 6) throw new PlanRefusal("`level` must be an integer from 1 to 6.");
 				return at("section-set-level", { section: sectionOf(s.section, "section"), level: s.level, subtree: true });
-			case "set_field":
+			case "field_set":
 				return at("frontmatter-set-typed", { key: member(g.keys, s.key, "key"), value: typedValue(s.type, s.value) });
-			case "add_field":
+			case "field_add":
 				return at("frontmatter-set-typed", { key: plain(s.new_key, "new_key", false), value: typedValue(s.type, s.value) });
-			case "delete_field":
+			case "field_delete":
 				return at("frontmatter-delete", { key: member(g.keys, s.key, "key") });
 			default:
 				throw new PlanRefusal(`Step ${index + 1} has unknown op ${JSON.stringify(s.op)}.`);
@@ -503,7 +503,7 @@ export function installPlanProfile(pi: ExtensionAPI, binary: ResolvedBinary, opt
 	const exec: Exec = pi.exec.bind(pi);
 	const terminate = options.terminate ?? true;
 	const planner = options.planner ?? httpPlanner;
-	const review = options.review ?? true;
+	const review = options.review ?? false; // measured to hurt with Gemma 4; opt-in only
 	let prompt = "";
 
 	pi.on("before_agent_start", (event) => {

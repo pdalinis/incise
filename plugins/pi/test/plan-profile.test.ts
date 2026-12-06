@@ -61,9 +61,9 @@ test("grounded parameters enumerate only this document's addresses", async () =>
 	assert.ok(text.includes("Field library > Loan checklist"));
 	assert.ok(!text.includes("Commons Notebook"));
 	const variants = schema.properties.steps.items.anyOf as any[];
-	const integer = variants.find(v => v.properties.op.const === "set_field" && v.properties.type.const === "integer");
+	const integer = variants.find(v => v.properties.op.const === "field_set" && v.properties.type.const === "integer");
 	assert.deepEqual(integer.properties.value, { type: "integer" });
-	const sub = variants.find(v => v.properties.op.const === "add_subsection");
+	const sub = variants.find(v => v.properties.op.const === "section_add_subsection");
 	assert.ok(sub.required.includes("body"));
 });
 
@@ -81,17 +81,17 @@ test("item text loses a copied marker or checkbox, never words", () => {
 
 test("plans refuse invented targets and mismatched types before touching the file", async () => {
 	const g = await groundDocument(exec, binary, await copyOf(LIBRARY), "library.md");
-	assert.throws(() => translatePlan([{ op: "append_text", section: "Field library > Travel", text: "x" }], g), PlanRefusal);
-	assert.throws(() => translatePlan([{ op: "check_item", list: "Field library > Loan checklist", item: "- [ ] Scan cover" }], g), PlanRefusal);
-	assert.throws(() => translatePlan([{ op: "set_field", key: "edition", type: "integer", value: true }], g), PlanRefusal);
+	assert.throws(() => translatePlan([{ op: "section_append_text", section: "Field library > Travel", text: "x" }], g), PlanRefusal);
+	assert.throws(() => translatePlan([{ op: "list_check_item", list: "Field library > Loan checklist", item: "- [ ] Scan cover" }], g), PlanRefusal);
+	assert.throws(() => translatePlan([{ op: "field_set", key: "edition", type: "integer", value: true }], g), PlanRefusal);
 	assert.throws(() => translatePlan([], g), PlanRefusal);
 });
 
 test("verbs translate to Incise operations, carrying earlier renames", async () => {
 	const g = await groundDocument(exec, binary, await copyOf(COMMONS), "commons.md");
 	const ops = translatePlan([
-		{ op: "rename_section", section: "Commons Notebook > Work > Kestrel", new_heading: "Osprey" },
-		{ op: "add_subsection", parent: "Commons Notebook > Work > Kestrel", at: "last", heading: "### Access", body: "Use the west entrance." },
+		{ op: "section_rename", section: "Commons Notebook > Work > Kestrel", new_heading: "Osprey" },
+		{ op: "section_add_subsection", parent: "Commons Notebook > Work > Kestrel", at: "last", heading: "### Access", body: "Use the west entrance." },
 	], g);
 	assert.deepEqual(ops.map(o => o.operation), ["section-rename", "section-insert"]);
 	assert.equal(ops[1].args.section, "Commons Notebook > Work > Osprey");
@@ -101,14 +101,14 @@ test("verbs translate to Incise operations, carrying earlier renames", async () 
 
 for (const [caseId, source, fixture, steps] of [
 	["rename-and-child", "mellum-kb-independent2-20261204", COMMONS, [
-		{ op: "rename_section", section: "Commons Notebook > Work > Kestrel", new_heading: "Osprey" },
-		{ op: "add_subsection", parent: "Commons Notebook > Work > Kestrel", at: "last", heading: "Access", body: "Use the west entrance." }]],
+		{ op: "section_rename", section: "Commons Notebook > Work > Kestrel", new_heading: "Osprey" },
+		{ op: "section_add_subsection", parent: "Commons Notebook > Work > Kestrel", at: "last", heading: "Access", body: "Use the west entrance." }]],
 	["errand-uncheck", "mellum-kb-independent2-20261204", COMMONS, [
-		{ op: "uncheck_item", list: "Commons Notebook > Errands", item: "Calibrate scale" }]],
+		{ op: "list_uncheck_item", list: "Commons Notebook > Errands", item: "Calibrate scale" }]],
 	["review-level", "mellum-kb-independent10-v1-20261204", LIBRARY, [
-		{ op: "set_heading_level", section: "Field library > Collections > Coastal maps > Attributions > Review", level: 4 }]],
+		{ op: "section_set_level", section: "Field library > Collections > Coastal maps > Attributions > Review", level: 4 }]],
 	["inventory-add", "mellum-kb-independent10-v1-20261204", LIBRARY, [
-		{ op: "add_row", table: "Field library > Inventory", values: ["Index cards", "Mara", "6", "box-D"] }]],
+		{ op: "table_add_row", table: "Field library > Inventory", values: ["Index cards", "Mara", "6", "box-D"] }]],
 ] as const) {
 	test(`applies ${caseId} to the case's expected document bytes`, async () => {
 		const path = await copyOf(fixture);
@@ -124,8 +124,8 @@ test("a refused step leaves the original byte-identical and no temporary file", 
 	const before = await readFile(path);
 	const g = await groundDocument(exec, binary, path, "library.md");
 	const ops = translatePlan([
-		{ op: "append_text", section: "Field library > Pickup", text: "Bundle packed." },
-		{ op: "set_heading_level", section: "Field library > Pickup", level: 2 },
+		{ op: "section_append_text", section: "Field library > Pickup", text: "Bundle packed." },
+		{ op: "section_set_level", section: "Field library > Pickup", level: 2 },
 	], g);
 	await assert.rejects(applyAtomically(exec, binary, path, g.hash, ops), (e: Error) => /Nothing was applied\. Step 2/.test(e.message));
 	assert.ok((await readFile(path)).equals(before));
@@ -138,7 +138,7 @@ test("a stale offered hash applies nothing", async () => {
 	await writeFile(path, (await readFile(path, "utf8")) + "\nEdited elsewhere.\n");
 	const before = await readFile(path);
 	await assert.rejects(applyAtomically(exec, binary, path, g.hash,
-		translatePlan([{ op: "append_text", section: "Field library > Pickup", text: "x" }], g)), PlanRefusal);
+		translatePlan([{ op: "section_append_text", section: "Field library > Pickup", text: "x" }], g)), PlanRefusal);
 	assert.ok((await readFile(path)).equals(before));
 });
 
@@ -193,7 +193,7 @@ test("the plan tool plans with the user's words and applies the whole plan or no
 	const start = await events.get("before_agent_start")({ prompt: "In `library.md`: Reopen Label folder in Loan checklist.", systemPrompt: "base" }, ctx);
 	assert.match(start.systemPrompt, /markdown_plan/);
 
-	next = { decision: "edit", message: "Reopen it.", steps: [{ op: "uncheck_item", list: "Field library > Loan checklist", item: "Label folder" }] };
+	next = { decision: "edit", message: "Reopen it.", steps: [{ op: "list_uncheck_item", list: "Field library > Loan checklist", item: "Label folder" }] };
 	const done = await tool.execute("a", { path: "library.md" }, undefined, undefined, ctx);
 	assert.match(seen[0].messages[1].content, /Request: Reopen Label folder in Loan checklist\.$/);
 	assert.ok(JSON.stringify(seen[0].schema).includes("Label folder"));
@@ -209,17 +209,17 @@ test("the plan tool plans with the user's words and applies the whole plan or no
 
 	const before = await readFile(path);
 	next = { decision: "edit", message: "x", steps: [
-		{ op: "append_text", section: "Field library > Pickup", text: "Bundle packed." },
-		{ op: "append_text", section: "Field library > Travel", text: "x" }] };
+		{ op: "section_append_text", section: "Field library > Pickup", text: "Bundle packed." },
+		{ op: "section_append_text", section: "Field library > Travel", text: "x" }] };
 	await assert.rejects(tool.execute("c", { path: "library.md" }, undefined, undefined, ctx), (e: Error) => /^Nothing was applied\./.test(e.message));
 	assert.ok((await readFile(path)).equals(before));
 });
 
 test("rows, columns and items are tied to their own table or list", async () => {
 	const g = await groundDocument(exec, binary, await copyOf(LIBRARY), "library.md");
-	assert.throws(() => translatePlan([{ op: "update_cell", table: "Field library > Credits", row: "Source = Tidal chart", column: "Owner", value: "x" }], g), PlanRefusal);
-	assert.throws(() => translatePlan([{ op: "update_cell", table: "Field library > Inventory", row: "Source = Tidal chart", column: "Hours", value: "x" }], g), PlanRefusal);
-	assert.throws(() => translatePlan([{ op: "check_item", list: "Field library > Return checklist", item: "Scan cover" }], g), PlanRefusal);
+	assert.throws(() => translatePlan([{ op: "table_update_cell", table: "Field library > Credits", row: "Source = Tidal chart", column: "Owner", value: "x" }], g), PlanRefusal);
+	assert.throws(() => translatePlan([{ op: "table_update_cell", table: "Field library > Inventory", row: "Source = Tidal chart", column: "Hours", value: "x" }], g), PlanRefusal);
+	assert.throws(() => translatePlan([{ op: "list_check_item", list: "Field library > Return checklist", item: "Scan cover" }], g), PlanRefusal);
 	const schema = JSON.stringify(groundedParameters(g));
 	assert.ok(schema.includes('"table":{"const":"Field library > Inventory"}'));
 	assert.ok(schema.includes('"minItems":4,"maxItems":4'));
@@ -227,11 +227,11 @@ test("rows, columns and items are tied to their own table or list", async () => 
 
 test("new headings are one heading, section text has no headings, quoted strings lose one layer", async () => {
 	const g = await groundDocument(exec, binary, await copyOf(LIBRARY), "library.md");
-	assert.throws(() => translatePlan([{ op: "add_sibling", next_to: "Field library > Pickup", side: "after", heading: "Field library > Access", body: "x" }], g), PlanRefusal);
-	assert.throws(() => translatePlan([{ op: "replace_section_text", section: "Field library > Pickup", text: "# Pickup\n\nNew." }], g), PlanRefusal);
-	assert.equal(translatePlan([{ op: "add_sibling", next_to: "Field library > Pickup", side: "after", heading: "### Access", body: "x" }], g)[0].args.heading, "Access");
-	assert.equal(translatePlan([{ op: "set_field", key: "summary", type: "string", value: "\"true\"" }], g)[0].args.value, "true");
-	assert.equal(translatePlan([{ op: "set_field", key: "summary", type: "string", value: "plain" }], g)[0].args.value, "plain");
+	assert.throws(() => translatePlan([{ op: "section_add_sibling", next_to: "Field library > Pickup", side: "after", heading: "Field library > Access", body: "x" }], g), PlanRefusal);
+	assert.throws(() => translatePlan([{ op: "section_replace_text", section: "Field library > Pickup", text: "# Pickup\n\nNew." }], g), PlanRefusal);
+	assert.equal(translatePlan([{ op: "section_add_sibling", next_to: "Field library > Pickup", side: "after", heading: "### Access", body: "x" }], g)[0].args.heading, "Access");
+	assert.equal(translatePlan([{ op: "field_set", key: "summary", type: "string", value: "\"true\"" }], g)[0].args.value, "true");
+	assert.equal(translatePlan([{ op: "field_set", key: "summary", type: "string", value: "plain" }], g)[0].args.value, "plain");
 });
 
 test("changed regions number each contiguous change", () => {
@@ -257,16 +257,16 @@ test("the review catches an unrequested step and only the corrected plan is save
 	const cwd = resolve(path, "..");
 	const replies: unknown[] = [
 		{ decision: "edit", message: "x", steps: [
-			{ op: "remove_item", list: "Field library > Loan checklist", item: "Scan cover" },
-			{ op: "append_text", section: "Field library > Pickup", text: "Bundle packed." }] },
+			{ op: "list_remove_item", list: "Field library > Loan checklist", item: "Scan cover" },
+			{ op: "section_append_text", section: "Field library > Pickup", text: "Bundle packed." }] },
 		{ unrequested_changes: [1], everything_requested_done: true, problem: "Scan cover was removed." },
-		{ decision: "edit", message: "x", steps: [{ op: "append_text", section: "Field library > Pickup", text: "Bundle packed." }] },
+		{ decision: "edit", message: "x", steps: [{ op: "section_append_text", section: "Field library > Pickup", text: "Bundle packed." }] },
 		{ unrequested_changes: [], everything_requested_done: true, problem: "" },
 	];
 	const calls: any[][] = [];
 	const planner: Planner = async (_m, messages) => { calls.push(messages); return replies.shift(); };
 	const { pi, tools, events } = fakePi();
-	installPlanProfile(pi, { path: binary, source: "env" } as any, { planner });
+	installPlanProfile(pi, { path: binary, source: "env" } as any, { planner, review: true });
 	const ctx = { cwd, model: { id: "m", baseUrl: "http://127.0.0.1:1/v1", api: "openai-completions" } };
 	await events.get("before_agent_start")({ prompt: "In `library.md`: Add a paragraph \"Bundle packed.\" to Pickup.", systemPrompt: "" }, ctx);
 	const done = await tools.get(PLAN_TOOL_NAME).execute("a", { path: "library.md" }, undefined, undefined, ctx);
@@ -281,11 +281,11 @@ test("the review catches an unrequested step and only the corrected plan is save
 test("when both attempts fail nothing is saved", async () => {
 	const path = await copyOf(LIBRARY);
 	const before = await readFile(path);
-	const bad = { decision: "edit", message: "x", steps: [{ op: "remove_item", list: "Field library > Loan checklist", item: "Scan cover" }] };
+	const bad = { decision: "edit", message: "x", steps: [{ op: "list_remove_item", list: "Field library > Loan checklist", item: "Scan cover" }] };
 	const objection = { unrequested_changes: [1], everything_requested_done: false, problem: "wrong item" };
 	const replies: unknown[] = [bad, objection, bad, objection];
 	const { pi, tools, events } = fakePi();
-	installPlanProfile(pi, { path: binary, source: "env" } as any, { planner: async () => replies.shift() });
+	installPlanProfile(pi, { path: binary, source: "env" } as any, { planner: async () => replies.shift(), review: true });
 	const ctx = { cwd: resolve(path, ".."), model: { id: "m", baseUrl: "http://127.0.0.1:1/v1", api: "openai-completions" } };
 	await events.get("before_agent_start")({ prompt: "In `library.md`: Tick Scan cover.", systemPrompt: "" }, ctx);
 	await assert.rejects(tools.get(PLAN_TOOL_NAME).execute("a", { path: "library.md" }, undefined, undefined, ctx), (e: Error) => /^Nothing was applied\. A check/.test(e.message));
