@@ -2,9 +2,11 @@
 
 ## Status
 
-Release candidate `0.10.0-rc.1` is qualified for the documented ModelBest recipe on the tested hosts. Full structural, fresh and retained-session gates, factual review, archive/configuration checks, prior-model CPU retention, required source CI and all four native artifact targets passed. See the [release decision](bench/results/minicpm5_moe_rc_final029_20261206/qualification.json) and [PR #82](https://github.com/pdalinis/incise/pull/82). No tag, package, crate or website has been published by this work.
+Incise `0.10.0` promotes the qualified MiniCPM5 MoE release candidate to a stable release. The runtime Python/TypeScript and Rust editing algorithms are unchanged; stable promotion changes version metadata, documentation and release packaging. Actual-host CPU request/execution equivalence is recorded in the [stable promotion receipt](bench/results/minicpm5_moe_stable_promotion001_20261206/summary.json). The [RC qualification decision](bench/results/minicpm5_moe_rc_final029_20261206/qualification.json) and all historical pools remain unchanged.
 
-The measured backend is ModelBest’s international API, exact model ID `MiniCPM5-15B-A2.5B`. Provider hardware, precision and checkpoint immutability are not established. The measured hosts are Pi SDK 1.7.0 and the installed Hermes CLI `0.23.6+1.g7decb5e` (commit `7decb5e6474e612d427ca11fcaa04941e4d4e8b1`, branch `local/gemma-tooling-v5`). These results retain that exact host scope; the Hermes installation is a local checkout.
+The measured backend is ModelBest’s international API, exact model ID `MiniCPM5-15B-A2.5B`. The measured hosts are Pi SDK 1.7.0 and the installed Hermes CLI `0.23.6+1.g7decb5e` (commit `7decb5e6474e612d427ca11fcaa04941e4d4e8b1`, branch `local/gemma-tooling-v5`). These results retain that exact host scope. Provider hardware, precision, checkpoint immutability and deterministic seeding are not established.
+
+Install matching [0.10.0 packages](https://github.com/pdalinis/incise/releases/tag/v0.10.0). Pi uses `pi install npm:pi-incise@0.10.0`. The CLI is `cargo install incise-cli --version 0.10.0 --locked`, or an extracted native archive with `INCISE_BIN` set to its absolute executable path. Hermes uses `incise-hermes-v0.10.0.tar.gz` with the matching CLI. No model installation is required for this hosted recipe.
 
 ## Pi configuration
 

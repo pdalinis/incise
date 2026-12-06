@@ -4,11 +4,11 @@ This plugin gives Hermes Agent a model-agnostic eight-tool Markdown interface pl
 
 The adapter keeps Markdown semantics in the `incise` binary. Hermes owns tool registration, model-request narrowing, filesystem policy, same-file serialization, rollback, and the one-successful-mutation turn guard.
 
-## MiniCPM5-15B-A2.5B release candidate
+## MiniCPM5-15B-A2.5B
 
-The `0.10.0-rc.1` candidate supports exact model ID `MiniCPM5-15B-A2.5B` with `INCISE_PROFILE=auto`. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your existing configuration and set `MODELBEST_API_KEY`. Select `modelbest`, keep thinking disabled, and set `tools.tool_search.enabled` to `off` for the measured eager-schema recipe.
+Use the `0.10.0` CLI and [matching Hermes bundle](https://github.com/pdalinis/incise/releases/download/v0.10.0/incise-hermes-v0.10.0.tar.gz), following the installation steps below. Set `INCISE_BIN` when selecting an extracted CLI binary. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your existing configuration and set `MODELBEST_API_KEY`. Select exact `MiniCPM5-15B-A2.5B`, provider `modelbest`, and `INCISE_PROFILE=auto`. Keep thinking disabled and set `tools.tool_search.enabled` to `off` for the measured eager-schema recipe.
 
-The installed Hermes CLI `0.23.6+1.g7decb5e` checkout (`local/gemma-tooling-v5`) completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns. This is the actual measured host scope. Native discovery bridge compatibility has unit coverage and remains separate from the eager recipe’s live qualification. See [setup, evidence and limits](../../MINICPM5_MOE.md). Candidate source and archives are reviewable through [PR #82](https://github.com/pdalinis/incise/pull/82); publication is separate.
+The installed Hermes CLI `0.23.6+1.g7decb5e` checkout (`local/gemma-tooling-v5`) completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns during RC qualification. Stable promotion retains that measured host scope and runtime code. Native discovery bridge compatibility has unit coverage separate from the eager recipe’s live qualification. See [setup, evidence and limits](../../MINICPM5_MOE.md).
 
 ## Requirements
 

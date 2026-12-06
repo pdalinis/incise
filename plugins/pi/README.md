@@ -2,11 +2,11 @@
 
 Structured, byte-preserving Markdown tools for [Pi](https://pi.dev). The package supplies eight tools backed by the native Incise CLI and does not download or compile code during installation.
 
-## MiniCPM5-15B-A2.5B release candidate
+## MiniCPM5-15B-A2.5B
 
-The `0.10.0-rc.1` candidate supports exact model ID `MiniCPM5-15B-A2.5B` with `INCISE_PROFILE=auto`. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your existing Pi configuration and set `MODELBEST_API_KEY`. Select `modelbest` and keep thinking off. Cost fields are unconfigured placeholders.
+Install `pi install npm:pi-incise@0.10.0`. The exact `MiniCPM5-15B-A2.5B` identity selects its measured workflow with `INCISE_PROFILE=auto`. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your existing Pi configuration and set `MODELBEST_API_KEY`. Select `modelbest` and keep thinking off. Cost fields are unconfigured placeholders. If using a separate CLI, select the matching `0.10.0` binary through `INCISE_BIN`.
 
-The measured Pi SDK 1.7.0 recipe completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns. Fully owned edits and queries can finish through actual native executor receipts; other requests retain model continuation. Ordered structural batches execute sequentially for this exact model. Native tools remain available for code and paragraph edits; existing explicitly named project code files receive read-only path observations. See [setup, evidence and limits](../../MINICPM5_MOE.md). Candidate packages are available for review through [PR #82](https://github.com/pdalinis/incise/pull/82), with publication handled separately.
+The Pi SDK 1.7.0 recipe completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns during RC qualification. Stable promotion retains the same runtime code and validates actual-host interface equivalence. Fully owned edits and queries can finish through native executor receipts; other requests retain model continuation. Ordered structural batches execute sequentially for this exact model. Native tools remain available for code and paragraph edits. See [setup, evidence and limits](../../MINICPM5_MOE.md).
 
 ## Install
 

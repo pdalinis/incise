@@ -79,7 +79,7 @@ jobs:
             exit 1
           }
 
-      - name: Verify npm package versions
+      - name: Verify npm and Hermes package versions
         shell: bash
         env:
           NPM_VERSION: ${{ steps.release-scope.outputs.npm_version }}
@@ -102,6 +102,10 @@ jobs:
           for (const [name, version] of Object.entries(main.optionalDependencies)) {
             if (version !== expected) throw new Error(`${name} is pinned to ${version}, expected ${expected}`);
           }
+          const hermesVersion = fs.readFileSync("plugins/hermes/plugin.yaml", "utf8")
+            .match(/^version:\s*["']?([^"'\s]+)["']?\s*$/m)?.[1];
+          const tagVersion = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+          if (hermesVersion !== tagVersion) throw new Error(`Hermes ${hermesVersion} does not match release ${tagVersion}`);
           NODE
 
       - name: Check formatting
