@@ -287,7 +287,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 			},
 			suppressForeignTools(ctx, prompt) { return isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt) ? ["write", "bash"] : []; },
 			prepareLiteralRequests(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
-			preserveFrontmatterTypes(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
+			preserveFrontmatterTypes(ctx) { return mellumModel(ctx) || (isMiniCpm5MoeModel(ctx.model) ? miniCpm5TypedValue : false); },
 			fallbackTools(ctx, prompt) {
 				if (isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt)) return [];
 				if (isMiniCpm5MoeModel(ctx.model)) return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), ...miniCpm5ActionNames(prompt, mellumTools.map(tool => tool.schema.name))];

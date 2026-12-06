@@ -169,7 +169,7 @@ interface RouteSpec {
 }
 
 interface RoutedState {
-	typedFrontmatter?: boolean;
+	typedFrontmatter?: boolean | ((value: unknown) => boolean);
 	spec: RouteSpec;
 	completed: boolean;
 	readAttempted?: boolean;
@@ -1770,7 +1770,7 @@ export interface SafeRoutedOptions {
 	refreshFallbackPrompt?(ctx: { model?: { id?: string } }): boolean;
 	restrictStructuralWrites?(ctx: { model?: { id?: string } }, prompt: string): boolean;
 	suppressForeignTools?(ctx: { model?: { id?: string } }, prompt: string): string[];
-	preserveFrontmatterTypes?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	preserveFrontmatterTypes?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean | ((value: unknown) => boolean);
 	prepareLiteralRequests?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	additionalOwnedTools?: readonly string[];
 	fallbackTools?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): string[] | undefined;
@@ -1920,7 +1920,7 @@ export function installSafeRoutedProfile(
 					const args = spec.arguments(params as Record<string, unknown>);
 					const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
 					const operations = [{ operation: spec.operation, arguments: args }, ...followups].map(operation =>
-						({ ...operation, operation: mellumCoreOperation(operation.operation, binding.typedFrontmatter === true) }));
+						({ ...operation, operation: mellumCoreOperation(operation.operation, typeof binding.typedFrontmatter === "function" ? binding.typedFrontmatter(operation.arguments.value) : binding.typedFrontmatter === true) }));
 					const invoke = async () => {
 						const original = followups.length > 0 ? await readFile(spec.path) : undefined;
 						let expectedHash = spec.hash;

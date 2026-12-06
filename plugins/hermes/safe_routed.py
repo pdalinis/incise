@@ -666,6 +666,7 @@ class RoutedState:
     pending_approval: Optional[Dict[str, Any]] = None
     approval_emitted: bool = False
     first_edit_completed: bool = False
+    native_prose_receipt: Optional[Dict[str, Any]] = None
 
 
 def _last_request(prompt: str) -> str:
@@ -2753,6 +2754,20 @@ class SafeRoutedAdapter:
                                               session_id, task_id, _kwargs.get("turn_id"))
         self._observe_table_action_refusal(state, table_action_spec, tool_name, result,
                                            session_id, task_id, _kwargs.get("turn_id"))
+        if state and state.minicpm5_moe and minicpm5_prose_only(state.request_prompt) and tool_name == 'patch' and isinstance(args, dict) and isinstance(args.get('path'), str):
+            try:
+                value = json.loads(result) if isinstance(result, str) else result
+                path = os.path.abspath(os.path.join(self._cwd(), args['path']))
+                if isinstance(value, dict) and value.get('success') is True and not value.get('error') and not safety.check_read(path):
+                    from . import workflow_verification
+                    expected = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                    verification = workflow_verification.verify(path, expected, runner.invoke, safety.check_read)
+                    if verification.get('verified') is True:
+                        state.native_prose_receipt = {'path': path, 'hash': expected, 'native_result': value, 'verification': verification}
+                        value = {**value, 'path': path, 'hash': expected, 'verification': verification}
+                        return json.dumps(value, ensure_ascii=False) if isinstance(result, str) else value
+            except (OSError, ValueError, TypeError):
+                pass  # Keep the actual native result when a matching check is unavailable.
         if tool_name not in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} and tool_name not in ROUTED_TOOL_NAMES:
             return result
         try:
@@ -3409,6 +3424,14 @@ class SafeRoutedAdapter:
         if state and state.minicpm5_moe and minicpm5_prose_only(state.request_prompt):
             narrowed = [tool for tool in foreign if _tool_name(tool) not in {'terminal', 'write_file', 'tool_call', 'tool_search', 'tool_describe'}]
             guidance = 'This turn changes literal text inside an existing paragraph. Read the paragraph, then use native patch in replace mode for only the requested replacement. Preserve all other bytes. No section body replacement or Markdown structural change is requested.'
+            receipt = state.native_prose_receipt
+            if receipt and not safety.check_read(receipt['path']):
+                try:
+                    if hashlib.sha256(Path(receipt['path']).read_bytes()).hexdigest() == receipt['hash']:
+                        narrowed = []
+                        guidance = 'The native paragraph patch succeeded and Incise checked its resulting bytes. Briefly report the actual native result and literal verification status. No further tools are needed. Receipt: ' + json.dumps(receipt, ensure_ascii=False)
+                except OSError:
+                    pass
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
         updated["tools"] = narrowed
