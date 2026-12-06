@@ -14,6 +14,7 @@ def main(qualification):
  assert digest(binary)==report['binary_sha256']
  assert subprocess.check_output([str(binary),'--version'],text=True).strip()=='incise '+version
  out=Path(tempfile.mkdtemp(prefix='incise-'+version+'-artifacts-')).resolve()
+ shutil.copy2(qualification,out/'qualification.json')
  scratch=out/'staging-source';scratch.mkdir()
  for name in ['plugins','skills','LICENSE']:(scratch/name).symlink_to(ROOT/name)
  workflow=(ROOT/'.github/workflows/release.yml').read_text()
@@ -38,9 +39,9 @@ def main(qualification):
  with tarfile.open(out/f'incise-v{version}-aarch64-apple-darwin.tar.gz','w:gz') as archive:
   for source,name in [(binary,'incise'),(ROOT/'LICENSE','LICENSE'),(ROOT/'README.md','README.md')]:archive.add(source,arcname=name)
  archives=sorted([*out.glob('*.tgz'),*out.glob('*.tar.gz')])
- manifest={'version':version,'commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'qualified':True,'qualification_report':str(qualification),'qualification_report_sha256':digest(qualification),'platform':'aarch64-apple-darwin','binary_sha256':digest(binary),'archives':{p.name:digest(p) for p in archives}}
+ manifest={'version':version,'commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'qualified':True,'qualification_report':'qualification.json','qualification_report_sha256':digest(qualification),'platform':'aarch64-apple-darwin','binary_sha256':digest(binary),'archives':{p.name:digest(p) for p in archives}}
  (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
- (out/'SHA256SUMS').write_text(''.join(digest(p)+'  '+p.name+'\n' for p in archives))
+ (out/'SHA256SUMS').write_text(''.join(digest(p)+'  '+p.name+'\n' for p in [*archives,out/'qualification.json']))
  print(out)
 if __name__=='__main__':
  parser=argparse.ArgumentParser();parser.add_argument('qualification',type=Path);args=parser.parse_args();main(args.qualification)
