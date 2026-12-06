@@ -200,7 +200,7 @@ def run(plan_path,stage,host_filter):
     row['family']=task['family']
     read_outcome=None
     if task['family'].startswith('table-get'):
-     reports=[t.get('details',{}).get('rows') for t in tool_results if not t.get('is_error') and isinstance(t.get('details',{}).get('rows'),dict)]
+     reports=[t['details']['rows'] for t in tool_results if not t.get('is_error') and isinstance(t.get('details'),dict) and isinstance(t['details'].get('rows'),dict)]
      read_outcome,read_detail=check_result(task,before.decode(),path.read_text(),reports[-1] if reports else None)
      row.update(read_outcome=read_outcome,read_detail=read_detail)
     row['expected_intermediate_sha256']=allowed_hashes

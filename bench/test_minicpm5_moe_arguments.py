@@ -19,6 +19,7 @@ assert adapter.minicpm5_routing_prompt('In `notes.md`: Read Services and tell me
 assert adapter.minicpm5_first_family('First change the table. Then set frontmatter count to the integer 7.') == 'table'
 assert adapter.minicpm5_first_family('Append "A sentence. Then some data." to Notes. Then mark Child done under Checklist.') == 'section'
 assert adapter.minicpm5_first_family('Append "A sentence. Then some data." to Notes.') is None
+assert adapter.minicpm5_structural_only('Append "Review soon." to Notes. Then mark Child done under Checklist.')
 assert adapter.minicpm5_assignments('Set the frontmatter approved flag to the boolean true.') == {'approved': True}
 assert adapter.minicpm5_assignments('Set frontmatter release to the string "false", and revision to the integer 8; then enabled to the boolean false.') == {'release': 'false', 'revision': 8, 'enabled': False}
 assert adapter.minicpm5_assignments('Append "Set frontmatter draft to the boolean true." to Notes.') == {}

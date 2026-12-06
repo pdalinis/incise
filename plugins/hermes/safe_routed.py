@@ -2238,7 +2238,7 @@ def minicpm5_typed_value(value):
 def minicpm5_structural_only(prompt):
     instructions = re.sub(r'`[^`\n]*`|"[^"\n]*"|“[^”\n]*”', ' ', prompt)
     file_context = re.sub(r'"[^"\n]*"|“[^”\n]*”', ' ', prompt)
-    return bool(re.search(r'\b(?:frontmatter|tables?|lists?|tasks?|checkbox(?:es)?|sections?|subsections?|headings?)\b', instructions, re.I)
+    return bool((re.search(r'\b(?:frontmatter|tables?|lists?|tasks?|checkbox(?:es)?|sections?|subsections?|headings?)\b', instructions, re.I) or minicpm5_first_family(prompt) is not None)
                 and not re.search(r'\b(?:run|execute|compile)\b', instructions, re.I)
                 and not re.search(r'\.(?:py|tsx?|jsx?|rs|go|java|json|ya?ml|toml|sh|cpp|c|h)\b', file_context, re.I))
 

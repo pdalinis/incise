@@ -61,7 +61,7 @@ export function miniCpm5FirstFamily(prompt: string): string | undefined {
 export function miniCpm5StructuralOnly(prompt: string): boolean {
 	const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
 	const fileContext = prompt.replace(/"[^"\n]*"|“[^”\n]*”/g, " ");
-	return /\b(?:frontmatter|tables?|lists?|tasks?|checkbox(?:es)?|sections?|subsections?|headings?)\b/i.test(instructions) &&
+	return (/\b(?:frontmatter|tables?|lists?|tasks?|checkbox(?:es)?|sections?|subsections?|headings?)\b/i.test(instructions) || miniCpm5FirstFamily(prompt) !== undefined) &&
 		!/\b(?:run|execute|compile)\b/i.test(instructions) &&
 		!/\.(?:py|tsx?|jsx?|rs|go|java|json|ya?ml|toml|sh|cpp|c|h)\b/i.test(fileContext);
 }

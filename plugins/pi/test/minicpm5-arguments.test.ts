@@ -48,6 +48,7 @@ test("literal paragraph requests preserve the native edit surface", () => {
 });
 
 test("mixed coding requests retain coding tools and ordinary scalar styles", () => {
+	assert.equal(miniCpm5StructuralOnly('Append "Review soon." to Notes. Then mark Child done under Checklist.'), true);
 	assert.equal(miniCpm5StructuralOnly('Update the table in `notes.md`.'), true);
 	assert.equal(miniCpm5StructuralOnly('Update the table in `notes.md` and run the tests.'), false);
 	assert.equal(miniCpm5StructuralOnly('Update the table in `notes.md` and change `main.py`.'), false);
