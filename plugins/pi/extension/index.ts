@@ -4,6 +4,7 @@ import type { TSchema } from "typebox";
 import { packageVersion, resolveBinary, type ResolvedBinary } from "./binary.ts";
 import { installCheckSkillTool } from "./check-skill.ts";
 import { installMiniCpmListProfile, MINICPM_LIST_TOOL_NAMES } from "./minicpm-list.ts";
+import { installPlanProfile, PLAN_TOOL_NAME } from "./plan-profile.ts";
 import { prepareInvocation, READ_SUBCOMMAND, type ToolArguments } from "./normalize.ts";
 import {
 	requestedProfile,
@@ -210,6 +211,15 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		diagnostics.registeredTools = [...MINICPM_LIST_TOOL_NAMES];
 		registerDoctor(pi, diagnostics);
 		installMiniCpmListProfile(pi, binary);
+		return;
+	}
+	if (profile === "plan") {
+		// Experimental: one grounded edit-plan tool; never selected by auto.
+		diagnostics.profileDecision = selectProfile(profile, undefined);
+		diagnostics.schemasAvailable = true;
+		diagnostics.registeredTools = [PLAN_TOOL_NAME];
+		registerDoctor(pi, diagnostics);
+		installPlanProfile(pi, binary, { terminate: process.env.INCISE_PLAN_TERMINATE !== "0" });
 		return;
 	}
 

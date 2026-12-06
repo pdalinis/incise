@@ -1,0 +1,437 @@
+import { withFileMutationQueue, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { createHash, randomBytes } from "node:crypto";
+import { chmod, copyFile, readFile, rename, rm, stat } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
+import type { TSchema } from "typebox";
+
+import type { ResolvedBinary } from "./binary.ts";
+import { parseLevelOutline } from "./literal-binding.ts";
+import { extractMarkdownPath, parseListSummary } from "./minicpm-list.ts";
+import { processError, runIncise, type Exec } from "./runner.ts";
+import { parseTableSummary } from "./safe-routed.ts";
+
+/*
+ * Experimental opt-in profile (INCISE_PROFILE=plan): one `markdown_plan` tool.
+ *
+ * The model chooses a short list of plain-verb steps. Before every provider
+ * request the host reads the requested Markdown file with the Incise readers
+ * and replaces the tool's parameters with a schema grounded to that document:
+ * headings, lists, items, table rows and frontmatter keys become enums, so a
+ * grammar-constrained backend cannot emit an address that does not exist.
+ * Execution is all-or-nothing on a temporary copy, and the receipt reports the
+ * actual result of every step.
+ */
+
+export const PLAN_TOOL_NAME = "markdown_plan";
+
+export const PLAN_GUIDE = `You plan edits to a Markdown document. Reply with one JSON object.
+
+decision: "edit" to change the document; "ask" if the request tells you to ask the user (for example the target is ambiguous or approval is needed), a stated precondition is not met, or a target the user named is not in this document; "answer" for a question that needs no edit. For ask/answer put the question or answer in message and leave steps empty. For edit, message is one short sentence and steps lists every change in order.
+
+Operations:
+- check_item / uncheck_item: tick or untick an existing checkbox ("mark done", "complete" = check; "reopen", "clear the tick", "mark not done" = uncheck). Never removes or adds items.
+- add_item_after: new item directly after an existing item, at that item's level ("between A and B" = after A). add_item_at: new item at the start or end of the list.
+- remove_item: delete an item.
+- List markers, checkboxes and ordered-list numbering are maintained automatically: send only the item's words, and never renumber or rewrite a list yourself.
+- add_row: values in column order. update_cell / delete_row: the row is chosen by its label.
+- append_text: add text to the end of a section's own body. replace_section_text: the complete new own body of a section, in one step (its subsections are kept).
+- add_subsection: new heading inside parent, as its first or last subsection ("final/last child of X" = parent X, at last). add_sibling: new heading at the same level, directly before or after next_to. body is the new section's complete text ("" if none was requested).
+- delete_section: removes it and its subsections. rename_section. set_heading_level: subsections move with it.
+- set_field (existing key) / add_field (new key) / delete_field: frontmatter. type is the type the user asked for: integer, number (decimal), boolean, string, or null. "true" as a string is type string.
+
+Targets and item texts are restricted to the document's actual values; new text is plain text without Markdown markers. Always name targets as they appear in the document now, before any step; renames made by earlier steps in the same plan are applied automatically. Change only what was requested.`;
+
+export interface Address { heading: string; ordinal: number }
+
+export interface PlanGrounding {
+	path: string;
+	displayPath: string;
+	hash: string;
+	content: string;
+	outline: Array<{ path: string; level: number }>;
+	sections: string[];
+	lists: Record<string, Address>;
+	items: string[];
+	tables: Record<string, Address>;
+	columns: string[];
+	rows: Record<string, Record<string, string>>;
+	keys: string[];
+}
+
+export type PlanStep = Record<string, unknown> & { op: string };
+export interface CoreOperation { operation: string; args: Record<string, unknown>; step: number; verb: string }
+
+const MAX_INLINE_DOCUMENT = 24_000;
+
+export function sha256(text: string | Buffer): string {
+	return createHash("sha256").update(text).digest("hex");
+}
+
+function labels(entries: Address[]): Record<string, Address> {
+	const count = new Map<string, number>();
+	for (const entry of entries) count.set(entry.heading, (count.get(entry.heading) ?? 0) + 1);
+	const out: Record<string, Address> = {};
+	for (const entry of entries) {
+		const label = count.get(entry.heading) === 1 ? entry.heading : `${entry.heading} [${entry.ordinal}]`;
+		out[label] = { heading: entry.heading, ordinal: entry.ordinal };
+	}
+	return out;
+}
+
+/** Row label: the first column whose value is unique in that table; all cells otherwise. */
+export function rowLabels(columns: string[], rows: string[][]): Record<string, Record<string, string>> {
+	const out: Record<string, Record<string, string>> = {};
+	for (const row of rows) {
+		const index = columns.findIndex((_, i) => rows.filter(other => other[i] === row[i]).length === 1);
+		if (index >= 0) out[`${columns[index]} = ${row[index]}`] = { [columns[index]]: row[index] };
+		else out[columns.map((c, i) => `${c} = ${row[i]}`).join(", ")] = Object.fromEntries(columns.map((c, i) => [c, row[i]]));
+	}
+	return out;
+}
+
+async function reader(exec: Exec, binary: string, args: string[], signal?: AbortSignal) {
+	const result = await runIncise(exec, binary, args, signal);
+	if (result.code !== 0 || result.payload.ok === false) throw processError(result);
+	return result.payload;
+}
+
+/** Read one document through the Incise readers; every reader must agree on the hash. */
+export async function groundDocument(exec: Exec, binary: string, path: string, displayPath: string,
+	signal?: AbortSignal): Promise<PlanGrounding> {
+	const bytes = await readFile(path);
+	const hash = sha256(bytes);
+	const [outline, lists, tables, keys] = await Promise.all(
+		["outline", "lists", "tables", "keys"].map(name => reader(exec, binary, [name, path], signal)));
+	const listAddresses = labels(parseListSummary(String(lists.text ?? "")));
+	const tableEntries = parseTableSummary(String(tables.text ?? ""));
+	const tableAddresses = labels(tableEntries);
+	const items: string[] = [];
+	for (const address of Object.values(listAddresses)) {
+		const got = await reader(exec, binary, ["items", path, "--args", JSON.stringify({ list: address })], signal);
+		for (const item of ((got.list as { items?: Array<{ text: string }> } | undefined)?.items ?? [])) items.push(item.text);
+	}
+	const columns: string[] = [];
+	let rows: Record<string, Record<string, string>> = {};
+	for (const address of Object.values(tableAddresses)) {
+		const got = await reader(exec, binary, ["rows", path, "--args", JSON.stringify({ table: address })], signal);
+		const table = got.rows as { columns: string[]; rows: string[][] } | undefined;
+		if (!table) continue;
+		columns.push(...table.columns);
+		rows = { ...rows, ...rowLabels(table.columns, table.rows) };
+	}
+	const frontmatter = keys.frontmatter as { state?: string; keys?: Array<{ path: string }> } | undefined;
+	const hashes = [outline, lists, tables, keys].map(p => p.hash).filter(h => typeof h === "string");
+	if (hashes.some(h => h !== hash)) throw new Error("The file changed while Incise was reading it. Nothing was planned; try again.");
+	const levelled = (parseLevelOutline(String(outline.text ?? "")) ?? []).map(({ path, level }) => ({ path, level }));
+	const unique = (xs: string[]) => [...new Set(xs)].sort();
+	return {
+		path, displayPath, hash, content: bytes.toString("utf8"),
+		outline: levelled,
+		sections: unique(levelled.map(entry => entry.path)),
+		lists: listAddresses, items: unique(items), tables: tableAddresses,
+		columns: unique(columns), rows,
+		keys: unique((frontmatter?.keys ?? []).map(key => key.path)),
+	};
+}
+
+// ------------------------------------------------------------------ schemas
+
+const STRING = { type: "string" };
+const enumOf = (values: string[]) => ({ enum: values.length ? values : [""] });
+
+function step(op: string, required: string[], properties: Record<string, unknown>) {
+	return { type: "object", properties: { op: { const: op }, ...properties }, required: ["op", ...required], additionalProperties: false };
+}
+
+/** The main model only routes: it names the file; the host plans with the user's own words. */
+export const TOOL_PARAMETERS = {
+	type: "object",
+	properties: { path: { type: "string", description: "The Markdown file the user's request is about." } },
+	required: ["path"],
+	additionalProperties: false,
+};
+
+export function groundedParameters(g: PlanGrounding): Record<string, unknown> {
+	const section = enumOf(g.sections), list = enumOf(Object.keys(g.lists)), item = enumOf(g.items);
+	const table = enumOf(Object.keys(g.tables)), row = enumOf(Object.keys(g.rows).sort()), key = enumOf(g.keys);
+	const steps: unknown[] = [
+		step("check_item", ["list", "item"], { list, item }),
+		step("uncheck_item", ["list", "item"], { list, item }),
+		step("add_item_after", ["list", "after_item", "text"], { list, after_item: item, text: STRING }),
+		step("add_item_at", ["list", "at", "text"], { list, at: { enum: ["start", "end"] }, text: STRING }),
+		step("remove_item", ["list", "item"], { list, item }),
+		step("add_row", ["table", "values"], { table, values: { type: "array", items: STRING }, position: { enum: ["start", "end"] } }),
+		step("update_cell", ["table", "row", "column", "value"], { table, row, column: enumOf(g.columns), value: STRING }),
+		step("delete_row", ["table", "row"], { table, row }),
+		step("append_text", ["section", "text"], { section, text: STRING }),
+		step("replace_section_text", ["section", "text"], { section, text: { type: "string", minLength: 1 } }),
+		step("add_subsection", ["parent", "at", "heading", "body"], { parent: section, at: { enum: ["first", "last"] }, heading: STRING, body: STRING }),
+		step("add_sibling", ["next_to", "side", "heading", "body"], { next_to: section, side: { enum: ["before", "after"] }, heading: STRING, body: STRING }),
+		step("delete_section", ["section"], { section }),
+		step("rename_section", ["section", "new_heading"], { section, new_heading: STRING }),
+		step("set_heading_level", ["section", "level"], { section, level: { type: "integer", minimum: 1, maximum: 6 } }),
+	];
+	const typed: Array<[string, unknown]> = [["string", STRING], ["integer", { type: "integer" }], ["number", { type: "number" }],
+		["boolean", { type: "boolean" }], ["null", { type: "null" }]];
+	for (const [op, name, schema] of [["set_field", "key", key], ["add_field", "new_key", STRING]] as const) {
+		for (const [type, value] of typed) steps.push(step(op, [name, "type", "value"], { [name]: schema, type: { const: type }, value }));
+	}
+	steps.push(step("delete_field", ["key"], { key }));
+	return {
+		type: "object",
+		properties: {
+			decision: { enum: ["edit", "ask", "answer"] },
+			message: STRING,
+			steps: { type: "array", items: { anyOf: steps } },
+		},
+		required: ["decision", "message", "steps"],
+		additionalProperties: false,
+	};
+}
+
+/** Planner messages: the structure measured in the single-response experiment. */
+export function plannerMessages(g: PlanGrounding, request: string): Array<{ role: string; content: string }> {
+	const name = basename(g.displayPath);
+	const view = g.content.length <= MAX_INLINE_DOCUMENT ? `\`\`\`markdown\n${g.content}\`\`\`` :
+		`(document is ${g.content.length} characters; only its structure is listed)`;
+	return [
+		{ role: "system", content: PLAN_GUIDE },
+		{ role: "user", content: `Document \`${name}\`:\n${view}\n\nHeading paths (level, then full path):\n` +
+			g.outline.map(entry => `level ${entry.level}: ${entry.path}`).join("\n") + `\n\nRequest: ${request}` },
+	];
+}
+
+/** The user's request without a leading "In `file.md`:" locator. */
+export function requestText(prompt: string): string {
+	return prompt.trim().replace(/^in\s+`[^`]+`\s*:\s*/i, "").trim();
+}
+
+export interface PlannerModel { baseUrl: string; id: string; api?: string; headers?: Record<string, string>; samplingParams?: Record<string, unknown> }
+export type Planner = (model: PlannerModel, messages: Array<{ role: string; content: string }>, schema: unknown, signal?: AbortSignal) => Promise<unknown>;
+
+/** One grammar-constrained chat completion; response_format enforces the full grounded schema. */
+export const httpPlanner: Planner = async (model, messages, schema, signal) => {
+	if (model.api && model.api !== "openai-completions") throw new PlanRefusal("The plan profile needs an OpenAI-compatible chat completions model.");
+	const sampling = { ...(model.samplingParams ?? {}) };
+	delete sampling.parallel_tool_calls;
+	const response = await fetch(`${model.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+		method: "POST", signal,
+		headers: { "content-type": "application/json", ...(model.headers ?? {}),
+			...(process.env.INCISE_PLAN_API_KEY ? { authorization: `Bearer ${process.env.INCISE_PLAN_API_KEY}` } : {}) },
+		body: JSON.stringify({ model: model.id, messages, max_tokens: 1500, stream: false, ...sampling,
+			response_format: { type: "json_schema", json_schema: { name: "plan", schema } } }),
+	});
+	if (!response.ok) throw new Error(`The planner request failed with HTTP ${response.status}. Nothing was applied.`);
+	const body = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
+	const content = body.choices?.[0]?.message?.content ?? "";
+	try { return JSON.parse(content); } catch { throw new PlanRefusal("The planner did not return a valid plan. Nothing was applied."); }
+};
+
+// ------------------------------------------------------------------ validation + translation
+
+const TEXT_FIELDS = ["text", "heading", "new_heading", "body"];
+
+function choose<T>(table: Record<string, T>, label: unknown, field: string): T {
+	if (typeof label === "string" && label in table) return table[label];
+	throw new PlanRefusal(`\`${field}\` must be one of: ${Object.keys(table).map(v => JSON.stringify(v)).join(", ") || "(none in this document)"}.`);
+}
+
+function member(values: string[], value: unknown, field: string): string {
+	if (typeof value === "string" && values.includes(value)) return value;
+	throw new PlanRefusal(`\`${field}\` ${JSON.stringify(value)} is not in this document. Valid: ${values.slice(0, 40).map(v => JSON.stringify(v)).join(", ") || "(none)"}.`);
+}
+
+function plain(value: unknown, field: string, allowEmpty = true): string {
+	if (typeof value !== "string" || (!allowEmpty && !value.trim())) throw new PlanRefusal(`\`${field}\` must be ${allowEmpty ? "a string" : "non-empty text"}.`);
+	return value.trim();
+}
+
+/** A leading list marker or checkbox copied into new item text is not content. */
+export function itemWords(text: string): string {
+	return text.replace(/^\s*(?:[-*+]|\d+[.)])?\s*(?:\[[ xX]\]\s*)?/, "").trim() || text.trim();
+}
+
+function typedValue(type: unknown, value: unknown): unknown {
+	switch (type) {
+		case "null": return null;
+		case "boolean": if (typeof value === "boolean") return value; break;
+		case "integer": if (typeof value === "number" && Number.isInteger(value)) return value; break;
+		case "number": if (typeof value === "number" && Number.isFinite(value)) return value; break;
+		case "string": if (typeof value === "string") return value; break;
+	}
+	throw new PlanRefusal(`A frontmatter value of type ${JSON.stringify(type)} cannot be ${JSON.stringify(value)}.`);
+}
+
+export class PlanRefusal extends Error {}
+
+/** Validate a plan against the grounding and translate it to Incise core operations. */
+export function translatePlan(steps: unknown, g: PlanGrounding): CoreOperation[] {
+	if (!Array.isArray(steps) || steps.length === 0) throw new PlanRefusal("An edit plan needs at least one step.");
+	if (steps.length > 24) throw new PlanRefusal("A plan may contain at most 24 steps.");
+	const renames: Array<[string, string]> = [];
+	const carry = (path: string) => {
+		for (const [from, to] of renames) if (path === from || path.startsWith(from + " > ")) path = to + path.slice(from.length);
+		return path;
+	};
+	const sectionOf = (value: unknown, field: string) => carry(member(g.sections, value, field));
+	const addressOf = (table: Record<string, Address>, value: unknown, field: string): Address => {
+		const address = choose(table, value, field);
+		return { heading: carry(address.heading), ordinal: address.ordinal };
+	};
+	return steps.map((raw, index): CoreOperation => {
+		if (!raw || typeof raw !== "object" || typeof (raw as PlanStep).op !== "string") throw new PlanRefusal(`Step ${index + 1} has no op.`);
+		const s = raw as PlanStep;
+		for (const field of TEXT_FIELDS) if (typeof s[field] === "string") s[field] = (s[field] as string).trim();
+		const at = (operation: string, args: Record<string, unknown>): CoreOperation => ({ operation, args, step: index + 1, verb: s.op });
+		switch (s.op) {
+			case "check_item": case "uncheck_item":
+				return at("list-set-checked", { list: addressOf(g.lists, s.list, "list"), match: member(g.items, s.item, "item"), checked: s.op === "check_item" });
+			case "add_item_after":
+				return at("list-add-item", { list: addressOf(g.lists, s.list, "list"), after: member(g.items, s.after_item, "after_item"), text: itemWords(plain(s.text, "text", false)) });
+			case "add_item_at":
+				if (s.at !== "start" && s.at !== "end") throw new PlanRefusal("`at` must be \"start\" or \"end\".");
+				return at("list-add-item", { list: addressOf(g.lists, s.list, "list"), position: s.at, text: itemWords(plain(s.text, "text", false)) });
+			case "remove_item":
+				return at("list-remove-item", { list: addressOf(g.lists, s.list, "list"), match: member(g.items, s.item, "item") });
+			case "add_row":
+				if (!Array.isArray(s.values) || !s.values.every(v => typeof v === "string")) throw new PlanRefusal("`values` must be an array of strings in column order.");
+				return at("table-add-row", { table: addressOf(g.tables, s.table, "table"), values: s.values, position: s.position === "start" ? "start" : "end" });
+			case "update_cell":
+				return at("table-update-cell", { table: addressOf(g.tables, s.table, "table"), where: choose(g.rows, s.row, "row"),
+					column: member(g.columns, s.column, "column"), value: plain(s.value, "value") });
+			case "delete_row":
+				return at("table-delete-row", { table: addressOf(g.tables, s.table, "table"), where: choose(g.rows, s.row, "row") });
+			case "append_text":
+				return at("section-append", { section: sectionOf(s.section, "section"), text: plain(s.text, "text", false) });
+			case "replace_section_text":
+				return at("section-replace-body", { section: sectionOf(s.section, "section"), body: plain(s.text, "text", false), overwrite: true });
+			case "add_subsection": case "add_sibling": {
+				const child = s.op === "add_subsection";
+				const position = child ? (s.at === "first" ? "first-child" : s.at === "last" ? "last-child" : undefined)
+					: (s.side === "before" || s.side === "after" ? s.side : undefined);
+				if (!position) throw new PlanRefusal(child ? "`at` must be \"first\" or \"last\"." : "`side` must be \"before\" or \"after\".");
+				const heading = plain(s.heading, "heading", false).replace(/^#+\s*/, "");
+				const body = plain(s.body ?? "", "body");
+				return at("section-insert", { section: sectionOf(child ? s.parent : s.next_to, child ? "parent" : "next_to"), position, heading, ...(body ? { body } : {}) });
+			}
+			case "delete_section":
+				return at("section-delete", { section: sectionOf(s.section, "section"), subtree: true });
+			case "rename_section": {
+				const section = sectionOf(s.section, "section");
+				const heading = plain(s.new_heading, "new_heading", false).replace(/^#+\s*/, "");
+				const parent = section.includes(" > ") ? section.slice(0, section.lastIndexOf(" > ")) : "";
+				renames.push([section, parent ? `${parent} > ${heading}` : heading]);
+				return at("section-rename", { section, heading });
+			}
+			case "set_heading_level":
+				if (!Number.isInteger(s.level) || (s.level as number) < 1 || (s.level as number) > 6) throw new PlanRefusal("`level` must be an integer from 1 to 6.");
+				return at("section-set-level", { section: sectionOf(s.section, "section"), level: s.level, subtree: true });
+			case "set_field":
+				return at("frontmatter-set-typed", { key: member(g.keys, s.key, "key"), value: typedValue(s.type, s.value) });
+			case "add_field":
+				return at("frontmatter-set-typed", { key: plain(s.new_key, "new_key", false), value: typedValue(s.type, s.value) });
+			case "delete_field":
+				return at("frontmatter-delete", { key: member(g.keys, s.key, "key") });
+			default:
+				throw new PlanRefusal(`Step ${index + 1} has unknown op ${JSON.stringify(s.op)}.`);
+		}
+	});
+}
+
+// ------------------------------------------------------------------ execution
+
+export interface PlanResult { descriptions: string[]; hash: string; changed: boolean }
+
+/** Apply every operation to a temporary copy; replace the original only if all succeed. */
+export async function applyAtomically(exec: Exec, binary: string, path: string, expectedHash: string,
+	operations: CoreOperation[], signal?: AbortSignal): Promise<PlanResult> {
+	const temp = join(dirname(path), `.${basename(path)}.incise-plan-${randomBytes(6).toString("hex")}`);
+	await copyFile(path, temp);
+	try {
+		if (sha256(await readFile(temp)) !== expectedHash) throw new PlanRefusal("The file changed after the plan was offered. Nothing was applied; plan again from the current document.");
+		const descriptions: string[] = [];
+		for (const op of operations) {
+			const result = await runIncise(exec, binary, [op.operation, temp, "--args", JSON.stringify(op.args)], signal);
+			if (result.code !== 0 || result.payload.ok === false) {
+				const why = String(result.payload.error ?? `incise exited ${result.code}`).split("\n")[0];
+				throw new PlanRefusal(`Nothing was applied. Step ${op.step} (${op.verb}) was refused: ${why}`);
+			}
+			descriptions.push(String(result.payload.description ?? "").replaceAll(temp, path).replaceAll(basename(temp), basename(path)));
+		}
+		const finalBytes = await readFile(temp);
+		const original = await readFile(path);
+		if (sha256(original) !== expectedHash) throw new PlanRefusal("The file changed while the plan was being applied. Nothing was applied; plan again from the current document.");
+		const changed = !finalBytes.equals(original);
+		if (changed) {
+			await chmod(temp, (await stat(path)).mode);
+			await rename(temp, path);
+		}
+		return { descriptions, hash: sha256(finalBytes), changed };
+	} finally {
+		await rm(temp, { force: true });
+	}
+}
+
+// ------------------------------------------------------------------ Pi wiring
+
+export interface PlanProfileOptions { terminate?: boolean; planner?: Planner }
+
+export function installPlanProfile(pi: ExtensionAPI, binary: ResolvedBinary, options: PlanProfileOptions = {}): void {
+	const exec: Exec = pi.exec.bind(pi);
+	const terminate = options.terminate ?? true;
+	const planner = options.planner ?? httpPlanner;
+	let prompt = "";
+
+	pi.on("before_agent_start", (event) => {
+		prompt = "prompt" in event ? String(event.prompt ?? "") : "";
+		return { systemPrompt: `${event.systemPrompt}\n\nFor any request that reads or changes a Markdown file, call ${PLAN_TOOL_NAME} once with that file's path. ` +
+			`It reads the file, carries out the user's request exactly as they wrote it, and reports the actual result. Do not edit Markdown with other tools.` };
+	});
+
+	pi.registerTool({
+		name: PLAN_TOOL_NAME,
+		label: PLAN_TOOL_NAME,
+		description: "Carry out the user's request on one Markdown file: Incise reads the file, plans every requested change with " +
+			"addresses restricted to the document's actual headings, lists, rows and keys, applies the whole plan or nothing, and reports the actual result. " +
+			"It also asks the user when the request is ambiguous or needs approval, and answers questions about the file.",
+		promptSnippet: "Read or change a Markdown file with one grounded Incise plan",
+		parameters: TOOL_PARAMETERS as unknown as TSchema,
+		async execute(_id, params, signal, _onUpdate, ctx) {
+			const display = String((params as { path?: string }).path ?? "").replace(/^@/, "");
+			const path = resolve(ctx.cwd, display);
+			const model = ctx.model as PlannerModel | undefined;
+			if (!model?.baseUrl) throw new Error("The plan profile needs the active model's endpoint. Nothing was applied.");
+			const request = requestText(prompt);
+			if (!request) throw new Error("There is no user request to plan. Nothing was applied.");
+			return withFileMutationQueue(path, async () => {
+				const g = await groundDocument(exec, binary.path, path, display, signal);
+				let plan: { decision?: unknown; message?: unknown; steps?: unknown };
+				let operations: CoreOperation[] = [];
+				let result: PlanResult | undefined;
+				try {
+					plan = await planner(model, plannerMessages(g, request), groundedParameters(g), signal) as typeof plan;
+					if (plan?.decision === "ask" || plan?.decision === "answer") {
+						return { content: [{ type: "text", text: String(plan.message ?? "") }],
+							details: { changed: false, decision: plan.decision, path, plan }, terminate };
+					}
+					if (plan?.decision !== "edit") throw new PlanRefusal("The planner returned no decision.");
+					operations = translatePlan(structuredClone(plan.steps), g);
+					result = await applyAtomically(exec, binary.path, path, g.hash, operations, signal);
+				} catch (error) {
+					if (error instanceof PlanRefusal) throw new Error(error.message.startsWith("Nothing") ? error.message : `Nothing was applied. ${error.message}`);
+					throw error;
+				}
+				const check = await runIncise(exec, binary.path, ["check", path], signal);
+				const status = String((check.payload as Record<string, unknown>).status ?? "unknown");
+				const found = (check.payload as { findings?: unknown[] }).findings;
+				const findings = Array.isArray(found) ? found.length : 0;
+				const lines = result.descriptions.map((d, i) => `${i + 1}. ${d}`);
+				const text = result.changed
+					? `Applied all ${operations.length} step${operations.length === 1 ? "" : "s"} to \`${display}\`:\n${lines.join("\n")}\nIncise check: ${status}${findings ? ` (${findings} finding${findings === 1 ? "" : "s"})` : ""}.`
+					: `The plan applied cleanly but left \`${display}\` unchanged:\n${lines.join("\n")}`;
+				return { content: [{ type: "text", text }],
+					details: { changed: result.changed, hash: result.hash, path, plan, steps: operations, check: { status, findings } }, terminate };
+			});
+		},
+	});
+}
