@@ -3743,6 +3743,45 @@ def test_inkling_discovery_transport():
               "already succeeded" in duplicate.get("error", "") and Path(path).read_bytes() == after)
 
 
+def test_minicpm5_moe_discovery_transport():
+    from unittest.mock import patch
+
+    bridge = [{"type": "function", "function": {"name": name, "parameters": {}}}
+              for name in ("tool_search", "tool_describe", "tool_call")]
+    with patch.dict(os.environ, {"INCISE_MODEL_FAMILY": ""}):
+        for model in ("MiniCPM5-15B-A2.5B", "openbmb/MiniCPM5-15B-A2.5B"):
+            adapter = plugin.safe_routed.SafeRoutedAdapter(
+                requested_profile="auto", standard_tools=["list_edit"],
+                serialize_write=plugin._serialize_write,
+                tool_error=plugin.tool_error, tool_result=plugin.tool_result)
+            path = scratch("corpus/lists/tasks.md")
+            prompt = f'In `{path}`: Mark the "child pending" task as done, in the list under "Nested".'
+            kw = {"session_id": model, "task_id": "task", "turn_id": "turn", "model": model}
+            adapter.pre_llm_call(user_message=prompt, **kw)
+            request = {"tools": bridge, "messages": [{"role": "user", "content": prompt}]}
+            original = json.dumps(request, sort_keys=True)
+            updated = adapter.llm_request(request=request, **kw)["request"]
+            check("MiniCPM5 MoE preserves the executable native bridge", updated["tools"] == bridge)
+            check("MiniCPM5 MoE supplies the exact deferred route envelope",
+                  '"calls":[{"name":"list_set_checked_target","arguments":{}}]' in updated["messages"][-1]["content"])
+            check("MiniCPM5 MoE leaves caller request intact", json.dumps(request, sort_keys=True) == original)
+            direct = adapter.llm_request(request={"tools": [], "messages": []}, **kw)["request"]
+            check("MiniCPM5 MoE retains direct-host compatibility",
+                  [t["function"]["name"] for t in direct["tools"]] == ["list_set_checked_target"])
+            result = json.loads(adapter.execute("list_set_checked_target", {}, session_id=model, task_id="task"))
+            check("MiniCPM5 MoE bridge route changes only the requested checkbox",
+                  result.get("validated") is True and "  - [x] child pending" in Path(path).read_text()
+                  and "- [ ] parent task" in Path(path).read_text())
+            after = Path(path).read_bytes()
+            repeated = json.loads(adapter.execute("list_set_checked_target", {}, session_id=model, task_id="task"))
+            check("MiniCPM5 MoE bridge retains the one-success latch",
+                  "already succeeded" in repeated.get("error", "") and Path(path).read_bytes() == after)
+        for model in ("MiniCPM5-2B", "MiniCPM5-15B-A2.5B-Base", "MiniCPM5-15B-A2.5B-SFT",
+                      "MiniCPM5-15B-A2.5B-Midtrain", "MiniCPM5-15B-A2.5B-DSpark", "local"):
+            check("MiniCPM5 MoE transport does not leak to other checkpoints",
+                  not plugin.safe_routed.is_minicpm5_moe(model))
+
+
 def test_sensenova_discovery_transport():
     from dataclasses import replace
     from unittest.mock import patch
@@ -4686,6 +4725,7 @@ def main():
     test_mellum_compound_receipt_and_discovery()
     test_route_manifest_declarations()
     test_inkling_discovery_transport()
+    test_minicpm5_moe_discovery_transport()
     test_sensenova_discovery_transport()
     test_sensenova_request_policy()
     test_mellum_possessive_approval_policy()

@@ -2181,6 +2181,13 @@ def inkling_whole_table_route(prompt: str, cwd: str) -> Optional[RouteSpec]:
     )
 
 
+def is_minicpm5_moe(model: str) -> bool:
+    """The released hosted model; training checkpoints do not inherit its transport."""
+    return (model or "").lower() in {
+        "minicpm5-15b-a2.5b", "openbmb/minicpm5-15b-a2.5b",
+    }
+
+
 def model_family(model: str, override: Optional[str] = None) -> str:
     if override:
         normalized = override.lower()
@@ -2328,6 +2335,7 @@ class SafeRoutedAdapter:
     def _uses_discovery_bridge(self, model: str) -> bool:
         return (
             model_family(model, os.environ.get("INCISE_MODEL_FAMILY")) in {"inkling", "mellum"}
+            or is_minicpm5_moe(model)
             or self._sense_nova(model)
         )
 

@@ -22,6 +22,12 @@ export interface ProfileDecision {
 	reason: string;
 }
 
+export function isMiniCpm5MoeModel(model: ModelIdentity | undefined): boolean {
+	return ["minicpm5-15b-a2.5b", "openbmb/minicpm5-15b-a2.5b"].includes(
+		(model?.id ?? "").toLowerCase(),
+	);
+}
+
 export function requestedProfile(value: string | undefined): RequestedProfile {
 	if (value === undefined || value === "" || value === "measured") return "standard";
 	if (["standard", "safe-routed", "auto", "safe-small", "minicpm-list"].includes(value)) {
@@ -86,7 +92,9 @@ export function selectProfile(
 			reason: family === "gemma"
 				? "auto selected the measured Gemma routing capabilities"
 				: family === "minicpm"
-					? "auto selected the measured MiniCPM routing capabilities"
+					? isMiniCpm5MoeModel(model)
+						? "auto selected MiniCPM5-15B-A2.5B routing capabilities"
+						: "auto selected the measured MiniCPM routing capabilities"
 					: family === "ornith"
 						? "auto selected the measured Ornith routing capabilities"
 						: family === "sensenova"
