@@ -644,6 +644,7 @@ class RoutedState:
     policy: Optional[request_policy.RequestPolicy] = None
     sense_nova: bool = False
     mellum: bool = False
+    minicpm5_moe: bool = False
     request_prompt: str = ""
     mellum_receipt: Optional[Dict[str, Any]] = None
     mellum_clarification: Optional[Dict[str, Any]] = None
@@ -2347,6 +2348,11 @@ class SafeRoutedAdapter:
     def _mellum(self, model: str) -> bool:
         return self.requested_profile == "safe-routed" and model == "mellum21-instruct-q8"
 
+    def _minicpm5_moe(self, model: str) -> bool:
+        return (is_minicpm5_moe(model) and self.requested_profile in {"auto", "safe-routed"}
+                and (self.requested_profile == "safe-routed" or
+                     os.environ.get("INCISE_MODEL_FAMILY", "").lower() in {"", "minicpm"}))
+
     def _resolve_policy(self, policy, spec, prompt, cwd):
         if policy.kind == "approval":
             return replace(policy, context=policy.context
@@ -2588,14 +2594,14 @@ class SafeRoutedAdapter:
         with self._lock:
             state = self._states.get(self._key(session_id, task_id))
             table_action_spec = state.spec if state else None
-        if state and state.mellum:
+        if state and (state.mellum or state.minicpm5_moe):
             blocked = self.pre_tool_call(tool_name, args=args, session_id=session_id, task_id=task_id)
             if blocked:
                 return self.tool_error(blocked["message"])
         refused = self._policy_tool_refusal(state, tool_name, args)
         if refused:
             return self.tool_error(refused)
-        enabled = bool(state and (state.mellum or (state.sense_nova and getattr(state, "ordinary_coding", False))))
+        enabled = bool(state and (state.mellum or state.minicpm5_moe or (state.sense_nova and getattr(state, "ordinary_coding", False))))
         inspection = None
         if enabled and tool_name in {"table_edit", "list_edit", "section_edit", "frontmatter_edit"} and isinstance(args, dict):
             from . import workflow_inspection
@@ -2841,7 +2847,7 @@ class SafeRoutedAdapter:
             "grammar_lazy": False}}
 
     def _foreign_markdown_guard(self, state, tool_name, args):
-        if not state or not (state.sense_nova or state.mellum) or tool_name not in {"patch", "write_file", "edit", "write"} or not isinstance(args, dict):
+        if not state or not (state.sense_nova or state.mellum or state.minicpm5_moe) or tool_name not in {"patch", "write_file", "edit", "write"} or not isinstance(args, dict):
             return None
         if state.mellum and tool_name == "patch" and args.get("mode", "replace") != "replace":
             # V4A payloads can target multiple files without a top-level path.
@@ -2889,7 +2895,7 @@ class SafeRoutedAdapter:
 
     @staticmethod
     def _policy_tool_refusal(state, tool_name, args):
-        if (state and (state.sense_nova or state.mellum) and state.policy
+        if (state and (state.sense_nova or state.mellum or state.minicpm5_moe) and state.policy
                 and not request_policy.allows_tool(tool_name, args)):
             return (state.policy.context + " Only read-only inspection is permitted while this policy is active. "
                     "Use read_file, search_files or the Incise readers; opaque shell/program execution "
@@ -2921,10 +2927,10 @@ class SafeRoutedAdapter:
             tool_name in ROUTED_TOOL_NAMES and tool_name != "table_query")
         if state and state.policy and mutator:
             return {"action": "block", "message": state.policy.context}
-        if state and (state.sense_nova or state.mellum) and state.completed and mutator:
+        if state and (state.sense_nova or state.mellum or state.minicpm5_moe) and state.completed and mutator:
             return {"action": "block", "message": "The requested Incise operation already succeeded. "
                     "No further Incise mutation is permitted for this request."}
-        if state and (state.sense_nova or state.mellum) and state.spec and mutator and tool_name != state.spec.schema["name"]:
+        if state and (state.sense_nova or state.mellum or state.minicpm5_moe) and state.spec and mutator and tool_name != state.spec.schema["name"]:
             name = state.spec.schema["name"]
             if not state.spec.write:
                 return {"action": "block", "message": "This prepared request is read-only. Use " + name + " to inspect and report; no Markdown edit was requested."}
@@ -2961,7 +2967,7 @@ class SafeRoutedAdapter:
         **_kwargs: Any,
     ) -> Optional[Dict[str, str]]:
         key = self._key(session_id, task_id)
-        policy = request_policy.classify(str(user_message or ""), possessive_approval=self._mellum(model)) if (self._sense_nova(model) or self._mellum(model)) else None
+        policy = request_policy.classify(str(user_message or ""), possessive_approval=self._mellum(model)) if (self._sense_nova(model) or self._mellum(model) or self._minicpm5_moe(model)) else None
         from . import mellum_workflow, mellum_literal_plan, mellum_table
         literal_owned = self._mellum(model) and bool(mellum_literal_plan.body_literal(str(user_message or ""))
             or mellum_literal_plan.metadata_delete_literal(str(user_message or ""))
@@ -2979,7 +2985,7 @@ class SafeRoutedAdapter:
                         and mellum_literal_plan.compound_literal(str(user_message or "")) is None
                         and mellum_literal_plan.section_compound_literal(str(user_message or "")) is None)
         with self._lock:
-            self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy, sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None)
+            self._states[key] = RoutedState(str(turn_id or ""), None, policy=policy, sense_nova=self._sense_nova(model), minicpm5_moe=self._minicpm5_moe(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None)
             if len(self._states) > 256:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
@@ -3043,8 +3049,8 @@ class SafeRoutedAdapter:
                 mellum=self._mellum(model), request_prompt=str(user_message or ""), mellum_clarification=clarification,
                 read_progress=ReadProgress.for_request(str(user_message or ""), cwd, policy) if self._sense_nova(model) else None,
                 table_progress=TableProgress.for_request(str(user_message or "")) if self._sense_nova(model) and policy is None and spec is None else None,
-                sense_nova=self._sense_nova(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None, prepared_reply_only=bool(
-                    (self._sense_nova(model) or self._mellum(model)) and spec and (
+                sense_nova=self._sense_nova(model), minicpm5_moe=self._minicpm5_moe(model), family=request_family(str(user_message or "")), literal_values=intent_values.typed_assignments(str(user_message or "")) if self._sense_nova(model) else None, literal_item=intent_values.list_text(str(user_message or "")) if self._sense_nova(model) else None, prepared_reply_only=bool(
+                    (self._sense_nova(model) or self._mellum(model) or self._minicpm5_moe(model)) and spec and (
                         (self._mellum(model) and spec.kind in {"frontmatter-release", "literal-compound"}) or not request_policy.continuation_required(
                         str(user_message or ""), write=spec.write))))
             self._states[key].promotion_scope = prepared_report.scope_for_request(
@@ -3104,6 +3110,8 @@ class SafeRoutedAdapter:
                 if self._states.get(self._key(session_id, task_id)) is state and state.table_context is None:
                     state.table_context = state.table_progress.prior_request(request.get("messages"))
         foreign = [tool for tool in tools if _tool_name(tool) not in self.owned_tools]
+        if state and state.minicpm5_moe and state.family:
+            foreign = [tool for tool in foreign if _tool_name(tool) not in {"patch", "write_file", "terminal"}]
         standard = [tool for tool in tools if _tool_name(tool) in self.standard_tools]
         discovery = (
             self._uses_discovery_bridge(model)

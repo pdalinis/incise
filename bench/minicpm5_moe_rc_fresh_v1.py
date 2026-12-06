@@ -59,7 +59,7 @@ def run(plan_path,stage,host_filter):
    else:
     n=context['requests'];context['requests']+=1
     offered=[t.get('function',{}).get('name') for t in payload.get('tools',[])]
-    route=next((n for n in offered if n and (n.endswith('_target') or n=='table_query')),None)
+    route=next((t['function']['name'] for t in payload.get('tools',[]) if t.get('function',{}).get('parameters',{}).get('properties')=={} and t.get('function',{}).get('parameters',{}).get('additionalProperties') is False),None) or next((n for n in offered if n and (n.endswith('_target') or n=='table_query')),None)
     if n==0 and route:
      message={'role':'assistant','content':None,'tool_calls':[{'id':'cpu-call','type':'function','function':{'name':route,'arguments':'{}'}}]};finish='tool_calls'
     elif n==0 and 'tool_call' in offered and any('Invoke tool_call once with exactly ' in str(m.get('content','')) for m in payload.get('messages',[])):

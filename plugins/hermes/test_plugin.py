@@ -3768,10 +3768,18 @@ def test_minicpm5_moe_discovery_transport():
             direct = adapter.llm_request(request={"tools": [], "messages": []}, **kw)["request"]
             check("MiniCPM5 MoE retains direct-host compatibility",
                   [t["function"]["name"] for t in direct["tools"]] == ["list_set_checked_target"])
-            result = json.loads(adapter.execute("list_set_checked_target", {}, session_id=model, task_id="task"))
+            check("MiniCPM5 MoE blocks native structural bypass before execution",
+                  adapter.pre_tool_call("patch", args={"path": path, "old_string": "child pending", "new_string": "wrong"},
+                                        session_id=model, task_id="task")["action"] == "block")
+            result = json.loads(adapter.tool_execution("list_set_checked_target", args={},
+                next_call=lambda args: adapter.execute("list_set_checked_target", args, session_id=model, task_id="task"),
+                session_id=model, task_id="task"))
             check("MiniCPM5 MoE bridge route changes only the requested checkbox",
                   result.get("validated") is True and "  - [x] child pending" in Path(path).read_text()
                   and "- [ ] parent task" in Path(path).read_text())
+            check("MiniCPM5 MoE attaches a final-hash checker receipt",
+                  result.get("verification", {}).get("verified") is True
+                  and result["verification"]["report"]["hash"] == result["hash"])
             after = Path(path).read_bytes()
             repeated = json.loads(adapter.execute("list_set_checked_target", {}, session_id=model, task_id="task"))
             check("MiniCPM5 MoE bridge retains the one-success latch",
