@@ -1,5 +1,6 @@
 """MiniCPM-specific frontend encodings; independent of the core edit oracle."""
 import importlib.util
+import hashlib
 import os
 from pathlib import Path
 from unittest.mock import patch
@@ -61,4 +62,28 @@ with patch.object(adapter.safety,'check_read',return_value=None), patch.object(a
   state=host._states[host._key('scope','task')]
   assert state.spec is None and state.policy is not None
   assert host.pre_tool_call('section_edit',args={'action':'delete','section':{'heading':'Setup > Solaris'},'subtree':True},**kw)['action']=='block'
+compound_prompt='In `release.md`: Append "Launch soon." to Logs. Then mark Deploy done under Shipping, leaving Review unchecked.'
+assert adapter.minicpm5_append_checkbox(compound_prompt)=={'section':'Logs','text':'Launch soon.','list':'Shipping','item':'Deploy','preserve_item':'Review'}
+assert adapter.minicpm5_append_checkbox(compound_prompt+' Then run tests.') is None
+assert adapter.minicpm5_append_checkbox(compound_prompt.replace('"Launch soon."','"# A new heading"')) is None
+outline=[adapter.OutlineEntry(path='Notebook > Logs',heading='Logs')]
+lists=[adapter.ListEntry(heading='Notebook > Shipping',ordinal=0)]
+items=[adapter.ListItem(text='Deploy',checked=False,depth=0,parent=None),adapter.ListItem(text='Review',checked=False,depth=0,parent=None)]
+with patch.object(adapter.safety,'check_read',return_value=None), patch.object(adapter,'_run_read',return_value={'hash':'a'*64,'text':'unit reader'}), patch.object(adapter,'parse_outline',return_value=outline), patch.object(adapter,'parse_list_summary',return_value=lists), patch.object(adapter,'list_items',return_value=items):
+ spec=adapter.minicpm5_append_checkbox_route(compound_prompt,str(ROOT))
+ assert spec.write and spec.operation=='section-append' and spec.arguments({})=={'section':'Notebook > Logs','text':'Launch soon.'}
+ assert spec.followups({})==[{'operation':'list-set-checked','arguments':{'list':{'heading':'Notebook > Shipping','ordinal':0},'match':'Deploy','checked':True}}]
+ with patch.object(adapter,'list_items',return_value=[items[0],adapter.ListItem(text='Review',checked=True,depth=0,parent=None)]):
+  assert adapter.minicpm5_append_checkbox_route(compound_prompt,str(ROOT)) is None
+with patch.object(adapter.safety,'check_read',return_value=None), patch.dict(os.environ,{'INCISE_MODEL_FAMILY':''}):
+ host=adapter.SafeRoutedAdapter(requested_profile='auto',standard_tools=['table_edit'],serialize_write=checks.plugin._serialize_write,tool_error=checks.plugin.tool_error,tool_result=checks.plugin.tool_result)
+ kw={'session_id':'query','task_id':'task','turn_id':'turn','model':'MiniCPM5-15B-A2.5B'}
+ host.pre_llm_call(user_message='Which packages are urgent?',**kw)
+ state=host._states[host._key('query','task')]
+ path=ROOT/'corpus/tables/ragged.md';digest=hashlib.sha256(path.read_bytes()).hexdigest()
+ state.spec=adapter.RouteSpec('table-query',str(path),adapter._schema('table_query','Read the resolved query.'),'rows',False,lambda _params:{},'Read the actual query.')
+ state.completed=True;state.prepared_reply_only=True
+ state.minicpm5_read_receipt={'path':str(path),'hash':digest,'rows':{'columns':['Name'],'rows':[],'matched':0,'total':5},'query':{'filter':{'Priority':'urgent'}}}
+ response=host.llm_request(request={'tools':[{'type':'function','function':{'name':'read_file','parameters':{}}}],'messages':[{'role':'system','content':'Original system'}]},**kw)['request']
+ assert response['tools']==[] and 'Zero rows matched' in response['messages'][-1]['content']
 print('MiniCPM5 Hermes frontend encodings passed')

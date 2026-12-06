@@ -34,6 +34,15 @@ export function miniCpm5ProseOnly(prompt: string): boolean {
 	return /^In the existing [^.!?;\r\n]+ paragraph, replace only [^\r\n]+ with [^\r\n]+, preserving everything else\.[ \t]*$/i.test(text);
 }
 
+export function miniCpm5ReadCompletion(schema: { parameters: Record<string, unknown> } | undefined, additionalSteps: boolean, prompt: string): boolean {
+	const parameters = schema?.parameters, properties = parameters?.properties;
+	const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
+	return !additionalSteps && !/\b(?:explain|why|summari[sz]e|calculate|compare)\b/i.test(instructions) &&
+		parameters?.type === "object" && properties !== null && typeof properties === "object" && !Array.isArray(properties) &&
+		Object.keys(properties).length === 0 && parameters.additionalProperties === false &&
+		(parameters.required === undefined || Array.isArray(parameters.required) && parameters.required.length === 0);
+}
+
 export function miniCpm5RoutingPrompt(prompt: string): string {
 	let text = prompt.replace(/^in\s+(`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*:\s*/i, "In $1, ");
 	const outside = (pattern: RegExp, replacement: string) => {

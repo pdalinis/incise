@@ -19,6 +19,7 @@ import type { ToolSchema } from "./schemas.ts";
 import { approvedSectionAppendPrompt } from "./approved-followup.ts";
 import { miniCpm5Release, bindMiniCpm5Release } from "./minicpm5-release.ts";
 import { miniCpm5Delete, bindMiniCpm5Delete } from "./minicpm5-sections.ts";
+import { miniCpm5AppendCheckbox, bindMiniCpm5AppendCheckbox } from "./minicpm5-compound.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
 import { conditionalAppend, literalRequest } from "./literal-requests.ts";
 import { mellumConditionalAppend } from "./mellum-conditions.ts";
@@ -1040,6 +1041,26 @@ async function routeForPrompt(
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
+	const appendCheckbox = releaseSections ? miniCpm5AppendCheckbox(prompt) : undefined;
+	if (appendCheckbox) {
+		const read = async (command: string, args?: Record<string, unknown>) => {
+			const result = await runIncise(pi.exec.bind(pi), binary.path, [command, path, ...(args ? ["--args", JSON.stringify(args)] : [])]);
+			return result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" ? result.payload : undefined;
+		};
+		const binding = await bindMiniCpm5AppendCheckbox(appendCheckbox, {
+			async outline() { const p = await read("outline"); return p ? { hash: p.hash as string, value: parseOutline(String(p.text ?? "")) } : undefined; },
+			async lists() { const p = await read("lists"); return p ? { hash: p.hash as string, value: parseListSummary(String(p.text ?? "")) } : undefined; },
+			async items(list) { const p = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } }); return p ? { hash: p.hash as string, value: listItems(p, list) } : undefined; },
+		});
+		const schema = { name: "literal_compound_target", description: binding ? "Complete the exact ordered paragraph append and checkbox edit, preserving the separately inspected unchecked item. The host owns every argument; supply no arguments." : "Return the actual outline for an unresolved compound request. Does not edit. Supply no arguments, then ask for clarification.", parameters: { type: "object", properties: {}, additionalProperties: false } };
+		if (!binding) return { kind: "section-clarification", path, write: false, operation: "outline", arguments: () => ({}), schema,
+			systemPrompt: "The complete ordered request could not be resolved, or the separate checkbox was not observed unchecked. No edit is authorized by this binding. Ask the user to clarify; do not perform a partial request." };
+		return { kind: "literal-compound", path, hash: binding.hash, write: true, operation: binding.operations[0].operation,
+			arguments: () => ({ ...binding.operations[0].arguments }), followups: () => binding.operations.slice(1), schema,
+			resolvedArguments: () => ({ operations: binding.operations, preservedUncheckedItem: appendCheckbox.preserveItem }),
+			inspection: `Host inspection: outline, lists and items agree at input hash ${binding.hash}. ${binding.inspection}`,
+			systemPrompt: "Use literal_compound_target once with no arguments. The host applies the complete append and checkbox request in order, retaining the separately observed unchecked item, with stale-hash protection and rollback." };
+	}
 	const scopedDeletion = releaseSections ? miniCpm5Delete(prompt) : undefined;
 	if (scopedDeletion) {
 		const read = await runIncise(pi.exec.bind(pi), binary.path, ["outline", path]);

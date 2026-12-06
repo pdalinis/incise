@@ -24,13 +24,14 @@ import { mellumConditionalAppend } from "./mellum-conditions.ts";
 import { ownedListInsertion } from "./mellum-owned-text.ts";
 import { mellumCanFinish, mellumNeedsContinuation } from "./mellum-completion.ts";
 import { mellumActionTools, type MellumActionTool } from "./mellum-tools.ts";
-import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5TypedValue, miniCpm5StructuralOnly, miniCpm5ProseOnly } from "./minicpm5-arguments.ts";
+import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5TypedValue, miniCpm5StructuralOnly, miniCpm5ProseOnly, miniCpm5ReadCompletion } from "./minicpm5-arguments.ts";
+import { miniCpm5AppendCheckbox } from "./minicpm5-compound.ts";
 import { miniCpm5ApprovedAppendPrompt } from "./approved-followup.ts";
 import { typedLiteral, mellumCoreOperation } from "./mellum-typed.ts";
 import { compoundLiteral } from "./mellum-literal-plan.ts";
 import { ownedCellPair } from "./mellum-owned-cells.ts";
 import { inspectBeforeEdit, type Inspection } from "./workflow-inspection.ts";
-import { installSafeRoutedProfile, type SafeRouteKind } from "./safe-routed.ts";
+import { installSafeRoutedProfile, ordinalTableReadIntent, type SafeRouteKind } from "./safe-routed.ts";
 import { loadMeasuredSchemas, PROMPT_METADATA, STRUCTURAL_READ_SCHEMAS, type ToolSchema } from "./schemas.ts";
 
 interface Diagnostics {
@@ -305,7 +306,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				return fallback;
 			},
 			canPrepare(ctx, prompt) {
-				if (isMiniCpm5MoeModel(ctx.model)) return !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined || ownedCellPair(prompt) !== undefined || mellumConditionalAppend(prompt) !== undefined || ownedListInsertion(prompt) !== undefined;
+				if (isMiniCpm5MoeModel(ctx.model)) return !mellumNeedsContinuation(prompt) || miniCpm5AppendCheckbox(prompt) !== undefined || ordinalTableReadIntent(miniCpm5RoutingPrompt(prompt)) !== undefined || compoundLiteral(prompt) !== undefined || ownedCellPair(prompt) !== undefined || mellumConditionalAppend(prompt) !== undefined || ownedListInsertion(prompt) !== undefined;
 				return !mellumModel(ctx) || !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined || ownedCellPair(prompt) !== undefined || mellumConditionalAppend(prompt) !== undefined || ownedListInsertion(prompt) !== undefined;
 			},
 			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
@@ -314,7 +315,11 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 			prepareContextualTable(ctx) { return senseNovaModel(ctx) && process.env.INCISE_SENSENOVA_TOOL_ONLY === "1"; },
 			nativeCompletion(ctx, kind, prompt, schema) {
 				if (mellumModel(ctx)) return mellumCanFinish(kind, prompt, schema);
-				if (isMiniCpm5MoeModel(ctx.model)) return mellumCanFinish(kind, prompt, schema);
+				if (isMiniCpm5MoeModel(ctx.model)) {
+					if (kind === "literal-compound" && miniCpm5AppendCheckbox(prompt)) return true;
+					if (kind === "table-query" && miniCpm5ReadCompletion(schema, mellumNeedsContinuation(prompt) && !ordinalTableReadIntent(miniCpm5RoutingPrompt(prompt)), prompt)) return true;
+					return mellumCanFinish(kind, prompt, schema);
+				}
 				if (!senseNovaModel(ctx)) return false;
 				if (kind === "condition-result" || kind === "approval-request") return true;
 				const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
