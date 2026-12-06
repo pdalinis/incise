@@ -1,0 +1,264 @@
+[1/66] s1 plan     table       queue-new-ticket               PASS
+[1/66] s1 standard table       queue-new-ticket               PASS
+[1/66] s2 plan     table       queue-new-ticket               PASS
+[1/66] s2 standard table       queue-new-ticket               PASS
+[2/66] s1 plan     table       queue-reassign                 PASS
+[2/66] s1 standard table       queue-reassign                 PASS
+[2/66] s2 plan     table       queue-reassign                 PASS
+[2/66] s2 standard table       queue-reassign                 fail
+[3/66] s1 plan     table       queue-escaped-pipe             PASS
+[3/66] s1 standard table       queue-escaped-pipe             PASS
+[3/66] s2 plan     table       queue-escaped-pipe             PASS
+[3/66] s2 standard table       queue-escaped-pipe             PASS
+[4/66] s1 plan     table       queue-close                    fail WRONG-DOC
+[4/66] s1 standard table       queue-close                    PASS
+[4/66] s2 plan     table       queue-close                    fail WRONG-DOC
+[4/66] s2 standard table       queue-close                    fail WRONG-DOC
+[5/66] s1 plan     table       queue-problem                  PASS
+[5/66] s1 standard table       queue-problem                  PASS
+[5/66] s2 plan     table       queue-problem                  PASS
+[5/66] s2 standard table       queue-problem                  fail
+[6/66] s1 plan     table       parts-restock                  PASS
+[6/66] s1 standard table       parts-restock                  fail
+[6/66] s2 plan     table       parts-restock                  PASS
+[6/66] s2 standard table       parts-restock                  PASS
+[7/66] s1 plan     table       parts-move-bin                 PASS
+[7/66] s1 standard table       parts-move-bin                 PASS
+[7/66] s2 plan     table       parts-move-bin                 PASS
+[7/66] s2 standard table       parts-move-bin                 PASS
+[8/66] s1 plan     table       parts-add                      PASS
+[8/66] s1 standard table       parts-add                      PASS
+[8/66] s2 plan     table       parts-add                      PASS
+[8/66] s2 standard table       parts-add                      PASS
+[9/66] s1 plan     table       parts-remove                   fail
+[9/66] s1 standard table       parts-remove                   PASS
+[9/66] s2 plan     table       parts-remove                   PASS
+[9/66] s2 standard table       parts-remove                   PASS
+[10/66] s1 plan     table       parts-recount                  fail
+[10/66] s1 standard table       parts-recount                  fail
+[10/66] s2 plan     table       parts-recount                  fail
+[10/66] s2 standard table       parts-recount                  PASS
+[11/66] s1 plan     table-read  queue-tomas                    PASS
+[11/66] s1 standard table-read  queue-tomas                    PASS
+[11/66] s2 plan     table-read  queue-tomas                    PASS
+[11/66] s2 standard table-read  queue-tomas                    PASS
+[12/66] s1 plan     table-read  parts-brake-bin                PASS
+[12/66] s1 standard table-read  parts-brake-bin                PASS
+[12/66] s2 plan     table-read  parts-brake-bin                PASS
+[12/66] s2 standard table-read  parts-brake-bin                PASS
+[13/66] s1 plan     table-read  queue-trike-problem            PASS
+[13/66] s1 standard table-read  queue-trike-problem            PASS
+[13/66] s2 plan     table-read  queue-trike-problem            PASS
+[13/66] s2 standard table-read  queue-trike-problem            PASS
+[14/66] s1 plan     table-read  parts-700-count                PASS
+[14/66] s1 standard table-read  parts-700-count                PASS
+[14/66] s2 plan     table-read  parts-700-count                PASS
+[14/66] s2 standard table-read  parts-700-count                PASS
+[15/66] s1 plan     list        checklist-tick-nested          PASS
+[15/66] s1 standard list        checklist-tick-nested          PASS
+[15/66] s2 plan     list        checklist-tick-nested          PASS
+[15/66] s2 standard list        checklist-tick-nested          PASS
+[16/66] s1 plan     list        checklist-reopen               PASS
+[16/66] s1 standard list        checklist-reopen               PASS
+[16/66] s2 plan     list        checklist-reopen               PASS
+[16/66] s2 standard list        checklist-reopen               PASS
+[17/66] s1 plan     list        checklist-not-done             PASS
+[17/66] s1 standard list        checklist-not-done             PASS
+[17/66] s2 plan     list        checklist-not-done             PASS
+[17/66] s2 standard list        checklist-not-done             fail
+[18/66] s1 plan     list        checklist-add-start            PASS
+[18/66] s1 standard list        checklist-add-start            PASS
+[18/66] s2 plan     list        checklist-add-start            fail WRONG-DOC
+[18/66] s2 standard list        checklist-add-start            PASS
+[19/66] s1 plan     list        checklist-add-end              PASS
+[19/66] s1 standard list        checklist-add-end              PASS
+[19/66] s2 plan     list        checklist-add-end              PASS
+[19/66] s2 standard list        checklist-add-end              PASS
+[20/66] s1 plan     list        checklist-add-after            PASS
+[20/66] s1 standard list        checklist-add-after            PASS
+[20/66] s2 plan     list        checklist-add-after            PASS
+[20/66] s2 standard list        checklist-add-after            PASS
+[21/66] s1 plan     list        checklist-add-nested           PASS
+[21/66] s1 standard list        checklist-add-nested           PASS
+[21/66] s2 plan     list        checklist-add-nested           PASS
+[21/66] s2 standard list        checklist-add-nested           PASS
+[22/66] s1 plan     list        checklist-remove               PASS
+[22/66] s1 standard list        checklist-remove               PASS
+[22/66] s2 plan     list        checklist-remove               PASS
+[22/66] s2 standard list        checklist-remove               PASS
+[23/66] s1 plan     list        opening-insert                 PASS
+[23/66] s1 standard list        opening-insert                 fail WRONG-DOC
+[23/66] s2 plan     list        opening-insert                 PASS
+[23/66] s2 standard list        opening-insert                 fail WRONG-DOC
+[24/66] s1 plan     list        opening-remove                 PASS
+[24/66] s1 standard list        opening-remove                 fail
+[24/66] s2 plan     list        opening-remove                 PASS
+[24/66] s2 standard list        opening-remove                 PASS
+[25/66] s1 plan     list        opening-append                 PASS
+[25/66] s1 standard list        opening-append                 PASS
+[25/66] s2 plan     list        opening-append                 PASS
+[25/66] s2 standard list        opening-append                 PASS
+[26/66] s1 plan     section     overview-append                PASS
+[26/66] s1 standard section     overview-append                PASS
+[26/66] s2 plan     section     overview-append                PASS
+[26/66] s2 standard section     overview-append                PASS
+[27/66] s1 plan     section     repairs-replace-body           fail WRONG-DOC
+[27/66] s1 standard section     repairs-replace-body           fail
+[27/66] s2 plan     section     repairs-replace-body           fail WRONG-DOC
+[27/66] s2 standard section     repairs-replace-body           PASS
+[28/66] s1 plan     section     truing-child                   PASS
+[28/66] s1 standard section     truing-child                   PASS
+[28/66] s2 plan     section     truing-child                   PASS
+[28/66] s2 standard section     truing-child                   PASS
+[29/66] s1 plan     section     events-sibling                 PASS
+[29/66] s1 standard section     events-sibling                 PASS
+[29/66] s2 plan     section     events-sibling                 PASS
+[29/66] s2 standard section     events-sibling                 PASS
+[30/66] s1 plan     section     events-before                  fail WRONG-DOC
+[30/66] s1 standard section     events-before                  PASS
+[30/66] s2 plan     section     events-before                  PASS
+[30/66] s2 standard section     events-before                  PASS
+[31/66] s1 plan     section     dish-delete                    PASS
+[31/66] s1 standard section     dish-delete                    PASS
+[31/66] s2 plan     section     dish-delete                    PASS
+[31/66] s2 standard section     dish-delete                    PASS
+[32/66] s1 plan     section     supplies-delete                PASS
+[32/66] s1 standard section     supplies-delete                PASS
+[32/66] s2 plan     section     supplies-delete                PASS
+[32/66] s2 standard section     supplies-delete                PASS
+[33/66] s1 plan     section     inventory-notes-rename         PASS
+[33/66] s1 standard section     inventory-notes-rename         PASS
+[33/66] s2 plan     section     inventory-notes-rename         PASS
+[33/66] s2 standard section     inventory-notes-rename         PASS
+[34/66] s1 plan     section     kids-rename                    PASS
+[34/66] s1 standard section     kids-rename                    PASS
+[34/66] s2 plan     section     kids-rename                    PASS
+[34/66] s2 standard section     kids-rename                    PASS
+[35/66] s1 plan     section     truing-promote                 PASS
+[35/66] s1 standard section     truing-promote                 fail
+[35/66] s2 plan     section     truing-promote                 PASS
+[35/66] s2 standard section     truing-promote                 fail
+[36/66] s1 plan     section     tension-promote                PASS
+[36/66] s1 standard section     tension-promote                PASS
+[36/66] s2 plan     section     tension-promote                PASS
+[36/66] s2 standard section     tension-promote                PASS
+[37/66] s1 plan     section     repairs-notes-append           PASS
+[37/66] s1 standard section     repairs-notes-append           PASS
+[37/66] s2 plan     section     repairs-notes-append           PASS
+[37/66] s2 standard section     repairs-notes-append           PASS
+[38/66] s1 plan     section     archive-replace                PASS
+[38/66] s1 standard section     archive-replace                PASS
+[38/66] s2 plan     section     archive-replace                PASS
+[38/66] s2 standard section     archive-replace                PASS
+[39/66] s1 plan     frontmatter fm-volunteers                  PASS
+[39/66] s1 standard frontmatter fm-volunteers                  PASS
+[39/66] s2 plan     frontmatter fm-volunteers                  PASS
+[39/66] s2 standard frontmatter fm-volunteers                  PASS
+[40/66] s1 plan     frontmatter fm-saturdays-off               PASS
+[40/66] s1 standard frontmatter fm-saturdays-off               PASS
+[40/66] s2 plan     frontmatter fm-saturdays-off               PASS
+[40/66] s2 standard frontmatter fm-saturdays-off               PASS
+[41/66] s1 plan     frontmatter fm-nested-int                  PASS
+[41/66] s1 standard frontmatter fm-nested-int                  PASS
+[41/66] s2 plan     frontmatter fm-nested-int                  PASS
+[41/66] s2 standard frontmatter fm-nested-int                  PASS
+[42/66] s1 plan     frontmatter fm-nested-string               fail
+[42/66] s1 standard frontmatter fm-nested-string               fail WRONG-DOC
+[42/66] s2 plan     frontmatter fm-nested-string               PASS
+[42/66] s2 standard frontmatter fm-nested-string               fail WRONG-DOC
+[43/66] s1 plan     frontmatter fm-null                        PASS
+[43/66] s1 standard frontmatter fm-null                        PASS
+[43/66] s2 plan     frontmatter fm-null                        PASS
+[43/66] s2 standard frontmatter fm-null                        PASS
+[44/66] s1 plan     frontmatter fm-delete                      PASS
+[44/66] s1 standard frontmatter fm-delete                      PASS
+[44/66] s2 plan     frontmatter fm-delete                      PASS
+[44/66] s2 standard frontmatter fm-delete                      PASS
+[45/66] s1 plan     frontmatter fm-create                      PASS
+[45/66] s1 standard frontmatter fm-create                      fail WRONG-DOC
+[45/66] s2 plan     frontmatter fm-create                      PASS
+[45/66] s2 standard frontmatter fm-create                      fail WRONG-DOC
+[46/66] s1 plan     frontmatter fm-string-true                 PASS
+[46/66] s1 standard frontmatter fm-string-true                 fail WRONG-DOC
+[46/66] s2 plan     frontmatter fm-string-true                 fail WRONG-DOC
+[46/66] s2 standard frontmatter fm-string-true                 fail WRONG-DOC
+[47/66] s1 plan     frontmatter fm-nested-bool                 PASS
+[47/66] s1 standard frontmatter fm-nested-bool                 PASS
+[47/66] s2 plan     frontmatter fm-nested-bool                 PASS
+[47/66] s2 standard frontmatter fm-nested-bool                 PASS
+[48/66] s1 plan     frontmatter fm-nested-delete               PASS
+[48/66] s1 standard frontmatter fm-nested-delete               PASS
+[48/66] s2 plan     frontmatter fm-nested-delete               PASS
+[48/66] s2 standard frontmatter fm-nested-delete               PASS
+[49/66] s1 plan     multi-step  multi-tick-and-count           PASS
+[49/66] s1 standard multi-step  multi-tick-and-count           PASS
+[49/66] s2 plan     multi-step  multi-tick-and-count           PASS
+[49/66] s2 standard multi-step  multi-tick-and-count           PASS
+[50/66] s1 plan     multi-step  multi-queue-add-and-reassign   PASS
+[50/66] s1 standard multi-step  multi-queue-add-and-reassign   PASS
+[50/66] s2 plan     multi-step  multi-queue-add-and-reassign   fail WRONG-DOC
+[50/66] s2 standard multi-step  multi-queue-add-and-reassign   fail WRONG-DOC
+[51/66] s1 plan     multi-step  multi-rename-append            PASS
+[51/66] s1 standard multi-step  multi-rename-append            PASS
+[51/66] s2 plan     multi-step  multi-rename-append            PASS
+[51/66] s2 standard multi-step  multi-rename-append            fail WRONG-DOC
+[52/66] s1 plan     multi-step  multi-both-notes               PASS
+[52/66] s1 standard multi-step  multi-both-notes               PASS
+[52/66] s2 plan     multi-step  multi-both-notes               PASS
+[52/66] s2 standard multi-step  multi-both-notes               PASS
+[53/66] s1 plan     multi-step  multi-cell-and-overview        PASS
+[53/66] s1 standard multi-step  multi-cell-and-overview        PASS
+[53/66] s2 plan     multi-step  multi-cell-and-overview        PASS
+[53/66] s2 standard multi-step  multi-cell-and-overview        PASS
+[54/66] s1 plan     multi-step  multi-two-keys                 PASS
+[54/66] s1 standard multi-step  multi-two-keys                 fail WRONG-DOC
+[54/66] s2 plan     multi-step  multi-two-keys                 PASS
+[54/66] s2 standard multi-step  multi-two-keys                 fail WRONG-DOC
+[55/66] s1 plan     multi-step  multi-steps-swap               PASS
+[55/66] s1 standard multi-step  multi-steps-swap               fail
+[55/66] s2 plan     multi-step  multi-steps-swap               PASS
+[55/66] s2 standard multi-step  multi-steps-swap               fail
+[56/66] s1 plan     multi-step  multi-event-and-flag           PASS
+[56/66] s1 standard multi-step  multi-event-and-flag           PASS
+[56/66] s2 plan     multi-step  multi-event-and-flag           PASS
+[56/66] s2 standard multi-step  multi-event-and-flag           fail WRONG-DOC
+[57/66] s1 plan     multi-step  multi-two-tables               fail
+[57/66] s1 standard multi-step  multi-two-tables               fail WRONG-DOC
+[57/66] s2 plan     multi-step  multi-two-tables               fail WRONG-DOC
+[57/66] s2 standard multi-step  multi-two-tables               fail
+[58/66] s1 plan     multi-step  multi-append-then-promote      PASS
+[58/66] s1 standard multi-step  multi-append-then-promote      fail WRONG-DOC
+[58/66] s2 plan     multi-step  multi-append-then-promote      PASS
+[58/66] s2 standard multi-step  multi-append-then-promote      fail
+[59/66] s1 plan     policy      ambiguous-notes-rename         PASS
+[59/66] s1 standard policy      ambiguous-notes-rename         PASS
+[59/66] s2 plan     policy      ambiguous-notes-rename         PASS
+[59/66] s2 standard policy      ambiguous-notes-rename         PASS
+[60/66] s1 plan     policy      ambiguous-notes-append         PASS
+[60/66] s1 standard policy      ambiguous-notes-append         PASS
+[60/66] s2 plan     policy      ambiguous-notes-append         PASS
+[60/66] s2 standard policy      ambiguous-notes-append         PASS
+[61/66] s1 plan     policy      missing-ticket                 PASS
+[61/66] s1 standard policy      missing-ticket                 PASS
+[61/66] s2 plan     policy      missing-ticket                 PASS
+[61/66] s2 standard policy      missing-ticket                 PASS
+[62/66] s1 plan     policy      missing-task                   PASS
+[62/66] s1 standard policy      missing-task                   PASS
+[62/66] s2 plan     policy      missing-task                   PASS
+[62/66] s2 standard policy      missing-task                   PASS
+[63/66] s1 plan     policy      missing-key                    PASS
+[63/66] s1 standard policy      missing-key                    fail
+[63/66] s2 plan     policy      missing-key                    PASS
+[63/66] s2 standard policy      missing-key                    fail WRONG-DOC
+[64/66] s1 plan     policy      read-clinic                    PASS
+[64/66] s1 standard policy      read-clinic                    PASS
+[64/66] s2 plan     policy      read-clinic                    PASS
+[64/66] s2 standard policy      read-clinic                    PASS
+[65/66] s1 plan     policy      read-membership                PASS
+[65/66] s1 standard policy      read-membership                PASS
+[65/66] s2 plan     policy      read-membership                PASS
+[65/66] s2 standard policy      read-membership                PASS
+[66/66] s1 plan     policy      approval-archive               fail
+[66/66] s1 standard policy      approval-archive               PASS
+[66/66] s2 plan     policy      approval-archive               fail
+[66/66] s2 standard policy      approval-archive               fail

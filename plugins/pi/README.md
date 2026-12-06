@@ -129,6 +129,21 @@ Set `INCISE_PROFILE=minicpm-list` only to reproduce the earlier MiniCPM-specific
 
 The version-matched native binary also contains the confirmed `incise table-delete` CLI operation for automation and direct shell use. It is not an action in the Pi `table_edit` schema: three preregistered model-facing candidates missed the required confirmation-recovery gate, so the measured standard and fallback surfaces remain unchanged.
 
+## Experimental consensus profile
+
+`INCISE_PROFILE=consensus` is opt-in and never selected by `auto`. It registers one tool, `markdown_edit`, and the session model only routes the user's request to it. Two independent methods then prepare the request on separate temporary copies of the file:
+
+1. a grounded edit plan: the host reads the file with the Incise readers and asks the same model, through a grammar-constrained `response_format`, for a short plan whose targets are restricted to the document's actual headings, lists, items, table rows and frontmatter keys; and
+2. the standard Incise tools, driven by the host in a short tool-call loop.
+
+The change is saved automatically only when both methods produce byte-identical results. Otherwise nothing is saved without you: an interactive session shows each candidate diff and asks which to apply, or neither; a headless session returns the candidates and saves nothing. Questions, approval requests and read-only answers are returned without editing. `/incise-undo` restores the bytes from before the last save, if the file has not changed since.
+
+The profile needs an OpenAI-compatible chat completions model with JSON-schema `response_format` support, such as llama.cpp's server. Each edit costs both methods' model time; in the measured run the mean was 18 seconds per request on an M4 Mac mini.
+
+Preregistered result with Gemma 4 26B-A4B (UD-Q4_K_XL, llama.cpp, thinking off) on 90 cases written for the test and never seen during design, two seeds each ([plan](../../bench/CONSENSUS_CONFIRM_V1.md), [results](../../bench/results/consensus_confirm_v1_20261206/summary.json)): **zero incorrect documents saved**; **99 of 144 edit trials (68.8%) saved automatically, all correct**; 40 returned both candidates, 37 of which included the exact expected change; 5 saved nothing. Policy cases passed 33 of 36. On the same cases, seeds and scoring, Gemma's recommended `auto` (`safe-routed`) setup saved **46 incorrect documents** while saving 103 correct edits without asking ([comparison plan](../../bench/CONSENSUS_VS_AUTO_V1.md), [results](../../bench/results/consensus_vs_auto_v1_20261206/summary.json)); most came from requests its routes did not recognize, including edits made while answering read-only questions and frontmatter requests written as section text. This cohort differs from the older task set behind the `auto` results above. This is a single-model, headless, single-file result. The interactive choice dialog is covered by tests but was not part of the measurement, and other models need their own measurement.
+
+`INCISE_PROFILE=plan` exposes the grounded-plan method alone. Its two preregistered runs did not meet their bar (87.9% with 9 incorrect documents, then 83.9% with 24), so it is kept only for reproduction; see [the plan v1](../../bench/PLAN_CONFIRM_V1.md) and [v2](../../bench/PLAN_CONFIRM_V2.md) preregistrations and their results.
+
 ## Structural check skill
 
 The package includes the explicit-only `/skill:incise-check` skill. When that skill starts, the extension registers a read-only `md_check` tool backed by the same version-matched binary, then enables only the semantic repair tool named by the report. Ordinary runs never register or activate `md_check`, and the previous active tool surface is restored when the skill run ends. The skill handles `automatic`, `explicit`, and `manual` findings without reconstructing the file; `disable-model-invocation: true` keeps it out of automatic selection.

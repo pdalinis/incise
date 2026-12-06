@@ -3,7 +3,9 @@ export type RequestedProfile =
 	| "safe-routed"
 	| "auto"
 	| "safe-small"
-	| "minicpm-list";
+	| "minicpm-list"
+	| "plan"
+	| "consensus";
 
 export type EffectiveProfile = Exclude<RequestedProfile, "auto">;
 export type ModelFamily = "gemma" | "minicpm" | "ornith" | "inkling" | "sensenova" | "mellum" | "unknown";
@@ -30,12 +32,12 @@ export function isMiniCpm5MoeModel(model: ModelIdentity | undefined): boolean {
 
 export function requestedProfile(value: string | undefined): RequestedProfile {
 	if (value === undefined || value === "" || value === "measured") return "standard";
-	if (["standard", "safe-routed", "auto", "safe-small", "minicpm-list"].includes(value)) {
+	if (["standard", "safe-routed", "auto", "safe-small", "minicpm-list", "plan", "consensus"].includes(value)) {
 		return value as RequestedProfile;
 	}
 	throw new Error(
 		`Unknown INCISE_PROFILE ${JSON.stringify(value)}. ` +
-		"Use standard, safe-routed, auto, safe-small, or minicpm-list.",
+		"Use standard, safe-routed, auto, safe-small, minicpm-list, plan, or consensus.",
 	);
 }
 
