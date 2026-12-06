@@ -2293,6 +2293,61 @@ def minicpm5_insert_refusal(prompt, args):
     return None
 
 
+def minicpm5_delete(prompt):
+    text = re.sub(r'^in\s+(?:`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*[:,]\s*', '', prompt.strip(), flags=re.I)
+    match = re.fullmatch(r'(?:delete|remove)\s+(?:the\s+)?(.+?)\s+section\s+under\s+(.+?),\s+including\s+everything\s+in\s+(?:that\s+section|the\s+section|it)\.\s+(?:keep|preserve)\s+(.+?)\s*[.!]?', text, re.I)
+    if not match:
+        return None
+    def label(raw):
+        value = raw.strip()
+        close = {'"': '"', '“': '”', '`': '`'}.get(value[:1])
+        if close:
+            if not value.endswith(close):
+                return None
+            value = value[1:-1]
+        elif re.search(r'[.!?;]|\b(?:then|also|if|unless|and|or)\b', value, re.I):
+            return None
+        return value if value and len(value) <= 240 and value == value.strip() and not re.search(r'["“”`\r\n]', value) else None
+    child, parent, preserve = (label(value) for value in match.groups())
+    return {'target': parent + ' > ' + child, 'preserve': preserve} if child and parent and preserve else None
+
+
+def minicpm5_delete_route(prompt, cwd):
+    request, found = minicpm5_delete(prompt), extract_markdown_path(prompt)
+    if not request or not found:
+        return None
+    path = os.path.abspath(os.path.join(cwd, found))
+    packet = None if safety.check_read(path) else _run_read('outline', path)
+    if not packet or not re.fullmatch(r'[0-9a-f]{64}', str(packet.get('hash', ''))):
+        return None
+    entries = parse_outline(str(packet.get('text', '')))
+    target, preserve = (resolve_outline_target(entries, request[key]) for key in ['target', 'preserve'])
+    if not target or not preserve or target == preserve or target.startswith(preserve + ' > ') or preserve.startswith(target + ' > '):
+        return None
+    return RouteSpec('section-delete-target', path,
+        _schema('section_delete_target', 'Delete the exact user-named subtree while preserving the separately resolved disjoint section. The host owns both scopes; supply no arguments.'),
+        'section-delete', True, lambda _params: {'section': target, 'subtree': True},
+        'Incise uniquely resolved the complete deletion and preservation request through its actual outline. Use section_delete_target once with no arguments. Do not delete the parent.',
+        hash=packet['hash'], inspection='Host inspection: outline at input hash ' + packet['hash'] + '; deletion ' + json.dumps(target) + ' and disjoint preservation ' + json.dumps(preserve) + ' uniquely resolved.')
+
+
+def minicpm5_delete_refusal(prompt, tool_name, args):
+    request = minicpm5_delete(prompt)
+    if not request or tool_name == 'section_delete_target':
+        return None
+    if tool_name not in {'table_edit', 'list_edit', 'section_edit', 'frontmatter_edit', 'patch', 'write_file', 'terminal'}:
+        return None
+    address = args.get('section') if isinstance(args, dict) else None
+    heading = address if isinstance(address, str) else address.get('heading') if isinstance(address, dict) else None
+    exact = isinstance(heading, str) and (heading == request['target'] or heading.endswith(' > ' + request['target']))
+    if (tool_name == 'section_edit' and args.get('action') == 'delete' and exact
+            and (isinstance(address, str) or address.get('ordinal') is None)
+            and request['preserve'] != request['target'] and not request['preserve'].startswith(request['target'] + ' > ')
+            and not request['target'].startswith(request['preserve'] + ' > ')):
+        return None
+    return 'The user authorizes deletion only of ' + json.dumps(request['target']) + ', preserving ' + json.dumps(request['preserve']) + '. Use the exact scoped section address or section_delete_target; do not delete the parent or invent an ordinal. This call was not executed.'
+
+
 def minicpm5_assignments(prompt):
     text = minicpm5_routing_prompt(prompt)
     def instruction_at(index):
@@ -3074,6 +3129,10 @@ class SafeRoutedAdapter:
     def pre_tool_call(self, tool_name="", *, session_id="", task_id="", **_kwargs):
         with self._lock:
             state = self._states.get(self._key(session_id, task_id))
+        if state and state.minicpm5_moe:
+            refusal = minicpm5_delete_refusal(state.request_prompt, tool_name, _kwargs.get('args'))
+            if refusal:
+                return {'action': 'block', 'message': refusal}
         if state and state.minicpm5_moe and not state.first_edit_completed and tool_name in {'table_edit', 'list_edit', 'section_edit', 'frontmatter_edit'}:
             first = minicpm5_first_family(state.request_prompt)
             if first and tool_name != first + '_edit':
@@ -3191,7 +3250,11 @@ class SafeRoutedAdapter:
                 spec, policy = child_condition
         if (child_condition is None and self._enabled(model) and not continuation
                 and (policy is None or policy.heading_condition is not None)):
-            if self._mellum(model) or self._minicpm5_moe(model):
+            if self._minicpm5_moe(model) and policy is None and minicpm5_delete(routing_prompt):
+                spec = minicpm5_delete_route(routing_prompt, cwd)
+                if spec is None:
+                    policy = request_policy.RequestPolicy('The requested deletion and preservation scopes could not both be uniquely resolved as disjoint sections. No edit was performed. Ask the user to clarify the exact scopes; do not delete anything.', reply_only=True)
+            if spec is None and (policy is None or policy.heading_condition is not None) and (self._mellum(model) or self._minicpm5_moe(model)):
                 spec = mellum_literal_plan.prepare(routing_prompt, cwd) or mellum_table.prepare(routing_prompt, cwd)
             if self._mellum(model) or self._minicpm5_moe(model):
                 from . import mellum_typed

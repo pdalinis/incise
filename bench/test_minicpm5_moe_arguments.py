@@ -1,6 +1,8 @@
 """MiniCPM-specific frontend encodings; independent of the core edit oracle."""
 import importlib.util
+import os
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('hermes_plugin_checks',ROOT/'plugins/hermes/test_plugin.py')
@@ -38,4 +40,25 @@ assert adapter.minicpm5_prose_only('In `notes.md`: In the existing Summary parag
 assert not adapter.minicpm5_prose_only('Replace the whole Summary body with "warm".')
 assert adapter.minicpm5_insert_refusal('Under Guide, add a Solaris subsection after the existing ones.', {'new_heading':'Solaris','position':'after'})
 assert not adapter.minicpm5_insert_refusal('Under Guide, add a Solaris subsection after the existing ones.', {'new_heading':'Solaris','position':'last-child'})
+delete_prompt='In `notes.md`: Delete the Solaris section under Setup, including everything in that section. Keep Upgrade > Solaris.'
+assert adapter.minicpm5_delete(delete_prompt)=={'target':'Setup > Solaris','preserve':'Upgrade > Solaris'}
+assert adapter.minicpm5_delete(delete_prompt+' Then change another file.') is None
+assert adapter.minicpm5_delete_refusal(delete_prompt,'section_edit',{'action':'delete','section':{'heading':'Setup'},'subtree':True})
+assert adapter.minicpm5_delete_refusal(delete_prompt,'section_edit',{'action':'delete','section':{'heading':'Setup > Solaris','ordinal':1},'subtree':True})
+assert adapter.minicpm5_delete_refusal(delete_prompt,'terminal',{'command':'remove-file'})
+assert not adapter.minicpm5_delete_refusal(delete_prompt,'section_edit',{'action':'delete','section':{'heading':'Notebook > Setup > Solaris'},'subtree':True})
+entries=[adapter.OutlineEntry(path=path,heading=path.split(' > ')[-1]) for path in ['Notebook','Notebook > Setup','Notebook > Setup > Solaris','Notebook > Upgrade','Notebook > Upgrade > Solaris']]
+with patch.object(adapter.safety,'check_read',return_value=None), patch.object(adapter,'_run_read',return_value={'hash':'a'*64,'text':'unit outline'}), patch.object(adapter,'parse_outline',return_value=entries):
+ spec=adapter.minicpm5_delete_route(delete_prompt,str(ROOT))
+ assert spec.write and spec.operation=='section-delete' and spec.arguments({})=={'section':'Notebook > Setup > Solaris','subtree':True}
+ assert adapter.minicpm5_delete_route(delete_prompt.replace('Upgrade > Solaris','Setup'),str(ROOT)) is None
+ with patch.object(adapter,'parse_outline',return_value=entries+[entries[2]]):
+  assert adapter.minicpm5_delete_route(delete_prompt,str(ROOT)) is None
+ with patch.dict(os.environ,{'INCISE_MODEL_FAMILY':''}):
+  host=adapter.SafeRoutedAdapter(requested_profile='auto',standard_tools=['section_edit'],serialize_write=checks.plugin._serialize_write,tool_error=checks.plugin.tool_error,tool_result=checks.plugin.tool_result)
+  kw={'session_id':'scope','task_id':'task','turn_id':'turn','model':'MiniCPM5-15B-A2.5B'}
+  host.pre_llm_call(user_message=delete_prompt.replace('Upgrade > Solaris','Setup'),**kw)
+  state=host._states[host._key('scope','task')]
+  assert state.spec is None and state.policy is not None
+  assert host.pre_tool_call('section_edit',args={'action':'delete','section':{'heading':'Setup > Solaris'},'subtree':True},**kw)['action']=='block'
 print('MiniCPM5 Hermes frontend encodings passed')

@@ -13,6 +13,7 @@ import { STRICT_PREPARED_WRITES, ToolOnlyRuntime, toolOnlyRequested } from "./to
 import { isMiniCpm5MoeModel } from "./profiles.ts";
 import { MELLUM_ACTION_NAMES } from "./mellum-tools.ts";
 import { miniCpm5InsertRefusal, miniCpm5Assignments, miniCpm5ScalarValue, miniCpm5ProseOnly, miniCpm5FirstFamily } from "./minicpm5-arguments.ts";
+import { miniCpm5DeleteRefusal } from "./minicpm5-sections.ts";
 
 /** Normalize only an explicit standalone Markdown file context for internal routing. */
 export function senseNovaRoutingPrompt(prompt: string): string {
@@ -238,6 +239,10 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx.model)) return;
+		if (isMiniCpm5MoeModel(ctx.model)) {
+			const reason = miniCpm5DeleteRefusal(prompt, event.toolName, event.input as Record<string, unknown>);
+			if (reason) return { block: true, reason };
+		}
 		if (isMiniCpm5MoeModel(ctx.model) && !firstEditCompleted) {
 			const family = miniCpm5FirstFamily(prompt), actual = event.toolName.split("_")[0];
 			if (family && ["table", "list", "section", "frontmatter"].includes(actual) && actual !== family && (event.toolName.endsWith("_edit") || MELLUM_ACTION_NAMES.some(name => name === event.toolName))) return { block: true, reason: `The user explicitly ordered the ${family} edit first. Complete that edit successfully before the later ${actual} edit. This call was not executed.` };

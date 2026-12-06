@@ -18,6 +18,7 @@ import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { approvedSectionAppendPrompt } from "./approved-followup.ts";
 import { miniCpm5Release, bindMiniCpm5Release } from "./minicpm5-release.ts";
+import { miniCpm5Delete, bindMiniCpm5Delete } from "./minicpm5-sections.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
 import { conditionalAppend, literalRequest } from "./literal-requests.ts";
 import { mellumConditionalAppend } from "./mellum-conditions.ts";
@@ -1039,6 +1040,20 @@ async function routeForPrompt(
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
+	const scopedDeletion = releaseSections ? miniCpm5Delete(prompt) : undefined;
+	if (scopedDeletion) {
+		const read = await runIncise(pi.exec.bind(pi), binary.path, ["outline", path]);
+		if (read.code !== 0 || read.payload.ok === false || typeof read.payload.hash !== "string") return;
+		const bound = bindMiniCpm5Delete(scopedDeletion, parseOutline(String(read.payload.text ?? "")));
+		if (!bound) return { kind: "section-clarification", path, hash: read.payload.hash, write: false, operation: "outline", arguments: () => ({}),
+			schema: { name: "section_delete_target", description: "Return the current outline for unresolved deletion/preservation scopes. This action does not edit. Supply no arguments, then ask for clarification.", parameters: { type: "object", properties: {}, additionalProperties: false } },
+			systemPrompt: "The requested deletion and preservation scopes could not both be uniquely resolved as disjoint sections. No edit is authorized by this binding. Use section_delete_target for the actual current outline, then ask the user to clarify the exact scopes without deleting anything." };
+		return { kind: "section-delete-target", path, hash: read.payload.hash, write: true, operation: "section-delete",
+			arguments: () => ({ section: bound.target, subtree: true }),
+			schema: { name: "section_delete_target", description: "Delete the exact user-named subtree, preserving the separately resolved disjoint section. The host owns both scopes; supply no arguments.", parameters: { type: "object", properties: {}, additionalProperties: false } },
+			inspection: `Host inspection: actual outline at input hash ${read.payload.hash}; deletion ${JSON.stringify(bound.target)} and disjoint preservation ${JSON.stringify(bound.preserve)} uniquely resolved.`,
+			systemPrompt: "Use section_delete_target once with no arguments. The host resolved the complete deletion and preservation request, including the precise child path. Do not delete its parent." };
+	}
 	const sectionRelease = releaseSections ? miniCpm5Release(prompt) : undefined;
 	if (sectionRelease) {
 		const read = await runIncise(pi.exec.bind(pi), binary.path, ["outline", path]);
