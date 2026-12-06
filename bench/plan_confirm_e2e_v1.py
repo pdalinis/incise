@@ -33,6 +33,7 @@ ARMS = {
     "plan": {"profile": "plan", "tools": ["markdown_plan"]},
     "standard": {"profile": "standard", "tools": ["table_edit", "list_edit", "section_edit", "frontmatter_edit",
                                                   "table_get", "md_tables", "md_lists", "md_outline", "read"]},
+    "consensus": {"profile": "consensus", "tools": ["markdown_edit"]},
 }
 
 
@@ -110,7 +111,11 @@ def trial(case, arm, seed, model, max_turns, timeout):
         last_tool = result["tool_results"][-1]["content"] if result.get("tool_results") else ""
         reply = result.get("final_content") or last_tool
         ok, wrong, changed = score(case, before, after, reply)
+        details = [r.get("details") for r in result.get("tool_results") or [] if isinstance(r.get("details"), dict)]
+        route = details[-1].get("route") if details else None
+        candidates = details[-1].get("candidates") if details else None
         return {"pass": ok, "incorrect_changed": wrong, "changed": changed, "final_sha256": sha(after),
+                "route": route, "candidates": candidates,
                 "seconds": round(time.time() - started, 2), "turns": result.get("n_turns"),
                 "capped": result.get("capped"), "worker_error": result.get("error"),
                 "completion_tokens": result.get("completion_tokens"), "input_tokens": result.get("input_tokens"),
