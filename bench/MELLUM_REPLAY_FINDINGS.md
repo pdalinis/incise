@@ -1,6 +1,6 @@
 # Mellum replay diagnostics and early plan experiments
 
-Dated 6 December 2026. These are exploratory diagnostics, not qualification results. They record what was learned while deciding how to continue after the Mellum 2.1 developer preview, and the tools that produced it. The preregistered plan and consensus work that followed is reported separately in `PLAN_CONSENSUS_FINDINGS.md` (pull request #80).
+Dated 6 December 2026. These are exploratory diagnostics, not qualification results. They record what was learned while deciding how to continue after the Mellum 2.1 developer preview, and the tools that produced it. The preregistered plan and consensus work that followed is reported separately in [PLAN_CONSENSUS_FINDINGS.md](PLAN_CONSENSUS_FINDINGS.md).
 
 ## Why replay
 
