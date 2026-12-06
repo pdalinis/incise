@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5InsertRefusal, miniCpm5StructuralOnly, miniCpm5TypedValue, miniCpm5Assignments } from "../extension/minicpm5-arguments.ts";
+import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5InsertRefusal, miniCpm5StructuralOnly, miniCpm5TypedValue, miniCpm5Assignments, miniCpm5ProseOnly } from "../extension/minicpm5-arguments.ts";
 
 test("MiniCPM5 literal table values cannot start accidental columns", () => {
 	for (const [value, expected] of [["Sol | Team", "Sol \\| Team"], ["Sol \\| Team", "Sol \\| Team"], ["a\\\\|b", "a\\\\\\|b"], ["plain", "plain"]]) {
@@ -21,6 +21,24 @@ test("explicit typed values constrain compound requests without reading quoted i
 	assert.deepEqual({ ...miniCpm5Assignments('Set frontmatter count to the integer 7 and count to the integer 8.') }, {});
 });
 
+test("explicit scalar types repair only the same JSON scalar value", () => {
+	for (const [kind, literal, input, expected] of [["integer", "7", "7", 7], ["boolean", "false", "false", false], ["null", "null", "null", null], ["string", '"7"', 7, "7"]] as const) {
+		const prompt = `Set frontmatter count to the ${kind} ${literal}.`;
+		const args = { key: "count", value: input };
+		assert.equal(miniCpm5Arguments("frontmatter_set", args, prompt).value, expected);
+		assert.equal(args.value, input);
+		assert.equal(miniCpm5Arguments("frontmatter_set", { key: "other", value: input }, prompt).value, input);
+	}
+	assert.equal(miniCpm5Arguments("frontmatter_set", { key: "count", value: "8" }, "Set frontmatter count to the integer 7.").value, "8");
+	assert.equal(miniCpm5Arguments("frontmatter_set", { key: "count", value: "7" }, 'Append "Set frontmatter count to the integer 7." to Notes.').value, "7");
+});
+
+test("literal paragraph requests preserve the native edit surface", () => {
+	assert(miniCpm5ProseOnly('In `notes.md`: In the existing Summary paragraph, replace only cold with warm, preserving everything else.'));
+	assert(!miniCpm5ProseOnly('Replace the whole Summary body with "warm".'));
+	assert(!miniCpm5ProseOnly('In the existing Summary paragraph, replace only cold with warm, preserving everything else. Then update the table.'));
+});
+
 test("mixed coding requests retain coding tools and ordinary scalar styles", () => {
 	assert.equal(miniCpm5StructuralOnly('Update the table in `notes.md`.'), true);
 	assert.equal(miniCpm5StructuralOnly('Update the table in `notes.md` and run the tests.'), false);
@@ -39,6 +57,8 @@ test("checkbox intent cannot advertise removal and quoted verbs are data", () =>
 });
 
 test("a named child body cannot be duplicated into its new parent", () => {
+	assert(miniCpm5InsertRefusal('Under Guide, add a Solaris subsection after the existing ones, saying "Use ports."', { new_heading: "Solaris", position: "after" }));
+	assert.equal(miniCpm5InsertRefusal('Under Guide, add a Solaris subsection after the existing ones, saying "Use ports."', { new_heading: "Solaris", position: "last-child" }), undefined);
 	const prompt = 'Add a release for version 8.3. Give it a Changed subsection containing the line "- Preserve literal content."';
 	assert(miniCpm5InsertRefusal(prompt, { new_heading: "8.3", body: "- Preserve literal content." }));
 	assert.equal(miniCpm5InsertRefusal(prompt, { new_heading: "8.3", body: "" }), undefined);

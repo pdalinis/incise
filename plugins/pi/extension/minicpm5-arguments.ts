@@ -4,7 +4,10 @@ export function miniCpm5TypedValue(value: unknown): boolean {
 		/^(?:true|false|null|~|[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?|0[xob][0-9a-f]+)$/i.test(value));
 }
 
-export function miniCpm5Arguments(name: string, input: Record<string, unknown>): Record<string, unknown> {
+export function miniCpm5Arguments(name: string, input: Record<string, unknown>, prompt = ""): Record<string, unknown> {
+	if (name === "frontmatter_set" || name === "frontmatter_edit" && input.action === "set") {
+		return { ...input, value: miniCpm5ScalarValue(prompt, input.key, input.value) };
+	}
 	const encode = (value: unknown): unknown => typeof value === "string"
 		? value.replace(/(\\*)\|/g, (match, slashes: string) => slashes.length % 2 ? match : `${slashes}\\|`) : value;
 	if (name === "table_update_cell" || name === "table_edit" && input.action === "update-cell") return { ...input, value: encode(input.value) };
@@ -14,6 +17,21 @@ export function miniCpm5Arguments(name: string, input: Record<string, unknown>):
 			values && typeof values === "object" ? Object.fromEntries(Object.entries(values).map(([key,value]) => [key,encode(value)])) : values };
 	}
 	return input;
+}
+
+/** Recover only a scalar's explicit user-provided JSON type, never a different value. */
+export function miniCpm5ScalarValue(prompt: string, key: unknown, value: unknown): unknown {
+	const assignments = miniCpm5Assignments(prompt);
+	if (typeof key !== "string" || !Object.hasOwn(assignments, key)) return value;
+	const expected = assignments[key];
+	if (Object.is(value, expected) || typeof value === "string" && value === JSON.stringify(expected) ||
+		typeof expected === "string" && JSON.stringify(value) === expected) return expected;
+	return value;
+}
+
+export function miniCpm5ProseOnly(prompt: string): boolean {
+	const text = prompt.trim().replace(/^in\s+(?:`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*[:,]\s*/i, "");
+	return /^In the existing [^.!?;\r\n]+ paragraph, replace only [^\r\n]+ with [^\r\n]+, preserving everything else\.[ \t]*$/i.test(text);
 }
 
 export function miniCpm5RoutingPrompt(prompt: string): string {
@@ -76,6 +94,10 @@ export function miniCpm5ActionNames(prompt: string, names: readonly string[]): s
 
 /** Keep an explicitly requested child body out of a newly inserted parent. */
 export function miniCpm5InsertRefusal(prompt: string, args: Record<string, unknown>): string | undefined {
+	if (typeof args.new_heading === "string" && typeof args.position === "string" && ["before", "after"].includes(args.position)) {
+		const escaped = args.new_heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+		if (new RegExp(`\\b(?:a|an)\\s+${escaped}\\s+subsection\\b`, "i").test(prompt)) return "The user requested this heading as a subsection. Use first-child or last-child of the requested parent; before/after create siblings. This call was not executed.";
+	}
 	const request = /\bGive it an? ([A-Za-z][A-Za-z0-9 _-]{0,80}) subsection containing the line "([^"\r\n]+)"[.!]?$/i.exec(prompt.trim());
 	if (!request || /"/.test(prompt.slice(0, request.index)) || typeof args.body !== "string") return;
 	if (args.new_heading !== request[1] && args.body.trim()) return "The requested line belongs to the child subsection. Insert its parent with body=\"\", then insert the named child under that new parent. This call was not executed.";

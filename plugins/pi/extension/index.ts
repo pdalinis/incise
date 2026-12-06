@@ -24,7 +24,7 @@ import { mellumConditionalAppend } from "./mellum-conditions.ts";
 import { ownedListInsertion } from "./mellum-owned-text.ts";
 import { mellumCanFinish, mellumNeedsContinuation } from "./mellum-completion.ts";
 import { mellumActionTools, type MellumActionTool } from "./mellum-tools.ts";
-import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5TypedValue, miniCpm5StructuralOnly } from "./minicpm5-arguments.ts";
+import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5TypedValue, miniCpm5StructuralOnly, miniCpm5ProseOnly } from "./minicpm5-arguments.ts";
 import { miniCpm5ApprovedAppendPrompt } from "./approved-followup.ts";
 import { typedLiteral, mellumCoreOperation } from "./mellum-typed.ts";
 import { compoundLiteral } from "./mellum-literal-plan.ts";
@@ -100,7 +100,7 @@ function argvFor(name: string, operation: string, path: string, args: ToolArgume
 }
 
 function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSchema, workflow: boolean,
-	mellumEnabled: (ctx: { model?: { id?: string } }) => boolean, binding?: MellumActionTool, grounding?: MellumGrounding): void {
+	mellumEnabled: (ctx: { model?: { id?: string } }) => boolean, binding?: MellumActionTool, grounding?: MellumGrounding, requestPrompt?: () => string): void {
 	const prompt = PROMPT_METADATA[schema.name];
 	pi.registerTool({
 		name: schema.name,
@@ -113,7 +113,7 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 			const miniCpm5 = workflow && isMiniCpm5MoeModel(ctx.model);
 			if (binding && !mellumEnabled(ctx) && !miniCpm5) throw new Error("This action tool requires the explicit Mellum safe-routed profile.");
 			if (binding && !pi.getActiveTools().includes(schema.name)) throw new Error("This action tool is not active for the current request. Use the advertised Incise tools.");
-			const arguments_ = miniCpm5 ? miniCpm5Arguments(schema.name, params as ToolArguments) : params as ToolArguments;
+			const arguments_ = miniCpm5 ? miniCpm5Arguments(schema.name, params as ToolArguments, requestPrompt?.()) : params as ToolArguments;
 			const prepared = prepareInvocation(binding?.baseName ?? schema.name,
 				binding ? { ...arguments_, action: binding.action } : arguments_, ctx.cwd);
 			const invocation = { ...prepared, operation: mellumCoreOperation(prepared.operation, mellumEnabled(ctx) || miniCpm5 && miniCpm5TypedValue(prepared.args.value)) };
@@ -156,6 +156,7 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 						hash: result.payload.hash,
 						path: result.payload.path ?? invocation.path,
 						changed: Boolean(result.payload.changed),
+						...(miniCpm5 ? { resolvedArguments: invocation.args } : {}),
 						...(inspection ? { inspection: { ...inspection, guarded: true } } : {}),
 					},
 				};
@@ -244,15 +245,17 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		() => routeControl?.preparedReadBinding(), () => routeControl?.approvedFollowupBinding(),
 		() => routeControl?.preparedWriteBinding());
 	const schemas = [...diagnostics.schemas, ...structural];
+	let currentRequestPrompt = "";
+	pi.on("before_agent_start", event => { currentRequestPrompt = "prompt" in event ? event.prompt : ""; });
 	const mellumTools = profile === "safe-routed" || profile === "auto" ? mellumActionTools(diagnostics.schemas) : [];
 	const mellumReaders = profile === "safe-routed" ? (await loadMeasuredSchemas(pi.exec.bind(pi),binary.path,"safe-small"))
 		.filter(schema => schema.name === "list_get") : [];
 	diagnostics.registeredTools = [...schemas.map((schema) => schema.name), ...mellumTools.map(tool => tool.schema.name),...mellumReaders.map(schema => schema.name)];
 	for (const schema of schemas) {
-		registerTool(pi, binary, schema, senseNovaWorkflow, mellumModel,undefined,mellumGrounding);
+		registerTool(pi, binary, schema, senseNovaWorkflow, mellumModel,undefined,mellumGrounding, () => currentRequestPrompt);
 	}
 
-	for (const tool of mellumTools) registerTool(pi, binary, tool.schema, senseNovaWorkflow, mellumModel, tool,mellumGrounding);
+	for (const tool of mellumTools) registerTool(pi, binary, tool.schema, senseNovaWorkflow, mellumModel, tool,mellumGrounding, () => currentRequestPrompt);
 	for (const schema of mellumReaders) registerTool(pi,binary,schema,false,mellumModel,undefined,mellumGrounding);
 
 	if (profile !== "auto") diagnostics.profileDecision = selectProfile(profile, undefined);
@@ -282,9 +285,11 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 			restrictStructuralWrites(ctx, prompt) {
 				return isMiniCpm5MoeModel(ctx.model) && miniCpm5StructuralOnly(prompt);
 			},
+			suppressForeignTools(ctx, prompt) { return isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt) ? ["write", "bash"] : []; },
 			prepareLiteralRequests(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
 			preserveFrontmatterTypes(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
 			fallbackTools(ctx, prompt) {
+				if (isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt)) return [];
 				if (isMiniCpm5MoeModel(ctx.model)) return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), ...miniCpm5ActionNames(prompt, mellumTools.map(tool => tool.schema.name))];
 				if (!mellumModel(ctx)) return;
 				const fallback = [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name),

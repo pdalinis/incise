@@ -211,7 +211,7 @@ async function ideal(request, session) {
 }
 
 async function run(request, session) {
-	let turnsSeen = 0;
+	let providerTurns = 0;
 	let capped = false;
 	let abortPromise;
 	const activeTools = [];
@@ -221,12 +221,7 @@ async function run(request, session) {
 		if (request.recordActiveTools && (event.type === "turn_start" || event.type === "tool_execution_start")) {
 			activeTools.push({ event: event.type, tools: session.getActiveToolNames() });
 		}
-		if (event.type !== "turn_end") return;
-		turnsSeen += 1;
-		if (turnsSeen >= request.maxTurns && event.message?.stopReason === "toolUse" && session.isStreaming && !abortPromise) {
-			capped = true;
-			abortPromise = session.abort();
-		}
+
 	});
 
 	const started = performance.now();
@@ -234,6 +229,13 @@ async function run(request, session) {
 	const originalFetch = globalThis.fetch;
 	if (request.recordProviderRequests) {
 		globalThis.fetch = async (input, init) => {
+            // Bound actual provider attempts, including malformed calls that the SDK may retry internally.
+            if (providerTurns >= request.maxTurns) {
+                capped = true;
+                abortPromise ??= session.abort();
+                throw new Error("MiniCPM5 benchmark provider-turn budget exhausted");
+            }
+            providerTurns += 1;
 			try {
 				if (typeof init?.body === "string") {
 					const payload = JSON.parse(init.body);
@@ -272,7 +274,7 @@ async function run(request, session) {
 	}
 	try {
 		for (const prompt of request.prompts ?? [request.prompt]) {
-            turnsSeen = 0;
+            providerTurns = 0;
             await session.prompt(prompt);
             const bytes = readFileSync(request.checkpointPath);
             const last = [...session.state.messages].reverse().find(message => message.role === "assistant");

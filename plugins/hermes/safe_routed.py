@@ -2191,9 +2191,21 @@ def is_minicpm5_moe(model: str) -> bool:
     }
 
 
-def minicpm5_arguments(tool_name, arguments):
+def minicpm5_arguments(tool_name, arguments, prompt=''):
     """Encode a literal table pipe once without changing already escaped cells."""
-    if tool_name != "table_edit" or not isinstance(arguments, dict):
+    if not isinstance(arguments, dict):
+        return arguments
+    if tool_name == 'frontmatter_edit' and arguments.get('action') == 'set':
+        assignments = minicpm5_assignments(prompt)
+        key, value = arguments.get('key'), arguments.get('value')
+        if isinstance(key, str) and key in assignments:
+            expected = assignments[key]
+            if (type(value) is type(expected) and value == expected
+                    or isinstance(value, str) and value == json.dumps(expected, ensure_ascii=False, separators=(',', ':'))
+                    or isinstance(expected, str) and json.dumps(value, ensure_ascii=False, separators=(',', ':')) == expected):
+                return {**arguments, 'value': expected}
+        return arguments
+    if tool_name != 'table_edit':
         return arguments
     def encode(value):
         return re.sub(r"(\\*)\|", lambda match: match[0] if len(match[1]) % 2 else match[1] + "\\|", value) if isinstance(value, str) else value
@@ -2225,6 +2237,18 @@ def minicpm5_structural_only(prompt):
     return bool(re.search(r'\b(?:frontmatter|tables?|lists?|tasks?|checkbox(?:es)?|sections?|subsections?|headings?)\b', instructions, re.I)
                 and not re.search(r'\b(?:run|execute|compile)\b', instructions, re.I)
                 and not re.search(r'\.(?:py|tsx?|jsx?|rs|go|java|json|ya?ml|toml|sh|cpp|c|h)\b', file_context, re.I))
+
+
+def minicpm5_prose_only(prompt):
+    text = re.sub(r'^in\s+(?:`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*[:,]\s*', '', prompt.strip(), flags=re.I)
+    return bool(re.fullmatch(r'In the existing [^.!?;\r\n]+ paragraph, replace only [^\r\n]+ with [^\r\n]+, preserving everything else\.[ \t]*', text, re.I))
+
+
+def minicpm5_insert_refusal(prompt, args):
+    heading, position = args.get('new_heading'), args.get('position')
+    if isinstance(heading, str) and position in ('before', 'after') and re.search(r'\b(?:a|an)\s+' + re.escape(heading) + r'\s+subsection\b', prompt, re.I):
+        return 'The user requested this heading as a subsection. Use first-child or last-child of the requested parent; before/after create siblings. This call was not executed.'
+    return None
 
 
 def minicpm5_assignments(prompt):
@@ -2673,7 +2697,7 @@ class SafeRoutedAdapter:
             state = self._states.get(self._key(session_id, task_id))
             table_action_spec = state.spec if state else None
         if state and state.minicpm5_moe:
-            args = minicpm5_arguments(tool_name, args)
+            args = minicpm5_arguments(tool_name, args, state.request_prompt)
         if state and (state.mellum or state.minicpm5_moe):
             blocked = self.pre_tool_call(tool_name, args=args, session_id=session_id, task_id=task_id)
             if blocked:
@@ -2721,6 +2745,8 @@ class SafeRoutedAdapter:
         if not isinstance(value, dict) or value.get("error"):
             return result
         value = dict(value)
+        if state and state.minicpm5_moe and tool_name in {'table_edit', 'list_edit', 'section_edit', 'frontmatter_edit'}:
+            value['resolvedArguments'] = args
         if inspection:
             value["inspection"] = {**inspection, "guarded": True, "phase": "before_edit",
                                    "message": "Before-edit snapshot at the input hash. Its counts and values describe the file before this operation."}
@@ -2990,8 +3016,14 @@ class SafeRoutedAdapter:
     def pre_tool_call(self, tool_name="", *, session_id="", task_id="", **_kwargs):
         with self._lock:
             state = self._states.get(self._key(session_id, task_id))
+        if state and state.minicpm5_moe and minicpm5_prose_only(state.request_prompt) and tool_name in {'table_edit', 'list_edit', 'section_edit', 'frontmatter_edit', 'write_file', 'terminal'}:
+            return {'action': 'block', 'message': 'This request changes text inside an existing paragraph. Use read_file and patch for only the literal replacement, preserving all other bytes. This call was not executed.'}
+        if state and state.minicpm5_moe and tool_name == 'section_edit' and isinstance(_kwargs.get('args'), dict) and _kwargs['args'].get('action') == 'insert':
+            refusal = minicpm5_insert_refusal(state.request_prompt, _kwargs['args'])
+            if refusal:
+                return {'action': 'block', 'message': refusal}
         if state and state.minicpm5_moe and tool_name == "frontmatter_edit":
-            args = _kwargs.get("args")
+            args = minicpm5_arguments(tool_name, _kwargs.get("args"), state.request_prompt)
             assignments = minicpm5_assignments(state.request_prompt)
             if isinstance(args, dict) and args.get('action') == 'set' and isinstance(args.get('key'), str) and args.get('key') in assignments:
                 expected = assignments[args['key']]
@@ -3351,6 +3383,9 @@ class SafeRoutedAdapter:
             guidance = mellum_workflow.GUIDANCE + ("\n\n" + guidance if guidance else "")
             if state.completed:
                 guidance += "\n\n" + mellum_workflow.REPORT_GUIDANCE
+        if state and state.minicpm5_moe and minicpm5_prose_only(state.request_prompt):
+            narrowed = [tool for tool in foreign if _tool_name(tool) not in {'terminal', 'write_file', 'tool_call', 'tool_search', 'tool_describe'}]
+            guidance = 'This turn changes literal text inside an existing paragraph. Read the paragraph, then use native patch in replace mode for only the requested replacement. Preserve all other bytes. No section body replacement or Markdown structural change is requested.'
         changed = [_tool_name(tool) for tool in narrowed] != [_tool_name(tool) for tool in tools]
         updated = dict(request)
         updated["tools"] = narrowed

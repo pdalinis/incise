@@ -1769,6 +1769,7 @@ export interface SafeRoutedOptions {
 	preserveForeignRead?(ctx: { model?: { id?: string } }): boolean;
 	refreshFallbackPrompt?(ctx: { model?: { id?: string } }): boolean;
 	restrictStructuralWrites?(ctx: { model?: { id?: string } }, prompt: string): boolean;
+	suppressForeignTools?(ctx: { model?: { id?: string } }, prompt: string): string[];
 	preserveFrontmatterTypes?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareLiteralRequests?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	additionalOwnedTools?: readonly string[];
@@ -2020,8 +2021,9 @@ export function installSafeRoutedProfile(
 		}
 		const approvedPrompt = keepForeignRead && ctx.sessionManager?.getCwd() === ctx.cwd
 			? options.approvedFollowupPrompt?.(ctx, event.prompt, ctx.sessionManager?.getBranch() ?? []) ?? approvedSectionAppendPrompt(event.prompt, ctx.sessionManager?.getBranch() ?? []) : undefined;
-		if (options.restrictStructuralWrites?.(ctx, approvedPrompt ?? event.prompt)) {
-			suppressedForeign = pi.getActiveTools().filter(name => ["edit", "write", "bash"].includes(name));
+		const suppress = options.restrictStructuralWrites?.(ctx, approvedPrompt ?? event.prompt) ? ["edit", "write", "bash"] : options.suppressForeignTools?.(ctx, event.prompt) ?? [];
+		if (suppress.length) {
+			suppressedForeign = pi.getActiveTools().filter(name => suppress.includes(name));
 			pi.setActiveTools(pi.getActiveTools().filter(name => !suppressedForeign.includes(name)));
 		}
 		const contextual = keepForeignRead && options.prepareContextualTable?.(ctx) && ctx.sessionManager?.getCwd() === ctx.cwd
