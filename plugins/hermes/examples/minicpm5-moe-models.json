@@ -1,0 +1,24 @@
+{
+  "model": {
+    "default": "MiniCPM5-15B-A2.5B",
+    "provider": "modelbest",
+    "base_url": "https://api.modelbest.ai/v1"
+  },
+  "providers": {
+    "modelbest": {
+      "base_url": "https://api.modelbest.ai/v1",
+      "key_env": "MODELBEST_API_KEY",
+      "default_model": "MiniCPM5-15B-A2.5B",
+      "transport": "chat_completions",
+      "extra_body": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "max_tokens": 4096,
+        "parallel_tool_calls": false,
+        "chat_template_kwargs": { "enable_thinking": false }
+      }
+    }
+  },
+  "plugins": { "enabled": ["incise"] },
+  "agent": { "context_length": 131072, "reasoning_effort": "none" }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "modelbest": {
+      "baseUrl": "https://api.modelbest.ai/v1",
+      "api": "openai-completions",
+      "apiKey": "${MODELBEST_API_KEY}",
+      "models": [
+        {
+          "id": "MiniCPM5-15B-A2.5B",
+          "name": "MiniCPM5-15B-A2.5B (ModelBest)",
+          "reasoning": false,
+          "contextWindow": 131072,
+          "maxTokens": 4096,
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "parallel_tool_calls": false,
+            "chat_template_kwargs": { "enable_thinking": false }
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "supportsReasoningEffort": false,
+            "maxTokensField": "max_tokens",
+            "supportsUsageInStreaming": true
+          },
+          "input": ["text"],
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        }
+      ]
+    }
+  }
+}

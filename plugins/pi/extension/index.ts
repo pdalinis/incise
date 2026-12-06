@@ -8,6 +8,7 @@ import { prepareInvocation, READ_SUBCOMMAND, type ToolArguments } from "./normal
 import {
 	requestedProfile,
 	modelFamily,
+	isMiniCpm5MoeModel,
 	selectProfile,
 	type ProfileDecision,
 	type RequestedProfile,
@@ -307,11 +308,11 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 			},
 			useStructuredPrompt(ctx) {
 				return modelFamily(ctx.model, familyOverride) === "inkling" || mellumModel(ctx) ||
-					senseNovaModel(ctx);
+					senseNovaModel(ctx) || isMiniCpm5MoeModel(ctx.model);
 			},
 			completionPrompt(ctx) {
 				if (mellumModel(ctx)) return MELLUM_COMPLETION;
-				if (!senseNovaModel(ctx)) return undefined;
+				if (!senseNovaModel(ctx) && !isMiniCpm5MoeModel(ctx.model)) return undefined;
 				return "The bound Incise operation has completed successfully. " +
 					"Report the completed change or requested read result. " +
 					"Do not repeat the completed operation or invent additional work. " +
