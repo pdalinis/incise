@@ -61,6 +61,8 @@ test("MiniCPM5 MoE retains native prose, blocks structural bypass, and selects o
 		assert.equal(await events.get("tool_call")(mutation, { ...ctx, model: { id: "MiniCPM5-2B" } }), undefined);
 		events.get("before_agent_start")({ prompt: "Correct this paragraph." }, modelCtx);
 		assert.equal(await events.get("tool_call")(mutation, modelCtx), undefined);
+		events.get("before_agent_start")({ prompt: "Update Dana in the authors list." }, modelCtx);
+		assert.equal(await events.get("tool_call")({ toolName: "frontmatter_edit", input: { path, action: "set", key: "authors[1].role", value: "maintainer" } }, modelCtx), undefined);
 
 		const hooks = new Map<string, any>();
 		const pi = { on(name: string, hook: any) { hooks.set(name, hook); }, getActiveTools() { return ["list_append_target"]; } } as unknown as ExtensionAPI;

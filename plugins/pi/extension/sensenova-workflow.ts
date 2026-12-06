@@ -269,7 +269,9 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		}
 		const family = requestFamily(prompt);
 		if (native) {
-			if (family && event.toolName !== `${family}_edit`) return { block: true, reason: remedy(family) };
+			// A YAML sequence is also naturally called a list. For MiniCPM5 MoE,
+			// let the explicit structured address select its core operation.
+			if (!isMiniCpm5MoeModel(ctx.model) && family && event.toolName !== `${family}_edit`) return { block: true, reason: remedy(family) };
 			return;
 		}
 		if (typeof path !== "string") return;
