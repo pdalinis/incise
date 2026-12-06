@@ -223,7 +223,7 @@ async function run(request, session) {
 		}
 		if (event.type !== "turn_end") return;
 		turnsSeen += 1;
-		if (turnsSeen >= request.maxTurns && session.isStreaming && !abortPromise) {
+		if (turnsSeen >= request.maxTurns && event.message?.stopReason === "toolUse" && session.isStreaming && !abortPromise) {
 			capped = true;
 			abortPromise = session.abort();
 		}

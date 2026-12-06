@@ -1748,6 +1748,8 @@ async function contextualTableRoute(pi: ExtensionAPI, binary: ResolvedBinary,
 }
 
 export interface SafeRoutedOptions {
+	normalizePrompt?(ctx: { model?: { id?: string } }, prompt: string): string | undefined;
+	approvedFollowupPrompt?(ctx: { model?: { id?: string } }, prompt: string, branch: readonly unknown[]): string | undefined;
 	preserveForeignRead?(ctx: { model?: { id?: string } }): boolean;
 	refreshFallbackPrompt?(ctx: { model?: { id?: string } }): boolean;
 	restrictStructuralWrites?(ctx: { model?: { id?: string } }, prompt: string): boolean;
@@ -1834,7 +1836,9 @@ export function installSafeRoutedProfile(
 	};
 
 	const activate = (names: string[]): void => {
-		const foreign = pi.getActiveTools().filter((name) => !ownedNames.has(name));
+		// Registering a dynamic binding refreshes the host registry and can
+		// reactivate its original coding tools. Reapply this request's restriction.
+		const foreign = pi.getActiveTools().filter((name) => !ownedNames.has(name) && !suppressedForeign.includes(name));
 		pi.setActiveTools([...foreign, ...names]);
 	};
 	const readbackPending = "The bound Incise operation has completed successfully. " +
@@ -1998,7 +2002,7 @@ export function installSafeRoutedProfile(
 			return;
 		}
 		const approvedPrompt = keepForeignRead && ctx.sessionManager?.getCwd() === ctx.cwd
-			? approvedSectionAppendPrompt(event.prompt, ctx.sessionManager?.getBranch() ?? []) : undefined;
+			? options.approvedFollowupPrompt?.(ctx, event.prompt, ctx.sessionManager?.getBranch() ?? []) ?? approvedSectionAppendPrompt(event.prompt, ctx.sessionManager?.getBranch() ?? []) : undefined;
 		if (options.restrictStructuralWrites?.(ctx, approvedPrompt ?? event.prompt)) {
 			suppressedForeign = pi.getActiveTools().filter(name => ["edit", "write", "bash"].includes(name));
 			pi.setActiveTools(pi.getActiveTools().filter(name => !suppressedForeign.includes(name)));
@@ -2070,7 +2074,7 @@ export function installSafeRoutedProfile(
 				}
 			}
 		}
-		const routingPrompt = approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
+		const routingPrompt = options.normalizePrompt?.(ctx, approvedPrompt ?? event.prompt) ?? approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
 		const spec = (!policy || conditionHash) && options.canPrepare?.(ctx, event.prompt) !== false
 			? (contextual ? await contextualTableRoute(pi, binary, contextual, ctx.cwd) : undefined) ??
 				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx), options.prepareLiteralRequests?.(ctx), conditionOutline) : undefined;

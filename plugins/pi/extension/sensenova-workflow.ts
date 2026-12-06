@@ -10,6 +10,7 @@ import { typedAssignments, mismatch, listText, listMismatch } from "./intent-val
 import { STRICT_PREPARED_WRITES, ToolOnlyRuntime, toolOnlyRequested } from "./tool-only.ts";
 import { isMiniCpm5MoeModel } from "./profiles.ts";
 import { MELLUM_ACTION_NAMES } from "./mellum-tools.ts";
+import { miniCpm5InsertRefusal } from "./minicpm5-arguments.ts";
 
 /** Normalize only an explicit standalone Markdown file context for internal routing. */
 export function senseNovaRoutingPrompt(prompt: string): string {
@@ -216,6 +217,10 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx.model)) return;
+		if (isMiniCpm5MoeModel(ctx.model) && event.toolName === "section_insert") {
+			const refusal = miniCpm5InsertRefusal(prompt, event.input as Record<string, unknown>);
+			if (refusal) return { block: true, reason: refusal };
+		}
 		if (strictRefusal) return { block: true, reason: strictRefusal + " No tool was executed." };
 		if (writeBindingOnly && event.toolName !== writeBindingOnly) return {
 			block: true,

@@ -24,7 +24,8 @@ import { mellumConditionalAppend } from "./mellum-conditions.ts";
 import { ownedListInsertion } from "./mellum-owned-text.ts";
 import { mellumCanFinish, mellumNeedsContinuation } from "./mellum-completion.ts";
 import { mellumActionTools, type MellumActionTool } from "./mellum-tools.ts";
-import { miniCpm5Arguments } from "./minicpm5-arguments.ts";
+import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5TypedValue, miniCpm5StructuralOnly } from "./minicpm5-arguments.ts";
+import { miniCpm5ApprovedAppendPrompt } from "./approved-followup.ts";
 import { typedLiteral, mellumCoreOperation } from "./mellum-typed.ts";
 import { compoundLiteral } from "./mellum-literal-plan.ts";
 import { ownedCellPair } from "./mellum-owned-cells.ts";
@@ -115,7 +116,7 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 			const arguments_ = miniCpm5 ? miniCpm5Arguments(schema.name, params as ToolArguments) : params as ToolArguments;
 			const prepared = prepareInvocation(binding?.baseName ?? schema.name,
 				binding ? { ...arguments_, action: binding.action } : arguments_, ctx.cwd);
-			const invocation = { ...prepared, operation: mellumCoreOperation(prepared.operation, mellumEnabled(ctx)) };
+			const invocation = { ...prepared, operation: mellumCoreOperation(prepared.operation, mellumEnabled(ctx) || miniCpm5 && miniCpm5TypedValue(prepared.args.value)) };
 			if (mellumEnabled(ctx) && invocation.operation === "list-add-item") {
 				const refusal = mellumItemPayloadRemedy(invocation.args);
 				if (refusal) throw new Error(refusal);
@@ -275,14 +276,16 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 			standardTools: schemas.map((schema) => schema.name),
 			additionalOwnedTools: [...mellumTools.map(tool => tool.schema.name),...mellumReaders.map(schema => schema.name)],
 			preserveForeignRead(ctx) { return isMiniCpm5MoeModel(ctx.model); },
+			normalizePrompt(ctx, prompt) { return isMiniCpm5MoeModel(ctx.model) ? miniCpm5RoutingPrompt(prompt) : undefined; },
+			approvedFollowupPrompt(ctx, prompt, branch) { return isMiniCpm5MoeModel(ctx.model) ? miniCpm5ApprovedAppendPrompt(prompt, branch) : undefined; },
 			refreshFallbackPrompt(ctx) { return isMiniCpm5MoeModel(ctx.model); },
 			restrictStructuralWrites(ctx, prompt) {
-				return isMiniCpm5MoeModel(ctx.model) && /\b(?:frontmatter|tables?|lists?|tasks?|checkbox(?:es)?|sections?|subsections?|headings?)\b/i.test(prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " "));
+				return isMiniCpm5MoeModel(ctx.model) && miniCpm5StructuralOnly(prompt);
 			},
 			prepareLiteralRequests(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
 			preserveFrontmatterTypes(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
 			fallbackTools(ctx, prompt) {
-				if (isMiniCpm5MoeModel(ctx.model)) return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), ...mellumTools.map(tool => tool.schema.name)];
+				if (isMiniCpm5MoeModel(ctx.model)) return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), ...miniCpm5ActionNames(prompt, mellumTools.map(tool => tool.schema.name))];
 				if (!mellumModel(ctx)) return;
 				const fallback = [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name),
 					...mellumReaders.map(schema => schema.name),...mellumTools.map(tool => tool.schema.name)];

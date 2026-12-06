@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { miniCpm5Arguments } from "../extension/minicpm5-arguments.ts";
+import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5InsertRefusal, miniCpm5StructuralOnly, miniCpm5TypedValue } from "../extension/minicpm5-arguments.ts";
 
 test("MiniCPM5 literal table values cannot start accidental columns", () => {
 	for (const [value, expected] of [["Sol | Team", "Sol \\| Team"], ["Sol \\| Team", "Sol \\| Team"], ["a\\\\|b", "a\\\\\\|b"], ["plain", "plain"]]) {
@@ -11,4 +11,29 @@ test("MiniCPM5 literal table values cannot start accidental columns", () => {
 	assert.deepEqual(miniCpm5Arguments("table_add_row", { values: { Name: "a|b" } }).values, { Name: "a\\|b" });
 	const paragraph = { text: "a|b" };
 	assert.equal(miniCpm5Arguments("section_append", paragraph), paragraph);
+});
+
+test("mixed coding requests retain coding tools and ordinary scalar styles", () => {
+	assert.equal(miniCpm5StructuralOnly('Update the table in `notes.md`.'), true);
+	assert.equal(miniCpm5StructuralOnly('Update the table in `notes.md` and run the tests.'), false);
+	assert.equal(miniCpm5StructuralOnly('Update the table in `notes.md` and change `main.py`.'), false);
+	assert.equal(miniCpm5StructuralOnly('Append "Use settings.json" to the Notes section.'), true);
+	for (const value of ["false", "4", "", "a: b", " padded "]) assert.equal(miniCpm5TypedValue(value), true);
+	for (const value of ["debug", "maintainer", "0.5.0", 4, false]) assert.equal(miniCpm5TypedValue(value), false);
+});
+
+test("checkbox intent cannot advertise removal and quoted verbs are data", () => {
+	const names = ["list_set_checked", "list_remove_item", "list_add_item", "table_delete_row", "section_delete", "frontmatter_set"];
+	assert.deepEqual(miniCpm5ActionNames('Mark only the "delete draft" task as done.', names), ["list_set_checked", "frontmatter_set"]);
+	assert(miniCpm5ActionNames('Remove the old task from the list.', names).includes("list_remove_item"));
+	assert(miniCpm5ActionNames('Mark Child done and add another item.', names).includes("list_add_item"));
+	assert.equal(miniCpm5RoutingPrompt('Mark only the "Calibrate" task as done in the list under "Lab".'), 'Mark the "Calibrate" task as done, in the list under "Lab".');
+});
+
+test("a named child body cannot be duplicated into its new parent", () => {
+	const prompt = 'Add a release for version 8.3. Give it a Changed subsection containing the line "- Preserve literal content."';
+	assert(miniCpm5InsertRefusal(prompt, { new_heading: "8.3", body: "- Preserve literal content." }));
+	assert.equal(miniCpm5InsertRefusal(prompt, { new_heading: "8.3", body: "" }), undefined);
+	assert.equal(miniCpm5InsertRefusal(prompt, { new_heading: "Changed", body: "- Preserve literal content." }), undefined);
+	assert(miniCpm5InsertRefusal(prompt, { new_heading: "Changed", body: "- Preserve literal content.\\n" }));
 });

@@ -14,15 +14,17 @@ The configuration uses a 131072-token context, 4096 output tokens, temperature 1
 
 ## Hermes configuration
 
-Merge `plugins/hermes/examples/minicpm5-moe-models.json` into your existing Hermes configuration. The `key_env` field reads `MODELBEST_API_KEY`. Select the `modelbest` provider and `MiniCPM5-15B-A2.5B`, and use `INCISE_PROFILE=auto`. Retain other providers and plugin settings when merging.
+Merge `plugins/hermes/examples/minicpm5-moe-models.json` into your existing Hermes configuration. The `key_env` field reads `MODELBEST_API_KEY`. Select `modelbest`, exact model ID `MiniCPM5-15B-A2.5B` and `INCISE_PROFILE=auto`. Retain other provider and plugin settings when merging.
 
-The new model preserves Hermes’s native discovery bridge. Resolved tools are invoked through `tool_call` rather than adding a declaration whose handler is unavailable in a lazy-tool session. Hosts without the bridge retain direct routing.
+The release recipe sets `tools.tool_search.enabled` to `off`, publishing full tool schemas eagerly. This setting is included in the example. Lazy-discovery pools are development evidence and do not qualify this eager recipe. Fully resolved lazy bridge invocations retain transport compatibility, but that is separate from release qualification.
 
 ## Completion and fallback
 
-Pi can finish a simple fully resolved edit through the actual guarded executor result. That endpoint is recorded separately from model-written final narration. Requests that require further steps retain model continuation; an executor result must not be presented as a model-written reply.
+Pi can finish a fully resolved edit through its actual guarded executor result. That endpoint is recorded separately from model-written narration. Multi-step requests retain continuation unless every operation and value is owned by a complete binding. Approval recovery requires the immediately paired native approval receipt from the same session branch; assistant prose supplies no edit arguments.
 
-Standard Incise tools and native reading remain available for requests outside the proven routes. A structural checker report is bound to the file hash and does not prove that all requested content is correct. Do not repair inherited informational or manual findings without user intent.
+For recognized structural requests, the MiniCPM Pi profile offers Incise and readers while withholding native edit/write/bash. It restores those coding tools on the next request. Paragraph edits remain available. Fallback actions preserve literal table pipes and ambiguous JSON string scalars without changing the Rust core or other models’ published schemas.
+
+Hermes blocks native structural patch bypasses for this exact model and attaches version-matched inspection and checker receipts to semantic edits. A checker report describes its matching file hash; it does not prove that all requested work is correct. Report literal statuses and leave unrelated manual or explicit findings alone.
 
 ## Evidence and release gates
 

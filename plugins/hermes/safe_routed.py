@@ -2189,6 +2189,41 @@ def is_minicpm5_moe(model: str) -> bool:
     }
 
 
+def minicpm5_arguments(tool_name, arguments):
+    """Encode a literal table pipe once without changing already escaped cells."""
+    if tool_name != "table_edit" or not isinstance(arguments, dict):
+        return arguments
+    def encode(value):
+        return re.sub(r"(\\*)\|", lambda match: match[0] if len(match[1]) % 2 else match[1] + "\\|", value) if isinstance(value, str) else value
+    if arguments.get("action") == "update-cell":
+        return {**arguments, "value": encode(arguments.get("value"))}
+    if arguments.get("action") == "add-row":
+        values = arguments.get("values")
+        return {**arguments, "values": [encode(value) for value in values] if isinstance(values, list) else
+                {key: encode(value) for key, value in values.items()} if isinstance(values, dict) else values}
+    return arguments
+
+
+def minicpm5_routing_prompt(prompt):
+    prompt = re.sub(r'\b(mark|check|uncheck)\s+only\s+(?=the\s+["“])', r'\1 ', prompt, flags=re.I)
+    prompt = re.sub(r'(\btask\s+as\s+(?:done|pending))\s+(in\s+the\s+list\s+under\b)', r'\1, \2', prompt, flags=re.I)
+    return re.sub(r',\s*not\s+the\s+(boolean|string|integer|null)(?:\s+(?:true|false|null|-?\d+))?\s*[.!]?$', r', not a \1.', prompt, flags=re.I)
+
+
+def minicpm5_typed_value(value):
+    return isinstance(value, str) and (not value or value.strip() != value
+        or re.search(r"[\r\n]|:\s|(?:^|\s)#|^[\[\]{},&*!|>'\"%@`]|^[-?:]\s", value) is not None
+        or re.fullmatch(r"(?:true|false|null|~|[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?|0[xob][0-9a-f]+)", value, re.I) is not None)
+
+
+def minicpm5_structural_only(prompt):
+    instructions = re.sub(r'`[^`\n]*`|"[^"\n]*"|“[^”\n]*”', ' ', prompt)
+    file_context = re.sub(r'"[^"\n]*"|“[^”\n]*”', ' ', prompt)
+    return bool(re.search(r'\b(?:frontmatter|tables?|lists?|tasks?|checkbox(?:es)?|sections?|subsections?|headings?)\b', instructions, re.I)
+                and not re.search(r'\b(?:run|execute|compile)\b', instructions, re.I)
+                and not re.search(r'\.(?:py|tsx?|jsx?|rs|go|java|json|ya?ml|toml|sh|cpp|c|h)\b', file_context, re.I))
+
+
 def model_family(model: str, override: Optional[str] = None) -> str:
     if override:
         normalized = override.lower()
@@ -2594,6 +2629,8 @@ class SafeRoutedAdapter:
         with self._lock:
             state = self._states.get(self._key(session_id, task_id))
             table_action_spec = state.spec if state else None
+        if state and state.minicpm5_moe:
+            args = minicpm5_arguments(tool_name, args)
         if state and (state.mellum or state.minicpm5_moe):
             blocked = self.pre_tool_call(tool_name, args=args, session_id=session_id, task_id=task_id)
             if blocked:
@@ -2612,7 +2649,8 @@ class SafeRoutedAdapter:
                 except workflow_inspection.InspectionError as error:
                     return self.tool_error(str(error), exitCode=error.code, stale=error.code == 3)
         from . import mellum_typed
-        with mellum_typed.typed_metadata(bool(state and state.mellum)):
+        with mellum_typed.typed_metadata(bool(state and (state.mellum or state.minicpm5_moe and tool_name == "frontmatter_edit"
+                                                       and isinstance(args, dict) and minicpm5_typed_value(args.get("value"))))):
             if inspection:
                 with workflow_inspection.input_guard(inspection["path"], inspection["hash"]):
                     result = next_call(args)
@@ -2969,7 +3007,7 @@ class SafeRoutedAdapter:
         key = self._key(session_id, task_id)
         policy = request_policy.classify(str(user_message or ""), possessive_approval=self._mellum(model)) if (self._sense_nova(model) or self._mellum(model) or self._minicpm5_moe(model)) else None
         from . import mellum_workflow, mellum_literal_plan, mellum_table
-        literal_owned = self._mellum(model) and bool(mellum_literal_plan.body_literal(str(user_message or ""))
+        literal_owned = (self._mellum(model) or self._minicpm5_moe(model)) and bool(mellum_literal_plan.body_literal(str(user_message or ""))
             or mellum_literal_plan.metadata_delete_literal(str(user_message or ""))
             or mellum_literal_plan.compound_literal(str(user_message or ""))
             or mellum_literal_plan.section_compound_literal(str(user_message or ""))
@@ -2980,7 +3018,7 @@ class SafeRoutedAdapter:
             or mellum_table.literal_row_add(str(user_message or ""))
             or mellum_table.literal_scoped_cell(str(user_message or ""))
             or mellum_table.literal_row_cell(str(user_message or "")))
-        continuation = (self._mellum(model) and mellum_workflow.needs_continuation(str(user_message or ""))
+        continuation = ((self._mellum(model) or self._minicpm5_moe(model)) and mellum_workflow.needs_continuation(str(user_message or ""))
                         and frontmatter_release_intent(str(user_message or "")) is None
                         and mellum_literal_plan.compound_literal(str(user_message or "")) is None
                         and mellum_literal_plan.section_compound_literal(str(user_message or "")) is None)
@@ -2990,6 +3028,8 @@ class SafeRoutedAdapter:
                 self._states.pop(next(iter(self._states)))
         cwd = self._cwd()
         routing_prompt = sensenova_routing_prompt(str(user_message or "")) if self._sense_nova(model) else str(user_message or "")
+        if self._minicpm5_moe(model):
+            routing_prompt = minicpm5_routing_prompt(routing_prompt)
         spec = None
         child_condition = None
         if (self._mellum(model) and policy is not None and policy.kind == "condition"
@@ -2999,9 +3039,9 @@ class SafeRoutedAdapter:
                 spec, policy = child_condition
         if (child_condition is None and self._enabled(model) and not continuation
                 and (policy is None or policy.heading_condition is not None)):
-            if self._mellum(model):
+            if self._mellum(model) or self._minicpm5_moe(model):
                 spec = mellum_literal_plan.prepare(routing_prompt, cwd) or mellum_table.prepare(routing_prompt, cwd)
-            if self._mellum(model):
+            if self._mellum(model) or self._minicpm5_moe(model):
                 from . import mellum_typed
                 typed = mellum_typed.literal(routing_prompt)
                 found = extract_markdown_path(routing_prompt)
@@ -3110,7 +3150,7 @@ class SafeRoutedAdapter:
                 if self._states.get(self._key(session_id, task_id)) is state and state.table_context is None:
                     state.table_context = state.table_progress.prior_request(request.get("messages"))
         foreign = [tool for tool in tools if _tool_name(tool) not in self.owned_tools]
-        if state and state.minicpm5_moe and state.family:
+        if state and state.minicpm5_moe and minicpm5_structural_only(state.request_prompt):
             foreign = [tool for tool in foreign if _tool_name(tool) not in {"patch", "write_file", "terminal"}]
         standard = [tool for tool in tools if _tool_name(tool) in self.standard_tools]
         discovery = (

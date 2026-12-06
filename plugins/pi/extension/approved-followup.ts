@@ -40,3 +40,24 @@ export function approvedSectionAppendPrompt(prompt: string, branch: readonly unk
 	if (!request || request[1] !== request[1].trim() || request[2] !== request[2].trim()) return;
 	return `In ${request[3]}, add the sentence "${request[1]}" to the "${request[2]}" section.`;
 }
+
+/** MiniCPM's file-prefixed wording still requires the same native receipt proof. */
+export function miniCpm5ApprovedAppendPrompt(prompt: string, branch: readonly unknown[]): string | undefined {
+	const frame = /^In\s+`([^`\r\n]+\.md)`:\s*([^\r\n]+)$/i.exec(prompt.trim());
+	const answer = frame?.[2] ?? prompt.trim();
+	const reply = /^Yes,?\s+proceed with that exact pending append[.!]?$/i.test(answer) ? "Yes, proceed." : answer;
+	let prior = -1;
+	for (let index = branch.length - 1; index >= 0; index--) {
+		const entry = branch[index] as any;
+		if (entry?.type === "message" && entry.message?.role === "user") { prior = index; break; }
+	}
+	if (prior < 0) return;
+	const entry = branch[prior] as any;
+	if (!Array.isArray(entry.message.content) || entry.message.content.length !== 1 || entry.message.content[0]?.type !== "text") return;
+	const original = /^In\s+`([A-Za-z0-9_./-]+\.md)`:\s*Ask me for approval before appending "([^"\r\n]+)" to ([A-Za-z0-9][A-Za-z0-9 >_/-]*)\.$/i.exec(entry.message.content[0].text);
+	if (!original || (frame && frame[1] !== original[1])) return;
+	const normalized = [...branch];
+	normalized[prior] = { ...entry, message: { ...entry.message, content: [{ type: "text", text:
+		`Append "${original[2]}" to ${original[3]} in ${original[1]}. Ask me for approval before changing anything.` }] } };
+	return approvedSectionAppendPrompt(reply, normalized);
+}
