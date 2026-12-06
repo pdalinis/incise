@@ -11,7 +11,7 @@ from grade import check_result
 MODEL='MiniCPM5-15B-A2.5B'
 HERMES_PYTHON='/Users/peter/.hermes/installs/6ef7de60be604198/environments/32931e01aa5349e493552b8fa3fb8fb1/venv/bin/python'
 NODE=shutil.which('node')
-TOOLS=['read','table_edit','list_edit','section_edit','frontmatter_edit','table_get','md_tables','md_lists','md_outline','table_add_row','table_update_cell','list_get','list_add_item','section_insert','section_append','frontmatter_get','frontmatter_set','section_rename_target','section_replace_target','section_insert_target','section_append_target','section_delete_target','section_set_level_target','frontmatter_clear','frontmatter_set_string','frontmatter_set_integer','frontmatter_set_boolean','frontmatter_create_target','frontmatter_delete_target','frontmatter_release_target','literal_compound_target','list_remove_target','list_append_target','list_set_checked_target','table_add_row_target','table_delete_row_target','table_update_cell_target','table_query']
+TOOLS=['table_delete_row','table_realign','list_remove_item','list_set_checked','section_replace_body','section_delete','section_rename','section_set_level','frontmatter_delete','read','table_edit','list_edit','section_edit','frontmatter_edit','table_get','md_tables','md_lists','md_outline','table_add_row','table_update_cell','list_get','list_add_item','section_insert','section_append','frontmatter_get','frontmatter_set','section_rename_target','section_replace_target','section_insert_target','section_append_target','section_delete_target','section_set_level_target','frontmatter_clear','frontmatter_set_string','frontmatter_set_integer','frontmatter_set_boolean','frontmatter_create_target','frontmatter_delete_target','frontmatter_release_target','literal_compound_target','list_remove_target','list_append_target','list_set_checked_target','table_add_row_target','table_delete_row_target','table_update_cell_target','table_query']
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def json_write(p,obj):Path(p).write_text(json.dumps(obj,indent=2)+'\n')
 def append(p,obj):
@@ -70,7 +70,12 @@ def run(plan_path,stage,host_filter):
      message={'role':'assistant','content':None,'tool_calls':[{'index':0,'id':'cpu-call','type':'function','function':{'name':'tool_call','arguments':json.dumps(invocation)}}]};finish='tool_calls'
     elif n<len(context['actions']):
      name,arguments=context['actions'][n]
-     if 'tool_call' in offered:name,arguments='tool_call',{'calls':[{'name':name,'arguments':arguments}]}
+     arguments=dict(arguments)
+     flat={'table_edit':{'add-row':'table_add_row','update-cell':'table_update_cell','delete-row':'table_delete_row','realign':'table_realign'},'list_edit':{'add-item':'list_add_item','remove-item':'list_remove_item','set-checked':'list_set_checked'},'section_edit':{'insert':'section_insert','append':'section_append','replace-body':'section_replace_body','rename':'section_rename','delete':'section_delete','set-level':'section_set_level'},'frontmatter_edit':{'set':'frontmatter_set','delete':'frontmatter_delete'}}.get(name,{}).get(arguments.get('action'))
+     if name not in offered and flat in offered:
+      name=flat;arguments.pop('action',None)
+      if name=='section_insert':arguments.setdefault('body','')
+     if 'tool_call' in offered and name not in offered:name,arguments='tool_call',{'calls':[{'name':name,'arguments':arguments}]}
      message={'role':'assistant','content':None,'tool_calls':[{'index':0,'id':f'cpu-call-{n}','type':'function','function':{'name':name,'arguments':json.dumps(arguments)}}]};finish='tool_calls'
     else:message={'role':'assistant','content':'Applied the requested change.'};finish='stop'
     base={'id':'cpu','object':'chat.completion','created':0,'model':MODEL}

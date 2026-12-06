@@ -24,6 +24,7 @@ import { mellumConditionalAppend } from "./mellum-conditions.ts";
 import { ownedListInsertion } from "./mellum-owned-text.ts";
 import { mellumCanFinish, mellumNeedsContinuation } from "./mellum-completion.ts";
 import { mellumActionTools, type MellumActionTool } from "./mellum-tools.ts";
+import { miniCpm5Arguments } from "./minicpm5-arguments.ts";
 import { typedLiteral, mellumCoreOperation } from "./mellum-typed.ts";
 import { compoundLiteral } from "./mellum-literal-plan.ts";
 import { ownedCellPair } from "./mellum-owned-cells.ts";
@@ -108,10 +109,12 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 		promptGuidelines: prompt?.guidelines,
 		parameters: schema.parameters as TSchema,
 		async execute(_toolCallId, params, signal, _onUpdate, ctx) {
-			if (binding && !mellumEnabled(ctx)) throw new Error("This action tool requires the explicit Mellum safe-routed profile.");
+			const miniCpm5 = workflow && isMiniCpm5MoeModel(ctx.model);
+			if (binding && !mellumEnabled(ctx) && !miniCpm5) throw new Error("This action tool requires the explicit Mellum safe-routed profile.");
 			if (binding && !pi.getActiveTools().includes(schema.name)) throw new Error("This action tool is not active for the current request. Use the advertised Incise tools.");
+			const arguments_ = miniCpm5 ? miniCpm5Arguments(schema.name, params as ToolArguments) : params as ToolArguments;
 			const prepared = prepareInvocation(binding?.baseName ?? schema.name,
-				binding ? { ...params as ToolArguments, action: binding.action } : params as ToolArguments, ctx.cwd);
+				binding ? { ...arguments_, action: binding.action } : arguments_, ctx.cwd);
 			const invocation = { ...prepared, operation: mellumCoreOperation(prepared.operation, mellumEnabled(ctx)) };
 			if (mellumEnabled(ctx) && invocation.operation === "list-add-item") {
 				const refusal = mellumItemPayloadRemedy(invocation.args);
@@ -240,7 +243,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		() => routeControl?.preparedReadBinding(), () => routeControl?.approvedFollowupBinding(),
 		() => routeControl?.preparedWriteBinding());
 	const schemas = [...diagnostics.schemas, ...structural];
-	const mellumTools = profile === "safe-routed" ? mellumActionTools(diagnostics.schemas) : [];
+	const mellumTools = profile === "safe-routed" || profile === "auto" ? mellumActionTools(diagnostics.schemas) : [];
 	const mellumReaders = profile === "safe-routed" ? (await loadMeasuredSchemas(pi.exec.bind(pi),binary.path,"safe-small"))
 		.filter(schema => schema.name === "list_get") : [];
 	diagnostics.registeredTools = [...schemas.map((schema) => schema.name), ...mellumTools.map(tool => tool.schema.name),...mellumReaders.map(schema => schema.name)];
@@ -248,7 +251,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		registerTool(pi, binary, schema, senseNovaWorkflow, mellumModel,undefined,mellumGrounding);
 	}
 
-	for (const tool of mellumTools) registerTool(pi, binary, tool.schema, false, mellumModel, tool,mellumGrounding);
+	for (const tool of mellumTools) registerTool(pi, binary, tool.schema, senseNovaWorkflow, mellumModel, tool,mellumGrounding);
 	for (const schema of mellumReaders) registerTool(pi,binary,schema,false,mellumModel,undefined,mellumGrounding);
 
 	if (profile !== "auto") diagnostics.profileDecision = selectProfile(profile, undefined);
@@ -274,6 +277,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 			prepareLiteralRequests(ctx) { return mellumModel(ctx); },
 			preserveFrontmatterTypes(ctx) { return mellumModel(ctx); },
 			fallbackTools(ctx, prompt) {
+				if (isMiniCpm5MoeModel(ctx.model)) return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), ...mellumTools.map(tool => tool.schema.name)];
 				if (!mellumModel(ctx)) return;
 				const fallback = [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name),
 					...mellumReaders.map(schema => schema.name),...mellumTools.map(tool => tool.schema.name)];

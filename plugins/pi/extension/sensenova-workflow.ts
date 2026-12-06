@@ -9,6 +9,7 @@ import { WORKFLOW_GUIDANCE } from "./workflow-inspection.ts";
 import { typedAssignments, mismatch, listText, listMismatch } from "./intent-values.ts";
 import { STRICT_PREPARED_WRITES, ToolOnlyRuntime, toolOnlyRequested } from "./tool-only.ts";
 import { isMiniCpm5MoeModel } from "./profiles.ts";
+import { MELLUM_ACTION_NAMES } from "./mellum-tools.ts";
 
 /** Normalize only an explicit standalone Markdown file context for internal routing. */
 export function senseNovaRoutingPrompt(prompt: string): string {
@@ -289,7 +290,8 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		if (!enabled(ctx.model) || event.isError || !event.details || typeof event.details !== "object") return;
 		const details = event.details as Record<string, unknown>;
 		if (details.changed !== true || typeof details.path !== "string" || typeof details.hash !== "string") return;
-		if (!["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName) && typeof details.route !== "string") return;
+		if (!["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName) && typeof details.route !== "string" &&
+			!(isMiniCpm5MoeModel(ctx.model) && (MELLUM_ACTION_NAMES as readonly string[]).includes(event.toolName))) return;
 		let verification: Record<string, unknown>, text: string;
 		try {
 			const checked = await runIncise(pi.exec.bind(pi), binary.path, ["check", details.path]);
