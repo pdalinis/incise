@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5InsertRefusal, miniCpm5StructuralOnly, miniCpm5TypedValue } from "../extension/minicpm5-arguments.ts";
+import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5InsertRefusal, miniCpm5StructuralOnly, miniCpm5TypedValue, miniCpm5Assignments } from "../extension/minicpm5-arguments.ts";
 
 test("MiniCPM5 literal table values cannot start accidental columns", () => {
 	for (const [value, expected] of [["Sol | Team", "Sol \\| Team"], ["Sol \\| Team", "Sol \\| Team"], ["a\\\\|b", "a\\\\\\|b"], ["plain", "plain"]]) {
@@ -11,6 +11,14 @@ test("MiniCPM5 literal table values cannot start accidental columns", () => {
 	assert.deepEqual(miniCpm5Arguments("table_add_row", { values: { Name: "a|b" } }).values, { Name: "a\\|b" });
 	const paragraph = { text: "a|b" };
 	assert.equal(miniCpm5Arguments("section_append", paragraph), paragraph);
+});
+
+test("explicit typed values constrain compound requests without reading quoted instructions", () => {
+	assert.equal(miniCpm5RoutingPrompt('Set the frontmatter enabled flag to the boolean true.'), 'Set the frontmatter enabled to the boolean true.');
+	assert.deepEqual({ ...miniCpm5Assignments('First update the table. Then set frontmatter count to the integer 7. Complete both edits.') }, { count: 7 });
+	assert.deepEqual({ ...miniCpm5Assignments('Set frontmatter count to the integer 7 and enabled to the boolean true.') }, { count: 7, enabled: true });
+	assert.deepEqual({ ...miniCpm5Assignments('Append "Set frontmatter count to the integer 7." to Notes.') }, {});
+	assert.deepEqual({ ...miniCpm5Assignments('Set frontmatter count to the integer 7 and count to the integer 8.') }, {});
 });
 
 test("mixed coding requests retain coding tools and ordinary scalar styles", () => {

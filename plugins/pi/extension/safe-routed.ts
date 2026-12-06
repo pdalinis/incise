@@ -17,6 +17,7 @@ import { familyTools, requestFamily, senseNovaRoutingPrompt } from "./sensenova-
 import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { approvedSectionAppendPrompt } from "./approved-followup.ts";
+import { miniCpm5Release, bindMiniCpm5Release } from "./minicpm5-release.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
 import { conditionalAppend, literalRequest } from "./literal-requests.ts";
 import { mellumConditionalAppend } from "./mellum-conditions.ts";
@@ -31,7 +32,7 @@ import { literalMellumTaskState, bindMellumTaskState } from "./mellum-task-state
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
 	"frontmatter-typed" | "frontmatter-create" | "frontmatter-delete" |
-	"frontmatter-release" | "literal-compound" | "list-remove-target" |
+	"frontmatter-release" | "literal-compound" | "section-release" | "list-remove-target" |
 	"list-append-target" | "list-set-checked-target" |
 	"table-add-row-target" | "table-delete-row-target" |
 	"table-update-cell-target" | "table-update-values-target" | "table-query" | "condition-result" | "approval-request" | "section-clarification" | "list-inspection";
@@ -1033,10 +1034,25 @@ async function routeForPrompt(
 	explicitSubtree = false,
 	literalRequests = false,
 	literalOutline?: { path: string; hash: string; value: OutlineEntry[] },
+	releaseSections = false,
 ): Promise<RouteSpec | undefined> {
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
+	const sectionRelease = releaseSections ? miniCpm5Release(prompt) : undefined;
+	if (sectionRelease) {
+		const read = await runIncise(pi.exec.bind(pi), binary.path, ["outline", path]);
+		if (read.code !== 0 || read.payload.ok === false || typeof read.payload.hash !== "string") return;
+		const bound = bindMiniCpm5Release(sectionRelease, parseOutline(String(read.payload.text ?? "")));
+		if (!bound) return;
+		return { kind: "section-release", path, hash: read.payload.hash, write: true,
+			operation: bound.operations[0].operation, arguments: () => ({ ...bound.operations[0].arguments }),
+			followups: () => bound.operations.slice(1),
+			schema: { name: "literal_compound_target", description: "Insert the complete literal release and its child, with all addresses and text owned by the inspected binding. Supply no arguments.", parameters: { type: "object", properties: {}, additionalProperties: false } },
+			inspection: `Host inspection: actual outline at input hash ${read.payload.hash}; unique release anchor and both new section paths resolved.`,
+			successDescription: `Applied: inserted ${JSON.stringify(sectionRelease.heading)} before ${JSON.stringify(sectionRelease.anchor)} with child ${JSON.stringify(sectionRelease.child)} and its exact requested body.`,
+			systemPrompt: "Use literal_compound_target once with no arguments. The host applies both guarded section insertions in order; no authored headings, levels or body arguments are needed." };
+	}
 	const leaf = literalRequests ? ownedLeafDelete(prompt) : undefined;
 	if (leaf) {
 		const result = await runIncise(pi.exec.bind(pi),binary.path,["outline",path]);
@@ -1760,6 +1776,7 @@ export interface SafeRoutedOptions {
 	canPrepare?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): boolean;
 	prepareExplicitSubtreeDelete?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareWholeTableRead?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	prepareReleaseSections?(ctx: { model?: { id?: string } }): boolean;
 	prepareContextualTable?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	nativeCompletion?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string, schema?: ToolSchema): boolean;
 	useOperationDelta?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
@@ -2077,7 +2094,7 @@ export function installSafeRoutedProfile(
 		const routingPrompt = options.normalizePrompt?.(ctx, approvedPrompt ?? event.prompt) ?? approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
 		const spec = (!policy || conditionHash) && options.canPrepare?.(ctx, event.prompt) !== false
 			? (contextual ? await contextualTableRoute(pi, binary, contextual, ctx.cwd) : undefined) ??
-				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx), options.prepareLiteralRequests?.(ctx), conditionOutline) : undefined;
+				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx), options.prepareLiteralRequests?.(ctx), conditionOutline, options.prepareReleaseSections?.(ctx)) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		policyState = { policy };
 		if (policy) {
@@ -2206,7 +2223,7 @@ export function installSafeRoutedProfile(
 			}
 			return;
 		}
-		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx), typedFrontmatter: options.preserveFrontmatterTypes?.(ctx),
+		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx) || spec.kind === "section-release", typedFrontmatter: options.preserveFrontmatterTypes?.(ctx),
 			terminate: spec.allowNativeCompletion !== false && options.nativeCompletion?.(ctx, spec.kind, event.prompt, spec.schema) };
 		approvedFollowup = approvedPrompt !== undefined && spec.kind === "section-append" && spec.write;
 		registerRoute(spec);

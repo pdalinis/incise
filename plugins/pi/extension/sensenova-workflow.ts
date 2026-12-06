@@ -10,7 +10,7 @@ import { typedAssignments, mismatch, listText, listMismatch } from "./intent-val
 import { STRICT_PREPARED_WRITES, ToolOnlyRuntime, toolOnlyRequested } from "./tool-only.ts";
 import { isMiniCpm5MoeModel } from "./profiles.ts";
 import { MELLUM_ACTION_NAMES } from "./mellum-tools.ts";
-import { miniCpm5InsertRefusal } from "./minicpm5-arguments.ts";
+import { miniCpm5InsertRefusal, miniCpm5Assignments } from "./minicpm5-arguments.ts";
 
 /** Normalize only an explicit standalone Markdown file context for internal routing. */
 export function senseNovaRoutingPrompt(prompt: string): string {
@@ -188,6 +188,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		approvedBindingOnly = undefined;
 		writeBindingOnly = undefined;
 		if (!enabled(ctx.model)) return;
+
 		const updated = pi.getActiveTools().includes("approval_request_target") ? approvalRequestPayload(prompt, event.payload) : undefined;
 		approvalOnly = updated !== undefined;
 		if (updated) return strictAction(updated, ctx);
@@ -217,6 +218,12 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx.model)) return;
+		if (isMiniCpm5MoeModel(ctx.model) && ["frontmatter_set", "frontmatter_edit"].includes(event.toolName)) {
+			const args = event.input as Record<string, unknown>, assignments = miniCpm5Assignments(prompt);
+			if ((event.toolName === "frontmatter_set" || args.action === "set") && typeof args.key === "string" && Object.hasOwn(assignments, args.key) && !Object.is(args.value, assignments[args.key])) {
+				return { block: true, reason: `The user explicitly assigns ${args.key} the JSON value ${JSON.stringify(assignments[args.key])}. Pass that exact value and type in ${event.toolName}; this call was not executed.` };
+			}
+		}
 		if (isMiniCpm5MoeModel(ctx.model) && event.toolName === "section_insert") {
 			const refusal = miniCpm5InsertRefusal(prompt, event.input as Record<string, unknown>);
 			if (refusal) return { block: true, reason: refusal };

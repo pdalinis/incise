@@ -67,9 +67,13 @@ def run(plan_path,stage,host_filter):
    if not self.path.rstrip('/').endswith('/chat/completions'):
     append(pool/'host_probes.jsonl',{'path':self.path,'payload':payload,'status':404})
     body=b'{"error":"Not an Ollama endpoint"}';self.send_response(404);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
-   latest=next((m.get('content') for m in reversed(payload.get('messages',[])) if m.get('role')=='user'),'')
-   if isinstance(latest,list):latest=''.join(m.get('text','') for m in latest if m.get('type')=='text')
-   matched=next((i for i,prompt in enumerate(context['prompts']) if prompt in latest),None)
+   matched=None
+   for message in payload.get('messages',[]):
+    if message.get('role')!='user':continue
+    value=message.get('content','')
+    if isinstance(value,list):value=''.join(part.get('text','') for part in value if part.get('type')=='text')
+    found=next((index for index,prompt in enumerate(context['prompts']) if prompt in str(value)),None)
+    if found is not None:matched=found
    if matched is not None and matched!=context.get('step'):
     context.update(step=matched,requests=0,actions=context['step_actions'][matched],cpu_reply='parser index' if matched==2 else 'Proceed?' if matched==0 else 'Applied the requested change.')
    record={'case':context['case'],'seed':context['seed'],'host':context['host'],'path':self.path,'request':payload,'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}

@@ -18,6 +18,7 @@ export function miniCpm5Arguments(name: string, input: Record<string, unknown>):
 
 export function miniCpm5RoutingPrompt(prompt: string): string {
 	return prompt.replace(/\b(mark|check|uncheck)\s+only\s+(?=the\s+["“])/gi, "$1 ")
+		.replace(/(\bfrontmatter\s+`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)\s+(?:flag|key|value)\s+(?=to\b)/gi, "$1 ")
 		.replace(/(\btask\s+as\s+(?:done|pending))\s+(in\s+the\s+list\s+under\b)/gi, "$1, $2")
 		.replace(/,\s*not\s+the\s+(boolean|string|integer|null)(?:\s+(?:true|false|null|-?\d+))?\s*[.!]?$/i, ", not a $1.");
 }
@@ -28,6 +29,37 @@ export function miniCpm5StructuralOnly(prompt: string): boolean {
 	return /\b(?:frontmatter|tables?|lists?|tasks?|checkbox(?:es)?|sections?|subsections?|headings?)\b/i.test(instructions) &&
 		!/\b(?:run|execute|compile)\b/i.test(instructions) &&
 		!/\.(?:py|tsx?|jsx?|rs|go|java|json|ya?ml|toml|sh|cpp|c|h)\b/i.test(fileContext);
+}
+
+function instructionAt(text: string, index: number): boolean {
+	let quote = "", escaped = false;
+	for (const char of text.slice(0, index)) {
+		if (escaped) { escaped = false; continue; }
+		if (quote && char === "\\") { escaped = true; continue; }
+		if (quote) { if (char === quote) quote = ""; }
+		else if (char === '"' || char === "`") quote = char;
+		else if (char === "“") quote = "”";
+	}
+	return !quote;
+}
+
+/** Explicit typed clauses constrain values even inside a larger request. */
+export function miniCpm5Assignments(prompt: string): Record<string, unknown> {
+	const text = miniCpm5RoutingPrompt(prompt), result: Record<string, unknown> = Object.create(null), duplicates = new Set<string>();
+	if (![...text.matchAll(/\bfrontmatter\b/gi)].some(match => instructionAt(text, match.index))) return result;
+	const clause = /\b(?:set|update|change|and|then)\s+(?:the\s+)?(?:frontmatter\s+)?(?:key\s+)?(`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)\s+to\s+(?:the\s+)?(string|integer|boolean|null)(?:\s+("(?:[^"\\\r\n]|\\.)*"|true|false|null|-?(?:0|[1-9]\d*)))?(?=\s*(?:[.!?,;]|and\b|then\b|$))/gi;
+	for (const match of text.matchAll(clause)) {
+		if (!instructionAt(text, match.index)) continue;
+		const key = match[1].replace(/^`|`$/g, "");
+		let value: unknown;
+		try { value = match[2].toLowerCase() === "null" && match[3] === undefined ? null : JSON.parse(match[3]); } catch { continue; }
+		const kind = match[2].toLowerCase();
+		if (kind === "integer" ? typeof value !== "number" || !Number.isSafeInteger(value) : kind === "null" ? value !== null : typeof value !== kind) continue;
+		if (Object.hasOwn(result, key)) { duplicates.add(key); continue; }
+		result[key] = value;
+	}
+	for (const key of duplicates) delete result[key];
+	return result;
 }
 
 /** Withhold destructive alternatives unless the user actually requested them. */

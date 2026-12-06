@@ -305,6 +305,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 			},
 			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
 			prepareWholeTableRead(ctx) { return senseNovaModel(ctx) || mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
+			prepareReleaseSections(ctx) { return isMiniCpm5MoeModel(ctx.model); },
 			prepareContextualTable(ctx) { return senseNovaModel(ctx) && process.env.INCISE_SENSENOVA_TOOL_ONLY === "1"; },
 			nativeCompletion(ctx, kind, prompt, schema) {
 				if (mellumModel(ctx)) return mellumCanFinish(kind, prompt, schema);
