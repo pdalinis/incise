@@ -58,8 +58,10 @@ def identity(model):
         "server_command": server,
         "default_generation_settings": props.get("default_generation_settings", {}).get("params"),
         "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
-        "dirty": bool(subprocess.run(["git", "status", "--porcelain", "--", "plugins", "bench", "crates"],
-                                     cwd=ROOT, capture_output=True, text=True).stdout.strip()),
+        # The run's own output under bench/results/ is not a source change.
+        "dirty": any(line and not line[3:].startswith("bench/results/") for line in subprocess.run(
+            ["git", "status", "--porcelain", "--", "plugins", "bench", "crates"],
+            cwd=ROOT, capture_output=True, text=True).stdout.splitlines()),
         "incise_version": subprocess.run([str(BINARY), "--version"], capture_output=True, text=True).stdout.strip(),
         "at": datetime.now(timezone.utc).isoformat(),
     }
