@@ -288,11 +288,12 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				return fallback;
 			},
 			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined || ownedCellPair(prompt) !== undefined || mellumConditionalAppend(prompt) !== undefined || ownedListInsertion(prompt) !== undefined; },
-			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx); },
-			prepareWholeTableRead(ctx) { return senseNovaModel(ctx) || mellumModel(ctx); },
+			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
+			prepareWholeTableRead(ctx) { return senseNovaModel(ctx) || mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
 			prepareContextualTable(ctx) { return senseNovaModel(ctx) && process.env.INCISE_SENSENOVA_TOOL_ONLY === "1"; },
 			nativeCompletion(ctx, kind, prompt, schema) {
 				if (mellumModel(ctx)) return mellumCanFinish(kind, prompt, schema);
+				if (isMiniCpm5MoeModel(ctx.model)) return mellumCanFinish(kind, prompt, schema);
 				if (!senseNovaModel(ctx)) return false;
 				if (kind === "condition-result" || kind === "approval-request") return true;
 				const instructions = prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
@@ -304,7 +305,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				return senseNovaModel(ctx);
 			},
 			requestPolicy(ctx, prompt) {
-				return senseNovaModel(ctx) || mellumModel(ctx) ? senseNovaRequestPolicy(prompt, mellumModel(ctx)) : undefined;
+				return senseNovaModel(ctx) || mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model) ? senseNovaRequestPolicy(prompt, mellumModel(ctx)) : undefined;
 			},
 			useStructuredPrompt(ctx) {
 				return modelFamily(ctx.model, familyOverride) === "inkling" || mellumModel(ctx) ||
