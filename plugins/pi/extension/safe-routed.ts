@@ -1748,6 +1748,9 @@ async function contextualTableRoute(pi: ExtensionAPI, binary: ResolvedBinary,
 }
 
 export interface SafeRoutedOptions {
+	preserveForeignRead?(ctx: { model?: { id?: string } }): boolean;
+	refreshFallbackPrompt?(ctx: { model?: { id?: string } }): boolean;
+	restrictStructuralWrites?(ctx: { model?: { id?: string } }, prompt: string): boolean;
 	preserveFrontmatterTypes?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareLiteralRequests?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	additionalOwnedTools?: readonly string[];
@@ -1795,6 +1798,7 @@ export function installSafeRoutedProfile(
 	let decisionToken: object | undefined;
 	let policyState: { policy: PreparedRequestPolicy | undefined } | undefined;
 	let approvedFollowup = false;
+	let suppressedForeign: string[] = [];
 	const restoreRead = (binding: RoutedState | undefined): void => {
 		if (!binding?.deferredRead) return;
 		binding.deferredRead = false;
@@ -1969,6 +1973,10 @@ export function installSafeRoutedProfile(
 	};
 
 	pi.on("before_agent_start", async (event, ctx) => {
+		if (suppressedForeign.length) {
+			pi.setActiveTools([...new Set([...pi.getActiveTools(), ...suppressedForeign])]);
+			suppressedForeign = [];
+		}
 		policyState = undefined;
 		approvedFollowup = false;
 		restoreRead(state);
@@ -1982,7 +1990,7 @@ export function installSafeRoutedProfile(
 		// Coding-tool selections survive disk-backed resume; our in-memory read
 		// restoration token does not. Preserve this foreign capability in the
 		// ordinary SenseNova composition rather than persisting a hidden read.
-		const keepForeignRead = preserveSenseNovaForeignRead(ctx.model?.id, pi.getActiveTools());
+		const keepForeignRead = options.preserveForeignRead?.(ctx) || preserveSenseNovaForeignRead(ctx.model?.id, pi.getActiveTools());
 		if (!options.isEnabled(ctx) || !("prompt" in event)) {
 			policyState = { policy: undefined };
 			options.onRoute?.("standard");
@@ -1991,6 +1999,10 @@ export function installSafeRoutedProfile(
 		}
 		const approvedPrompt = keepForeignRead && ctx.sessionManager?.getCwd() === ctx.cwd
 			? approvedSectionAppendPrompt(event.prompt, ctx.sessionManager?.getBranch() ?? []) : undefined;
+		if (options.restrictStructuralWrites?.(ctx, approvedPrompt ?? event.prompt)) {
+			suppressedForeign = pi.getActiveTools().filter(name => ["edit", "write", "bash"].includes(name));
+			pi.setActiveTools(pi.getActiveTools().filter(name => !suppressedForeign.includes(name)));
+		}
 		const contextual = keepForeignRead && options.prepareContextualTable?.(ctx) && ctx.sessionManager?.getCwd() === ctx.cwd
 			? contextualTableRequest(event.prompt, ctx.sessionManager.getBranch(), ctx.cwd) : undefined;
 		let policy = options.requestPolicy?.(ctx, event.prompt);
@@ -2185,6 +2197,9 @@ export function installSafeRoutedProfile(
 		if (!spec) {
 			options.onRoute?.("standard");
 			activate(options.fallbackTools?.(ctx, event.prompt) ?? familyTools(options.standardTools, keepForeignRead ? requestFamily(event.prompt) : undefined));
+			if (options.refreshFallbackPrompt?.(ctx) && event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
+				event.systemPromptOptions.selectedTools = pi.getActiveTools();
+			}
 			return;
 		}
 		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx), typedFrontmatter: options.preserveFrontmatterTypes?.(ctx),

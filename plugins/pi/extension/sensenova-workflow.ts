@@ -173,11 +173,13 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		writeBindingOnly = undefined;
 		strictRefusal = undefined;
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
+		const guidance = isMiniCpm5MoeModel(ctx.model) ? WORKFLOW_GUIDANCE.replaceAll("frontmatter_edit", "frontmatter_set") +
+			"\nUse only currently advertised tool names. Addresses are objects: table={heading:\"Services\"}, section={heading:\"Guide\"}, list={heading:\"Plan\"}. Heading text omits # markers. For section_insert, new_heading is required separately from body. Create child headings with separate section_insert calls; do not put headings in body. Complete every requested step before reporting success. A refused call performed no edit." : WORKFLOW_GUIDANCE;
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
-			event.systemPromptOptions.sections.incise_workflow = WORKFLOW_GUIDANCE;
+			event.systemPromptOptions.sections.incise_workflow = guidance;
 			return;
 		}
-		return { systemPrompt: `${event.systemPrompt}\n\n${WORKFLOW_GUIDANCE}` };
+		return { systemPrompt: `${event.systemPrompt}\n\n${guidance}` };
 	});
 	pi.on("before_provider_request", (event, ctx) => {
 		approvalOnly = false;

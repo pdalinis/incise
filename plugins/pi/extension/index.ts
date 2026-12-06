@@ -274,8 +274,13 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		routeControl = installSafeRoutedProfile(pi, binary, {
 			standardTools: schemas.map((schema) => schema.name),
 			additionalOwnedTools: [...mellumTools.map(tool => tool.schema.name),...mellumReaders.map(schema => schema.name)],
-			prepareLiteralRequests(ctx) { return mellumModel(ctx); },
-			preserveFrontmatterTypes(ctx) { return mellumModel(ctx); },
+			preserveForeignRead(ctx) { return isMiniCpm5MoeModel(ctx.model); },
+			refreshFallbackPrompt(ctx) { return isMiniCpm5MoeModel(ctx.model); },
+			restrictStructuralWrites(ctx, prompt) {
+				return isMiniCpm5MoeModel(ctx.model) && /\b(?:frontmatter|tables?|lists?|tasks?|checkbox(?:es)?|sections?|subsections?|headings?)\b/i.test(prompt.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " "));
+			},
+			prepareLiteralRequests(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
+			preserveFrontmatterTypes(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
 			fallbackTools(ctx, prompt) {
 				if (isMiniCpm5MoeModel(ctx.model)) return [...schemas.filter(schema => !schema.name.endsWith("_edit")).map(schema => schema.name), ...mellumTools.map(tool => tool.schema.name)];
 				if (!mellumModel(ctx)) return;
@@ -292,7 +297,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				return fallback;
 			},
 			canPrepare(ctx, prompt) {
-				if (isMiniCpm5MoeModel(ctx.model)) return !mellumNeedsContinuation(prompt);
+				if (isMiniCpm5MoeModel(ctx.model)) return !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined || ownedCellPair(prompt) !== undefined || mellumConditionalAppend(prompt) !== undefined || ownedListInsertion(prompt) !== undefined;
 				return !mellumModel(ctx) || !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined || ownedCellPair(prompt) !== undefined || mellumConditionalAppend(prompt) !== undefined || ownedListInsertion(prompt) !== undefined;
 			},
 			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
