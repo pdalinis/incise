@@ -92,6 +92,7 @@ test("without a UI, a disagreement saves nothing and shows both options", async 
 	const out = await run();
 	assert.equal(out.details.route, "escalated");
 	assert.ok((await readFile(path)).equals(before));
+	assert.match(out.content[0].text, /^Nothing was saved\. The two methods prepared different changes/);
 	assert.match(out.content[0].text, /Option 1:\n- {3}\+ \[x\] Label folder\n\+ {3}\+ \[ \] Label folder/);
 	assert.match(out.content[0].text, /Option 2:\n- \+ \[x\] Check stamps\n\+ \+ \[ \] Check stamps/);
 	assert.match(out.content[0].text, /Which option should I apply, if either\?$/);
@@ -150,4 +151,32 @@ test("INCISE_PROFILE=consensus registers only the consensus tool and undo", asyn
 	}
 	assert.deepEqual([...tools.keys()], [CONSENSUS_TOOL_NAME]);
 	assert.ok(commands.has("incise-undo") && commands.has("incise-doctor"));
+});
+
+test("a failing tool method gives no second opinion: the plan's change is offered, not saved", async () => {
+	let planCalls = 0;
+	const complete: Complete = async (_model, body) => {
+		if (body.response_format) { planCalls++; return { role: "assistant", content: JSON.stringify(UNCHECK_PLAN) }; }
+		throw new Error("The model request failed with HTTP 500. Nothing was saved.");
+	};
+	const { path, run } = await setup(complete);
+	const before = await readFile(path);
+	const out = await run();
+	assert.equal(out.details.route, "escalated");
+	assert.equal(planCalls, 1);
+	assert.ok((await readFile(path)).equals(before));
+	assert.match(out.content[0].text, /^Nothing was saved\. Only one method prepared a change .*The tool method failed: The model request failed with HTTP 500/);
+	assert.match(out.content[0].text, /Option 1:\n- {3}\+ \[x\] Label folder/);
+	assert.deepEqual(await leftovers(path), []);
+});
+
+test("when both methods fail, nothing is saved and the reasons are reported", async () => {
+	const complete: Complete = async () => { throw new Error("connection refused"); };
+	const { path, run } = await setup(complete);
+	const before = await readFile(path);
+	const out = await run();
+	assert.equal(out.details.route, "no-change");
+	assert.deepEqual(out.details.failures, ["The plan method failed: connection refused", "The tool method failed: connection refused"]);
+	assert.ok((await readFile(path)).equals(before));
+	assert.deepEqual(await leftovers(path), []);
 });

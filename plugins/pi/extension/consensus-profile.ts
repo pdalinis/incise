@@ -125,7 +125,7 @@ export async function solveWithTools(complete: Complete, model: PlannerModel, ex
 	let turns = 0;
 	try {
 		for (; turns < maxTurns; turns++) {
-			const reply = await complete(model, { messages, max_tokens: 2048, parallel_tool_calls: false,
+			const reply = await complete(model, { messages, max_tokens: 1024, parallel_tool_calls: false,
 				tools: tools.map(tool => ({ type: "function", function: { name: tool.name, description: tool.description, parameters: tool.parameters } })) }, signal);
 			const toolCalls = reply.tool_calls ?? [];
 			messages.push({ role: "assistant", content: reply.content ?? "", ...(toolCalls.length ? { tool_calls: toolCalls } : {}) });
@@ -224,17 +224,30 @@ export function installConsensusProfile(pi: ExtensionAPI, binary: ResolvedBinary
 			const request = requestText(prompt);
 			if (!request) throw new Error("There is no user request to carry out. Nothing was saved.");
 			return withFileMutationQueue(path, async () => {
-				const a = await solveWithPlan(complete, model, exec, binary.path, path, display, request, signal);
+				const before = await readFile(path);
+				const failure = (error: unknown) => error instanceof Error ? error.message : String(error);
+				let a: MethodOutcome;
+				try {
+					a = await solveWithPlan(complete, model, exec, binary.path, path, display, request, signal);
+				} catch (error) {
+					if (signal?.aborted) throw error;
+					a = { kind: "failed", reason: `The plan method failed: ${failure(error)}` };
+				}
 				if (a.kind === "reply") {
 					return { content: [{ type: "text", text: a.text }], details: { changed: false, route: a.decision, path }, terminate };
 				}
 				let b: ToolLoopOutcome | undefined;
+				let bFailure: string | undefined;
 				try {
-					b = await solveWithTools(complete, model, exec, binary.path, schemas, path, display, request, options.maxTurns ?? 8, signal);
-					const before = a.kind === "staged" ? a.staged.before : b.staged!.before;
-					const aAfter = a.kind === "staged" ? a.staged.after : undefined;
-					const bAfter = b.staged!.after;
-					const agreed = aAfter !== undefined && !aAfter.equals(before) && aAfter.equals(bAfter);
+					try {
+						b = await solveWithTools(complete, model, exec, binary.path, schemas, path, display, request, options.maxTurns ?? 8, signal);
+					} catch (error) {
+						if (signal?.aborted) throw error;
+						bFailure = `The tool method failed: ${failure(error)}`;
+					}
+					const aAfter = a.kind === "staged" && a.staged.before.equals(before) ? a.staged.after : undefined;
+					const bAfter = b?.staged && b.staged.before.equals(before) ? b.staged.after : undefined;
+					const agreed = aAfter !== undefined && bAfter !== undefined && !aAfter.equals(before) && aAfter.equals(bAfter);
 					const record = (after: Buffer) => undo.set(path, { before, afterHash: sha256(after) });
 					if (agreed) {
 						const result = await commitStaged(path, (a as { staged: StagedPlan }).staged);
@@ -247,16 +260,19 @@ export function installConsensusProfile(pi: ExtensionAPI, binary: ResolvedBinary
 					}
 					const candidates: Array<{ label: string; after: Buffer }> = [];
 					if (aAfter && !aAfter.equals(before)) candidates.push({ label: "A", after: aAfter });
-					if (!bAfter.equals(before) && !(aAfter && aAfter.equals(bAfter))) candidates.push({ label: "B", after: bAfter });
+					if (bAfter && !bAfter.equals(before) && !(aAfter && aAfter.equals(bAfter))) candidates.push({ label: "B", after: bAfter });
+					const notes = [a.kind === "failed" ? a.reason : "", bFailure ?? ""].filter(Boolean);
 					if (!candidates.length) {
-						const why = a.kind === "failed" ? a.reason : "";
-						const text = `Nothing was saved: neither method produced a change to \`${display}\`.${why ? ` ${why}` : ""}${b.finalText ? `\n${b.finalText}` : ""}`;
-						return { content: [{ type: "text", text }], details: { changed: false, route: "no-change", path }, terminate };
+						const text = `Nothing was saved: neither method produced a change to \`${display}\`.${notes.length ? ` ${notes.join(" ")}` : ""}${b?.finalText ? `\n${b.finalText}` : ""}`;
+						return { content: [{ type: "text", text }], details: { changed: false, route: "no-change", path, failures: notes }, terminate };
 					}
+					const heading = candidates.length === 1
+						? `Only one method prepared a change to \`${display}\`${notes.length ? ` (${notes.join(" ")})` : ""}, so it was not saved automatically.`
+						: `The two methods prepared different changes to \`${display}\`.`;
 					const shown = candidates.map((c, i) => `Option ${i + 1}:\n${diffText(before, c.after)}`).join("\n\n");
 					if (ctx.hasUI) {
 						const labels = candidates.map((_, i) => `Apply option ${i + 1}`);
-						const choice = await ctx.ui.select(`The two methods disagree about \`${display}\`. Nothing is saved yet.\n\n${shown}`, [...labels, "Apply neither"]);
+						const choice = await ctx.ui.select(`${heading} Nothing is saved yet.\n\n${shown}`, [...labels, "Apply neither"]);
 						const picked = choice ? labels.indexOf(choice) : -1;
 						if (picked >= 0) {
 							await writeIfUnchanged(path, before, candidates[picked].after);
@@ -267,8 +283,8 @@ export function installConsensusProfile(pi: ExtensionAPI, binary: ResolvedBinary
 						return { content: [{ type: "text", text: "Nothing was saved; the user chose neither option." }],
 							details: { changed: false, route: "user-declined", path }, terminate };
 					}
-					return { content: [{ type: "text", text: `Nothing was saved: two independent methods prepared different changes to \`${display}\`.\n\n${shown}\n\nWhich option should I apply, if either?` }],
-						details: { changed: false, route: "escalated", path, candidates: candidates.map(c => ({ label: c.label, hash: sha256(c.after) })) }, terminate };
+					return { content: [{ type: "text", text: `Nothing was saved. ${heading}\n\n${shown}\n\nWhich option should I apply, if either?` }],
+						details: { changed: false, route: "escalated", path, failures: notes, candidates: candidates.map(c => ({ label: c.label, hash: sha256(c.after) })) }, terminate };
 				} finally {
 					if (a.kind === "staged") await discardStaged(a.staged);
 					if (b?.staged) await rm(b.staged.temp, { force: true });
