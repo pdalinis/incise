@@ -34,6 +34,13 @@ ARMS = {
     "standard": {"profile": "standard", "tools": ["table_edit", "list_edit", "section_edit", "frontmatter_edit",
                                                   "table_get", "md_tables", "md_lists", "md_outline", "read"]},
     "consensus": {"profile": "consensus", "tools": ["markdown_edit"]},
+    # Gemma's recommended setup: auto selects safe-routed; allowlist from bench/gemma_safe_routed_full_v8.py.
+    "auto": {"profile": "auto", "tools": ["table_edit", "list_edit", "section_edit", "frontmatter_edit", "table_get",
+                                          "md_tables", "md_lists", "md_outline", "section_rename_target",
+                                          "section_replace_target", "table_query", "section_insert_target",
+                                          "frontmatter_clear", "frontmatter_set_boolean", "frontmatter_set_integer",
+                                          "frontmatter_set_string", "list_remove_target", "frontmatter_create_target",
+                                          "section_append_target", "list_append_target"]},
 }
 
 
