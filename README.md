@@ -18,6 +18,10 @@ Result:        One targeted edit; unrelated bytes stay unchanged.
 
 [Documentation](https://pdalinis.github.io/incise/) · [Install](#quick-start) · [Benchmarks](#measured-with-small-models) · [Releases](https://github.com/pdalinis/incise/releases)
 
+## MiniCPM5-15B-A2.5B release candidate
+
+The `0.10.0-rc.1` development branch adds ModelBest-hosted `MiniCPM5-15B-A2.5B` integration for Pi and Hermes. Qualification is in progress; this is not a qualified release claim. See [configuration, evidence and release gates](MINICPM5_MOE.md). The earlier MiniCPM5 2B Q8 results do not qualify this different model.
+
 ## Mellum 2.1 Instruct Q8 (developer preview)
 
 Try Mellum 2.1 Instruct Q8 in Pi and Hermes with the explicit experimental `0.10.0-preview.2` developer preview. Install Pi with `pi install npm:pi-incise@0.10.0-preview.2`, select exact `mellum21-instruct-q8`, and opt in with `INCISE_PROFILE=safe-routed`. Mellum is outside `auto`.

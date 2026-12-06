@@ -8,6 +8,7 @@ import { runIncise } from "./runner.ts";
 import { WORKFLOW_GUIDANCE } from "./workflow-inspection.ts";
 import { typedAssignments, mismatch, listText, listMismatch } from "./intent-values.ts";
 import { STRICT_PREPARED_WRITES, ToolOnlyRuntime, toolOnlyRequested } from "./tool-only.ts";
+import { isMiniCpm5MoeModel } from "./profiles.ts";
 
 /** Normalize only an explicit standalone Markdown file context for internal routing. */
 export function senseNovaRoutingPrompt(prompt: string): string {
@@ -160,8 +161,8 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			return strictRuntime.prepare(payload, ctx.model, ctx.signal).catch(fail);
 		} catch (error) { return fail(error); }
 	};
-	const enabled = (model?: { id: string }) => model?.id === "sensenova-loop-9b-q8" &&
-		pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name));
+	const enabled = (model?: { id: string }) => isMiniCpm5MoeModel(model) ||
+		model?.id === "sensenova-loop-9b-q8" && pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name));
 
 	pi.on("before_agent_start", (event, ctx) => {
 		prompt = "prompt" in event ? event.prompt : "";
@@ -197,7 +198,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		if (read) return strictAction(read, ctx);
 		const writeBinding = preparedWriteBinding?.();
 		if (!writeBinding || !pi.getActiveTools().includes(writeBinding)) return;
-		try { if (!toolOnlyRequested()) return; }
+		try { if (!isMiniCpm5MoeModel(ctx.model) && !toolOnlyRequested()) return; }
 		catch (error) { return strictFailure(error, ctx); }
 		const instructions = prompt
 			.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")

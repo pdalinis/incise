@@ -2,6 +2,10 @@
 
 Structured, byte-preserving Markdown tools for [Pi](https://pi.dev). The package supplies eight tools backed by the native Incise CLI and does not download or compile code during installation.
 
+## MiniCPM5-15B-A2.5B release candidate
+
+The `0.10.0-rc.1` development candidate supports the exact `MiniCPM5-15B-A2.5B` model ID with `INCISE_PROFILE=auto`. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your Pi model configuration and set `MODELBEST_API_KEY`. Use thinking off. Cost fields are unconfigured placeholders. Simple resolved edits can finish through the actual executor result. Native structural edits are guarded; paragraph edits remain available. See [qualification status and limits](../../MINICPM5_MOE.md).
+
 ## Install
 
 Install the stable release with:

@@ -4,6 +4,10 @@ This plugin gives Hermes Agent a model-agnostic eight-tool Markdown interface pl
 
 The adapter keeps Markdown semantics in the `incise` binary. Hermes owns tool registration, model-request narrowing, filesystem policy, same-file serialization, rollback, and the one-successful-mutation turn guard.
 
+## MiniCPM5-15B-A2.5B release candidate
+
+The `0.10.0-rc.1` development candidate adds `MiniCPM5-15B-A2.5B` compatibility with Hermes’s native discovery bridge. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your existing configuration and set `MODELBEST_API_KEY`. Select `modelbest`, the exact model ID and `INCISE_PROFILE=auto`. Keep thinking disabled. See [qualification status and limits](../../MINICPM5_MOE.md).
+
 ## Requirements
 
 Hermes Agent 0.21.3 or newer is required. Incise currently supports Linux and macOS; Windows is not supported or tested.

@@ -120,8 +120,8 @@ function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSche
 			let inspection: Inspection | undefined;
 			const call = async () => {
 				const argv = argvFor(schema.name, invocation.operation, invocation.path, invocation.args);
-				if (invocation.write && (mellumEnabled(ctx) || (workflow && ctx.model?.id === "sensenova-loop-9b-q8" &&
-					pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name))))) {
+				if (invocation.write && (mellumEnabled(ctx) || (workflow && (isMiniCpm5MoeModel(ctx.model) ||
+					ctx.model?.id === "sensenova-loop-9b-q8" && pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name)))))) {
 					inspection = await inspectBeforeEdit(pi.exec.bind(pi), binary.path, invocation.operation, invocation.path, invocation.args, signal,
 						mellumEnabled(ctx) && grounding ? (reader,payload) => grounding.reader(reader,payload,pi.exec.bind(pi),binary.path,signal,invocation.args) : undefined);
 					if (mellumEnabled(ctx)) grounding?.guard(schema.name,invocation.path,inspection.hash,invocation.operation,invocation.args);
@@ -287,7 +287,10 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 				}
 				return fallback;
 			},
-			canPrepare(ctx, prompt) { return !mellumModel(ctx) || !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined || ownedCellPair(prompt) !== undefined || mellumConditionalAppend(prompt) !== undefined || ownedListInsertion(prompt) !== undefined; },
+			canPrepare(ctx, prompt) {
+				if (isMiniCpm5MoeModel(ctx.model)) return !mellumNeedsContinuation(prompt);
+				return !mellumModel(ctx) || !mellumNeedsContinuation(prompt) || compoundLiteral(prompt) !== undefined || ownedCellPair(prompt) !== undefined || mellumConditionalAppend(prompt) !== undefined || ownedListInsertion(prompt) !== undefined;
+			},
 			prepareExplicitSubtreeDelete(ctx) { return mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
 			prepareWholeTableRead(ctx) { return senseNovaModel(ctx) || mellumModel(ctx) || isMiniCpm5MoeModel(ctx.model); },
 			prepareContextualTable(ctx) { return senseNovaModel(ctx) && process.env.INCISE_SENSENOVA_TOOL_ONLY === "1"; },
