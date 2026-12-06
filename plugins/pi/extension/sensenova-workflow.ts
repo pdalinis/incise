@@ -72,8 +72,8 @@ export function approvedAppendPayload(binding: string | undefined, payload: unkn
 }
 
 /** Select a complete write only when the active host binding owns every argument. */
-export function preparedWritePayload(binding: string | undefined, payload: unknown): Record<string, unknown> | undefined {
-	if (!binding || !STRICT_PREPARED_WRITES.has(binding) || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
+export function preparedWritePayload(binding: string | undefined, payload: unknown, allowCompleteCompound = false): Record<string, unknown> | undefined {
+	if (!binding || !(STRICT_PREPARED_WRITES.has(binding) || allowCompleteCompound && binding === "literal_compound_target") || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
 	const request = payload as Record<string, unknown>;
 	if (request.tool_choice !== undefined && request.tool_choice !== "auto") return;
 	if (!Array.isArray(request.messages) || !Array.isArray(request.tools)) return;
@@ -233,8 +233,9 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
 			.replace(/(^|[\s([:])'[^'\n]*'(?=$|[\s)\],.!?:;])/g, " ");
 		// A terminal edit receipt does not satisfy additional requested inspection or explanation.
-		if (!instructions.trim() || /\b(?:read|inspect|verify|check|compare|preview|show|display|print|explain|summari[sz]e|calculate|count|search|find|tell|report|return|then|also|afterwards?|finally)\b/i.test(instructions)) return;
-		const write = preparedWritePayload(writeBinding, event.payload);
+		const completeCompound = isMiniCpm5MoeModel(ctx.model) && writeBinding === "literal_compound_target";
+		if (!completeCompound && (!instructions.trim() || /\b(?:read|inspect|verify|check|compare|preview|show|display|print|explain|summari[sz]e|calculate|count|search|find|tell|report|return|then|also|afterwards?|finally)\b/i.test(instructions))) return;
+		const write = preparedWritePayload(writeBinding, event.payload, completeCompound);
 		if (!write) return;
 		writeBindingOnly = writeBinding;
 		return strictAction(write, ctx);
