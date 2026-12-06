@@ -119,7 +119,8 @@ def run(plan_path,stage,host_filter):
      if op['op']=='section-delete':arguments['subtree']=True
      actions.append((name,arguments))
     if task['prose_edit']:
-     actions=[('edit',{'path':relative,'oldText':task['prose_edit'][0],'newText':task['prose_edit'][1]})]
+     actions=([('read_file',{'path':relative}),('patch',{'path':relative,'old_string':task['prose_edit'][0],'new_string':task['prose_edit'][1]})] if host=='hermes' else
+      [('edit',{'path':relative,'edits':[{'oldText':task['prose_edit'][0],'newText':task['prose_edit'][1]}]})])
     context.update(cpu_reply=' '.join(task['answer_terms']) if task['answer_terms'] else 'Applied the requested change.',case=case_id,host=host,requests=0,actions=actions,seed=seed);start_index=len(ledger);start=time.monotonic()
     try:child=subprocess.run(command,input=stdin,text=True,capture_output=True,cwd=project,env=env,timeout=plan['timeout_seconds'])
     except subprocess.TimeoutExpired as e:
