@@ -219,7 +219,7 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		diagnostics.schemasAvailable = true;
 		diagnostics.registeredTools = [PLAN_TOOL_NAME];
 		registerDoctor(pi, diagnostics);
-		installPlanProfile(pi, binary, { terminate: process.env.INCISE_PLAN_TERMINATE !== "0" });
+		installPlanProfile(pi, binary, { terminate: process.env.INCISE_PLAN_TERMINATE !== "0", review: process.env.INCISE_PLAN_REVIEW !== "0" });
 		return;
 	}
 
