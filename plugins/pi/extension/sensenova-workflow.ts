@@ -1,3 +1,4 @@
+import { miniCpm5ExistingCodePaths } from "./minicpm5-code-paths.ts";
 import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -183,7 +184,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
 		let guidance = isMiniCpm5MoeModel(ctx.model) ? WORKFLOW_GUIDANCE.replaceAll("frontmatter_edit", "frontmatter_set") +
 			"\nUse only currently advertised tool names. Addresses are objects: table={heading:\"Services\"}, section={heading:\"Guide\"}, list={heading:\"Plan\"}. Heading text omits # markers. For section_insert, new_heading is required separately from body. Create child headings with separate section_insert calls; do not put headings in body. Complete every requested step before reporting success. A refused call performed no edit." : WORKFLOW_GUIDANCE;
-		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5CodeFiles(prompt)) guidance += "\n" + MINICPM5_CODE_PATH_GUIDANCE;
+		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5CodeFiles(prompt)) guidance += "\n" + MINICPM5_CODE_PATH_GUIDANCE + "\n" + miniCpm5ExistingCodePaths(prompt, ctx.cwd);
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
 			event.systemPromptOptions.sections.incise_workflow = guidance;
 			return;
