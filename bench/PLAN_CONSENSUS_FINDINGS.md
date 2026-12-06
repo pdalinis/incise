@@ -33,6 +33,17 @@ Results: [`results/plan_confirm_v1_20261205/`](results/plan_confirm_v1_20261205/
 
 Automatic coverage by family: lists 26/28, sections 23/36, tables 18/28, multi-step 18/28, frontmatter 14/24.
 
+## Comparison with the recommended Gemma auto profile
+
+Preregistered in [CONSENSUS_VS_AUTO_V1](CONSENSUS_VS_AUTO_V1.md); results in [`results/consensus_vs_auto_v1_20261206/`](results/consensus_vs_auto_v1_20261206/). Same 90 cases, seeds, conditions and scoring as the consensus run; `auto` used the measured Gemma gate's 20-tool allowlist.
+
+| Profile | Incorrect documents saved | Correct edits saved without asking (of 144) | Strict pass (of 180) | Mean seconds |
+| --- | --- | --- | --- | --- |
+| `consensus` | 0 | 99 | 132 (73.3%) | 18.2 |
+| `auto` (`safe-routed`) | 46 | 103 | 126 (70.0%) | 34.5 |
+
+Paired strict pass did not differ significantly (28 consensus-only, 22 auto-only, McNemar p = 0.48). The difference is in harm: by family, `auto` saved incorrect documents in frontmatter (18), policy (7), sections (6), multi-step (5), lists (4), table reads (4) and tables (2). Inspected sessions show requests outside its routes falling back to the general tools, which then edited while answering read-only questions, wrote frontmatter requests as section text while reporting the key as updated, and retried destructive edits. The older 479-trial `auto` result used a different task set on which its routes were developed; this cohort was new to both profiles.
+
 ## Changes after the measurement
 
 Commit `980c0e36b` changed failure handling after the run: a method that fails now contributes no candidate (the other method's change is offered, not saved), and the tool method's output cap fell from 2048 to 1024 tokens. Automatic saves still require byte-identical results from two methods, so it cannot add an incorrect automatic save, but it can change coverage. The measured coverage applies to `919985544`, not to later code.
@@ -40,6 +51,6 @@ Commit `980c0e36b` changed failure handling after the run: a method that fails n
 ## Limits
 
 - One model, one runtime, headless Pi SDK sessions, single-file requests, synthetic cohorts in the style of the earlier knowledge-base tasks.
-- The `standard` profile was the comparator. Gemma's recommended `auto` (`safe-routed`) profile was not run on these cohorts; no comparison with it is claimed.
+- Gemma's recommended `auto` (`safe-routed`) profile was compared on the v3 cohort only, with an 8-turn cap where its original gate used 4.
 - The interactive choice dialog and `/incise-undo` are covered by unit tests only.
 - About a third of edit requests need the user to choose. Raising coverage, for example with a third independent method, needs its own preregistered measurement.
