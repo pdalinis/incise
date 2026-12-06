@@ -20,11 +20,11 @@ The release recipe sets `tools.tool_search.enabled` to `off`, publishing full to
 
 ## Completion and fallback
 
-Pi can finish a fully resolved edit through its actual guarded executor result. That endpoint is recorded separately from model-written narration. Multi-step requests retain continuation unless every operation and value is owned by a complete binding. Approval recovery requires the immediately paired native approval receipt from the same session branch; assistant prose supplies no edit arguments.
+Pi can finish a fully resolved edit or query through its actual guarded executor result. Those native SDK receipts are recorded separately from model-written narration. Multi-step requests retain continuation unless every operation and value is owned by a complete binding. Supported complete compounds include typed metadata, release sections with children, and an ordered section append followed by a checkbox change. Approval recovery requires the immediately paired native approval receipt from the same session branch; assistant prose supplies no edit arguments.
 
-For recognized structural requests, the MiniCPM Pi profile offers Incise and readers while withholding native edit/write/bash. It restores those coding tools on the next request. Paragraph edits remain available. Fallback actions preserve literal table pipes and ambiguous JSON string scalars without changing the Rust core or other models’ published schemas.
+For recognized structural requests, the MiniCPM Pi profile offers Incise and readers while withholding native edit/write/bash. It restores coding tools for mixed code requests and subsequent turns. Paragraph edits remain available. Relative code-file paths resolve from the current project directory. Fallback actions preserve literal table pipes and explicit scalar types without changing the Rust core or other models’ published schemas.
 
-Hermes blocks native structural patch bypasses for this exact model and attaches version-matched inspection and checker receipts to semantic edits. A checker report describes its matching file hash; it does not prove that all requested work is correct. Report literal statuses and leave unrelated manual or explicit findings alone.
+Hermes uses eager schemas, blocks native structural patch bypasses for this exact model, and attaches version-matched inspection and checker receipts to semantic edits. Fully owned query and write completions use actual receipts at the current file hash; queries with zero matches remain empty. A checker report describes its matching file hash; it does not prove that all requested work is correct. Report literal statuses and leave unrelated manual or explicit findings alone.
 
 ## Evidence and release gates
 

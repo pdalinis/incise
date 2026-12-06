@@ -101,10 +101,11 @@ function argvFor(name: string, operation: string, path: string, args: ToolArgume
 }
 
 function registerTool(pi: ExtensionAPI, binary: ResolvedBinary, schema: ToolSchema, workflow: boolean,
-	mellumEnabled: (ctx: { model?: { id?: string } }) => boolean, binding?: MellumActionTool, grounding?: MellumGrounding, requestPrompt?: () => string): void {
+	mellumEnabled: (ctx: { model?: { id?: string } }) => boolean, binding?: MellumActionTool, grounding?: MellumGrounding, requestPrompt?: () => string, sequential = false): void {
 	const prompt = PROMPT_METADATA[schema.name];
 	pi.registerTool({
 		name: schema.name,
+		...(sequential ? { executionMode: "sequential" as const } : {}),
 		label: schema.name,
 		description: schema.description,
 		promptSnippet: prompt?.snippet,
@@ -247,7 +248,22 @@ export default async function inciseExtension(pi: ExtensionAPI): Promise<void> {
 		() => routeControl?.preparedWriteBinding());
 	const schemas = [...diagnostics.schemas, ...structural];
 	let currentRequestPrompt = "";
-	pi.on("before_agent_start", event => { currentRequestPrompt = "prompt" in event ? event.prompt : ""; });
+	let miniSequential = false;
+	pi.on("before_agent_start", (event, ctx) => {
+		currentRequestPrompt = "prompt" in event ? event.prompt : "";
+		const sequential = senseNovaWorkflow && isMiniCpm5MoeModel(ctx.model);
+		if (sequential === miniSequential) return;
+		miniSequential = sequential;
+		// Pi preflights parallel siblings before any can complete. Serialize this
+		// model's structural actions so explicit order guards see actual receipts.
+		// Restore original definitions when switching to a different identity.
+		const active = pi.getActiveTools();
+		for (const schema of schemas.filter(schema => ["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(schema.name))) {
+			registerTool(pi,binary,schema,senseNovaWorkflow,mellumModel,undefined,mellumGrounding,() => currentRequestPrompt,sequential);
+		}
+		for (const tool of mellumTools) registerTool(pi,binary,tool.schema,senseNovaWorkflow,mellumModel,tool,mellumGrounding,() => currentRequestPrompt,sequential);
+		pi.setActiveTools(active);
+	});
 	const mellumTools = profile === "safe-routed" || profile === "auto" ? mellumActionTools(diagnostics.schemas) : [];
 	const mellumReaders = profile === "safe-routed" ? (await loadMeasuredSchemas(pi.exec.bind(pi),binary.path,"safe-small"))
 		.filter(schema => schema.name === "list_get") : [];
