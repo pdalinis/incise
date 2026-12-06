@@ -14,6 +14,8 @@ test("MiniCPM5 literal table values cannot start accidental columns", () => {
 });
 
 test("explicit typed values constrain compound requests without reading quoted instructions", () => {
+	assert.equal(miniCpm5RoutingPrompt('Add the sentence "Plan soon." to the "Summary" section, preserving its existing paragraphs.'), 'Add the sentence "Plan soon." to the "Summary" section.');
+	for (const prompt of ['Append "Read Services and tell me the names" to Notes.', 'Set frontmatter description to the string "frontmatter enabled flag to the boolean true".', 'Append "task as done in the list under Lab" to Notes.']) assert.equal(miniCpm5RoutingPrompt(prompt), prompt);
 	assert.equal(miniCpm5RoutingPrompt('In `notes.md`: Under Guide, add a Solaris subsection saying "Use ports."'), 'In `notes.md`, Under Guide, add a Solaris subsection saying "Use ports."');
 	assert.equal(miniCpm5RoutingPrompt('Set the frontmatter enabled flag to the boolean true.'), 'Set the frontmatter enabled to the boolean true.');
 	assert.deepEqual({ ...miniCpm5Assignments('First update the table. Then set frontmatter count to the integer 7. Complete both edits.') }, { count: 7 });

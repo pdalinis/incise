@@ -16,6 +16,9 @@ assert adapter.minicpm5_arguments('table_edit',{'action':'add-row','values':{'Na
 assert adapter.minicpm5_routing_prompt('Mark only the "Calibrate" task as done in the list under "Lab".')=='Mark the "Calibrate" task as done, in the list under "Lab".'
 assert adapter.minicpm5_routing_prompt('In `notes.md`: Under Guide, add a Solaris subsection saying "Use ports."') == 'In `notes.md`, Under Guide, add a Solaris subsection saying "Use ports."'
 assert adapter.minicpm5_routing_prompt('In `notes.md`: Read Services and tell me the components whose Status is ready. Do not edit anything.') == 'In `notes.md`, Read the Services table and tell me the components whose Status is ready. Do not edit anything.'
+assert adapter.minicpm5_routing_prompt('Add the sentence "Plan soon." to the "Summary" section, preserving its existing paragraphs.') == 'Add the sentence "Plan soon." to the "Summary" section.'
+for prompt in ['Append "Read Services and tell me the names" to Notes.', 'Set frontmatter description to the string "frontmatter enabled flag to the boolean true".', 'Append "task as done in the list under Lab" to Notes.']:
+ assert adapter.minicpm5_routing_prompt(prompt)==prompt
 assert adapter.minicpm5_first_family('First change the table. Then set frontmatter count to the integer 7.') == 'table'
 assert adapter.minicpm5_first_family('Append "A sentence. Then some data." to Notes. Then mark Child done under Checklist.') == 'section'
 assert adapter.minicpm5_first_family('Append "A sentence. Then some data." to Notes.') is None

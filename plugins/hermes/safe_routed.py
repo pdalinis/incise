@@ -2220,13 +2220,37 @@ def minicpm5_arguments(tool_name, arguments, prompt=''):
     return arguments
 
 
+def minicpm5_instruction_at(text, index):
+    quote, escaped = '', False
+    for char in text[:index]:
+        if escaped:
+            escaped = False
+        elif quote and char == '\\':
+            escaped = True
+        elif quote:
+            if char == quote:
+                quote = ''
+        elif char in ('"', '`'):
+            quote = char
+        elif char == '“':
+            quote = '”'
+    return not quote
+
+
 def minicpm5_routing_prompt(prompt):
-    prompt = re.sub(r'^in\s+(`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*:\s*', r'In \1, ', prompt, flags=re.I)
-    prompt = re.sub(r'(\bread\s+)([A-Za-z][A-Za-z0-9 >_-]*?)(\s+and\s+tell\s+me\b)', r'\1the \2 table\3', prompt, flags=re.I)
-    prompt = re.sub(r'\b(mark|check|uncheck)\s+only\s+(?=the\s+["“])', r'\1 ', prompt, flags=re.I)
-    prompt = re.sub(r'(\bfrontmatter\s+`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)\s+(?:flag|key|value)\s+(?=to\b)', r'\1 ', prompt, flags=re.I)
-    prompt = re.sub(r'(\btask\s+as\s+(?:done|pending))\s+(in\s+the\s+list\s+under\b)', r'\1, \2', prompt, flags=re.I)
-    return re.sub(r',\s*not\s+the\s+(boolean|string|integer|null)(?:\s+(?:true|false|null|-?\d+))?\s*[.!]?$', r', not a \1.', prompt, flags=re.I)
+    text = re.sub(r'^in\s+(`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*:\s*', r'In \1, ', prompt, flags=re.I)
+    rules = [
+        (r'(\bread\s+)([A-Za-z][A-Za-z0-9 >_-]*?)(\s+and\s+tell\s+me\b)', r'\1the \2 table\3'),
+        (r'\b(mark|check|uncheck)\s+only\s+(?=the\s+["“])', r'\1 '),
+        (r'(\bfrontmatter\s+`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)\s+(?:flag|key|value)\s+(?=to\b)', r'\1 '),
+        (r'(\btask\s+as\s+(?:done|pending))\s+(in\s+the\s+list\s+under\b)', r'\1, \2'),
+        (r',\s*not\s+the\s+(boolean|string|integer|null)(?:\s+(?:true|false|null|-?\d+))?\s*[.!]?$', r', not a \1.'),
+        (r'(\badd\s+the\s+sentence\s+"(?:[^"\\\r\n]|\\.)*"\s+to\s+the\s+"(?:[^"\\\r\n]|\\.)*"\s+section),\s*(?:preserving|keeping)\s+(?:its|the)\s+existing\s+paragraphs(?:\s+(?:intact|unchanged))?[.!]?\s*$', r'\1.'),
+    ]
+    for pattern, replacement in rules:
+        source = text
+        text = re.sub(pattern, lambda match: match.expand(replacement) if minicpm5_instruction_at(source, match.start()) else match[0], source, flags=re.I)
+    return text
 
 
 def minicpm5_typed_value(value):

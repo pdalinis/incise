@@ -35,11 +35,18 @@ export function miniCpm5ProseOnly(prompt: string): boolean {
 }
 
 export function miniCpm5RoutingPrompt(prompt: string): string {
-	return prompt.replace(/^in\s+(`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*:\s*/i, "In $1, ")
-		.replace(/\b(mark|check|uncheck)\s+only\s+(?=the\s+["“])/gi, "$1 ")
-		.replace(/(\bfrontmatter\s+`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)\s+(?:flag|key|value)\s+(?=to\b)/gi, "$1 ")
-		.replace(/(\btask\s+as\s+(?:done|pending))\s+(in\s+the\s+list\s+under\b)/gi, "$1, $2")
-		.replace(/,\s*not\s+the\s+(boolean|string|integer|null)(?:\s+(?:true|false|null|-?\d+))?\s*[.!]?$/i, ", not a $1.");
+	let text = prompt.replace(/^in\s+(`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*:\s*/i, "In $1, ");
+	const outside = (pattern: RegExp, replacement: string) => {
+		const input = text;
+		text = text.replace(pattern, (match, ...args: unknown[]) => instructionAt(input, args.at(-2) as number)
+			? replacement.replace(/\$(\d+)/g, (_, group: string) => String(args[Number(group)-1] ?? "")) : match);
+	};
+	outside(/\b(mark|check|uncheck)\s+only\s+(?=the\s+["“])/gi, "$1 ");
+	outside(/(\bfrontmatter\s+`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)\s+(?:flag|key|value)\s+(?=to\b)/gi, "$1 ");
+	outside(/(\btask\s+as\s+(?:done|pending))\s+(in\s+the\s+list\s+under\b)/gi, "$1, $2");
+	outside(/,\s*not\s+the\s+(boolean|string|integer|null)(?:\s+(?:true|false|null|-?\d+))?\s*[.!]?$/i, ", not a $1.");
+	outside(/(\badd\s+the\s+sentence\s+"(?:[^"\\\r\n]|\\.)*"\s+to\s+the\s+"(?:[^"\\\r\n]|\\.)*"\s+section),\s*(?:preserving|keeping)\s+(?:its|the)\s+existing\s+paragraphs(?:\s+(?:intact|unchanged))?[.!]?\s*$/i, "$1.");
+	return text;
 }
 
 /** A later structural family must wait for an explicitly ordered first edit. */
