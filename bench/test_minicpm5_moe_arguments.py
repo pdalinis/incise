@@ -14,6 +14,11 @@ for value,expected in [('a|b',r'a\|b'),(r'a\|b',r'a\|b'),(r'a\\|b',r'a\\\|b'),('
 assert adapter.minicpm5_arguments('table_edit',{'action':'add-row','values':['a|b',0]})['values']==[r'a\|b',0]
 assert adapter.minicpm5_arguments('table_edit',{'action':'add-row','values':{'Name':'a|b'}})['values']=={'Name':r'a\|b'}
 assert adapter.minicpm5_routing_prompt('Mark only the "Calibrate" task as done in the list under "Lab".')=='Mark the "Calibrate" task as done, in the list under "Lab".'
+assert adapter.minicpm5_routing_prompt('In `notes.md`: Under Guide, add a Solaris subsection saying "Use ports."') == 'In `notes.md`, Under Guide, add a Solaris subsection saying "Use ports."'
+assert adapter.minicpm5_routing_prompt('In `notes.md`: Read Services and tell me the components whose Status is ready. Do not edit anything.') == 'In `notes.md`, Read the Services table and tell me the components whose Status is ready. Do not edit anything.'
+assert adapter.minicpm5_first_family('First change the table. Then set frontmatter count to the integer 7.') == 'table'
+assert adapter.minicpm5_first_family('Append "A sentence. Then some data." to Notes. Then mark Child done under Checklist.') == 'section'
+assert adapter.minicpm5_first_family('Append "A sentence. Then some data." to Notes.') is None
 assert adapter.minicpm5_assignments('Set the frontmatter approved flag to the boolean true.') == {'approved': True}
 assert adapter.minicpm5_assignments('Set frontmatter release to the string "false", and revision to the integer 8; then enabled to the boolean false.') == {'release': 'false', 'revision': 8, 'enabled': False}
 assert adapter.minicpm5_assignments('Append "Set frontmatter draft to the boolean true." to Notes.') == {}

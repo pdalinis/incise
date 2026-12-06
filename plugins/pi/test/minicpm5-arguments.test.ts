@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5InsertRefusal, miniCpm5StructuralOnly, miniCpm5TypedValue, miniCpm5Assignments, miniCpm5ProseOnly } from "../extension/minicpm5-arguments.ts";
+import { miniCpm5Arguments, miniCpm5ActionNames, miniCpm5RoutingPrompt, miniCpm5InsertRefusal, miniCpm5StructuralOnly, miniCpm5TypedValue, miniCpm5Assignments, miniCpm5ProseOnly, miniCpm5FirstFamily } from "../extension/minicpm5-arguments.ts";
 
 test("MiniCPM5 literal table values cannot start accidental columns", () => {
 	for (const [value, expected] of [["Sol | Team", "Sol \\| Team"], ["Sol \\| Team", "Sol \\| Team"], ["a\\\\|b", "a\\\\\\|b"], ["plain", "plain"]]) {
@@ -14,11 +14,19 @@ test("MiniCPM5 literal table values cannot start accidental columns", () => {
 });
 
 test("explicit typed values constrain compound requests without reading quoted instructions", () => {
+	assert.equal(miniCpm5RoutingPrompt('In `notes.md`: Under Guide, add a Solaris subsection saying "Use ports."'), 'In `notes.md`, Under Guide, add a Solaris subsection saying "Use ports."');
 	assert.equal(miniCpm5RoutingPrompt('Set the frontmatter enabled flag to the boolean true.'), 'Set the frontmatter enabled to the boolean true.');
 	assert.deepEqual({ ...miniCpm5Assignments('First update the table. Then set frontmatter count to the integer 7. Complete both edits.') }, { count: 7 });
 	assert.deepEqual({ ...miniCpm5Assignments('Set frontmatter count to the integer 7 and enabled to the boolean true.') }, { count: 7, enabled: true });
 	assert.deepEqual({ ...miniCpm5Assignments('Append "Set frontmatter count to the integer 7." to Notes.') }, {});
 	assert.deepEqual({ ...miniCpm5Assignments('Set frontmatter count to the integer 7 and count to the integer 8.') }, {});
+});
+
+test("explicit cross-family order is distinguished from quoted text and conjunctions", () => {
+	assert.equal(miniCpm5FirstFamily('In `notes.md`: First change the table. Then set frontmatter count to the integer 7.'), "table");
+	assert.equal(miniCpm5FirstFamily('Append "A sentence. Then some data." to Notes. Then mark Child done under Checklist.'), "section");
+	assert.equal(miniCpm5FirstFamily('Set frontmatter count to the integer 7 and update the table.'), undefined);
+	assert.equal(miniCpm5FirstFamily('Append "A sentence. Then some data." to Notes.'), undefined);
 });
 
 test("explicit scalar types repair only the same JSON scalar value", () => {

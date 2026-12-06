@@ -35,10 +35,27 @@ export function miniCpm5ProseOnly(prompt: string): boolean {
 }
 
 export function miniCpm5RoutingPrompt(prompt: string): string {
-	return prompt.replace(/\b(mark|check|uncheck)\s+only\s+(?=the\s+["“])/gi, "$1 ")
+	return prompt.replace(/^in\s+(`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*:\s*/i, "In $1, ")
+		.replace(/\b(mark|check|uncheck)\s+only\s+(?=the\s+["“])/gi, "$1 ")
 		.replace(/(\bfrontmatter\s+`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)\s+(?:flag|key|value)\s+(?=to\b)/gi, "$1 ")
 		.replace(/(\btask\s+as\s+(?:done|pending))\s+(in\s+the\s+list\s+under\b)/gi, "$1, $2")
 		.replace(/,\s*not\s+the\s+(boolean|string|integer|null)(?:\s+(?:true|false|null|-?\d+))?\s*[.!]?$/i, ", not a $1.");
+}
+
+/** A later structural family must wait for an explicitly ordered first edit. */
+export function miniCpm5FirstFamily(prompt: string): string | undefined {
+	const text = miniCpm5RoutingPrompt(prompt).replace(/^in\s+(?:`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*,\s*/i, "");
+	const split = [...text.matchAll(/\.\s+Then\s+/gi)].find(match => instructionAt(text, match.index));
+	if (!split) return;
+	const first = text.slice(0, split.index).replace(/^(?:First\s+)?/i, "").replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
+	if (!/^(?:append|add|set|change|update|mark|check|uncheck|remove|delete)\b/i.test(first)) return;
+	const families = [
+		["frontmatter", /\bfrontmatter\b/i], ["table", /\btable\b/i], ["list", /\b(?:list|task|checkbox)\b/i],
+		["section", /\b(?:section|heading)\b/i],
+	] as const;
+	const found = families.filter(([, pattern]) => pattern.test(first)).map(([name]) => name);
+	if (found.length === 1) return found[0];
+	if (!found.length && /^append\s+to\s+\S/i.test(first.trim())) return "section";
 }
 
 export function miniCpm5StructuralOnly(prompt: string): boolean {

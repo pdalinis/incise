@@ -665,6 +665,7 @@ class RoutedState:
     approval_request: Optional[str] = None
     pending_approval: Optional[Dict[str, Any]] = None
     approval_emitted: bool = False
+    first_edit_completed: bool = False
 
 
 def _last_request(prompt: str) -> str:
@@ -2219,6 +2220,8 @@ def minicpm5_arguments(tool_name, arguments, prompt=''):
 
 
 def minicpm5_routing_prompt(prompt):
+    prompt = re.sub(r'^in\s+(`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*:\s*', r'In \1, ', prompt, flags=re.I)
+    prompt = re.sub(r'(\bread\s+)([A-Za-z][A-Za-z0-9 >_-]*?)(\s+and\s+tell\s+me\b)', r'\1the \2 table\3', prompt, flags=re.I)
     prompt = re.sub(r'\b(mark|check|uncheck)\s+only\s+(?=the\s+["“])', r'\1 ', prompt, flags=re.I)
     prompt = re.sub(r'(\bfrontmatter\s+`?[A-Za-z_][A-Za-z0-9_.\[\]-]*`?)\s+(?:flag|key|value)\s+(?=to\b)', r'\1 ', prompt, flags=re.I)
     prompt = re.sub(r'(\btask\s+as\s+(?:done|pending))\s+(in\s+the\s+list\s+under\b)', r'\1, \2', prompt, flags=re.I)
@@ -2242,6 +2245,20 @@ def minicpm5_structural_only(prompt):
 def minicpm5_prose_only(prompt):
     text = re.sub(r'^in\s+(?:`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*[:,]\s*', '', prompt.strip(), flags=re.I)
     return bool(re.fullmatch(r'In the existing [^.!?;\r\n]+ paragraph, replace only [^\r\n]+ with [^\r\n]+, preserving everything else\.[ \t]*', text, re.I))
+
+
+def minicpm5_first_family(prompt):
+    text = re.sub(r'^in\s+(?:`[^`\r\n]+\.md`|[A-Za-z0-9_./-]+\.md)\s*,\s*', '', minicpm5_routing_prompt(prompt), flags=re.I)
+    # Ignore sentence-like delimiters inside literal quoted data.
+    masked = re.sub(r'`[^`\n]*`|"[^"\n]*"|“[^”\n]*”', ' ', text)
+    parts = re.split(r'\.\s+Then\s+', masked, maxsplit=1, flags=re.I)
+    if len(parts) != 2:
+        return None
+    first = re.sub(r'^First\s+', '', parts[0], flags=re.I).strip()
+    if not re.match(r'^(?:append|add|set|change|update|mark|check|uncheck|remove|delete)\b', first, re.I):
+        return None
+    found = [name for name, pattern in [('frontmatter', r'\bfrontmatter\b'), ('table', r'\btable\b'), ('list', r'\b(?:list|task|checkbox)\b'), ('section', r'\b(?:section|heading)\b')] if re.search(pattern, first, re.I)]
+    return found[0] if len(found) == 1 else 'section' if not found and re.match(r'^append\s+to\s+\S', first, re.I) else None
 
 
 def minicpm5_insert_refusal(prompt, args):
@@ -2767,6 +2784,8 @@ class SafeRoutedAdapter:
                         path, {"heading": selected.heading, "ordinal": selected.ordinal}, expected,
                         runner.invoke, safety.check_read)
             value["verification"] = workflow_verification.verify(path, expected, runner.invoke, safety.check_read)
+            if state.minicpm5_moe and value['verification'].get('verified') is True and tool_name.startswith((minicpm5_first_family(state.request_prompt) or '<none>') + '_'):
+                state.first_edit_completed = True
             if (inspection or state.mellum) and value["verification"].get("verified") is True:
                 value["completion_guidance"] = (
                     "Finish every requested step before answering. Then use at most two short sentences: "
@@ -3016,6 +3035,10 @@ class SafeRoutedAdapter:
     def pre_tool_call(self, tool_name="", *, session_id="", task_id="", **_kwargs):
         with self._lock:
             state = self._states.get(self._key(session_id, task_id))
+        if state and state.minicpm5_moe and not state.first_edit_completed and tool_name in {'table_edit', 'list_edit', 'section_edit', 'frontmatter_edit'}:
+            first = minicpm5_first_family(state.request_prompt)
+            if first and tool_name != first + '_edit':
+                return {'action': 'block', 'message': 'The user explicitly ordered the ' + first + ' edit first. Complete that edit successfully before later edits. This call was not executed.'}
         if state and state.minicpm5_moe and minicpm5_prose_only(state.request_prompt) and tool_name in {'table_edit', 'list_edit', 'section_edit', 'frontmatter_edit', 'write_file', 'terminal'}:
             return {'action': 'block', 'message': 'This request changes text inside an existing paragraph. Use read_file and patch for only the literal replacement, preserving all other bytes. This call was not executed.'}
         if state and state.minicpm5_moe and tool_name == 'section_edit' and isinstance(_kwargs.get('args'), dict) and _kwargs['args'].get('action') == 'insert':
@@ -3149,7 +3172,7 @@ class SafeRoutedAdapter:
             if spec is None and not literal_owned:
                 spec = route_for_prompt(routing_prompt, cwd)
         if policy is not None:
-            policy = self._resolve_policy(policy, spec, str(user_message or ""), cwd)
+            policy = self._resolve_policy(policy, spec, routing_prompt if self._minicpm5_moe(model) else str(user_message or ""), cwd)
             if policy is not None:
                 spec = None
         clarification = None

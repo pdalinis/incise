@@ -12,7 +12,7 @@ import { typedAssignments, mismatch, listText, listMismatch } from "./intent-val
 import { STRICT_PREPARED_WRITES, ToolOnlyRuntime, toolOnlyRequested } from "./tool-only.ts";
 import { isMiniCpm5MoeModel } from "./profiles.ts";
 import { MELLUM_ACTION_NAMES } from "./mellum-tools.ts";
-import { miniCpm5InsertRefusal, miniCpm5Assignments, miniCpm5ScalarValue, miniCpm5ProseOnly } from "./minicpm5-arguments.ts";
+import { miniCpm5InsertRefusal, miniCpm5Assignments, miniCpm5ScalarValue, miniCpm5ProseOnly, miniCpm5FirstFamily } from "./minicpm5-arguments.ts";
 
 /** Normalize only an explicit standalone Markdown file context for internal routing. */
 export function senseNovaRoutingPrompt(prompt: string): string {
@@ -151,6 +151,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	let approvedBindingOnly: string | undefined;
 	let writeBindingOnly: string | undefined;
 	let proseReceipt: { path: string; hash: string; description: string; status: string; findings: unknown[] } | undefined;
+	let firstEditCompleted = false;
 	let strictRefusal: string | undefined;
 	const strictRuntime = new ToolOnlyRuntime();
 	const strictFailure = (error: unknown, ctx: ExtensionContext): never => {
@@ -176,6 +177,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		approvedBindingOnly = undefined;
 		writeBindingOnly = undefined;
 		proseReceipt = undefined;
+		firstEditCompleted = false;
 		strictRefusal = undefined;
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
 		const guidance = isMiniCpm5MoeModel(ctx.model) ? WORKFLOW_GUIDANCE.replaceAll("frontmatter_edit", "frontmatter_set") +
@@ -236,6 +238,10 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx.model)) return;
+		if (isMiniCpm5MoeModel(ctx.model) && !firstEditCompleted) {
+			const family = miniCpm5FirstFamily(prompt), actual = event.toolName.split("_")[0];
+			if (family && ["table", "list", "section", "frontmatter"].includes(actual) && actual !== family && (event.toolName.endsWith("_edit") || MELLUM_ACTION_NAMES.some(name => name === event.toolName))) return { block: true, reason: `The user explicitly ordered the ${family} edit first. Complete that edit successfully before the later ${actual} edit. This call was not executed.` };
+		}
 		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt) && (["write", "bash"].includes(event.toolName) || MELLUM_ACTION_NAMES.some(name => name === event.toolName) || ["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName))) return { block: true, reason: "This request changes text inside an existing paragraph. Use native read and edit for the literal replacement; preserve all other bytes. This call was not executed." };
 		if (isMiniCpm5MoeModel(ctx.model) && ["frontmatter_set", "frontmatter_edit"].includes(event.toolName)) {
 			const args = event.input as Record<string, unknown>, assignments = miniCpm5Assignments(prompt);
@@ -344,6 +350,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			const verified = checked.code === 0 && report.hash === details.hash && report.schema_version === 1 &&
 				["clean", "info", "warning", "error"].includes(String(report.status)) && Array.isArray(report.findings);
 			verification = { source: "incise-check", verified, exitCode: checked.code, report };
+			if (verified && isMiniCpm5MoeModel(ctx.model) && event.toolName.startsWith((miniCpm5FirstFamily(prompt) ?? "<none>") + "_")) firstEditCompleted = true;
 			text = verified ? `Incise checked ${details.path} at the resulting hash: ${report.status}; ${(report.findings as unknown[]).length} finding(s). No repairs applied.` :
 				`The edit succeeded, but its resulting bytes could not be verified by incise check. Inspect the verification report before claiming validation.`;
 			if (verified && (report.status !== "clean" || (report.findings as unknown[]).length > 0)) {
