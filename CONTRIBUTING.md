@@ -25,6 +25,18 @@ The corpus is frozen because published findings refer to its exact bytes. Run ex
 
 The Mellum workflow and contract-audit tests also use a development-only independent YAML parser. In a Python virtual environment, install `python3 -m pip install --requirement bench/requirements-dev.txt`, then run `python3 -m unittest discover -s bench -p 'test_mellum_*.py'`. CI and release validation install the same pinned dependency. It is not a Rust core, CLI, or plugin runtime dependency.
 
+## CI by change type
+
+The required `CI status` check selects validation from the complete change, while the workflow itself always runs. Ordinary README, documentation, release-note, citation, license, security and contributor/release-guide changes use focused checks. Website-only changes use website checks; combined documentation and website changes run both. Code, CI configuration and unfamiliar paths retain the full suite.
+
+Markdown changes build the version-matched Incise checker once on Linux, without running the Rust/macOS test matrix. Checker findings are reported without automatic repairs; errors fail the content job. Relative links and heading fragments are checked, and citation metadata must match the workspace version, repository and license. Website checks cover HTML structure and local links, JavaScript syntax and sitemap targets; they do not replace rendered browser review.
+
+`AGENTS.md`, `CLAUDE.md`, packaged skills, benchmark scripts and corpus/synthetic fixtures are not treated as ordinary documentation, even when their extension is `.md`. Renames examine both paths, and push comparisons include the entire push. Missing or uncertain classification falls back to full CI. Manual workflow dispatch also runs the full suite.
+
+The final gate requires classification and every selected job to succeed. Failed, cancelled, missing or unexpectedly skipped jobs cannot satisfy it. There is no need to bypass branch protection for an ordinary documentation update.
+
+To change routing, update `.github/scripts/ci_changes.py` and its tests. Install the pinned development-only YAML parser from `.github/scripts/requirements.txt`, then run `python3 -m unittest discover -s .github/scripts -p 'test_*.py'`. Changes to the classifier, validators, gate or workflow themselves run full CI. This scheduling policy does not change the benchmark-impact requirements below.
+
 ## Keep changes focused
 
 Open an issue before undertaking a large new operation family, public schema redesign, or benchmark campaign. Small fixes may go directly to a pull request. Explain the user-visible problem, keep unrelated cleanup separate, and add the narrowest test that would have caught the defect.
