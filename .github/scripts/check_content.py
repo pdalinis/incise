@@ -57,7 +57,8 @@ class HTML(HTMLParser):
         assert self.stack and self.stack.pop() == tag, f"Mismatched closing HTML tag: {tag}"
 
 
-def local_target(source, link, root=ROOT):
+def local_target(source, link, root=None):
+    root = ROOT if root is None else root
     url = urlsplit(link)
     if url.scheme or url.netloc:
         return None
