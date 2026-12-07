@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from ci_changes import classify, changed_paths, event_base, ensure_base
 from ci_status import failures, FULL_JOBS
-from check_content import HTML, local_target, markdown_anchors, check_citation
+from check_content import HTML, local_target, markdown_anchors, check_citation, check
 
 
 class Routes(unittest.TestCase):
@@ -159,6 +159,15 @@ class Content(unittest.TestCase):
                         path.write_text(json.dumps({**data, field: value}))
                         with self.assertRaises((AssertionError, ValueError)):
                             check_citation(path)
+
+    def test_changed_non_readme_markdown_links_are_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'CONTRIBUTING.md').write_text('[Guide](missing.md)')
+            receipt = subprocess.CompletedProcess([], 0, json.dumps({"hash": "test", "findings": []}), '')
+            with patch('check_content.ROOT', root), patch('check_content.subprocess.run', return_value=receipt):
+                with self.assertRaisesRegex(AssertionError, 'Missing link target'):
+                    check(['CONTRIBUTING.md'], 'fake-matched-checker')
 
     def test_workflow_gate_and_event_wiring(self):
         import yaml

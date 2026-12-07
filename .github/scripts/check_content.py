@@ -114,7 +114,8 @@ def check(paths, binary=None):
     # Validate all README/doc links after removals too, so deleting a linked file fails.
     docs = [ROOT / "README.md", *ROOT.glob("plugins/**/README.md"), *ROOT.glob("crates/**/README.md")]
     docs += list((ROOT / "docs").rglob("*.md"))
-    for path in docs:
+    docs += [ROOT / name for name in paths if Path(name).suffix == ".md"]
+    for path in sorted(set(docs)):
         if path.is_file():
             for link in re.findall(r"\]\(([^\s)]+)\)", path.read_text()):
                 local_target(path, link)
