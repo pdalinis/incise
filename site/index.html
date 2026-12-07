@@ -3,15 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Incise 0.10 — Precise Markdown Tools for AI Models</title>
-  <meta name="description" content="Precise Markdown tools for Pi and Hermes. Set up ModelBest-hosted MiniCPM5 MoE or measured local-model profiles, with retained evidence.">
+  <title>Markdown Editing for Small Language Models | Incise</title>
+  <meta name="description" content="Reliable Markdown editing for small language models and AI agents. Explore model benchmarks, exact editing tools, and quick starts for Pi and Hermes.">
   <link rel="canonical" href="https://pdalinis.github.io/incise/">
   <link rel="icon" type="image/png" sizes="64x64" href="/incise/assets/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/incise/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/incise/assets/styles.css">
+  <link rel="stylesheet" href="/incise/assets/home.css">
+  <script src="/incise/assets/home.js" defer></script>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Precise Markdown for your local model — Incise 0.7">
-  <meta property="og:description" content="Use SenseNova Loop 9B in Pi and Hermes with qualified explicit profiles, or explore Inkling, Gemma, MiniCPM and Ornith.">
+  <meta property="og:title" content="Markdown Editing for Small Language Models | Incise">
+  <meta property="og:description" content="Structured Markdown editing for small language models and AI agents in Pi and Hermes. Explore model setups, editing examples and measured results.">
   <meta property="og:url" content="https://pdalinis.github.io/incise/">
   <meta property="og:image" content="https://pdalinis.github.io/incise/assets/incise-preview.png">
   <meta property="og:image:width" content="1774">
@@ -25,7 +27,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Incise",
-    "description": "Semantic, byte-preserving Markdown editing for AI agents and automation.",
+    "description": "Structured, byte-preserving Markdown editing for small language models and AI agents in Pi and Hermes.",
     "url": "https://pdalinis.github.io/incise/",
     "downloadUrl": "https://github.com/pdalinis/incise/releases",
     "softwareVersion": "0.10.0",
@@ -37,147 +39,138 @@
   }
   </script>
 </head>
-<body>
-  <header><nav class="wrap"><a class="brand" href="/incise/">Incise</a><div class="nav-links"><a href="/incise/#models">Models</a><a href="/incise/docs/">Docs</a><a href="/incise/benchmarks/">Benchmarks</a><a href="https://github.com/pdalinis/incise">GitHub</a></div></nav></header>
-  <main class="wrap">
-    <section class="hero">
-      <div class="eyebrow">Incise 0.10.0 · MiniCPM5 in Pi and Hermes</div>
-      <h1>Precise Markdown for your AI model.</h1>
-      <p class="lede">Give your agent exact operations for tables, task lists, sections and YAML frontmatter. The model requests the change. Incise resolves the target and edits the document without reconstructing the surrounding text. MiniCPM5-15B-A2.5B now has a qualified ModelBest API recipe in both Pi and Hermes.</p>
-      <div class="actions"><a class="button" href="/incise/models/minicpm5-15b-a2-5b/">Set up MiniCPM5 MoE</a><a class="button secondary" href="#models">Browse model profiles</a><a class="button secondary" href="/incise/benchmarks/">Inspect the results</a></div>
-    </section>
-
-    <section aria-labelledby="preview-heading">
-      <h2 id="preview-heading">Try SenseNova with your normal coding tools.</h2>
-      <div class="callout"><strong>The SenseNova ordinary-session preview retains its experimental scope.</strong> Pi and Hermes keep project instructions, session history and file/terminal tools while Incise performs structural edits. Experimental preview: correct edits can still receive false model-written summaries.</div>
-      <p>The recorded SenseNova Hermes attempt made 37 correct edits, then stopped on a false deleted-value report. Full cross-host accuracy and latency qualification remain incomplete. Inspect native receipts and document diffs.</p>
-      <div class="actions"><a class="button" href="https://github.com/pdalinis/incise/releases/tag/v0.10.0-preview.1">Get the early preview</a><a class="button secondary" href="/incise/models/sensenova-loop-9b/#ordinary-workflows">Setup, evidence and known limits</a></div>
-    </section>
-
-    <h2>Historical restricted SenseNova profiles: Pi 0.8 and Hermes 0.9</h2>
-    <section class="grid metrics" aria-label="Recorded SenseNova qualification">
-      <article class="card"><div class="metric">144/144</div><h3>Workflows passed per host</h3><p>Separate Pi and Hermes runs: the same 48 tasks at three fresh seeds in each host.</p></article>
-      <article class="card"><div class="metric">18/18</div><h3>Table reads passed per host</h3><p>Whole tables, filtered columns, ordinal tables and escaped cells.</p></article>
-      <article class="card"><div class="metric">0</div><h3>Incorrect file changes</h3><p>No harmful changed documents in the recorded qualification.</p></article>
-    </section>
-    <p class="fineprint">SenseNova Loop 9B Q8_0, explicit safe-routed and recorded restricted compositions. Pi uses native executor results; Hermes uses genuine model-written replies. One contextual Hermes promotion-summary wording caveat remains documented. Auto and unrestricted interactive use remain unqualified. <a href="/incise/benchmarks/#sensenova">Read the scope and audits.</a></p>
-
-    <section id="models" aria-labelledby="models-heading">
-      <div class="eyebrow">Find your model</div>
-      <h2 id="models-heading">Find the right setup for your model.</h2>
-      <p class="lede">Choose a model to inspect its host support, setup, recorded results and limitations. The ModelBest-hosted MiniCPM5 MoE recipe and four local model profiles use <code>INCISE_PROFILE=auto</code>; SenseNova uses explicitly selected, measured Pi and Hermes profiles. Mellum has an experimental developer preview with explicit <code>safe-routed</code>.</p>
-      <div class="grid model-grid">
-        <a class="card model-card" href="/incise/models/minicpm5-15b-a2-5b/" aria-labelledby="model-minicpm-moe">
-          <div class="model-card-top"><span class="badge">Incise 0.10.0 · Hosted API</span><span class="muted">Pi · Hermes</span></div>
-          <h3 id="model-minicpm-moe">MiniCPM5-15B-A2.5B</h3><p>ModelBest-hosted Markdown editing with guarded operations and native code tools.</p>
-          <dl class="model-results"><div><dt>Pi</dt><dd>96/96 structural</dd></div><div><dt>Hermes</dt><dd>96/96 structural</dd></div></dl>
-          <p class="fineprint">Each tested host also passed 50/50 authored fresh workflows and 10/10 retained-session turns. Inspect the exact host recipe and evidence.</p><span class="model-card-link">Setup, results &amp; scope →</span>
-        </a>
-
-        <a class="card model-card" href="/incise/models/sensenova-loop-9b/" aria-labelledby="model-sensenova">
-          <div class="model-card-top"><span class="badge">Three seeds per host</span><span class="muted">Pi · Hermes</span></div>
-          <h3 id="model-sensenova">SenseNova Loop 9B</h3>
-          <p>Prepared Markdown edits and reads for the local Q8 checkpoint, with separate host qualifications.</p>
-          <dl class="model-results"><div><dt>Pi</dt><dd>144/144 workflows</dd></div><div><dt>Hermes</dt><dd>144/144 workflows</dd></div></dl>
-          <p class="fineprint">Recorded Pi 0.8 and Hermes 0.9 restricted profiles: explicit safe-routed, 48 tasks at three fresh seeds per host. Zero incorrect file changes in those compositions; narration caveats remain documented. The model page includes the 0.10 early preview and its known reporting failure.</p>
-          <span class="model-card-link">Setup, results &amp; scope</span>
-        </a>
-        <a class="card model-card" href="/incise/models/mellum-2-1-instruct/" aria-labelledby="model-mellum">
-          <div class="model-card-top" style="font-size:0.875rem"><span class="badge" style="font-size:0.875rem">Developer preview</span><span class="muted">Pi · Hermes</span></div>
-          <h3 id="model-mellum">Mellum 2.1 Instruct</h3>
-          <p>Local knowledge-base editing with guarded Markdown operations for the exact Q8 checkpoint.</p>
-          <dl class="model-results"><div><dt>Pi</dt><dd>Developer preview</dd></div><div><dt>Hermes</dt><dd>Experimental preview</dd></div></dl>
-          <p class="fineprint">Mellum 0.10.0-preview.2 is for experimental Pi and Hermes testing. Model qualification is incomplete; known failures and setup are on the model page.</p>
-          <span class="model-card-link">Development status, settings &amp; evidence</span>
-        </a>
-        <a class="card model-card" href="/incise/models/inkling-2-mini/" aria-labelledby="model-inkling">
-          <div class="model-card-top"><span class="badge">48-task qualification</span><span class="muted">Pi · Hermes</span></div>
-          <h3 id="model-inkling">Inkling 2 Mini</h3>
-          <p>Measured local Q3 support in Pi and Hermes, with guarded routing and explicit qualification limits.</p>
-          <dl class="model-results"><div><dt>Pi</dt><dd>48/48 tasks</dd></div><div><dt>Hermes</dt><dd>48 tasks covered</dd></div></dl>
-          <p class="fineprint">One Pi run; Hermes combines 42 unchanged passing edits with six new passing reads after a repair.</p>
-          <span class="model-card-link">Setup, results &amp; scope <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="card model-card" href="/incise/models/minicpm5-2b/" aria-labelledby="model-minicpm">
-          <div class="model-card-top"><span class="badge">Ten-seed studies</span><span class="muted">Pi · Hermes</span></div>
-          <h3 id="model-minicpm">MiniCPM5 2B</h3>
-          <p>The measured 2B Q8_0 profile completed 480/480 trials in each host, using guarded routes and standard fallback.</p>
-          <dl class="model-results"><div><dt>Pi</dt><dd>480/480 trials</dd></div><div><dt>Hermes</dt><dd>480/480 trials</dd></div></dl>
-          <p class="fineprint">Both hosts measured tables, lists, sections, frontmatter and table reads, with zero harmful outcomes.</p>
-          <span class="model-card-link">Setup, results &amp; scope <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="card model-card" href="/incise/models/ornith-1-5-9b/" aria-labelledby="model-ornith">
-          <div class="model-card-top"><span class="badge">Ten-seed studies</span><span class="muted">Pi · Hermes</span></div>
-          <h3 id="model-ornith">Ornith 1.5 9B</h3>
-          <p>Measured Q8 support for Pi and Hermes: 480/480 trials in each host across the complete Markdown tool composition.</p>
-          <dl class="model-results"><div><dt>Pi</dt><dd>480/480 trials</dd></div><div><dt>Hermes</dt><dd>480/480 trials</dd></div></dl>
-          <p class="fineprint">The recorded Hermes comparison improved from 460/480 with standard tools to 480/480 with auto.</p>
-          <span class="model-card-link">Setup, results &amp; scope <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="card model-card" href="/incise/models/gemma-4-26b/" aria-labelledby="model-gemma">
-          <div class="model-card-top"><span class="badge">Ten-seed studies</span><span class="muted">Pi · Hermes</span></div>
-          <h3 id="model-gemma">Gemma 4 26B</h3>
-          <p>Measured guarded routing in both hosts, with 475/479 usable Pi trials and 480/480 Hermes trials correct.</p>
-          <dl class="model-results"><div><dt>Pi</dt><dd>475/479 usable</dd></div><div><dt>Hermes</dt><dd>480/480 trials</dd></div></dl>
-          <p class="fineprint">Pi had four loud section refusals and zero harmful outcomes. Hermes completed all 480 recorded trials correctly.</p>
-          <span class="model-card-link">Setup, results &amp; scope <span aria-hidden="true">→</span></span>
-        </a>
+<body class="homepage">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/incise/">Incise<span class="brand-dot" aria-hidden="true">.</span></a><div class="nav-links"><a href="#models">Models</a><a href="#how-it-works">See it work</a><a href="/incise/benchmarks/">Benchmarks</a><a href="/incise/docs/">Docs</a><a class="nav-start" href="#quick-start">Get started <span aria-hidden="true">↗</span></a></div></nav></header>
+  <main id="main" class="wrap">
+    <section class="home-hero" aria-labelledby="hero-heading">
+      <div class="hero-copy"><div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Small models. Real work.</div>
+        <h1 id="hero-heading">Small models.<br><span>Precise Markdown.</span></h1>
+        <p class="lede">Give small language models (SLMs) the tools to edit Markdown reliably. Incise helps AI agents edit tables, lists, sections and frontmatter while preserving the rest of your document.</p>
+        <p class="hero-detail">Start with a local 2B model or a hosted model with 2.5B active parameters. Use the agent you already work in: Pi or Hermes.</p>
+        <div class="actions"><a class="button" href="#quick-start">Get started <span aria-hidden="true">→</span></a><a class="button secondary" href="#models">Find your model</a></div>
+        <div class="hero-footnote"><span>Open source · MIT</span><span>macOS + Linux</span><a href="https://github.com/pdalinis/incise/releases/tag/v0.10.0">v0.10.0</a></div>
       </div>
-      <p class="fineprint">Scores stay tied to the named checkpoints, hosts and settings. Inkling has a smaller qualification than the ten-seed studies; Gemma’s Pi score counts usable trials. These are recorded editing results, not general model rankings.</p>
-      <div class="callout"><strong>Using another model?</strong> The model-agnostic <code>standard</code> interface remains the default, and unknown families keep it under <code>auto</code>. <a href="/incise/docs/#profiles">See profiles and compatibility.</a></div>
-    </section>
-
-    <section>
-      <h2>Intent in. Exact edit out.</h2>
-      <pre><code>incise table-update-cell vault/Projects.md \
-  --table Projects \
-  --where Note=Launch \
-  --column Status \
-  --value done</code></pre>
-      <p class="muted">The row is selected by content. Incise adjusts table padding when needed and leaves the rest of the file alone.</p>
-    </section>
-
-    <section class="grid">
-      <article class="card"><h3>Semantic addresses</h3><p>Target headings, cell values, item text, keys, and ordinals instead of stale line numbers.</p></article>
-      <article class="card"><h3>Byte-preserving</h3><p>Change the smallest structural range possible. Unrelated prose, formatting, and line endings survive.</p></article>
-      <article class="card"><h3>Loud ambiguity</h3><p>Unsafe or ambiguous operations refuse with an actionable remedy instead of choosing a plausible target.</p></article>
-    </section>
-
-    <section>
-      <h2>Check structural hazards before you finish</h2>
-      <pre><code>incise check vault/Projects.md --json</code></pre>
-      <p>Incise reports Markdown conditions that affect semantic addressing or byte-preserving edits, including ragged tables, duplicate columns, mixed table formatting, and duplicate frontmatter paths. Findings distinguish safe automatic repairs from changes that need explicit intent or manual judgment. Checking never writes.</p>
-      <p class="muted">Pi and Hermes also package an explicit-only <code>incise-check</code> skill backed by a native <code>md_check</code> tool. It stays out of ordinary model context and exposes only the semantic repair operation named by the report.</p>
-      <div class="actions"><a class="button secondary" href="/incise/docs/#structural-checks">Use structural checks</a></div>
-    </section>
-
-    <section>
-      <h2>Made for agent-managed Markdown</h2>
-      <div class="grid">
-        <article class="card"><h3><a href="/incise/markdown-table-editor-for-ai-agents/">Tables and task lists</a></h3><p>Update cells, add or remove rows and items, delete whole tables with CLI confirmation, toggle checkboxes, and preserve formatting conventions.</p></article>
-        <article class="card"><h3><a href="/incise/yaml-frontmatter-cli/">YAML frontmatter</a></h3><p>Set and delete nested keys while keeping comments, key order, scalar spelling, and document content intact.</p></article>
-        <article class="card"><h3><a href="/incise/obsidian-ai-agent-editing/">Obsidian and knowledge bases</a></h3><p>Protect wikilinks, callouts, block IDs, embeds, and carefully formatted notes from incidental rewrites.</p></article>
+      <div class="hero-visual" aria-label="Incise resolves a model’s request into a precise Markdown edit">
+        <div class="visual-window-bar"><span><i></i><i></i><i></i></span><span>projects.md</span><span aria-hidden="true">↗</span></div>
+        <div class="visual-request"><span class="visual-label">Small model → Incise</span><p>“Mark Launch as done.”</p></div>
+        <div class="visual-connector" aria-hidden="true"><span></span><b>resolve · inspect · edit</b><span></span></div>
+        <div class="visual-document"><span class="visual-label">One precise change</span><div class="mini-table"><div>Project</div><div>Status</div><div>Launch</div><div class="target-cell"><s>todo</s> <strong>done</strong><span aria-hidden="true"> ✓</span></div><div>Docs</div><div>review</div></div><p><span aria-hidden="true">✓</span> Surrounding content preserved</p></div>
+        <div class="visual-proof"><strong>2B</strong><div><b>480/480 trials, in each host</b><span>MiniCPM5 Q8 · recorded Pi &amp; Hermes studies</span></div><a href="/incise/models/minicpm5-2b/" aria-label="Read the MiniCPM5 2B study">↗</a></div>
       </div>
     </section>
 
-    <section>
-      <h2>Use your model in Pi or Hermes.</h2>
-      <div class="grid host-grid">
-        <article class="card"><h3>Pi</h3><pre><code>pi install npm:pi-incise@0.10.0
-INCISE_PROFILE=auto pi</code></pre><p>Select your model, then follow its settings above. <a href="/incise/docs/#pi">Install and verify the Pi extension.</a></p></article>
-        <article class="card"><h3>Hermes Agent</h3><pre><code>cargo install incise-cli --version 0.10.0 --locked
-INCISE_PROFILE=auto hermes chat</code></pre><p>Install the version-matched plugin and enable the Incise toolset before starting. <a href="/incise/docs/#hermes">Install and verify the Hermes plugin.</a></p></article>
-      </div>
+    <section id="models" class="home-section" aria-labelledby="models-heading">
+      <div class="section-intro"><div><div class="eyebrow">01 / Choose your model</div><h2 id="models-heading">Small is a good place to start.</h2></div><p>Pick a model for its setup, results and limits. Every result belongs to a specific checkpoint, host and configuration.</p></div>
+      <div class="model-directory">        <a class="model-entry" href="/incise/models/minicpm5-2b/">
+          <div class="model-entry-top"><span class="model-size">2B · Local Q8</span><span class="status status-qualified">Historical qualification</span></div>
+          <h3>MiniCPM5 2B<span aria-hidden="true">↗</span></h3>
+          <p class="model-score">480/480 trials per host</p><p class="model-scope">Ten-seed studies · recorded Incise 0.6.0</p>
+          <div class="model-entry-bottom"><span>Pi + Hermes</span><span>Setup &amp; evidence <span aria-hidden="true">→</span></span></div>
+        </a>
+        <a class="model-entry" href="/incise/models/minicpm5-15b-a2-5b/">
+          <div class="model-entry-top"><span class="model-size">2.5B active / 15B total · Hosted API</span><span class="status status-qualified">Qualified recipe</span></div>
+          <h3>MiniCPM5 MoE<span aria-hidden="true">↗</span></h3>
+          <p class="model-score">96/96 structural workflows per host</p><p class="model-scope">Also 50/50 fresh workflows and 10/10 session turns per host</p>
+          <div class="model-entry-bottom"><span>Pi + Hermes</span><span>Setup &amp; evidence <span aria-hidden="true">→</span></span></div>
+        </a>
+        <a class="model-entry" href="/incise/models/inkling-2-mini/">
+          <div class="model-entry-top"><span class="model-size">Local Q3</span><span class="status status-historical">Historical qualification</span></div>
+          <h3>Inkling 2 Mini<span aria-hidden="true">↗</span></h3>
+          <p class="model-score">48 distinct tasks covered per host</p><p class="model-scope">Smaller study; Hermes combines retained edits and new reads</p>
+          <div class="model-entry-bottom"><span>Pi + Hermes</span><span>Setup &amp; evidence <span aria-hidden="true">→</span></span></div>
+        </a>
+        <a class="model-entry" href="/incise/models/ornith-1-5-9b/">
+          <div class="model-entry-top"><span class="model-size">9B · Local Q8</span><span class="status status-historical">Historical qualification</span></div>
+          <h3>Ornith 1.5 9B<span aria-hidden="true">↗</span></h3>
+          <p class="model-score">480/480 trials per host</p><p class="model-scope">Ten-seed studies · recorded host settings</p>
+          <div class="model-entry-bottom"><span>Pi + Hermes</span><span>Setup &amp; evidence <span aria-hidden="true">→</span></span></div>
+        </a>
+        <a class="model-entry" href="/incise/models/gemma-4-26b/">
+          <div class="model-entry-top"><span class="model-size">26B total · Local Q8</span><span class="status status-historical">Historical qualification</span></div>
+          <h3>Gemma 4 26B<span aria-hidden="true">↗</span></h3>
+          <p class="model-score">Pi 475/479 usable · Hermes 480/480</p><p class="model-scope">Pi includes four loud refusals; no harmful outcomes</p>
+          <div class="model-entry-bottom"><span>Pi + Hermes</span><span>Setup &amp; evidence <span aria-hidden="true">→</span></span></div>
+        </a>
+        <a class="model-entry" href="/incise/models/sensenova-loop-9b/">
+          <div class="model-entry-top"><span class="model-size">9B · Local Q8</span><span class="status status-preview">Preview / historical</span></div>
+          <h3>SenseNova Loop 9B<span aria-hidden="true">↗</span></h3>
+          <p class="model-score">144/144 restricted workflows per host</p><p class="model-scope">Ordinary-session preview remains experimental</p>
+          <div class="model-entry-bottom"><span>Pi + Hermes</span><span>Setup &amp; evidence <span aria-hidden="true">→</span></span></div>
+        </a>
+        <a class="model-entry" href="/incise/models/mellum-2-1-instruct/">
+          <div class="model-entry-top"><span class="model-size">Local Q8</span><span class="status status-preview">Developer preview</span></div>
+          <h3>Mellum 2.1 Instruct<span aria-hidden="true">↗</span></h3>
+          <p class="model-score">Qualification incomplete</p><p class="model-scope">Experimental Pi and Hermes recipe</p>
+          <div class="model-entry-bottom"><span>Pi + Hermes</span><span>Setup &amp; evidence <span aria-hidden="true">→</span></span></div>
+        </a></div>
+      <p class="section-note">“Historical qualification” refers to the recorded release and settings, not a fresh test of today’s release. Preview recipes remain experimental. Incise also has a model-agnostic <a href="/incise/docs/#profiles">standard interface</a>.</p>
     </section>
 
-    <section>
-      <h2>Evidence for the model you use</h2>
-      <p>Inkling 2 Mini now has separate Pi and Hermes qualifications, complete with raw calls, retained failures and saved-output audits. Median Hermes CLI task time across all 50 live attempts was about 77 seconds on the recorded 24 GB M4 Mac mini.</p>
-      <p>Pi <code>auto</code> achieved 480/480 on MiniCPM5 2B and Ornith, with perfect tables, lists, sections, frontmatter, and table reads. MiniCPM passed 470/470 exact routed-call audits plus 10/10 standard fallbacks, with zero harmful outcomes, framing errors, reasoning leaks, or multiple mutations.</p>
-      <p>Hermes <code>auto</code> achieved 480/480 on MiniCPM, Ornith, and Gemma. MiniCPM used 470 exact routed trials and 10 standard fallbacks, retained 51/51 on each existing routed model, and passed a final 48/48 auto smoke.</p>
-      <div class="actions"><a class="button secondary" href="/incise/benchmarks/">Read the benchmark summary</a></div>
+    <section id="how-it-works" class="home-section" aria-labelledby="demo-heading">
+      <div class="section-intro"><div><div class="eyebrow">02 / See it work</div><h2 id="demo-heading">The edit you asked for.<br>The rest stays yours.</h2></div><p>The model describes the change. Incise resolves the target and performs a structural edit, without asking the model to recreate the document.</p></div>
+      <div class="demo-frame"><div class="home-tabs" role="tablist" aria-label="demo" data-tabs="demo" hidden><button type="button" role="tab" id="demo-tab-table" aria-controls="demo-table" aria-selected="true" tabindex="0">Update a table</button><button type="button" role="tab" id="demo-tab-task" aria-controls="demo-task" aria-selected="false" tabindex="-1">Complete a task</button><button type="button" role="tab" id="demo-tab-frontmatter" aria-controls="demo-frontmatter" aria-selected="false" tabindex="-1">Change frontmatter</button></div><div id="demo-table" class="tab-panel" role="tabpanel" aria-labelledby="demo-tab-table" tabindex="0"><p class="demo-prompt"><span>Your request</span>“Set the Launch project’s status to done.”</p><div class="diff-grid"><div><h3>Before</h3><pre><code># Projects
+
+| Project | Status |
+| ------- | ------ |
+| Launch  | <span class="edit-old">todo  </span> |
+| Docs    | review |</code></pre></div><div><h3>After Incise <span aria-hidden="true">✓</span></h3><pre><code># Projects
+
+| Project | Status |
+| ------- | ------ |
+| Launch  | <span class="edit-new">done  </span> |
+| Docs    | review |</code></pre></div></div><p class="demo-caption">One cell changes. The other row and table layout stay intact.</p></div>
+<div id="demo-task" class="tab-panel" role="tabpanel" aria-labelledby="demo-tab-task" tabindex="0"><p class="demo-prompt"><span>Your request</span>“Mark “Draft release notes” complete.”</p><div class="diff-grid"><div><h3>Before</h3><pre><code>## Release checklist
+
+- <span class="edit-old">[ ]</span> Draft release notes
+  - [x] Collect benchmark results
+- [ ] Publish the release</code></pre></div><div><h3>After Incise <span aria-hidden="true">✓</span></h3><pre><code>## Release checklist
+
+- <span class="edit-new">[x]</span> Draft release notes
+  - [x] Collect benchmark results
+- [ ] Publish the release</code></pre></div></div><p class="demo-caption">One checkbox changes. The nested task and surrounding items stay intact.</p></div>
+<div id="demo-frontmatter" class="tab-panel" role="tabpanel" aria-labelledby="demo-tab-frontmatter" tabindex="0"><p class="demo-prompt"><span>Your request</span>“Set build.jobs to 8.”</p><div class="diff-grid"><div><h3>Before</h3><pre><code>---
+title: Release notes
+build:
+  jobs: <span class="edit-old">4</span> # parallel workers
+  cache: true
+---
+
+# What’s new</code></pre></div><div><h3>After Incise <span aria-hidden="true">✓</span></h3><pre><code>---
+title: Release notes
+build:
+  jobs: <span class="edit-new">8</span> # parallel workers
+  cache: true
+---
+
+# What’s new</code></pre></div></div><p class="demo-caption">One nested value changes. The comment, key order and document body stay intact.</p></div></div>
+      <p class="section-note">Illustrative examples, not live model calls. Incise refuses unsafe or ambiguous operations with a remedy. <a href="/incise/docs/#structural-checks">See how structural checks work.</a></p>
     </section>
+
+    <section id="results" class="home-section" aria-labelledby="results-heading">
+      <div class="section-intro"><div><div class="eyebrow">03 / Inspect the evidence</div><h2 id="results-heading">Useful tools.<br>Measurable results.</h2></div><p>See the original controlled comparison and the small-model studies that followed. Separate studies keep their own scope.</p></div>
+      <div class="evidence-grid">
+        <article class="evidence-card"><div class="panel-kicker">Original controlled benchmark</div><h3 class="panel-title">Structure beats character counting.</h3><div class="home-tabs" role="tablist" aria-label="benchmark" data-tabs="benchmark" hidden><button type="button" role="tab" id="benchmark-tab-tables" aria-controls="benchmark-tables" aria-selected="true" tabindex="0">Tables</button><button type="button" role="tab" id="benchmark-tab-lists" aria-controls="benchmark-lists" aria-selected="false" tabindex="-1">Lists</button><button type="button" role="tab" id="benchmark-tab-sections" aria-controls="benchmark-sections" aria-selected="false" tabindex="-1">Sections</button></div><div id="benchmark-tables" class="tab-panel" role="tabpanel" aria-labelledby="benchmark-tab-tables" tabindex="0"><h3>Tables: correct edits</h3><div class="bar-heading"><span>Direct patching</span><strong>36/60 <span>(60%)</span></strong></div><div class="bar-track" aria-hidden="true"><div class="bar-fill baseline" style="--bar-width: 60%"></div></div><div class="bar-heading"><span>Incise structured tools</span><strong>60/60 <span>(100%)</span></strong></div><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--bar-width: 100%"></div></div></div><div id="benchmark-lists" class="tab-panel" role="tabpanel" aria-labelledby="benchmark-tab-lists" tabindex="0"><h3>Lists: correct edits</h3><div class="bar-heading"><span>Direct patching</span><strong>63/100 <span>(63%)</span></strong></div><div class="bar-track" aria-hidden="true"><div class="bar-fill baseline" style="--bar-width: 63%"></div></div><div class="bar-heading"><span>Incise structured tools</span><strong>91/100 <span>(91%)</span></strong></div><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--bar-width: 91%"></div></div></div><div id="benchmark-sections" class="tab-panel" role="tabpanel" aria-labelledby="benchmark-tab-sections" tabindex="0"><h3>Sections: correct edits</h3><div class="bar-heading"><span>Direct patching</span><strong>19/100 <span>(19%)</span></strong></div><div class="bar-track" aria-hidden="true"><div class="bar-fill baseline" style="--bar-width: 19%"></div></div><div class="bar-heading"><span>Incise structured tools</span><strong>74/100 <span>(74%)</span></strong></div><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--bar-width: 74%"></div></div></div><p class="section-note">Gemma 4 26B-A4B Q8, direct patching vs prototype Incise tools; matching tasks and seeds within each family. These are historical tool-design results, not MiniCPM scores or a current host comparison.</p><a class="text-link" href="https://github.com/pdalinis/incise/blob/v0.10.0/bench/FINDINGS.md">Method, failures &amp; full results <span aria-hidden="true">↗</span></a></article>
+        <article class="evidence-card small-model-results"><div class="panel-kicker">Small-model results</div><h3 class="panel-title">Explore a measured recipe.</h3><div class="home-tabs" role="tablist" aria-label="study" data-tabs="study" hidden><button type="button" role="tab" id="study-tab-2b" aria-controls="study-2b" aria-selected="true" tabindex="0">Local 2B</button><button type="button" role="tab" id="study-tab-moe" aria-controls="study-moe" aria-selected="false" tabindex="-1">Hosted MoE</button></div><div id="study-2b" class="tab-panel" role="tabpanel" aria-labelledby="study-tab-2b" tabindex="0"><h3>MiniCPM5 2B Q8</h3><div class="study-totals"><div><strong>480/480</strong><span>Pi trials correct</span></div><div><strong>480/480</strong><span>Hermes trials correct</span></div></div><div class="family-bars" aria-label="Both hosts: tables 60 of 60, lists 100 of 100, sections 150 of 150, frontmatter 110 of 110, table reads 60 of 60"><div><span>Tables</span><span class="family-track" aria-hidden="true"><i></i></span><b>60/60</b></div><div><span>Lists</span><span class="family-track" aria-hidden="true"><i></i></span><b>100/100</b></div><div><span>Sections</span><span class="family-track" aria-hidden="true"><i></i></span><b>150/150</b></div><div><span>Frontmatter</span><span class="family-track" aria-hidden="true"><i></i></span><b>110/110</b></div><div><span>Table reads</span><span class="family-track" aria-hidden="true"><i></i></span><b>60/60</b></div></div><details class="performance-details"><summary>Task time &amp; output tokens</summary><table><caption>Recorded means per workflow; separate host runs</caption><thead><tr><th scope="col">Host</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead><tbody><tr><th scope="row">Pi</th><td colspan="2">Not reported in this summary</td></tr><tr><th scope="row">Hermes</th><td>6.20 s</td><td>104.2</td></tr></tbody></table><p class="section-note">Host-inclusive observations, not raw tokens/s or a cross-model speed ranking. <a href="https://github.com/pdalinis/incise/blob/v0.6.0/bench/results/minicpm5_hermes_safe_routed_analysis_20260925.json">Hermes efficiency source</a>.</p></details><p class="section-note">Recorded Incise 0.6.0 compositions: 48 tasks × ten seeds per host; 470 routed trials and ten fallbacks. Zero harmful outcomes. This is scoped editing evidence, not general coding ability.</p><a class="text-link" href="/incise/models/minicpm5-2b/#evidence">Read the 2B study <span aria-hidden="true">↗</span></a></div><div id="study-moe" class="tab-panel" role="tabpanel" aria-labelledby="study-tab-moe" tabindex="0"><h3>MiniCPM5-15B-A2.5B</h3><p class="muted">2.5B active parameters / 15B total · ModelBest API</p><div class="study-totals"><div><strong>96/96</strong><span>Pi structural workflows</span></div><div><strong>96/96</strong><span>Hermes structural workflows</span></div></div><dl class="study-extras"><div><dt>Authored fresh workflows</dt><dd>50/50 per host</dd></div><div><dt>Retained-session turns</dt><dd>10/10 per host</dd></div><div><dt>Incorrectly changed documents</dt><dd>0</dd></div></dl><details class="performance-details"><summary>Task time &amp; output tokens</summary><table><caption>Recorded means per structural workflow</caption><thead><tr><th scope="col">Host</th><th scope="col">Time</th><th scope="col">Output tokens</th></tr></thead><tbody><tr><th scope="row">Pi</th><td>1.83 s</td><td>19.2</td></tr><tr><th scope="row">Hermes</th><td>7.36 s</td><td>48.6</td></tr></tbody></table><p class="section-note">Includes host/observer overhead during concurrent validation. These measurements do not isolate generation speed or establish a controlled host or model comparison.</p></details><p class="section-note">Incise 0.10.0 recipe; Pi SDK 1.7.0 and the documented installed Hermes checkout. Fresh cases were used during development, not independent holdouts. Host routing contributes substantially; provider hardware and precision are unknown.</p><a class="text-link" href="/incise/models/minicpm5-15b-a2-5b/">Read the MoE recipe &amp; scope <span aria-hidden="true">↗</span></a></div></article>
+      </div><div class="results-footer"><p>Raw calls, retained failures and qualification limits are published with the source.</p><a class="text-link" href="/incise/benchmarks/">Explore all benchmarks <span aria-hidden="true">→</span></a></div>
+    </section>
+
+    <section id="quick-start" class="home-section" aria-labelledby="quick-start-heading">
+      <div class="section-intro"><div><div class="eyebrow">04 / Get started</div><h2 id="quick-start-heading">Bring your model.<br>Keep your agent.</h2></div><p>Install the current tools, configure your model using its linked recipe, then ask for an edit. Incise does not download model weights.</p></div>
+      <div class="quickstart-frame"><div class="home-tabs" role="tablist" aria-label="host" data-tabs="host" hidden><button type="button" role="tab" id="host-tab-pi" aria-controls="host-pi" aria-selected="true" tabindex="0">Pi</button><button type="button" role="tab" id="host-tab-hermes" aria-controls="host-hermes" aria-selected="false" tabindex="-1">Hermes</button></div><div id="host-pi" class="tab-panel" role="tabpanel" aria-labelledby="host-tab-pi" tabindex="0"><div class="quickstart-grid"><div><h3>Incise in Pi</h3><ol class="setup-steps"><li><b>Install the extension.</b> The package includes native binaries for macOS and glibc Linux, arm64 and x64.</li><li><b>Configure and select your model.</b> Follow its <a href="#models">model recipe</a> for context, output limits and thinking settings.</li><li><b>Start Pi and verify.</b> Run <code>/incise-doctor</code> inside Pi, then try the request below.</li></ol><a class="text-link" href="/incise/docs/#pi">Full Pi installation guide <span aria-hidden="true">→</span></a></div><div><div class="code-label"><span>Terminal</span><button type="button" class="copy-button" data-copy="pi-install" hidden aria-label="Copy Pi install and launch commands">Copy</button></div><pre><code id="pi-install">pi install npm:pi-incise@0.10.0
+INCISE_PROFILE=auto pi --thinking off</code></pre><p class="section-note">For the MiniCPM5, Inkling, Ornith and Gemma auto recipes. SenseNova and Mellum have separate explicit or experimental instructions on their model pages.</p></div></div></div><div id="host-hermes" class="tab-panel" role="tabpanel" aria-labelledby="host-tab-hermes" tabindex="0"><div class="quickstart-grid"><div><h3>Incise in Hermes</h3><ol class="setup-steps"><li><b>Install the CLI and matching plugin.</b> Use the commands here, or choose a <a href="https://github.com/pdalinis/incise/releases/tag/v0.10.0">prebuilt CLI archive</a> instead of Cargo.</li><li><b>Configure and select your model.</b> Use its <a href="#models">model recipe</a>. The hosted MiniCPM5 recipe requires tool search off.</li><li><b>Verify, then start.</b> Doctor checks the plugin installation. Keep the CLI and plugin on the same release.</li></ol><a class="text-link" href="/incise/docs/#hermes">Full Hermes installation guide <span aria-hidden="true">→</span></a></div><div><div class="code-label"><span>Terminal</span><button type="button" class="copy-button" data-copy="hermes-install" hidden aria-label="Copy Hermes install and launch commands">Copy</button></div><pre><code id="hermes-install">cargo install incise-cli --version 0.10.0 --locked
+mkdir -p "$HOME/.hermes/plugins"
+curl --fail --location --silent --show-error \
+  https://github.com/pdalinis/incise/releases/download/v0.10.0/incise-hermes-v0.10.0.tar.gz \
+  | tar -xz -C "$HOME/.hermes/plugins"
+hermes plugins enable --no-allow-tool-override incise
+hermes tools enable --platform cli incise
+hermes plugins doctor --ci incise
+INCISE_PROFILE=auto hermes chat --reasoning none</code></pre><p class="section-note">Auto recipes use the launch command shown. Historical qualifications retain their recorded host versions; check each model’s setup and limits.</p></div></div></div><div class="first-request"><span class="panel-kicker">Your first request</span><p>“In <code>Projects.md</code>, set the Launch row’s Status to done. Leave everything else unchanged.”</p><span class="section-note">Use an existing file and row in your project.</span></div><p id="copy-status" class="copy-status" role="status" aria-live="polite"></p></div>
+    </section>
+
+    <section class="home-bottom" aria-label="Explore Incise"><div><h2>Built for the files you care about.</h2><p>Project plans, release notes, task lists and knowledge bases.</p></div><div class="bottom-links"><a href="/incise/markdown-table-editor-for-ai-agents/">Tables &amp; lists <span aria-hidden="true">↗</span></a><a href="/incise/yaml-frontmatter-cli/">YAML frontmatter <span aria-hidden="true">↗</span></a><a href="/incise/obsidian-ai-agent-editing/">Obsidian &amp; notes <span aria-hidden="true">↗</span></a></div></section>
   </main>
-  <footer><div class="wrap footer-row"><span>Incise is MIT licensed.</span><span><a href="https://crates.io/crates/incise-cli">crates.io</a> · <a href="https://www.npmjs.com/package/pi-incise">npm</a> · <a href="https://github.com/pdalinis/incise/releases">Releases</a></span></div></footer>
+  <footer><div class="wrap footer-row"><span><b>Incise.</b> Small models. Precise edits.</span><span><a href="https://github.com/pdalinis/incise">GitHub</a> · <a href="/incise/docs/">Docs</a> · <a href="https://github.com/pdalinis/incise/releases/tag/v0.10.0">v0.10.0</a> · MIT licensed</span></div></footer>
 </body>
 </html>
