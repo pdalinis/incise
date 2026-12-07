@@ -6,7 +6,9 @@ Structured, byte-preserving Markdown tools for [Pi](https://pi.dev). The package
 
 Install `pi install npm:pi-incise@0.10.0`. The exact `MiniCPM5-15B-A2.5B` identity selects its measured workflow with `INCISE_PROFILE=auto`. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your existing Pi configuration and set `MODELBEST_API_KEY`. Select `modelbest` and keep thinking off. Cost fields are unconfigured placeholders. If using a separate CLI, select the matching `0.10.0` binary through `INCISE_BIN`.
 
-The Pi SDK 1.7.0 recipe completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns during RC qualification. Stable promotion retains the same runtime code and validates actual-host interface equivalence. Fully owned edits and queries can finish through native executor receipts; other requests retain model continuation. Ordered structural batches execute sequentially for this exact model. Native tools remain available for code and paragraph edits. See [setup, evidence and limits](../../MINICPM5_MOE.md).
+The Pi SDK 1.7.0 recipe completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns during RC qualification. Stable promotion and subsequent main integration validate the qualified `auto` recipe through actual-host request/execution equivalence; the separately selected experimental profiles retain their own scope. Fully owned edits and queries can finish through native executor receipts; other requests retain model continuation. Ordered structural batches execute sequentially for this exact model. Native tools remain available for code and paragraph edits. See [setup, evidence and limits](../../MINICPM5_MOE.md).
+
+This hosted recipe uses 131072 context tokens, a 4096-token output cap, temperature 1.0, top-p 0.95 and disabled parallel calls. Its 2.5B active parameters are part of a 15B-total MoE; it is distinct from the local MiniCPM5 2B Q8 recipe and its 8192-token output cap.
 
 ## Install
 
@@ -22,6 +24,7 @@ Prebuilt binaries are provided for macOS arm64/x64 and glibc Linux arm64/x64. Wi
 
 Choose the profile when starting Pi:
 
+* **MiniCPM5-15B-A2.5B (ModelBest API):** `INCISE_PROFILE=auto pi --thinking off`; use the [0.10.0 hosted recipe](../../MINICPM5_MOE.md).
 * **Ornith 1.5 9B (recommended):** `INCISE_PROFILE=auto pi --thinking off`
 * **Gemma (recommended):** `INCISE_PROFILE=auto pi`
 * **MiniCPM5 2B (recommended):** `INCISE_PROFILE=auto pi --thinking off`
@@ -31,7 +34,7 @@ Choose the profile when starting Pi:
 
 For Ornith, configure its Pi model entry with `maxTokens: 2048` and `samplingParams.parallel_tool_calls: false`. The measured result used temperature 0.6, top-p 0.95, top-k 20, min-p 0, presence penalty 0, and repeat penalty 1 through llama.cpp.
 
-For MiniCPM5, the measured result used the official Q8_0 checkpoint through llama.cpp, thinking off, a 65,536-token context, `maxTokens: 8192`, temperature 0.7, and top-p 0.95. The profile does not silently change provider decoding settings.
+For MiniCPM5 2B, the recorded result used the official Q8_0 checkpoint through llama.cpp, thinking off, a 65,536-token context, `maxTokens: 8192`, temperature 0.7, and top-p 0.95. The hosted MiniCPM5-15B-A2.5B model uses the separate [ModelBest recipe](../../MINICPM5_MOE.md), including a 4,096-token output cap. The profile does not silently change provider decoding settings.
 
 The package default is `standard` for model-agnostic compatibility. `auto` enables the measured `safe-routed` profile for Gemma, MiniCPM, Ornith, and Inkling 2 Mini. Incise 0.10 also selects the SenseNova workflow for the exact `sensenova-loop-9b-q8` identity; unknown families stay on `standard`. If a local provider exposes a generic model ID, set `INCISE_MODEL_FAMILY=gemma`, `INCISE_MODEL_FAMILY=minicpm`, `INCISE_MODEL_FAMILY=ornith`, `INCISE_MODEL_FAMILY=inkling`, or `INCISE_MODEL_FAMILY=unknown`. Inkling detection is limited to 2 Mini identities; other generations remain unknown. Renamed SenseNova IDs do not inherit the canonical workflow.
 
