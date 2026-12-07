@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { modelFamily, requestedProfile, selectProfile } from "../extension/profiles.ts";
+import { isMiniCpm5MoeModel, modelFamily, requestedProfile, selectProfile } from "../extension/profiles.ts";
 
 test("profile names preserve the measured alias and reject typos", () => {
 	assert.equal(requestedProfile(undefined), "standard");
@@ -54,4 +54,19 @@ test("Inkling auto selects guarded routing only for the qualified 2 Mini line", 
 	assert.equal(selectProfile("auto", { id: "local" }, "inkling").effective, "safe-routed");
 	assert.equal(selectProfile("safe-routed", { id: "inkling-2-mini-q3" }).effective, "safe-routed");
 	assert.equal(selectProfile("standard", { id: "inkling-2-mini-q3" }).effective, "standard");
+});
+
+test("MiniCPM5 MoE has explicit identity diagnostics and respects profile overrides", () => {
+	for (const id of ["MiniCPM5-15B-A2.5B", "openbmb/MiniCPM5-15B-A2.5B"]) {
+		assert.equal(isMiniCpm5MoeModel({ id }), true);
+		assert.equal(modelFamily({ id }), "minicpm");
+		assert.equal(selectProfile("auto", { id }).effective, "safe-routed");
+		assert.match(selectProfile("auto", { id }).reason, /MiniCPM5-15B-A2.5B/);
+		assert.equal(selectProfile("standard", { id }).effective, "standard");
+		assert.equal(selectProfile("auto", { id }, "unknown").effective, "standard");
+	}
+	for (const id of ["MiniCPM5-2B", "MiniCPM5-15B-A2.5B-Base", "MiniCPM5-15B-A2.5B-SFT", "MiniCPM5-15B-A2.5B-Midtrain", "MiniCPM5-15B-A2.5B-DSpark", "local"]) {
+		assert.equal(isMiniCpm5MoeModel({ id }), false);
+	}
+	assert.equal(isMiniCpm5MoeModel({ name: "MiniCPM5-15B-A2.5B" }), false);
 });

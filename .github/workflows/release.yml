@@ -79,7 +79,7 @@ jobs:
             exit 1
           }
 
-      - name: Verify npm package versions
+      - name: Verify npm and Hermes package versions
         shell: bash
         env:
           NPM_VERSION: ${{ steps.release-scope.outputs.npm_version }}
@@ -102,6 +102,10 @@ jobs:
           for (const [name, version] of Object.entries(main.optionalDependencies)) {
             if (version !== expected) throw new Error(`${name} is pinned to ${version}, expected ${expected}`);
           }
+          const hermesVersion = fs.readFileSync("plugins/hermes/plugin.yaml", "utf8")
+            .match(/^version:\s*["']?([^"'\s]+)["']?\s*$/m)?.[1];
+          const tagVersion = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+          if (hermesVersion !== tagVersion) throw new Error(`Hermes ${hermesVersion} does not match release ${tagVersion}`);
           NODE
 
       - name: Check formatting
@@ -278,6 +282,7 @@ jobs:
             plugins/hermes/runner.py \
             plugins/hermes/safety.py \
             plugins/hermes/safe_routed.py \
+            plugins/hermes/minicpm5_approval.py \
             plugins/hermes/mellum_workflow.py \
             plugins/hermes/mellum_typed.py \
             plugins/hermes/mellum_literal_plan.py \
@@ -304,6 +309,7 @@ jobs:
           mkdir -p staging/incise/examples
           cp plugins/hermes/examples/sensenova-models.json staging/incise/examples/sensenova-models.json
           cp plugins/hermes/examples/mellum-models.json staging/incise/examples/mellum-models.json
+          cp plugins/hermes/examples/minicpm5-moe-models.json staging/incise/examples/minicpm5-moe-models.json
           tar -C staging -czf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" incise
 
       - name: Verify Hermes plugin archive
@@ -329,6 +335,7 @@ jobs:
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/workflow_readback.py$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/examples/sensenova-models.json$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/examples/mellum-models.json$')" -eq 1
+          test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/examples/minicpm5-moe-models.json$')" -eq 1
           test "$(tar -tzf "dist/incise-hermes-${GITHUB_REF_NAME}.tar.gz" | grep -c '^incise/skills/incise-check/SKILL.md$')" -eq 1
 
       - name: Upload Hermes plugin archive

@@ -4,6 +4,14 @@ This plugin gives Hermes Agent a model-agnostic eight-tool Markdown interface pl
 
 The adapter keeps Markdown semantics in the `incise` binary. Hermes owns tool registration, model-request narrowing, filesystem policy, same-file serialization, rollback, and the one-successful-mutation turn guard.
 
+## MiniCPM5-15B-A2.5B
+
+Use the `0.10.0` CLI and [matching Hermes bundle](https://github.com/pdalinis/incise/releases/download/v0.10.0/incise-hermes-v0.10.0.tar.gz), following the installation steps below. Set `INCISE_BIN` when selecting an extracted CLI binary. Merge [the ModelBest example](examples/minicpm5-moe-models.json) into your existing configuration and set `MODELBEST_API_KEY`. Select exact `MiniCPM5-15B-A2.5B`, provider `modelbest`, and `INCISE_PROFILE=auto`. Keep thinking disabled and set `tools.tool_search.enabled` to `off` for the measured eager-schema recipe.
+
+The installed Hermes CLI `0.23.6+1.g7decb5e` checkout (`local/gemma-tooling-v5`) completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns during RC qualification. Stable promotion retains that measured host scope and runtime code. Native discovery bridge compatibility has unit coverage separate from the eager recipe’s live qualification. See [setup, evidence and limits](../../MINICPM5_MOE.md).
+
+This hosted recipe uses 131072 context tokens, a 4096-token output cap, temperature 1.0, top-p 0.95 and disabled parallel calls. Its 2.5B active parameters are part of a 15B-total MoE; it is distinct from the local MiniCPM5 2B Q8 recipe and its 8192-token output cap.
+
 ## Requirements
 
 Hermes Agent 0.21.3 or newer is required. Incise currently supports Linux and macOS; Windows is not supported or tested.

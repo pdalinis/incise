@@ -1,4 +1,7 @@
+import { miniCpm5ExistingCodePaths } from "./minicpm5-code-paths.ts";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { ResolvedBinary } from "./binary.ts";
@@ -8,6 +11,10 @@ import { runIncise } from "./runner.ts";
 import { WORKFLOW_GUIDANCE } from "./workflow-inspection.ts";
 import { typedAssignments, mismatch, listText, listMismatch } from "./intent-values.ts";
 import { STRICT_PREPARED_WRITES, ToolOnlyRuntime, toolOnlyRequested } from "./tool-only.ts";
+import { isMiniCpm5MoeModel } from "./profiles.ts";
+import { MELLUM_ACTION_NAMES } from "./mellum-tools.ts";
+import { miniCpm5InsertRefusal, miniCpm5Assignments, miniCpm5ScalarValue, miniCpm5ProseOnly, miniCpm5FirstFamily, miniCpm5ActiveRemedy, miniCpm5CodeFiles, MINICPM5_CODE_PATH_GUIDANCE } from "./minicpm5-arguments.ts";
+import { miniCpm5DeleteRefusal } from "./minicpm5-sections.ts";
 
 /** Normalize only an explicit standalone Markdown file context for internal routing. */
 export function senseNovaRoutingPrompt(prompt: string): string {
@@ -65,8 +72,8 @@ export function approvedAppendPayload(binding: string | undefined, payload: unkn
 }
 
 /** Select a complete write only when the active host binding owns every argument. */
-export function preparedWritePayload(binding: string | undefined, payload: unknown): Record<string, unknown> | undefined {
-	if (!binding || !STRICT_PREPARED_WRITES.has(binding) || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
+export function preparedWritePayload(binding: string | undefined, payload: unknown, allowCompleteCompound = false): Record<string, unknown> | undefined {
+	if (!binding || !(STRICT_PREPARED_WRITES.has(binding) || allowCompleteCompound && binding === "literal_compound_target") || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
 	const request = payload as Record<string, unknown>;
 	if (request.tool_choice !== undefined && request.tool_choice !== "auto") return;
 	if (!Array.isArray(request.messages) || !Array.isArray(request.tools)) return;
@@ -145,6 +152,8 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 	let readBindingOnly: string | undefined;
 	let approvedBindingOnly: string | undefined;
 	let writeBindingOnly: string | undefined;
+	let proseReceipt: { path: string; hash: string; description: string; status: string; findings: unknown[] } | undefined;
+	let firstEditCompleted = false;
 	let strictRefusal: string | undefined;
 	const strictRuntime = new ToolOnlyRuntime();
 	const strictFailure = (error: unknown, ctx: ExtensionContext): never => {
@@ -160,8 +169,8 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			return strictRuntime.prepare(payload, ctx.model, ctx.signal).catch(fail);
 		} catch (error) { return fail(error); }
 	};
-	const enabled = (model?: { id: string }) => model?.id === "sensenova-loop-9b-q8" &&
-		pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name));
+	const enabled = (model?: { id: string }) => isMiniCpm5MoeModel(model) ||
+		model?.id === "sensenova-loop-9b-q8" && pi.getActiveTools().some(name => ["bash", "edit", "write"].includes(name));
 
 	pi.on("before_agent_start", (event, ctx) => {
 		prompt = "prompt" in event ? event.prompt : "";
@@ -169,13 +178,18 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		readBindingOnly = undefined;
 		approvedBindingOnly = undefined;
 		writeBindingOnly = undefined;
+		proseReceipt = undefined;
+		firstEditCompleted = false;
 		strictRefusal = undefined;
 		if (!enabled(ctx?.model) || !("prompt" in event)) return;
+		let guidance = isMiniCpm5MoeModel(ctx.model) ? WORKFLOW_GUIDANCE.replaceAll("frontmatter_edit", "frontmatter_set") +
+			"\nUse only currently advertised tool names. Addresses are objects: table={heading:\"Services\"}, section={heading:\"Guide\"}, list={heading:\"Plan\"}. Heading text omits # markers. For section_insert, new_heading is required separately from body. Create child headings with separate section_insert calls; do not put headings in body. Complete every requested step before reporting success. A refused call performed no edit." : WORKFLOW_GUIDANCE;
+		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5CodeFiles(prompt)) guidance += "\n" + MINICPM5_CODE_PATH_GUIDANCE + "\n" + miniCpm5ExistingCodePaths(prompt, ctx.cwd);
 		if (event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
-			event.systemPromptOptions.sections.incise_workflow = WORKFLOW_GUIDANCE;
+			event.systemPromptOptions.sections.incise_workflow = guidance;
 			return;
 		}
-		return { systemPrompt: `${event.systemPrompt}\n\n${WORKFLOW_GUIDANCE}` };
+		return { systemPrompt: `${event.systemPrompt}\n\n${guidance}` };
 	});
 	pi.on("before_provider_request", (event, ctx) => {
 		approvalOnly = false;
@@ -183,6 +197,21 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		approvedBindingOnly = undefined;
 		writeBindingOnly = undefined;
 		if (!enabled(ctx.model)) return;
+		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt)) {
+			const payload = event.payload as Record<string, unknown>;
+			if (proseReceipt) {
+				try {
+					if (createHash("sha256").update(readFileSync(proseReceipt.path)).digest("hex") === proseReceipt.hash && Array.isArray(payload.messages)) {
+						const updated = { ...payload, tools: [], messages: [...payload.messages, { role: "user", content: "The native paragraph edit returned successfully and Incise checked its resulting bytes. Briefly report this actual receipt and its literal check status. No further tool calls are needed. Receipt: " + JSON.stringify(proseReceipt) }] };
+						delete (updated as Record<string, unknown>).tool_choice;
+						return updated;
+					}
+				} catch { /* An unavailable or stale receipt cannot finish the edit. */ }
+				proseReceipt = undefined;
+			}
+			if (Array.isArray(payload.messages)) return { ...payload, messages: [...payload.messages, { role: "user", content: "This turn requests a literal change inside one existing paragraph. Read that paragraph, then use the native edit tool for only the requested replacement. Preserve all other bytes. No section body replacement or structural change is requested." }] };
+		}
+
 		const updated = pi.getActiveTools().includes("approval_request_target") ? approvalRequestPayload(prompt, event.payload) : undefined;
 		approvalOnly = updated !== undefined;
 		if (updated) return strictAction(updated, ctx);
@@ -197,21 +226,41 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		if (read) return strictAction(read, ctx);
 		const writeBinding = preparedWriteBinding?.();
 		if (!writeBinding || !pi.getActiveTools().includes(writeBinding)) return;
-		try { if (!toolOnlyRequested()) return; }
+		try { if (!isMiniCpm5MoeModel(ctx.model) && !toolOnlyRequested()) return; }
 		catch (error) { return strictFailure(error, ctx); }
 		const instructions = prompt
 			.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ")
 			.replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ")
 			.replace(/(^|[\s([:])'[^'\n]*'(?=$|[\s)\],.!?:;])/g, " ");
 		// A terminal edit receipt does not satisfy additional requested inspection or explanation.
-		if (!instructions.trim() || /\b(?:read|inspect|verify|check|compare|preview|show|display|print|explain|summari[sz]e|calculate|count|search|find|tell|report|return|then|also|afterwards?|finally)\b/i.test(instructions)) return;
-		const write = preparedWritePayload(writeBinding, event.payload);
+		const completeCompound = isMiniCpm5MoeModel(ctx.model) && writeBinding === "literal_compound_target";
+		if (!completeCompound && (!instructions.trim() || /\b(?:read|inspect|verify|check|compare|preview|show|display|print|explain|summari[sz]e|calculate|count|search|find|tell|report|return|then|also|afterwards?|finally)\b/i.test(instructions))) return;
+		const write = preparedWritePayload(writeBinding, event.payload, completeCompound);
 		if (!write) return;
 		writeBindingOnly = writeBinding;
 		return strictAction(write, ctx);
 	});
 	pi.on("tool_call", async (event, ctx) => {
 		if (!enabled(ctx.model)) return;
+		if (isMiniCpm5MoeModel(ctx.model)) {
+			const reason = miniCpm5DeleteRefusal(prompt, event.toolName, event.input as Record<string, unknown>);
+			if (reason) return { block: true, reason };
+		}
+		if (isMiniCpm5MoeModel(ctx.model) && !firstEditCompleted) {
+			const family = miniCpm5FirstFamily(prompt), actual = event.toolName.split("_")[0];
+			if (family && ["table", "list", "section", "frontmatter"].includes(actual) && actual !== family && (event.toolName.endsWith("_edit") || MELLUM_ACTION_NAMES.some(name => name === event.toolName))) return { block: true, reason: `The user explicitly ordered the ${family} edit first. Complete that edit successfully before the later ${actual} edit. This call was not executed.` };
+		}
+		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt) && (["write", "bash"].includes(event.toolName) || MELLUM_ACTION_NAMES.some(name => name === event.toolName) || ["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName))) return { block: true, reason: "This request changes text inside an existing paragraph. Use native read and edit for the literal replacement; preserve all other bytes. This call was not executed." };
+		if (isMiniCpm5MoeModel(ctx.model) && ["frontmatter_set", "frontmatter_edit"].includes(event.toolName)) {
+			const args = event.input as Record<string, unknown>, assignments = miniCpm5Assignments(prompt);
+			if ((event.toolName === "frontmatter_set" || args.action === "set") && typeof args.key === "string" && Object.hasOwn(assignments, args.key) && !Object.is(miniCpm5ScalarValue(prompt, args.key, args.value), assignments[args.key])) {
+				return { block: true, reason: `The user explicitly assigns ${args.key} the JSON value ${JSON.stringify(assignments[args.key])}. Pass that exact value and type in ${event.toolName}; this call was not executed.` };
+			}
+		}
+		if (isMiniCpm5MoeModel(ctx.model) && event.toolName === "section_insert") {
+			const refusal = miniCpm5InsertRefusal(prompt, event.input as Record<string, unknown>);
+			if (refusal) return { block: true, reason: refusal };
+		}
 		if (strictRefusal) return { block: true, reason: strictRefusal + " No tool was executed." };
 		if (writeBindingOnly && event.toolName !== writeBindingOnly) return {
 			block: true,
@@ -268,11 +317,13 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 		}
 		const family = requestFamily(prompt);
 		if (native) {
-			if (family && event.toolName !== `${family}_edit`) return { block: true, reason: remedy(family) };
+			// A YAML sequence is also naturally called a list. For MiniCPM5 MoE,
+			// let the explicit structured address select its core operation.
+			if (!isMiniCpm5MoeModel(ctx.model) && family && event.toolName !== `${family}_edit`) return { block: true, reason: remedy(family) };
 			return;
 		}
 		if (typeof path !== "string") return;
-		if (family) return { block: true, reason: remedy(family) };
+		if (family) return { block: true, reason: isMiniCpm5MoeModel(ctx.model) ? miniCpm5ActiveRemedy(family, pi.getActiveTools()) : remedy(family) };
 		let before = "", exists = true;
 		try { before = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await readFile(resolve(ctx.cwd, path))); }
 		catch (error) {
@@ -280,13 +331,26 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			else return { block: true, reason: "Cannot inspect these Markdown bytes safely. Use the Incise structural readers before editing." };
 		}
 		const change = genericChange(event.toolName, args, before, exists, family);
-		if (change) return { block: true, reason: remedy(change) };
+		if (change) return { block: true, reason: isMiniCpm5MoeModel(ctx.model) ? miniCpm5ActiveRemedy(change, pi.getActiveTools()) : remedy(change) };
 	});
 	pi.on("tool_result", async (event, ctx) => {
+		if (isMiniCpm5MoeModel(ctx.model) && miniCpm5ProseOnly(prompt) && event.toolName === "edit" && !event.isError && typeof event.input.path === "string") {
+			const path = resolve(ctx.cwd, event.input.path);
+			try {
+				const hash = createHash("sha256").update(await readFile(path)).digest("hex");
+				const checked = await runIncise(pi.exec.bind(pi), binary.path, ["check", path]);
+				const report = checked.payload;
+				if (checked.code === 0 && report.hash === hash && report.schema_version === 1 && ["clean", "info", "warning", "error"].includes(String(report.status)) && Array.isArray(report.findings)) {
+					proseReceipt = { path, hash, description: event.content.filter(part => part.type === "text").map(part => part.text).join("\n"), status: String(report.status), findings: report.findings };
+					return { content: [...event.content, { type: "text", text: `\nIncise checked these resulting bytes: ${report.status}; ${report.findings.length} finding(s). No repairs applied. The native paragraph edit returned successfully.` }], details: { ...(event.details && typeof event.details === "object" ? event.details : {}), path, hash, verification: { source: "incise-check", verified: true, exitCode: checked.code, report } } };
+				}
+			} catch { /* Preserve the actual editor result if a check is unavailable. */ }
+		}
 		if (!enabled(ctx.model) || event.isError || !event.details || typeof event.details !== "object") return;
 		const details = event.details as Record<string, unknown>;
 		if (details.changed !== true || typeof details.path !== "string" || typeof details.hash !== "string") return;
-		if (!["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName) && typeof details.route !== "string") return;
+		if (!["table_edit", "list_edit", "section_edit", "frontmatter_edit"].includes(event.toolName) && typeof details.route !== "string" &&
+			!(isMiniCpm5MoeModel(ctx.model) && (MELLUM_ACTION_NAMES as readonly string[]).includes(event.toolName))) return;
 		let verification: Record<string, unknown>, text: string;
 		try {
 			const checked = await runIncise(pi.exec.bind(pi), binary.path, ["check", details.path]);
@@ -294,6 +358,7 @@ export function installSenseNovaWorkflow(pi: ExtensionAPI, binary: ResolvedBinar
 			const verified = checked.code === 0 && report.hash === details.hash && report.schema_version === 1 &&
 				["clean", "info", "warning", "error"].includes(String(report.status)) && Array.isArray(report.findings);
 			verification = { source: "incise-check", verified, exitCode: checked.code, report };
+			if (verified && isMiniCpm5MoeModel(ctx.model) && event.toolName.startsWith((miniCpm5FirstFamily(prompt) ?? "<none>") + "_")) firstEditCompleted = true;
 			text = verified ? `Incise checked ${details.path} at the resulting hash: ${report.status}; ${(report.findings as unknown[]).length} finding(s). No repairs applied.` :
 				`The edit succeeded, but its resulting bytes could not be verified by incise check. Inspect the verification report before claiming validation.`;
 			if (verified && (report.status !== "clean" || (report.findings as unknown[]).length > 0)) {

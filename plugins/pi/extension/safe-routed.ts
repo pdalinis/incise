@@ -17,6 +17,9 @@ import { familyTools, requestFamily, senseNovaRoutingPrompt } from "./sensenova-
 import type { PreparedRequestPolicy } from "./request-policy.ts";
 import type { ToolSchema } from "./schemas.ts";
 import { approvedSectionAppendPrompt } from "./approved-followup.ts";
+import { miniCpm5Release, bindMiniCpm5Release } from "./minicpm5-release.ts";
+import { miniCpm5Delete, bindMiniCpm5Delete } from "./minicpm5-sections.ts";
+import { miniCpm5AppendCheckbox, bindMiniCpm5AppendCheckbox } from "./minicpm5-compound.ts";
 import { contextualTableRequest, type ContextualTableRequest } from "./contextual-table.ts";
 import { conditionalAppend, literalRequest } from "./literal-requests.ts";
 import { mellumConditionalAppend } from "./mellum-conditions.ts";
@@ -31,7 +34,7 @@ import { literalMellumTaskState, bindMellumTaskState } from "./mellum-task-state
 export type SafeRouteKind = "section-rename" | "section-replace-body" | "section-insert" |
 	"section-append" | "section-delete-target" | "section-set-level-target" |
 	"frontmatter-typed" | "frontmatter-create" | "frontmatter-delete" |
-	"frontmatter-release" | "literal-compound" | "list-remove-target" |
+	"frontmatter-release" | "literal-compound" | "section-release" | "list-remove-target" |
 	"list-append-target" | "list-set-checked-target" |
 	"table-add-row-target" | "table-delete-row-target" |
 	"table-update-cell-target" | "table-update-values-target" | "table-query" | "condition-result" | "approval-request" | "section-clarification" | "list-inspection";
@@ -168,7 +171,7 @@ interface RouteSpec {
 }
 
 interface RoutedState {
-	typedFrontmatter?: boolean;
+	typedFrontmatter?: boolean | ((value: unknown) => boolean);
 	spec: RouteSpec;
 	completed: boolean;
 	readAttempted?: boolean;
@@ -1033,10 +1036,59 @@ async function routeForPrompt(
 	explicitSubtree = false,
 	literalRequests = false,
 	literalOutline?: { path: string; hash: string; value: OutlineEntry[] },
+	releaseSections = false,
 ): Promise<RouteSpec | undefined> {
 	const found = extractMarkdownPath(prompt);
 	if (!found) return undefined;
 	const path = resolve(cwd, found);
+	const appendCheckbox = releaseSections ? miniCpm5AppendCheckbox(prompt) : undefined;
+	if (appendCheckbox) {
+		const read = async (command: string, args?: Record<string, unknown>) => {
+			const result = await runIncise(pi.exec.bind(pi), binary.path, [command, path, ...(args ? ["--args", JSON.stringify(args)] : [])]);
+			return result.code === 0 && result.payload.ok !== false && typeof result.payload.hash === "string" ? result.payload : undefined;
+		};
+		const binding = await bindMiniCpm5AppendCheckbox(appendCheckbox, {
+			async outline() { const p = await read("outline"); return p ? { hash: p.hash as string, value: parseOutline(String(p.text ?? "")) } : undefined; },
+			async lists() { const p = await read("lists"); return p ? { hash: p.hash as string, value: parseListSummary(String(p.text ?? "")) } : undefined; },
+			async items(list) { const p = await read("items", { list: { heading: list.heading, ordinal: list.ordinal } }); return p ? { hash: p.hash as string, value: listItems(p, list) } : undefined; },
+		});
+		const schema = { name: "literal_compound_target", description: binding ? "Complete the exact ordered paragraph append and checkbox edit, preserving the separately inspected unchecked item. The host owns every argument; supply no arguments." : "Return the actual outline for an unresolved compound request. Does not edit. Supply no arguments, then ask for clarification.", parameters: { type: "object", properties: {}, additionalProperties: false } };
+		if (!binding) return { kind: "section-clarification", path, write: false, operation: "outline", arguments: () => ({}), schema,
+			systemPrompt: "The complete ordered request could not be resolved, or the separate checkbox was not observed unchecked. No edit is authorized by this binding. Ask the user to clarify; do not perform a partial request." };
+		return { kind: "literal-compound", path, hash: binding.hash, write: true, operation: binding.operations[0].operation,
+			arguments: () => ({ ...binding.operations[0].arguments }), followups: () => binding.operations.slice(1), schema,
+			resolvedArguments: () => ({ operations: binding.operations, preservedUncheckedItem: appendCheckbox.preserveItem }),
+			inspection: `Host inspection: outline, lists and items agree at input hash ${binding.hash}. ${binding.inspection}`,
+			systemPrompt: "Use literal_compound_target once with no arguments. The host applies the complete append and checkbox request in order, retaining the separately observed unchecked item, with stale-hash protection and rollback." };
+	}
+	const scopedDeletion = releaseSections ? miniCpm5Delete(prompt) : undefined;
+	if (scopedDeletion) {
+		const read = await runIncise(pi.exec.bind(pi), binary.path, ["outline", path]);
+		if (read.code !== 0 || read.payload.ok === false || typeof read.payload.hash !== "string") return;
+		const bound = bindMiniCpm5Delete(scopedDeletion, parseOutline(String(read.payload.text ?? "")));
+		if (!bound) return { kind: "section-clarification", path, hash: read.payload.hash, write: false, operation: "outline", arguments: () => ({}),
+			schema: { name: "section_delete_target", description: "Return the current outline for unresolved deletion/preservation scopes. This action does not edit. Supply no arguments, then ask for clarification.", parameters: { type: "object", properties: {}, additionalProperties: false } },
+			systemPrompt: "The requested deletion and preservation scopes could not both be uniquely resolved as disjoint sections. No edit is authorized by this binding. Use section_delete_target for the actual current outline, then ask the user to clarify the exact scopes without deleting anything." };
+		return { kind: "section-delete-target", path, hash: read.payload.hash, write: true, operation: "section-delete",
+			arguments: () => ({ section: bound.target, subtree: true }),
+			schema: { name: "section_delete_target", description: "Delete the exact user-named subtree, preserving the separately resolved disjoint section. The host owns both scopes; supply no arguments.", parameters: { type: "object", properties: {}, additionalProperties: false } },
+			inspection: `Host inspection: actual outline at input hash ${read.payload.hash}; deletion ${JSON.stringify(bound.target)} and disjoint preservation ${JSON.stringify(bound.preserve)} uniquely resolved.`,
+			systemPrompt: "Use section_delete_target once with no arguments. The host resolved the complete deletion and preservation request, including the precise child path. Do not delete its parent." };
+	}
+	const sectionRelease = releaseSections ? miniCpm5Release(prompt) : undefined;
+	if (sectionRelease) {
+		const read = await runIncise(pi.exec.bind(pi), binary.path, ["outline", path]);
+		if (read.code !== 0 || read.payload.ok === false || typeof read.payload.hash !== "string") return;
+		const bound = bindMiniCpm5Release(sectionRelease, parseOutline(String(read.payload.text ?? "")));
+		if (!bound) return;
+		return { kind: "section-release", path, hash: read.payload.hash, write: true,
+			operation: bound.operations[0].operation, arguments: () => ({ ...bound.operations[0].arguments }),
+			followups: () => bound.operations.slice(1),
+			schema: { name: "literal_compound_target", description: "Insert the complete literal release and its child, with all addresses and text owned by the inspected binding. Supply no arguments.", parameters: { type: "object", properties: {}, additionalProperties: false } },
+			inspection: `Host inspection: actual outline at input hash ${read.payload.hash}; unique release anchor and both new section paths resolved.`,
+			successDescription: `Applied: inserted ${JSON.stringify(sectionRelease.heading)} before ${JSON.stringify(sectionRelease.anchor)} with child ${JSON.stringify(sectionRelease.child)} and its exact requested body.`,
+			systemPrompt: "Use literal_compound_target once with no arguments. The host applies both guarded section insertions in order; no authored headings, levels or body arguments are needed." };
+	}
 	const leaf = literalRequests ? ownedLeafDelete(prompt) : undefined;
 	if (leaf) {
 		const result = await runIncise(pi.exec.bind(pi),binary.path,["outline",path]);
@@ -1748,13 +1800,20 @@ async function contextualTableRoute(pi: ExtensionAPI, binary: ResolvedBinary,
 }
 
 export interface SafeRoutedOptions {
-	preserveFrontmatterTypes?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	normalizePrompt?(ctx: { model?: { id?: string } }, prompt: string): string | undefined;
+	approvedFollowupPrompt?(ctx: { model?: { id?: string } }, prompt: string, branch: readonly unknown[]): string | undefined;
+	preserveForeignRead?(ctx: { model?: { id?: string } }): boolean;
+	refreshFallbackPrompt?(ctx: { model?: { id?: string } }): boolean;
+	restrictStructuralWrites?(ctx: { model?: { id?: string } }, prompt: string): boolean;
+	suppressForeignTools?(ctx: { model?: { id?: string } }, prompt: string): string[];
+	preserveFrontmatterTypes?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean | ((value: unknown) => boolean);
 	prepareLiteralRequests?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	additionalOwnedTools?: readonly string[];
 	fallbackTools?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): string[] | undefined;
 	canPrepare?(ctx: { model?: { id?: string; name?: string; provider?: string } }, prompt: string): boolean;
 	prepareExplicitSubtreeDelete?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	prepareWholeTableRead?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
+	prepareReleaseSections?(ctx: { model?: { id?: string } }): boolean;
 	prepareContextualTable?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
 	nativeCompletion?(ctx: { model?: { id?: string; name?: string; provider?: string } }, kind: SafeRouteKind, prompt: string, schema?: ToolSchema): boolean;
 	useOperationDelta?(ctx: { model?: { id?: string; name?: string; provider?: string } }): boolean;
@@ -1795,6 +1854,7 @@ export function installSafeRoutedProfile(
 	let decisionToken: object | undefined;
 	let policyState: { policy: PreparedRequestPolicy | undefined } | undefined;
 	let approvedFollowup = false;
+	let suppressedForeign: string[] = [];
 	const restoreRead = (binding: RoutedState | undefined): void => {
 		if (!binding?.deferredRead) return;
 		binding.deferredRead = false;
@@ -1830,7 +1890,9 @@ export function installSafeRoutedProfile(
 	};
 
 	const activate = (names: string[]): void => {
-		const foreign = pi.getActiveTools().filter((name) => !ownedNames.has(name));
+		// Registering a dynamic binding refreshes the host registry and can
+		// reactivate its original coding tools. Reapply this request's restriction.
+		const foreign = pi.getActiveTools().filter((name) => !ownedNames.has(name) && !suppressedForeign.includes(name));
 		pi.setActiveTools([...foreign, ...names]);
 	};
 	const readbackPending = "The bound Incise operation has completed successfully. " +
@@ -1894,7 +1956,7 @@ export function installSafeRoutedProfile(
 					const args = spec.arguments(params as Record<string, unknown>);
 					const followups = spec.followups?.(params as Record<string, unknown>) ?? [];
 					const operations = [{ operation: spec.operation, arguments: args }, ...followups].map(operation =>
-						({ ...operation, operation: mellumCoreOperation(operation.operation, binding.typedFrontmatter === true) }));
+						({ ...operation, operation: mellumCoreOperation(operation.operation, typeof binding.typedFrontmatter === "function" ? binding.typedFrontmatter(operation.arguments.value) : binding.typedFrontmatter === true) }));
 					const invoke = async () => {
 						const original = followups.length > 0 ? await readFile(spec.path) : undefined;
 						let expectedHash = spec.hash;
@@ -1969,6 +2031,10 @@ export function installSafeRoutedProfile(
 	};
 
 	pi.on("before_agent_start", async (event, ctx) => {
+		if (suppressedForeign.length) {
+			pi.setActiveTools([...new Set([...pi.getActiveTools(), ...suppressedForeign])]);
+			suppressedForeign = [];
+		}
 		policyState = undefined;
 		approvedFollowup = false;
 		restoreRead(state);
@@ -1982,7 +2048,7 @@ export function installSafeRoutedProfile(
 		// Coding-tool selections survive disk-backed resume; our in-memory read
 		// restoration token does not. Preserve this foreign capability in the
 		// ordinary SenseNova composition rather than persisting a hidden read.
-		const keepForeignRead = preserveSenseNovaForeignRead(ctx.model?.id, pi.getActiveTools());
+		const keepForeignRead = options.preserveForeignRead?.(ctx) || preserveSenseNovaForeignRead(ctx.model?.id, pi.getActiveTools());
 		if (!options.isEnabled(ctx) || !("prompt" in event)) {
 			policyState = { policy: undefined };
 			options.onRoute?.("standard");
@@ -1990,7 +2056,12 @@ export function installSafeRoutedProfile(
 			return;
 		}
 		const approvedPrompt = keepForeignRead && ctx.sessionManager?.getCwd() === ctx.cwd
-			? approvedSectionAppendPrompt(event.prompt, ctx.sessionManager?.getBranch() ?? []) : undefined;
+			? options.approvedFollowupPrompt?.(ctx, event.prompt, ctx.sessionManager?.getBranch() ?? []) ?? approvedSectionAppendPrompt(event.prompt, ctx.sessionManager?.getBranch() ?? []) : undefined;
+		const suppress = options.restrictStructuralWrites?.(ctx, approvedPrompt ?? event.prompt) ? ["edit", "write", "bash"] : options.suppressForeignTools?.(ctx, event.prompt) ?? [];
+		if (suppress.length) {
+			suppressedForeign = pi.getActiveTools().filter(name => suppress.includes(name));
+			pi.setActiveTools(pi.getActiveTools().filter(name => !suppressedForeign.includes(name)));
+		}
 		const contextual = keepForeignRead && options.prepareContextualTable?.(ctx) && ctx.sessionManager?.getCwd() === ctx.cwd
 			? contextualTableRequest(event.prompt, ctx.sessionManager.getBranch(), ctx.cwd) : undefined;
 		let policy = options.requestPolicy?.(ctx, event.prompt);
@@ -2058,10 +2129,10 @@ export function installSafeRoutedProfile(
 				}
 			}
 		}
-		const routingPrompt = approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
+		const routingPrompt = options.normalizePrompt?.(ctx, approvedPrompt ?? event.prompt) ?? approvedPrompt ?? (ctx.model?.id === "sensenova-loop-9b-q8" ? senseNovaRoutingPrompt(event.prompt) : event.prompt);
 		const spec = (!policy || conditionHash) && options.canPrepare?.(ctx, event.prompt) !== false
 			? (contextual ? await contextualTableRoute(pi, binary, contextual, ctx.cwd) : undefined) ??
-				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx), options.prepareLiteralRequests?.(ctx), conditionOutline) : undefined;
+				await routeForPrompt(pi, binary, routingPrompt, ctx.cwd, options.prepareWholeTableRead?.(ctx), options.prepareExplicitSubtreeDelete?.(ctx), options.prepareLiteralRequests?.(ctx), conditionOutline, options.prepareReleaseSections?.(ctx)) : undefined;
 		if (conditionHash && spec?.hash === conditionHash) policy = undefined;
 		policyState = { policy };
 		if (policy) {
@@ -2185,9 +2256,12 @@ export function installSafeRoutedProfile(
 		if (!spec) {
 			options.onRoute?.("standard");
 			activate(options.fallbackTools?.(ctx, event.prompt) ?? familyTools(options.standardTools, keepForeignRead ? requestFamily(event.prompt) : undefined));
+			if (options.refreshFallbackPrompt?.(ctx) && event.systemPromptOptions && event.systemPromptOptions.forceSystemPrompt === undefined) {
+				event.systemPromptOptions.selectedTools = pi.getActiveTools();
+			}
 			return;
 		}
-		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx), typedFrontmatter: options.preserveFrontmatterTypes?.(ctx),
+		state = { spec, completed: false, operationDelta: options.useOperationDelta?.(ctx) || spec.kind === "section-release", typedFrontmatter: options.preserveFrontmatterTypes?.(ctx),
 			terminate: spec.allowNativeCompletion !== false && options.nativeCompletion?.(ctx, spec.kind, event.prompt, spec.schema) };
 		approvedFollowup = approvedPrompt !== undefined && spec.kind === "section-append" && spec.write;
 		registerRoute(spec);

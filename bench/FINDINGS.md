@@ -993,6 +993,18 @@ See the [three-seed summary](results/sensenova_loop_9b_q8_hermes_qualification_s
 
 The [0.9 version-only bridge](results/sensenova_loop_9b_q8_hermes_release090_v1_20261130_cpu/release_parity_v1.json) passes all 48 actual-CLI scripted workflows and 96 provider requests. Golden documents, operation results and model-visible payloads are identical after only private workspace, scripted call-ID and host calendar-date normalization. No product version, schema, prompt/result wording or sampler normalization is used; no new model accuracy score is inferred.
 
+## MiniCPM5-15B-A2.5B RC workflow qualification, 2026-12-06
+
+The ModelBest-hosted `MiniCPM5-15B-A2.5B` recipe completed 96/96 full structural workflows and 50/50 authored fresh workflows in each of Pi and Hermes, plus 10/10 retained-session turns per host. Exact final and permitted ordered intermediate bytes, required read answers, code postimages, real command output and factual completion review passed. Required source CI and all four native artifact targets passed; the [release decision](results/minicpm5_moe_rc_final029_20261206/qualification.json) records the matching source and evidence.
+
+This is composition-wide live remeasurement for a new hosted model and its exact host recipe, separate from the historical MiniCPM5 2B Q8 claims. Pi used SDK 1.7.0; Hermes used the installed `0.23.6+1.g7decb5e` checkout on `local/gemma-tooling-v5`. Fresh cases were authored by the implementing agent and used during development, so they are not independent holdouts. Provider hardware, precision, immutable checkpoint identity and deterministic seeding are not established.
+
+Native Pi executor completion is recorded separately from model narration (94/96 structural, 26/50 fresh); Hermes uses actual current-hash receipts. Structural means were 1.83 seconds and 19.2 output tokens per workflow for Pi, and 7.36 seconds and 48.6 output tokens for Hermes. Timing includes host/observer overhead under concurrent validation; it does not establish raw generation speed or a controlled host comparison.
+
+The frozen malformed read fixture remains unchanged with its original manual checker finding. Earlier failed pools remain failed, partial or ungraded as recorded; CPU retention checks do not refresh older model quality claims. The Rust core algorithms and published base schemas are unchanged. These new cohorts are outside the historical baseline counts at the start of this document.
+
+See [configuration and scope](../MINICPM5_MOE.md), the [prospective selection](minicpm5_moe_rc_final_selection029_20261206_plan.json), [mechanical audit](results/minicpm5_moe_rc_final029_20261206/mechanical_audit.json), [factual review](results/minicpm5_moe_rc_final029_20261206/narration_review.json), and [development inventory](results/minicpm5_moe_rc_development_index_v2_20261206.json).
+
 # F-ornith-final — reasoning-off routing reaches 480/480
 
 The Ornith 1.5 9B campaign began with the official Q8 checkpoint through llama.cpp and the standard Pi composition. Reasoning-on inference was prohibitively slow and did not solve the executor-selection failures. The adopted configuration disabled thinking, capped output at 2,048 tokens, and sent `parallel_tool_calls: false`; the shared `safe-routed` profile then moved structural decisions into exact parsers plus inspected host-owned arguments while retaining the standard tools for unsupported requests.

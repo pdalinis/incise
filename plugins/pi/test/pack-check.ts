@@ -23,6 +23,7 @@ assert(files.includes("extension/intent-values.ts"));
 assert(files.includes("extension/contextual-table.ts"));
 assert(files.includes("examples/sensenova-models.json"));
 assert(files.includes("examples/mellum-models.json"));
+assert(files.includes("examples/minicpm5-moe-models.json"));
 assert(!files.some((path) => path.startsWith("extension/lfm3-")));
 assert(files.includes("skills/incise-check/SKILL.md"));
 assert(files.includes("skills/incise-check/scripts/check.mjs"));

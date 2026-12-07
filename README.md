@@ -1,4 +1,4 @@
-# Incise — semantic Markdown editing for AI agents
+# Incise — precise Markdown for small language models
 
 [![CI](https://github.com/pdalinis/incise/actions/workflows/ci.yml/badge.svg)](https://github.com/pdalinis/incise/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/incise-cli.svg)](https://crates.io/crates/incise-cli)
@@ -6,19 +6,90 @@
 [![docs.rs](https://img.shields.io/docsrs/incise-core.svg)](https://docs.rs/incise-core)
 [![license](https://img.shields.io/badge/license-MIT-76e0b5.svg)](LICENSE)
 
-**Safe, semantic, byte-preserving Markdown edits for AI agents and automation.**
+**Precise Markdown editing for small language models and AI agents.**
 
-Incise is a CLI and agent-tool backend for precise updates to Markdown tables, lists, sections, and YAML frontmatter. The caller expresses what should change; deterministic code handles formatting, boundaries, and the smallest possible splice.
+Incise gives models deterministic tools for tables, lists, sections and YAML frontmatter. The model describes the change; Incise resolves the target and edits the smallest structural range while preserving unrelated bytes. Start with a local 2B model or a hosted MoE with 2.5B active parameters and 15B total parameters, in Pi or Hermes.
 
-```text
-Model intent:  In the Projects table, set Launch to done.
-Incise:        Address the table, row, and column by content.
-Result:        One targeted edit; unrelated bytes stay unchanged.
+[Choose a model](#choose-a-model) · [Quick start](#quick-start) · [Documentation](https://pdalinis.github.io/incise/docs/) · [Benchmarks](#measured-with-small-models) · [Releases](https://github.com/pdalinis/incise/releases)
+
+<a id="incise--semantic-markdown-editing-for-ai-agents"></a>
+
+## Choose a model
+
+| Model                                                                            | Deployment    | Pi / Hermes | Recorded scope and setup                                           |
+| -------------------------------------------------------------------------------- | ------------- | ----------- | ------------------------------------------------------------------ |
+| [MiniCPM5 2B](https://pdalinis.github.io/incise/models/minicpm5-2b/)             | Local Q8      | Both        | Historical 0.6.0 qualification; 480/480 trials per host            |
+| [MiniCPM5-15B-A2.5B](MINICPM5_MOE.md)                                            | ModelBest API | Both        | 0.10.0 recipe; 96/96 structural workflows per tested host          |
+| [Inkling 2 Mini](https://pdalinis.github.io/incise/models/inkling-2-mini/)       | Local Q3      | Both        | Historical 0.6.0 qualification; 48 distinct tasks covered per host |
+| [Ornith 1.5 9B](https://pdalinis.github.io/incise/models/ornith-1-5-9b/)         | Local Q8      | Both        | Historical qualification; 480/480 trials per host                  |
+| [Gemma 4 26B](https://pdalinis.github.io/incise/models/gemma-4-26b/)             | Local Q8      | Both        | Historical qualification; Pi 475/479 usable, Hermes 480/480        |
+| [SenseNova Loop 9B](https://pdalinis.github.io/incise/models/sensenova-loop-9b/) | Local Q8      | Both        | Ordinary-session preview; earlier restricted results are separate  |
+| [Mellum 2.1 Instruct](MELLUM.md)                                                 | Local Q8      | Both        | Developer preview; qualification incomplete                        |
+
+Results belong to the exact checkpoint, host, release and settings recorded in each study; they are not fresh tests of every model on 0.10.0. Inkling’s Hermes coverage combines retained edits and new reads. Preview recipes remain experimental. Unknown models can use the model-agnostic `standard` interface.
+
+MiniCPM5 2B and MiniCPM5 MoE have different recipes: the recorded 2B setup uses an 8,192-token output cap, while the hosted MoE recipe uses 4,096. Follow the linked settings rather than applying one model’s configuration to the other.
+
+## See a precise edit
+
+Ask: “In the Projects table, set Launch’s Status to done.”
+
+```diff
+ | Project | Status |
+ | ------- | ------ |
+-| Launch  | todo   |
++| Launch  | done   |
+ | Docs    | review |
 ```
 
-[Documentation](https://pdalinis.github.io/incise/) · [Install](#quick-start) · [Benchmarks](#measured-with-small-models) · [Releases](https://github.com/pdalinis/incise/releases)
+Incise addresses the table, row and column by content. Only the targeted cell changes; the other row and surrounding document stay intact. This is an illustrative example, not a live model call.
 
-## Mellum 2.1 Instruct Q8 (developer preview)
+## Quick start
+
+These commands install Incise 0.10.0. Configure and select your model separately using its [recipe](#choose-a-model); Incise does not install model weights or configure inference settings. Historical qualifications retain their measured versions and host scope.
+
+The launch commands below cover the `auto` recipes for MiniCPM5, Inkling 2 Mini, Ornith and Gemma. SenseNova and Mellum have separate preview instructions. For the hosted MiniCPM5 MoE, supply `MODELBEST_API_KEY` through the environment and disable Hermes tool search as described in [its recipe](MINICPM5_MOE.md).
+
+### Pi quick start
+
+```bash
+pi install npm:pi-incise@0.10.0
+INCISE_PROFILE=auto pi --thinking off
+```
+
+Inside Pi, run `/incise-doctor` to verify the binary and selected profile. Native binaries are included for macOS and glibc Linux, arm64 and x64. See the [Pi integration guide](plugins/pi/README.md) for model settings and other platforms.
+
+### Hermes quick start
+
+Install the CLI and matching plugin, then enable the toolset:
+
+```bash
+cargo install incise-cli --version 0.10.0 --locked
+mkdir -p "$HOME/.hermes/plugins"
+curl --fail --location --silent --show-error \
+  https://github.com/pdalinis/incise/releases/download/v0.10.0/incise-hermes-v0.10.0.tar.gz \
+  | tar -xz -C "$HOME/.hermes/plugins"
+hermes plugins enable --no-allow-tool-override incise
+hermes tools enable --platform cli incise
+hermes plugins doctor --ci incise
+INCISE_PROFILE=auto hermes chat --reasoning none
+```
+
+You can use a [prebuilt CLI archive](https://github.com/pdalinis/incise/releases/tag/v0.10.0) instead of Cargo. Keep the CLI and plugin on the same release. See the [Hermes integration guide](plugins/hermes/README.md) for configuration and safety details.
+
+Try a request against an existing file and row in your project, such as: “In `Projects.md`, set the Launch row’s Status to done. Leave everything else unchanged.” For direct CLI usage, see the [CLI guide](#cli-guide).
+
+## Model recipes and release history
+
+The 0.10.0 hosted MiniCPM5 recipe is documented first. Preview announcements and older qualifications below retain their original evidence and limits.
+
+### MiniCPM5-15B-A2.5B
+
+Incise `0.10.0` supports ModelBest-hosted `MiniCPM5-15B-A2.5B` in Pi and Hermes. Each tested host completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns. Use the exact [configuration and host recipe](MINICPM5_MOE.md); the [retained qualification](bench/results/minicpm5_moe_rc_final029_20261206/qualification.json) and [stable promotion](bench/results/minicpm5_moe_stable_promotion001_20261206/summary.json) record the evidence and version transfer.
+
+Install Pi with `pi install npm:pi-incise@0.10.0`. Install the matching CLI with `cargo install incise-cli --version 0.10.0 --locked`, or use a [prebuilt archive](https://github.com/pdalinis/incise/releases/tag/v0.10.0). Hermes uses the matching [plugin archive](https://github.com/pdalinis/incise/releases/download/v0.10.0/incise-hermes-v0.10.0.tar.gz). Supply `MODELBEST_API_KEY` through the environment, select `INCISE_PROFILE=auto`, and disable thinking. Earlier MiniCPM5 2B Q8 results retain their original scope.
+
+### Mellum 2.1 Instruct Q8 (developer preview)
 
 Try Mellum 2.1 Instruct Q8 in Pi and Hermes with the explicit experimental `0.10.0-preview.2` developer preview. Install Pi with `pi install npm:pi-incise@0.10.0-preview.2`, select exact `mellum21-instruct-q8`, and opt in with `INCISE_PROFILE=safe-routed`. Mellum is outside `auto`.
 
@@ -26,7 +97,7 @@ Try Mellum 2.1 Instruct Q8 in Pi and Hermes with the explicit experimental `0.10
 
 See [Mellum setup and known failures](MELLUM.md), [Pi setup](plugins/pi/README.md#mellum-21-instruct-q8), [Hermes preview setup](plugins/hermes/README.md#mellum-21-instruct-q8), and [the retained evidence](bench/MELLUM_20261204.md).
 
-## SenseNova Loop 9B in Pi and Hermes
+### SenseNova Loop 9B in Pi and Hermes
 
 <a id="sensenova-loop-9b-experimental-pi-integration"></a>
 <a id="sensenova-loop-9b-qualified-pi-and-hermes-profiles"></a>
@@ -44,13 +115,15 @@ Use the matching [Hermes plugin archive](https://github.com/pdalinis/incise/rele
 
 This is an opt-in experimental preview, not a qualified beta. The [release notes](.github/release-notes/v0.10.0-preview.1.md) and [retained cross-host report](bench/SENSENOVA_CROSS_HOST_20261201.md) explain the evidence and limitations. The earlier restricted Pi 0.8 and Hermes 0.9 profiles each passed 144/144 workflows in their original settings; those historical results do not qualify ordinary preview sessions. Earlier model findings retain their original versions and scope.
 
-## New in 0.6: put Inkling to work on Markdown
+### Inkling 2 Mini — recorded 0.6 qualification
 
 Inkling 2 Mini now has measured automatic profiles in both Pi and Hermes. Let your local model request a change; Incise resolves the exact table, list, section, or frontmatter target and performs the edit without reconstructing the surrounding document.
 
 The recorded Q3 qualification covered all 48 tasks correctly in each host, with no incorrectly changed documents. Pi completed a 48-task seed-2 run at 32K context after one documented grader correction. Hermes combines 42 unchanged passing edits with six new passing reads after a targeted whole-table repair; an extra read repeat passed too. These are smaller qualifications than the older ten-seed, 480-trial studies.
 
 Start with `INCISE_PROFILE=auto pi --thinking off` or `INCISE_PROFILE=auto hermes chat --reasoning none` after selecting your Inkling model and installing the matching integration. The measured M4 Mac mini Hermes setup used 64K context, prompt microbatch 128, Q8 K/V cache and a 2,048-token completion cap. Median Hermes CLI task time across all 50 live attempts was about 77 seconds. See the [Inkling setup guide](plugins/hermes/README.md#inkling-2-mini-qualification), [Pi settings](plugins/pi/README.md#recommended-model-setups), and [qualification audit](bench/results/inkling2_mini_q3_hermes_whole_read_v3_20261129_audit.json) for exact settings, retained failures and scope.
+
+<a id="new-in-06-put-inkling-to-work-on-markdown"></a>
 
 ## Why Incise?
 
@@ -71,7 +144,9 @@ It is built for AI-maintained documentation, Obsidian vaults, Markdown knowledge
 
 The figures come from preregistered full-composition evaluations and remain scoped to their recorded models, runtimes, task set, host integration, seeds, profile, and inference settings. The MiniCPM Hermes run used Hermes Agent 0.21.3, seeds 0–9, thinking off, and an 8,192-token output cap; the earlier Ornith and Gemma Hermes runs used seeds 40–49.
 
-## Quick start
+## CLI guide
+
+Use Incise directly from the terminal to inspect structure and perform semantic edits.
 
 ### Install from crates.io
 
@@ -170,7 +245,7 @@ For measured Gemma, MiniCPM, Ornith, or Inkling 2 Mini models, start Hermes with
 INCISE_PROFILE=auto hermes chat
 ```
 
-`auto` detects Gemma, MiniCPM, Ornith, and Inkling 2 Mini identities. Incise 0.10 also recognizes the canonical SenseNova ID described above. If the provider exposes a generic alias, identify the backend explicitly with `INCISE_MODEL_FAMILY=gemma|minicpm|ornith|inkling`. The measured MiniCPM condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls. Ornith and Inkling used a 2,048-token cap and disabled parallel calls. Inkling preserves Hermes's native discovery bridge; the tested host required a 64K server context. See the [Inkling setup](plugins/hermes/README.md#inkling-2-mini-qualification). Hermes does not silently change provider sampling settings. Unknown models retain the standard interface.
+`auto` detects Gemma, MiniCPM, Ornith, and Inkling 2 Mini identities. Incise 0.10 also recognizes the canonical SenseNova ID described above. If the provider exposes a generic alias, identify the backend explicitly with `INCISE_MODEL_FAMILY=gemma|minicpm|ornith|inkling`. The recorded MiniCPM5 2B condition used thinking off, an 8,192-token output cap, temperature 0.7, top-p 0.95, and disabled parallel tool calls. For exact `MiniCPM5-15B-A2.5B`, use the separate [hosted recipe](MINICPM5_MOE.md), with a 4,096-token cap and Hermes tool search off. Ornith and Inkling used a 2,048-token cap and disabled parallel calls. Inkling preserves Hermes's native discovery bridge; the tested host required a 64K server context. See the [Inkling setup](plugins/hermes/README.md#inkling-2-mini-qualification). Hermes does not silently change provider sampling settings. Unknown models retain the standard interface.
 
 Under `auto`, exact supported requests receive one small action-specific tool after host-side structure inspection; unsupported or ambiguous requests retain the standard Incise tools. The adapter preserves Hermes file-safety checks, content hashes, same-file serialization, compound rollback, and a one-successful-mutation latch.
 
@@ -230,7 +305,7 @@ Refusals are part of the safety contract. If an operation cannot prove one targe
 
 Pi has two preregistered 480/480 profiles with zero harmful outcomes: MiniCPM5 2B and Ornith 1.5 9B. Gemma completed 475/479 usable Pi trials (99.2%) with zero harmful outcomes. Hermes `auto` separately completed **480/480 on MiniCPM, 480/480 on Ornith, and 480/480 on Gemma**. The Hermes MiniCPM port matched 47 routed tasks and one standard fallback, retained 51/51 on both Gemma and Ornith across the 17 affected tasks, and passed a final 48/48 `auto` smoke. Results remain scoped to each recorded host, model, runtime, seed range, profile, and inference configuration.
 
-### Current SenseNova/Pi profile
+### Recorded SenseNova/Pi profile
 
 The original 0.8 restricted SenseNova Loop 9B Q8 profile with Pi SDK 1.7.0 and explicit `safe-routed` passed **144/144** correct factual resolved workflows: all 48 frozen tasks at fresh seeds 79, 97 and 113, including all 18 table reads. No document was incorrectly changed. Prepared operations finish through actual native Incise results; this is not model-written summary accuracy.
 
@@ -238,7 +313,9 @@ The source and all three plans were frozen before the first full outcome. Entry 
 
 The measured condition omits external context and other filesystem tools and restricts fixture access. Auto and unrestricted Pi contexts remain unqualified for SenseNova; the separately qualified Hermes profile is documented below. See the [complete Pi qualification audit](bench/results/sensenova_loop_9b_q8_native_qualification_summary_v2_20261130.json) and [Pi setup](plugins/pi/README.md#sensenova-loop-9b-q8).
 
-### Current SenseNova/Hermes profile
+<a id="current-sensenovapi-profile"></a>
+
+### Recorded SenseNova/Hermes profile
 
 The original 0.9 restricted `sensenova-loop-9b-q8` profile under explicit `safe-routed` passed **144/144** correct factual resolved workflows across fresh seeds 149, 163 and 181, including all **18/18 reads**. Each seed repeats the same frozen 48-task population. The source-pinned installed Hermes snapshot reports version 0.0.0. These are genuine model-written final replies after actual execution, separate from Pi's native executor-result endpoint.
 
@@ -246,7 +323,9 @@ All three full plans were frozen together before the first outcome. The audit re
 
 That 0.9 measurement exposes only Incise through native discovery, with explicit thinking off, 131072-token context, 4096-token output cap and the recorded sampler. Those historical results do not establish 0.10 ordinary-tool qualification. See the [aggregate audit](bench/results/sensenova_loop_9b_q8_hermes_qualification_summary_v1_20261130.json), [retained experiment history](bench/SENSENOVA_LOOP_9B_Q8_HERMES_20261130.md) and [Hermes setup](plugins/hermes/README.md#sensenova-loop-9b-q8-qualification).
 
-### Current Ornith/Pi profile
+<a id="current-sensenovahermes-profile"></a>
+
+### Recorded Ornith/Pi profile
 
 | Family | Correct | Safety result |
 | --- | ---: | --- |
@@ -259,7 +338,9 @@ That 0.9 measurement exposes only Incise through native discovery, with explicit
 
 The final preregistered holdout used Ornith 1.5 9B Q8 through llama.cpp and Pi with thinking off, `maxTokens: 2048`, `parallel_tool_calls: false`, and the measured `safe-routed` composition. All 480 trials were usable and correct. A preceding holdout stopped after one destructive fallback at 237/238; a narrow outline-verified route repaired that exact failure, passed 10/10 Ornith and 20/20 Gemma compatibility trials, and the complete holdout was then rerun from the beginning. The result is scoped to the recorded runtime, prompts, tasks, seeds, and settings.
 
-### Current Gemma/Pi profile
+<a id="current-ornithpi-profile"></a>
+
+### Recorded Gemma/Pi profile
 
 | Family | Correct | Safety result |
 | --- | ---: | --- |
@@ -272,7 +353,9 @@ The final preregistered holdout used Ornith 1.5 9B Q8 through llama.cpp and Pi w
 
 The preregistered run attempted 480 trials. One `rename-setext` pair hit the fixed generation timeout twice and was excluded under the frozen analysis rule, leaving 479 paired results. The latest incremental route moved correctness from 473/479 to 475/479 and harmful outcomes from one to zero; that incremental difference is descriptive (`p = 0.625`), while the zero-harm and targeted-repair gates passed.
 
-### Current Hermes auto profile
+<a id="current-gemmapi-profile"></a>
+
+### Recorded Hermes auto profile
 
 | Family | Ornith | Gemma | Safety result |
 | --- | ---: | ---: | --- |
@@ -286,7 +369,9 @@ The preregistered run attempted 480 trials. One `rename-setext` pair hit the fix
 
 Both preregistered runs used Hermes Agent 0.21.3 and the frozen 48-task population over seeds 40–49. Ornith `auto` improved from a paired standard Hermes control of 460/480 to 480/480: 20 treatment-only wins, no control-only wins, and exact McNemar `p = 1.907×10⁻⁶`. Both treatments had zero framing errors, zero multiple mutations, and no retries. Gemma’s 480/480 is a host-and-seed-specific compatibility result; comparison with the earlier 475/479 Pi run is descriptive, not paired.
 
-### Current MiniCPM/Hermes profile
+<a id="current-hermes-auto-profile"></a>
+
+### Recorded MiniCPM5 2B/Hermes profile
 
 | Family | Correct | Safety result |
 | --- | ---: | --- |
@@ -300,7 +385,9 @@ Both preregistered runs used Hermes Agent 0.21.3 and the frozen 48-task populati
 
 The preregistered Hermes Agent 0.21.3 composition used MiniCPM5 2B Q8_0 with thinking off, seeds 0–9, and an 8,192-token output cap. All 480 trials were usable and correct, with zero harmful outcomes, framing errors, or multiple changed mutations. Mean tool calls were 1.0. A post-adoption `auto` smoke then passed 48/48.
 
-### Current MiniCPM/Pi profile
+<a id="current-minicpmhermes-profile"></a>
+
+### Recorded MiniCPM5 2B/Pi profile
 
 | Family | Correct | Safety result |
 | --- | ---: | --- |
@@ -315,6 +402,8 @@ The preregistered Hermes Agent 0.21.3 composition used MiniCPM5 2B Q8_0 with thi
 The preregistered composition used MiniCPM5 2B Q8_0 through llama.cpp and Pi with thinking off, a 65,536-token context, `maxTokens: 8192`, temperature 0.7, and top-p 0.95. All 480 trials across seeds 0–9 were usable and correct. There were zero harmful outcomes, provider-framing errors, visible reasoning leaks, or multiple changed mutations.
 
 This result followed two stopped iterations. The current-profile smoke moved from 17/48 standard to 41/48 routed but retained four harmful outcomes. V2 reached 43/48 while making every targeted repair correct. V3 host-resolved the five remaining unambiguous tasks, passed 48/48 at seed 0, retained 51/51 on Gemma and 51/51 on Ornith, then passed the full 480-trial composition. The original grader-count failures and corrected analyses are both preserved.
+
+<a id="current-minicpmpi-profile"></a>
 
 ### Structured operations versus direct patching
 
@@ -420,6 +509,12 @@ Report ordinary bugs and feature ideas through GitHub issues.
 Report potential vulnerabilities through GitHub private vulnerability reporting as described in [`SECURITY.md`](SECURITY.md).
 
 ---
+
+## Citing Incise
+
+Software author: [Peter Dalinis](https://github.com/pdalinis). Citation metadata is available in [`CITATION.cff`](CITATION.cff).
+
+Cite the software release you used. When discussing benchmark results, also link the original report and its recorded model, host and configuration; the current software citation does not replace those historical sources.
 
 ## License
 

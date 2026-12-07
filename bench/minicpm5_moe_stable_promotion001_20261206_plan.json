@@ -1,0 +1,29 @@
+{
+  "created_utc": "2026-12-06T21:57:17.509235+00:00",
+  "from_version": "0.10.0-rc.1",
+  "to_version": "0.10.0",
+  "qualified_rc_source": "1fec4039e2ac4e51cc17474a692f579eea51fd20",
+  "scope": "Stable promotion changes version metadata and documentation only. All runtime Python/TypeScript and Rust edit algorithms remain unchanged. Preserve RC model pools and claims verbatim; this is a CPU/interface equivalence and package promotion, not a new model-quality claim.",
+  "benchmark_impact": "no model-facing effect, contingent on actual-host CPU request/execution equivalence; investigate any difference instead of waiving it",
+  "gates": [
+    "full48 CPU in each host",
+    "fresh25 CPU in each host",
+    "one five-turn CPU session per host",
+    "all provider request payloads equal RC CPU controls after only isolated-trial-directory normalization",
+    "all expected document/code/shell endpoints pass",
+    "matched stable packages and supported-platform CI",
+    "release publication and website deployment verified"
+  ],
+  "changed_runtime_metadata_only": [
+    "plugins/hermes/plugin.yaml"
+  ],
+  "baseline_cpu_pools": {
+    "full_pi": "bench/results/minicpm5_moe_rc_full029_20261206_cpu_pi",
+    "full_hermes": "bench/results/minicpm5_moe_rc_full026_20261206_cpu_hermes",
+    "fresh_pi": "bench/results/minicpm5_moe_rc_fresh029_20261206_cpu_pi",
+    "fresh_hermes": "bench/results/minicpm5_moe_rc_fresh026_20261206_cpu_hermes",
+    "session_pi": "bench/results/minicpm5_moe_rc_session026_20261206_cpu_pi",
+    "session_hermes": "bench/results/minicpm5_moe_rc_session023_20261206_cpu_both"
+  },
+  "stop": "No live model inference scheduled. Stop promotion on any unexplained runtime, request, preservation, package or CI discrepancy. No historical pool overwritten."
+}
