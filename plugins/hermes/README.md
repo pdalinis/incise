@@ -10,6 +10,8 @@ Use the `0.10.0` CLI and [matching Hermes bundle](https://github.com/pdalinis/in
 
 The installed Hermes CLI `0.23.6+1.g7decb5e` checkout (`local/gemma-tooling-v5`) completed 96/96 structural workflows, 50/50 fresh workflows and 10/10 retained-session turns during RC qualification. Stable promotion retains that measured host scope and runtime code. Native discovery bridge compatibility has unit coverage separate from the eager recipe’s live qualification. See [setup, evidence and limits](../../MINICPM5_MOE.md).
 
+This hosted recipe uses 131072 context tokens, a 4096-token output cap, temperature 1.0, top-p 0.95 and disabled parallel calls. Its 2.5B active parameters are part of a 15B-total MoE; it is distinct from the local MiniCPM5 2B Q8 recipe and its 8192-token output cap.
+
 ## Requirements
 
 Hermes Agent 0.21.3 or newer is required. Incise currently supports Linux and macOS; Windows is not supported or tested.
