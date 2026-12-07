@@ -510,6 +510,12 @@ Report potential vulnerabilities through GitHub private vulnerability reporting 
 
 ---
 
+## Citing Incise
+
+Software author: [Peter Dalinis](https://github.com/pdalinis). Citation metadata is available in [`CITATION.cff`](CITATION.cff).
+
+Cite the software release you used. When discussing benchmark results, also link the original report and its recorded model, host and configuration; the current software citation does not replace those historical sources.
+
 ## License
 
 Incise is available under the MIT License. See [`LICENSE`](LICENSE).
