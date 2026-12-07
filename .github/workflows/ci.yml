@@ -2,6 +2,7 @@ name: CI
 
 on:
   workflow_dispatch:
+  merge_group:
   push:
     branches: [main, master]
   pull_request:
@@ -14,7 +15,71 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Classify changes
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.classify.outputs.full }}
+      site: ${{ steps.classify.outputs.site }}
+      markdown: ${{ steps.classify.outputs.markdown }}
+      base: ${{ steps.classify.outputs.base }}
+    steps:
+      - name: Checkout routing code and both merge parents
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          sparse-checkout: .github
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install routing test dependency
+        run: python3 -m pip install --requirement .github/scripts/requirements.txt
+      - name: Test routing and final gate
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+      - name: Classify the complete change
+        id: classify
+        run: python3 .github/scripts/ci_changes.py
+
+  focused:
+    name: Documentation and website
+    env:
+      RUSTUP_TOOLCHAIN: stable
+    needs: changes
+    if: needs.changes.outputs.full == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout content
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install citation parser
+        run: python3 -m pip install --requirement .github/scripts/requirements.txt
+      - name: Install Node for website syntax checks
+        if: needs.changes.outputs.site == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.19.0"
+      - name: Install Rust only for the matching Markdown checker
+        if: needs.changes.outputs.markdown == 'true'
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          toolchain: stable
+      - name: Build version-matched checker (no Rust test matrix)
+        if: needs.changes.outputs.markdown == 'true'
+        run: cargo build -p incise-cli --locked
+      - name: Check content, links, citations and website syntax
+        env:
+          BASE_SHA: ${{ needs.changes.outputs.base }}
+        run: python3 .github/scripts/check_content.py --base "$BASE_SHA" --binary "$PWD/target/debug/incise"
+
   check:
+    needs: changes
+    if: needs.changes.outputs.full == 'true'
     name: Rust ${{ matrix.toolchain }} / ${{ matrix.os }}
     # Preserve required check names while using current macOS Intel capacity.
     runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
@@ -76,7 +141,8 @@ jobs:
   bench_invariants:
     name: Bench invariants
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: changes
+    if: needs.changes.outputs.full == 'true'
     env:
       RUSTUP_TOOLCHAIN: stable
     steps:
@@ -151,7 +217,8 @@ jobs:
   bench_differential:
     name: Differential oracle
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: changes
+    if: needs.changes.outputs.full == 'true'
     env:
       RUSTUP_TOOLCHAIN: stable
     steps:
@@ -195,8 +262,8 @@ jobs:
   bench:
     name: Differential Tests (bench)
     runs-on: ubuntu-latest
-    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    needs: [bench_invariants, bench_differential]
+    if: always() && needs.changes.outputs.full == 'true'
+    needs: [changes, bench_invariants, bench_differential]
     steps:
       - name: Require both bench suites
         env:
@@ -207,6 +274,8 @@ jobs:
           test "$DIFFERENTIAL_RESULT" = success
 
   pi-package-platforms:
+    needs: changes
+    if: needs.changes.outputs.full == 'true'
     name: Pi package / ${{ matrix.os }}
     # Match the Rust jobs; hosted macOS ARM64 runners have capacity constraints.
     runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
@@ -295,10 +364,25 @@ jobs:
   pi-package:
     name: Pi package
     runs-on: ubuntu-latest
-    if: always()
-    needs: [pi-package-platforms]
+    if: always() && needs.changes.outputs.full == 'true'
+    needs: [changes, pi-package-platforms]
     steps:
       - name: Require Pi package tests on every platform
         env:
           PLATFORM_RESULT: ${{ needs.pi-package-platforms.result }}
         run: test "$PLATFORM_RESULT" = success
+
+  status:
+    name: CI status
+    if: always()
+    needs: [changes, focused, check, bench_invariants, bench_differential, bench, pi-package-platforms, pi-package]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout gate implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github
+      - name: Require all checks selected for this change
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/ci_status.py
